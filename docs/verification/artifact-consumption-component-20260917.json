@@ -1,0 +1,917 @@
+{
+  "status": "Scoped component verification complete; all handles terminal; no main assembled/native qualification claim",
+  "created_at": "2026-09-17T09:03:40.271031+00:00",
+  "copy": "/tmp/codeswitchos-parallel-20260916-preview/artifact-consumption",
+  "files": {
+    "crates/workspace/src/lib.rs": {
+      "sha256": "4c5b47b9314f4a00ea0d02592a1995b1945180378962f80c3946292666ec7bd5",
+      "base_sha256": "0425f9b00140ff1ed918ae236f828d4c8efece1471a0469a8b75fadc4a36f0bb",
+      "kind": "production",
+      "bytes": 3920,
+      "lines": 78
+    },
+    "crates/workspace/src/snapshot.rs": {
+      "sha256": "30e19701e47ffec8e69f522b478279d41b23ffac2167296aec74c94428f04f65",
+      "base_sha256": "aaa09e4c82cae765863b927733aab0655e67e9c56d473f4d152cdfd6c0a93326",
+      "kind": "production",
+      "bytes": 32341,
+      "lines": 953
+    },
+    "crates/workspace/src/snapshot_materialization.rs": {
+      "sha256": "aedfb68b86144d10fb46cefd8eb72c266961bb1a2599dd5a34bd795220acb084",
+      "base_sha256": "108d26cc5aded2b2e5aa785b34184146448af0bdbb7e238d3e1d5a71b68846cc",
+      "kind": "production",
+      "bytes": 47612,
+      "lines": 1323
+    },
+    "crates/orchestrator/src/integration_candidate_inputs.rs": {
+      "sha256": "40e1f9912a52de8e5b7f070971b0778530cbeedfb4f715ce91b185d5eeb0b84b",
+      "base_sha256": "46043884c9fa62a25ff307684f3aa194d6b0f88be364e283ed8fe12fb06adb87",
+      "kind": "production",
+      "bytes": 12434,
+      "lines": 310
+    },
+    "crates/orchestrator/src/worker_request_tests.rs": {
+      "sha256": "411d64d2d999b1b1f421be08705d94b0cdc1bff796d04f4d6bd7932fc008c743",
+      "base_sha256": "bd55791f6daa62755ed02ade3ce4fb9e302abab17f146bb28e3b75b4c43d0577",
+      "kind": "test",
+      "bytes": 62502,
+      "lines": 1813
+    },
+    "crates/orchestrator/src/artifact_check_requests.rs": {
+      "sha256": "35564c0975b2539d9cb306910e88f93aa335b4dd0f3f8962f2fcea3d5d94cb8c",
+      "base_sha256": "5b93b9846d156d3d98842b1cae92d218642807f36c788e7c4ecc61f004580223",
+      "kind": "production",
+      "bytes": 33548,
+      "lines": 863
+    },
+    "crates/orchestrator/src/managed_workspace.rs": {
+      "sha256": "c1bb811c32964082a2ca0d41a0b03d38753850fc8f145072660a1af83c55aba1",
+      "base_sha256": "baa71ac8d8d4ef8de8b516fa7213b5d85e971a261da3943decf8e857f8659421",
+      "kind": "production",
+      "bytes": 56133,
+      "lines": 1486
+    },
+    "crates/orchestrator/src/lib.rs": {
+      "sha256": "42f944325ba2677ef58b05ccd92daadf9b4618c3bfdb865e630ac5b739ae70de",
+      "base_sha256": "789d459c749d5fba959d6077e11b33d3132951994490437ab38152f6c76dc891",
+      "kind": "production",
+      "bytes": 1993,
+      "lines": 75
+    },
+    "crates/orchestrator/src/workspace_inspection.rs": {
+      "sha256": "5c06d1a0c15719d454add5f08362245b6f1e2a971b0235658b253515b1cff84f",
+      "base_sha256": "5683973018fd06bdb5b374d977a9cba27e1927a9344e3f02ad4e9a122b309935",
+      "kind": "production",
+      "bytes": 10154,
+      "lines": 268
+    },
+    "crates/orchestrator/src/worker_request.rs": {
+      "sha256": "1ca75030ae38858725a4d38d73f3b54b31faa5184e5f69b2b443aed72ca0442f",
+      "base_sha256": "7dfcbdea279d74b25268c0b5c034e0e6c816a1efd15942e46777b7d650d4f3e6",
+      "kind": "production",
+      "bytes": 38053,
+      "lines": 931
+    },
+    "crates/orchestrator/src/workspace_lifecycle.rs": {
+      "sha256": "5cf2088c35fde31c2a1445e7fcd840c75b82aca815eed5a9cb6b587f5a92b9b7",
+      "base_sha256": "2f12d24dc635741f106e6eadfb4b01f6ce042d039938ba503c6ad249a549c367",
+      "kind": "production",
+      "bytes": 51250,
+      "lines": 1360
+    },
+    "crates/orchestrator/src/admission.rs": {
+      "sha256": "7d0c8c1fbf62120a783ad53de1c1f986c1bdba5560530a25fde7cfb76802236f",
+      "base_sha256": "553db24900f90c7d3e7833983c5c589905b2174160dd9a9c91ef19ada738c09c",
+      "kind": "production",
+      "bytes": 85023,
+      "lines": 2225
+    },
+    "crates/orchestrator/src/workspace_observation.rs": {
+      "sha256": "d438a3ba5102ded09423cc811e66dd7aba00b6dafed7b5bf37de594246fd2482",
+      "base_sha256": "dbd7bfbb767be5f29a74d9fb1e722100ce7832cd117a54a70b87a74c0ad23ba5",
+      "kind": "production",
+      "bytes": 29122,
+      "lines": 743
+    },
+    "crates/orchestrator/src/workspace_jobs.rs": {
+      "sha256": "511835ff8210953510f8af10218d5c71d17938f591df0275911ae64db6641630",
+      "base_sha256": "4ffcd6cecac9c715ac6f04ef15253c841eacddc6744261fc93fcd30485955574",
+      "kind": "production",
+      "bytes": 61942,
+      "lines": 1635
+    },
+    "crates/orchestrator/src/worker_artifact.rs": {
+      "sha256": "6b7033ae07519802b7dd3064438375f6d60cfc693faa27b6ae93d5ccf0fcf87c",
+      "base_sha256": "97a4ea5996ecdfba26dcb90ceac3fa217dbc9d63716f42312b1567378d874e85",
+      "kind": "production",
+      "bytes": 39070,
+      "lines": 1063
+    },
+    "crates/orchestrator/src/worker_artifact/tests.rs": {
+      "sha256": "acbcc1208b668b2238a2d9dc395083a80b2e622f51de07e749bdf6443cd0fdf9",
+      "base_sha256": "3d0d7eb92b2731df31ac5683d0437f05497135e86029c4bac96aa40644122207",
+      "kind": "test",
+      "bytes": 42025,
+      "lines": 1211
+    },
+    "crates/workspace/src/snapshot_dependency_materialization_tests.rs": {
+      "sha256": "1259a80fc134c9dc3bdd940ba69d0150ec70d3ecefa116bc659c7fa10f01939c",
+      "base_sha256": null,
+      "kind": "test",
+      "bytes": 4161,
+      "lines": 122
+    },
+    "crates/workspace/src/snapshot_dependency_materialization.rs": {
+      "sha256": "2e7dbb2ee023ce08fe196af07b20d80b255e28a665e71baa2ce07491c569c421",
+      "base_sha256": null,
+      "kind": "production",
+      "bytes": 2264,
+      "lines": 61
+    },
+    "crates/orchestrator/src/artifact_consumption_tests.rs": {
+      "sha256": "3ba10cba80034e5f6c21792473e7ddd1420907e9f9840c9ea9395863e1e24928",
+      "base_sha256": null,
+      "kind": "test",
+      "bytes": 57281,
+      "lines": 1579
+    },
+    "crates/orchestrator/src/artifact_dependencies_ledger.rs": {
+      "sha256": "016142dd194afbcc922bc0be57fb638d99d100b7a624ce80a4e9f78eaaac2708",
+      "base_sha256": null,
+      "kind": "production",
+      "bytes": 7283,
+      "lines": 199
+    },
+    "crates/orchestrator/src/artifact_consumption.rs": {
+      "sha256": "86f6ad4e91e4ae2cd8366b62a95c22ab8a1ebc23dc1e1a74d59c85626e6c8aea",
+      "base_sha256": null,
+      "kind": "production",
+      "bytes": 36525,
+      "lines": 966
+    },
+    "crates/orchestrator/src/worker_repository_input.rs": {
+      "sha256": "241930d006931c68527b3eb61b0b58424318390822819a753d37a6f4568ef846",
+      "base_sha256": null,
+      "kind": "production",
+      "bytes": 7189,
+      "lines": 188
+    },
+    "crates/orchestrator/src/artifact_dependencies_types.rs": {
+      "sha256": "8060ab7514cb964b77926aa69328fff8f28898ba26561b9bd28665bfaff0c002",
+      "base_sha256": null,
+      "kind": "production",
+      "bytes": 3866,
+      "lines": 115
+    },
+    "crates/orchestrator/src/artifact_dependencies.rs": {
+      "sha256": "c0ad0fbec119eeec9d3e867e92e01e3a4020a822b1b85270ef913544f6464d72",
+      "base_sha256": null,
+      "kind": "production",
+      "bytes": 22593,
+      "lines": 616
+    },
+    "docs/artifact-consumption.md": {
+      "sha256": "5d2ca0bf1881ae872238f2d4b0844bf75a22a266eda2a0cfa07c4f2fe229a85a",
+      "base_sha256": null,
+      "kind": "doc",
+      "bytes": 10453,
+      "lines": 53
+    },
+    "crates/orchestrator/src/native_worker.rs": {
+      "sha256": "3093b29c459238954c835bb5ca4c3ff3a1a8cc0d933de0241aa48c8bf0abc438",
+      "base_sha256": "2ecffac7330efe77262b2cb399d021e73592649b253b388efecb376d3ad44df6",
+      "kind": "production",
+      "bytes": 25390,
+      "lines": 677
+    },
+    "crates/orchestrator/src/artifact_check_requests_tests.rs": {
+      "sha256": "696d6213266907355dccc9d334892798361e011b60c3df9a439fa898879ea751",
+      "base_sha256": "92e5abf0f52e95cb1bd9eb7a7edeaa61cf7e026e32974bdc8555e8e981330ab7",
+      "kind": "test",
+      "bytes": 27930,
+      "lines": 820
+    },
+    "crates/orchestrator/src/integration_candidate_tests.rs": {
+      "sha256": "f445ff6d50e3d0044b59526ccc83d4e184166598f713197c2faf7a9550828275",
+      "base_sha256": "e6007761f7ac25ae9bbf40000a58cd08c95cc43f3d376b6046468c4f9a2defde",
+      "kind": "test",
+      "bytes": 28444,
+      "lines": 874
+    }
+  },
+  "unique_functional_tests": 150,
+  "new_core_tests": 33,
+  "new_workspace_tests": 4,
+  "repeated_boundary_tests": 7,
+  "audit_export_tests": 1,
+  "functional_test_names": [
+    "approval_busy_retry_is_unclaimed_and_exact_reply_requires_guard_then_retains_late_receipt",
+    "approval_frame_from_identical_foreign_session_or_already_claimed_request_cannot_queue",
+    "approval_native_resolution_or_completion_before_remaining_write_fences_without_calling_guard",
+    "approval_protocol_support_cannot_bypass_independent_current_authority",
+    "attach_rejects_a_runner_after_polling_even_before_any_output",
+    "authority_revocation_between_chunks_sends_no_remaining_bytes",
+    "explicit_cancel_stops_an_active_synthetic_child_without_claiming_success",
+    "helper_backpressure_retries_only_the_refused_range",
+    "malformed_or_truncated_provider_output_fences_and_retains_terminal_evidence",
+    "managed::a_path_only_admission_service_cannot_claim_a_managed_permit_or_recreate_its_receipt",
+    "managed::claimed_managed_writes_recheck_current_plan_account_profile_policy_capacity_and_core",
+    "managed::claimed_write_guard_blocks_separate_store_revocation_until_the_bounded_write_finishes",
+    "managed::delivered_context_does_not_allow_an_unclaimed_managed_turn_to_submit",
+    "managed::managed_admission_claim_and_each_delivery_phase_retain_exact_workspace_authority",
+    "managed::managed_claimed_writes_reject_replaced_directory_missing_mount_and_shared_cancellation",
+    "managed::managed_prepare_requires_exact_project_assignment_workspace_and_physical_writer_scope",
+    "managed::managed_workspace_revision_changes_fence_prepare_admit_claim_and_claimed_writes",
+    "managed::managed_wrapper_rejects_another_store_or_supervisor_subject",
+    "managed::native_preflight_allows_database_progress_and_rechecks_revocation_before_claim_or_write",
+    "model_transport_rejects_all_non_model_runner_purposes_before_protocol_input",
+    "model_transport_still_accepts_both_legacy_model_scopes",
+    "native_dispatch::changed_launch_command_or_policy_cannot_enter_managed_dispatch",
+    "native_dispatch::core_restart_preserves_native_receipts_but_cannot_replay_the_claimed_turn",
+    "native_dispatch::managed_native_turn_persists_actual_delivery_without_promoting_success",
+    "native_dispatch::native_approval_is_recorded_redacted_and_stopped_without_acceptance_or_tool_effects",
+    "native_dispatch::revoked_managed_native_turn_stops_before_any_model_input_and_never_requeues",
+    "native_worker::bridge_general_stop_after_admission_needs_no_tool_prompt",
+    "native_worker::bridge_rechecks_account_and_exact_configuration_before_any_model_input",
+    "native_worker::bridge_rejects_missing_or_foreign_exact_frame_consent_without_sending_input",
+    "native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects",
+    "native_worker::bridge_stop_is_available_during_silent_handshake_and_before_or_after_preview",
+    "native_worker::prepared_bridge_retains_exact_frame_for_fresh_acknowledgment_and_one_submission",
+    "native_worker::setup_history_rejects_latest_projection_tampering_and_keeps_original_receipts",
+    "polling_never_sends_queued_input_and_every_chunk_needs_its_own_guard",
+    "runner_failure_after_cancel_is_observable_once_and_never_restores_input",
+    "second_action_and_start_turn_control_bypass_are_rejected_before_writes",
+    "snapshot::retained_materialization::dependency::tests::completed_dependency_drop_keeps_independent_repository_and_no_cleanup",
+    "snapshot::retained_materialization::dependency::tests::completed_dependent_materializer_lends_only_original_verified_root",
+    "snapshot::retained_materialization::dependency::tests::dependent_root_substitution_cannot_recreate_descriptor_access",
+    "snapshot::retained_materialization::dependency::tests::failed_or_stopped_dependent_materializer_never_lends_prepared_fd",
+    "split_json_utf8_and_delayed_receipts_preserve_early_acceptance_and_exact_input",
+    "worker_artifact::tests::artifact_check_requests::atomic_guards_reject_changes_between_authenticated_read_and_intent_commit",
+    "worker_artifact::tests::artifact_check_requests::authenticated_receipts_reject_missing_changed_or_rolled_back_request_indexes",
+    "worker_artifact::tests::artifact_check_requests::check_intent_binds_real_published_bytes_and_exact_original_user_approval_without_execution",
+    "worker_artifact::tests::artifact_check_requests::committed_but_unsettled_artifact_and_rolled_back_publication_heads_are_rejected",
+    "worker_artifact::tests::artifact_check_requests::disabled_revoked_reapproved_and_new_definition_never_restore_old_request_eligibility",
+    "worker_artifact::tests::artifact_check_requests::exact_current_assignment_plan_selection_and_artifact_pins_are_all_required",
+    "worker_artifact::tests::artifact_check_requests::explicit_project_switch_preserves_original_receipt_without_current_eligibility",
+    "worker_artifact::tests::artifact_check_requests::fresh_core_can_only_read_original_history_and_reports_origin_change",
+    "worker_artifact::tests::artifact_check_requests::lost_ack_and_exact_retry_return_one_immutable_intent_even_after_stop",
+    "worker_artifact::tests::artifact_check_requests::newly_required_dependency_cannot_reuse_pre_dependency_artifact_as_consumed_output",
+    "worker_artifact::tests::artifact_check_requests::optional_new_artifact_version_does_not_replace_or_invalidate_pinned_old_version",
+    "worker_artifact::tests::artifact_check_requests::oversized_unknown_or_zero_identity_is_rejected_before_durable_intent",
+    "worker_artifact::tests::artifact_check_requests::request_limit_is_bounded_and_full_catalog_still_recovers_original_receipts",
+    "worker_artifact::tests::artifact_check_requests::unapproved_integration_target_or_arbitrary_check_identity_cannot_create_intent",
+    "worker_artifact::tests::artifact_consumption::active_turn_input_and_tool_guard_detects_invalidation_even_without_new_input",
+    "worker_artifact::tests::artifact_consumption::callback_return_is_history_and_original_job_cannot_be_relaunched",
+    "worker_artifact::tests::artifact_consumption::candidate_pending_commit_rechecks_withdrawal_but_prior_history_keeps_exact_proof",
+    "worker_artifact::tests::artifact_consumption::candidate_prepare_and_reopen_reject_missing_original_consumption_receipt",
+    "worker_artifact::tests::artifact_consumption::candidate_rejects_newer_producer_version_that_dependent_did_not_consume",
+    "worker_artifact::tests::artifact_consumption::completed_receipt_ack_after_stop_does_not_restore_execution",
+    "worker_artifact::tests::artifact_consumption::consumption_history_authenticates_original_selection_and_publication_after_withdrawal",
+    "worker_artifact::tests::artifact_consumption::dependent_output_and_exact_candidate_keep_both_lineages",
+    "worker_artifact::tests::artifact_consumption::encrypted_first_use_preserves_common_capture_and_actual_independent_input",
+    "worker_artifact::tests::artifact_consumption::exact_consumption_ack_retries_do_not_repeat_materialization",
+    "worker_artifact::tests::artifact_consumption::initialization_completion_after_expired_guard_cannot_publish_ready",
+    "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_fresh_guard_prevents_write",
+    "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_observation_prevents_new_guard_or_write",
+    "worker_artifact::tests::artifact_consumption::initialization_observation_stop_prevents_first_write_without_poll_lease",
+    "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+    "worker_artifact::tests::artifact_consumption::initialization_stop_during_fresh_guard_prevents_write",
+    "worker_artifact::tests::artifact_consumption::invalidation_after_reservation_prevents_the_exact_transport_claim",
+    "worker_artifact::tests::artifact_consumption::invalidation_after_setup_denies_new_admission_and_keeps_writer_unreleased",
+    "worker_artifact::tests::artifact_consumption::lost_selection_ack_retains_exact_command_and_changed_payload_is_rejected",
+    "worker_artifact::tests::artifact_consumption::mismatched_plan_generation_and_fabricated_artifact_pin_fail_closed",
+    "worker_artifact::tests::artifact_consumption::missing_and_rolled_back_edge_heads_cannot_hide_original_receipts",
+    "worker_artifact::tests::artifact_consumption::missing_consumption_projection_does_not_fall_back_to_common_capture",
+    "worker_artifact::tests::artifact_consumption::missing_pre_effect_journal_rejects_before_any_filesystem_mutation",
+    "worker_artifact::tests::artifact_consumption::no_live_source_tree_is_reopened_for_consumption",
+    "worker_artifact::tests::artifact_consumption::old_core_cannot_mutate_but_new_core_can_read_original_receipt_history",
+    "worker_artifact::tests::artifact_consumption::optional_new_publication_preserves_old_selection_and_exact_consumed_bytes",
+    "worker_artifact::tests::artifact_consumption::original_deadline_is_not_restarted_on_an_explicit_retry",
+    "worker_artifact::tests::artifact_consumption::plain_create_and_ordinary_callback_never_implicitly_pick_dependency",
+    "worker_artifact::tests::artifact_consumption::real_worker_setup_pins_consumption_context_without_inference",
+    "worker_artifact::tests::artifact_consumption::replacement_withdrawal_and_invalidation_block_original_pin",
+    "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+    "worker_artifact::tests::artifact_consumption::stop_before_preparation_is_sticky_and_retains_owner_for_error_inspection",
+    "worker_artifact::tests::artifact_consumption::withdrawal_after_earlier_current_check_blocks_execution_and_fresh_admission",
+    "worker_artifact::tests::byte_screening_rejects_output_without_redaction_or_blob_publication",
+    "worker_artifact::tests::competing_live_owner_nonce_cannot_acknowledge_another_original_reservation",
+    "worker_artifact::tests::early_lifecycle_ack_failure_cannot_reclaim_or_read_on_new_owner",
+    "worker_artifact::tests::failed_blob_write_retries_exact_retained_manifest_without_source_reobservation",
+    "worker_artifact::tests::historical_numeric_overflow_and_wrong_full_observation_identity_fail_closed",
+    "worker_artifact::tests::integration_candidate::approved_dependency_dag_cannot_create_ordinary_workspace_without_consumption",
+    "worker_artifact::tests::integration_candidate::candidate_history_capacity_and_paging_are_explicit_and_bounded",
+    "worker_artifact::tests::integration_candidate::changed_core_fences_original_preparation_but_fresh_core_reads_history",
+    "worker_artifact::tests::integration_candidate::changed_live_trees_are_never_read_by_prepare_publish_or_open",
+    "worker_artifact::tests::integration_candidate::competing_retained_preparations_commit_one_exact_result",
+    "worker_artifact::tests::integration_candidate::concurrent_same_command_produces_one_immutable_receipt",
+    "worker_artifact::tests::integration_candidate::deletion_untracked_binary_and_executable_bytes_survive_publication_reopen",
+    "worker_artifact::tests::integration_candidate::exact_lost_ack_retry_returns_same_receipt_without_recomputation",
+    "worker_artifact::tests::integration_candidate::exact_team_baseline_pin_and_original_capture_receipt_are_required",
+    "worker_artifact::tests::integration_candidate::freezes_complete_conflicts_and_never_exposes_partial_candidate",
+    "worker_artifact::tests::integration_candidate::freezes_exact_clean_two_assignment_tree_without_execution_or_baseline_mutation",
+    "worker_artifact::tests::integration_candidate::frozen_blob_corruption_is_not_replaced_by_a_new_merge_claim",
+    "worker_artifact::tests::integration_candidate::malformed_foreign_duplicate_or_stale_pins_fail_before_preparation",
+    "worker_artifact::tests::integration_candidate::ordered_inputs_change_provenance_without_changing_clean_content",
+    "worker_artifact::tests::integration_candidate::original_prepared_result_retries_blob_failure_with_exact_inputs",
+    "worker_artifact::tests::integration_candidate::original_stop_cannot_be_rearmed_by_an_unrelated_new_token",
+    "worker_artifact::tests::integration_candidate::pinned_older_artifact_is_preserved_after_an_optional_new_version",
+    "worker_artifact::tests::integration_candidate::plan_stop_between_prepare_and_publication_blocks_fresh_commit",
+    "worker_artifact::tests::integration_candidate::preserved_later_receipt_rejects_intact_older_index_and_absent_index",
+    "worker_artifact::tests::integration_candidate::preserved_receipt_detects_missing_or_tampered_candidate_projection",
+    "worker_artifact::tests::integration_candidate::prestart_cancellation_returns_no_preparation_or_persistence",
+    "worker_artifact::tests::integration_candidate::reopen_store_authenticates_exact_historical_inputs_without_execution_revival",
+    "worker_artifact::tests::integration_candidate::same_command_changed_payload_is_rejected_after_commit",
+    "worker_artifact::tests::integration_candidate::stop_after_encrypted_staging_never_commits_on_retained_retry",
+    "worker_artifact::tests::lost_final_commit_ack_returns_original_artifact_and_settles_only_retained_claim",
+    "worker_artifact::tests::lost_manifest_ack_retains_exact_first_pass_bytes_after_source_changes",
+    "worker_artifact::tests::pending_capacity_is_bounded_and_drop_does_not_refill_or_settle",
+    "worker_artifact::tests::preliminary_observation_stop_returns_no_artifact_and_keeps_started_fence",
+    "worker_artifact::tests::preserved_later_receipts_reject_rollback_missing_journal_head_and_pending_index",
+    "worker_artifact::tests::progress_distinguishes_inert_pending_rejected_and_acknowledged_reservation",
+    "worker_artifact::tests::publishes_exact_working_bytes_and_history_without_baseline_or_execution_adoption",
+    "worker_artifact::tests::reconstructed_same_command_never_restarts_reserved_or_staged_source_reads",
+    "worker_artifact::tests::restart_history_requires_current_reader_core_and_cannot_recreate_live_owner",
+    "worker_artifact::tests::source_drift_after_authenticated_observation_is_terminal_for_original_command",
+    "worker_artifact::tests::stale_or_changed_observation_and_job_fail_before_artifact_reservation",
+    "worker_artifact::tests::strict_preliminary_output_observation_rejects_packs_redirects_and_case_metadata",
+    "worker_request::tests::complete_job_producer_native_confirmation_path_writes_exactly_one_synthetic_turn",
+    "worker_request::tests::producer_guards_plan_and_profile_changes_before_reserve_and_action",
+    "worker_request::tests::producer_history_rejects_projection_replacement_and_renderer_authority",
+    "worker_request::tests::producer_pins_plan_workspace_context_and_exact_retry_without_inference",
+    "worker_request::tests::producer_rejects_replaced_shared_snapshot_before_native_setup",
+    "worker_request::tests::producer_rejects_unqualified_configuration_before_reservation_or_intent",
+    "worker_request::tests::producer_restart_does_not_reconstruct_an_eligible_request",
+    "worker_request::tests::producer_settles_original_sealed_context_after_partial_commit_without_new_grants",
+    "worker_request::tests::worker_history_bounds_scope_cursor_and_malformed_records_without_controls",
+    "worker_request::tests::worker_history_preserves_interrupted_intent_and_original_identity_without_new_reservation",
+    "worker_request::tests::worker_history_review_without_consent_expires_and_stays_read_only_after_restart",
+    "workspace_jobs::tests::authority_change_while_keychain_waits_prevents_create",
+    "workspace_jobs::tests::cancellation_and_changed_plan_block_before_volume_effects",
+    "workspace_jobs::tests::corrupt_archive_never_provisions_and_preserves_recorded_capture",
+    "workspace_jobs::tests::inconsistent_child_command_or_lifecycle_identity_is_rejected_before_effects",
+    "workspace_jobs::tests::journals_exact_assignment_and_team_capture_before_any_effect",
+    "workspace_jobs::tests::panicking_owner_preserves_reconciliation_and_drops_held_handles",
+    "workspace_jobs::tests::renderer_cannot_supply_actor_roots_keys_or_resource_ids",
+    "workspace_jobs::tests::scoped_preparation_authenticates_capture_and_holds_workspace_without_granting_execution",
+    "workspace_jobs::tests::second_worker_cannot_silently_use_newly_selected_baseline",
+    "workspace_jobs::tests::uncertain_create_retains_original_ids_and_never_replays_on_retry_or_restart"
+  ],
+  "reports": [
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-artifact-family-final1-20260917.json",
+      "sha256": "201644b753885ed9423943dd57d1d8bfe05ba1669577abaaacaf804d68fb2d97",
+      "step": "artifact-family",
+      "exit_code": 0,
+      "passed": 55,
+      "elapsed_seconds": 105.42920398712158,
+      "log": "/tmp/codeswitchos-artifact-consumption-artifact-family-final1-20260917.log",
+      "log_sha256": "d907c062abcffa2d55d2931c1a34fb9b0f9a19435ca7e41dcef9bab36b01b84b",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+      "source_checkpoint_sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-clean-final1-20260917.json",
+      "sha256": "e3e702931fd7d2ad433ac1d4ef20549d1681c3016c22020874b30e00829d242b",
+      "step": "clean",
+      "exit_code": 0,
+      "passed": 0,
+      "elapsed_seconds": 0.534588098526001,
+      "log": "/tmp/codeswitchos-artifact-consumption-clean-final1-20260917.log",
+      "log_sha256": "c1942db2f306b6d8c0fac3c2237e817d41a9f3e0f23b31913dec0706b49f6b6a",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+      "source_checkpoint_sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-clippy-final1-20260917.json",
+      "sha256": "dfd822fd71ef33e07313d0fb1a9f358e8e0db2e16270456efecd8bbfa8461deb",
+      "step": "clippy",
+      "exit_code": 101,
+      "passed": 0,
+      "elapsed_seconds": 18.00304388999939,
+      "log": "/tmp/codeswitchos-artifact-consumption-clippy-final1-20260917.log",
+      "log_sha256": "f9f8ab55c361b7ad823bbabe867dd6a132c17e9093dbff54b20c08f771d74e30",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+      "source_checkpoint_sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-clippy-final2-20260917.json",
+      "sha256": "7604711eb09e8b4e18e077f0da2c8084fa32a25523d42404bd88f7fcbe768a23",
+      "step": "clippy",
+      "exit_code": 0,
+      "passed": 0,
+      "elapsed_seconds": 17.535094738006592,
+      "log": "/tmp/codeswitchos-artifact-consumption-clippy-final2-20260917.log",
+      "log_sha256": "fac9f6a8935db46ebd9da830a69d014550fffa9f2c6661750b4b4ee7639670f7",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v6-20260917.json",
+      "source_checkpoint_sha256": "258e491f3dc917ece85811e9b9cd42703bcd2dc6298407dc6d05b6ff0e28ec19"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-clippy-final3-20260917.json",
+      "sha256": "939876deaa6732b40e0a490fdd79f7c7e6baeaecb3b8289d215d4c056f095399",
+      "step": "clippy",
+      "exit_code": 0,
+      "passed": 0,
+      "elapsed_seconds": 17.050203800201416,
+      "log": "/tmp/codeswitchos-artifact-consumption-clippy-final3-20260917.log",
+      "log_sha256": "cf1408cb8603c582998cd6245bbe7da827d93a28957c6f96e3e61ba5641ff78c",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v7-20260917.json",
+      "source_checkpoint_sha256": "d3d2c2495d3a6e4c2becab2f320357199a6fd1eebdf8d62afca0f31257c3c4c9"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-core-final1-20260917.json",
+      "sha256": "10661c852d565c07ca9413101dae66b2e28966f7db227769468686b77c31750b",
+      "step": "core",
+      "exit_code": 0,
+      "passed": 33,
+      "elapsed_seconds": 228.75547313690186,
+      "log": "/tmp/codeswitchos-artifact-consumption-core-final1-20260917.log",
+      "log_sha256": "1101b1e3aabf5d88153608582c4a25b8a10e459d2839fcee5637586dc7b4471d",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+      "source_checkpoint_sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-fmt-final1-20260917.json",
+      "sha256": "75dd046ebea4a513e294510bca34f0ca5fc3792da7437c6cdd460cbcb9563cd8",
+      "step": "fmt",
+      "exit_code": 1,
+      "passed": 0,
+      "elapsed_seconds": 1.9194769859313965,
+      "log": "/tmp/codeswitchos-artifact-consumption-fmt-final1-20260917.log",
+      "log_sha256": "07846bf4a8241fb63d23331f91f37d62248b91496df8e22fdf57baed466bce69",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v6-20260917.json",
+      "source_checkpoint_sha256": "258e491f3dc917ece85811e9b9cd42703bcd2dc6298407dc6d05b6ff0e28ec19"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-fmt-final2-20260917.json",
+      "sha256": "8c97a603341f7ec261ee02b7a0dca99d3d70e0798413ba7d6e28af4ad54197fa",
+      "step": "fmt",
+      "exit_code": 0,
+      "passed": 0,
+      "elapsed_seconds": 1.8482208251953125,
+      "log": "/tmp/codeswitchos-artifact-consumption-fmt-final2-20260917.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v7-20260917.json",
+      "source_checkpoint_sha256": "d3d2c2495d3a6e4c2becab2f320357199a6fd1eebdf8d62afca0f31257c3c4c9"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-interruptions-final1-20260917.json",
+      "sha256": "4393bfe8714de04cee3ae779bdf73cbb81369d0a282fadfdaed3e6d3b050cfef",
+      "step": "interruptions",
+      "exit_code": 0,
+      "passed": 6,
+      "elapsed_seconds": 52.469581842422485,
+      "log": "/tmp/codeswitchos-artifact-consumption-interruptions-final1-20260917.log",
+      "log_sha256": "a80218bb4165dbf897489655a4dc2ba11ab53849e8bcafb63a0aa975f5d2e63a",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+      "source_checkpoint_sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-jobs-final1-20260917.json",
+      "sha256": "17993a62fd540ccd0f27fd7f0f65114cd57b70fe27312b9a896025286ab9c2fd",
+      "step": "jobs",
+      "exit_code": 0,
+      "passed": 10,
+      "elapsed_seconds": 31.624851942062378,
+      "log": "/tmp/codeswitchos-artifact-consumption-jobs-final1-20260917.log",
+      "log_sha256": "ef5ad4ec1f3eaa71928206f322feed5ffcf4418f3d6984c0a531b30e0c2f00e9",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+      "source_checkpoint_sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-managed-final1-20260917.json",
+      "sha256": "bda85b75eea59ec7d28fdd10f6d9ab50f758f54b727d1e8ea6d7564afc4cb647",
+      "step": "managed",
+      "exit_code": 0,
+      "passed": 10,
+      "elapsed_seconds": 32.90061092376709,
+      "log": "/tmp/codeswitchos-artifact-consumption-managed-final1-20260917.log",
+      "log_sha256": "f5c2542bd3b63de2ed2032cc381c19139437d18622217824edf5c0ab973cc3bc",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+      "source_checkpoint_sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-native-transport-final1-20260917.json",
+      "sha256": "85d313828d57c932ca9cc72d560be214c826f749193af6c258c7e0401ab8543d",
+      "step": "native-transport",
+      "exit_code": 0,
+      "passed": 15,
+      "elapsed_seconds": 20.223739862442017,
+      "log": "/tmp/codeswitchos-artifact-consumption-native-transport-final1-20260917.log",
+      "log_sha256": "6731df61a722fbd95178d34d7363263e4ee7c4f39e0fa9eb0f451a0fe2220d66",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+      "source_checkpoint_sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-native_dispatch-final1-20260917.json",
+      "sha256": "332818b5b79de913481e6b113d4f58b17fd4fa3c0a9873d22e1dd3fb625969e1",
+      "step": "native_dispatch",
+      "exit_code": 0,
+      "passed": 5,
+      "elapsed_seconds": 3.0849170684814453,
+      "log": "/tmp/codeswitchos-artifact-consumption-native_dispatch-final1-20260917.log",
+      "log_sha256": "3f733f3a46b068360a05d3f5275efef029fc54acb6b4df592080b045dfb787c3",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+      "source_checkpoint_sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-native_worker-final1-20260917.json",
+      "sha256": "3eed356b6006b1e63817252ff70356308cf5df4ac72ca29045e382a678bfa200",
+      "step": "native_worker",
+      "exit_code": 0,
+      "passed": 7,
+      "elapsed_seconds": 9.412389039993286,
+      "log": "/tmp/codeswitchos-artifact-consumption-native_worker-final1-20260917.log",
+      "log_sha256": "51a4967bac9be16da2cb351917dfb0243d51c276e769b9d29bf0d242cd3686ef",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+      "source_checkpoint_sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-silent-final1-20260917.json",
+      "sha256": "eed722302bc0448ffca9057ee6854aa6f96e3bbcabd61bd47c46c63b745e922d",
+      "step": "silent",
+      "exit_code": 0,
+      "passed": 1,
+      "elapsed_seconds": 46.986063718795776,
+      "log": "/tmp/codeswitchos-artifact-consumption-silent-final1-20260917.log",
+      "log_sha256": "0e6cf60d70a0b12c0cb4dceb8d14ccac1865ecfbcfc9d8ee913c38dc702d2dfe",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+      "source_checkpoint_sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-wire-export-final1-20260917.json",
+      "sha256": "d73774938af5f68abedf7e3a779828ea26af1edaad0b15ee6f367046b491848e",
+      "step": "wire-export",
+      "exit_code": 0,
+      "passed": 1,
+      "elapsed_seconds": 36.22194027900696,
+      "log": "/tmp/codeswitchos-artifact-consumption-wire-export-final1-20260917.log",
+      "log_sha256": "981fe395700183f10de646bb648a5f94aa0b81ab9cb2b34d3f1177597d174e82",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+      "source_checkpoint_sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-worker-request-final1-20260917.json",
+      "sha256": "0f8df158716c0d5dfb93fbd62a2dfc0d4cf84e1d65122bfc14a4384c021fa474",
+      "step": "worker-request",
+      "exit_code": 0,
+      "passed": 11,
+      "elapsed_seconds": 7.816609144210815,
+      "log": "/tmp/codeswitchos-artifact-consumption-worker-request-final1-20260917.log",
+      "log_sha256": "3d2f5f5a227a5d8e2c989d0577b9593efd58ae68529b98915d5a333640d8098a",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+      "source_checkpoint_sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+    },
+    {
+      "path": "/tmp/codeswitchos-artifact-consumption-workspace-final1-20260917.json",
+      "sha256": "01fe0a0c6ffc8405086d7c65d32a9437f578822e03211d36ebe7f79b73520639",
+      "step": "workspace",
+      "exit_code": 0,
+      "passed": 4,
+      "elapsed_seconds": 7.7131028175354,
+      "log": "/tmp/codeswitchos-artifact-consumption-workspace-final1-20260917.log",
+      "log_sha256": "79f92ff6f9c3b8a5254401b2418ec9be5bab36070eb48687a714a8bf7a4f1aa8",
+      "source_checkpoint": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+      "source_checkpoint_sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+    }
+  ],
+  "retained_earlier_logs": [
+    {
+      "label": "focused-initial",
+      "path": "/tmp/codeswitchos-artifact-consumption-focused-initial-20260917.log",
+      "sha256": "a552c5e127a02f5a270f3977ef550c41156f53795556423a62909e06a976cd7c",
+      "bytes": 123349,
+      "results": [],
+      "note": "Initial compile failure, no tests executed"
+    },
+    {
+      "label": "focused-attempt2",
+      "path": "/tmp/codeswitchos-artifact-consumption-focused-attempt2-20260917.log",
+      "sha256": "41969ed192b8082aba9889e9ac9f8e0b17c81105b5d398fdc3684420f5b3a6fb",
+      "bytes": 1588,
+      "results": [],
+      "note": "Initial compile failure, no tests executed"
+    },
+    {
+      "label": "focused-attempt3",
+      "path": "/tmp/codeswitchos-artifact-consumption-focused-attempt3-20260917.log",
+      "sha256": "f17ff1f6097e35529ebf6777b77eaa330c0031bc6b3b195ae9d9a54cc7b7c4fc",
+      "bytes": 4714,
+      "results": [
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "result": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "note": "Compile-only; wrong filter yielded zero matches"
+    },
+    {
+      "label": "focused-attempt4",
+      "path": "/tmp/codeswitchos-artifact-consumption-focused-attempt4-20260917.log",
+      "sha256": "53de80347879c3fa894ce88bf1fadcaa194b4738a556fcd94aa2ed313932a95e",
+      "bytes": 9724,
+      "results": [
+        {
+          "result": "FAILED",
+          "passed": 12,
+          "failed": 10,
+          "ignored": 0
+        }
+      ],
+      "note": null
+    },
+    {
+      "label": "focused-attempt5",
+      "path": "/tmp/codeswitchos-artifact-consumption-focused-attempt5-20260917.log",
+      "sha256": "652c0791e884d1475b02881107b13eb1d34d85ed96d32f13a15fba790077a9d3",
+      "bytes": 4237,
+      "results": [
+        {
+          "result": "FAILED",
+          "passed": 23,
+          "failed": 1,
+          "ignored": 0
+        }
+      ],
+      "note": null
+    },
+    {
+      "label": "silent-diagnostic",
+      "path": "/tmp/codeswitchos-artifact-consumption-silent-diagnostic-20260917.log",
+      "sha256": "12eb49e4dec0e9c35514923733075171ecd6e7b4dd1680db8cd0cbdbe9542c5b",
+      "bytes": 1477,
+      "results": [
+        {
+          "result": "FAILED",
+          "passed": 0,
+          "failed": 1,
+          "ignored": 0
+        }
+      ],
+      "note": null
+    },
+    {
+      "label": "silent-dedup",
+      "path": "/tmp/codeswitchos-artifact-consumption-silent-dedup-20260917.log",
+      "sha256": "3b998333c94d1fc316598acda32fc949f6b49a951141a16f012225caae8330b1",
+      "bytes": 1478,
+      "results": [
+        {
+          "result": "FAILED",
+          "passed": 0,
+          "failed": 1,
+          "ignored": 0
+        }
+      ],
+      "note": null
+    },
+    {
+      "label": "workspace",
+      "path": "/tmp/codeswitchos-artifact-consumption-workspace-20260917.log",
+      "sha256": "1ea7a277a76fe63caf431a03652006f59e38b53e51eea9900dd4f8a41912ad19",
+      "bytes": 963,
+      "results": [
+        {
+          "result": "ok",
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "note": null
+    },
+    {
+      "label": "jobs",
+      "path": "/tmp/codeswitchos-artifact-consumption-jobs-20260917.log",
+      "sha256": "f9e7b0bbccb8850f90f51132c74aea3f1c097876a7d17603f08595c8d4e9c704",
+      "bytes": 1308,
+      "results": [
+        {
+          "result": "ok",
+          "passed": 10,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "note": null
+    },
+    {
+      "label": "worker-request",
+      "path": "/tmp/codeswitchos-artifact-consumption-worker-request-20260917.log",
+      "sha256": "abcf78e44cafa304411915ed0c45403d135c045092bbf0dcaeb8c70d83c27019",
+      "bytes": 1495,
+      "results": [
+        {
+          "result": "ok",
+          "passed": 11,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "note": null
+    },
+    {
+      "label": "artifact-check-candidate",
+      "path": "/tmp/codeswitchos-artifact-consumption-artifact-check-candidate-20260917.log",
+      "sha256": "847a7e4802f4d2c906385b079ab2490e02df41aee38f37cda0a229829f8c76f1",
+      "bytes": 8503,
+      "results": [
+        {
+          "result": "FAILED",
+          "passed": 53,
+          "failed": 2,
+          "ignored": 0
+        }
+      ],
+      "note": null
+    }
+  ],
+  "provenance": {
+    "baseline": {
+      "path": "/tmp/codeswitchos-artifact-consumption-baseline-20260917.json",
+      "sha256": "4f4bf67257afda705e0510cdf702af1a97e833daad2bae852008ce2d79ba91e0"
+    },
+    "checkpoint-v5": {
+      "path": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+      "sha256": "942ca8adce29f8522bad2ed20415403fefaf57f7cad5a62f2ca417b63274eb68"
+    },
+    "checkpoint-v6": {
+      "path": "/tmp/codeswitchos-artifact-consumption-checkpoint-v6-20260917.json",
+      "sha256": "258e491f3dc917ece85811e9b9cd42703bcd2dc6298407dc6d05b6ff0e28ec19"
+    },
+    "checkpoint-v7": {
+      "path": "/tmp/codeswitchos-artifact-consumption-checkpoint-v7-20260917.json",
+      "sha256": "d3d2c2495d3a6e4c2becab2f320357199a6fd1eebdf8d62afca0f31257c3c4c9"
+    },
+    "terminal-delivery-sync": {
+      "path": "/tmp/codeswitchos-artifact-consumption-terminal-delivery-sync-20260917.json",
+      "sha256": "8f0aaec4212bb7494062e51a5c7db22688d5f955e1ec99d9cf195645ec1f955c"
+    },
+    "tested-to-final-style": {
+      "path": "/tmp/codeswitchos-artifact-consumption-tested-to-final-style-20260917.json",
+      "sha256": "475f114aa5bd9085fbcb935dcf55e09a5292a2d56555a5f031ec3d7e4303717e"
+    },
+    "interim-verification": {
+      "path": "/tmp/codeswitchos-artifact-consumption-interim-verification-20260917.json",
+      "sha256": "6d78d0b774668f727dfdd5bb242d35dfa7e10e38328844bb9a00c1e28736e999"
+    },
+    "startup-analysis": {
+      "path": "/tmp/codeswitchos-artifact-consumption-startup-analysis-20260917.md",
+      "sha256": "f5bc96c9789ce5c863af33e6fecbafdb233f37112bd4b21e9826a545b7a72c85"
+    }
+  },
+  "patch": {
+    "path": "/tmp/codeswitchos-artifact-consumption-20260917.patch",
+    "sha256": "8ffc9d1d15868c6cf985f0dae85f92d78c67a483e6f391c05bacce0ec5075c3b"
+  },
+  "wire_fixture": {
+    "path": "/tmp/codeswitchos-artifact-consumption-wire-export-final1-20260917.wire.json",
+    "sha256": "b0722697e2ef042a1258b5db3ccd8847d904786b152d9799df7f5c06a660a981",
+    "bytes": 90320,
+    "exporter_path": "/tmp/codeswitchos-artifact-consumption-wire-exporter-20260917.rs",
+    "exporter_sha256": "2fbe76286979e79f996f9b2c312806fa49db6f2d6025a08bb2a8557f64e227da",
+    "driver_path": "/tmp/codeswitchos-artifact-consumption-scoped-driver-20260917.py",
+    "driver_sha256": "f7f3d70f31df8b4cfdd8a961545c9e09bfb1817c761a7ef6c1998e17e781e3e7",
+    "temporary_overlays_restored": true,
+    "included_in_production_patch": false
+  },
+  "chronology": [
+    "150 unique functional tests and seven repeated handshake checks use frozen v5 Rust",
+    "Audit-only module/title overlays generated one exact serde fixture and were restored",
+    "Mechanical Clippy fixes formed v6; strict affected alltargets/allfeatures passed",
+    "Two formatting-only changes formed v7; whole-copy fmt and final strict alltargets/allfeatures passed",
+    "Only owned documentation verification prose changed afterward; final Rust equals v7"
+  ],
+  "limits": [
+    "No real provider/model/APFS/Keychain operations or native qualification",
+    "Existing global Prepare excludes unreleased writers; no inferred quiescence or release",
+    "First-use only; mid-work dependency/context refresh and safe updated materialization remain required",
+    "Desktop adapter tests and assembled main verification are separate",
+    "No history-to-owner reconstruction, implicit replay, baseline substitution, or check result creation"
+  ],
+  "heavy_lease": "Released directly to production_context_ui; no running handles",
+  "patch_check": {
+    "path": "/tmp/codeswitchos-artifact-consumption-patch-check-20260917.log",
+    "sha256": "61c1ebd4443179a43ed6bd8c262b16f5b59817f70008d43904e29ee6ff4c97c4",
+    "exit_code": 0,
+    "initial_patch": "/tmp/codeswitchos-artifact-consumption-initial-generated-20260917.patch",
+    "initial_patch_sha256": "4027ce8bc0d935cc22140e77f430be9b782a9a86d7dc60de608718cc5f55b5d3",
+    "initial_failure": "git apply --check rejected nine added files because generated git patch omitted new file mode headers; patch serialization corrected, no source changed"
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "export": {
+    "content": "{\"format\":\"codeswitchos.skill.v1\",\"sidecar\":{\"namespace\":\"fixture\",\"name\":\"directory\",\"version\":\"1\",\"origin\":\"Explicit synthetic directory\",\"license\":\"MIT\",\"entrypoints\":[\"SKILL.md\"],\"dependencies\":[],\"declaredPermissions\":[],\"nativeOnly\":null,\"overlayBase\":null},\"files\":[{\"path\":\".hidden\",\"class\":\"other\",\"mode\":256,\"dataBase64\":\"cHJlc2VydmVk\"},{\"path\":\"SKILL.md\",\"class\":\"instruction\",\"mode\":416,\"dataBase64\":\"IyBFeGFtcGxlClVzZSB0aGUgc2VsZWN0ZWQgcHJvamVjdC4=\"},{\"path\":\"agents/provider.yaml\",\"class\":\"providerMetadata\",\"mode\":420,\"dataBase64\":\"ZGlzcGxheV9uYW1lOiBFeGFtcGxlCg==\"},{\"path\":\"assets/image.bin\",\"class\":\"asset\",\"mode\":420,\"dataBase64\":\"AAH/\"},{\"path\":\"references/café-雪.md\",\"class\":\"reference\",\"mode\":384,\"dataBase64\":\"UmVmZXJlbmNlIGJ5dGVz\"},{\"path\":\"scripts/run.sh\",\"class\":\"script\",\"mode\":488,\"dataBase64\":\"ZXhpdCAwCg==\"}]}",
+    "contentHash": "65fbaa74487b81d8f01cc8512801deae238ad95255e3b965aa9cdc0aa669db65",
+    "effectiveEnabled": false,
+    "executionAvailable": false,
+    "fileCount": 6,
+    "rawBytes": 91,
+    "reference": {
+      "bundleHash": "cd42e607f4f41b8644e498f50499573d86bba9f2c9cee75ec16c0dd8d015e3b6",
+      "name": "directory",
+      "namespace": "fixture",
+      "version": "1"
+    }
+  },
+  "importRequest": {
+    "commandId": "37c9bfce-cd32-432c-af01-fa52a368a509",
+    "expectedRegistryRevision": 0,
+    "inputHash": "65fbaa74487b81d8f01cc8512801deae238ad95255e3b965aa9cdc0aa669db65",
+    "previewId": "58890899-0312-401b-88e2-9807c5c3be15",
+    "reference": {
+      "bundleHash": "cd42e607f4f41b8644e498f50499573d86bba9f2c9cee75ec16c0dd8d015e3b6",
+      "name": "directory",
+      "namespace": "fixture",
+      "version": "1"
+    },
+    "scope": {
+      "expectedProjectId": "4fe59132-0dbd-4042-8bf1-182abeb677e2",
+      "expectedProjectRevision": 1
+    }
+  },
+  "preview": {
+    "effectiveEnabled": false,
+    "executionAvailable": false,
+    "files": [
+      {
+        "bytes": 9,
+        "class": "other",
+        "mode": 256,
+        "path": ".hidden",
+        "sha256": "0d8da7dc169a0c12f0a6f121b819ca38b055b6e2440830f3453bb6c17d3c3106"
+      },
+      {
+        "bytes": 35,
+        "class": "instruction",
+        "mode": 416,
+        "path": "SKILL.md",
+        "sha256": "a72fe7ecd769569529c0c8ff531ab42ea76727ecd2f96397007de89883fed1bb"
+      },
+      {
+        "bytes": 22,
+        "class": "providerMetadata",
+        "mode": 420,
+        "path": "agents/provider.yaml",
+        "sha256": "7e4dd310ea69221bff143a02a65a77145a16e7ec6778ac05b0a807e615da42d6"
+      },
+      {
+        "bytes": 3,
+        "class": "asset",
+        "mode": 420,
+        "path": "assets/image.bin",
+        "sha256": "26a66b061e8f48f39927c312f25293959729eee95978e2892d49d3512a5cc092"
+      },
+      {
+        "bytes": 15,
+        "class": "reference",
+        "mode": 384,
+        "path": "references/café-雪.md",
+        "sha256": "063b4ec4cbdab87c5b1e32bc3a720e09476e0575e7d4d28578503dd658f74800"
+      },
+      {
+        "bytes": 7,
+        "class": "script",
+        "mode": 488,
+        "path": "scripts/run.sh",
+        "sha256": "28d3b9e880a77975493dc7e359144c0295a4f694cfe0af4f928c22307bc5c320"
+      }
+    ],
+    "inputHash": "65fbaa74487b81d8f01cc8512801deae238ad95255e3b965aa9cdc0aa669db65",
+    "previewId": "58890899-0312-401b-88e2-9807c5c3be15",
+    "projectId": "4fe59132-0dbd-4042-8bf1-182abeb677e2",
+    "projectRevision": 1,
+    "quarantine": true,
+    "rawBytes": 91,
+    "reference": {
+      "bundleHash": "cd42e607f4f41b8644e498f50499573d86bba9f2c9cee75ec16c0dd8d015e3b6",
+      "name": "directory",
+      "namespace": "fixture",
+      "version": "1"
+    },
+    "sidecar": {
+      "declaredPermissions": [],
+      "dependencies": [],
+      "entrypoints": [
+        "SKILL.md"
+      ],
+      "license": "MIT",
+      "name": "directory",
+      "namespace": "fixture",
+      "nativeOnly": null,
+      "origin": "Explicit synthetic directory",
+      "overlayBase": null,
+      "version": "1"
+    }
+  },
+  "previewRequest": {
+    "captureDigest": "daf430dd15a861485d88b11e2a69feec0739d29e037f200fe35176c25ba7375c",
+    "captureId": "b3478067-7185-4af4-b6d1-24a9d8f648d4",
+    "classes": [
+      {
+        "class": "other",
+        "path": ".hidden"
+      },
+      {
+        "class": "instruction",
+        "path": "SKILL.md"
+      },
+      {
+        "class": "providerMetadata",
+        "path": "agents/provider.yaml"
+      },
+      {
+        "class": "asset",
+        "path": "assets/image.bin"
+      },
+      {
+        "class": "reference",
+        "path": "references/café-雪.md"
+      },
+      {
+        "class": "script",
+        "path": "scripts/run.sh"
+      }
+    ],
+    "scope": {
+      "expectedProjectId": "4fe59132-0dbd-4042-8bf1-182abeb677e2",
+      "expectedProjectRevision": 1
+    },
+    "sidecar": {
+      "declaredPermissions": [],
+      "dependencies": [],
+      "entrypoints": [
+        "SKILL.md"
+      ],
+      "license": "MIT",
+      "name": "directory",
+      "namespace": "fixture",
+      "nativeOnly": null,
+      "origin": "Explicit synthetic directory",
+      "overlayBase": null,
+      "version": "1"
+    }
+  },
+  "receipt": {
+    "commandId": "37c9bfce-cd32-432c-af01-fa52a368a509",
+    "coreGeneration": 1,
+    "coreInstance": "db0deb1e-579b-41fb-a16f-2306273d8bcc",
+    "duplicate": false,
+    "effectiveEnabled": false,
+    "executionAvailable": false,
+    "mutation": {
+      "kind": "import",
+      "request": {
+        "commandId": "37c9bfce-cd32-432c-af01-fa52a368a509",
+        "expectedRegistryRevision": 0,
+        "inputHash": "65fbaa74487b81d8f01cc8512801deae238ad95255e3b965aa9cdc0aa669db65",
+        "previewId": "58890899-0312-401b-88e2-9807c5c3be15",
+        "reference": {
+          "bundleHash": "cd42e607f4f41b8644e498f50499573d86bba9f2c9cee75ec16c0dd8d015e3b6",
+          "name": "directory",
+          "namespace": "fixture",
+          "version": "1"
+        },
+        "scope": {
+          "expectedProjectId": "4fe59132-0dbd-4042-8bf1-182abeb677e2",
+          "expectedProjectRevision": 1
+        }
+      }
+    },
+    "projectId": "4fe59132-0dbd-4042-8bf1-182abeb677e2",
+    "registryRevision": 1,
+    "source": {
+      "commandId": "skill-registry:4fe59132-0dbd-4042-8bf1-182abeb677e2:37c9bfce-cd32-432c-af01-fa52a368a509",
+      "eventId": "1dc9386c-0d8e-4a1f-ba97-00e2866735f8",
+      "eventSequence": 3,
+      "revision": 1
+    }
+  },
+  "scope": {
+    "expectedProjectId": "4fe59132-0dbd-4042-8bf1-182abeb677e2",
+    "expectedProjectRevision": 1
+  },
+  "selection": {
+    "captureDigest": "daf430dd15a861485d88b11e2a69feec0739d29e037f200fe35176c25ba7375c",
+    "captureId": "b3478067-7185-4af4-b6d1-24a9d8f648d4",
+    "effectiveEnabled": false,
+    "executionAvailable": false,
+    "files": [
+      {
+        "bytes": 9,
+        "class": "other",
+        "mode": 256,
+        "path": ".hidden",
+        "sha256": "0d8da7dc169a0c12f0a6f121b819ca38b055b6e2440830f3453bb6c17d3c3106"
+      },
+      {
+        "bytes": 35,
+        "class": "instruction",
+        "mode": 416,
+        "path": "SKILL.md",
+        "sha256": "a72fe7ecd769569529c0c8ff531ab42ea76727ecd2f96397007de89883fed1bb"
+      },
+      {
+        "bytes": 22,
+        "class": "providerMetadata",
+        "mode": 420,
+        "path": "agents/provider.yaml",
+        "sha256": "7e4dd310ea69221bff143a02a65a77145a16e7ec6778ac05b0a807e615da42d6"
+      },
+      {
+        "bytes": 3,
+        "class": "asset",
+        "mode": 420,
+        "path": "assets/image.bin",
+        "sha256": "26a66b061e8f48f39927c312f25293959729eee95978e2892d49d3512a5cc092"
+      },
+      {
+        "bytes": 15,
+        "class": "reference",
+        "mode": 384,
+        "path": "references/café-雪.md",
+        "sha256": "063b4ec4cbdab87c5b1e32bc3a720e09476e0575e7d4d28578503dd658f74800"
+      },
+      {
+        "bytes": 7,
+        "class": "script",
+        "mode": 488,
+        "path": "scripts/run.sh",
+        "sha256": "28d3b9e880a77975493dc7e359144c0295a4f694cfe0af4f928c22307bc5c320"
+      }
+    ],
+    "nonAtomic": true,
+    "projectId": "4fe59132-0dbd-4042-8bf1-182abeb677e2",
+    "projectRevision": 1,
+    "rawBytes": 91
+  }
+}

@@ -1,0 +1,1083 @@
+{
+  "component": "Capture archive project ownership inventory",
+  "status": "verified isolated component",
+  "sourceRoot": "/tmp/codeswitchos-parallel-20260916-preview/capture-inventory",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/capture_archive.rs",
+      "baseSha256": "16087727b810d3db5463e46271ebac7eab1970d142e7be58a34ac2ded0326c22",
+      "sha256": "6ec7bf509cdee20ebd3925ffd96e158437faff54b32f03f2321a0a9f57b2a467",
+      "testedV7Sha256": "6ec7bf509cdee20ebd3925ffd96e158437faff54b32f03f2321a0a9f57b2a467"
+    },
+    {
+      "path": "crates/orchestrator/src/capture_archive/journal.rs",
+      "baseSha256": "4728e095b933269c3c6f221ba8659c49b31faa30e8d8b21c5d7174f6f73fd93e",
+      "sha256": "69bdef08a9f157809d5937c9833082e3c25dab3ba0da4bdac5e8134303fd4a33",
+      "testedV7Sha256": "69bdef08a9f157809d5937c9833082e3c25dab3ba0da4bdac5e8134303fd4a33"
+    },
+    {
+      "path": "crates/orchestrator/src/capture_archive/inventory.rs",
+      "baseSha256": null,
+      "sha256": "22e186ff79ae52fd7df67845773a68b5dbdbd9001873e565cf0d952af37a7e39",
+      "testedV7Sha256": "22e186ff79ae52fd7df67845773a68b5dbdbd9001873e565cf0d952af37a7e39"
+    },
+    {
+      "path": "crates/orchestrator/src/projects.rs",
+      "baseSha256": "c92a6c3989692fdd800753e31fbd31515dab2dd6cc811f67693cce3263fb17e2",
+      "sha256": "e5098750e41b3d2a75bc83db2b9b010232c343af8c3e0668f253ec1c84270257",
+      "testedV7Sha256": "e5098750e41b3d2a75bc83db2b9b010232c343af8c3e0668f253ec1c84270257"
+    },
+    {
+      "path": "crates/orchestrator/tests/capture_archive.rs",
+      "baseSha256": "329a38d2230057ef1e3db6b20781eabde0af9c2f6f5fbdbbb348d992cb8694e5",
+      "sha256": "b508979e8bc226b2d774e8ab259e12fc539a97f451ff4d55660a346e00f30f50",
+      "testedV7Sha256": "b508979e8bc226b2d774e8ab259e12fc539a97f451ff4d55660a346e00f30f50"
+    },
+    {
+      "path": "crates/orchestrator/tests/capture_archive/inventory.rs",
+      "baseSha256": null,
+      "sha256": "5dc44e3a306c675898251877e132c4a17a94948530b259b2e24d3eed04ec0bd9",
+      "testedV7Sha256": "5dc44e3a306c675898251877e132c4a17a94948530b259b2e24d3eed04ec0bd9"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "baseSha256": "e4f23dcbcdd81938cf9237e4e9908a91be669810ee91bc0241607b598771545c",
+      "sha256": "913d9d63be471b20ab7f7e61b61c4ce53980309dc1a9a4999e52f543d0414614",
+      "testedV7Sha256": "913d9d63be471b20ab7f7e61b61c4ce53980309dc1a9a4999e52f543d0414614"
+    },
+    {
+      "path": "crates/storage/src/inventory_scan.rs",
+      "baseSha256": "fb50f8133c61ed2dd214c0e407cb049e56559ae2e709d0e774f738c8276ae85c",
+      "sha256": "8ca01713b8a9924382fa172988b7edb485160ec4ea869639fded61b0ce6d4c27",
+      "testedV7Sha256": "8ca01713b8a9924382fa172988b7edb485160ec4ea869639fded61b0ce6d4c27"
+    },
+    {
+      "path": "crates/storage/src/inventory_tests.rs",
+      "baseSha256": "32cddb0f3d5d4039517044ca00691dcc253cb57a90baea867de901afa027e8bf",
+      "sha256": "a544f641cc6de823424fabf4cd9908b0088f2384089c00672b02a7f49dea2b74",
+      "testedV7Sha256": "a544f641cc6de823424fabf4cd9908b0088f2384089c00672b02a7f49dea2b74"
+    },
+    {
+      "path": "docs/capture-inventory.md",
+      "baseSha256": null,
+      "sha256": "a15a689fc2874df7d57ef09886a3a7dbd6504f95ee5ae4f2dfac1a19930fcc9d",
+      "testedV7Sha256": "adc4e26a8a648f92c748d0d771b828285692a5a69436dca6dd2f09feeee60a8d"
+    }
+  ],
+  "newTests": [
+    "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers",
+    "inventory::intent_owns_original_project_rows_but_pending_index_is_application_owned",
+    "inventory::staged_manifest_owns_expected_chunks_before_their_physical_publication",
+    "inventory::final_commit_owns_exact_capture_selection_journal_event_and_original_commands",
+    "inventory::fenced_publication_retains_stage_references_without_final_selection_or_receipt",
+    "inventory::discarded_final_ack_reopens_exact_mapping_without_source_access_or_new_writes",
+    "inventory::supersession_and_repeated_archive_retain_exact_old_and_shared_chunk_references",
+    "inventory::ordinary_project_revision_and_catalog_navigation_both_supply_authenticated_source",
+    "inventory::shaped_current_project_without_original_domain_events_cannot_acquire_ownership",
+    "inventory::modified_intent_head_is_not_used_to_attribute_a_new_stage_or_interruption",
+    "inventory::modified_staged_head_cannot_publish_or_reclassify_its_copied_archive",
+    "inventory::substituted_selected_publication_rejects_new_intent_even_at_matching_selection_revision",
+    "inventory::exact_legacy_publication_retry_remains_unmapped_and_does_not_reselect_or_reread",
+    "inventory::new_capture_after_legacy_selection_maps_only_new_records",
+    "inventory::legacy_staged_recovery_attributes_only_new_final_commit_with_exact_archive_bytes",
+    "inventory::legacy_incomplete_intent_maps_only_new_interruption_and_never_recaptures",
+    "inventory::missing_legacy_staged_blob_retains_references_in_new_interruption_without_backfill",
+    "inventory::fabricated_pending_head_without_original_intent_receipt_cannot_be_new_owned_progress",
+    "inventory::selected_capture_with_no_original_publication_event_cannot_seed_new_owned_intent",
+    "inventory::tests::capture_resource_bound_is_complete_in_nonpaged_and_paged_inventory",
+    "inventory::tests::capture_resource_bound_rejects_517_before_commit_and_both_readers_reject_corrupt_overflow",
+    "inventory::tests::full_capture_attribution_rolls_back_with_all_companions_before_commit",
+    "service::projects::inventory_authentication_tests::newer_primary_receipt_rejects_older_exact_navigation_head_for_new_capture",
+    "service::projects::inventory_authentication_tests::newer_navigation_receipt_rejects_older_exact_active_and_catalog_heads",
+    "service::projects::inventory_authentication_tests::newer_navigation_rejects_matching_old_primary_even_with_current_catalog",
+    "service::projects::inventory_authentication_tests::newer_navigation_rejects_matching_old_primary_when_catalog_head_is_missing"
+  ],
+  "passingUniqueNamedTests": [
+    "a_second_prepare_cannot_recreate_an_unstaged_intent_or_publish_a_fenced_preparation",
+    "binary_capture_streams_across_chunks_and_preserves_both_historical_digests",
+    "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers",
+    "capture_process_crash_child",
+    "commit_retry_uses_same_publication_and_restarted_core_must_prepare_again",
+    "concurrent_duplicate_publications_commit_once_and_changed_source_never_recaptures_original_command",
+    "concurrent_store_handles_cannot_select_two_captures_at_one_revision",
+    "corrupt_pending_archive_is_never_selected_or_recaptured_and_manifest_remains_audit_evidence",
+    "duplicate_reopens_exact_history_without_source_access_or_reselecting",
+    "failed_project_projection_read_does_not_terminalize_a_published_intent",
+    "failure_between_authenticated_precheck_and_decoder_preserves_original_publication",
+    "interrupted_later_chunk_requires_a_new_explicit_capture_and_authenticates_reused_chunks",
+    "inventory::discarded_final_ack_reopens_exact_mapping_without_source_access_or_new_writes",
+    "inventory::exact_legacy_publication_retry_remains_unmapped_and_does_not_reselect_or_reread",
+    "inventory::fabricated_pending_head_without_original_intent_receipt_cannot_be_new_owned_progress",
+    "inventory::fenced_publication_retains_stage_references_without_final_selection_or_receipt",
+    "inventory::final_commit_owns_exact_capture_selection_journal_event_and_original_commands",
+    "inventory::intent_owns_original_project_rows_but_pending_index_is_application_owned",
+    "inventory::legacy_incomplete_intent_maps_only_new_interruption_and_never_recaptures",
+    "inventory::legacy_staged_recovery_attributes_only_new_final_commit_with_exact_archive_bytes",
+    "inventory::missing_legacy_staged_blob_retains_references_in_new_interruption_without_backfill",
+    "inventory::modified_intent_head_is_not_used_to_attribute_a_new_stage_or_interruption",
+    "inventory::modified_staged_head_cannot_publish_or_reclassify_its_copied_archive",
+    "inventory::new_capture_after_legacy_selection_maps_only_new_records",
+    "inventory::ordinary_project_revision_and_catalog_navigation_both_supply_authenticated_source",
+    "inventory::selected_capture_with_no_original_publication_event_cannot_seed_new_owned_intent",
+    "inventory::shaped_current_project_without_original_domain_events_cannot_acquire_ownership",
+    "inventory::staged_manifest_owns_expected_chunks_before_their_physical_publication",
+    "inventory::substituted_selected_publication_rejects_new_intent_even_at_matching_selection_revision",
+    "inventory::supersession_and_repeated_archive_retain_exact_old_and_shared_chunk_references",
+    "inventory::tests::acknowledged_outbox_changes_preview_hash_without_losing_event_ownership",
+    "inventory::tests::altered_resource_mapping_is_rejected_against_original_command_claim",
+    "inventory::tests::arbitrarily_shared_resources_keep_every_reference_without_a_global_owner_limit",
+    "inventory::tests::bounded_writer_rejects_escaped_metadata_without_a_full_second_buffer",
+    "inventory::tests::capture_resource_bound_is_complete_in_nonpaged_and_paged_inventory",
+    "inventory::tests::capture_resource_bound_rejects_517_before_commit_and_both_readers_reject_corrupt_overflow",
+    "inventory::tests::changed_row_is_stale_and_changed_attribution_cannot_claim_another_project",
+    "inventory::tests::companion_projection_cannot_be_relabelled_from_an_older_valid_origin",
+    "inventory::tests::derived_projection_bindings_match_actual_rows_and_are_immutable_request_inputs",
+    "inventory::tests::exact_retry_is_read_only_and_changed_ownership_or_resource_rejects",
+    "inventory::tests::external_and_managed_resources_are_visible_without_claiming_physical_cleanup",
+    "inventory::tests::full_capture_attribution_rolls_back_with_all_companions_before_commit",
+    "inventory::tests::large_shared_command_proof_shortens_nonempty_pages_without_losing_events",
+    "inventory::tests::legacy_rows_stay_visible_and_unmapped_without_inferred_uuid_ownership",
+    "inventory::tests::migration_and_restore_preserve_legacy_receipts_without_inventing_inventory",
+    "inventory::tests::orphan_or_altered_search_rows_are_not_accepted_as_complete_coverage",
+    "inventory::tests::oversized_raw_row_is_rejected_before_copy_and_no_preview_is_truncated",
+    "inventory::tests::owned_rows_and_derived_search_outbox_are_covered_but_never_deletion_authority",
+    "inventory::tests::paged_inventory_traverses_more_than_ten_thousand_events_without_a_global_cap",
+    "inventory::tests::paged_scan_bounds_each_request_and_cannot_continue_after_completion",
+    "inventory::tests::paged_scan_invalidates_on_outbox_acknowledgment",
+    "inventory::tests::paged_scan_invalidates_on_same_connection_write_without_retaining_locks",
+    "inventory::tests::paged_scan_invalidates_on_second_connection_write",
+    "inventory::tests::post_commit_lost_ack_and_reopen_recover_exact_inventory_without_rewriting",
+    "inventory::tests::primary_projection_cannot_be_relabelled_from_an_older_valid_origin",
+    "inventory::tests::projection_command_event_and_inventory_rollback_atomically_before_commit",
+    "inventory::tests::shared_blob_references_include_immutable_receipts_across_projects",
+    "inventory::tests::shared_resource_group_spans_pages_and_is_published_only_when_complete",
+    "inventory::tests::unclassified_overwrite_invalidates_head_mapping_but_not_old_receipt",
+    "inventory::tests::wrong_companion_event_scope_and_noncanonical_owners_reject_before_writes",
+    "malformed_requests_fail_before_source_or_blob_io_and_capture_limits_are_enforced",
+    "pending_discovery_is_bounded_and_interruption_releases_capacity_without_source_io",
+    "pending_metadata_is_bound_to_original_command_and_current_core",
+    "process_restart_recovers_last_durable_chunk_without_source_or_new_selection",
+    "process_restart_settles_incomplete_capture_and_requires_new_user_command",
+    "project_revision_and_core_changes_after_publication_leave_no_metadata_event_outbox_or_receipt",
+    "published_but_uncommitted_blobs_have_a_recoverable_journal_not_a_selected_baseline",
+    "selected_observations_bind_full_digest_even_when_baseline_content_id_is_unchanged",
+    "service::projects::inventory_authentication_tests::newer_navigation_receipt_rejects_older_exact_active_and_catalog_heads",
+    "service::projects::inventory_authentication_tests::newer_navigation_rejects_matching_old_primary_even_with_current_catalog",
+    "service::projects::inventory_authentication_tests::newer_navigation_rejects_matching_old_primary_when_catalog_head_is_missing",
+    "service::projects::inventory_authentication_tests::newer_primary_receipt_rejects_older_exact_navigation_head_for_new_capture",
+    "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+    "service::projects::tests::canonical_duplicate_keeps_identity_and_does_not_rename_or_duplicate_project",
+    "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+    "service::projects::tests::concurrent_commands_with_one_revision_commit_only_one_selection",
+    "service::projects::tests::current_core_selection_and_catalog_revisions_fence_mutation",
+    "service::projects::tests::deletion_inventory_preserves_shared_catalog_and_excluded_repository_references",
+    "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+    "service::projects::tests::legacy_project_is_read_without_migration_and_roundtrip_preserves_its_history",
+    "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+    "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+    "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+    "service::projects::tests::scoped_search_rejects_old_project_and_old_revision_after_navigation",
+    "tampering_missing_chunks_wrong_key_and_manifest_changes_fail_closed",
+    "whole_binary_entries_are_screened_before_any_chunk_is_published_without_rewriting"
+  ],
+  "uniquePassed": 86,
+  "newPassed": 26,
+  "repeatedPassingTests": 0,
+  "retainedFailures": [
+    "three unfixed helper regressions",
+    "Clippy cmp_owned",
+    "Clippy cloned_ref_to_slice_refs and drop_non_drop"
+  ],
+  "steps": [
+    {
+      "step": "clean-attempt1",
+      "report": {
+        "path": "/tmp/codeswitchos-capture-inventory-clean-attempt1-20260917.json",
+        "sha256": "45d85a6166282402d5fabf828f317485d3212c0682dc449895ab4bd133321e64",
+        "bytes": 187005
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-capture-inventory-clean-attempt1-20260917.log",
+        "sha256": "1ce4216f04dfb7d21a03bfe175ff516f20fe33d15f070ecc612b50beabb28598",
+        "bytes": 37
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 0.6698789596557617,
+      "actualNamedResults": [],
+      "exactPassedSetMatches": true,
+      "sourceInputsStable": true,
+      "sourceVersion": "codeswitchos-capture-inventory-checkpoint-v2-20260917.json"
+    },
+    {
+      "step": "storage-inventory-attempt1",
+      "report": {
+        "path": "/tmp/codeswitchos-capture-inventory-storage-inventory-attempt1-20260917.json",
+        "sha256": "a425740962c61139b0ce80aa79320bd15009be8d95bb02500f85022522cc1fac",
+        "bytes": 193446
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-capture-inventory-storage-inventory-attempt1-20260917.log",
+        "sha256": "dbb3b908daa1f30a822abe485351473d84ad3bb32e5c443c7b811a81aadb4d3c",
+        "bytes": 3445
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 51.851763010025024,
+      "actualNamedResults": [
+        [
+          "inventory::tests::acknowledged_outbox_changes_preview_hash_without_losing_event_ownership",
+          "ok"
+        ],
+        [
+          "inventory::tests::altered_resource_mapping_is_rejected_against_original_command_claim",
+          "ok"
+        ],
+        [
+          "inventory::tests::arbitrarily_shared_resources_keep_every_reference_without_a_global_owner_limit",
+          "ok"
+        ],
+        [
+          "inventory::tests::bounded_writer_rejects_escaped_metadata_without_a_full_second_buffer",
+          "ok"
+        ],
+        [
+          "inventory::tests::capture_resource_bound_is_complete_in_nonpaged_and_paged_inventory",
+          "ok"
+        ],
+        [
+          "inventory::tests::capture_resource_bound_rejects_517_before_commit_and_both_readers_reject_corrupt_overflow",
+          "ok"
+        ],
+        [
+          "inventory::tests::changed_row_is_stale_and_changed_attribution_cannot_claim_another_project",
+          "ok"
+        ],
+        [
+          "inventory::tests::companion_projection_cannot_be_relabelled_from_an_older_valid_origin",
+          "ok"
+        ],
+        [
+          "inventory::tests::derived_projection_bindings_match_actual_rows_and_are_immutable_request_inputs",
+          "ok"
+        ],
+        [
+          "inventory::tests::exact_retry_is_read_only_and_changed_ownership_or_resource_rejects",
+          "ok"
+        ],
+        [
+          "inventory::tests::external_and_managed_resources_are_visible_without_claiming_physical_cleanup",
+          "ok"
+        ],
+        [
+          "inventory::tests::full_capture_attribution_rolls_back_with_all_companions_before_commit",
+          "ok"
+        ],
+        [
+          "inventory::tests::large_shared_command_proof_shortens_nonempty_pages_without_losing_events",
+          "ok"
+        ],
+        [
+          "inventory::tests::legacy_rows_stay_visible_and_unmapped_without_inferred_uuid_ownership",
+          "ok"
+        ],
+        [
+          "inventory::tests::migration_and_restore_preserve_legacy_receipts_without_inventing_inventory",
+          "ok"
+        ],
+        [
+          "inventory::tests::orphan_or_altered_search_rows_are_not_accepted_as_complete_coverage",
+          "ok"
+        ],
+        [
+          "inventory::tests::oversized_raw_row_is_rejected_before_copy_and_no_preview_is_truncated",
+          "ok"
+        ],
+        [
+          "inventory::tests::owned_rows_and_derived_search_outbox_are_covered_but_never_deletion_authority",
+          "ok"
+        ],
+        [
+          "inventory::tests::paged_inventory_traverses_more_than_ten_thousand_events_without_a_global_cap",
+          "ok"
+        ],
+        [
+          "inventory::tests::paged_scan_bounds_each_request_and_cannot_continue_after_completion",
+          "ok"
+        ],
+        [
+          "inventory::tests::paged_scan_invalidates_on_outbox_acknowledgment",
+          "ok"
+        ],
+        [
+          "inventory::tests::paged_scan_invalidates_on_same_connection_write_without_retaining_locks",
+          "ok"
+        ],
+        [
+          "inventory::tests::paged_scan_invalidates_on_second_connection_write",
+          "ok"
+        ],
+        [
+          "inventory::tests::post_commit_lost_ack_and_reopen_recover_exact_inventory_without_rewriting",
+          "ok"
+        ],
+        [
+          "inventory::tests::primary_projection_cannot_be_relabelled_from_an_older_valid_origin",
+          "ok"
+        ],
+        [
+          "inventory::tests::projection_command_event_and_inventory_rollback_atomically_before_commit",
+          "ok"
+        ],
+        [
+          "inventory::tests::shared_blob_references_include_immutable_receipts_across_projects",
+          "ok"
+        ],
+        [
+          "inventory::tests::shared_resource_group_spans_pages_and_is_published_only_when_complete",
+          "ok"
+        ],
+        [
+          "inventory::tests::unclassified_overwrite_invalidates_head_mapping_but_not_old_receipt",
+          "ok"
+        ],
+        [
+          "inventory::tests::wrong_companion_event_scope_and_noncanonical_owners_reject_before_writes",
+          "ok"
+        ]
+      ],
+      "exactPassedSetMatches": true,
+      "sourceInputsStable": true,
+      "sourceVersion": "codeswitchos-capture-inventory-checkpoint-v2-20260917.json"
+    },
+    {
+      "step": "max-capture-attempt1",
+      "report": {
+        "path": "/tmp/codeswitchos-capture-inventory-max-capture-attempt1-20260917.json",
+        "sha256": "b5da559d2b36d94c73890467fbf9d0bc2a95b5a9023292eee07e45cef430127d",
+        "bytes": 187211
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-capture-inventory-max-capture-attempt1-20260917.log",
+        "sha256": "ee5b46279f7cef7d2ae29c5964a506428e6574c8080e007ec2b8976897915280",
+        "bytes": 1080
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 311.7475571632385,
+      "actualNamedResults": [
+        [
+          "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers",
+          "ok"
+        ]
+      ],
+      "exactPassedSetMatches": true,
+      "sourceInputsStable": true,
+      "sourceVersion": "codeswitchos-capture-inventory-checkpoint-v2-20260917.json"
+    },
+    {
+      "step": "rollback-unfixed1",
+      "report": {
+        "path": "/tmp/codeswitchos-capture-inventory-rollback-unfixed1-20260917.json",
+        "sha256": "7f9f203031beafd699c5bf0f9b36bfafdb85f622d046fa4dcc90a63aa9f3bc48",
+        "bytes": 187833
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-capture-inventory-rollback-unfixed1-20260917.log",
+        "sha256": "24167717626887af7c13dad87f2d02e68292192bff4cfe0664a1ac34d90c7c35",
+        "bytes": 2706
+      },
+      "exitCode": 101,
+      "elapsedSeconds": 18.655071020126343,
+      "actualNamedResults": [
+        [
+          "service::projects::inventory_authentication_tests::newer_navigation_receipt_rejects_older_exact_active_and_catalog_heads",
+          "FAILED"
+        ],
+        [
+          "service::projects::inventory_authentication_tests::newer_navigation_rejects_matching_old_primary_even_with_current_catalog",
+          "FAILED"
+        ],
+        [
+          "service::projects::inventory_authentication_tests::newer_primary_receipt_rejects_older_exact_navigation_head_for_new_capture",
+          "FAILED"
+        ]
+      ],
+      "exactPassedSetMatches": false,
+      "sourceInputsStable": true,
+      "sourceVersion": "codeswitchos-capture-inventory-checkpoint-v3-unfixed-20260917.json"
+    },
+    {
+      "step": "rollback-fixed1",
+      "report": {
+        "path": "/tmp/codeswitchos-capture-inventory-rollback-fixed1-20260917.json",
+        "sha256": "98db3fe93094b5ef00d8bc9d61072ae729ffcd8b56a6bb5a84a87b735fce5f23",
+        "bytes": 187800
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-capture-inventory-rollback-fixed1-20260917.log",
+        "sha256": "2135831bc45de4dd4e0b5161dcae25c2ecc81bf0a6b8e02123575cb161ad51c3",
+        "bytes": 843
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 16.546674013137817,
+      "actualNamedResults": [
+        [
+          "service::projects::inventory_authentication_tests::newer_navigation_receipt_rejects_older_exact_active_and_catalog_heads",
+          "ok"
+        ],
+        [
+          "service::projects::inventory_authentication_tests::newer_navigation_rejects_matching_old_primary_even_with_current_catalog",
+          "ok"
+        ],
+        [
+          "service::projects::inventory_authentication_tests::newer_primary_receipt_rejects_older_exact_navigation_head_for_new_capture",
+          "ok"
+        ]
+      ],
+      "exactPassedSetMatches": true,
+      "sourceInputsStable": true,
+      "sourceVersion": "codeswitchos-capture-inventory-checkpoint-v4-20260917.json"
+    },
+    {
+      "step": "rollback-missing-fixed1",
+      "report": {
+        "path": "/tmp/codeswitchos-capture-inventory-rollback-missing-fixed1-20260917.json",
+        "sha256": "e090263f1076c16109508e499f901d6f558fc35db3f1bed047679899e442af0e",
+        "bytes": 187356
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-capture-inventory-rollback-missing-fixed1-20260917.log",
+        "sha256": "21933178b9f20a105eba5ec222b3c7a928a076cf18c935c1cc48ad6562a1f031",
+        "bytes": 575
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 16.681936979293823,
+      "actualNamedResults": [
+        [
+          "service::projects::inventory_authentication_tests::newer_navigation_rejects_matching_old_primary_when_catalog_head_is_missing",
+          "ok"
+        ]
+      ],
+      "exactPassedSetMatches": true,
+      "sourceInputsStable": true,
+      "sourceVersion": "codeswitchos-capture-inventory-checkpoint-v5-20260917.json"
+    },
+    {
+      "step": "capture-archive-attempt1",
+      "report": {
+        "path": "/tmp/codeswitchos-capture-inventory-capture-archive-attempt1-20260917.json",
+        "sha256": "36fe6bd3135166d33d00ed00ba60f29883e51dcd5ddd14d37b1c460e9441638e",
+        "bytes": 194927
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-capture-inventory-capture-archive-attempt1-20260917.log",
+        "sha256": "34df764aa075d27fbac6b4f29e9f95974fba9157f9f5de2a164f44e5d398fcbd",
+        "bytes": 4105
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 136.06671500205994,
+      "actualNamedResults": [
+        [
+          "a_second_prepare_cannot_recreate_an_unstaged_intent_or_publish_a_fenced_preparation",
+          "ok"
+        ],
+        [
+          "binary_capture_streams_across_chunks_and_preserves_both_historical_digests",
+          "ok"
+        ],
+        [
+          "capture_process_crash_child",
+          "ok"
+        ],
+        [
+          "commit_retry_uses_same_publication_and_restarted_core_must_prepare_again",
+          "ok"
+        ],
+        [
+          "concurrent_duplicate_publications_commit_once_and_changed_source_never_recaptures_original_command",
+          "ok"
+        ],
+        [
+          "concurrent_store_handles_cannot_select_two_captures_at_one_revision",
+          "ok"
+        ],
+        [
+          "corrupt_pending_archive_is_never_selected_or_recaptured_and_manifest_remains_audit_evidence",
+          "ok"
+        ],
+        [
+          "duplicate_reopens_exact_history_without_source_access_or_reselecting",
+          "ok"
+        ],
+        [
+          "failed_project_projection_read_does_not_terminalize_a_published_intent",
+          "ok"
+        ],
+        [
+          "failure_between_authenticated_precheck_and_decoder_preserves_original_publication",
+          "ok"
+        ],
+        [
+          "interrupted_later_chunk_requires_a_new_explicit_capture_and_authenticates_reused_chunks",
+          "ok"
+        ],
+        [
+          "inventory::discarded_final_ack_reopens_exact_mapping_without_source_access_or_new_writes",
+          "ok"
+        ],
+        [
+          "inventory::exact_legacy_publication_retry_remains_unmapped_and_does_not_reselect_or_reread",
+          "ok"
+        ],
+        [
+          "inventory::fabricated_pending_head_without_original_intent_receipt_cannot_be_new_owned_progress",
+          "ok"
+        ],
+        [
+          "inventory::fenced_publication_retains_stage_references_without_final_selection_or_receipt",
+          "ok"
+        ],
+        [
+          "inventory::final_commit_owns_exact_capture_selection_journal_event_and_original_commands",
+          "ok"
+        ],
+        [
+          "inventory::intent_owns_original_project_rows_but_pending_index_is_application_owned",
+          "ok"
+        ],
+        [
+          "inventory::legacy_incomplete_intent_maps_only_new_interruption_and_never_recaptures",
+          "ok"
+        ],
+        [
+          "inventory::legacy_staged_recovery_attributes_only_new_final_commit_with_exact_archive_bytes",
+          "ok"
+        ],
+        [
+          "inventory::missing_legacy_staged_blob_retains_references_in_new_interruption_without_backfill",
+          "ok"
+        ],
+        [
+          "inventory::modified_intent_head_is_not_used_to_attribute_a_new_stage_or_interruption",
+          "ok"
+        ],
+        [
+          "inventory::modified_staged_head_cannot_publish_or_reclassify_its_copied_archive",
+          "ok"
+        ],
+        [
+          "inventory::new_capture_after_legacy_selection_maps_only_new_records",
+          "ok"
+        ],
+        [
+          "inventory::ordinary_project_revision_and_catalog_navigation_both_supply_authenticated_source",
+          "ok"
+        ],
+        [
+          "inventory::selected_capture_with_no_original_publication_event_cannot_seed_new_owned_intent",
+          "ok"
+        ],
+        [
+          "inventory::shaped_current_project_without_original_domain_events_cannot_acquire_ownership",
+          "ok"
+        ],
+        [
+          "inventory::staged_manifest_owns_expected_chunks_before_their_physical_publication",
+          "ok"
+        ],
+        [
+          "inventory::substituted_selected_publication_rejects_new_intent_even_at_matching_selection_revision",
+          "ok"
+        ],
+        [
+          "inventory::supersession_and_repeated_archive_retain_exact_old_and_shared_chunk_references",
+          "ok"
+        ],
+        [
+          "malformed_requests_fail_before_source_or_blob_io_and_capture_limits_are_enforced",
+          "ok"
+        ],
+        [
+          "pending_discovery_is_bounded_and_interruption_releases_capacity_without_source_io",
+          "ok"
+        ],
+        [
+          "pending_metadata_is_bound_to_original_command_and_current_core",
+          "ok"
+        ],
+        [
+          "process_restart_recovers_last_durable_chunk_without_source_or_new_selection",
+          "ok"
+        ],
+        [
+          "process_restart_settles_incomplete_capture_and_requires_new_user_command",
+          "ok"
+        ],
+        [
+          "project_revision_and_core_changes_after_publication_leave_no_metadata_event_outbox_or_receipt",
+          "ok"
+        ],
+        [
+          "published_but_uncommitted_blobs_have_a_recoverable_journal_not_a_selected_baseline",
+          "ok"
+        ],
+        [
+          "selected_observations_bind_full_digest_even_when_baseline_content_id_is_unchanged",
+          "ok"
+        ],
+        [
+          "tampering_missing_chunks_wrong_key_and_manifest_changes_fail_closed",
+          "ok"
+        ],
+        [
+          "whole_binary_entries_are_screened_before_any_chunk_is_published_without_rewriting",
+          "ok"
+        ]
+      ],
+      "exactPassedSetMatches": true,
+      "sourceInputsStable": true,
+      "sourceVersion": "codeswitchos-capture-inventory-checkpoint-v5-20260917.json"
+    },
+    {
+      "step": "projects-attempt1",
+      "report": {
+        "path": "/tmp/codeswitchos-capture-inventory-projects-attempt1-20260917.json",
+        "sha256": "fd04a2b6944c535aa134292a11b374b09109fb4b7b636f2591fa5207e200eba7",
+        "bytes": 189779
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-capture-inventory-projects-attempt1-20260917.log",
+        "sha256": "8c421789890643e97caa5475bb093f59d1a1bd0b0c98372ed1fc76a97f2496cd",
+        "bytes": 1637
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 1.3637480735778809,
+      "actualNamedResults": [
+        [
+          "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+          "ok"
+        ],
+        [
+          "service::projects::tests::canonical_duplicate_keeps_identity_and_does_not_rename_or_duplicate_project",
+          "ok"
+        ],
+        [
+          "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+          "ok"
+        ],
+        [
+          "service::projects::tests::concurrent_commands_with_one_revision_commit_only_one_selection",
+          "ok"
+        ],
+        [
+          "service::projects::tests::current_core_selection_and_catalog_revisions_fence_mutation",
+          "ok"
+        ],
+        [
+          "service::projects::tests::deletion_inventory_preserves_shared_catalog_and_excluded_repository_references",
+          "ok"
+        ],
+        [
+          "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+          "ok"
+        ],
+        [
+          "service::projects::tests::legacy_project_is_read_without_migration_and_roundtrip_preserves_its_history",
+          "ok"
+        ],
+        [
+          "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+          "ok"
+        ],
+        [
+          "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+          "ok"
+        ],
+        [
+          "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+          "ok"
+        ],
+        [
+          "service::projects::tests::scoped_search_rejects_old_project_and_old_revision_after_navigation",
+          "ok"
+        ]
+      ],
+      "exactPassedSetMatches": true,
+      "sourceInputsStable": true,
+      "sourceVersion": "codeswitchos-capture-inventory-checkpoint-v5-20260917.json"
+    },
+    {
+      "step": "clippy-attempt1",
+      "report": {
+        "path": "/tmp/codeswitchos-capture-inventory-clippy-attempt1-20260917.json",
+        "sha256": "4fdeefd50ee43cf41b400d7eaa1a99c72ad9b9c13ab4302f242e4772175178b7",
+        "bytes": 186990
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-capture-inventory-clippy-attempt1-20260917.log",
+        "sha256": "631800cb350f466123c77d215a30ced10a1053e3ed573460e297f9262caf5f03",
+        "bytes": 1451
+      },
+      "exitCode": 101,
+      "elapsedSeconds": 11.031157970428467,
+      "actualNamedResults": [],
+      "exactPassedSetMatches": true,
+      "sourceInputsStable": true,
+      "sourceVersion": "codeswitchos-capture-inventory-checkpoint-v5-20260917.json"
+    },
+    {
+      "step": "clippy-attempt2",
+      "report": {
+        "path": "/tmp/codeswitchos-capture-inventory-clippy-attempt2-20260917.json",
+        "sha256": "367b5b00e0ddbf51e3a4bdfc59868c05e22cd310b91e7bdb72fcdaa22c237b7c",
+        "bytes": 186989
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-capture-inventory-clippy-attempt2-20260917.log",
+        "sha256": "ecc62bdac57da05c85125f7c3b632864d77b6c41169525e7db69ee592a098de4",
+        "bytes": 1600
+      },
+      "exitCode": 101,
+      "elapsedSeconds": 9.843709945678711,
+      "actualNamedResults": [],
+      "exactPassedSetMatches": true,
+      "sourceInputsStable": true,
+      "sourceVersion": "codeswitchos-capture-inventory-checkpoint-v6-20260917.json"
+    },
+    {
+      "step": "clippy-attempt3",
+      "report": {
+        "path": "/tmp/codeswitchos-capture-inventory-clippy-attempt3-20260917.json",
+        "sha256": "7f0619ee2b3ff8e8c2afa95492bd28eeaffddc75d9769007f52cdb0b48f0c4d4",
+        "bytes": 186988
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-capture-inventory-clippy-attempt3-20260917.log",
+        "sha256": "2614d9c6a3c0eb785ed22fae4dcac758ff28fa90fa04b97c0b103c5b9c35cf6a",
+        "bytes": 208
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 0.7220699787139893,
+      "actualNamedResults": [],
+      "exactPassedSetMatches": true,
+      "sourceInputsStable": true,
+      "sourceVersion": "codeswitchos-capture-inventory-checkpoint-v7-20260917.json"
+    },
+    {
+      "step": "fmt-attempt1",
+      "report": {
+        "path": "/tmp/codeswitchos-capture-inventory-fmt-attempt1-20260917.json",
+        "sha256": "a7780bd2841631d9c13780aee79f1a4d709c7e7cae477d3e510f2739fe1c00c9",
+        "bytes": 186840
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-capture-inventory-fmt-attempt1-20260917.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 1.1168909072875977,
+      "actualNamedResults": [],
+      "exactPassedSetMatches": true,
+      "sourceInputsStable": true,
+      "sourceVersion": "codeswitchos-capture-inventory-checkpoint-v7-20260917.json"
+    }
+  ],
+  "chronology": [
+    "v2: storage30 and maximum-metadata1 passed; no later storage/bound logic change.",
+    "v3-unfixed: three direct project helper rollback tests deliberately failed at helper rejection assertion, with real later immutable receipts retained.",
+    "v4: fresh attribution compares latest primary/catalog commands and rejects rolled-back or absent advisory heads; three exact regressions passed.",
+    "v5: fourth missing-catalog regression, capture39 and project12 passed; 86 unique names total with 26 new.",
+    "v6: equivalent borrowed Path comparison fixes production cmp_owned lint; original failure preserved.",
+    "v7: equivalent test slice comparison and discard of inert non-Drop CoreSession fix two test lints; explicit Store-owner service close/reopen retained. Strict all-target/all-feature Clippy and whole-copy fmt passed final Rust bytes.",
+    "final: only docs/capture-inventory.md updated after checks; final patch/bases/source hashes verified, git apply --check succeeds on unchanged main bases."
+  ],
+  "limitations": [
+    "Metadata bound fixture commits real encrypted metadata with515 distinct expected chunk references and near1MiB selection metadata; it does not allocate/encrypt/capture4GiB source data.",
+    "Rollback regressions override only scoped reads of authentic saved advisory heads while retaining later real immutable commands/events; no claim of physical SQL page rollback.",
+    "No legacy backfill, schema change, erasure, filesystem deletion authority, UI/native qualification, provider, Keychain or APFS operation.",
+    "Global pending capture index remains application-owned; original checkout remains opaque excluded OriginalRepository resource.",
+    "Component checks only; assembled-main integration and further native/GUI behavior are not claimed."
+  ],
+  "baseline": {
+    "path": "/tmp/codeswitchos-capture-inventory-baseline-20260917.json",
+    "sha256": "00c7d4326040ae996c3ccd866ce5b5e6c9ec21afebdffdbfd0cc9bca9c63f207",
+    "bytes": 92661
+  },
+  "testedCheckpoint": {
+    "path": "/tmp/codeswitchos-capture-inventory-checkpoint-v7-20260917.json",
+    "sha256": "dbcfdb5491af8bff047e9b97425e5eee74926f0755832992992dbad6a6402b34",
+    "bytes": 16580
+  },
+  "finalInputs": {
+    "path": "/tmp/codeswitchos-capture-inventory-inputs-final-20260917.json",
+    "sha256": "ea726596387e00f1841f539a0a8e73db9002f3ba9370f97373401120b864530e",
+    "bytes": 92973
+  },
+  "patch": {
+    "path": "/tmp/codeswitchos-capture-inventory-final-20260917.patch",
+    "sha256": "2004f5c78da48e184f45beb070cf35eed5c93c5b5f73600aa1bee2d9451dfe64",
+    "bytes": 82219
+  },
+  "mainBaseCheck": "all10 exact baseline matches; git apply --check exit0; main not edited",
+  "artifacts": [
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-clean-attempt1-20260917.json",
+      "sha256": "45d85a6166282402d5fabf828f317485d3212c0682dc449895ab4bd133321e64",
+      "bytes": 187005
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-clean-attempt1-20260917.log",
+      "sha256": "1ce4216f04dfb7d21a03bfe175ff516f20fe33d15f070ecc612b50beabb28598",
+      "bytes": 37
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-checkpoint-v2-20260917.json",
+      "sha256": "1b96bc8b6a44e0fcbf23cb0391a307bb2b82552869f95a2bb54c8b1053e6f9e8",
+      "bytes": 14412
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-inputs-v2-20260917.json",
+      "sha256": "6a23cde0348a4bb1f368dc7874e66c526b1a55ce3059766724ace6c245935a45",
+      "bytes": 92973
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-storage-inventory-attempt1-20260917.json",
+      "sha256": "a425740962c61139b0ce80aa79320bd15009be8d95bb02500f85022522cc1fac",
+      "bytes": 193446
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-storage-inventory-attempt1-20260917.log",
+      "sha256": "dbb3b908daa1f30a822abe485351473d84ad3bb32e5c443c7b811a81aadb4d3c",
+      "bytes": 3445
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-max-capture-attempt1-20260917.json",
+      "sha256": "b5da559d2b36d94c73890467fbf9d0bc2a95b5a9023292eee07e45cef430127d",
+      "bytes": 187211
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-max-capture-attempt1-20260917.log",
+      "sha256": "ee5b46279f7cef7d2ae29c5964a506428e6574c8080e007ec2b8976897915280",
+      "bytes": 1080
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-rollback-unfixed1-20260917.json",
+      "sha256": "7f9f203031beafd699c5bf0f9b36bfafdb85f622d046fa4dcc90a63aa9f3bc48",
+      "bytes": 187833
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-rollback-unfixed1-20260917.log",
+      "sha256": "24167717626887af7c13dad87f2d02e68292192bff4cfe0664a1ac34d90c7c35",
+      "bytes": 2706
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-checkpoint-v3-unfixed-20260917.json",
+      "sha256": "2fa0e7aabb6ea8f614dcc2f3c09c9af6bbc97dac8512a2f9397a3d9da009ebe5",
+      "bytes": 15355
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-inputs-v3-unfixed-20260917.json",
+      "sha256": "0f3226098c1df5da27367f2d19d4baf469aa156c7ac183dd67b135aa4add9469",
+      "bytes": 92973
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-rollback-fixed1-20260917.json",
+      "sha256": "98db3fe93094b5ef00d8bc9d61072ae729ffcd8b56a6bb5a84a87b735fce5f23",
+      "bytes": 187800
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-rollback-fixed1-20260917.log",
+      "sha256": "2135831bc45de4dd4e0b5161dcae25c2ecc81bf0a6b8e02123575cb161ad51c3",
+      "bytes": 843
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-checkpoint-v4-20260917.json",
+      "sha256": "d36c8f473273eabf05f5f2bdfc23e1361b0312a5da82cf5853c10dcdfcc824d1",
+      "bytes": 15553
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-inputs-v4-20260917.json",
+      "sha256": "4de8ec2177cbb7532dbb1557303ccae9dc098f8b7eb1c983c74b219ce7b5c45f",
+      "bytes": 92973
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-rollback-missing-fixed1-20260917.json",
+      "sha256": "e090263f1076c16109508e499f901d6f558fc35db3f1bed047679899e442af0e",
+      "bytes": 187356
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-rollback-missing-fixed1-20260917.log",
+      "sha256": "21933178b9f20a105eba5ec222b3c7a928a076cf18c935c1cc48ad6562a1f031",
+      "bytes": 575
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-checkpoint-v5-20260917.json",
+      "sha256": "c21c283e0298f5a25ee1a586094a40576787e1287a368378a13ce5caf66c9927",
+      "bytes": 15921
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-inputs-v5-20260917.json",
+      "sha256": "44d81d4c94ff6819e560639e8e950f813ca1489930a40574e2beaff47fbade5a",
+      "bytes": 92973
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-capture-archive-attempt1-20260917.json",
+      "sha256": "36fe6bd3135166d33d00ed00ba60f29883e51dcd5ddd14d37b1c460e9441638e",
+      "bytes": 194927
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-capture-archive-attempt1-20260917.log",
+      "sha256": "34df764aa075d27fbac6b4f29e9f95974fba9157f9f5de2a164f44e5d398fcbd",
+      "bytes": 4105
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-projects-attempt1-20260917.json",
+      "sha256": "fd04a2b6944c535aa134292a11b374b09109fb4b7b636f2591fa5207e200eba7",
+      "bytes": 189779
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-projects-attempt1-20260917.log",
+      "sha256": "8c421789890643e97caa5475bb093f59d1a1bd0b0c98372ed1fc76a97f2496cd",
+      "bytes": 1637
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-clippy-attempt1-20260917.json",
+      "sha256": "4fdeefd50ee43cf41b400d7eaa1a99c72ad9b9c13ab4302f242e4772175178b7",
+      "bytes": 186990
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-clippy-attempt1-20260917.log",
+      "sha256": "631800cb350f466123c77d215a30ced10a1053e3ed573460e297f9262caf5f03",
+      "bytes": 1451
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-clippy-attempt2-20260917.json",
+      "sha256": "367b5b00e0ddbf51e3a4bdfc59868c05e22cd310b91e7bdb72fcdaa22c237b7c",
+      "bytes": 186989
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-clippy-attempt2-20260917.log",
+      "sha256": "ecc62bdac57da05c85125f7c3b632864d77b6c41169525e7db69ee592a098de4",
+      "bytes": 1600
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-checkpoint-v6-20260917.json",
+      "sha256": "f46cc8ede4143695af7a5eea98cd42811ed5884cd5960e38dfc1a0622ac95e8d",
+      "bytes": 16247
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-inputs-v6-20260917.json",
+      "sha256": "244c72fcffdcba54d78696d40a78b2a15d03dfba6e73fc96cfc9c203d018e9fe",
+      "bytes": 92973
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-clippy-attempt3-20260917.json",
+      "sha256": "7f0619ee2b3ff8e8c2afa95492bd28eeaffddc75d9769007f52cdb0b48f0c4d4",
+      "bytes": 186988
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-clippy-attempt3-20260917.log",
+      "sha256": "2614d9c6a3c0eb785ed22fae4dcac758ff28fa90fa04b97c0b103c5b9c35cf6a",
+      "bytes": 208
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-checkpoint-v7-20260917.json",
+      "sha256": "dbcfdb5491af8bff047e9b97425e5eee74926f0755832992992dbad6a6402b34",
+      "bytes": 16580
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-inputs-v7-20260917.json",
+      "sha256": "73560adec82888347ccfd979a02d7f72ededdf861f901f3f391d8eecec3501c5",
+      "bytes": 92973
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-fmt-attempt1-20260917.json",
+      "sha256": "a7780bd2841631d9c13780aee79f1a4d709c7e7cae477d3e510f2739fe1c00c9",
+      "bytes": 186840
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-fmt-attempt1-20260917.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-baseline-20260917.json",
+      "sha256": "00c7d4326040ae996c3ccd866ce5b5e6c9ec21afebdffdbfd0cc9bca9c63f207",
+      "bytes": 92661
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-production-v1-20260917.json",
+      "sha256": "8c515c8443abd687c6ae2b121983d796011cde479e89ede7a46790f8a0fcfb57",
+      "bytes": 1118
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-inputs-final-20260917.json",
+      "sha256": "ea726596387e00f1841f539a0a8e73db9002f3ba9370f97373401120b864530e",
+      "bytes": 92973
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-driver-v6-20260917.py",
+      "sha256": "6d2cd8743c5e9834b45762f0b88db4a87988569a12a57e50e57fccccdf7197a9",
+      "bytes": 4175
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-driver-v5-20260917.py",
+      "sha256": "57d64bfee9f3a039fed8dd148ebaa9e4e1cd9f199d2701a718b03cb9eb88c7ce",
+      "bytes": 4175
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-driver-v7-20260917.py",
+      "sha256": "e531666d296a154fb1c173ec5df92940f28dabdb5bb6eb5a298f2476f89bec0f",
+      "bytes": 4175
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-driver-v2-20260917.py",
+      "sha256": "1444cb891d097590b615a0525b2a32f3c6bf78e85cd79f0c7a67cecb01954be6",
+      "bytes": 3771
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-driver-v3-unfixed-20260917.py",
+      "sha256": "7df485a0fff86ee79dcb1f1abef8c3aedec4264572d532571e8cf461c39c0601",
+      "bytes": 3787
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-driver-v4-20260917.py",
+      "sha256": "670f8522bf34316a686169b9f1807cd21c1e41fb2d711ac89a066d71d2c5e5f7",
+      "bytes": 3771
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-projects-v3-unfixed-20260917.rs",
+      "sha256": "4241d467007f9b961bfe31f6cd6da4e75961a850a3eb9829688cc23867d2f43c",
+      "bytes": 34027
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-projects-v4-20260917.rs",
+      "sha256": "ca46bc101d55e30f618ae6308237a4b9143de147112cbe568372b19fce1c9565",
+      "bytes": 34761
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-v2-20260917.patch",
+      "sha256": "b06749d098eecd9589ea6f72f93ecbf529e6b823a5435f790206c210e90939ec",
+      "bytes": 70879
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-v3-v4-helper-20260917.patch",
+      "sha256": "4d5e99b00543496c495f2690d4cafbe04ad1939c6b305cc44c38e7216e77520d",
+      "bytes": 1601
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-v5-v6-style-20260917.patch",
+      "sha256": "3bef04488e041b5191bf25f8d982fcf94aaac2e32229c4859a905ae2990f79ae",
+      "bytes": 498
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-v6-v7-style-20260917.patch",
+      "sha256": "6a0ec9e27e83e9034ff386c3aa5b9aaae801ddb0ef80aaca497a44e9d800eb88",
+      "bytes": 895
+    },
+    {
+      "path": "/tmp/codeswitchos-capture-inventory-final-20260917.patch",
+      "sha256": "2004f5c78da48e184f45beb070cf35eed5c93c5b5f73600aa1bee2d9451dfe64",
+      "bytes": 82219
+    }
+  ]
+}

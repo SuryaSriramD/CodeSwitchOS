@@ -1,0 +1,18 @@
+//! Private, one-action native-process watchdog. This crate grants no execution
+//! authority and does not qualify provider execution, billing or containment.
+//! The trusted coordinator must durably admit an action before using its helper.
+#[cfg(unix)]
+mod client;
+#[cfg(unix)]
+mod directory;
+pub mod protocol;
+#[cfg(unix)]
+pub mod qualification_canary;
+#[cfg(unix)]
+mod watchdog;
+
+#[cfg(unix)]
+pub use client::{ClientError, ClientPoll, RunnerClient, MAX_CLIENT_POLL};
+pub use protocol::*;
+#[cfg(unix)]
+pub use watchdog::serve_stdio;

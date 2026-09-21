@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-09-18",
+  "status": "packaged development build; full product incomplete",
+  "build": {
+    "path": "/tmp/codeswitchos-performance-20260918/main-build-attempt1.json",
+    "sha256": "e7c34402d03be66afbb66dd8021be7a6fd8936de3d3688d502a833c955252739",
+    "sourceCount": 1123,
+    "steps": [
+      {
+        "name": "build",
+        "command": [
+          "pnpm",
+          "desktop",
+          "build",
+          "--debug"
+        ],
+        "exitCode": 0,
+        "seconds": 71.126,
+        "log": "/tmp/codeswitchos-performance-20260918/main-build-attempt1-build.log",
+        "logSha256": "4ca8e7f3d82fac486fdbd79e5a9f65554a60184aa393a2304797aab75c10f932",
+        "rustCases": [],
+        "sourcesUnchanged": true
+      },
+      {
+        "name": "package-inspection",
+        "command": [
+          "python3",
+          "/tmp/codeswitchos-performance-20260918/inspect-package.py",
+          "/tmp/codeswitchos-performance-20260918/package-inspection.json"
+        ],
+        "exitCode": 0,
+        "seconds": 0.571,
+        "log": "/tmp/codeswitchos-performance-20260918/main-build-attempt1-package-inspection.log",
+        "logSha256": "0307363774c725e39774653a32ab24afb687e9a6e9868abc55b663d1efa01756",
+        "rustCases": [],
+        "sourcesUnchanged": true
+      }
+    ]
+  },
+  "component": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/backend-performance-component-20260918.json",
+    "sha256": "289ed8b31d2c15f9879651f45424c5d6aa49b46b2a161f5eddd9796a233f2f73",
+    "distinctRustCases": 22,
+    "newRustCases": 3
+  },
+  "packageInspection": {
+    "path": "/tmp/codeswitchos-performance-20260918/package-inspection.json",
+    "sha256": "5f657ed0485f1546e67b086040913088146b4ec7d198a72941a55e102b43c7bc",
+    "passedChecks": 28,
+    "bundle": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app",
+    "bundleFiles": {
+      "Contents/Info.plist": {
+        "sha256": "6c5e65b2de5f3e1aad9f549f06e8153b49b4d44c9a3846a3224358802b712bea",
+        "bytes": 1079,
+        "mode": 420
+      },
+      "Contents/MacOS/codeswitch-desktop": {
+        "sha256": "d09d8f7e993f40fb22dbde5bb3a2bfc2366fbbcc42bebf375c89ba047eea3220",
+        "bytes": 143936576,
+        "mode": 493
+      },
+      "Contents/MacOS/codeswitch-runner-sidecar": {
+        "sha256": "92558c928ae1e505c528d5612d00efc23c71d42702c5f9e0d192d66e945cc5cc",
+        "bytes": 2975632,
+        "mode": 448
+      },
+      "Contents/Resources/icon.icns": {
+        "sha256": "ac43335de4bf99506502888b586df9ac24d14a0def312504fb12eab04988f01c",
+        "bytes": 45261,
+        "mode": 448
+      },
+      "Contents/_CodeSignature/CodeResources": {
+        "sha256": "e54a9c22165464b21b064f23c63d115ca565004a192a67903e164629146543f7",
+        "bytes": 2675,
+        "mode": 420
+      }
+    },
+    "helperComparison": {
+      "actualSha256": "92558c928ae1e505c528d5612d00efc23c71d42702c5f9e0d192d66e945cc5cc",
+      "priorTestedSha256": "92558c928ae1e505c528d5612d00efc23c71d42702c5f9e0d192d66e945cc5cc",
+      "matchesPriorTestedBytes": true,
+      "helperExecutedDuringInspection": false
+    }
+  },
+  "qualification": {
+    "workerProducedGates": 2,
+    "workerRequiredGates": 17,
+    "readOnlySupervisorProducedGates": 2,
+    "readOnlySupervisorRequiredGates": 16,
+    "newNativeEvidence": false
+  },
+  "fullGoalComplete": false,
+  "limits": [
+    "The release backend benchmark is separate from the debug application packaging check.",
+    "No GUI, Keychain, official provider, model call or protected native experiment ran.",
+    "The benchmark does not close complete desktop performance or native qualification gates.",
+    "Frontend functional suites were unchanged and not rerun.",
+    "The app has an ad-hoc development signature; notarized distribution remains pending."
+  ]
+}

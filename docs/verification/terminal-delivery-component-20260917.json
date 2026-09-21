@@ -1,0 +1,342 @@
+{
+  "scope": "Bounded final-result delivery after watchdog cleanup; regression discovered during combined Skills/application verification",
+  "recordedAt": "2026-09-17T08:35:43.681129+00:00",
+  "problem": {
+    "receivedStdoutBytes": 81280,
+    "receivedStderrBytes": 0,
+    "inputReceipts": 3,
+    "inputClosedReceipts": 1,
+    "terminalFramePendingBytesAtEof": 73126,
+    "terminalReceived": false,
+    "helperExitCode": 1,
+    "classification": "The 200 ms terminal flush expired before the core could finish validation and drain the remaining encoded final frame; partial EOF correctly remained a protocol failure."
+  },
+  "change": {
+    "liveResultBackpressureMs": 200,
+    "oldFinalResultFlushMs": 200,
+    "newFinalResultFlushMs": 1000,
+    "finalWindowStarts": "After Session::finish cleanup attempt returns",
+    "finalLoopProcessesControls": false,
+    "runtimeHeartbeatInputAndCleanupDeadlinesChanged": false,
+    "parentFinishDeadlineMs": 2000,
+    "descendantQuiescenceClaim": false
+  },
+  "checks": {
+    "runner": {
+      "passed": 77,
+      "failed": 0,
+      "ignored": 1,
+      "resultBlocks": 10
+    },
+    "originalRestrictedCanary": {
+      "passed": 1,
+      "failed": 0
+    },
+    "strictRunnerAndOrchestratorAllTargetsAllFeaturesClippy": "passed",
+    "format": "passed"
+  },
+  "verification": {
+    "artifact": {
+      "path": "/tmp/codeswitchos-terminal-delivery-checks-20260917.json",
+      "sha256": "f13e1671a98f17b0cd313e2a4bf57bbf877bcd57e6a340da6cfebd769f744d51",
+      "bytes": 2484
+    },
+    "checks": [
+      {
+        "name": "format",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "fmt",
+          "--all"
+        ],
+        "exitCode": 0,
+        "seconds": 4.653,
+        "log": "/tmp/codeswitchos-terminal-delivery-checks-20260917-format.log",
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "runner",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-runner",
+          "--all-features",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "seconds": 55.571,
+        "log": "/tmp/codeswitchos-terminal-delivery-checks-20260917-runner.log",
+        "logSha256": "c17a3b2bf91c13670e5aa0730d5d0aaf0532f724a66d2d54fcb0dbfcd5a278f0"
+      },
+      {
+        "name": "canary",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-features",
+          "--lib",
+          "experiment_workspace::native::restricted_canary::tests::actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_complete",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "seconds": 37.274,
+        "log": "/tmp/codeswitchos-terminal-delivery-checks-20260917-canary.log",
+        "logSha256": "792d0a60132158a3201461facb615955a2b1369b62d553082ce34fb9bfa63b92"
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "clippy",
+          "-p",
+          "codeswitch-runner",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-targets",
+          "--all-features",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exitCode": 0,
+        "seconds": 19.666,
+        "log": "/tmp/codeswitchos-terminal-delivery-checks-20260917-clippy.log",
+        "logSha256": "a440485b2489590736504cf58a8ad97aee00a7e5d5506336f012876fe999c278"
+      },
+      {
+        "name": "fmt-check",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "fmt",
+          "--all",
+          "--",
+          "--check"
+        ],
+        "exitCode": 0,
+        "seconds": 4.263,
+        "log": "/tmp/codeswitchos-terminal-delivery-checks-20260917-fmt-check.log",
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  },
+  "sourceDelta": {
+    "crates/orchestrator/src/experiment_restricted_canary_tests.rs": {
+      "before": "f095fb6bc8f5ecbd48203870ed5dadf5d0a31d1eeafb1a7190fdd74eb78b844f",
+      "after": "78c9702b1f005d031d2c299fd41dce66fe46fa440eba3fef0e7eb4bc67c68d9d"
+    },
+    "crates/runner/src/watchdog.rs": {
+      "before": "ea10f375d7f42a4f8723953911e9cb867db481b9271befb849e5b8a3a943ac0b",
+      "after": "514486343a5b3474f6b8b19b58deefbbb8bb899125f38a158c6f9dbdd5d462da"
+    },
+    "crates/runner/tests/duplex.rs": {
+      "before": "eee4d6c28316ea957e15dcabe9653f0ac7c10907b82449d0ed486a426610a3f3",
+      "after": "b67063403c566847fa8ec55c5ab4eebf8af9adb059b6695f71bf319db41811f0"
+    }
+  },
+  "sourceDeltaManifest": {
+    "path": "/tmp/codeswitchos-terminal-delivery-source-20260917.json",
+    "sha256": "a8a46c11a3d40d5c5ec5d48691db941da7b23961e177820c647b67a6203be0bd",
+    "bytes": 647
+  },
+  "sourceHashesVerifiedAfterChecks": true,
+  "temporaryDiagnosticsRestoredExactly": true,
+  "doc": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/runner-design.md",
+    "sha256": "2dd73a64d08a764556fe2e497d370fb600ba9b6309eaf4359ad5c633b438570d",
+    "bytes": 20336
+  },
+  "regressionBeforeFix": {
+    "red300ms": {
+      "path": "/tmp/codeswitchos-terminal-reader-gap-red-300ms-20260917.log",
+      "sha256": "fe42f9dc4e17ca3c8501172f2a98462445f4fcc8478f5d42f23c4a23c9cd0dad",
+      "bytes": 953
+    },
+    "earlier350ms": {
+      "path": "/tmp/codeswitchos-terminal-reader-gap-red-20260917.log",
+      "sha256": "0ce328364a3458f132fb489f6d621d1de0f518d1ff9697739b6500897bbb7fbe",
+      "bytes": 953
+    },
+    "finalGapMs": 300,
+    "configuredHeartbeatMs": 500,
+    "newCaseIncludedInRunnerTotal": true
+  },
+  "retainedFailures": {
+    "combinedAttempt": {
+      "path": "/tmp/codeswitchos-skills-desktop-assembled-20260917-pipeline.json",
+      "sha256": "7f8e307bf2686d52b05b2b338d401458a9951d2632c3420e79d915b2b3dad296",
+      "bytes": 1603
+    },
+    "combinedChecks": [
+      {
+        "name": "local-clean",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "clean",
+          "-p",
+          "codeswitch-orchestrator",
+          "-p",
+          "codeswitch-storage",
+          "-p",
+          "codeswitch-workspace",
+          "-p",
+          "codeswitch-desktop",
+          "-p",
+          "codeswitch-providers",
+          "-p",
+          "codeswitch-runner"
+        ],
+        "exitCode": 0,
+        "seconds": 0.88,
+        "log": "/tmp/codeswitchos-skills-desktop-assembled-20260917-local-clean.log",
+        "logSha256": "b4f2dbe7fdbd721fe1653ae591ee35772c406561018fd260ca779c0e6686b931"
+      },
+      {
+        "name": "runner-build",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "build",
+          "-p",
+          "codeswitch-runner"
+        ],
+        "exitCode": 0,
+        "seconds": 3.784,
+        "log": "/tmp/codeswitchos-skills-desktop-assembled-20260917-runner-build.log",
+        "logSha256": "b257cd1370037a63112867e1c76aa34b3817efa8f385534715321cb2272279c7"
+      },
+      {
+        "name": "rust",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "--workspace",
+          "--all-features",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 101,
+        "seconds": 738.153,
+        "log": "/tmp/codeswitchos-skills-desktop-assembled-20260917-rust.log",
+        "logSha256": "d89e73f804d607bdefce84c0826afd4197dad9b3a18a7f00da8d5155ad252d64"
+      }
+    ],
+    "rustOutcome": {
+      "desktopUnitPassed": 109,
+      "orchestratorUnitPassed": 620,
+      "orchestratorUnitFailed": 1,
+      "orchestratorUnitIgnored": 1,
+      "laterWorkspaceTargetsExecuted": false
+    },
+    "unchangedExactRetry": {
+      "artifact": {
+        "path": "/tmp/codeswitchos-skills-desktop-wide-output-retry-20260917.json",
+        "sha256": "86aff19c872cafdec3b799b45ce3400db74eeaf6b3d0475a3764d3aef45ca839",
+        "bytes": 620
+      },
+      "check": {
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-features",
+          "--lib",
+          "experiment_workspace::native::restricted_canary::tests::actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_complete",
+          "--",
+          "--exact",
+          "--test-threads=1",
+          "--nocapture"
+        ],
+        "exitCode": 101,
+        "seconds": 44.02,
+        "log": "/tmp/codeswitchos-skills-desktop-wide-output-retry-20260917.log",
+        "logSha256": "fa021f8875253c47f5867b792ea04af94375a44414f29a18a7815dddf459a993",
+        "sourcesUnchanged": true,
+        "sourceCount": 485
+      }
+    },
+    "recordDiagnostic": {
+      "path": "/tmp/codeswitchos-skills-desktop-wide-output-diagnostic-20260917.json",
+      "sha256": "214a4157997ebf43d997333b8029a361af089a164d7c0c6dc6045c6db75fc1a9",
+      "bytes": 663
+    },
+    "transportDiagnostic": {
+      "path": "/tmp/codeswitchos-skills-desktop-wide-output-transport-diagnostic-20260917.json",
+      "sha256": "b61999afa23aea1c6b96b7a91c67c75c1c9acdbbd6a75eb436ca8225fd3aae9c",
+      "bytes": 902
+    },
+    "partialEofDiagnostic": {
+      "artifact": {
+        "path": "/tmp/codeswitchos-skills-desktop-wide-output-eof-diagnostic-20260917.json",
+        "sha256": "bf376256790be36f0b08d4ad323770859fceef3c94a39f71b4a92674519161c6",
+        "bytes": 999
+      },
+      "check": {
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-features",
+          "--lib",
+          "experiment_workspace::native::restricted_canary::tests::actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_complete",
+          "--",
+          "--exact",
+          "--test-threads=1",
+          "--nocapture"
+        ],
+        "exitCode": 101,
+        "seconds": 38.018,
+        "log": "/tmp/codeswitchos-skills-desktop-wide-output-eof-diagnostic-20260917.log",
+        "logSha256": "c3e1e0cfc79d3c858453ba1ba3fc91d5c26eab6e03d204772169b3eefd00cce7",
+        "diagnosticOnly": true,
+        "sourceFiles": {
+          "crates/runner/src/client.rs": "a96d3bc8157f84c1225c00bf627b8069c0b508fcc78c662ce045b71af4d8dbee",
+          "crates/orchestrator/src/experiment_restricted_canary_tests.rs": "78c9702b1f005d031d2c299fd41dce66fe46fa440eba3fef0e7eb4bc67c68d9d",
+          "crates/orchestrator/src/experiment_restricted_owner.rs": "0d8cd9e6cc1b9d54578f54748fed4af18ed82dd5f67644d1f08f81b453e3f038"
+        }
+      }
+    }
+  },
+  "previousCompleteSnapshot": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/candidate-context-integration-20260917.json",
+    "sha256": "a17d329188112c1dad25a405f6119458397b4069adaa058ccdb2b036d961824c",
+    "bytes": 77921
+  },
+  "nativeQualification": {
+    "passed": 2,
+    "total": 17
+  },
+  "productionExecutionAvailable": false,
+  "limits": [
+    "The complete application suite, frontend checks and desktop bundle have not yet been rerun after this correction. The latest complete snapshot remains1378Rust/652frontend.",
+    "The 77 runner cases and one canary overlap existing tests and are not added to full application totals.",
+    "Synthetic process fixtures prove these transport boundaries, not provider containment, account/billing eligibility or a live agent journey.",
+    "The pinned V1-V5 research helper/runtime artifacts are preserved; their prior observations are not updated by rebuilding the ordinary development helper."
+  ]
+}

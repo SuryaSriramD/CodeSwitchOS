@@ -1,0 +1,305 @@
+{
+  "cases": [
+    {
+      "name": "emptyCatalog",
+      "request": {
+        "expectedProjectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "expectedProjectRevision": 1
+      },
+      "response": {
+        "conversations": [],
+        "executionAvailable": false,
+        "limit": 64,
+        "projectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "projectRevision": 1,
+        "revision": 0,
+        "selectedConversationId": null,
+        "selectionRevision": 0
+      }
+    },
+    {
+      "name": "createFirst",
+      "request": {
+        "commandId": "38f81eea-4f01-436e-85e0-7cd0dd53aad1",
+        "expectedCatalogRevision": 0,
+        "expectedConversationId": null,
+        "expectedProjectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "expectedProjectRevision": 1,
+        "expectedSelectionRevision": 0,
+        "operation": {
+          "kind": "create",
+          "objective": "Implement the backend",
+          "supervisorProvider": "codex",
+          "title": "Backend café"
+        }
+      },
+      "response": {
+        "catalogRevision": 1,
+        "commandId": "38f81eea-4f01-436e-85e0-7cd0dd53aad1",
+        "conversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+        "duplicate": false,
+        "executionAvailable": false,
+        "operation": "create",
+        "projectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "reservationPersisted": true,
+        "selectedConversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+        "selectionRevision": 1,
+        "teamId": "5b48889c-53ba-4cd0-a8ce-5054d088bf45"
+      }
+    },
+    {
+      "name": "firstCatalog",
+      "request": {
+        "expectedProjectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "expectedProjectRevision": 1
+      },
+      "response": {
+        "conversations": [
+          {
+            "conversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+            "planState": "registered",
+            "teamId": "5b48889c-53ba-4cd0-a8ce-5054d088bf45",
+            "title": "Backend café",
+            "titleRedacted": false
+          }
+        ],
+        "executionAvailable": false,
+        "limit": 64,
+        "projectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "projectRevision": 1,
+        "revision": 1,
+        "selectedConversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+        "selectionRevision": 1
+      }
+    },
+    {
+      "name": "createSecond",
+      "request": {
+        "commandId": "8f080d9d-682a-47e2-8f00-1afa59a7e15a",
+        "expectedCatalogRevision": 1,
+        "expectedConversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+        "expectedProjectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "expectedProjectRevision": 1,
+        "expectedSelectionRevision": 1,
+        "operation": {
+          "kind": "create",
+          "objective": "Implement the frontend",
+          "supervisorProvider": "claude",
+          "title": "Frontend 雪"
+        }
+      },
+      "response": {
+        "catalogRevision": 2,
+        "commandId": "8f080d9d-682a-47e2-8f00-1afa59a7e15a",
+        "conversationId": "69bfdedd-df87-4865-92f7-d09df31915d5",
+        "duplicate": false,
+        "executionAvailable": false,
+        "operation": "create",
+        "projectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "reservationPersisted": true,
+        "selectedConversationId": "69bfdedd-df87-4865-92f7-d09df31915d5",
+        "selectionRevision": 2,
+        "teamId": "0dd02697-735c-44f0-b1e8-6e1617eb5c61"
+      }
+    },
+    {
+      "name": "secondCatalog",
+      "request": {
+        "expectedProjectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "expectedProjectRevision": 1
+      },
+      "response": {
+        "conversations": [
+          {
+            "conversationId": "69bfdedd-df87-4865-92f7-d09df31915d5",
+            "planState": "registered",
+            "teamId": "0dd02697-735c-44f0-b1e8-6e1617eb5c61",
+            "title": "Frontend 雪",
+            "titleRedacted": false
+          },
+          {
+            "conversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+            "planState": "registered",
+            "teamId": "5b48889c-53ba-4cd0-a8ce-5054d088bf45",
+            "title": "Backend café",
+            "titleRedacted": false
+          }
+        ],
+        "executionAvailable": false,
+        "limit": 64,
+        "projectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "projectRevision": 1,
+        "revision": 2,
+        "selectedConversationId": "69bfdedd-df87-4865-92f7-d09df31915d5",
+        "selectionRevision": 2
+      }
+    },
+    {
+      "name": "selectFirst",
+      "request": {
+        "commandId": "379e6555-5ab4-4056-9bff-ce852116e577",
+        "expectedCatalogRevision": 2,
+        "expectedConversationId": "69bfdedd-df87-4865-92f7-d09df31915d5",
+        "expectedProjectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "expectedProjectRevision": 1,
+        "expectedSelectionRevision": 2,
+        "operation": {
+          "conversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+          "kind": "select"
+        }
+      },
+      "response": {
+        "catalogRevision": 3,
+        "commandId": "379e6555-5ab4-4056-9bff-ce852116e577",
+        "conversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+        "duplicate": false,
+        "executionAvailable": false,
+        "operation": "select",
+        "projectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "reservationPersisted": true,
+        "selectedConversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+        "selectionRevision": 3,
+        "teamId": "5b48889c-53ba-4cd0-a8ce-5054d088bf45"
+      }
+    },
+    {
+      "name": "renameSecond",
+      "request": {
+        "commandId": "1acc5516-fff2-4360-b6c3-06b1291a5dc7",
+        "expectedCatalogRevision": 3,
+        "expectedConversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+        "expectedProjectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "expectedProjectRevision": 1,
+        "expectedSelectionRevision": 3,
+        "operation": {
+          "conversationId": "69bfdedd-df87-4865-92f7-d09df31915d5",
+          "kind": "rename",
+          "title": "Frontend revised"
+        }
+      },
+      "response": {
+        "catalogRevision": 4,
+        "commandId": "1acc5516-fff2-4360-b6c3-06b1291a5dc7",
+        "conversationId": "69bfdedd-df87-4865-92f7-d09df31915d5",
+        "duplicate": false,
+        "executionAvailable": false,
+        "operation": "rename",
+        "projectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "reservationPersisted": true,
+        "selectedConversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+        "selectionRevision": 3,
+        "teamId": "0dd02697-735c-44f0-b1e8-6e1617eb5c61"
+      }
+    },
+    {
+      "name": "duplicateSecondCreate",
+      "request": {
+        "commandId": "8f080d9d-682a-47e2-8f00-1afa59a7e15a",
+        "expectedCatalogRevision": 1,
+        "expectedConversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+        "expectedProjectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "expectedProjectRevision": 1,
+        "expectedSelectionRevision": 1,
+        "operation": {
+          "kind": "create",
+          "objective": "Implement the frontend",
+          "supervisorProvider": "claude",
+          "title": "Frontend 雪"
+        }
+      },
+      "response": {
+        "catalogRevision": 2,
+        "commandId": "8f080d9d-682a-47e2-8f00-1afa59a7e15a",
+        "conversationId": "69bfdedd-df87-4865-92f7-d09df31915d5",
+        "duplicate": true,
+        "executionAvailable": false,
+        "operation": "create",
+        "projectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "reservationPersisted": true,
+        "selectedConversationId": "69bfdedd-df87-4865-92f7-d09df31915d5",
+        "selectionRevision": 2,
+        "teamId": "0dd02697-735c-44f0-b1e8-6e1617eb5c61"
+      }
+    },
+    {
+      "name": "recoverSecondCreate",
+      "request": {
+        "commandId": "8f080d9d-682a-47e2-8f00-1afa59a7e15a",
+        "expectedCatalogRevision": 1,
+        "expectedConversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+        "expectedProjectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "expectedProjectRevision": 1,
+        "expectedSelectionRevision": 1,
+        "operation": {
+          "kind": "create",
+          "objective": "Implement the frontend",
+          "supervisorProvider": "claude",
+          "title": "Frontend 雪"
+        }
+      },
+      "response": {
+        "catalogRevision": 2,
+        "commandId": "8f080d9d-682a-47e2-8f00-1afa59a7e15a",
+        "conversationId": "69bfdedd-df87-4865-92f7-d09df31915d5",
+        "duplicate": true,
+        "executionAvailable": false,
+        "operation": "create",
+        "projectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "reservationPersisted": true,
+        "selectedConversationId": "69bfdedd-df87-4865-92f7-d09df31915d5",
+        "selectionRevision": 2,
+        "teamId": "0dd02697-735c-44f0-b1e8-6e1617eb5c61"
+      }
+    },
+    {
+      "name": "finalCatalog",
+      "request": {
+        "expectedProjectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "expectedProjectRevision": 1
+      },
+      "response": {
+        "conversations": [
+          {
+            "conversationId": "69bfdedd-df87-4865-92f7-d09df31915d5",
+            "planState": "registered",
+            "teamId": "0dd02697-735c-44f0-b1e8-6e1617eb5c61",
+            "title": "Frontend revised",
+            "titleRedacted": false
+          },
+          {
+            "conversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+            "planState": "registered",
+            "teamId": "5b48889c-53ba-4cd0-a8ce-5054d088bf45",
+            "title": "Backend café",
+            "titleRedacted": false
+          }
+        ],
+        "executionAvailable": false,
+        "limit": 64,
+        "projectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "projectRevision": 1,
+        "revision": 4,
+        "selectedConversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+        "selectionRevision": 3
+      }
+    },
+    {
+      "name": "absentReceipt",
+      "request": {
+        "commandId": "b575dfaa-2305-436c-892a-cd181cab9f9a",
+        "expectedCatalogRevision": 4,
+        "expectedConversationId": "ff7eabcd-8bc6-4592-a30a-58778863bcd6",
+        "expectedProjectId": "146edc9b-27dd-49a3-9d3f-f2dce57023a6",
+        "expectedProjectRevision": 1,
+        "expectedSelectionRevision": 3,
+        "operation": {
+          "conversationId": "69bfdedd-df87-4865-92f7-d09df31915d5",
+          "kind": "select"
+        }
+      },
+      "response": null
+    }
+  ],
+  "schema": 1,
+  "source": "encrypted-native-conversation-test"
+}

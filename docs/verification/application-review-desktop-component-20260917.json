@@ -1,0 +1,356 @@
+{
+  "component": "saved application-review native desktop owner/broker",
+  "date": "20260917",
+  "status": "39 unique scoped native tests passed, strict desktop all-target/all-feature Clippy and whole-copy format check passed",
+  "root": "/tmp/codeswitchos-parallel-20260916-preview/application-review-desktop",
+  "owned": [
+    {
+      "path": "apps/desktop/src-tauri/src/integration_application_reviews.rs",
+      "base_sha256": null,
+      "sha256": "83882fd4ac42e81509bea9df6960d61e3c88a7af70077b5a06e0a06a68456ad0",
+      "bytes": 42802,
+      "snapshot": "/tmp/codeswitchos-application-review-desktop-source-v3-20260917/apps/desktop/src-tauri/src/integration_application_reviews.rs",
+      "current_main_base_sha256": null
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_application_reviews_types.rs",
+      "base_sha256": null,
+      "sha256": "d14092fda7fd91f14d4338b6019b8ac7f2dc961dba1008f2d22315e8131fc2ce",
+      "bytes": 8434,
+      "snapshot": "/tmp/codeswitchos-application-review-desktop-source-v3-20260917/apps/desktop/src-tauri/src/integration_application_reviews_types.rs",
+      "current_main_base_sha256": null
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_application_reviews_tests.rs",
+      "base_sha256": null,
+      "sha256": "21b73cd02b5698e4f47f884b025299ce7e155107305c63ee9bcbce6511545765",
+      "bytes": 42970,
+      "snapshot": "/tmp/codeswitchos-application-review-desktop-source-v3-20260917/apps/desktop/src-tauri/src/integration_application_reviews_tests.rs",
+      "current_main_base_sha256": null
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_candidates.rs",
+      "base_sha256": "24d73eed31c353ecefb6b24a58d917dae58e937feeaf84d7c7f09be6ded80ff8",
+      "sha256": "56f287a70731d0a97d8e2e719881642ea3c59646ed6bc65ae76015762b73dadc",
+      "bytes": 36169,
+      "snapshot": "/tmp/codeswitchos-application-review-desktop-source-v3-20260917/apps/desktop/src-tauri/src/integration_candidates.rs",
+      "current_main_base_sha256": "24d73eed31c353ecefb6b24a58d917dae58e937feeaf84d7c7f09be6ded80ff8"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "base_sha256": "742eaa11b6c7fb3186cf4a3d5b3c7817434d51f57322dcdc4893ff840a9d6135",
+      "sha256": "bf5fe114128f06bd417fb5c1f1030cdd7bfd49d6fd0c997ab1bad74c43a13882",
+      "bytes": 42742,
+      "snapshot": "/tmp/codeswitchos-application-review-desktop-source-v3-20260917/apps/desktop/src-tauri/src/lib.rs",
+      "current_main_base_sha256": "742eaa11b6c7fb3186cf4a3d5b3c7817434d51f57322dcdc4893ff840a9d6135"
+    },
+    {
+      "path": "docs/integration-application-review-desktop.md",
+      "base_sha256": null,
+      "sha256": "920e92f2e962538d1a8ecebf40c4dfd4e78172e24b0305572965d93f09b47e24",
+      "bytes": 6403,
+      "snapshot": "/tmp/codeswitchos-application-review-desktop-source-v3-20260917/docs/integration-application-review-desktop.md",
+      "current_main_base_sha256": null
+    }
+  ],
+  "functional_source": {
+    "path": "/tmp/codeswitchos-application-review-desktop-checkpoint-v2-20260917.json",
+    "sha256": "a4d875c0026879e0900ff7c593e70c52b790da2ae6c00dd54b665075c1e5ff1b",
+    "bytes": 9552
+  },
+  "final_source": {
+    "path": "/tmp/codeswitchos-application-review-desktop-checkpoint-v3-20260917.json",
+    "sha256": "28da10bc284d5acf9b68a3f16894c8b4b745116b4307e45b1bb28a21efa2f25c",
+    "bytes": 10163
+  },
+  "source_phases": {
+    "functional": "v2 source:16 new real/broker tests +23 existing candidate tests; actual encrypted public-service wire emitted by existing journey test",
+    "final": "v3 changes only cfg(test) hook spelling via equivalent ReviewHook alias; strict all-target compilation and fmt pass on final bytes; no repeated functional run",
+    "docs": "same docs bytes through v2 functional and v3 strict; no post-check doc changes"
+  },
+  "unique_passing_tests": [
+    "integration_candidates::application_reviews::tests::saved_review_desktop_cached_classification_is_frozen_and_new_id_observes_again",
+    "integration_candidates::application_reviews::tests::saved_review_desktop_deadline_and_request_bounds_never_rearm",
+    "integration_candidates::application_reviews::tests::saved_review_desktop_deadline_atomic_before_stop_reply_confirms_sticky_stop_once",
+    "integration_candidates::application_reviews::tests::saved_review_desktop_decimal_identity_mapping_preserves_full_u64",
+    "integration_candidates::application_reviews::tests::saved_review_desktop_history_shutdown_between_preflight_and_registration_rejects_original_read",
+    "integration_candidates::application_reviews::tests::saved_review_desktop_inspection_reports_actual_missing_blob_without_resume",
+    "integration_candidates::application_reviews::tests::saved_review_desktop_lost_prepare_reply_retains_exact_single_original_sample",
+    "integration_candidates::application_reviews::tests::saved_review_desktop_page_limit_covers_worst_case_escaped_metadata_shape",
+    "integration_candidates::application_reviews::tests::saved_review_desktop_read_identity_and_stop_do_not_wait_for_data_lock",
+    "integration_candidates::application_reviews::tests::saved_review_desktop_real_blob_failure_retry_preserves_original_sample",
+    "integration_candidates::application_reviews::tests::saved_review_desktop_real_encrypted_prepare_reopen_classify_and_wire_roundtrip",
+    "integration_candidates::application_reviews::tests::saved_review_desktop_restart_history_and_cursor_are_data_only_and_core_bound",
+    "integration_candidates::application_reviews::tests::saved_review_desktop_shutdown_atomic_before_read_stop_reply_confirms_sticky_stop_once",
+    "integration_candidates::application_reviews::tests::saved_review_desktop_stop_before_runtime_capture_is_independent_and_idempotent",
+    "integration_candidates::application_reviews::tests::saved_review_desktop_stopped_incomplete_history_never_restores_owner",
+    "integration_candidates::application_reviews::tests::saved_review_desktop_worker_reservations_survive_until_actual_work_drops",
+    "integration_candidates::tests::abandoned_destination_await_keeps_actual_worker_reservations_until_exit",
+    "integration_candidates::tests::actual_core_request_roundtrips_through_native_ipc_without_relabeling",
+    "integration_candidates::tests::actual_destination_wire_requests_bind_native_pages_to_the_original_candidate",
+    "integration_candidates::tests::completed_owner_can_never_be_restarted_by_retry",
+    "integration_candidates::tests::destination_cannot_displace_original_creation_or_another_in_progress_read",
+    "integration_candidates::tests::destination_ipc_never_accepts_a_renderer_path_or_duplicate_identity",
+    "integration_candidates::tests::destination_page_requires_candidate_merge_and_observation_identity",
+    "integration_candidates::tests::destination_shutdown_reaches_the_original_in_progress_observation",
+    "integration_candidates::tests::destination_stop_after_terminal_read_does_not_create_a_sample",
+    "integration_candidates::tests::destination_stop_bypasses_read_and_sample_locks_and_uses_exact_original_token",
+    "integration_candidates::tests::destination_stop_is_registered_before_background_work_can_begin",
+    "integration_candidates::tests::duplicate_inspection_identity_fields_are_rejected",
+    "integration_candidates::tests::flat_inspection_request_accepts_only_exact_identity_and_page_fields",
+    "integration_candidates::tests::inspection_cannot_displace_an_unresolved_creation",
+    "integration_candidates::tests::inspection_is_single_flight_and_shutdown_cancels_construction_token",
+    "integration_candidates::tests::metadata_counting_rejects_oversized_and_escaped_input_without_payload_buffer",
+    "integration_candidates::tests::native_saved_summary_keeps_actual_core_receipt_and_remains_inert",
+    "integration_candidates::tests::original_request_is_retained_under_originating_project",
+    "integration_candidates::tests::read_lane_releases_after_error_without_buffering_requests",
+    "integration_candidates::tests::retry_requires_the_exact_retained_request_and_one_pending_ack",
+    "integration_candidates::tests::shutdown_stops_all_original_tokens_and_does_not_clear_retained_summaries",
+    "integration_candidates::tests::stop_reaches_original_token_even_when_retry_mailbox_is_full",
+    "integration_candidates::tests::stop_then_finish_is_terminal_without_claiming_saved_result"
+  ],
+  "new_test_count": 16,
+  "affected_existing_test_count": 23,
+  "audit_repeats": 0,
+  "checks": [
+    {
+      "step": "clean",
+      "attempt": "attempt1",
+      "exit_code": 0,
+      "report": {
+        "path": "/tmp/codeswitchos-application-review-desktop-clean-attempt1-20260917.json",
+        "sha256": "49d08b19cb155cfb08ab68355389600c9e367515592479199e430f564e3957e1",
+        "bytes": 200020
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-desktop-clean-attempt1-20260917.log",
+        "sha256": "06149da4a8632ecf37d7d85040cde987938acbb51ae0d5ebf26c96b3cf616cb4",
+        "bytes": 37
+      },
+      "elapsed_seconds": 0.9887349605560303
+    },
+    {
+      "step": "reviews",
+      "attempt": "attempt1",
+      "exit_code": 0,
+      "report": {
+        "path": "/tmp/codeswitchos-application-review-desktop-reviews-attempt1-20260917.json",
+        "sha256": "bdf730e7d7893926e26cb8ed97e655c45db0630b4f5e0ebe217942fef80b621c",
+        "bytes": 205017
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-desktop-reviews-attempt1-20260917.log",
+        "sha256": "e88a1d244dabffa051689558bc0d720fc8a82664c59eae27ef349fcbd16b200e",
+        "bytes": 3586
+      },
+      "elapsed_seconds": 39.3676221370697
+    },
+    {
+      "step": "candidates",
+      "attempt": "attempt1",
+      "exit_code": 0,
+      "report": {
+        "path": "/tmp/codeswitchos-application-review-desktop-candidates-attempt1-20260917.json",
+        "sha256": "432945b365428e2e9ba9fcf5ef6af2d902b7c536f63433da4e7313f565f6e9f5",
+        "bytes": 205250
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-desktop-candidates-attempt1-20260917.log",
+        "sha256": "0e8e33563d3bd82832caa944a16ab8a25a0332f30dfdf93ee62235e1945e4733",
+        "bytes": 3138
+      },
+      "elapsed_seconds": 5.8234758377075195
+    },
+    {
+      "step": "clippy",
+      "attempt": "attempt1",
+      "exit_code": 101,
+      "report": {
+        "path": "/tmp/codeswitchos-application-review-desktop-clippy-attempt1-20260917.json",
+        "sha256": "227065c2571f80c23c4b24591146a68c67f06a3da5e2c3bc5d5fec632518ede1",
+        "bytes": 199915
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-desktop-clippy-attempt1-20260917.log",
+        "sha256": "84b2ed7c3ce684d26496509d36ecfb212470d41a101197112ed00fcd700f4b86",
+        "bytes": 1685
+      },
+      "elapsed_seconds": 10.663503170013428
+    },
+    {
+      "step": "clippy",
+      "attempt": "attempt2",
+      "exit_code": 0,
+      "report": {
+        "path": "/tmp/codeswitchos-application-review-desktop-clippy-attempt2-20260917.json",
+        "sha256": "a746cb6deab1da2e7f7a521c87622f9a7bf150080e9d113365a1c805bd787794",
+        "bytes": 199913
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-desktop-clippy-attempt2-20260917.log",
+        "sha256": "b4ef4b495b2d89e6ff6d2480304a754eac74232f84da53dbc01d4e5c1ff64fb9",
+        "bytes": 433
+      },
+      "elapsed_seconds": 2.2694079875946045
+    },
+    {
+      "step": "fmt",
+      "attempt": "attempt2",
+      "exit_code": 0,
+      "report": {
+        "path": "/tmp/codeswitchos-application-review-desktop-fmt-attempt2-20260917.json",
+        "sha256": "69843ca598cf1e7f122c68094056a36f35672a675c75099fa33f0e39d12e29b1",
+        "bytes": 199830
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-desktop-fmt-attempt2-20260917.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "elapsed_seconds": 1.1551611423492432
+    }
+  ],
+  "wire": {
+    "path": "/tmp/codeswitchos-application-review-desktop-reviews-attempt1-20260917.wire.json",
+    "sha256": "63e7a4cf512ca576f66c7c96fa4935c7a5f778d1841c895f72c1faa5cdb7910a",
+    "bytes": 17079,
+    "producer_test": "integration_candidates::application_reviews::tests::saved_review_desktop_real_encrypted_prepare_reopen_classify_and_wire_roundtrip",
+    "producer_report": {
+      "path": "/tmp/codeswitchos-application-review-desktop-reviews-attempt1-20260917.json",
+      "sha256": "bdf730e7d7893926e26cb8ed97e655c45db0630b4f5e0ebe217942fef80b621c",
+      "bytes": 205017
+    }
+  },
+  "failures": [
+    {
+      "step": "clippy attempt1",
+      "exit_code": 101,
+      "diagnostic": "cfg(test) hook field type_complexity only",
+      "correction": "equivalent cfg(test) ReviewHook alias; unchanged runtime behavior/lifetimes/assertions",
+      "delta": {
+        "path": "/tmp/codeswitchos-application-review-desktop-v2-v3-style-20260917.patch",
+        "sha256": "a6a4ddf273aa2bb1e13152c2b6be8d188db7df08973df84aa6f6807b431aaf8d",
+        "bytes": 807
+      }
+    }
+  ],
+  "source_review": [
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-root-review-20260917.json",
+      "sha256": "47440ea04ad5f828baeba1cef1bd2573778ddf54b2880c1042c4f4cc582da468",
+      "bytes": 2181
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-native-interop-review-20260917.json",
+      "sha256": "2c75161c27f8282e0022aca52bb252ae589ce006259ee7dd015399d53d19522a",
+      "bytes": 5025
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-baseline-20260917.json",
+      "sha256": "d0bdb446cc158905fc78f570625467732331027bf223c1efbd957a5950c07af7",
+      "bytes": 147033
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-contract-v1-20260917.md",
+      "sha256": "a97ebc6b839f5e750258f00ef8c3a307fc14d40a5ca17f6b986954c0fe93b5de",
+      "bytes": 11268
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-contract-v2-20260917.md",
+      "sha256": "1c3f5b22cc9f42537a1cb5e2a5799d5277fb20cb7639740aa8cc72e1e9425160",
+      "bytes": 11549
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-history-overlay-20260917.json",
+      "sha256": "c8364630aeda830c699ad5d887c456af67186fa3bc785e5ed604c4bc7ff7bf38",
+      "bytes": 3261
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-checkpoint-v1-20260917.json",
+      "sha256": "21143b4b1f2e20acdcd0613f3ab17f9f577d6c5c0b15085eb96e63ec9aab41c1",
+      "bytes": 9160
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-checkpoint-v2-20260917.json",
+      "sha256": "a4d875c0026879e0900ff7c593e70c52b790da2ae6c00dd54b665075c1e5ff1b",
+      "bytes": 9552
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-checkpoint-v3-20260917.json",
+      "sha256": "28da10bc284d5acf9b68a3f16894c8b4b745116b4307e45b1bb28a21efa2f25c",
+      "bytes": 10163
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-inputs-v2-20260917.json",
+      "sha256": "3fcc80b4100818a9dcbd90009eb4ff94da3a47d6e159effd81eb2917ff658479",
+      "bytes": 99563
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-inputs-v3-20260917.json",
+      "sha256": "9afc1a6fef394a292b759a6b0bbf64e063362d47ad707879d7bfce7b44448e45",
+      "bytes": 99563
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-includes-v2-20260917.json",
+      "sha256": "71b5b4d9bd7c37dbc4723028377224c4eb569bccf6f8038c9cc3239098620d50",
+      "bytes": 50296
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-includes-v3-20260917.json",
+      "sha256": "71b5b4d9bd7c37dbc4723028377224c4eb569bccf6f8038c9cc3239098620d50",
+      "bytes": 50296
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-driver-v1-20260917.py",
+      "sha256": "0887d72f73ae46d6b66f6e76e7d5ccd85dc2bb131d9299bc5726e3280bf9b81e",
+      "bytes": 5080
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-driver-v2-20260917.py",
+      "sha256": "859ffeaf9a5d9ff8093d7297952a0f3b9690de1d2f8dc05ee3b29d24656ca8e4",
+      "bytes": 5080
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-v2-20260917.patch",
+      "sha256": "a770b4e266c91d8c4b2f982af6ffdd896aa226a29f488744be91a4b536aac6c4",
+      "bytes": 106301
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-v3-20260917.patch",
+      "sha256": "e5898c09d171fe19541905d7246e3b3275c0a25d1f612f227240a7596b311a58",
+      "bytes": 106346
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-v2-v3-style-20260917.patch",
+      "sha256": "a6a4ddf273aa2bb1e13152c2b6be8d188db7df08973df84aa6f6807b431aaf8d",
+      "bytes": 807
+    }
+  ],
+  "main_bases_verified": true,
+  "all_handles_terminal": {
+    "88459": 0,
+    "50246": 0,
+    "37976": 0,
+    "90993": 101,
+    "68502": 0,
+    "55024": 0
+  },
+  "heavy_lease_released": true,
+  "qualification": {
+    "synthetic_backends_only": true,
+    "encrypted_store_and_public_service_journey": true,
+    "native_provider_gui_keychain_apfs_execution": false,
+    "application_effects": false,
+    "check_success_or_consent": false,
+    "bundled_gui_walkthrough": false
+  },
+  "limitations": [
+    "Root history overlay is a separately verified prerequisite, excluded from six-file patch.",
+    "39 scoped tests do not replace a complete assembled suite or packaged GUI walkthrough.",
+    "Read/operation retention is bounded and local; restarted history remains data-only.",
+    "Classification created paths stay Unknown and no result grants Apply/resume authority.",
+    "Full approved-check sequencing and genuine descendant quiescence remain separate unsatisfied requirements."
+  ]
+}

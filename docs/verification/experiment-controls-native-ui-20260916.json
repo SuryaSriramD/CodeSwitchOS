@@ -1,0 +1,198 @@
+{
+  "recordedAt": "2026-09-16T18:23:45.775641+00:00",
+  "scope": "Exact rebuilt native bundle: startup diagnostic visibility, explicit signing inspection, preparation rejected before reservation, Stop and navigation retention, and restart after that preflight-only attempt.",
+  "mechanism": "Native macOS accessibility observations and actions through cua_repl; source/artifact/fixture checks through filesystem reads.",
+  "bundle": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app",
+  "artifacts": [
+    {
+      "path": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+      "sha256": "081926d64089a3762770b04353f3282d1e05f41d050c5f3a5a449a1608220f8a",
+      "bytes": 93790896
+    },
+    {
+      "path": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar",
+      "sha256": "81d37e3fcf7e3f92e7663bc4a05ac78e002d5683867b77fe358222ba402cd977",
+      "bytes": 2975456
+    },
+    {
+      "path": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/Info.plist",
+      "sha256": "6c5e65b2de5f3e1aad9f549f06e8153b49b4d44c9a3846a3224358802b712bea",
+      "bytes": 1079
+    }
+  ],
+  "beforeRecord": {
+    "path": "/tmp/codeswitchos-experiment-controls-native-ui-before-20260916.json",
+    "sha256": "14d9ff86ce95bf413a1597e8c9c34495e094d85f07f872db19043a86a2b090a6"
+  },
+  "nativeBuild": [
+    {
+      "name": "rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "--workspace",
+        "--all-features",
+        "--",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "seconds": 486.465,
+      "log": "/tmp/codeswitchos-experiment-controls-assembled-recheck-rust-20260916.log"
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exitCode": 0,
+      "seconds": 10.989,
+      "log": "/tmp/codeswitchos-experiment-controls-assembled-recheck-clippy-20260916.log"
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exitCode": 0,
+      "seconds": 1.61,
+      "log": "/tmp/codeswitchos-experiment-controls-assembled-recheck-fmt-20260916.log"
+    },
+    {
+      "name": "native-build",
+      "command": [
+        "pnpm",
+        "desktop",
+        "build",
+        "--debug"
+      ],
+      "exitCode": 0,
+      "seconds": 36.825,
+      "log": "/tmp/codeswitchos-experiment-controls-assembled-recheck-native-build-20260916.log"
+    }
+  ],
+  "observations": [
+    {
+      "name": "startupDiagnosticVisible",
+      "passed": true,
+      "observed": [
+        "Opening your local workspace\u2026",
+        "Signing setup",
+        "Inspect signing setup",
+        "No signing inspection has been requested."
+      ],
+      "limit": "Visible enabled diagnostic button during opening; attempted click raced the transition to ready and was rejected as a stale element. The actual metadata read was completed later in Connections."
+    },
+    {
+      "name": "encryptedStartupAndProjectRestore",
+      "passed": true,
+      "observed": [
+        "CodeSwitchOS diff verification",
+        "Coordinator ready Revision 16 \u00b7 Encrypted local persistence \u00b7 0 inference calls"
+      ]
+    },
+    {
+      "name": "explicitSigningInspection",
+      "passed": true,
+      "observed": [
+        "Signing requirements unavailable",
+        "The app's signed application identifier is missing.",
+        "The app's signed Keychain access groups are missing."
+      ],
+      "keychainAcceptance": false
+    },
+    {
+      "name": "explicitReadsBeforePrepare",
+      "passed": true,
+      "observed": [
+        "Prepare native experiment initially disabled",
+        "No reservation was present in this saved-history read. This does not prove native readiness.",
+        "Prepare enabled after separate live/history reads; positive/restricted/Stop remained disabled."
+      ]
+    },
+    {
+      "name": "preparationPreflightFailure",
+      "passed": true,
+      "attemptedExperimentId": "c8cfdcf2-c646-43ea-8916-3ddd9d7cf720",
+      "prepareCommandId": "e8e2df30-464c-4945-be17-6c41957cc67a",
+      "observed": [
+        "Checking preparation prerequisites \u00b7 revision 1",
+        "Preparation prerequisites unavailable \u00b7 revision 2",
+        "The app signing prerequisites are unavailable.",
+        "No reservation in refreshed saved history; all six live evidence slots were Not recorded in this read."
+      ],
+      "positiveAndRestrictedDisabled": true
+    },
+    {
+      "name": "stopAndNavigation",
+      "passed": true,
+      "observed": [
+        "Stop is requested in the live broker. Native exit, cleanup and release remain separate.",
+        "Same attempted experiment and original preparation command after Plan review \u2192 Connections navigation.",
+        "Repeated Stop retained the same attempt; control revision advanced from 3 to 4.",
+        "Saved history remained empty; positive and restricted controls stayed disabled."
+      ],
+      "durableStopReceiptClaimed": false
+    },
+    {
+      "name": "restartAfterPreflightOnlyAttempt",
+      "passed": true,
+      "oldCore": "b87983d0-ce43-4269-ac71-4b5e432369f5",
+      "oldGeneration": 13,
+      "newCore": "fd1b2c10-c61c-461f-82ec-8fdcf661429a",
+      "newGeneration": 14,
+      "observed": [
+        "Fresh signing panel says No signing inspection has been requested.",
+        "No retained attempted-experiment/request controls before live/history reads.",
+        "No reservation present after explicit saved-history read.",
+        "Prepare enabled after reads; no second preparation requested."
+      ],
+      "limit": "No allocated/live native owner existed. This does not verify restart recovery of native effects or cleanup."
+    },
+    {
+      "name": "approvedPlanPreserved",
+      "passed": true,
+      "draftRevision": 1,
+      "draftHash": "c8276ae460c1cd83efc41b92c12b5211fe4ea4212c3d42ef1bb2509c89c1d1b7",
+      "observed": "Approved production plan and exact hash restored before and after the second restart."
+    }
+  ],
+  "fixture": {
+    "root": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-ui-supervisor-diff-p6anq70v",
+    "fileCount": 18,
+    "hashesAndInventoryUnchanged": true,
+    "sourceSnapshot": {
+      "path": "/tmp/codeswitchos-project-controls-ui-repository-before-20260916.json",
+      "sha256": "ab440490da8f238d95b2e6c2a4c776f16ea0da7fb8d03c9c33a1621f312bf2e1"
+    }
+  },
+  "sourceFileCount": 392,
+  "sourceHashesUnchanged": true,
+  "interactionRetries": [
+    "Startup click encountered a stale accessibility element after hydration; fresh full state was read before further actions.",
+    "One restart key action was rejected by a changed-app guard; state was reread and successful App quit was observed before reopening."
+  ],
+  "limits": [
+    "No positive/restricted helper or provider stage, model/account request, matching-profile signing, experiment Keychain enrollment or APFS preparation was performed. Normal encrypted-history startup used the existing application key path.",
+    "Signing metadata and empty journal observations are not native qualification or general containment evidence. Qualification remains2of17.",
+    "Lost replies and hanging native requests are covered by synthetic component tests, not this GUI walkthrough.",
+    "No keyboard/screen-reader accessibility audit, clean install, notarization, or real parallel-agent journey is claimed."
+  ],
+  "finalAppState": "Running exact rebuilt bundle on the synthetic project Approved production plan; no experiment reservation."
+}

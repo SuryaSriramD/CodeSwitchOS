@@ -1,0 +1,618 @@
+{
+  "component": "Exact candidate destination preview desktop consumer",
+  "recordedAt": "2026-09-17T11:40:03.578947+00:00",
+  "copy": "/tmp/codeswitchos-parallel-20260916-preview/integration-destination-desktop",
+  "sourceSnapshot": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/integration_candidates.rs",
+      "baseSha256": "673787cfa5c5944099075ce365a24c6d9b707b8440e2bbbf805e1d8d769ebbb7",
+      "sha256": "24d73eed31c353ecefb6b24a58d917dae58e937feeaf84d7c7f09be6ded80ff8",
+      "bytes": 35971,
+      "lines": 1048,
+      "testedSha256": "24d73eed31c353ecefb6b24a58d917dae58e937feeaf84d7c7f09be6ded80ff8",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src-tauri/src/integration_candidates.rs"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_candidates_tests.rs",
+      "baseSha256": "1e9076770d6a9828c36ccc887515c50865819f7a938e2731ff6733c607028582",
+      "sha256": "fbd84913a9f0d96863af28ec6f7a888d5ff6fbe86318631e132cafc2fef97d57",
+      "bytes": 18257,
+      "lines": 426,
+      "testedSha256": "fbd84913a9f0d96863af28ec6f7a888d5ff6fbe86318631e132cafc2fef97d57",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src-tauri/src/integration_candidates_tests.rs"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "baseSha256": "9b4579e07c4f6adb161930cbfb99936393d0c9ae7dfe792d97857f6f7d5825bc",
+      "sha256": "742eaa11b6c7fb3186cf4a3d5b3c7817434d51f57322dcdc4893ff840a9d6135",
+      "bytes": 41886,
+      "lines": 1129,
+      "testedSha256": "742eaa11b6c7fb3186cf4a3d5b3c7817434d51f57322dcdc4893ff840a9d6135",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src-tauri/src/lib.rs"
+    },
+    {
+      "path": "apps/desktop/src/IntegrationCandidates.css",
+      "baseSha256": "1ed2ed3fda1749396fe9726daf3d4d1a1e277683892a3685474cd9efde044e8d",
+      "sha256": "fa654fff670f463f20f1341309ad544ced8d54c91aa4e29f144b904d04138612",
+      "bytes": 1491,
+      "lines": 18,
+      "testedSha256": "fa654fff670f463f20f1341309ad544ced8d54c91aa4e29f144b904d04138612",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src/IntegrationCandidates.css"
+    },
+    {
+      "path": "apps/desktop/src/IntegrationCandidates.test.tsx",
+      "baseSha256": "99d0f9e970045dbed9c54c38991c6015ec0c995fa22b21449a3120992d663ac3",
+      "sha256": "ce3b083d2369e3fd690cbdc965e248c215b78651982e1e0837b7b98a554bbd91",
+      "bytes": 11718,
+      "lines": 147,
+      "testedSha256": "ce3b083d2369e3fd690cbdc965e248c215b78651982e1e0837b7b98a554bbd91",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src/IntegrationCandidates.test.tsx"
+    },
+    {
+      "path": "apps/desktop/src/IntegrationCandidates.tsx",
+      "baseSha256": "88a2bd7934ce4d32edc9e2df38b1f97308e7e6febc21b0cf408ceb6dccd314cd",
+      "sha256": "4f4a0f6f785a0ac9cc3a56afb902e4b58146ea5c841b9473b5684f71533322dd",
+      "bytes": 20859,
+      "lines": 305,
+      "testedSha256": "4f4a0f6f785a0ac9cc3a56afb902e4b58146ea5c841b9473b5684f71533322dd",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src/IntegrationCandidates.tsx"
+    },
+    {
+      "path": "apps/desktop/src/IntegrationDestinationPreview.test.tsx",
+      "baseSha256": null,
+      "sha256": "f0de3c7aa8fc322c954a886fe215b6e685f7b4c4419f1dd43d5aee2e46e14a51",
+      "bytes": 17247,
+      "lines": 266,
+      "testedSha256": "f0de3c7aa8fc322c954a886fe215b6e685f7b4c4419f1dd43d5aee2e46e14a51",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src/IntegrationDestinationPreview.test.tsx"
+    },
+    {
+      "path": "apps/desktop/src/IntegrationDestinationPreview.tsx",
+      "baseSha256": null,
+      "sha256": "dbe9536019d0183f22508e88c8e7dd8c1cf7be420297275ae9102ee55aeb18ca",
+      "bytes": 15386,
+      "lines": 251,
+      "testedSha256": "dbe9536019d0183f22508e88c8e7dd8c1cf7be420297275ae9102ee55aeb18ca",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src/IntegrationDestinationPreview.tsx"
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/integration-destination-candidate.json",
+      "baseSha256": null,
+      "sha256": "a91aeaac6e6b807e2998dc4c22aba4bedc30c8244ba05b56fe792256a3c6e3e3",
+      "bytes": 8683,
+      "lines": 220,
+      "testedSha256": "a91aeaac6e6b807e2998dc4c22aba4bedc30c8244ba05b56fe792256a3c6e3e3",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src/__fixtures__/integration-destination-candidate.json"
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/integration-destination-clean.json",
+      "baseSha256": null,
+      "sha256": "9477509be00f9ac3bedabb96bc4afeed961ce20cbd43d074a76604e77117e4e1",
+      "bytes": 6767,
+      "lines": 168,
+      "testedSha256": "9477509be00f9ac3bedabb96bc4afeed961ce20cbd43d074a76604e77117e4e1",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src/__fixtures__/integration-destination-clean.json"
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/integration-destination-dirty.json",
+      "baseSha256": null,
+      "sha256": "86a712c81cacb6fc26a3d9a918e73aa7099589ae32f3ad35ad16e4185efe6658",
+      "bytes": 9401,
+      "lines": 238,
+      "testedSha256": "86a712c81cacb6fc26a3d9a918e73aa7099589ae32f3ad35ad16e4185efe6658",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src/__fixtures__/integration-destination-dirty.json"
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/integration-destination-pages.json",
+      "baseSha256": null,
+      "sha256": "1279a112f8417d2b55b5dd64af3d559ed528b35f63e333491ccc45c3d86c758c",
+      "bytes": 52896,
+      "lines": 1510,
+      "testedSha256": "1279a112f8417d2b55b5dd64af3d559ed528b35f63e333491ccc45c3d86c758c",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src/__fixtures__/integration-destination-pages.json"
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/integration-destination-stopped-plan.json",
+      "baseSha256": null,
+      "sha256": "56a395659102d502c561546048a41115343547d41bf5db2f29402b0291347728",
+      "bytes": 8718,
+      "lines": 221,
+      "testedSha256": "56a395659102d502c561546048a41115343547d41bf5db2f29402b0291347728",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src/__fixtures__/integration-destination-stopped-plan.json"
+    },
+    {
+      "path": "apps/desktop/src/integration-candidates-api.test.ts",
+      "baseSha256": "aebc4bbfe3b7266ad5c517a5d6441863960e03b6e0e7b38d35469e197c506f21",
+      "sha256": "85c09ff6f7ec826fb8db1883d5e62128eba83a2c447cf42af42c6f525f1106bf",
+      "bytes": 3553,
+      "lines": 54,
+      "testedSha256": "85c09ff6f7ec826fb8db1883d5e62128eba83a2c447cf42af42c6f525f1106bf",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src/integration-candidates-api.test.ts"
+    },
+    {
+      "path": "apps/desktop/src/integration-candidates-api.ts",
+      "baseSha256": "bf2299bb0c9a1cacff563a11ab16dbfcb39c120f0c9ecfe7482a7e70d70acd10",
+      "sha256": "3ef0825fef49edc1667e75836181ed94922e81f8a638b98a5798d162855bd64e",
+      "bytes": 1697,
+      "lines": 23,
+      "testedSha256": "3ef0825fef49edc1667e75836181ed94922e81f8a638b98a5798d162855bd64e",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src/integration-candidates-api.ts"
+    },
+    {
+      "path": "apps/desktop/src/integration-candidates-test-fixtures.ts",
+      "baseSha256": "b0ee7e8e19c46d55965501e8e30db895bce2e3acca69931f23de823e46f7890d",
+      "sha256": "30117071671a2705ecd250d0827f7dbb1ef2e1440adbbbe7a20fe0f30fabd515",
+      "bytes": 5028,
+      "lines": 67,
+      "testedSha256": "30117071671a2705ecd250d0827f7dbb1ef2e1440adbbbe7a20fe0f30fabd515",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src/integration-candidates-test-fixtures.ts"
+    },
+    {
+      "path": "apps/desktop/src/integration-candidates-validation.ts",
+      "baseSha256": "f15c9272e16313babcdda9cb03678f08b8ae40aaad577fe231a9505c702e4cd8",
+      "sha256": "f30405d12ef44300f97b911b7d50ebcb1626b6d2770eac6c42240d6a65769aca",
+      "bytes": 32852,
+      "lines": 419,
+      "testedSha256": "f30405d12ef44300f97b911b7d50ebcb1626b6d2770eac6c42240d6a65769aca",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src/integration-candidates-validation.ts"
+    },
+    {
+      "path": "apps/desktop/src/integration-destination-wire.test.ts",
+      "baseSha256": null,
+      "sha256": "37e6f705c5db6f6cbf58278f3e0c967e42bd3092bda02cfe8652e3c3d36e4dde",
+      "bytes": 9516,
+      "lines": 138,
+      "testedSha256": "37e6f705c5db6f6cbf58278f3e0c967e42bd3092bda02cfe8652e3c3d36e4dde",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/apps/desktop/src/integration-destination-wire.test.ts"
+    },
+    {
+      "path": "docs/integration-candidates-desktop.md",
+      "baseSha256": "ded70a1291c08c005b70b86b763e6e5c5fa611f24f081ed52cca16625344bca7",
+      "sha256": "8a5adbc077bfc3aa28bef7167c660224c2e46600d37c61bed330337447e2b7c5",
+      "bytes": 10039,
+      "lines": 45,
+      "testedSha256": "d9f253828eb7e4d515bac5a003a0c54df3aecc095186fd7b80a038e9c01fa188",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/docs/integration-candidates-desktop.md"
+    },
+    {
+      "path": "packages/shared/src/integration-candidates.ts",
+      "baseSha256": "0a285bfd0424e9b84640d616d2ad433ffc0c6b3074e0dc1f022be799fd73466b",
+      "sha256": "325d3e9f914d9dd36069b61b775960c58df2be4f2141beb6890653d5c20d13ea",
+      "bytes": 9634,
+      "lines": 243,
+      "testedSha256": "325d3e9f914d9dd36069b61b775960c58df2be4f2141beb6890653d5c20d13ea",
+      "source": "/tmp/codeswitchos-integration-destination-desktop-final-source-20260917/packages/shared/src/integration-candidates.ts"
+    }
+  ],
+  "verification": {
+    "native": {
+      "passed": 23,
+      "failed": 0,
+      "ignored": 0,
+      "newDestinationCases": 9,
+      "names": [
+        "integration_candidates::tests::abandoned_destination_await_keeps_actual_worker_reservations_until_exit",
+        "integration_candidates::tests::actual_core_request_roundtrips_through_native_ipc_without_relabeling",
+        "integration_candidates::tests::actual_destination_wire_requests_bind_native_pages_to_the_original_candidate",
+        "integration_candidates::tests::completed_owner_can_never_be_restarted_by_retry",
+        "integration_candidates::tests::destination_cannot_displace_original_creation_or_another_in_progress_read",
+        "integration_candidates::tests::destination_ipc_never_accepts_a_renderer_path_or_duplicate_identity",
+        "integration_candidates::tests::destination_page_requires_candidate_merge_and_observation_identity",
+        "integration_candidates::tests::destination_shutdown_reaches_the_original_in_progress_observation",
+        "integration_candidates::tests::destination_stop_after_terminal_read_does_not_create_a_sample",
+        "integration_candidates::tests::destination_stop_bypasses_read_and_sample_locks_and_uses_exact_original_token",
+        "integration_candidates::tests::destination_stop_is_registered_before_background_work_can_begin",
+        "integration_candidates::tests::duplicate_inspection_identity_fields_are_rejected",
+        "integration_candidates::tests::flat_inspection_request_accepts_only_exact_identity_and_page_fields",
+        "integration_candidates::tests::inspection_cannot_displace_an_unresolved_creation",
+        "integration_candidates::tests::inspection_is_single_flight_and_shutdown_cancels_construction_token",
+        "integration_candidates::tests::metadata_counting_rejects_oversized_and_escaped_input_without_payload_buffer",
+        "integration_candidates::tests::native_saved_summary_keeps_actual_core_receipt_and_remains_inert",
+        "integration_candidates::tests::original_request_is_retained_under_originating_project",
+        "integration_candidates::tests::read_lane_releases_after_error_without_buffering_requests",
+        "integration_candidates::tests::retry_requires_the_exact_retained_request_and_one_pending_ack",
+        "integration_candidates::tests::shutdown_stops_all_original_tokens_and_does_not_clear_retained_summaries",
+        "integration_candidates::tests::stop_reaches_original_token_even_when_retry_mailbox_is_full",
+        "integration_candidates::tests::stop_then_finish_is_terminal_without_claiming_saved_result"
+      ]
+    },
+    "frontend": {
+      "passed": 105,
+      "failed": 0,
+      "files": 10,
+      "newDestinationCases": 36,
+      "namesBySuite": {
+        "AppIntegrationCandidates.test.tsx": [
+          "candidate placement beside the original project diff offers explicit candidate inputs without an automatic candidate read"
+        ],
+        "IntegrationCandidates.test.tsx": [
+          "explicit immutable candidate journey does no automatic read, creation or native fallback in browser preview",
+          "explicit immutable candidate journey requires two explicit saved versions and submits the older exact pins",
+          "explicit immutable candidate journey retains uncertain creation across navigation and recovers only the originating command",
+          "explicit immutable candidate journey cannot retire an absent receipt while the original operation remains retained",
+          "explicit immutable candidate journey same-command pending save retries preserve both selected versions",
+          "explicit immutable candidate journey Stop remains available while receipt lookup is in flight",
+          "explicit immutable candidate journey returns keyboard focus only when the user retires a completed request",
+          "explicit immutable candidate journey discards a read completed after project navigation",
+          "explicit immutable candidate journey reads saved history and exact clean file sides without creating a new candidate",
+          "explicit immutable candidate journey shows conflicts without a partial merged tree or automatic approval",
+          "explicit immutable candidate journey announces a background completion without moving keyboard focus"
+        ],
+        "IntegrationDestinationPreview.test.tsx": [
+          "explicit destination observation ownership has no automatic selection or checkout read",
+          "explicit destination observation ownership browser preview never invents a native observation",
+          "explicit destination observation ownership merge-conflicted candidates cannot be checked",
+          "explicit destination observation ownership retains a late reply under its original candidate after project navigation",
+          "explicit destination observation ownership an in-flight read survives unmount and notifies the remounted original API",
+          "explicit destination observation ownership Stop remains available during observation and uses original pins",
+          "explicit destination observation ownership blocks a fresh observation until an outstanding Stop reply settles",
+          "explicit destination observation ownership original creation excludes a fresh destination observation",
+          "explicit destination observation ownership scope revision resets selection without retargeting the retained request",
+          "explicit destination observation ownership explicit dismissal returns focus without a new observation",
+          "destination preview from actual encrypted-service observations shows a clean no-change sample with required check evidence still unavailable",
+          "destination preview from actual encrypted-service observations shows actual dirty paths, collision, HEAD, index and mode/hash observations",
+          "destination preview from actual encrypted-service observations keeps actual stopped-plan input ineligibility visible without authorizing a historical candidate",
+          "destination preview from actual encrypted-service observations pages the frozen 70-path observation without rereading the checkout",
+          "destination preview from actual encrypted-service observations recovers the exact cached sample and reports a page failure without a new observation",
+          "destination preview from actual encrypted-service observations keeps a late successful sample tied to its original candidate after navigation",
+          "destination preview from actual encrypted-service observations retains a completed sample arriving after Stop without issuing another page read",
+          "destination preview from actual encrypted-service observations rejects a cached observation identity change instead of replacing the original sample"
+        ],
+        "ProjectDiff.test.tsx": [
+          "original project diff does not probe on mount or invoke native APIs in browser preview",
+          "original project diff binds explicit list and file reads to selected project, revision, digest and entry ID",
+          "original project diff labels binary, oversized, symlink and conflict entries without content controls",
+          "original project diff rejects wrong project, revision, duplicate entry IDs and malformed digests",
+          "original project diff discards a delayed list after API, project or revision replacement",
+          "original project diff invalidates pending patches on refresh and accepts only the current selected entry",
+          "original project diff clears stale entries after a repository drift rejection and requires explicit refresh",
+          "original project diff marks partial change lists and truncated patches without complete-snapshot claims",
+          "original project diff enforces fixed UTF-8 render bounds and validates old paths, enums and claimed limits",
+          "original project diff ignores a completed file read after unmount"
+        ],
+        "api.test.ts": [
+          "native IPC boundary marshals recovery assessments and exact cancellation without renderer authority",
+          "native IPC boundary reads original-project diffs using selection and entry identities, never renderer paths",
+          "native IPC boundary reads background context status without starting work or falling back to a demo owner",
+          "native IPC boundary keeps production context reads explicit and preserves native failures without demo authority",
+          "native IPC boundary uses typed bounded inbox operations without inventing author or delivery authority",
+          "native IPC boundary inspects the native Codex installation only when explicitly requested without input authority",
+          "native IPC boundary reads bounded worker history without supplying actors or execution requests",
+          "native IPC boundary does not replace failed worker history with demo or executable records",
+          "native IPC boundary keeps worker preparation and confirmation separate with exact retry identities",
+          "native IPC boundary routes workspace preparation and stop as exact typed intent without paths or authority",
+          "native IPC boundary routes exact typed tool decisions and bounded read-only history without an actor",
+          "native IPC boundary reads recovery and retries its core-owned command without accepting authority or a replacement ID",
+          "native IPC boundary sends snapshot capture with exact paths, project/selection guard and stable retry identity",
+          "native IPC boundary sends production plan intent with stable command identity and exact approval without an actor",
+          "native IPC boundary keeps context preview read-only and binds it to an exact project revision",
+          "native IPC boundary keeps connection inspection read-only and sends exact preview bindings on separate registry mutations",
+          "native IPC boundary uses read-only startup status and an explicit background retry without requesting a snapshot",
+          "native IPC boundary binds each user mutation to a revision and a distinct command identity",
+          "native IPC boundary propagates native failure and never silently switches to browser fixtures"
+        ],
+        "demo.test.ts": [
+          "browser fixture boundaries has no persisted state, rejects stale approvals, and keeps every event synthetic",
+          "browser fixture boundaries cannot advance an unapproved draft or replay a completed simulation"
+        ],
+        "integration-candidates-api.test.ts": [
+          "candidate IPC adapter maps explicit requests unchanged and never creates an implicit command",
+          "candidate IPC adapter keeps read requests separate from creation and provider effects",
+          "candidate IPC adapter keeps destination observation, frozen recovery, paging and Stop explicit",
+          "candidate IPC adapter browser preview rejects without inventing candidate history"
+        ],
+        "integration-candidates-validation.test.ts": [
+          "candidate boundaries preserves approved plan titles with LF/TAB and Unicode but rejects other controls",
+          "candidate boundaries rejects a retargeted project, scope or unknown readiness field",
+          "candidate boundaries requires contiguous exact versions and matching producer workspace",
+          "candidate boundaries rejects changed request hash and clean/conflict contradictions",
+          "candidate boundaries requires original command provenance before a saved receipt",
+          "candidate boundaries rejects impossible saved/live and pending-without-owner states",
+          "candidate boundaries keeps Stop sticky and terminal owners non-reactivatable",
+          "candidate boundaries allows Stop visibility during actual preparing or a pending save",
+          "candidate boundaries rejects absence labelled terminal while the original owner remains retained",
+          "candidate boundaries binds history to the original project and exact pinned index",
+          "candidate boundaries rejects optimistic execution and changed inspector receipt",
+          "candidate boundaries rejects path or mode changes even when the old entry ID is retained",
+          "candidate boundaries rejects same-length text drift and text relabelled binary/oversized",
+          "candidate boundaries rejects extra replies, stale digests, skipped pages and duplicate entries"
+        ],
+        "integration-candidates-wire.test.ts": [
+          "actual encrypted core candidate inspection wire authenticates exact clean receipt and inspection envelope",
+          "actual encrypted core candidate inspection wire authenticates exact conflict receipt and inspection envelope",
+          "actual encrypted core candidate inspection wire authenticates exact limits receipt and inspection envelope",
+          "actual encrypted core candidate inspection wire authenticates exact pages receipt and inspection envelope",
+          "actual encrypted core candidate inspection wire verifies every clean changed path digest and exact BOM/CRLF text bytes",
+          "actual encrypted core candidate inspection wire exposes binary fingerprints without inventing text",
+          "actual encrypted core candidate inspection wire keeps conflict and independent changed paths without a partial combined tree",
+          "actual encrypted core candidate inspection wire distinguishes exact 64 KiB, oversized and control-containing content",
+          "actual encrypted core candidate inspection wire binds consecutive pages to the exact frozen digest and UTF-8 path order"
+        ],
+        "integration-destination-wire.test.ts": [
+          "actual Rust destination observation wire preserves and validates the exact candidate service envelope",
+          "actual Rust destination observation wire preserves and validates the exact clean service envelope",
+          "actual Rust destination observation wire preserves and validates the exact dirty service envelope",
+          "actual Rust destination observation wire preserves and validates the exact stoppedPlan service envelope",
+          "actual Rust destination observation wire preserves and validates the exact pages service envelope",
+          "actual Rust destination observation wire retains actual dirty, collision, HEAD and index evidence without a historical-index claim",
+          "actual Rust destination observation wire distinguishes actual stopped-plan ineligibility and clean no-change samples",
+          "destination response boundaries rejects relabeled project, candidate, revision, merge and content identity",
+          "destination response boundaries rejects added fields and optimistic atomic, approval, execution or coverage claims",
+          "destination response boundaries requires complete ordered blockers including absent check evidence",
+          "destination response boundaries rejects inconsistent HEAD, index absence, counts and widened limits",
+          "destination response boundaries rejects stale sample identity, skipped pages and inconsistent paging",
+          "destination response boundaries rejects duplicate, reversed, oversized and unsafe path pages",
+          "destination response boundaries rejects contradictory kind, obstruction, change and capture-observation fields",
+          "destination response boundaries rejects missing or duplicated dirty/collision issues",
+          "destination response boundaries rejects duplicate or contradictory Git index stages and flags",
+          "destination response boundaries requires the exact original request for cancellation acknowledgement"
+        ]
+      }
+    },
+    "uniqueScopedTests": 128,
+    "typescript": "passed",
+    "strictDesktopClippyAllTargetsAllFeatures": "passed",
+    "wholeCopyFmt": "passed",
+    "frozenInputCount": 758
+  },
+  "initialFailure": {
+    "phase": "frontend-attempt1",
+    "passed": 103,
+    "failed": 2,
+    "names": [
+      "explicit immutable candidate journey discards a read completed after project navigation",
+      "explicit immutable candidate journey announces a background completion without moving keyboard focus"
+    ],
+    "correction": "Only two existing frontend test queries scoped to original saved-version selectors and exact candidate completion status. Assertions retained; no production or Rust change."
+  },
+  "sourceDistinctions": [
+    "Native test/lint/fmt evidence is bound to checkpoint v4.",
+    "Final frontend/TypeScript evidence is bound to checkpoint v5, differing only in two test selectors.",
+    "Final component documentation records the completed evidence; its testedSha256 and final sha256 remain distinct.",
+    "No production behavior or exact Rust wire bytes changed after the reviewed v3 production checkpoint."
+  ],
+  "handles": [
+    {
+      "id": 51249,
+      "terminalChunk": "617f65",
+      "exitCode": 0
+    },
+    {
+      "id": 16232,
+      "terminalChunk": "a3370f",
+      "exitCode": 1
+    },
+    {
+      "id": 85310,
+      "terminalChunk": "64973d",
+      "exitCode": 0
+    }
+  ],
+  "allHandlesTerminal": true,
+  "heavyLeaseReleasedTo": "/root/production_context_core",
+  "borrowedFilesExcludedFromPatch": [
+    {
+      "path": "crates/workspace/src/candidate_destination.rs",
+      "baseSha256": null,
+      "sha256": "d847fc387ba3e5b8487cad36620707ac28ab1474096c390c0faea87609252d50",
+      "source": "/tmp/codeswitchos-integration-destination-v2-source-20260917/crates/workspace/src/candidate_destination.rs"
+    },
+    {
+      "path": "crates/workspace/src/candidate_destination_git.rs",
+      "baseSha256": null,
+      "sha256": "b8764c6d4f9cc10e112e806ca1076c1cd10d7ef276b0d1a1917752b32df6692d",
+      "source": "/tmp/codeswitchos-integration-destination-v2-source-20260917/crates/workspace/src/candidate_destination_git.rs"
+    },
+    {
+      "path": "crates/workspace/src/candidate_destination_tests.rs",
+      "baseSha256": null,
+      "sha256": "2fd785ed31426e340832c5e965b42eda1265be7f4bb7c4e5c988340d36f98a25",
+      "source": "/tmp/codeswitchos-integration-destination-v2-source-20260917/crates/workspace/src/candidate_destination_tests.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_destination.rs",
+      "baseSha256": null,
+      "sha256": "f6e05034483ba1bc61d5f1ca609331ac93a9770d2e18db0fbf5fe6a188e61b5c",
+      "source": "/tmp/codeswitchos-integration-destination-v2-source-20260917/crates/orchestrator/src/integration_destination.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_destination_tests.rs",
+      "baseSha256": null,
+      "sha256": "4b437638a73208bfe5b73b9be3e452d94a550f5d196c44ef4853dd43ba65d1e0",
+      "source": "/tmp/codeswitchos-integration-destination-v2-source-20260917/crates/orchestrator/src/integration_destination_tests.rs"
+    },
+    {
+      "path": "docs/integration-destination.md",
+      "baseSha256": null,
+      "sha256": "c220d06fbd0f1f66050b5cc1e433cf4c45484587756e8bccdc4ea5e6008daa38",
+      "source": "/tmp/codeswitchos-integration-destination-v2-source-20260917/docs/integration-destination.md"
+    },
+    {
+      "path": "crates/workspace/src/snapshot.rs",
+      "baseSha256": "ea54b6e70f9fdb345d72e38626507e915c09a0bb5314aecac88b29702b06164b",
+      "sha256": "5cdab4e65556c086e4930a9a8d0dce957f2a1202eb2f162ffe82eb6e17ed79a8",
+      "source": "/tmp/codeswitchos-integration-destination-v2-source-20260917/crates/workspace/src/snapshot.rs"
+    },
+    {
+      "path": "crates/workspace/src/lib.rs",
+      "baseSha256": "c9800871d08024bfc15bd1f3490014a5a9c7071bcb860cd1032015cab36aaf18",
+      "sha256": "2d19cfdcbd8e5f1c9d9320adc36193ca41ecd36d74a1294afd8f407036b73f6c",
+      "source": "/tmp/codeswitchos-integration-destination-v2-source-20260917/crates/workspace/src/lib.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_candidate.rs",
+      "baseSha256": "00d15e0ec318c22f787e84184a70b7b57560fb95dbe9497c27912c52d7e4aa51",
+      "sha256": "b2fb7aa315c5479291166c5449f7d575c79cb02944a344a45d93671c206f87f3",
+      "source": "/tmp/codeswitchos-integration-destination-v2-source-20260917/crates/orchestrator/src/integration_candidate.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_candidate_tests.rs",
+      "baseSha256": "48f56815aabbf71652f3a8834d08f21f67244fb34fca2016ea220a8c9c843f2c",
+      "sha256": "61b0eb68073cbd82524365b2af11b281d6a229234817c66201a9b62e73436a1a",
+      "source": "/tmp/codeswitchos-integration-destination-v2-source-20260917/crates/orchestrator/src/integration_candidate_tests.rs"
+    }
+  ],
+  "wireProvenance": {
+    "path": "/tmp/codeswitchos-integration-destination-desktop-wire-provenance-20260917.json",
+    "sha256": "5f16a904429430b2584e0707f690a8ff273d5a8124cefa2385f554a53bc369d2"
+  },
+  "limitations": [
+    "Scoped component checks; no full assembled suite/build or packaged UI journey.",
+    "No desktop source-checkout observation or provider/native workspace execution performed by these checks.",
+    "Actual service wire fixtures are synthetic encrypted-fixture observations and preserve PlanStop versus withdrawal distinction.",
+    "Preview is frozen/non-atomic and does not execute checks, approve or apply changes; complete check evidence remains unavailable."
+  ],
+  "artifacts": [
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-native-attempt1-20260917-clean.log",
+      "sha256": "d122a45f6bc0d7c283099feb4509796d08faf599b9ae4edcf87bd44ab68cd7a1",
+      "bytes": 39
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-native-attempt1-20260917-native.log",
+      "sha256": "a4f890cdc3dca991152f55d89ca18198022c5c7bfee477286f95293af48eda85",
+      "bytes": 4142
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-native-attempt1-20260917-clippy.log",
+      "sha256": "83eaa7ec368ffdea054bb6416dae44007289dd3e05190ce442d29f0218964ea5",
+      "bytes": 1155
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-native-attempt1-20260917-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-native-attempt1-20260917-result.json",
+      "sha256": "be0b9b82acb15670e5332a71421931b93b5e22f7aefffae4f146826f773e5b3f",
+      "bytes": 193101
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-frontend-attempt1-20260917-vitest.log",
+      "sha256": "3db33d6a04eb8952b9f3d06afca1d9be009e079fed4a0372948c00859fe04738",
+      "bytes": 41675
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-frontend-attempt1-20260917-result.json",
+      "sha256": "dd6252d91fe4e311ae9492d1b48a2366bc4052b428fcf608a8d9f5f16f754396",
+      "bytes": 188980
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-frontend-attempt1-20260917-vitest.json",
+      "sha256": "8aea005fc8ce9070d13cd82cffa9992f9021cad997fffd090f3f8e927b33bab7",
+      "bytes": 55945
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-frontend-attempt2-20260917-vitest.log",
+      "sha256": "002de39b35bd16bcaca3adbf226f3bfb9e3251afb055ace1550d36b92a728706",
+      "bytes": 16459
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-frontend-attempt2-20260917-typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-frontend-attempt2-20260917-result.json",
+      "sha256": "fd10264339bcafaf7c244d2bc74cc26a517d6cd195430032697eae1d5ebf102e",
+      "bytes": 202806
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-frontend-attempt2-20260917-vitest.json",
+      "sha256": "c77cc78c4c654d7059450506f6903302f06cb5815728657b1933eba0f5cc2e8c",
+      "bytes": 39134
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-base-20260917.json",
+      "sha256": "60e03b4557efb45eaceff66ae2104368f166124a24192753a5281c177374897d",
+      "bytes": 90732
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-borrowed-v1-20260917.json",
+      "sha256": "25cf7f952a0cc04041fa1bacb667d9b05f4fec1d26fe072de1a3bc798d623a9b",
+      "bytes": 3565
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-wire-provenance-20260917.json",
+      "sha256": "5f16a904429430b2584e0707f690a8ff273d5a8124cefa2385f554a53bc369d2",
+      "bytes": 5391
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-checkpoint-v5-20260917.json",
+      "sha256": "f52f5b8a68e0395cb0113c109d50785bce2c33795657a97c9310fdd7fa48a4ed",
+      "bytes": 6921
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-20260917.patch",
+      "sha256": "eb076900adb6b634bb79c5d9f727257b9a8b682c00665520d0a2e827b2bcf595",
+      "bytes": 192106
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-patch-audit-20260917.json",
+      "sha256": "e7fc328d0b6acc1a2a4eac4e17b764648892a42ba0c0dba55a9f2cdb59bf3b10",
+      "bytes": 3401
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-freeze-20260917.py",
+      "sha256": "6f2bee4aba846ab3958a06872ffd05877c2077a2b623866ad1303f632b433ba3",
+      "bytes": 9774
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-dependencies-20260917.json",
+      "sha256": "a12adfc8de4d6b7891eb5030f37e62096554bc25189fc14128a3d1c75d0e876e",
+      "bytes": 3657
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-verify-v1-20260917.py",
+      "sha256": "9e284713be076aaa518efe1b2304c129236041b313f395ed4816d74d8755982a",
+      "bytes": 7115
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-inputs-v1-20260917.json",
+      "sha256": "c62db1e54d4e1a3f356603fc282b6db7bc603d59f8d418038960e8cd20382410",
+      "bytes": 135201
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-inputs-v2-20260917.json",
+      "sha256": "30daa946062060f1e8fe27927ac39e48aea410723b031d8eb3a54dd1e3635c33",
+      "bytes": 135201
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-checkpoint-v1-20260917.json",
+      "sha256": "764a2a2bd090c814c31a780f11aaaca3d96d6e535246fb9ba9d7d819556cc651",
+      "bytes": 4702
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-checkpoint-v2-20260917.json",
+      "sha256": "5022002b84cf8d0aa3d7c4c6e96ca3e3ac010c3fecbb03d4452679fec2b08200",
+      "bytes": 5075
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-checkpoint-v3-20260917.json",
+      "sha256": "f41e631bf1a6bed56bcb3e229b4662ca40aa9049487a907df36b6399d7b14937",
+      "bytes": 5182
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-desktop-checkpoint-v4-20260917.json",
+      "sha256": "5098ad807ebbc9d912344d37120dd01bc9cdcd269d41fe8a3168a920ed3ebd31",
+      "bytes": 6624
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-core-attempt1-20260917.json",
+      "sha256": "ac8b239cf46f97b07f92a0e62439650973a69af57653278ef4ec358c47ab7cc7",
+      "bytes": 94358
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-core-attempt1-20260917.log",
+      "sha256": "df0e67b0d44459652005ddca070d3c0cb0e5db0df5fc544fcaa4c55032ca76cc",
+      "bytes": 3404
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-destination-handoff-20260917.json",
+      "sha256": "4c840549de8a51d9f89dadd01f7f190ccc736a8f301639a2c86c7eea9c44f1b8",
+      "bytes": 12456
+    }
+  ]
+}

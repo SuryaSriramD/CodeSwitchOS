@@ -1,0 +1,107 @@
+{
+  "component": "Outer Codex App Server V2 research harness",
+  "date": "2026-09-17",
+  "status": "Merged; 27 focused tests and strict checks passed; single native attempt failed protocol initialization validation",
+  "handoff": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v2-handoff-20260917.json",
+    "sha256": "3a9dcd62e0e94995152191015baad807784d745eb5d4c6379164d76b2421980e"
+  },
+  "mergeReceipt": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v2-merged-20260917.json",
+    "sha256": "e0bfafaa99d95795db122f9e2b7c86b11582ab7fee58815161693659da7c3c70"
+  },
+  "files": [
+    {
+      "path": "crates/orchestrator/Cargo.toml",
+      "sha256": "ac757465d499d9a65d71546bf7099a7a68b4d77ed7754d9074d72426bcf05196",
+      "baseSha256": "e61493976e8ee4919d7d45140ff2d27f5ee60fbcda3ed840851dfe5264288cd1"
+    },
+    {
+      "path": "crates/orchestrator/examples/outer_codex_app_server_v2.rs",
+      "sha256": "5dcf0dca75e2771eec2c42b73866a1e047b830e67d5be958e1a369ee5048de3d",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v2.rs",
+      "sha256": "baa677387b81ee451e217cfe1be2736504a010df07424ae707c270c0717292bd",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v2.sb",
+      "sha256": "43fdbe5e7b864d3e60d07fa1a971f1ea674c4fc2ebbb84eabc31f9588e003dce",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v2_tests.rs",
+      "sha256": "28b506f2b3a0cab5e6d2ce9178b8dd5400bf29836dd3aed10e0c2231a41bdc35",
+      "baseSha256": null
+    },
+    {
+      "path": "docs/outer-codex-app-server-v2.md",
+      "sha256": "8b1a31b02f402ca867cf57d29709b02dc3ae891aa3a24e42ffcf56ed10e84778",
+      "baseSha256": null
+    }
+  ],
+  "checks": [
+    {
+      "kind": "tests",
+      "attempt": 1,
+      "path": "/tmp/codeswitchos-outer-codex-app-server-v2-tests-attempt1-20260917.log",
+      "sha256": "7d260942e6162c75f9392175fa4ed935d7deaaf0961338d47d19284cfaf63f84",
+      "exitCode": 0
+    },
+    {
+      "kind": "clippy",
+      "attempt": 1,
+      "path": "/tmp/codeswitchos-outer-codex-app-server-v2-clippy-attempt1-20260917.log",
+      "sha256": "769f0e4a8ce8afe7b79f6074f6da45933ef21c53861b2687a81ec4d0e38bab73",
+      "exitCode": 0
+    },
+    {
+      "kind": "fmt",
+      "attempt": 1,
+      "path": "/tmp/codeswitchos-outer-codex-app-server-v2-fmt-attempt1-20260917.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exitCode": 0
+    },
+    {
+      "kind": "build",
+      "attempt": 1,
+      "path": "/tmp/codeswitchos-outer-codex-app-server-v2-build-attempt1-20260917.log",
+      "sha256": "638c210c941d34ed1b559cd3297161a85ed724b3f633407c7cf899c04e2f953a",
+      "exitCode": 0
+    }
+  ],
+  "nativeAttemptCount": 1,
+  "nativeExitCode": 1,
+  "nativeResult": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v2-native-result-20260917.json",
+    "sha256": "d73a615ed1e8943683657165bd98f18b984e7e4cb2970701295244bbe7f46ea9",
+    "bytes": 4712
+  },
+  "nativeLog": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v2-native-attempt1-20260917.log",
+    "sha256": "5f98b86bd24a787a8c150179c1935c0c48c9c376f19592717f54de48e324a0b8",
+    "bytes": 236
+  },
+  "postAttemptDataAudit": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v2-post-attempt-audit-20260917.json",
+    "sha256": "dab0f1715805a0c870d6d9070bd53a59e67762f73b404daf6c63a8532bce2099",
+    "bytes": 4012
+  },
+  "solePolicyDelta": "(allow file-read-metadata (literal \"/etc\"))",
+  "observed": [
+    "Direct helper completed all 10 canary checks with exit 0 and full EOF.",
+    "Restricted official runtime produced initialize response and disabled remote-control status notification with empty stderr.",
+    "Frozen protocol validator rejected configured client user-agent prefix and forbids notifications. Only initialize was written.",
+    "One cancellation, signal 9, full EOF and reap were observed."
+  ],
+  "limitations": [
+    "No initialized/config/requirements/command/account/model RPC was sent.",
+    "No model call, live worker or supervisor execution, native qualification or proxy observation was established.",
+    "Process reap and EOF do not independently establish descendant quiescence.",
+    "Post-attempt data audit is separate from original successful-run verification.",
+    "Native qualification remains 2 of 17 gates.",
+    "This component report is not a full assembled-suite result."
+  ]
+}

@@ -1,0 +1,519 @@
+{
+  "scope": "desktop_tool_decision_owner_history_qualified_capability_ceilings_and_read_only_edited_tree_observer",
+  "recorded_at": "2026-09-16T06:27:48.784042+00:00",
+  "observed_local_date": "2026-09-16",
+  "timezone": "Asia/Kolkata",
+  "checks": [
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target node scripts/native.mjs cargo fmt --all -- --check",
+      "exit_code": 1,
+      "log": {
+        "path": "/tmp/codeswitchos-tool-approval-workspace-format-20260916.log",
+        "sha256": "fd5d0f46eee3911f2ae6e41830223e32783877e1761a04471ef31271d4174d27",
+        "bytes": 254
+      },
+      "note": "Initial check identified module ordering only in orchestrator lib.rs; corrected before full regression."
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target node scripts/native.mjs cargo fmt --all && CARGO_TARGET_DIR=/tmp/codeswitchos-target node scripts/native.mjs cargo fmt --all -- --check",
+      "session_id": 72627,
+      "exit_code": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-tool-approval-workspace-format-final-20260916.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target node scripts/native.mjs cargo test --workspace --all-features",
+      "session_id": 72627,
+      "exit_code": 0,
+      "passed": 473,
+      "failed": 0,
+      "ignored": 6,
+      "suite_count": 34,
+      "suites": [
+        {
+          "suite": "Running unittests src/lib.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_desktop-768c9c85f1d9edf8)",
+          "passed": 15,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running unittests src/main.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_desktop-8ed534e94440372b)",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running unittests src/lib.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_orchestrator-20960ced3db50972)",
+          "passed": 48,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/admission.rs (/tmp/codeswitchos-target/debug/deps/admission-65857006dbbeadb6)",
+          "passed": 77,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/capture_archive.rs (/tmp/codeswitchos-target/debug/deps/capture_archive-279d783f638d6d88)",
+          "passed": 21,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/capture_desktop.rs (/tmp/codeswitchos-target/debug/deps/capture_desktop-da71dbedcee5821e)",
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/connections.rs (/tmp/codeswitchos-target/debug/deps/connections-9594b418bc048b3d)",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/context.rs (/tmp/codeswitchos-target/debug/deps/context-3b731056e83d75de)",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/context_delivery.rs (/tmp/codeswitchos-target/debug/deps/context_delivery-1f97a14db2738525)",
+          "passed": 15,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/coordination.rs (/tmp/codeswitchos-target/debug/deps/coordination-5b1d988815666936)",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/execution.rs (/tmp/codeswitchos-target/debug/deps/execution-2fecb69033c61fc9)",
+          "passed": 10,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/managed_workspace.rs (/tmp/codeswitchos-target/debug/deps/managed_workspace-2f3e38608aada7ce)",
+          "passed": 10,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "suite": "Running tests/native_transport.rs (/tmp/codeswitchos-target/debug/deps/native_transport-487f36dabb5aa3af)",
+          "passed": 12,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/persistence.rs (/tmp/codeswitchos-target/debug/deps/persistence-57585b89a1614350)",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/plans.rs (/tmp/codeswitchos-target/debug/deps/plans-5ae032e6a7ebb457)",
+          "passed": 19,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/supervisor_context_delivery.rs (/tmp/codeswitchos-target/debug/deps/supervisor_context_delivery-612357f8d2f8151b)",
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/supervisor_execution.rs (/tmp/codeswitchos-target/debug/deps/supervisor_execution-8deae1965ac03366)",
+          "passed": 11,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/workspace_storage.rs (/tmp/codeswitchos-target/debug/deps/workspace_storage-0b64be908d9e759f)",
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running unittests src/lib.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_providers-627a8eac2a7531b1)",
+          "passed": 38,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/sessions.rs (/tmp/codeswitchos-target/debug/deps/sessions-7a8637f59cd21c55)",
+          "passed": 26,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running unittests src/lib.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_runner-42ddda21bdcca9de)",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running unittests src/main.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_runner-e5a22d2204784cc1)",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/anchored.rs (/tmp/codeswitchos-target/debug/deps/anchored-db782acffdfe972e)",
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/client.rs (/tmp/codeswitchos-target/debug/deps/client-6f75a83a6a0e9fe9)",
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/duplex.rs (/tmp/codeswitchos-target/debug/deps/duplex-5d4e5e8e1ad3abfd)",
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/watchdog.rs (/tmp/codeswitchos-target/debug/deps/watchdog-73a2aca3284813dd)",
+          "passed": 13,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "suite": "Running unittests src/lib.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_storage-a02cba6c2c2dc196)",
+          "passed": 51,
+          "failed": 0,
+          "ignored": 2
+        },
+        {
+          "suite": "Running unittests src/lib.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_workspace-66be8df357cb438a)",
+          "passed": 29,
+          "failed": 0,
+          "ignored": 2
+        },
+        {
+          "suite": "Doc-tests codeswitch_desktop",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests codeswitch_orchestrator",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests codeswitch_providers",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests codeswitch_runner",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests codeswitch_storage",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests codeswitch_workspace",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "log": {
+        "path": "/tmp/codeswitchos-tool-approval-workspace-rust-20260916.log",
+        "sha256": "4844bc2961197a55f51c68ac8681e098f2f328a760aa2d29f6cceaaeb92e1815",
+        "bytes": 52302
+      }
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target node scripts/native.mjs cargo clippy --workspace --all-features --all-targets -- -D warnings",
+      "session_id": 72627,
+      "exit_code": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-tool-approval-workspace-clippy-20260916.log",
+        "sha256": "b4251f885764f0ff185a3f1e9e224532a0bcb1d055fc5b3d784eb773c024a36e",
+        "bytes": 576
+      }
+    },
+    {
+      "command": "pnpm check",
+      "session_id": 96544,
+      "exit_code": 0,
+      "frontend_tests": 102,
+      "test_files": 9,
+      "typecheck": "passed",
+      "production_build": "passed",
+      "log": {
+        "path": "/tmp/codeswitchos-tool-approval-workspace-frontend-final2-20260916.log",
+        "sha256": "a1fe987c79d15294d7641460f6d308d5e36d9a8591edb14e8c2ebfc511807ff9",
+        "bytes": 834
+      }
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target pnpm desktop build --debug",
+      "session_id": 93852,
+      "exit_code": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-tool-approval-workspace-native-20260916.log",
+        "sha256": "f951865174327908097f41fd67365997bc4c0a24fb6ec1b9c54f2d9ed054e7b0",
+        "bytes": 1165
+      },
+      "artifact": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app"
+    }
+  ],
+  "current_source_hashes": {
+    "Cargo.lock": "4246ab7c4f2f02d74b090a1410fe1af06777a932093835b5b9eacd1a8b8146e7",
+    "Cargo.toml": "437928f791738d02cc9b46cdb5a7ca0f11d93f753784aac1c94ece84839605a3",
+    "apps/desktop/index.html": "27710146780802214e8de200c3961759c9c1e8360fcf37435bb8b69ef321dfd2",
+    "apps/desktop/package.json": "8e4f91a1374d67e6a4881aa79e290a304f5f4805dde5655ea753973a41746664",
+    "apps/desktop/src-tauri/Cargo.toml": "574d50ef8538824c27fa05662acf6e0e6cd91f9abb6c31b44622df44045452ad",
+    "apps/desktop/src-tauri/build.rs": "801c168300b43bf9f002012f2d229dff59ad97798f6112a3c2a67eb787094707",
+    "apps/desktop/src-tauri/capabilities/main.json": "e77af11fa0308063775c6f4d82245790bdec39d324298f933d257f4311734e52",
+    "apps/desktop/src-tauri/src/lib.rs": "9df17b3053edd7c82ba45757444f12582aa56cf127a0145e987b9ae3ddb0d5aa",
+    "apps/desktop/src-tauri/src/main.rs": "84b9223e8384bf051ad6009d87fb2fc76063148e6b6cd8654518d528ac0030a4",
+    "apps/desktop/src-tauri/src/project_capture.rs": "ea4444a9c7ad0be75c75066700c8dcee1799a39db1ff659ce3f9ea0e4cdabbdb",
+    "apps/desktop/src-tauri/src/recovery.rs": "6da634ff0cf996ede52b40e7e6ef995aecedd47acb156f1d876c66d9c284543d",
+    "apps/desktop/src-tauri/src/startup.rs": "8ce05e211569d5bc537495ed4db81f90d1cb4bd813c49deb22a59c43abf043d0",
+    "apps/desktop/src-tauri/tauri.conf.json": "c11046f1b7b0c8c4b48b531e6c105ec061031ff56a0da20cafd2c404bc7b5f84",
+    "apps/desktop/src/App.test.tsx": "2ccf12593ad90d81de79f1e0f669aecee1836ea740aa23b9f3dbc3d5f4a5b56d",
+    "apps/desktop/src/App.tsx": "717239fda516b08d81f55b17a4d8486116fd503c8a52388b477172fdd66ab45b",
+    "apps/desktop/src/Connections.test.tsx": "ea95a853532027a812600ea4ee08f59c00772331798f27da5e7c5ee5b376dd26",
+    "apps/desktop/src/Connections.tsx": "eb79a56c906ba4b0bde34df96a1ce87cfb4f5d38920cdde85f8b4ef79abfaf3e",
+    "apps/desktop/src/ContextPreview.test.tsx": "efa2668b01c4b996f5de9086429b3eb3c85a255479a73cabf4672375feb6ba3b",
+    "apps/desktop/src/ContextPreview.tsx": "e9afd12d3b95ab0b340aed09b606c31928be73f2511a88502ea964f66d45208c",
+    "apps/desktop/src/ProductionPlan.test.tsx": "9f45cd059895e3cf86c0b94c6130b7657a0b3e6c2b37362f85c48a9c81842d4f",
+    "apps/desktop/src/ProductionPlan.tsx": "8bfe54aa530a3fd86c223a0ef43d3901cd620cada8f47377ca3eb3c25cb1b35e",
+    "apps/desktop/src/ProjectBaseline.test.tsx": "a58b78e1f0644b68eeceee8cfaae47bcbfa7220842948a1323bd60278c99e639",
+    "apps/desktop/src/ProjectBaseline.tsx": "4331268ff8cfe280c6c91f3214b9929e6c2e7f0b50402953f9be986ddc6aa880",
+    "apps/desktop/src/Recovery.test.tsx": "3e63e10e2eb6ab5cc2341264eec9a8b310da7c5ab4a7a03c36afa2a80c64a1f0",
+    "apps/desktop/src/Recovery.tsx": "929bf44638a21b0c6254ba0dcaa3b3c47a90cbc793f4354242ca48eb473a9dfa",
+    "apps/desktop/src/ToolApprovals.test.tsx": "eee57d2f01475aff3826b71d6b4005ad91d86cb12585ed04c725615159515844",
+    "apps/desktop/src/ToolApprovals.tsx": "c46b38efae8e7944d598c07e690756259704858d0aa2dbd365b8eb2c05899625",
+    "apps/desktop/src/api.test.ts": "f4979b07c32d924c66c626c81596f9ee14f673230af68dff4eb1ae34415dd37f",
+    "apps/desktop/src/api.ts": "fc1cc7efe05512e5d66ea2aa232ee32bc22e48a769ebdd6907149cc60b813e87",
+    "apps/desktop/src/demo.test.ts": "120d2838c2d2dedb37d3b30dab4525324e4daa7aa81147017a2bb23bae3286fb",
+    "apps/desktop/src/demo.ts": "4af5242392f6d70f9838e28814006778a5aa37db0dce3a04b0455245c0fa3c9f",
+    "apps/desktop/src/main.tsx": "0e3c89e8b9b83964585302bf86e606b60b58e48de024b0907b8f06934c4cb312",
+    "apps/desktop/src/styles.css": "9d232cf98efb83766691842ed4639a6a1fa0c78c8134231de1ea8441e8e2528b",
+    "apps/desktop/src/test-setup.ts": "c2ccf2417a8183a91935356b3d91c9aefc75b23abe2e72e335e671c12654f65d",
+    "apps/desktop/tsconfig.json": "2d1cb0296fa4ac2cca2574cfe3c6947aa301a120d1e9a3ff69a7ac0883231f9b",
+    "apps/desktop/vite.config.ts": "a64b43ff3ee37811b8da1f5a790028876c9df4c284c2955d213539af0d1ffaf8",
+    "crates/orchestrator/Cargo.toml": "58b2b12a6b47c5bd8902494e170c72997391bc007d8156eb8b8b631090fe8c3a",
+    "crates/orchestrator/examples/dispatch_fixture.rs": "358243272e716e8024549ff250f4bc6f38475afa7a29c6de2156fd625ce56cef",
+    "crates/orchestrator/examples/supervisor_dispatch_fixture.rs": "b00b526640aa21615a50c016eff2accbd24247dc2661e5b9b41a86e3c5f2731a",
+    "crates/orchestrator/src/admission.rs": "57c51afb84853ecf8b97da89a52d3b1341ef7d3abd35618425bc03fbecb078b5",
+    "crates/orchestrator/src/admission_workspace.rs": "3c3fdaff3909389eb606250861638ef7efc9ec237e827e43d341f1b01bfd4e36",
+    "crates/orchestrator/src/approval_desktop.rs": "9c8acf166bc3c04a0f1350799703fa4446cd19e63fc9f8455162d526ece3ec66",
+    "crates/orchestrator/src/authority.rs": "895ac7d4d2d893f77a59588452db2b85a8e2874208092754a467ec19ccc2c630",
+    "crates/orchestrator/src/capture_archive.rs": "2f27bef9410146ab77ad3810ada698c6455e1bd8f97fa8e6e23ebfabb68bb5f3",
+    "crates/orchestrator/src/capture_archive/journal.rs": "4728e095b933269c3c6f221ba8659c49b31faa30e8d8b21c5d7174f6f73fd93e",
+    "crates/orchestrator/src/capture_desktop.rs": "a491d8db1a924a5f2c08660b3313841e0d4414a471f9bc9b0eb4d291e51e73fc",
+    "crates/orchestrator/src/connections.rs": "0e1df52bc82677002ffac80e8be7f815cbe527d789df73380ea13d086dd6fbb8",
+    "crates/orchestrator/src/context.rs": "f467d36c7ebab7b94b382a692fa3249caf03d39ae8bffa4f6b8a2780d7b49e35",
+    "crates/orchestrator/src/context_delivery.rs": "eeafc15df8e256af18edcf088bd5abf93c7c56f38e08002dcc226629a0fa3426",
+    "crates/orchestrator/src/context_preview.rs": "47a5dab353883e0cc0512598cf5b698a65d29188904cbbee6ddc64f131365174",
+    "crates/orchestrator/src/coordinator.rs": "092426469deef482077ece4adb660104fb8c9a624087489e4597a3eb912786f1",
+    "crates/orchestrator/src/execution.rs": "d95cf195589520709b97b75bdc93cf5bda71de812357a17b8b1feeb15613ed5a",
+    "crates/orchestrator/src/lib.rs": "5182beee0d4ca5b3d097cccb63674379bb72b7a023033608ac82b88cb5607c30",
+    "crates/orchestrator/src/managed_workspace.rs": "3610971ac7daae3a3fb08c74ee913d697e81ce085e6fb6e204df6c57148bcdc8",
+    "crates/orchestrator/src/managed_workspace_execution_tests.rs": "eb141d757ea8b53046aaeb28dd9281249f3cfa27d3228f83a5887944a6f2c3bc",
+    "crates/orchestrator/src/model.rs": "2bd6be69c0282cb68714f82fd030dabf1a3588d860c05d00a12c80b282ef490a",
+    "crates/orchestrator/src/native_context_recovery.rs": "aed88b22020589b4e2517a70544966c0f27052d01bad28e35a321dc77c04ad90",
+    "crates/orchestrator/src/native_dispatch.rs": "4921200fb79f57ec9c8b5309c4e86ca0b127124a9ecd4db985ccb4c7ecd16dac",
+    "crates/orchestrator/src/native_dispatch_approvals.rs": "36a6f2149b21b06f10c2f094b7683730b90b36d7f35153c598825578e4dbfdc0",
+    "crates/orchestrator/src/native_transport.rs": "6e9a96e7b55a9fcb900d0297ab9bdef5a7adf6e47cd824743fbb8ea09463691a",
+    "crates/orchestrator/src/plan_desktop.rs": "51bb1572b55feba60d01e4a476823bef64ef0878f727c308cb42bcd70f6ddb18",
+    "crates/orchestrator/src/plans.rs": "cd7b6944729b9d29fe965a66e9f1c1e1ddf5f3b97dd0d88ea721ca7ead572654",
+    "crates/orchestrator/src/service.rs": "5b8442170bbc8e9252705e1067c891256a7e82958bfed2453659401a04abf91d",
+    "crates/orchestrator/src/startup_recovery.rs": "f98a0fec03d5006e00b66cc3d05e438f53305e0c179bc1c29f562e18f4bf3a09",
+    "crates/orchestrator/src/supervisor_context_delivery.rs": "6da433a855825cdef881c450e92dbb6b5b9fef6fd1ba0febe98901c588cfd6ed",
+    "crates/orchestrator/src/tool_approvals.rs": "8ac0cc58206a422a041ac144d461abedddbbb197b1d29c6ab61bba767d0cc83b",
+    "crates/orchestrator/src/workspace_lifecycle.rs": "54b7c845e45e5a4e99a643b6484875aa9737e3d4e1cb0410aa54b6d8af8ce71c",
+    "crates/orchestrator/src/workspace_lifecycle_tests.rs": "c088f42fc3548d7269b469c6c0d7704face70238fbcdb8e345ebce4da56e044a",
+    "crates/orchestrator/src/workspace_storage.rs": "74766f07fb5ef5401a7ef51c804373c8b1dfb67d664049a61a166d3ac5d11301",
+    "crates/orchestrator/tests/admission.rs": "c44ad8554698e3ec1f14ed46e73b9b51aa0a8677c6193b89a1c29d0b35a827f2",
+    "crates/orchestrator/tests/admission/approval_desktop.rs": "d8c162661a758b2f0f6bb6e74f03b92a6168f3e02b69b015547fb02e1586c0bf",
+    "crates/orchestrator/tests/admission/managed.rs": "ceadaedf348d6aa67df27abbd1f07a39409489092bc538a2f45c5d6291a3ed5e",
+    "crates/orchestrator/tests/admission/native_approvals.rs": "3879d5af7112ecb2b58253b53cdb58ae218555eb2a13a867f79c85e8137bd55d",
+    "crates/orchestrator/tests/admission/native_dispatch.rs": "833ff2f83d90d1593be39c1b9a573ba67793c5eb55bc3c618011c7db97a37f0a",
+    "crates/orchestrator/tests/admission/native_dispatch_recovery.rs": "1d4ac3e7882396e52921e847b0e73cddd1eaa42284b7ac215d8bf17c871c5de9",
+    "crates/orchestrator/tests/admission/startup_recovery.rs": "a90c145b3e515bc2fd1e7a2a29bdf11ed55c284979708eadc9bf817f6fc604a2",
+    "crates/orchestrator/tests/admission/tool_approvals.rs": "4d471f9aefe3748262e30913b0ec66df24cd93efad896a8802ea887f27fc6431",
+    "crates/orchestrator/tests/capture_archive.rs": "329a38d2230057ef1e3db6b20781eabde0af9c2f6f5fbdbbb348d992cb8694e5",
+    "crates/orchestrator/tests/capture_desktop.rs": "30c7ff75944751aeb4c7377b745502d3add9d5816d441aeb90e31641ab5e69db",
+    "crates/orchestrator/tests/connections.rs": "b19f37b61996296676c1f5840dab8c7057e63521da56bc5d0b3b8c513572a67c",
+    "crates/orchestrator/tests/context.rs": "98410842d6a549178173de6f6ad894f25e3a77fff90b2b7f4612533b5a98c10f",
+    "crates/orchestrator/tests/context_delivery.rs": "95bd62049454dd34a0744d455a5b00f312dfa12cda7e38aa7e4fb5df370ad987",
+    "crates/orchestrator/tests/coordination.rs": "d074a78c2574b36b0c4e29128b4eaef82e7e8a0f5ffe5cbe579f10b4f27c6759",
+    "crates/orchestrator/tests/execution.rs": "49c70f56c0618c23d43d5b1e8a29fb89e2d280549dd94a8810b21dd682b1b587",
+    "crates/orchestrator/tests/fixtures/native_transport_helper.py": "a9d6b94913c01426c11773ab9657d493106a77ba3fb089a1ee3b2c5f4b648b32",
+    "crates/orchestrator/tests/managed_workspace.rs": "9f2a0dc21bffd13d42e3533c4e8ad61d81d0f533445361a9d9d0df45d72ac482",
+    "crates/orchestrator/tests/native_transport.rs": "1489b2a834c0f8e0f4adb4f1f74f709f424cf192c11f6b34319ffb500ef46cb5",
+    "crates/orchestrator/tests/persistence.rs": "f1e49c7ce0a730c84722e0fa188e267ce0496d42f8f6c81608d82710084e034e",
+    "crates/orchestrator/tests/plans.rs": "fe0e13dc7f5d85aaa04ad05472fd590d6f2758324cdea4acb481da39a3fce842",
+    "crates/orchestrator/tests/supervisor_context_delivery.rs": "33cccd5bf5777d44259b3c7ab2627afd955fd7c46537ee3486d087daf7649962",
+    "crates/orchestrator/tests/supervisor_execution.rs": "b01d68f03e18e807d89a40c9557d1b34565916f8360f352a5e0a0f5b7887eaaf",
+    "crates/orchestrator/tests/workspace_storage.rs": "8884dd5c006cce24a4cf0c697c28d325f6d9b84dd760ce6969d7eaa7538dd7c7",
+    "crates/providers/Cargo.toml": "8a1aae416eade16ed0fe7656f8fe1daf7b0f1b65fc4100850ecfea9a1f68ec06",
+    "crates/providers/examples/probe.rs": "f4b0e24dce83d5ae2a5c94d0df6220969a49ccbbcb661fe60644dffc8c2891e9",
+    "crates/providers/src/admission.rs": "c2cd7e3357ae7ce4f14c57ebc56a353d89a52120e4da5f3669f3084e6dd2977d",
+    "crates/providers/src/connection.rs": "9251ac8056f493ef272bb86158499df707071ee1d52eceff55276b5fc3c0ded6",
+    "crates/providers/src/discovery.rs": "d5c979f0b2a806bf40ed3ea55a9e2c0f377e9a74cedf2a8b00396a26917aa24c",
+    "crates/providers/src/framing.rs": "5a7de5b6894f61bc3c2358a0b067e58e21e05757f057383317ed3b35d864e23d",
+    "crates/providers/src/lib.rs": "30a688b892f7b8e77c6813c5f27305f0d7158a07e7cabc333abdbe2e16ae2506",
+    "crates/providers/src/protocol.rs": "25751d94ecc4da22e05c302d7ed34891965e1e1c471d4d7dd61fcc760bafa51f",
+    "crates/providers/src/runner.rs": "169e27c621b4fcc06950556b1a11b684395a3457e9359fc2bbb0ee9441c8e500",
+    "crates/providers/src/session/claude.rs": "ef8489fd766d1872837cb8eff9b79d408f59b99f181d82038e0eaf6fb7885a17",
+    "crates/providers/src/session/codex.rs": "3142c205b6e41c50d1136bc401d97492091d3d6c1ab0cfd7b899ce08f476c59d",
+    "crates/providers/src/session/mod.rs": "a42d8d2ec42ecd32be09df3cd3195deb9c24a910ca5e299dc398f9a61c777ec3",
+    "crates/providers/src/status_transport.rs": "fe3e82ec24b488d65a24997d5465213400c84a7982ba21ac7e769b2a71bcd7c1",
+    "crates/providers/tests/fixtures/claude-2.1.232.jsonl": "f77d5b32a0fe5dca231ada3a601d2e6c596d094174b8ed18481b3874ea0c0ffa",
+    "crates/providers/tests/fixtures/codex-0.153.4.jsonl": "91cdce075eb9acf93bbf5fd14cecf7340ea257cdb3e41451558911b74d63e33b",
+    "crates/providers/tests/sessions.rs": "09ea24440c13947c54c9b5685acdba1fabb1f6b5fa6be1a9cc076e4507dc3f60",
+    "crates/runner/Cargo.toml": "08b7050e1ac51b344d10abe8951fd8757efac54918e6f5cb3873fc35c3f2a3de",
+    "crates/runner/src/client.rs": "fd5ecf86f198d7c5aba46fa352c24a1e619526fb27514f618f3576aba5f06b5e",
+    "crates/runner/src/directory.rs": "0d40fbb07e167f44c14c77c014944c8119295432f50592371deac519ef81133d",
+    "crates/runner/src/lib.rs": "da269bee4333c5527181003f44576802e33b52851fffeebbd74812738520281e",
+    "crates/runner/src/main.rs": "ea298fb6f92b76ac8009f804f9175cc09b4b288917085f3b4184d35442dd1656",
+    "crates/runner/src/protocol.rs": "ac236495232241ac7464e2d34f240c113d07f5d96f98b2bb599a4e7ab91370bb",
+    "crates/runner/src/watchdog.rs": "ea10f375d7f42a4f8723953911e9cb867db481b9271befb849e5b8a3a943ac0b",
+    "crates/runner/tests/anchored.rs": "92e80ff02301a7ea3c9ecc7e314ae1f99e2f067139055d74312ff64ef0c673f9",
+    "crates/runner/tests/client.rs": "00a6a39f1c063a0f06da60160185ab44a33e925e517846bcacabc3441cf17486",
+    "crates/runner/tests/duplex.rs": "eee4d6c28316ea957e15dcabe9653f0ac7c10907b82449d0ed486a426610a3f3",
+    "crates/runner/tests/watchdog.rs": "71b86053359cd5e9fd5674265a8bfd67b1c9a43af602d698de012249ea5ea654",
+    "crates/storage/Cargo.toml": "bc0794d0bcc66d3ad3f2db0361096f84d21f6654396f1944b48add65481c0571",
+    "crates/storage/examples/crash_harness.rs": "c63f04f41f2d36ae67363abf6712827a64b99a0cb9931445ff7cf5ec04718fff",
+    "crates/storage/src/blobs.rs": "da81b7e9c2f5bbf30079e1ab25b6fadff3f6e0092a697edfbb750d5cb9b72efe",
+    "crates/storage/src/command_evidence_tests.rs": "9d0652ed8319642f2d082ead3c28786015ec3a54ca8e18a4e177c5b90e8e1d94",
+    "crates/storage/src/dispatch_gate.rs": "db005151ed8b844b06d4f47e6fd0df0faf0f6c8e5a8ef3618fdc7742bbf585c0",
+    "crates/storage/src/dispatch_gate_tests.rs": "f62d70882bab2efacf7970d33a8d56f4d497cbb946e4a0bb38637f271853d64c",
+    "crates/storage/src/keychain.rs": "83de3af2c9674d39d6078b18ace58791ff9618116a47c871b331efb0d06bb28f",
+    "crates/storage/src/lib.rs": "8a5c738bfe23b1ed1cae1230e7e9eb0583f22780489f66ac0dae87c8d0c7015b",
+    "crates/storage/src/projection_keys.rs": "899fb759ba688344e303586ee604b98f61492ec537a402ec3f36539677a77f0f",
+    "crates/storage/src/redaction.rs": "e9c156c15cb62018d5516a3e3ad0e32451ead3e461906822f529521d0157c14c",
+    "crates/storage/src/schema.sql": "7f60e208a00c93f29ca975e638a852c0cd3e870843aac12674563192a51bebfb",
+    "crates/storage/src/tests.rs": "6b8d3dfd24c5ae9e962b70452f1b7bc9e51f12ba3d38e56587ba4217bc9900df",
+    "crates/storage/src/workspace_lifecycle_guard_tests.rs": "630b433ad24522f16590528f6146c194c1b7a252b4de80496d547e5a509377b6",
+    "crates/workspace/Cargo.toml": "529336776ad611b0f4dbf5bb37d96c04d5894e2931c2c9f527320b03b0abe0e5",
+    "crates/workspace/src/edited_tree.rs": "7be24b922087c561998332793a0094cac4371ddceac899ef714594e9d4dde449",
+    "crates/workspace/src/edited_tree_git.rs": "4c7e9501cdc3beab6017c4e7fd260bedccba410a2581c4cb7707b54e7016ac96",
+    "crates/workspace/src/edited_tree_tests.rs": "6596153f79225fae96c5083b8c9cfe48b50810196afc457eea7b366d56af242c",
+    "crates/workspace/src/helper.rs": "a9449e42cd8da0d5e70a0b645ada8976ec67017a1e4fa53383741bb6a2c5737b",
+    "crates/workspace/src/lib.rs": "a4b032c472a20ab6dadbe65dc6ac55c41526adf522a433b5e9ccd106fe9ce6e2",
+    "crates/workspace/src/safe_fs.rs": "1f77f1e1db544f31758c1f45f267cee301d30bcd98d9355a93c9c9769ee045c8",
+    "crates/workspace/src/snapshot.rs": "e7c9bf7733f4ae0225efbe937061ea88e7752ccf13d60cad34c9d13fee79e769",
+    "crates/workspace/src/snapshot_archive.rs": "97ae56f398a60df92efc50e5db6276b99fe46473dc380f187cbace6f15a7e1bf",
+    "crates/workspace/src/snapshot_tests.rs": "a35dc8464dd4fe2ff431a57e192e93a13158820e830ae4f96e31bdea5c57f771",
+    "crates/workspace/src/volume.rs": "7ff9dbe4c9000f92a74863e768c88d7362c501b997b70513519ed00239761cd3",
+    "package.json": "75176c1b05d9a355c6d0815826e2d3348fe3c632a280ec631ce5f3ee08aa6fcc",
+    "packages/shared/package.json": "e133e13a28e517a5e23c4b72b56dbbcfdfc6dca602b6b0ca851bbbce93d963c6",
+    "packages/shared/src/index.ts": "f637ddf9426a68f00a7d00fe812b85ab52ccbea6f3bb294f71af27a94956e93a",
+    "pnpm-lock.yaml": "7cf3ff8d9e03f9fd82569ef16548a730882e8ea4808114653300b75a5f3e33b5",
+    "pnpm-workspace.yaml": "e817d3f04af264843545f902cadbe52ad664713d1667679cf87bd6423c1c9aed",
+    "rust-toolchain.toml": "7458b2d74495e6fb1c1edeea4d5a793705476431dadb60627187111f91441e13",
+    "scripts/native.mjs": "3daa8e7b0963f48318341a1e2ffa6e19e5d8269ea07cbbe89a406c0cfbd9d58a",
+    "scripts/verify-dispatch-fixture.py": "3d344facbd0f251d8737e11a921a66671b3fa0aa633aef7fb1d4d4f7b27cb791"
+  },
+  "source_changes_since_previous_report": [
+    "Cargo.lock",
+    "apps/desktop/src-tauri/src/lib.rs",
+    "apps/desktop/src-tauri/src/recovery.rs",
+    "apps/desktop/src/App.tsx",
+    "apps/desktop/src/ToolApprovals.test.tsx",
+    "apps/desktop/src/ToolApprovals.tsx",
+    "apps/desktop/src/api.test.ts",
+    "apps/desktop/src/api.ts",
+    "apps/desktop/src/demo.ts",
+    "apps/desktop/src/styles.css",
+    "crates/orchestrator/src/approval_desktop.rs",
+    "crates/orchestrator/src/lib.rs",
+    "crates/orchestrator/src/native_dispatch_approvals.rs",
+    "crates/orchestrator/src/service.rs",
+    "crates/orchestrator/src/tool_approvals.rs",
+    "crates/orchestrator/tests/admission.rs",
+    "crates/orchestrator/tests/admission/approval_desktop.rs",
+    "crates/orchestrator/tests/admission/tool_approvals.rs",
+    "crates/providers/src/session/codex.rs",
+    "crates/providers/tests/sessions.rs",
+    "crates/workspace/Cargo.toml",
+    "crates/workspace/src/edited_tree.rs",
+    "crates/workspace/src/edited_tree_git.rs",
+    "crates/workspace/src/edited_tree_tests.rs",
+    "crates/workspace/src/lib.rs",
+    "crates/workspace/src/snapshot.rs",
+    "packages/shared/src/index.ts"
+  ],
+  "artifacts": [
+    {
+      "path": "/tmp/codeswitchos-target/debug/codeswitch-runner",
+      "sha256": "d99b37ecfab835e29a7c5d664e935987fed452782693810043e2ae56cf346dcb",
+      "bytes": 2619152
+    },
+    {
+      "path": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+      "sha256": "aeb8879dbefad834c2975a0b0690fb81b11a6d2a9be92ec44246e6b33ec10e31",
+      "bytes": 56357056
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/dist/index.html",
+      "sha256": "373e8c11c839b687cac8db3370b06b95baf62c52efb9d4cd0a9f00051087dab3",
+      "bytes": 854
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/dist/assets/index-C5vZm05Q.js",
+      "sha256": "ba4f43b574178309380111b0f08cc9d4bf0f5a069f41b211be1e8eaf78efb164",
+      "bytes": 328191
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/dist/assets/index-D8FVfkIa.css",
+      "sha256": "3b75486fbf3a66a8ed6015f6d0c7beb75c363d807ff3e93e1656a9285ef494ac",
+      "bytes": 36197
+    }
+  ],
+  "native_inspection": {
+    "tool": "mcp__cua_repl.js",
+    "code": "let codeSwitchApp = await cua.getApp(\"/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app\");",
+    "result": "The Mac is locked and automatic unlock could not unlock it.",
+    "packaged_journey_verified": false,
+    "notes": "No SecurityAgent interaction or alternate unlock attempt was made. Earlier user unlock request remains unresolved; no new request was sent."
+  },
+  "coverage": {
+    "owner": "Six unit tests and two actual-helper/history tests cover exact typed User routing, responsive status, three decisions, navigation independence, failed/panicked ownership, exact receipts after terminal uncertainty, recursion-safe redacted views and paginated core-fenced history.",
+    "capability": "16 tool approval integrations (10 retained plus six new) cover concrete prior scope, independent native boundary requirements, live workspace/profile/policy matching, new opaque commands and bounded file effects, expiry/revocation/redirect rejection and legacy receipt compatibility.",
+    "provider": "26 session tests include blocking network and execution-policy amendments from Accept once.",
+    "edited_tree": "Ten new tests within 29 passing workspace library tests cover read-only staged/unstaged/untracked/deleted/conflicted/mode/HEAD observations, held identity and drift, script nonexecution, corrupt/unsupported metadata/index and fixed limits.",
+    "frontend": "102 tests include typed decision inputs, exact retries through lost IPC and navigation, read-only historical state, separate history/live responsiveness, owner eviction, permission hints, expiry and late exact/mismatched receipts."
+  },
+  "evidence_limits": [
+    "Targeted counts are subsets of the assembled totals and must not be added to them.",
+    "Actual-helper fixtures use real pipes/encrypted storage and synthetic native children, mounts and provider qualification. No live provider call, credential-cache read or login/logout was performed.",
+    "Broader tool ceilings need real containment/runtime evidence and a trusted prior-user-scope enrollment workflow. Neither is created by policy metadata or the renderer. Production enrollment remains unavailable.",
+    "Desktop commands and controls are wired, but production launch through the desktop mounted-workspace executor remains pending. The scoped registry driver alone does not own APFS/application lifetime or enable provider execution.",
+    "Queued UI intent is not durable authorization. Applied decisions, actual response-write receipts, native request resolution, tool effects and writer release remain separate.",
+    "History and cached views cannot reconstruct native callbacks/claims or restore live authority. Missing owners with unresolved decisions remain reconciliationRequired without replay.",
+    "Edited observations do not prove an atomic snapshot, quiescence or hostile-writer containment. Durable volume/allocation/core/generation binding, remount/release and executable-handle activation remain pending.",
+    "Unsupported observer inputs include v4/sparse/split/intent-to-add index, unsupported extensions/ref storage, symlinks/submodules/special files/hardlinks, metadata redirects and active lock files.",
+    "Native observer cost, full-application crash/security/performance/accessibility gates, coordinated backup/key recovery, live supervisor and simultaneous-worker journeys remain unqualified.",
+    "Mac lock prevented packaged UI inspection; successful debug build is not native interaction evidence."
+  ],
+  "preserved_report": "docs/verification/startup-capture-recovery-integration-20260916.json"
+}

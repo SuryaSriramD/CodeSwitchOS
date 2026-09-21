@@ -1,0 +1,164 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import type { SkillDirectorySelection, SkillPreview } from "@codeswitchos/shared";
+import { SkillDirectoryImport } from "./SkillDirectoryImport";
+import { skillsOwner } from "./skills-hub-owner";
+import { apiFixture, deferred, directoryApiFixture, directoryPreview, directorySelection, directorySidecar, id, preview, scope } from "./skills-hub-test-fixtures";
+const callbacks = () => ({ onPreview: vi.fn().mockReturnValue(true), onInvalidatePreview: vi.fn() });
+async function choose() {
+    fireEvent.click(screen.getByRole("button", { name: "Choose skill directory" }));
+    await screen.findByLabelText("Directory bundle declarations (JSON)");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Choose skill directory" })).toBeEnabled());
+}
+function review() {
+    fireEvent.change(screen.getByLabelText("Directory bundle declarations (JSON)"), { target: { value: JSON.stringify(directorySidecar()) } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /I reviewed all captured files/ }));
+}
+describe("explicit skill directory import", () => {
+    it("performs no automatic discovery and requires complete declaration review before preparing", async () => {
+        const api = directoryApiFixture(), cb = callbacks();
+        render(<SkillDirectoryImport api={api} scope={scope} disabled={false} {...cb}/>);
+        expect(api.chooseSkillDirectory).not.toHaveBeenCalled();
+        expect(api.previewSkillDirectory).not.toHaveBeenCalled();
+        await choose();
+        expect(api.chooseSkillDirectory).toHaveBeenCalledWith({ scope });
+        expect(screen.getAllByRole("combobox")).toHaveLength(6);
+        expect(screen.getByLabelText("Class for .hidden")).toHaveValue("other");
+        expect(screen.getByLabelText("Class for references/café-雪.md")).toHaveValue("reference");
+        expect(screen.getByText(/not an atomic filesystem snapshot/)).toHaveTextContent("source owners, ACLs, timestamps and empty directories are not preserved");
+        expect(screen.getByRole("button", { name: "Prepare directory bundle preview" })).toBeDisabled();
+        fireEvent.click(screen.getByRole("checkbox", { name: /I reviewed all captured files/ }));
+        fireEvent.click(screen.getByRole("button", { name: "Prepare directory bundle preview" }));
+        await screen.findByRole("alert");
+        expect(api.previewSkillDirectory).not.toHaveBeenCalled();
+        fireEvent.change(screen.getByLabelText("Directory bundle declarations (JSON)"), { target: { value: JSON.stringify(directorySidecar()) } });
+        expect(screen.getByRole("checkbox")).not.toBeChecked();
+        fireEvent.click(screen.getByRole("checkbox"));
+        fireEvent.click(screen.getByRole("button", { name: "Prepare directory bundle preview" }));
+        await waitFor(() => expect(cb.onPreview).toHaveBeenCalledOnce());
+        expect(api.previewSkillDirectory.mock.calls[0][0]).toEqual({ scope, captureId: id(70), captureDigest: directorySelection().captureDigest, sidecar: directorySidecar(), classes: directorySelection().files.map(({ path, class: kind }) => ({ path, class: kind })) });
+        expect(api.importSkillBundle).not.toHaveBeenCalled();
+        expect(api.changeSkillScope).not.toHaveBeenCalled();
+    });
+    it("keeps the previous draft and portable preview intact when the chooser is cancelled", async () => {
+        const api = directoryApiFixture(), cb = callbacks(), original = preview();
+        skillsOwner(api).preview = { key: "original", view: original, fileName: "original.json" };
+        render(<SkillDirectoryImport api={api} scope={scope} disabled={false} {...cb}/>);
+        await choose();
+        review();
+        api.chooseSkillDirectory.mockResolvedValue(null);
+        fireEvent.click(screen.getByRole("button", { name: "Choose skill directory" }));
+        await waitFor(() => expect(screen.getByRole("button", { name: "Choose skill directory" })).toBeEnabled());
+        expect(screen.getByRole("checkbox")).toBeChecked();
+        expect(screen.getByLabelText("Directory bundle declarations (JSON)")).toHaveValue(JSON.stringify(directorySidecar()));
+        expect(skillsOwner(api).preview?.view).toBe(original);
+        expect(cb.onInvalidatePreview).not.toHaveBeenCalled();
+    });
+    it("invalidates only the matching prepared preview when classes or declarations change", async () => {
+        const api = directoryApiFixture(), cb = callbacks();
+        render(<SkillDirectoryImport api={api} scope={scope} disabled={false} {...cb}/>);
+        await choose();
+        review();
+        fireEvent.click(screen.getByRole("button", { name: "Prepare directory bundle preview" }));
+        await waitFor(() => expect(cb.onPreview).toHaveBeenCalledOnce());
+        fireEvent.change(screen.getByLabelText("Class for .hidden"), { target: { value: "providerMetadata" } });
+        expect(cb.onInvalidatePreview).toHaveBeenCalledWith(id(71));
+        expect(screen.getByRole("checkbox")).not.toBeChecked();
+        fireEvent.click(screen.getByRole("checkbox"));
+        fireEvent.click(screen.getByRole("button", { name: "Prepare directory bundle preview" }));
+        await waitFor(() => expect(cb.onPreview).toHaveBeenCalledTimes(2));
+        expect(api.previewSkillDirectory.mock.calls[1][0].classes[0]).toEqual({ path: ".hidden", class: "providerMetadata" });
+        fireEvent.change(screen.getByLabelText("Directory bundle declarations (JSON)"), { target: { value: JSON.stringify({ ...directorySidecar(), version: "2" }) } });
+        expect(cb.onInvalidatePreview).toHaveBeenCalledTimes(2);
+        expect(screen.getByRole("checkbox")).not.toBeChecked();
+    });
+    it("preserves the physical chooser bound across project navigation, API replacement and remount", async () => {
+        const api = directoryApiFixture(), pending = deferred<SkillDirectorySelection | null>(), cb = callbacks();
+        api.chooseSkillDirectory.mockReturnValue(pending.promise);
+        const old = render(<SkillDirectoryImport api={api} scope={scope} disabled={false} {...cb}/>);
+        fireEvent.click(screen.getByRole("button", { name: "Choose skill directory" }));
+        old.unmount();
+        const next = directoryApiFixture();
+        render(<SkillDirectoryImport api={next} scope={{ expectedProjectId: id(99), expectedProjectRevision: 8 }} disabled={false} {...cb}/>);
+        expect(screen.getByRole("button", { name: "Choose skill directory" })).toBeDisabled();
+        fireEvent.click(screen.getByRole("button", { name: "Choose skill directory" }));
+        expect(next.chooseSkillDirectory).not.toHaveBeenCalled();
+        await act(async () => pending.resolve(directorySelection()));
+        expect(screen.queryByLabelText("Directory bundle declarations (JSON)")).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Choose skill directory" })).toBeEnabled();
+        expect(cb.onPreview).not.toHaveBeenCalled();
+    });
+    it("drops late previews after navigation without replacing another project's preparation", async () => {
+        const api = directoryApiFixture(), pending = deferred<SkillPreview>(), cb = callbacks();
+        api.previewSkillDirectory.mockReturnValue(pending.promise);
+        const view = render(<SkillDirectoryImport api={api} scope={scope} disabled={false} {...cb}/>);
+        await choose();
+        review();
+        fireEvent.click(screen.getByRole("button", { name: "Prepare directory bundle preview" }));
+        const request = api.previewSkillDirectory.mock.calls[0][0];
+        view.rerender(<SkillDirectoryImport api={api} scope={{ ...scope, expectedProjectRevision: 8 }} disabled={false} {...cb}/>);
+        await act(async () => pending.resolve(directoryPreview(request)));
+        expect(cb.onPreview).not.toHaveBeenCalled();
+        expect(screen.queryByLabelText("Directory bundle declarations (JSON)")).not.toBeInTheDocument();
+    });
+    it("rejects a late preview when the shared owner or earlier prepared preview changed", async () => {
+        const api = directoryApiFixture(), pending = deferred<SkillPreview>(), cb = callbacks();
+        api.previewSkillDirectory.mockReturnValue(pending.promise);
+        render(<SkillDirectoryImport api={api} scope={scope} disabled={false} {...cb}/>);
+        await choose();
+        review();
+        fireEvent.click(screen.getByRole("button", { name: "Prepare directory bundle preview" }));
+        const request = api.previewSkillDirectory.mock.calls[0][0];
+        skillsOwner(api).preview = { key: "new", view: preview(), fileName: "new.json" };
+        skillsOwner(api).epoch++;
+        await act(async () => pending.resolve(directoryPreview(request)));
+        expect(cb.onPreview).not.toHaveBeenCalled();
+        expect(skillsOwner(api).preview?.fileName).toBe("new.json");
+    });
+    it("reports native errors and malformed cancellation without losing a retained draft", async () => {
+        const api = directoryApiFixture(), cb = callbacks();
+        render(<SkillDirectoryImport api={api} scope={scope} disabled={false} {...cb}/>);
+        await choose();
+        review();
+        api.chooseSkillDirectory.mockResolvedValue(false);
+        fireEvent.click(screen.getByRole("button", { name: "Choose skill directory" }));
+        await screen.findByRole("alert");
+        expect(screen.getByRole("checkbox")).toBeChecked();
+        api.previewSkillDirectory.mockRejectedValue("Captured source is unavailable");
+        fireEvent.click(screen.getByRole("button", { name: "Prepare directory bundle preview" }));
+        await screen.findByText("Captured source is unavailable");
+        expect(cb.onPreview).not.toHaveBeenCalled();
+        expect(api.importSkillBundle).not.toHaveBeenCalled();
+    });
+    it("rejects substituted preview files rather than handing a changed bundle to import", async () => {
+        const api = directoryApiFixture(), cb = callbacks();
+        api.previewSkillDirectory.mockImplementation(async (request) => { const value = directoryPreview(request); value.files[0].mode = 420; return value; });
+        render(<SkillDirectoryImport api={api} scope={scope} disabled={false} {...cb}/>);
+        await choose();
+        review();
+        fireEvent.click(screen.getByRole("button", { name: "Prepare directory bundle preview" }));
+        await screen.findByRole("alert");
+        expect(cb.onPreview).not.toHaveBeenCalled();
+    });
+    it("restores focus after explicit focused draft discard without a native mutation", async () => {
+        const api = directoryApiFixture(), cb = callbacks();
+        render(<SkillDirectoryImport api={api} scope={scope} disabled={false} {...cb}/>);
+        await choose();
+        const discard = screen.getByRole("button", { name: "Discard directory draft" });
+        discard.focus();
+        fireEvent.click(discard);
+        expect(screen.getByRole("heading", { name: "Preview a skill directory" })).toHaveFocus();
+        expect(screen.queryByLabelText("Directory bundle declarations (JSON)")).not.toBeInTheDocument();
+        expect(api.importSkillBundle).not.toHaveBeenCalled();
+    });
+    it("disables directory entry during unresolved mutations and refuses browser or missing native capability", () => {
+        const api = directoryApiFixture(), cb = callbacks();
+        const view = render(<SkillDirectoryImport api={api} scope={scope} disabled={true} {...cb}/>);
+        expect(screen.getByRole("button", { name: "Choose skill directory" })).toBeDisabled();
+        expect(api.chooseSkillDirectory).not.toHaveBeenCalled();
+        view.rerender(<SkillDirectoryImport api={{ ...api, transport: "browser-preview" }} scope={scope} disabled={false} {...cb}/>);
+        expect(screen.queryByRole("button", { name: "Choose skill directory" })).not.toBeInTheDocument();
+        view.rerender(<SkillDirectoryImport api={apiFixture()} scope={scope} disabled={false} {...cb}/>);
+        expect(screen.getByText(/requires a selected project and the native directory service/)).toBeInTheDocument();
+    });
+});

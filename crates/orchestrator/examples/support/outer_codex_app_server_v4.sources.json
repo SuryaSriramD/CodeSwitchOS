@@ -1,0 +1,55 @@
+{
+  "commit": "3d2ee51ca2d5db578f328aa75e20aa22c0197c9a",
+  "purpose": "Source-defined empty absent system layer only; immutable V1 effective defaults and V3 protocol reused",
+  "files": [
+    {
+      "repositoryPath": "codex-rs/config/src/loader/mod.rs",
+      "url": "https://github.com/openai/codex/blob/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/config/src/loader/mod.rs",
+      "lines": "294\u2013311,566\u2013644,801\u2013815",
+      "bytes": 76594,
+      "sha256": "6fc44b60c64065994c9aa18df248eb521dba6b0e9917a8cf69fc60e0035ac56a"
+    },
+    {
+      "repositoryPath": "codex-rs/app-server/src/config_manager_service.rs",
+      "url": "https://github.com/openai/codex/blob/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server/src/config_manager_service.rs",
+      "lines": "115\u2013174",
+      "bytes": 33881,
+      "sha256": "239eac692e3d1839105345708f61f8dc4b7056fcd41c2de1ee25f568210921dc"
+    },
+    {
+      "repositoryPath": "codex-rs/app-server/src/request_processors/config_processor.rs",
+      "url": "https://github.com/openai/codex/blob/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server/src/request_processors/config_processor.rs",
+      "lines": "99\u2013126",
+      "bytes": 44133,
+      "sha256": "6de2e4a711b680050214ef2212147d9df3f887774b181f9a48b9ea4eb56572fc"
+    },
+    {
+      "repositoryPath": "codex-rs/config/src/state.rs",
+      "url": "https://github.com/openai/codex/blob/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/config/src/state.rs",
+      "lines": "121\u2013131,194\u2013200,464\u2013475,496\u2013507",
+      "bytes": 21185,
+      "sha256": "d989ea05f8d02e4283b873030d02155fc42609e9ce4faf1775a4245c00a2add4"
+    },
+    {
+      "repositoryPath": "codex-rs/config/src/fingerprint.rs",
+      "url": "https://github.com/openai/codex/blob/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/config/src/fingerprint.rs",
+      "lines": "9\u201346,48\u201381",
+      "bytes": 2661,
+      "sha256": "efc9fb8365a1bfaf4d27933a495624f2763c429789bb1a6399c68ae271e305ca"
+    },
+    {
+      "repositoryPath": "codex-rs/app-server/src/config_layer.rs",
+      "url": "https://github.com/openai/codex/blob/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server/src/config_layer.rs",
+      "lines": "17\u201322,59\u201365",
+      "bytes": 3141,
+      "sha256": "be8c6c94e54e41eba47ae03aaad6853f0df18bf9870b7813ef8ad1b1c3189295"
+    }
+  ],
+  "emptySystemPath": "/etc/codex/config.toml",
+  "emptyCanonicalJsonSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "inheritedGuardSha256": "e61cf13581f4eef3b33ac69b2f6a39aa48e1e8e1767e8b71e8be508e72d82581",
+  "inheritedProtocolSha256": "969de6e152cdb5745a56b3f718ca6c40df27ca14bdf8889b83f31dc28dfcd434",
+  "inheritedPolicySha256": "43fdbe5e7b864d3e60d07fa1a971f1ea674c4fc2ebbb84eabc31f9588e003dce",
+  "unchangedProtocolProductionSha256": "e78f09f7c9b661be0013d5490c76d77749bcc6e3eb7fbd45653a7fdc4522fbc9",
+  "protocolCopyChangesOnlyTestFixture": true
+}

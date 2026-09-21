@@ -1,0 +1,25 @@
+._*
+.DS_Store
+node_modules/
+target/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+*.sparsebundle/
+*.sparseimage
+.codeswitch/
+test-results/
+playwright-report/
+apps/desktop/src-tauri/gen/
+
+# Generated native helper staging; built from the runner crate by scripts/native.mjs.
+/apps/desktop/src-tauri/binaries/
+
+# Per-machine macOS signing identity; Tauri merges this with tauri.conf.json.
+/apps/desktop/src-tauri/tauri.macos.conf.json

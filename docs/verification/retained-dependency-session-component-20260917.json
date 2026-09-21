@@ -1,0 +1,501 @@
+{
+  "version": 1,
+  "component": "retained-dependency-session",
+  "status": "component verified; original Ready native-owner and dependency-session retention only",
+  "scope": "Actual worker callback retains returned Ready owner, original dependent workspace/app-lock/root and exact pending evidence through permanent fencing. Ordinary wrappers/callbacks remain one-shot.",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/native_worker.rs",
+      "baseSha256": "3093b29c459238954c835bb5ca4c3ff3a1a8cc0d933de0241aa48c8bf0abc438",
+      "sha256": "af3600bba3e5fe5bd0c1a2eb43eb385e8125621a19f12fbe5120b6fde62900b7",
+      "testedSha256": "af3600bba3e5fe5bd0c1a2eb43eb385e8125621a19f12fbe5120b6fde62900b7",
+      "bytes": 33122
+    },
+    {
+      "path": "crates/orchestrator/src/native_dispatch.rs",
+      "baseSha256": "7348ef6c196bfc70745c3f2a45af0bd3ea7c3b6d25fc3fef5a13f2d99f1e23d0",
+      "sha256": "b80be83965069b04448bfce613d560ce13ccb7bbad68eaf1e36a38ed8c297783",
+      "testedSha256": "b80be83965069b04448bfce613d560ce13ccb7bbad68eaf1e36a38ed8c297783",
+      "bytes": 45057
+    },
+    {
+      "path": "crates/orchestrator/src/approval_desktop.rs",
+      "baseSha256": "6e4939223ed19916368af23565df09c69328edc9cd7553a8dd97759ef16da7cc",
+      "sha256": "ad415579cdeaf139bf5289635b087fc7690d8ac220dfb16cb1609cb72708a14f",
+      "testedSha256": "ad415579cdeaf139bf5289635b087fc7690d8ac220dfb16cb1609cb72708a14f",
+      "bytes": 58056
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_consumption.rs",
+      "baseSha256": "86f6ad4e91e4ae2cd8366b62a95c22ab8a1ebc23dc1e1a74d59c85626e6c8aea",
+      "sha256": "24897d0858adc390ca09d9746a4d3f607a2f48858172e591a9a0d9ade56ad240",
+      "testedSha256": "24897d0858adc390ca09d9746a4d3f607a2f48858172e591a9a0d9ade56ad240",
+      "bytes": 38168
+    },
+    {
+      "path": "crates/orchestrator/src/worker_turn_desktop.rs",
+      "baseSha256": "523ffe1dd4af15e66b713e98ccf18ad2818d239b259a23f1f28f20ef00b3fb43",
+      "sha256": "499ddb83d3746cdcdc1ee394a7a3ca10f8264266f7288f1c1a633072dbcefe60",
+      "testedSha256": "499ddb83d3746cdcdc1ee394a7a3ca10f8264266f7288f1c1a633072dbcefe60",
+      "bytes": 34527
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/workspace_dependencies.rs",
+      "baseSha256": "2fd814d8c953ce6d115166de721560593a211e5767028a0ec6d05dd47c48002b",
+      "sha256": "6c9ee26b18dccad04a57d09362a9246853e03f4aa9d570e68c77ff44f655af70",
+      "testedSha256": "6c9ee26b18dccad04a57d09362a9246853e03f4aa9d570e68c77ff44f655af70",
+      "bytes": 41265
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/workspace_executor.rs",
+      "baseSha256": "58f923a6622ef1e50549cc29192655d3141323bf5c130f2624aabec4c74e5903",
+      "sha256": "239120b62ab380b2bcfe1bfff8f0b9d371b4aa8b77c389b4e465dad9159aff5b",
+      "testedSha256": "239120b62ab380b2bcfe1bfff8f0b9d371b4aa8b77c389b4e465dad9159aff5b",
+      "bytes": 43886
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/worker_dispatch.rs",
+      "baseSha256": "55f41e24a1bf278ebb91a41824de1034a8166a969f576b32c6df49faff27dfb6",
+      "sha256": "2943e8fcb82a8110e49db53a71cc72953fe0eeb854aeee34a68c6e3402d22732",
+      "testedSha256": "2943e8fcb82a8110e49db53a71cc72953fe0eeb854aeee34a68c6e3402d22732",
+      "bytes": 14660
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/native_worker.rs",
+      "baseSha256": "98606dc0c37d6880b4195cd6468099536641e4907fc8e2fe4e5c1e3650272abb",
+      "sha256": "f636c23666ec7f426fee70d0bd278142c02e932052bf2124e759ba29f91b4040",
+      "testedSha256": "f636c23666ec7f426fee70d0bd278142c02e932052bf2124e759ba29f91b4040",
+      "bytes": 35900
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/workspace_dependencies_tests.rs",
+      "baseSha256": "95d33c4c332b3177492bd7132f80afe5edcef9acb09b0c211eaaba92e8ca8cbb",
+      "sha256": "27c4eb34e8b24f5d6e46c8c8f79e533e81a763c4dcbf42747dd52ea0876352e6",
+      "testedSha256": "27c4eb34e8b24f5d6e46c8c8f79e533e81a763c4dcbf42747dd52ea0876352e6",
+      "bytes": 26372
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+      "baseSha256": "7d978b908628adfa9937b25cc83d30998a98780f18f1e3991c7698b579873589",
+      "sha256": "145eeb66964bc7491d9c5521d0d07867e33f55f3e7115711f2b1fec981190351",
+      "testedSha256": "145eeb66964bc7491d9c5521d0d07867e33f55f3e7115711f2b1fec981190351",
+      "bytes": 59718
+    },
+    {
+      "path": "docs/retained-dependency-session.md",
+      "baseSha256": null,
+      "sha256": "fcce478890b71dfdd46ef1d74a7d81bf1192276c6aa7e5271492f7bb8e159f51",
+      "testedSha256": "5947860b443dc755beac8098b8aa860c60d48572b8d8bc806690dbbe1cebd974",
+      "bytes": 6773
+    }
+  ],
+  "verification": {
+    "reports": [
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt1-20260917.json",
+        "sha256": "6748ad94ea2108ebcdc0ccce416620c24740aae6fa188c850030f25a9f04bdf1"
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt2-20260917.json",
+        "sha256": "66c30188485314ca9528d88d7aefce13f94d04a604a1566691a138863a448896"
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt3-20260917.json",
+        "sha256": "0e7e59cbe2000908347c508d54ecef15790b53ba3aa88fee93da8dd761f3f8c4"
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt4-20260917.json",
+        "sha256": "fc687d748c12174dab45818ff4f7198dbc52579380d543d196eaba98f281cd91"
+      }
+    ],
+    "executedDrivers": [
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-verify-driver-20260917.py",
+        "sha256": "db19d2e6c1d37813382f4a229939add0b841a89e4ca2c77b49ab20312e26fc53"
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-verify-driver-v4-20260917.py",
+        "sha256": "b4830d5195ce94289b18683bd19001e8a673840ebfaba2ef5cbd03a052fb8c4a"
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-verify-driver-v5-20260917.py",
+        "sha256": "4e4267e3763f528bee6d43422f7868fbeccf43e9ecd460e1a0b1b9886178fbcc"
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-verify-driver-v5b-20260917.py",
+        "sha256": "4b53f02888f559445fe78e40a69b85c7cc988aaab802015daf2927105392507f"
+      }
+    ],
+    "inputManifests": [
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-verification-inputs-20260917.json",
+        "sha256": "d60c465f10ccf99f62a7de221a71fb7883b3b38cf4cf375455fe5204c7c6f1f3"
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-verification-inputs-v4-20260917.json",
+        "sha256": "753f17e790a2c3874ee5ec2b31467b5f44794c6435fac230d3be08526b9d3431"
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-verification-inputs-v5-20260917.json",
+        "sha256": "a75a49827f3a88dc7bc6013fb159dce146503d6ad97a9e5f6941422cc058e92f"
+      }
+    ],
+    "inputCount": 392,
+    "literalExternalIncludeTargets": [
+      {
+        "source": "/private/tmp/codeswitchos-parallel-20260916-preview/retained-dependency-session/apps/desktop/src-tauri/src/workspace_dependencies_tests.rs",
+        "target": "/private/tmp/codeswitchos-parallel-20260916-preview/retained-dependency-session/apps/desktop/src/fixtures/dependency-native-wire.json"
+      },
+      {
+        "source": "/private/tmp/codeswitchos-parallel-20260916-preview/retained-dependency-session/crates/orchestrator/src/experiment_configuration_recipe_tests.rs",
+        "target": "/private/tmp/codeswitchos-parallel-20260916-preview/retained-dependency-session/docs/verification/codex-temp-boundary-20260916-glob-deny.json"
+      }
+    ],
+    "inputsUnchangedDuringEveryCargoAttempt": true,
+    "uniqueNamedRustPassed": 134,
+    "compileFailDocsPassed": 9,
+    "newRustTests": 16,
+    "newCompileFailExamples": 2,
+    "finalAffectedTestRepeated": [
+      "worker_artifact::tests::artifact_consumption::stopped_original_retention_does_not_rearm_execution_or_recreate_history_owner"
+    ],
+    "passedTestNames": [
+      "approval_desktop::desktop_owner_routes_real_approve_deny_stop_and_keeps_only_redacted_history",
+      "approval_desktop::general_stop_cancels_actual_helper_without_an_approval_and_retains_unknown_effects",
+      "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+      "approval_desktop::tests::blocked_owner_keeps_status_responsive_and_navigation_does_not_own_it",
+      "approval_desktop::tests::borrowed_initial_error_keeps_original_owner_until_caller_drop",
+      "approval_desktop::tests::borrowed_terminal_turn_is_handed_back_without_drop",
+      "approval_desktop::tests::borrowed_tick_panic_keeps_original_owner_until_caller_drop",
+      "approval_desktop::tests::cancellation_during_blocked_tick_keeps_status_responsive_and_skips_queued_decisions",
+      "approval_desktop::tests::cancellation_latches_and_bounds_drain_when_no_terminal_arrives",
+      "approval_desktop::tests::exact_retry_retains_revision_identity_and_choice_after_uncertain_ack",
+      "approval_desktop::tests::general_cancellation_retains_late_exact_decision_receipts_without_replay",
+      "approval_desktop::tests::general_cancellation_without_a_request_precedes_the_first_tick",
+      "approval_desktop::tests::historical_review_is_recursively_allowlisted_and_malformed_details_are_omitted",
+      "approval_desktop::tests::owner_panic_cancels_retains_history_and_disables_all_decisions",
+      "approval_desktop::tests::terminal_uncertain_decision_requires_its_exact_receipt_or_reconciliation",
+      "approval_desktop::tests::unknown_actor_fields_missing_ceilings_and_stale_or_foreign_choices_fail",
+      "native_dispatch::changed_launch_command_or_policy_cannot_enter_managed_dispatch",
+      "native_dispatch::core_restart_preserves_native_receipts_but_cannot_replay_the_claimed_turn",
+      "native_dispatch::managed_native_turn_persists_actual_delivery_without_promoting_success",
+      "native_dispatch::native_approval_is_recorded_redacted_and_stopped_without_acceptance_or_tool_effects",
+      "native_dispatch::retention_tests::partial_nonterminal_retained_batch_keeps_capacity_for_actual_terminal_batch",
+      "native_dispatch::retention_tests::retained_capacity_reserves_full_batch_and_stops_without_discarding_any_fact",
+      "native_dispatch::revoked_managed_native_turn_stops_before_any_model_input_and_never_requeues",
+      "native_dispatch_recovery::acceptance_before_full_write_stays_queued_and_uses_acceptance_revision_identity",
+      "native_dispatch_recovery::altered_manifest_prior_acceptance_or_saved_cursor_cannot_be_blessed_by_recovery",
+      "native_dispatch_recovery::exact_late_delivery_facts_after_unknown_do_not_restore_authority_and_reject_wrong_bindings",
+      "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+      "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+      "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+      "native_dispatch_recovery::missing_native_command_receipt_cannot_be_replaced_by_projection_flags",
+      "native_dispatch_recovery::new_core_recovers_committed_gaps_in_bounded_pages_without_native_replay_or_authority",
+      "native_dispatch_recovery::new_core_recovery_preserves_existing_live_delivery_and_concurrent_retries_commit_once",
+      "native_worker::bridge_general_stop_after_admission_needs_no_tool_prompt",
+      "native_worker::bridge_rechecks_account_and_exact_configuration_before_any_model_input",
+      "native_worker::bridge_rejects_missing_or_foreign_exact_frame_consent_without_sending_input",
+      "native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects",
+      "native_worker::bridge_stop_is_available_during_silent_handshake_and_before_or_after_preview",
+      "native_worker::delayed_startup_notification_rejects_consent_wait_and_keeps_original_frame",
+      "native_worker::pinned_startup_suppression_allows_preparation_without_sending_model_input",
+      "native_worker::prepared_bridge_retains_exact_frame_for_fresh_acknowledgment_and_one_submission",
+      "native_worker::retained_before_commit_failure_keeps_exact_pending_observation_without_replay",
+      "native_worker::retained_completed_turn_is_terminal_evidence_without_writer_release",
+      "native_worker::retained_expired_confirmation_keeps_original_owner_without_input_or_rearm",
+      "native_worker::retained_lost_ack_keeps_exact_pending_observation_without_replay",
+      "native_worker::setup_history_rejects_latest_projection_tampering_and_keeps_original_receipts",
+      "native_worker::startup_notification_despite_opt_out_rejects_setup_without_retry_or_turn",
+      "worker_artifact::tests::artifact_consumption::active_turn_input_and_tool_guard_detects_invalidation_even_without_new_input",
+      "worker_artifact::tests::artifact_consumption::callback_return_is_history_and_original_job_cannot_be_relaunched",
+      "worker_artifact::tests::artifact_consumption::candidate_pending_commit_rechecks_withdrawal_but_prior_history_keeps_exact_proof",
+      "worker_artifact::tests::artifact_consumption::candidate_prepare_and_reopen_reject_missing_original_consumption_receipt",
+      "worker_artifact::tests::artifact_consumption::candidate_rejects_newer_producer_version_that_dependent_did_not_consume",
+      "worker_artifact::tests::artifact_consumption::completed_receipt_ack_after_stop_does_not_restore_execution",
+      "worker_artifact::tests::artifact_consumption::consumption_history_authenticates_original_selection_and_publication_after_withdrawal",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::actual_source_payload_retrieval_keeps_edge_domain_hash_and_recipient_scope",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::bounded_continuous_pump_reports_dependency_backlog_without_relabeling_project_counts",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::changed_consumer_generation_never_inherits_old_edge_updates_or_cursor",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::committed_route_and_missing_cursor_recover_after_actual_store_reopen_without_duplicate_positions",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::exact_selection_and_supersession_are_ordered_only_to_supervisor_and_consumer",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::independent_team_has_no_dependency_cursor_or_native_effect",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidate_and_withdraw_are_distinct_and_retain_the_original_selected_pin",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidated_consumed_owner_stays_fenced_and_immutable_pin_does_not_change_when_routed",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::lost_cursor_ack_recovers_exact_committed_checkpoint",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::optional_new_publication_is_not_an_invalidation_or_selection",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::orphan_edge_event_and_missing_original_receipt_fail_without_inbox_write",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::same_artifact_reselection_records_new_exact_pin_without_calling_it_new_output",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::same_generation_new_plan_classifies_old_source_without_routing_to_new_plan",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::status_does_not_route_and_invalid_bounds_do_not_advance",
+      "worker_artifact::tests::artifact_consumption::dependent_output_and_exact_candidate_keep_both_lineages",
+      "worker_artifact::tests::artifact_consumption::encrypted_first_use_preserves_common_capture_and_actual_independent_input",
+      "worker_artifact::tests::artifact_consumption::exact_consumption_ack_retries_do_not_repeat_materialization",
+      "worker_artifact::tests::artifact_consumption::initialization_completion_after_expired_guard_cannot_publish_ready",
+      "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_fresh_guard_prevents_write",
+      "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_observation_prevents_new_guard_or_write",
+      "worker_artifact::tests::artifact_consumption::initialization_observation_stop_prevents_first_write_without_poll_lease",
+      "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+      "worker_artifact::tests::artifact_consumption::initialization_stop_during_fresh_guard_prevents_write",
+      "worker_artifact::tests::artifact_consumption::invalidation_after_reservation_prevents_the_exact_transport_claim",
+      "worker_artifact::tests::artifact_consumption::invalidation_after_setup_denies_new_admission_and_keeps_writer_unreleased",
+      "worker_artifact::tests::artifact_consumption::lost_selection_ack_retains_exact_command_and_changed_payload_is_rejected",
+      "worker_artifact::tests::artifact_consumption::mismatched_plan_generation_and_fabricated_artifact_pin_fail_closed",
+      "worker_artifact::tests::artifact_consumption::missing_and_rolled_back_edge_heads_cannot_hide_original_receipts",
+      "worker_artifact::tests::artifact_consumption::missing_consumption_projection_does_not_fall_back_to_common_capture",
+      "worker_artifact::tests::artifact_consumption::missing_pre_effect_journal_rejects_before_any_filesystem_mutation",
+      "worker_artifact::tests::artifact_consumption::no_live_source_tree_is_reopened_for_consumption",
+      "worker_artifact::tests::artifact_consumption::nonexecuting_retention_keeps_original_completed_resources_after_invalidation",
+      "worker_artifact::tests::artifact_consumption::old_core_cannot_mutate_but_new_core_can_read_original_receipt_history",
+      "worker_artifact::tests::artifact_consumption::optional_new_publication_preserves_old_selection_and_exact_consumed_bytes",
+      "worker_artifact::tests::artifact_consumption::original_deadline_is_not_restarted_on_an_explicit_retry",
+      "worker_artifact::tests::artifact_consumption::plain_create_and_ordinary_callback_never_implicitly_pick_dependency",
+      "worker_artifact::tests::artifact_consumption::real_worker_setup_pins_consumption_context_without_inference",
+      "worker_artifact::tests::artifact_consumption::replacement_withdrawal_and_invalidation_block_original_pin",
+      "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+      "worker_artifact::tests::artifact_consumption::stop_before_preparation_is_sticky_and_retains_owner_for_error_inspection",
+      "worker_artifact::tests::artifact_consumption::stopped_original_retention_does_not_rearm_execution_or_recreate_history_owner",
+      "worker_artifact::tests::artifact_consumption::withdrawal_after_earlier_current_check_blocks_execution_and_fresh_admission",
+      "worker_dispatch::tests::completed_owner_drop_keeps_saved_dispatch_and_never_restores_configuration",
+      "worker_dispatch::tests::discarded_queued_owner_is_reconciliation_and_retains_exact_request",
+      "worker_turn_desktop::bounded_confirmation_expiry_never_acknowledges_or_sends_a_model_turn",
+      "worker_turn_desktop::changed_authority_after_review_cannot_turn_queued_user_intent_into_inference",
+      "worker_turn_desktop::confirmation_rejects_foreign_store_and_renderer_authority_fields",
+      "worker_turn_desktop::confirmation_stop_remains_available_before_consent_and_during_a_promptless_turn",
+      "worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request",
+      "worker_turn_desktop::retained_confirmation_records_exact_user_ack_then_one_native_frame_and_retries_receipt",
+      "workspace_executor::dependencies::tests::actual_core_wire_maps_to_exact_path_free_desktop_fixture",
+      "workspace_executor::dependencies::tests::changed_selection_cannot_replace_existing_owner_request",
+      "workspace_executor::dependencies::tests::dependency_attempt_fence_does_not_clear_or_impersonate_session_stop",
+      "workspace_executor::dependencies::tests::dropping_original_mutation_ticket_marks_its_attempt_terminal",
+      "workspace_executor::dependencies::tests::duplicate_ack_control_never_queues_a_second_advance",
+      "workspace_executor::dependencies::tests::duplicate_native_start_keeps_original_callback_and_its_retained_resources",
+      "workspace_executor::dependencies::tests::exact_preparation_identity_includes_scope_and_selected_version",
+      "workspace_executor::dependencies::tests::final_job_and_ended_phase_publish_atomically_after_original_scope_returns",
+      "workspace_executor::dependencies::tests::metadata_serialization_stops_before_unbounded_escaped_input_is_copied",
+      "workspace_executor::dependencies::tests::one_pending_control_mailbox_rejects_overlapping_new_commands",
+      "workspace_executor::dependencies::tests::only_explicit_worker_task_opts_into_retention_and_separate_attempt_control",
+      "workspace_executor::dependencies::tests::pre_ready_failure_retains_only_recovery_state_and_cannot_publish_ready",
+      "workspace_executor::dependencies::tests::racing_terminal_history_signals_stop_and_publishes_non_ready_with_job",
+      "workspace_executor::dependencies::tests::request_rejects_actor_path_and_unknown_fields",
+      "workspace_executor::dependencies::tests::retained_native_ack_is_visible_without_preparation_retry_or_new_task",
+      "workspace_executor::dependencies::tests::retained_session_wait_keeps_lock_and_status_available_until_exact_stop",
+      "workspace_executor::dependencies::tests::saved_prepared_history_never_creates_dependency_or_live_owner",
+      "workspace_executor::dependencies::tests::stale_or_ended_owner_does_not_accept_ack_control",
+      "workspace_executor::dependencies::tests::stale_prepared_history_never_signals_stop_or_overwrites_ready_state",
+      "workspace_executor::dependencies::tests::stop_between_final_job_retention_and_finish_cannot_restore_ready",
+      "workspace_executor::dependencies::tests::stop_reaches_original_token_while_pending_and_never_claims_quiescence",
+      "workspace_executor::dependencies::tests::terminal_effect_uncertainty_cannot_queue_any_advance",
+      "workspace_executor::tests::blocked_owner_retains_lock_and_exact_cancel_without_holding_status",
+      "workspace_executor::tests::cancellation_dto_rejects_renderer_authority_fields",
+      "workspace_executor::tests::disconnected_task_queue_requests_cancellation_without_claiming_owner_ended",
+      "workspace_executor::tests::metadata_refresh_cannot_steal_first_pending_launch_or_recreate_an_ended_owner",
+      "workspace_executor::tests::panic_leaves_fixed_reconciliation_status_and_no_live_controls",
+      "workspace_executor::tests::phase_progress_cannot_block_an_exact_older_stop_but_future_revisions_fail",
+      "workspace_executor::tests::queued_trusted_task_is_bounded_and_cancelled_before_it_can_run",
+      "workspace_executor::tests::restored_core_uncertainty_cancels_old_owner_without_claiming_it_stopped",
+      "workspace_executor::tests::restored_prepared_metadata_never_restores_a_live_scope_or_callback"
+    ],
+    "logs": [
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt1-20260917-clean.log",
+        "sha256": "8cf45df102102cc111a1d0f626a62cad396351c4692640cb51a022649a785df4",
+        "step": "clean",
+        "exitCode": 0,
+        "passed": 0,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt1-20260917-runner-build.log",
+        "sha256": "f7933600716dc3cda15f2fd8d96b34ae9be0a860476b87b2928f21f8e72ec1f9",
+        "step": "runner-build",
+        "exitCode": 0,
+        "passed": 0,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt1-20260917-approval-owner.log",
+        "sha256": "c626ec581e1078e992620e1f4f16ddc2895e87df3e6885c751c7f6142cf56d3b",
+        "step": "approval-owner",
+        "exitCode": 101,
+        "passed": 0,
+        "exactNamedPasses": false
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt2-20260917-approval-owner.log",
+        "sha256": "774e13df0766ebd9fcf2904bf61b7bfee5237faf9bce5816f8733673160918a5",
+        "step": "approval-owner",
+        "exitCode": 0,
+        "passed": 13,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt2-20260917-retained-observations.log",
+        "sha256": "cc36be9b6f64d88fd6712438bd4b047ab493c0efef71c3962a4a1a0dd9cd3fd7",
+        "step": "retained-observations",
+        "exitCode": 0,
+        "passed": 2,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt2-20260917-artifact-consumption.log",
+        "sha256": "1aeef804d453eaba7555cd0c3eca1370ea3f604fbcda313cd584370de80e5979",
+        "step": "artifact-consumption",
+        "exitCode": 0,
+        "passed": 49,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt2-20260917-native-worker.log",
+        "sha256": "336363330f79bdf0acc66fd61b25319b5c44cc08c21ea00be90df3956cfc6b57",
+        "step": "native-worker",
+        "exitCode": 0,
+        "passed": 14,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt2-20260917-worker-confirmation.log",
+        "sha256": "e07bbe92fa47a72436f7f1edc374dd64ab47e05eacee1da44e6f8a065373976e",
+        "step": "worker-confirmation",
+        "exitCode": 0,
+        "passed": 6,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt2-20260917-native-approval.log",
+        "sha256": "c63bf3c2a3162262882b8d4a044c81567f967ee16657199ff981180452ba5b48",
+        "step": "native-approval",
+        "exitCode": 0,
+        "passed": 3,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt2-20260917-native-recovery.log",
+        "sha256": "546a823261b2531e3b393eab76f6b1a0bcbd8dca84a6fb76c638c78c7544cd90",
+        "step": "native-recovery",
+        "exitCode": 0,
+        "passed": 9,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt2-20260917-native-dispatch.log",
+        "sha256": "4d191d6c3a67f40b4b4f93d4364f1da51cc91e45b1a72a59304cc26692780c53",
+        "step": "native-dispatch",
+        "exitCode": 0,
+        "passed": 5,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt2-20260917-desktop-workspace.log",
+        "sha256": "52070567e6ad33a64249dabe5893d6bc76f402fe3c6a293533d1bb061dc2e37c",
+        "step": "desktop-workspace",
+        "exitCode": 0,
+        "passed": 31,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt2-20260917-desktop-worker.log",
+        "sha256": "2f465ed08ef67286bd2005359bff0d22bca08bb2e7a6c822f8c95cf5f96e8b50",
+        "step": "desktop-worker",
+        "exitCode": 0,
+        "passed": 2,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt2-20260917-orchestrator-docs.log",
+        "sha256": "be58e2043d89f44a5d08e137974a0702108a1bda7e32c1b51ab96dab378ee9d8",
+        "step": "orchestrator-docs",
+        "exitCode": 0,
+        "passed": 9,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt2-20260917-clippy.log",
+        "sha256": "fe4807bcb38f49a052c5548eada62ca0a0eca25917ebc75c107c0cc4aad8d25f",
+        "step": "clippy",
+        "exitCode": 101,
+        "passed": 0,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt4-20260917-stopped-retention-final.log",
+        "sha256": "22929607e6b0aefe136ba42f6a8678d696bdb4f8eb039692c99cc30f314a4091",
+        "step": "stopped-retention-final",
+        "exitCode": 0,
+        "passed": 1,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt4-20260917-clippy.log",
+        "sha256": "b460a6f7b226d93435deb2f6f9761e858e530526cce22fb01b9c5d3094486973",
+        "step": "clippy",
+        "exitCode": 0,
+        "passed": 0,
+        "exactNamedPasses": true
+      },
+      {
+        "path": "/tmp/codeswitchos-retained-dependency-session-attempt4-20260917-fmt.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "step": "fmt",
+        "exitCode": 0,
+        "passed": 0,
+        "exactNamedPasses": true
+      }
+    ],
+    "strictChecks": "Orchestrator + desktop all-target/all-feature Clippy, whole-copy fmt passed on final Rust bytes.",
+    "initialFailures": [
+      {
+        "attempt": 1,
+        "session": 30977,
+        "exitCode": 101,
+        "kind": "Compile: cfg assignment expression; sibling test private fields. Corrected via cfg block and existing public observations; no visibility change."
+      },
+      {
+        "attempt": 2,
+        "session": 45418,
+        "exitCode": 101,
+        "kind": "All134 named tests and9docs passed, then Clippy drop_non_drop in one new test. Replaced with lexical scope; final affected test passed again."
+      },
+      {
+        "attempt": 3,
+        "toolChunk": "c844b9",
+        "exitCode": 1,
+        "kind": "Driver-only ValueError: clean default absent in shortened steps. No subprocess launched; original report remains incomplete/allHandlesTerminal false because failure preceded launch. This annotation records observed terminal driver exit and zero child handles."
+      }
+    ],
+    "finalSession": 62395,
+    "finalExitCode": 0,
+    "allToolHandlesTerminal": true,
+    "driverFailureHadNoSubprocess": true,
+    "driverFailureTerminalEvidence": {
+      "path": "/tmp/codeswitchos-retained-dependency-session-attempt3-driver-failure-evidence-20260917.json",
+      "sha256": "ba472758a9acd8b1376eb3e525742ea2c4c6c992071c822a6cd607df80895dc7"
+    },
+    "finalTestOnlyDelta": [
+      {
+        "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+        "before": "235ae3df8dbbaccb92975c96ef0fbd29537899b0374bac0380b72e6367e06faf",
+        "after": "145eeb66964bc7491d9c5521d0d07867e33f55f3e7115711f2b1fec981190351"
+      }
+    ],
+    "compileCorrectionReceipt": {
+      "path": "/tmp/codeswitchos-retained-dependency-session-compile-correction-20260917.json",
+      "sha256": "80ee6bb04971908d4ddbddb772990474a4490677c9621cc08349cbaafe265251"
+    }
+  },
+  "docOnlyBoundary": [
+    {
+      "path": "docs/retained-dependency-session.md",
+      "testedSha256": "5947860b443dc755beac8098b8aa860c60d48572b8d8bc806690dbbe1cebd974",
+      "finalSha256": "fcce478890b71dfdd46ef1d74a7d81bf1192276c6aa7e5271492f7bb8e159f51",
+      "reason": "Verification paragraph only, after all checks terminal."
+    }
+  ],
+  "limits": [
+    "No production descendant-quiescence or action-effect proof producer.",
+    "No writer release, physical refresh, new input generation, fresh turn, inferred native qualification or history reconstruction.",
+    "Pre-Ready native setup failure still uses existing Drop behavior; workspace remains recovery-only.",
+    "Queued Worker callback only; legacy ordinary dependency callbacks retain prior one-shot behavior.",
+    "Synthetic children, encrypted fixtures and existing runner only; no installed provider/account/Keychain/APFS/user project operations.",
+    "Separate copied baseline; later main integrations not claimed as assembled verification."
+  ]
+}

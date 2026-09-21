@@ -1,0 +1,69 @@
+{
+  "scope": "Assembled debug bundle with journal-aware application recovery",
+  "recordedAt": "2026-09-18",
+  "sourceInputCount": 1061,
+  "sourceInputsUnchanged": true,
+  "build": {
+    "path": "/tmp/codeswitchos-application-recovery-main-build-attempt2-20260918.json",
+    "sha256": "96b42a561ec6475eaf07daa342ad27217f8048502ed99909ffa40ae0ed716428"
+  },
+  "packageInspection": {
+    "path": "/tmp/codeswitchos-application-recovery-package-20260918.json",
+    "sha256": "bd4921bc11401c1620ec9df23141ae9a2acfd01d6cafe93926e8dcd02829ddb7"
+  },
+  "componentVerification": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/application-recovery-component-20260918.json",
+    "sha256": "fa7bf47ff68a8adf8b48f988a6167a9cfe9e3c7e6db9d38ac721a4a0caaa57ed"
+  },
+  "preflightCorrection": {
+    "path": "/tmp/codeswitchos-application-created-recovery-20260918/build-preflight-failure.json",
+    "sha256": "92bb99ba124d493dc4b36af1d573a53fb53ee4f3fe7ce4710eadc62d318361c3"
+  },
+  "bundle": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app",
+  "bundleFiles": {
+    "Contents/Info.plist": {
+      "sha256": "6c5e65b2de5f3e1aad9f549f06e8153b49b4d44c9a3846a3224358802b712bea",
+      "bytes": 1079,
+      "mode": 420
+    },
+    "Contents/MacOS/codeswitch-desktop": {
+      "sha256": "79f0828a00251b363468894d9b94c64f8fb537a659938fc2efd891aa24e89d12",
+      "bytes": 139933888,
+      "mode": 493
+    },
+    "Contents/MacOS/codeswitch-runner-sidecar": {
+      "sha256": "9d86d1ebc864b2424dd3aa10f49149c7d2c883ce3aea3490c680139abe04bc5c",
+      "bytes": 2975616,
+      "mode": 448
+    },
+    "Contents/Resources/icon.icns": {
+      "sha256": "ac43335de4bf99506502888b586df9ac24d14a0def312504fb12eab04988f01c",
+      "bytes": 45261,
+      "mode": 448
+    },
+    "Contents/_CodeSignature/CodeResources": {
+      "sha256": "9f8104a9e7205f6b7fd6e4e4f62611bc76a53d452ae6fd2f973e91de8eb2b822",
+      "bytes": 2675,
+      "mode": 420
+    }
+  },
+  "relocatedBundle": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitchos-created-recovery-relocated-9s_m0iub/CodeSwitchOS.app",
+  "helperComparison": {
+    "actualSha256": "9d86d1ebc864b2424dd3aa10f49149c7d2c883ce3aea3490c680139abe04bc5c",
+    "priorTestedSha256": "9d86d1ebc864b2424dd3aa10f49149c7d2c883ce3aea3490c680139abe04bc5c",
+    "matchesPriorTestedBytes": true,
+    "helperExecutedDuringInspection": false
+  },
+  "packageChecksPassed": 28,
+  "nativeQualification": {
+    "passed": 2,
+    "required": 17
+  },
+  "fullGoalComplete": false,
+  "limits": [
+    "Ad-hoc development signature; not Developer ID signed or notarized.",
+    "No GUI, provider journey or helper execution during package inspection.",
+    "Scoped functional checks are recorded separately; no complete functional suite rerun.",
+    "Existing Vite 500 kB chunk warning remains; no performance qualification."
+  ]
+}

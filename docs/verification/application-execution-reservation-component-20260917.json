@@ -1,0 +1,404 @@
+{
+  "component": "Private application execution writer reservation prerequisite",
+  "date": "2026-09-17",
+  "scope": "Five source/document paths; resource bookkeeping only; not full product acceptance",
+  "result": "passed",
+  "unique_functional_tests": 76,
+  "new_functional_tests": 32,
+  "repeated_tests": 0,
+  "ignored_tests": 0,
+  "functional_source_checkpoint": {
+    "path": "/tmp/codeswitchos-application-execution-checkpoint-v1-20260917.json",
+    "sha256": "4fe6f804212b7e75cb2d793a0e6823a5710fb5ab788386afc7637acd58748833",
+    "bytes": 73753
+  },
+  "final_source_checkpoint": {
+    "path": "/tmp/codeswitchos-application-execution-checkpoint-v1-20260917.json",
+    "sha256": "4fe6f804212b7e75cb2d793a0e6823a5710fb5ab788386afc7637acd58748833",
+    "bytes": 73753
+  },
+  "source_deltas_after_functional_tests": [],
+  "all_815_inputs_stable_for_every_step": true,
+  "steps": [
+    {
+      "step": "clean",
+      "report": {
+        "path": "/tmp/codeswitchos-application-execution-clean-attempt1-20260917.json",
+        "sha256": "9b65a832b842695e6ae575d16d15eefd1ea583b3d484069108d597fd9641e49b",
+        "bytes": 200730
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-application-execution-clean-attempt1-20260917.log",
+        "sha256": "d65ea53d0c5d0abea5d3b7d789983637d85d29a2c6ca5cc14bcd11319e27581b",
+        "bytes": 39
+      },
+      "exit_code": 0,
+      "elapsed_seconds": 0.6407632827758789,
+      "passed_count": 0,
+      "passed_names": []
+    },
+    {
+      "step": "helper",
+      "report": {
+        "path": "/tmp/codeswitchos-application-execution-helper-attempt1-20260917.json",
+        "sha256": "8d984a10465b38ae3f02d7387c62fe13918281057a8ca84a63ee68491ea66357",
+        "bytes": 200784
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-application-execution-helper-attempt1-20260917.log",
+        "sha256": "93a251f576fd87892a75dbda25d85ee7aef4d4ca49e149fc1fbcf51998f0a9a5",
+        "bytes": 334
+      },
+      "exit_code": 0,
+      "elapsed_seconds": 2.3151350021362305,
+      "passed_count": 0,
+      "passed_names": []
+    },
+    {
+      "step": "application",
+      "report": {
+        "path": "/tmp/codeswitchos-application-execution-application-attempt1-20260917.json",
+        "sha256": "acf0c4f13e04ac0bdf2e0381c08dc3a1cd4602fc5352e76de4d37a0efa7d422a",
+        "bytes": 208641
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-application-execution-application-attempt1-20260917.log",
+        "sha256": "0faea5dd5456f537c16e2a932cfb9a81db1301d848ad3e70373b2f7776afdb10",
+        "bytes": 4529
+      },
+      "exit_code": 0,
+      "elapsed_seconds": 24.63071894645691,
+      "passed_count": 32,
+      "passed_names": [
+        "execution::application::tests::application_and_check_reservations_share_scope_exclusion_in_both_orders",
+        "execution::application::tests::application_and_lifecycle_exclude_each_other_in_both_orders",
+        "execution::application::tests::application_dispatch_blocks_existing_check_claim_identity",
+        "execution::application::tests::application_then_worker_rejects_overlap_and_allows_disjoint_sibling",
+        "execution::application::tests::at_retained_capacity_stop_still_fences_every_run_without_eviction",
+        "execution::application::tests::changed_companion_payload_cannot_acknowledge_original_command",
+        "execution::application::tests::compact_maximum_sequence_is_metadata_only_and_bounds_are_explicit",
+        "execution::application::tests::companion_conflict_rolls_back_primary_events_and_writer_together",
+        "execution::application::tests::copied_index_without_its_original_immutable_command_is_rejected",
+        "execution::application::tests::current_source_guard_blocks_fresh_commit_but_not_exact_historical_ack",
+        "execution::application::tests::discarded_commit_reply_retries_exact_companion_without_new_generation",
+        "execution::application::tests::empty_application_map_preserves_legacy_serialized_snapshot_shape",
+        "execution::application::tests::exact_claim_observation_sequence_never_releases_even_when_counts_match",
+        "execution::application::tests::existing_check_dispatch_blocks_application_dispatch_identity",
+        "execution::application::tests::fabricated_index_event_without_original_receipt_is_rejected",
+        "execution::application::tests::lifecycle_started_after_staging_prevents_atomic_reservation_commit",
+        "execution::application::tests::missing_or_tampered_shared_reservation_fails_closed_and_exact_contents_restore",
+        "execution::application::tests::replaced_journal_projection_is_not_an_authenticated_current_head",
+        "execution::application::tests::reservation_is_atomic_authenticated_and_reopens_without_an_owner",
+        "execution::application::tests::restart_after_staging_prevents_fresh_commit_without_reusing_old_core",
+        "execution::application::tests::restart_preserves_unknown_writer_and_exact_old_ack_without_fresh_claim_authority",
+        "execution::application::tests::rollback_of_progress_or_stop_fails_with_later_immutable_receipts_retained",
+        "execution::application::tests::root_replacement_between_staging_and_commit_is_rejected_before_primary_write",
+        "execution::application::tests::run_dispatch_identity_collides_with_actual_worker_dispatch_in_both_orders",
+        "execution::application::tests::run_identity_collisions_with_worker_and_check_are_bidirectional",
+        "execution::application::tests::saved_reservation_cannot_be_transplanted_into_another_encrypted_store",
+        "execution::application::tests::stop_fences_pending_claim_but_original_observation_and_ack_remain_historical",
+        "execution::application::tests::supervisor_and_application_run_identity_collisions_are_bidirectional",
+        "execution::application::tests::tampered_claim_evidence_or_released_lease_cannot_clear_original_reservation",
+        "execution::application::tests::two_encrypted_connections_cannot_commit_overlapping_staged_reservations",
+        "execution::application::tests::uncertain_observation_blocks_new_claim_and_retains_writer",
+        "execution::application::tests::worker_then_application_rejects_overlap_and_allows_disjoint_sibling"
+      ]
+    },
+    {
+      "step": "execution",
+      "report": {
+        "path": "/tmp/codeswitchos-application-execution-execution-attempt1-20260917.json",
+        "sha256": "9f52e53230e9dee923cb6bdc4967e0382e20b95ffcabeff2e4832228a4e2febc",
+        "bytes": 202839
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-application-execution-execution-attempt1-20260917.log",
+        "sha256": "14d0dad70e56151c6e94900586b2765856299e28d1498f14c97a7e941bdc8126",
+        "bytes": 1271
+      },
+      "exit_code": 0,
+      "elapsed_seconds": 14.008723020553589,
+      "passed_count": 10,
+      "passed_names": [
+        "command_mutation_stale_revision_and_invalid_bindings_never_commit",
+        "dispatch_receipts_are_idempotent_and_unknown_actions_cannot_be_replayed",
+        "duplicate_startups_do_not_double_fence_and_old_startup_receipts_cannot_mint_authority",
+        "overlapping_roots_symlink_aliases_and_parent_aliases_are_rejected",
+        "prepared_actions_survive_restart_and_require_observed_nonexecution_before_release",
+        "reopen_fences_sessions_preserves_bindings_and_keeps_unknown_writer_reserved",
+        "replacing_or_moving_a_reserved_root_cannot_reuse_its_authority",
+        "separate_store_duplicate_races_return_the_same_receipt_without_new_effects",
+        "separate_store_handles_compete_for_one_global_workspace_reservation",
+        "stale_writer_generations_and_mismatched_observed_proofs_do_not_release"
+      ]
+    },
+    {
+      "step": "supervisor",
+      "report": {
+        "path": "/tmp/codeswitchos-application-execution-supervisor-attempt1-20260917.json",
+        "sha256": "9b047e0ebb360f251df2d403fa43645708a8c66f8619bd27b4b26d1a9a2658c9",
+        "bytes": 203062
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-application-execution-supervisor-attempt1-20260917.log",
+        "sha256": "cdf0eaa40f985d66a37be81fd3c380beb282542cfb4f18c816345ed0f2637683",
+        "bytes": 1390
+      },
+      "exit_code": 0,
+      "elapsed_seconds": 1.586482048034668,
+      "passed_count": 11,
+      "passed_names": [
+        "concurrent_registration_and_dispatch_duplicates_preserve_original_receipt_once",
+        "initial_planning_accepts_draft_zero_without_a_workspace_or_writer_generation",
+        "legacy_worker_projection_and_receipt_keep_their_original_serialized_shape",
+        "prepared_supervisor_survives_restart_as_unsubmitted_and_needs_nonexecution_proof",
+        "result_and_close_proofs_must_match_exact_supervisor_attempt_and_dispatch",
+        "same_team_waits_for_stop_and_reconciliation_but_independent_worker_is_unchanged",
+        "separate_store_handles_admit_only_one_supervisor_for_the_team",
+        "sqlcipher_reopen_fences_supervisor_and_requires_resolution_before_new_generation",
+        "supervisor_authority_requires_complete_phase_specific_bindings",
+        "supervisor_lineage_cannot_regress_or_rebind_a_team_after_closing",
+        "worker_and_supervisor_authority_and_dispatch_identities_cannot_cross_scopes"
+      ]
+    },
+    {
+      "step": "lifecycle",
+      "report": {
+        "path": "/tmp/codeswitchos-application-execution-lifecycle-attempt1-20260917.json",
+        "sha256": "9f6545774f37316884e88e7e9a69954dcc3393ab696aa11e4b5e67b54a67e08b",
+        "bytes": 205889
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-application-execution-lifecycle-attempt1-20260917.log",
+        "sha256": "4ebd66106a6e6a4f9dd5cffb90466746e90a67ff8b44c77c2ecce737f5cf7f92",
+        "bytes": 2584
+      },
+      "exit_code": 0,
+      "elapsed_seconds": 0.8256869316101074,
+      "passed_count": 20,
+      "passed_names": [
+        "workspace_lifecycle::tests::a_legacy_state_hint_cannot_rewrite_a_known_read_only_origin_as_mutating",
+        "workspace_lifecycle::tests::boot_change_between_intent_and_dispatch_prevents_callback",
+        "workspace_lifecycle::tests::callback_error_remains_fenced_and_observation_does_not_replay_effect",
+        "workspace_lifecycle::tests::caller_forged_boot_or_removed_origin_fails_the_immutable_receipt_check",
+        "workspace_lifecycle::tests::durable_intent_blocks_new_reservation_and_drop_never_releases_the_fence",
+        "workspace_lifecycle::tests::every_unadmitted_writer_blocks_unknown_scope_and_restart_does_not_release_it",
+        "workspace_lifecycle::tests::failed_observation_can_retry_without_inventing_a_mutating_helper",
+        "workspace_lifecycle::tests::immutable_origin_is_durable_before_callback_and_survives_recovery_and_store_reopen",
+        "workspace_lifecycle::tests::known_target_projection_and_allocation_facts_are_pinned_at_first_intent",
+        "workspace_lifecycle::tests::known_wrapper_target_is_preserved_when_uuid_becomes_known_on_exact_retry",
+        "workspace_lifecycle::tests::legacy_uncertainty_is_explicitly_quarantined_without_inventing_original_boot",
+        "workspace_lifecycle::tests::live_old_helper_excludes_recovery_and_later_observation_cannot_claim_quiescence",
+        "workspace_lifecycle::tests::observation_cannot_adopt_mutation_or_survive_core_replacement_as_authority",
+        "workspace_lifecycle::tests::preparation_records_known_held_volume_before_allocation_and_rejects_changed_uuid",
+        "workspace_lifecycle::tests::retained_observation_guards_fence_writer_and_settle_only_exact_committed_evidence",
+        "workspace_lifecycle::tests::same_boot_and_stale_boot_observations_fail_and_different_boot_never_releases",
+        "workspace_lifecycle::tests::separate_store_race_commits_exactly_one_writer_or_lifecycle_intent",
+        "workspace_lifecycle::tests::stable_service_retry_keeps_original_id_and_only_reobserves_settled_effect",
+        "workspace_lifecycle::tests::stable_uncertain_retry_and_explicit_recovery_preserve_mutation_fence_and_origin",
+        "workspace_lifecycle::tests::successful_effect_commits_before_writer_and_completed_command_cannot_replay"
+      ]
+    },
+    {
+      "step": "check_resources",
+      "report": {
+        "path": "/tmp/codeswitchos-application-execution-check_resources-attempt1-20260917.json",
+        "sha256": "55fb60e950114a79cbe98f885a1ef05df773fdb7e27f30078508b4782b28c7d1",
+        "bytes": 202465
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-application-execution-check_resources-attempt1-20260917.log",
+        "sha256": "b79432ff4a1e661fd20b14bcb124c3c6d20dbef1021ea1bd6888b92532dcc4be",
+        "bytes": 782
+      },
+      "exit_code": 0,
+      "elapsed_seconds": 17.369687795639038,
+      "passed_count": 3,
+      "passed_names": [
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::removing_check_family_from_current_execution_cannot_erase_durable_exclusion",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::reserved_check_excludes_real_lifecycle_and_overlapping_legacy_writer",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::restarted_core_fences_check_reservation_without_recreating_owner"
+      ]
+    },
+    {
+      "step": "clippy",
+      "report": {
+        "path": "/tmp/codeswitchos-application-execution-clippy-attempt1-20260917.json",
+        "sha256": "5c43dde126880366e858bb92d00fcf324be2ae3c51a2ed3b06e2afe5de78bab0",
+        "bytes": 201000
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-application-execution-clippy-attempt1-20260917.log",
+        "sha256": "4948385fd5cdd04db75ab7fd9da22b7092319153e671511ba9d61a9371f1521d",
+        "bytes": 739
+      },
+      "exit_code": 0,
+      "elapsed_seconds": 11.457561016082764,
+      "passed_count": 0,
+      "passed_names": []
+    },
+    {
+      "step": "fmt",
+      "report": {
+        "path": "/tmp/codeswitchos-application-execution-fmt-attempt1-20260917.json",
+        "sha256": "12e0282024c954aec61bf2a9c2c96d731dedb4ebb5b3706f52c0931ab9a5f876",
+        "bytes": 200912
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-application-execution-fmt-attempt1-20260917.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "exit_code": 0,
+      "elapsed_seconds": 1.2386889457702637,
+      "passed_count": 0,
+      "passed_names": []
+    }
+  ],
+  "failed_attempts": [],
+  "corrections": [],
+  "strict": [
+    "cargo clippy -p codeswitch-orchestrator --all-targets --all-features -- -D warnings",
+    "cargo fmt --all -- --check"
+  ],
+  "source_review": {
+    "peer": {
+      "path": "/tmp/codeswitchos-application-execution-ui-review-20260917.json",
+      "sha256": "1f1997140ce70521c7f1a6c766e12eeb40ce7fe1f7f9b037eedaf91f156e3a31",
+      "bytes": 3147
+    },
+    "kind": "source-only, not test evidence",
+    "parent": "root independently reviewed and granted exact serial76-name driver"
+  },
+  "owned_files": [
+    {
+      "path": "crates/orchestrator/src/execution_application.rs",
+      "sha256": "5bec0435fb9608a055d7ba34076f34d7480ba7aec3ee7b2145a1e2ba7847c6ef",
+      "bytes": 25168,
+      "base_sha256": null,
+      "snapshot": "/tmp/codeswitchos-application-execution-snapshot-v1-20260917/crates/orchestrator/src/execution_application.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/execution_application_tests.rs",
+      "sha256": "29d77b32b1126413e8b52b0c9728d72c02e92814bb875dba8070cf887a98de88",
+      "bytes": 31297,
+      "base_sha256": null,
+      "snapshot": "/tmp/codeswitchos-application-execution-snapshot-v1-20260917/crates/orchestrator/src/execution_application_tests.rs"
+    },
+    {
+      "path": "docs/application-execution-reservations.md",
+      "sha256": "28058f998d39875327712a22e288172ac53ef33b8aba89b0fe0060c945775f7f",
+      "bytes": 6569,
+      "base_sha256": null,
+      "snapshot": "/tmp/codeswitchos-application-execution-snapshot-v1-20260917/docs/application-execution-reservations.md"
+    },
+    {
+      "path": "crates/orchestrator/src/execution.rs",
+      "sha256": "fb4c9d3f2b2e5cedbb4e2f3fbd6d6ad81589ce70c277e70f7e00ec143b6a8a86",
+      "bytes": 47965,
+      "base_sha256": "78c3c315920388a9c86443ea69a332a8a56c34e4e2b82ee36ce049383e9bffbd",
+      "snapshot": "/tmp/codeswitchos-application-execution-snapshot-v1-20260917/crates/orchestrator/src/execution.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/execution_checks.rs",
+      "sha256": "b1acfa07e9ebac02e388eb14fbf1864fea099cfbf60233c606e972a317329f90",
+      "bytes": 8341,
+      "base_sha256": "42e40f9127569913389da35688b0f6047ad9e81816490d3d513036598e79884c",
+      "snapshot": "/tmp/codeswitchos-application-execution-snapshot-v1-20260917/crates/orchestrator/src/execution_checks.rs"
+    }
+  ],
+  "current_main_bases": [
+    {
+      "path": "crates/orchestrator/src/execution_application.rs",
+      "base_sha256": null,
+      "verified_matches_original": true
+    },
+    {
+      "path": "crates/orchestrator/src/execution_application_tests.rs",
+      "base_sha256": null,
+      "verified_matches_original": true
+    },
+    {
+      "path": "docs/application-execution-reservations.md",
+      "base_sha256": null,
+      "verified_matches_original": true
+    },
+    {
+      "path": "crates/orchestrator/src/execution.rs",
+      "base_sha256": "78c3c315920388a9c86443ea69a332a8a56c34e4e2b82ee36ce049383e9bffbd",
+      "verified_matches_original": true
+    },
+    {
+      "path": "crates/orchestrator/src/execution_checks.rs",
+      "base_sha256": "42e40f9127569913389da35688b0f6047ad9e81816490d3d513036598e79884c",
+      "verified_matches_original": true
+    }
+  ],
+  "main_base_checked_at_utc": "2026-09-17T15:20:08.819897+00:00",
+  "provenance": [
+    {
+      "path": "/tmp/codeswitchos-application-execution-checkpoint-v1-20260917.json",
+      "sha256": "4fe6f804212b7e75cb2d793a0e6823a5710fb5ab788386afc7637acd58748833",
+      "bytes": 73753
+    },
+    {
+      "path": "/tmp/codeswitchos-application-execution-inputs-v1-20260917.json",
+      "sha256": "b966cd550e42643ce915b852566e756d3710838799208de86df302201e6ffe45",
+      "bytes": 100038
+    },
+    {
+      "path": "/tmp/codeswitchos-application-execution-v1-20260917.patch",
+      "sha256": "04c3f23384c2cb4f5243e0e894a2c72744daf267b6619c6f50833c9bd6c84183",
+      "bytes": 68628
+    },
+    {
+      "path": "/tmp/codeswitchos-application-execution-baseline-20260917.json",
+      "sha256": "65984f045f645fb2b8c7fd843aa9a57be4f995c6b5bcc225602ac8c4af944a21",
+      "bytes": 148391
+    },
+    {
+      "path": "/tmp/codeswitchos-application-execution-production-checkpoint-v1-20260917.json",
+      "sha256": "45dba07aa60b1ab719a216b25ddc215cc6b20b0cfcc7fe67dc6f3ebb8e55d0ba",
+      "bytes": 2556
+    },
+    {
+      "path": "/tmp/codeswitchos-application-execution-proposal-20260917.md",
+      "sha256": "eb2ea91c7d6c18b56abbfd551daa4fc1cfd719d68263cc8cbfa982463577fbd7",
+      "bytes": 6801
+    },
+    {
+      "path": "/tmp/codeswitchos-application-execution-driver-v1-20260917.py",
+      "sha256": "1d5806eb3826cedafaecce0efbdfc80b3b7d57f0cb43bde8863eb46676b1d6cf",
+      "bytes": 5736
+    },
+    {
+      "path": "/tmp/codeswitchos-application-execution-ui-review-20260917.json",
+      "sha256": "1f1997140ce70521c7f1a6c766e12eeb40ce7fe1f7f9b037eedaf91f156e3a31",
+      "bytes": 3147
+    },
+    {
+      "path": "/tmp/codeswitchos-application-execution-execution-v1-20260917.patch",
+      "sha256": "22070d8c44c8e1a6c53f846c17f32eaf8b5ab9e6200c820bc6c04c1fae577886",
+      "bytes": 2983
+    },
+    {
+      "path": "/tmp/codeswitchos-application-execution-execution_checks-v1-20260917.patch",
+      "sha256": "f94f2b3dd86c79a77ba19c4076f1550de1c8130aa679c076f3d49fa8cde36ed2",
+      "bytes": 672
+    }
+  ],
+  "helper": {
+    "path": "/tmp/codeswitchos-target/debug/codeswitch-runner",
+    "sha256": "936d09de68f699c7157f2abfa6b8df0e0a3dd46a7abf76faf628626de3bab47e",
+    "bytes": 2972096
+  },
+  "limits": [
+    "64 retained application runs is an explicit current prerequisite bound, with no release or eviction.",
+    "13,000,000-step fixture validates compact metadata shape only; it does not execute those steps.",
+    "Actual 64-reservation capacity test uses temporary encrypted Store records, not application effects.",
+    "No native/provider/GUI/policy experiment, child launch, consent, check success or Apply effect occurred.",
+    "Private fence_all is durable bookkeeping; original Apply-owner token/registry delivery into desktop shutdown remains required.",
+    "No restored live owner or guessed descendant quiescence/release.",
+    "CORE FenceSupervisor and later main UI changes are separate components; root composes narrow execution.rs hooks."
+  ]
+}

@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { validateOfflineRequest, validateOfflineStartup, validateOfflineStatus } from "./offline-backup-validation";
+import { choice, completed, id, maintenance, pristine, request, running, session, summary } from "./offline-backup-test-fixtures";
+describe("offline backup validation", () => {
+    it("distinguishes cold choice, maintenance and legacy ready without granting execution", () => {
+        expect(validateOfflineStartup(choice()).phase).toBe("choice");
+        expect(validateOfflineStartup(maintenance()).maintenanceId).toBe(session);
+        expect(validateOfflineStartup({ phase: "ready", attempt: 1, error: null }).phase).toBe("ready");
+        expect(() => validateOfflineStartup({ ...maintenance(), maintenanceId: null })).toThrow();
+        expect(() => validateOfflineStartup({ ...choice(), maintenanceBusy: true })).toThrow();
+    });
+    it("accepts pristine, running and typed completed status with exact original request", () => {
+        expect(validateOfflineStatus(pristine(), session).revision).toBe(0);
+        expect(validateOfflineStatus(running(), session, request()).inFlight).toBe(true);
+        expect(validateOfflineStatus(completed(), session, request()).operation?.state).toBe("succeeded");
+    });
+    it("permits a historical completed request while another native worker is live", () => {
+        expect(validateOfflineStatus({ ...completed(), inFlight: true }, session, request()).operation?.state).toBe("succeeded");
+    });
+    it("permits Stop to race with successful publication", () => {
+        const s = completed();
+        s.operation!.stopRequested = true;
+        expect(validateOfflineStatus(s, session).operation?.stopRequested).toBe(true);
+    });
+    it("rejects changed original payload, foreign session and null claimed original", () => {
+        expect(() => validateOfflineStatus(completed(), session, request("choosePackage"))).toThrow();
+        expect(() => validateOfflineStatus(completed(), id(99))).toThrow();
+        expect(() => validateOfflineStatus(pristine(), session, request())).toThrow();
+    });
+    it("rejects inconsistent state, result, error and in-flight combinations", () => {
+        for (const s of [{ ...running(), inFlight: false }, { ...completed(), operation: { ...completed().operation!, result: null } }, { ...completed(), operation: { ...completed().operation!, state: "failed", result: null, error: "" } }, { ...pristine(), revision: 1 }])
+            expect(() => validateOfflineStatus(s, session)).toThrow();
+    });
+    it("rejects unsafe revisions, unknown keys, controls and oversized output", () => {
+        for (const s of [{ ...completed(), revision: 769 }, { ...completed(), extra: true }, { ...completed(), selections: [{ ...completed().selections[0], displayName: "bad\nname" }] }, { ...completed(), selections: [{ ...completed().selections[0], displayName: "x".repeat(300000) }] }])
+            expect(() => validateOfflineStatus(s, session)).toThrow();
+    });
+    it("rejects duplicate retained identifiers and more than 64 selections", () => {
+        const s = completed();
+        expect(() => validateOfflineStatus({ ...s, selections: [...s.selections, ...s.selections] }, session)).toThrow();
+        expect(() => validateOfflineStatus({ ...s, selections: Array.from({ length: 65 }, (_, n) => ({ ...s.selections[0], selectionId: id(n + 100) })) }, session)).toThrow();
+    });
+    it("rejects summary authority claims, invalid hashes and resource overflows", () => {
+        const req = { ...request(), operation: { kind: "backup" as const, destinationId: id(10) } };
+        for (const value of [{ ...summary(req.requestId), executionAvailable: true }, { ...summary(req.requestId), managedWorkspaceContentsIncluded: true }, { ...summary(req.requestId), keyRecoveryIncluded: true }, { ...summary(req.requestId), databaseBytes: 2 ** 40 + 1 }, { ...summary(req.requestId), blobCount: 1000001 }, { ...summary(req.requestId), databaseSha256: "A".repeat(64) }]) {
+            const s = { ...pristine(), revision: 2, operation: { request: req, state: "succeeded", stopRequested: false, result: { kind: "backup", summary: value, destinationName: "Container" }, error: null } };
+            expect(() => validateOfflineStatus(s, session, req)).toThrow();
+        }
+    });
+    it("binds restore output to its inspection and keeps restore and backup IDs distinct", () => {
+        const packageSelection = { ...completed().selections[0], kind: "package" as const }, inspection = { sessionId: session, inspectionId: id(11), packageId: packageSelection.selectionId, summary: summary() };
+        const req = { ...request(), operation: { kind: "restore" as const, inspectionId: inspection.inspectionId, destinationId: id(12) } };
+        const s = { ...pristine(), revision: 2, selections: [packageSelection], inspections: [inspection], operation: { request: req, state: "succeeded" as const, stopRequested: false, result: { kind: "restored" as const, requestId: req.requestId, backup: inspection.summary, destinationName: "Recovered" }, error: null } };
+        expect(validateOfflineStatus(s, session, req).operation?.result?.kind).toBe("restored");
+        expect(() => validateOfflineStatus({ ...s, operation: { ...s.operation, result: { ...s.operation.result, backup: summary(id(90)) } } }, session)).toThrow();
+    });
+    it("requires authenticated attempt consistency and exact lookup request ID", () => {
+        const req = { ...request(), operation: { kind: "lookupAttempt" as const, originalRequestId: id(40) } };
+        const s = { ...pristine(), revision: 2, operation: { request: req, state: "succeeded", stopRequested: false, result: { kind: "attempt", requestId: id(40), destinationName: "Original", restoration: true, published: false, backup: null }, error: null } };
+        expect(validateOfflineStatus(s, session, req).operation?.result?.kind).toBe("attempt");
+        expect(() => validateOfflineStatus({ ...s, operation: { ...s.operation, result: { ...s.operation.result, published: true } } }, session)).toThrow();
+        expect(() => validateOfflineStatus({ ...s, operation: { ...s.operation, result: { ...s.operation.result, requestId: id(41) } } }, session)).toThrow();
+    });
+    it("rejects renderer paths, keys, nil identifiers and extra operation fields", () => {
+        for (const r of [{ ...request(), path: "/tmp/data" }, { ...request(), requestId: "00000000-0000-0000-0000-000000000000" }, { ...request(), operation: { kind: "backup", destinationId: id(3), key: "secret" } }])
+            expect(() => validateOfflineRequest(r)).toThrow();
+    });
+});

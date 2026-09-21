@@ -1,0 +1,53 @@
+{
+  "observedDate": "2026-09-16",
+  "timezone": "Asia/Kolkata",
+  "method": "Native app accessibility actions and screenshot through CUA",
+  "bundle": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app",
+  "frontendAsset": "index-BELIrIef.js",
+  "project": "CodeSwitchOS smoke test",
+  "simulation": true,
+  "checks": [
+    {
+      "name": "startup_store_lock",
+      "result": "passed",
+      "evidence": "Held existing application lock caused explicit startup error without fallback; released lock and Retry restored encrypted revision 11."
+    },
+    {
+      "name": "saved_connection_reopen",
+      "result": "passed",
+      "evidence": "Codex binding generation 1 / registry revision 1 survived restart; authentication remained Unchecked until requested."
+    },
+    {
+      "name": "app_only_disconnect",
+      "result": "passed",
+      "evidence": "Disconnect advanced saved binding generation and registry to 2; explicit official status check still reported Authenticated."
+    },
+    {
+      "name": "final_bundle_reopen",
+      "result": "passed",
+      "projectRevision": 11,
+      "eventCount": 15
+    },
+    {
+      "name": "context_preview",
+      "result": "passed",
+      "schemaVersion": 2,
+      "phase": "simulation",
+      "recipient": "supervisor",
+      "included": 5,
+      "omitted": 1,
+      "actualBytes": 5469,
+      "maxBytes": 32768,
+      "deliveryStatus": "notDelivered",
+      "projectRevision": 11,
+      "requiredDependenciesRetained": true,
+      "recipientWatermarks": 0
+    }
+  ],
+  "providerInferenceCalls": 0,
+  "limits": [
+    "No provider login/logout, live model task or history import performed.",
+    "Native permission/containment, billing and complete provider lifecycle remain unqualified.",
+    "Managed storage core was qualified separately; packaged workspace provisioning UI is pending."
+  ]
+}

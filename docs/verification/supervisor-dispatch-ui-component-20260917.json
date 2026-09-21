@@ -1,0 +1,1323 @@
+{
+  "component": "Explicit supervisor request/confirmation UI and authenticated trigger discovery",
+  "createdAt": "2026-09-17T15:53:33.998945+00:00",
+  "copy": "/tmp/codeswitchos-parallel-20260916-preview/supervisor-dispatch-ui",
+  "status": "passed",
+  "summary": {
+    "rustNamedPasses": 49,
+    "frontendNamedPasses": 78,
+    "totalDistinctFocusedCases": 127,
+    "firstAttempt": true,
+    "testFailures": [],
+    "strictClippy": "passed: orchestrator and desktop, all targets/features, -D warnings",
+    "rustFmt": "passed: whole copy",
+    "typescript": "passed"
+  },
+  "sourcePhases": {
+    "native": {
+      "report": {
+        "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917.json",
+        "sha256": "0d04deb164be876b8d6d20651440b60aeaad35b2fca6e0fd996909e49d611c7a",
+        "bytes": 135324
+      },
+      "frozenInputs": 451,
+      "unchanged": true,
+      "originalSession": 3016
+    },
+    "frontend": {
+      "report": {
+        "path": "/tmp/codeswitchos-supervisor-dispatch-ui-frontend-attempt1-20260917-result.json",
+        "sha256": "1d0f2f0507900e24bc135f8450464d59ed575e84c4d7da5cc30d5a6d9f021b52",
+        "bytes": 231953
+      },
+      "frozenInputs": 857,
+      "unchanged": true,
+      "originalSession": 14700
+    },
+    "finalDocumentationOnly": {
+      "path": "docs/supervisor-dispatch-ui.md",
+      "testedSha256": "ce6e359fe07f39998155d123b52c13615f686407ac39fec481ed52f878738a5c",
+      "finalSha256": "43d81e1b5c8bce9251a1850224e34a189c973c89440d0677d490ee8d5b338330",
+      "delta": {
+        "path": "/tmp/codeswitchos-supervisor-dispatch-ui-tested-to-final-doc-20260917.patch",
+        "sha256": "49ac7dd92536085e802fbceffda562e68568f53449608a95b9f3365d8a0d53eb",
+        "bytes": 2268
+      }
+    }
+  },
+  "nativeChecks": [
+    {
+      "name": "clean",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/supervisor-dispatch-ui/scripts/native.mjs",
+        "cargo",
+        "clean",
+        "-p",
+        "codeswitch-storage",
+        "-p",
+        "codeswitch-workspace",
+        "-p",
+        "codeswitch-providers",
+        "-p",
+        "codeswitch-orchestrator",
+        "-p",
+        "codeswitch-desktop",
+        "-p",
+        "codeswitch-runner"
+      ],
+      "log": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917-clean.log",
+      "startedUnix": 1789659894.06436,
+      "expectedTests": null,
+      "pid": 99818,
+      "exitCode": 0,
+      "logSha256": "49f9977b47034a8bfdfb7eb9993aab54e498f9f4fccba168f81e7138a0b2c4f0",
+      "logBytes": 37,
+      "elapsedSeconds": 1.1060431003570557,
+      "actualNamedOutcomes": [],
+      "exactNames": true,
+      "inputsUnchanged": true
+    },
+    {
+      "name": "selection-core",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/supervisor-dispatch-ui/scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "supervisor_review_selection::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "log": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917-selection-core.log",
+      "startedUnix": 1789659895.219645,
+      "expectedTests": [
+        "supervisor_review_selection::tests::selected_trigger_discovery_is_read_only_even_with_real_encrypted_evidence",
+        "supervisor_review_selection::tests::empty_current_selection_returns_no_default_trigger",
+        "supervisor_review_selection::tests::trigger_paging_preserves_exact_current_bindings_and_all_rows",
+        "supervisor_review_selection::tests::cursor_rejects_changed_core_selection_team_trigger_decision_and_position_pins",
+        "supervisor_review_selection::tests::fresh_trigger_scan_invalidates_an_existing_page_cursor",
+        "supervisor_review_selection::tests::changed_decision_revision_invalidates_previous_trigger_cursor",
+        "supervisor_review_selection::tests::navigation_and_same_core_plan_stop_reject_old_selection",
+        "supervisor_review_selection::tests::restarted_core_rejects_old_session_and_old_cursor_with_new_session",
+        "supervisor_review_selection::tests::original_project_proof_is_checked_before_trigger_discovery",
+        "supervisor_review_selection::tests::altered_trigger_projection_cannot_replace_immutable_source_evidence",
+        "supervisor_review_selection::tests::unknown_authority_fields_and_out_of_domain_limits_are_rejected",
+        "supervisor_review_selection::tests::output_size_limit_counts_escaped_bytes_without_payload_buffer",
+        "supervisor_review_selection::tests::prior_attempt_reference_is_authenticated_history_without_a_new_turn",
+        "supervisor_review_selection::tests::well_shaped_team_head_still_requires_its_latest_immutable_event",
+        "supervisor_review_selection::tests::well_shaped_original_selection_requires_exact_reserved_source_event",
+        "supervisor_review_selection::tests::same_supervisor_identity_new_generation_requires_fresh_recipient_and_cursor",
+        "supervisor_review_selection::tests::different_supervisor_identity_remains_outside_original_desktop_selection"
+      ],
+      "pid": 99822,
+      "exitCode": 0,
+      "logSha256": "301c5793ee72bf33d82a061a60200c07e316acdf83e597f14ae403cbf44c5753",
+      "logBytes": 2896,
+      "elapsedSeconds": 21.779824018478394,
+      "actualNamedOutcomes": [
+        [
+          "supervisor_review_selection::tests::altered_trigger_projection_cannot_replace_immutable_source_evidence",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::changed_decision_revision_invalidates_previous_trigger_cursor",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::cursor_rejects_changed_core_selection_team_trigger_decision_and_position_pins",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::different_supervisor_identity_remains_outside_original_desktop_selection",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::empty_current_selection_returns_no_default_trigger",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::fresh_trigger_scan_invalidates_an_existing_page_cursor",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::navigation_and_same_core_plan_stop_reject_old_selection",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::original_project_proof_is_checked_before_trigger_discovery",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::output_size_limit_counts_escaped_bytes_without_payload_buffer",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::prior_attempt_reference_is_authenticated_history_without_a_new_turn",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::restarted_core_rejects_old_session_and_old_cursor_with_new_session",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::same_supervisor_identity_new_generation_requires_fresh_recipient_and_cursor",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::selected_trigger_discovery_is_read_only_even_with_real_encrypted_evidence",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::trigger_paging_preserves_exact_current_bindings_and_all_rows",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::unknown_authority_fields_and_out_of_domain_limits_are_rejected",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::well_shaped_original_selection_requires_exact_reserved_source_event",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::well_shaped_team_head_still_requires_its_latest_immutable_event",
+          "ok"
+        ]
+      ],
+      "exactNames": true,
+      "inputsUnchanged": true
+    },
+    {
+      "name": "selection-native",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/supervisor-dispatch-ui/scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "supervisor_review_selection::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "log": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917-selection-native.log",
+      "startedUnix": 1789659917.1029902,
+      "expectedTests": [
+        "supervisor_review_selection::tests::selection_read_permit_refuses_parallel_reads_and_releases_on_owner_drop",
+        "supervisor_review_selection::tests::abandoned_async_waiter_retains_original_blocking_worker_permit_and_app_lock",
+        "supervisor_review_selection::tests::selection_wire_rejects_authority_fields_and_oversized_page_before_read"
+      ],
+      "pid": 99854,
+      "exitCode": 0,
+      "logSha256": "f52f4c22eb515e9324d19a28fc519d5f1ae9ab720c81cd59cb824d088398c17e",
+      "logBytes": 1952,
+      "elapsedSeconds": 21.03190279006958,
+      "actualNamedOutcomes": [
+        [
+          "supervisor_review_selection::tests::abandoned_async_waiter_retains_original_blocking_worker_permit_and_app_lock",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::selection_read_permit_refuses_parallel_reads_and_releases_on_owner_drop",
+          "ok"
+        ],
+        [
+          "supervisor_review_selection::tests::selection_wire_rejects_authority_fields_and_oversized_page_before_read",
+          "ok"
+        ]
+      ],
+      "exactNames": true,
+      "inputsUnchanged": true
+    },
+    {
+      "name": "plan-authentication",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/supervisor-dispatch-ui/scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "plans",
+        "--",
+        "--test-threads=1"
+      ],
+      "log": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917-plan-authentication.log",
+      "startedUnix": 1789659938.238364,
+      "expectedTests": [
+        "broker_guards_fence_new_effects_and_duplicate_receipts",
+        "a_racing_broker_selection_change_cannot_commit_a_later_guarded_plan",
+        "empty_team_accepts_supervisor_draft_and_exact_user_approval_with_stable_assignments",
+        "exact_revision_and_hash_are_both_required_and_no_implicit_approval_occurs",
+        "material_revision_revokes_old_approval_and_changes_only_changed_assignment_generation",
+        "removed_then_reintroduced_assignment_receives_fresh_generation",
+        "supervisor_cannot_self_approve_change_objective_stop_or_replace_supervisor",
+        "evidence_text_cannot_mint_actor_authority_and_stale_supervisor_is_rejected",
+        "stop_and_replace_fence_new_runs_and_require_a_new_exact_approval",
+        "objective_revision_invalidates_draft_approval_and_planning_bindings",
+        "binding_helpers_check_identity_provider_phase_and_return_transaction_guards",
+        "invalid_assignment_graphs_and_identity_aliases_do_not_modify_plan",
+        "durable_receipt_is_exact_historical_data_and_changed_command_identity_is_rejected",
+        "restart_fences_old_commands_and_receipts_without_replaying_mutations",
+        "known_secrets_are_screened_before_hash_approval_receipts_and_event_persistence",
+        "separate_store_concurrent_duplicates_commit_one_revision_and_return_one_receipt",
+        "concurrent_revision_and_approval_cannot_approve_replacement_draft",
+        "restart_racing_plan_commit_cannot_authorize_any_old_core_follow_up",
+        "inconsistent_persisted_approval_and_assignment_history_fail_closed",
+        "inventory::new_registration_maps_exact_plan_projection_command_and_original_event_without_resources",
+        "inventory::every_fresh_plan_transition_keeps_exact_project_ownership_and_historical_commands",
+        "inventory::supervisor_proposal_maps_the_authenticated_team_project_and_foreign_actor_adds_nothing",
+        "inventory::multiple_teams_and_projects_remain_disjoint_and_no_plan_text_becomes_a_resource",
+        "inventory::stale_guard_before_commit_leaves_no_inventory_and_exact_command_can_later_commit",
+        "inventory::ignored_reply_and_actual_store_reopen_recover_one_original_receipt_and_inventory",
+        "inventory::legacy_exact_retry_is_unchanged_unmapped_then_only_new_mutation_gets_ownership",
+        "inventory::valid_shaped_relabel_and_rollback_cannot_become_new_owned_plan_history",
+        "inventory::missing_original_plan_receipt_and_mismatched_event_project_are_not_blessed",
+        "inventory::simultaneous_duplicate_registration_has_one_ownership_commit_and_immutable_event"
+      ],
+      "pid": 99911,
+      "exitCode": 0,
+      "logSha256": "7298c9498864b6be1e06da8915ed8db8474ef7bb1de6e51554da9fe2ce83a38b",
+      "logBytes": 3048,
+      "elapsedSeconds": 15.647240161895752,
+      "actualNamedOutcomes": [
+        [
+          "a_racing_broker_selection_change_cannot_commit_a_later_guarded_plan",
+          "ok"
+        ],
+        [
+          "binding_helpers_check_identity_provider_phase_and_return_transaction_guards",
+          "ok"
+        ],
+        [
+          "broker_guards_fence_new_effects_and_duplicate_receipts",
+          "ok"
+        ],
+        [
+          "concurrent_revision_and_approval_cannot_approve_replacement_draft",
+          "ok"
+        ],
+        [
+          "durable_receipt_is_exact_historical_data_and_changed_command_identity_is_rejected",
+          "ok"
+        ],
+        [
+          "empty_team_accepts_supervisor_draft_and_exact_user_approval_with_stable_assignments",
+          "ok"
+        ],
+        [
+          "evidence_text_cannot_mint_actor_authority_and_stale_supervisor_is_rejected",
+          "ok"
+        ],
+        [
+          "exact_revision_and_hash_are_both_required_and_no_implicit_approval_occurs",
+          "ok"
+        ],
+        [
+          "inconsistent_persisted_approval_and_assignment_history_fail_closed",
+          "ok"
+        ],
+        [
+          "invalid_assignment_graphs_and_identity_aliases_do_not_modify_plan",
+          "ok"
+        ],
+        [
+          "inventory::every_fresh_plan_transition_keeps_exact_project_ownership_and_historical_commands",
+          "ok"
+        ],
+        [
+          "inventory::ignored_reply_and_actual_store_reopen_recover_one_original_receipt_and_inventory",
+          "ok"
+        ],
+        [
+          "inventory::legacy_exact_retry_is_unchanged_unmapped_then_only_new_mutation_gets_ownership",
+          "ok"
+        ],
+        [
+          "inventory::missing_original_plan_receipt_and_mismatched_event_project_are_not_blessed",
+          "ok"
+        ],
+        [
+          "inventory::multiple_teams_and_projects_remain_disjoint_and_no_plan_text_becomes_a_resource",
+          "ok"
+        ],
+        [
+          "inventory::new_registration_maps_exact_plan_projection_command_and_original_event_without_resources",
+          "ok"
+        ],
+        [
+          "inventory::simultaneous_duplicate_registration_has_one_ownership_commit_and_immutable_event",
+          "ok"
+        ],
+        [
+          "inventory::stale_guard_before_commit_leaves_no_inventory_and_exact_command_can_later_commit",
+          "ok"
+        ],
+        [
+          "inventory::supervisor_proposal_maps_the_authenticated_team_project_and_foreign_actor_adds_nothing",
+          "ok"
+        ],
+        [
+          "inventory::valid_shaped_relabel_and_rollback_cannot_become_new_owned_plan_history",
+          "ok"
+        ],
+        [
+          "known_secrets_are_screened_before_hash_approval_receipts_and_event_persistence",
+          "ok"
+        ],
+        [
+          "material_revision_revokes_old_approval_and_changes_only_changed_assignment_generation",
+          "ok"
+        ],
+        [
+          "objective_revision_invalidates_draft_approval_and_planning_bindings",
+          "ok"
+        ],
+        [
+          "removed_then_reintroduced_assignment_receives_fresh_generation",
+          "ok"
+        ],
+        [
+          "restart_fences_old_commands_and_receipts_without_replaying_mutations",
+          "ok"
+        ],
+        [
+          "restart_racing_plan_commit_cannot_authorize_any_old_core_follow_up",
+          "ok"
+        ],
+        [
+          "separate_store_concurrent_duplicates_commit_one_revision_and_return_one_receipt",
+          "ok"
+        ],
+        [
+          "stop_and_replace_fence_new_runs_and_require_a_new_exact_approval",
+          "ok"
+        ],
+        [
+          "supervisor_cannot_self_approve_change_objective_stop_or_replace_supervisor",
+          "ok"
+        ]
+      ],
+      "exactNames": true,
+      "inputsUnchanged": true
+    },
+    {
+      "name": "strict",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/supervisor-dispatch-ui/scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "-p",
+        "codeswitch-orchestrator",
+        "-p",
+        "codeswitch-desktop",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "log": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917-strict.log",
+      "startedUnix": 1789659953.991515,
+      "expectedTests": null,
+      "pid": 99982,
+      "exitCode": 0,
+      "logSha256": "13a65a8ebbc3fc1dc96b9fa98f3a4f86a23031ef2565d6bd40143d3344e6b806",
+      "logBytes": 1101,
+      "elapsedSeconds": 14.137672185897827,
+      "actualNamedOutcomes": [],
+      "exactNames": true,
+      "inputsUnchanged": true
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/supervisor-dispatch-ui/scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "log": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917-fmt.log",
+      "startedUnix": 1789659968.2352588,
+      "expectedTests": null,
+      "pid": 156,
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logBytes": 0,
+      "elapsedSeconds": 1.2543790340423584,
+      "actualNamedOutcomes": [],
+      "exactNames": true,
+      "inputsUnchanged": true
+    }
+  ],
+  "frontendChecks": [
+    {
+      "name": "vitest",
+      "args": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/supervisor-dispatch-ui/apps/desktop/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/SupervisorDispatch.test.tsx",
+        "src/supervisor-dispatch-validation.test.ts",
+        "src/supervisor-dispatch-api.test.ts",
+        "src/supervisor-dispatch-wire.test.ts",
+        "src/ProductionPlan.test.tsx",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=verbose",
+        "--reporter=json",
+        "--outputFile.json=/tmp/codeswitchos-supervisor-dispatch-ui-frontend-attempt1-20260917-vitest.json"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/supervisor-dispatch-ui/apps/desktop",
+      "log": "/tmp/codeswitchos-supervisor-dispatch-ui-frontend-attempt1-20260917-vitest.log",
+      "startedUnix": 1789660151.554212,
+      "pid": 422,
+      "exitCode": 0,
+      "sha256": "51ade0cb645b8bf7e811bd54500f6c1c21b5bc72a6f11e9057a285814cb6ce9c",
+      "bytes": 12570,
+      "durationSeconds": 111.35762786865234,
+      "jsonReport": "/tmp/codeswitchos-supervisor-dispatch-ui-frontend-attempt1-20260917-vitest.json",
+      "jsonReportSha256": "58cc4b0c55c54376a2eba8baf0fa4d690aef32458196b48b0e0f17423543df93",
+      "verifiedNamedPasses": {
+        "ProductionPlan.test.tsx": [
+          "production plan review embeds explicit supervisor controls without automatically preparing or confirming a turn",
+          "production plan review preserves worker identity and dependency indexes when canonical UUID order reverses the saved slots",
+          "production plan review creates a selected production team and authors a single worker without inference or demo approval",
+          "production plan review reviews every saved assignment and approves the exact displayed revision and hash",
+          "production plan review refreshes a rejected stale approval and requires review of the new draft",
+          "production plan review retries an uncertain request with the same command identity and exact approval",
+          "production plan review reopens the persisted approved team without creating or approving another",
+          "production plan review recovers interrupted registration only after an explicit action using saved IDs",
+          "production plan review edits two workers and serializes dependencies as indexes before the broker resolves IDs",
+          "production plan review does not accept an old project's late read after project selection changes",
+          "production plan review keeps production unavailable in browser preview without reading or creating records",
+          "production plan review keeps native read failures visible without showing a demo or draft editor"
+        ],
+        "SupervisorDispatch.test.tsx": [
+          "explicit supervisor request controller does no automatic model or metadata calls on mount",
+          "explicit supervisor request controller browser preview exposes no executable controls or fabricated statuses",
+          "explicit supervisor request controller freezes current planning revisions and keeps blocked eligibility truthful",
+          "explicit supervisor request controller retries an unavailable prepare with the same complete request",
+          "explicit supervisor request controller recovers a never-settling prepare without waiting for the original IPC",
+          "explicit supervisor request controller late earlier prepare cannot regress recovered phase or sticky Stop",
+          "explicit supervisor request controller absence from status never settles or discards an unresolved original",
+          "explicit supervisor request controller Stop remains independent and can retry after an unavailable reply",
+          "explicit supervisor request controller keeps the original command and Stop target across navigation and remount",
+          "explicit supervisor request controller retains Stop intent without retrying preparation after an unavailable Stop",
+          "explicit supervisor request controller late Stop failure cannot replace a separately recovered Stop acknowledgment",
+          "explicit supervisor request controller retries the same original Stop while its first reply never settles",
+          "explicit supervisor request controller bounds concurrent Stop retries and status acknowledgment retires both waiting slots",
+          "explicit supervisor request controller approved plans offer explicit review selection instead of a planning request",
+          "explicit supervisor request controller labels a redacted native preview while retaining the original digest facts",
+          "explicit supervisor request controller requires exact input review and separate unknown-charge acknowledgment",
+          "explicit supervisor request controller recovers unresolved confirmation and rejects late error/finally regression",
+          "explicit supervisor request controller retries only the original confirmation after unavailable reply",
+          "explicit supervisor request controller does not enable confirmation for an unmatched turn returned without its original request",
+          "explicit supervisor request controller renders redaction and unrepresentable timestamp without reconstructing omitted input",
+          "explicit supervisor request controller a separate bounded status retry can recover while the first status read never returns",
+          "explicit supervisor request controller accepts request status immediately while turn status never settles",
+          "explicit supervisor request controller accepts turn status immediately while request status never settles",
+          "explicit supervisor request controller refreshes changed healthy requests status even while the other endpoint stays unresolved",
+          "explicit supervisor request controller refreshes changed healthy turns status even while the other endpoint stays unresolved",
+          "explicit supervisor request controller loads exact authenticated triggers with no default choice or automatic prepare",
+          "explicit supervisor request controller late trigger list after project navigation cannot retarget review preparation",
+          "explicit supervisor request controller recovers a never-settling trigger read with its exact original selection and cursor",
+          "explicit supervisor request controller rejected trigger recovery cannot release an unresolved original read",
+          "explicit supervisor request controller the valid original trigger reply retires both lanes and late failure cannot clear a newer read",
+          "explicit supervisor request controller the valid recovery trigger reply retires both lanes and late failure cannot clear a newer read",
+          "explicit supervisor request controller does not offer already-decided evidence as a new review selection",
+          "explicit supervisor request controller strict trigger pages reject wrong recipient, decision pin and forged unresolved evidence",
+          "explicit supervisor request controller renders unchanged actual empty-registration broker history as blocked across project navigation",
+          "explicit supervisor request controller renders the actual encrypted selection page and sends only its explicitly chosen trigger pins"
+        ],
+        "supervisor-dispatch-api.test.ts": [
+          "supervisor request IPC adapter passes original identities and exact wrapper keys to all six endpoints",
+          "supervisor request IPC adapter browser preview rejects every operation without fake records or readiness",
+          "supervisor request IPC adapter native rejection remains visible without an adapter retry"
+        ],
+        "supervisor-dispatch-validation.test.ts": [
+          "supervisor strict response validation accepts the actual blocked broker response and explicit Stop without claiming readiness",
+          "supervisor strict response validation accepts separately labelled synthetic registry confirmation facts",
+          "supervisor strict response validation rejects renderer actor authority fields",
+          "supervisor strict response validation rejects renderer profileId authority fields",
+          "supervisor strict response validation rejects renderer input authority fields",
+          "supervisor strict response validation rejects renderer recipient authority fields",
+          "supervisor strict response validation rejects request revision and purpose substitution",
+          "supervisor strict response validation rejects malformed turn requestId identity",
+          "supervisor strict response validation rejects malformed turn projectId identity",
+          "supervisor strict response validation rejects malformed turn teamId identity",
+          "supervisor strict response validation rejects malformed turn runnerInstance identity",
+          "supervisor strict response validation accepts full safe timestamp range but refuses unsafe integers",
+          "supervisor strict response validation rejects impossible or extra turn flags {\"quiescenceVerified\":true}",
+          "supervisor strict response validation rejects impossible or extra turn flags {\"confirmAvailable\":true,\"stopRequested\":true}",
+          "supervisor strict response validation rejects impossible or extra turn flags {\"confirmAvailable\":true,\"chargeExposure\":\"metered\"}",
+          "supervisor strict response validation rejects impossible or extra turn flags {\"confirmationAcknowledged\":true}",
+          "supervisor strict response validation rejects impossible or extra turn flags {\"inputBytes\":65537}",
+          "supervisor strict response validation rejects impossible or extra turn flags {\"executionAvailable\":true}",
+          "supervisor strict response validation supports truthful setup failure without inventing input digests",
+          "supervisor strict response validation rejects changed confirmation and duplicate or oversized histories",
+          "supervisor strict response validation preserves phase, Stop and acknowledgment across late earlier replies",
+          "supervisor strict response validation rejects altered immutable input even in a later status"
+        ],
+        "supervisor-dispatch-wire.test.ts": [
+          "actual supervisor Rust serialization preserves exact broker producer bytes",
+          "actual supervisor Rust serialization preserves exact registry producer bytes",
+          "actual supervisor Rust serialization reads actual empty-registration blocked history and same-command Stop recovery",
+          "actual supervisor Rust serialization keeps registry confirmation wire explicitly synthetic without native qualification",
+          "actual supervisor Rust serialization consumes the actual encrypted selection reader output against its independent current plan",
+          "actual supervisor Rust serialization rejects source-shaped recipient and evidence substitutions in the real selection page"
+        ]
+      }
+    },
+    {
+      "name": "typescript",
+      "args": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/supervisor-dispatch-ui/apps/desktop/node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/supervisor-dispatch-ui/apps/desktop",
+      "log": "/tmp/codeswitchos-supervisor-dispatch-ui-frontend-attempt1-20260917-typescript.log",
+      "startedUnix": 1789660263.066506,
+      "pid": 669,
+      "exitCode": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "durationSeconds": 7.467366933822632
+    }
+  ],
+  "nativeNamedPasses": [
+    "supervisor_review_selection::tests::altered_trigger_projection_cannot_replace_immutable_source_evidence",
+    "supervisor_review_selection::tests::changed_decision_revision_invalidates_previous_trigger_cursor",
+    "supervisor_review_selection::tests::cursor_rejects_changed_core_selection_team_trigger_decision_and_position_pins",
+    "supervisor_review_selection::tests::different_supervisor_identity_remains_outside_original_desktop_selection",
+    "supervisor_review_selection::tests::empty_current_selection_returns_no_default_trigger",
+    "supervisor_review_selection::tests::fresh_trigger_scan_invalidates_an_existing_page_cursor",
+    "supervisor_review_selection::tests::navigation_and_same_core_plan_stop_reject_old_selection",
+    "supervisor_review_selection::tests::original_project_proof_is_checked_before_trigger_discovery",
+    "supervisor_review_selection::tests::output_size_limit_counts_escaped_bytes_without_payload_buffer",
+    "supervisor_review_selection::tests::prior_attempt_reference_is_authenticated_history_without_a_new_turn",
+    "supervisor_review_selection::tests::restarted_core_rejects_old_session_and_old_cursor_with_new_session",
+    "supervisor_review_selection::tests::same_supervisor_identity_new_generation_requires_fresh_recipient_and_cursor",
+    "supervisor_review_selection::tests::selected_trigger_discovery_is_read_only_even_with_real_encrypted_evidence",
+    "supervisor_review_selection::tests::trigger_paging_preserves_exact_current_bindings_and_all_rows",
+    "supervisor_review_selection::tests::unknown_authority_fields_and_out_of_domain_limits_are_rejected",
+    "supervisor_review_selection::tests::well_shaped_original_selection_requires_exact_reserved_source_event",
+    "supervisor_review_selection::tests::well_shaped_team_head_still_requires_its_latest_immutable_event",
+    "supervisor_review_selection::tests::abandoned_async_waiter_retains_original_blocking_worker_permit_and_app_lock",
+    "supervisor_review_selection::tests::selection_read_permit_refuses_parallel_reads_and_releases_on_owner_drop",
+    "supervisor_review_selection::tests::selection_wire_rejects_authority_fields_and_oversized_page_before_read",
+    "a_racing_broker_selection_change_cannot_commit_a_later_guarded_plan",
+    "binding_helpers_check_identity_provider_phase_and_return_transaction_guards",
+    "broker_guards_fence_new_effects_and_duplicate_receipts",
+    "concurrent_revision_and_approval_cannot_approve_replacement_draft",
+    "durable_receipt_is_exact_historical_data_and_changed_command_identity_is_rejected",
+    "empty_team_accepts_supervisor_draft_and_exact_user_approval_with_stable_assignments",
+    "evidence_text_cannot_mint_actor_authority_and_stale_supervisor_is_rejected",
+    "exact_revision_and_hash_are_both_required_and_no_implicit_approval_occurs",
+    "inconsistent_persisted_approval_and_assignment_history_fail_closed",
+    "invalid_assignment_graphs_and_identity_aliases_do_not_modify_plan",
+    "inventory::every_fresh_plan_transition_keeps_exact_project_ownership_and_historical_commands",
+    "inventory::ignored_reply_and_actual_store_reopen_recover_one_original_receipt_and_inventory",
+    "inventory::legacy_exact_retry_is_unchanged_unmapped_then_only_new_mutation_gets_ownership",
+    "inventory::missing_original_plan_receipt_and_mismatched_event_project_are_not_blessed",
+    "inventory::multiple_teams_and_projects_remain_disjoint_and_no_plan_text_becomes_a_resource",
+    "inventory::new_registration_maps_exact_plan_projection_command_and_original_event_without_resources",
+    "inventory::simultaneous_duplicate_registration_has_one_ownership_commit_and_immutable_event",
+    "inventory::stale_guard_before_commit_leaves_no_inventory_and_exact_command_can_later_commit",
+    "inventory::supervisor_proposal_maps_the_authenticated_team_project_and_foreign_actor_adds_nothing",
+    "inventory::valid_shaped_relabel_and_rollback_cannot_become_new_owned_plan_history",
+    "known_secrets_are_screened_before_hash_approval_receipts_and_event_persistence",
+    "material_revision_revokes_old_approval_and_changes_only_changed_assignment_generation",
+    "objective_revision_invalidates_draft_approval_and_planning_bindings",
+    "removed_then_reintroduced_assignment_receives_fresh_generation",
+    "restart_fences_old_commands_and_receipts_without_replaying_mutations",
+    "restart_racing_plan_commit_cannot_authorize_any_old_core_follow_up",
+    "separate_store_concurrent_duplicates_commit_one_revision_and_return_one_receipt",
+    "stop_and_replace_fence_new_runs_and_require_a_new_exact_approval",
+    "supervisor_cannot_self_approve_change_objective_stop_or_replace_supervisor"
+  ],
+  "frontendNamedPasses": {
+    "ProductionPlan.test.tsx": [
+      "production plan review embeds explicit supervisor controls without automatically preparing or confirming a turn",
+      "production plan review preserves worker identity and dependency indexes when canonical UUID order reverses the saved slots",
+      "production plan review creates a selected production team and authors a single worker without inference or demo approval",
+      "production plan review reviews every saved assignment and approves the exact displayed revision and hash",
+      "production plan review refreshes a rejected stale approval and requires review of the new draft",
+      "production plan review retries an uncertain request with the same command identity and exact approval",
+      "production plan review reopens the persisted approved team without creating or approving another",
+      "production plan review recovers interrupted registration only after an explicit action using saved IDs",
+      "production plan review edits two workers and serializes dependencies as indexes before the broker resolves IDs",
+      "production plan review does not accept an old project's late read after project selection changes",
+      "production plan review keeps production unavailable in browser preview without reading or creating records",
+      "production plan review keeps native read failures visible without showing a demo or draft editor"
+    ],
+    "SupervisorDispatch.test.tsx": [
+      "explicit supervisor request controller does no automatic model or metadata calls on mount",
+      "explicit supervisor request controller browser preview exposes no executable controls or fabricated statuses",
+      "explicit supervisor request controller freezes current planning revisions and keeps blocked eligibility truthful",
+      "explicit supervisor request controller retries an unavailable prepare with the same complete request",
+      "explicit supervisor request controller recovers a never-settling prepare without waiting for the original IPC",
+      "explicit supervisor request controller late earlier prepare cannot regress recovered phase or sticky Stop",
+      "explicit supervisor request controller absence from status never settles or discards an unresolved original",
+      "explicit supervisor request controller Stop remains independent and can retry after an unavailable reply",
+      "explicit supervisor request controller keeps the original command and Stop target across navigation and remount",
+      "explicit supervisor request controller retains Stop intent without retrying preparation after an unavailable Stop",
+      "explicit supervisor request controller late Stop failure cannot replace a separately recovered Stop acknowledgment",
+      "explicit supervisor request controller retries the same original Stop while its first reply never settles",
+      "explicit supervisor request controller bounds concurrent Stop retries and status acknowledgment retires both waiting slots",
+      "explicit supervisor request controller approved plans offer explicit review selection instead of a planning request",
+      "explicit supervisor request controller labels a redacted native preview while retaining the original digest facts",
+      "explicit supervisor request controller requires exact input review and separate unknown-charge acknowledgment",
+      "explicit supervisor request controller recovers unresolved confirmation and rejects late error/finally regression",
+      "explicit supervisor request controller retries only the original confirmation after unavailable reply",
+      "explicit supervisor request controller does not enable confirmation for an unmatched turn returned without its original request",
+      "explicit supervisor request controller renders redaction and unrepresentable timestamp without reconstructing omitted input",
+      "explicit supervisor request controller a separate bounded status retry can recover while the first status read never returns",
+      "explicit supervisor request controller accepts request status immediately while turn status never settles",
+      "explicit supervisor request controller accepts turn status immediately while request status never settles",
+      "explicit supervisor request controller refreshes changed healthy requests status even while the other endpoint stays unresolved",
+      "explicit supervisor request controller refreshes changed healthy turns status even while the other endpoint stays unresolved",
+      "explicit supervisor request controller loads exact authenticated triggers with no default choice or automatic prepare",
+      "explicit supervisor request controller late trigger list after project navigation cannot retarget review preparation",
+      "explicit supervisor request controller recovers a never-settling trigger read with its exact original selection and cursor",
+      "explicit supervisor request controller rejected trigger recovery cannot release an unresolved original read",
+      "explicit supervisor request controller the valid original trigger reply retires both lanes and late failure cannot clear a newer read",
+      "explicit supervisor request controller the valid recovery trigger reply retires both lanes and late failure cannot clear a newer read",
+      "explicit supervisor request controller does not offer already-decided evidence as a new review selection",
+      "explicit supervisor request controller strict trigger pages reject wrong recipient, decision pin and forged unresolved evidence",
+      "explicit supervisor request controller renders unchanged actual empty-registration broker history as blocked across project navigation",
+      "explicit supervisor request controller renders the actual encrypted selection page and sends only its explicitly chosen trigger pins"
+    ],
+    "supervisor-dispatch-api.test.ts": [
+      "supervisor request IPC adapter passes original identities and exact wrapper keys to all six endpoints",
+      "supervisor request IPC adapter browser preview rejects every operation without fake records or readiness",
+      "supervisor request IPC adapter native rejection remains visible without an adapter retry"
+    ],
+    "supervisor-dispatch-validation.test.ts": [
+      "supervisor strict response validation accepts the actual blocked broker response and explicit Stop without claiming readiness",
+      "supervisor strict response validation accepts separately labelled synthetic registry confirmation facts",
+      "supervisor strict response validation rejects renderer actor authority fields",
+      "supervisor strict response validation rejects renderer profileId authority fields",
+      "supervisor strict response validation rejects renderer input authority fields",
+      "supervisor strict response validation rejects renderer recipient authority fields",
+      "supervisor strict response validation rejects request revision and purpose substitution",
+      "supervisor strict response validation rejects malformed turn requestId identity",
+      "supervisor strict response validation rejects malformed turn projectId identity",
+      "supervisor strict response validation rejects malformed turn teamId identity",
+      "supervisor strict response validation rejects malformed turn runnerInstance identity",
+      "supervisor strict response validation accepts full safe timestamp range but refuses unsafe integers",
+      "supervisor strict response validation rejects impossible or extra turn flags {\"quiescenceVerified\":true}",
+      "supervisor strict response validation rejects impossible or extra turn flags {\"confirmAvailable\":true,\"stopRequested\":true}",
+      "supervisor strict response validation rejects impossible or extra turn flags {\"confirmAvailable\":true,\"chargeExposure\":\"metered\"}",
+      "supervisor strict response validation rejects impossible or extra turn flags {\"confirmationAcknowledged\":true}",
+      "supervisor strict response validation rejects impossible or extra turn flags {\"inputBytes\":65537}",
+      "supervisor strict response validation rejects impossible or extra turn flags {\"executionAvailable\":true}",
+      "supervisor strict response validation supports truthful setup failure without inventing input digests",
+      "supervisor strict response validation rejects changed confirmation and duplicate or oversized histories",
+      "supervisor strict response validation preserves phase, Stop and acknowledgment across late earlier replies",
+      "supervisor strict response validation rejects altered immutable input even in a later status"
+    ],
+    "supervisor-dispatch-wire.test.ts": [
+      "actual supervisor Rust serialization preserves exact broker producer bytes",
+      "actual supervisor Rust serialization preserves exact registry producer bytes",
+      "actual supervisor Rust serialization reads actual empty-registration blocked history and same-command Stop recovery",
+      "actual supervisor Rust serialization keeps registry confirmation wire explicitly synthetic without native qualification",
+      "actual supervisor Rust serialization consumes the actual encrypted selection reader output against its independent current plan",
+      "actual supervisor Rust serialization rejects source-shaped recipient and evidence substitutions in the real selection page"
+    ]
+  },
+  "ownedToMerge": [
+    {
+      "path": "packages/shared/src/supervisor-dispatch.ts",
+      "baseSha256": null,
+      "sha256": "b83cc1a9ec3aea761d149487fa6d7b4a015467e7b6748b37a84648e30c7b2122",
+      "bytes": 4029,
+      "testedSha256": "b83cc1a9ec3aea761d149487fa6d7b4a015467e7b6748b37a84648e30c7b2122",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/packages/shared/src/supervisor-dispatch.ts",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "packages/shared/src/index.ts",
+      "baseSha256": "66be9f019f2c20ae8cc5d05ab8d9ee3fbd35916c0540af0c3e249e5fd356b57d",
+      "sha256": "f75166d6dbf2d7bea9b7c64f743be40146fe68de7bf423bc3e5f365557532b6a",
+      "bytes": 28854,
+      "testedSha256": "f75166d6dbf2d7bea9b7c64f743be40146fe68de7bf423bc3e5f365557532b6a",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/packages/shared/src/index.ts",
+      "currentMainBaseSha256": "66be9f019f2c20ae8cc5d05ab8d9ee3fbd35916c0540af0c3e249e5fd356b57d"
+    },
+    {
+      "path": "apps/desktop/src/supervisor-dispatch-api.ts",
+      "baseSha256": null,
+      "sha256": "4bb964f528fb9f63ad9ec86d4e0d805be86c6e59673a3d772ca478deb8880ce1",
+      "bytes": 1024,
+      "testedSha256": "4bb964f528fb9f63ad9ec86d4e0d805be86c6e59673a3d772ca478deb8880ce1",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/apps/desktop/src/supervisor-dispatch-api.ts",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/supervisor-dispatch-api.test.ts",
+      "baseSha256": null,
+      "sha256": "1a08b7613841f82b27a63432a1b5cc5d24efe2b995ddb1f342176002018d908f",
+      "bytes": 2619,
+      "testedSha256": "1a08b7613841f82b27a63432a1b5cc5d24efe2b995ddb1f342176002018d908f",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/apps/desktop/src/supervisor-dispatch-api.test.ts",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/supervisor-dispatch-validation.ts",
+      "baseSha256": null,
+      "sha256": "5996c48a72075a84e3dc07bf9b54f508cf5ed49dc5aea79daab59ebaaeb054ab",
+      "bytes": 14068,
+      "testedSha256": "5996c48a72075a84e3dc07bf9b54f508cf5ed49dc5aea79daab59ebaaeb054ab",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/apps/desktop/src/supervisor-dispatch-validation.ts",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/supervisor-dispatch-validation.test.ts",
+      "baseSha256": null,
+      "sha256": "cdfdb1564fac52f225c239f5efe18b06e2333ed55718195839b88e6c471a9928",
+      "bytes": 4910,
+      "testedSha256": "cdfdb1564fac52f225c239f5efe18b06e2333ed55718195839b88e6c471a9928",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/apps/desktop/src/supervisor-dispatch-validation.test.ts",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/SupervisorDispatch.tsx",
+      "baseSha256": null,
+      "sha256": "6a091ef312760adad4bb1628e0346e250eec68cdb2c2fee80655a78098cffc52",
+      "bytes": 27223,
+      "testedSha256": "6a091ef312760adad4bb1628e0346e250eec68cdb2c2fee80655a78098cffc52",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/apps/desktop/src/SupervisorDispatch.tsx",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/SupervisorDispatch.test.tsx",
+      "baseSha256": null,
+      "sha256": "cdc7d510627dac01fbccb123c84ed45cfba17cd8978224e39152bb3f5012f44e",
+      "bytes": 35871,
+      "testedSha256": "cdc7d510627dac01fbccb123c84ed45cfba17cd8978224e39152bb3f5012f44e",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/apps/desktop/src/SupervisorDispatch.test.tsx",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/api.ts",
+      "baseSha256": "9a517b031de7beb3394de10828c35fc6585e535cddb91fbaed384a8b85c935c1",
+      "sha256": "e913d3c7ac17eb000a316e2de494c02f27058856cb5c8fe8b7fc19ab885c20d1",
+      "bytes": 8993,
+      "testedSha256": "e913d3c7ac17eb000a316e2de494c02f27058856cb5c8fe8b7fc19ab885c20d1",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/apps/desktop/src/api.ts",
+      "currentMainBaseSha256": "9a517b031de7beb3394de10828c35fc6585e535cddb91fbaed384a8b85c935c1"
+    },
+    {
+      "path": "apps/desktop/src/demo.ts",
+      "baseSha256": "11a365c6c6c32c12c8f1de1fff6717750c38ea00f892c6bd9af289bcfe5480ea",
+      "sha256": "b311b60a7b96d2875817dc0da49bb53a66f9354a53401f14447aa1b1e6d75dbd",
+      "bytes": 25609,
+      "testedSha256": "b311b60a7b96d2875817dc0da49bb53a66f9354a53401f14447aa1b1e6d75dbd",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/apps/desktop/src/demo.ts",
+      "currentMainBaseSha256": "11a365c6c6c32c12c8f1de1fff6717750c38ea00f892c6bd9af289bcfe5480ea"
+    },
+    {
+      "path": "apps/desktop/src/ProductionPlan.tsx",
+      "baseSha256": "4c44bc9855fe9051f2b05d63bfe54fd2679b7926bbbc72e388473fdc0e7ae1a4",
+      "sha256": "5f657534ddd2113bdad249ca437d2fa0012ff60ae9a971b3808d1f48bce312cf",
+      "bytes": 27758,
+      "testedSha256": "5f657534ddd2113bdad249ca437d2fa0012ff60ae9a971b3808d1f48bce312cf",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/apps/desktop/src/ProductionPlan.tsx",
+      "currentMainBaseSha256": "4c44bc9855fe9051f2b05d63bfe54fd2679b7926bbbc72e388473fdc0e7ae1a4"
+    },
+    {
+      "path": "apps/desktop/src/ProductionPlan.test.tsx",
+      "baseSha256": "9f45cd059895e3cf86c0b94c6130b7657a0b3e6c2b37362f85c48a9c81842d4f",
+      "sha256": "098ab772f584d0f4af7b397e1c5a27e19eb6ddf47742718e42767602f5ea1eeb",
+      "bytes": 18187,
+      "testedSha256": "098ab772f584d0f4af7b397e1c5a27e19eb6ddf47742718e42767602f5ea1eeb",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/apps/desktop/src/ProductionPlan.test.tsx",
+      "currentMainBaseSha256": "9f45cd059895e3cf86c0b94c6130b7657a0b3e6c2b37362f85c48a9c81842d4f"
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/supervisor-dispatch-broker.json",
+      "baseSha256": null,
+      "sha256": "afbe0bd21ff088b5bea66e32e0d89aaed963494b1ae099c5d7886b15dd8de160",
+      "bytes": 2634,
+      "testedSha256": "afbe0bd21ff088b5bea66e32e0d89aaed963494b1ae099c5d7886b15dd8de160",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/apps/desktop/src/__fixtures__/supervisor-dispatch-broker.json",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/supervisor-dispatch-registry.json",
+      "baseSha256": null,
+      "sha256": "4f1e295ca0cab4ffde0b86e805b5194b22173147ca42cc64341a9e66b204893a",
+      "bytes": 4317,
+      "testedSha256": "4f1e295ca0cab4ffde0b86e805b5194b22173147ca42cc64341a9e66b204893a",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/apps/desktop/src/__fixtures__/supervisor-dispatch-registry.json",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/supervisor-dispatch-wire.test.ts",
+      "baseSha256": null,
+      "sha256": "7f51c327681ffa350accccb1cc0c504434978e946bdc398b012ea111b27df67f",
+      "bytes": 5112,
+      "testedSha256": "7f51c327681ffa350accccb1cc0c504434978e946bdc398b012ea111b27df67f",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/apps/desktop/src/supervisor-dispatch-wire.test.ts",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "docs/supervisor-dispatch-ui.md",
+      "baseSha256": null,
+      "sha256": "43d81e1b5c8bce9251a1850224e34a189c973c89440d0677d490ee8d5b338330",
+      "bytes": 5728,
+      "testedSha256": "ce6e359fe07f39998155d123b52c13615f686407ac39fec481ed52f878738a5c",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/docs/supervisor-dispatch-ui.md",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/supervisor-review-selection.json",
+      "baseSha256": null,
+      "sha256": "886e9ac4d9ad2b630290dcaeda8b872b64c0a7aa15c04ce0e399c3c798d317f7",
+      "bytes": 9604,
+      "testedSha256": "886e9ac4d9ad2b630290dcaeda8b872b64c0a7aa15c04ce0e399c3c798d317f7",
+      "snapshot": "/tmp/codeswitchos-supervisor-dispatch-ui-final-source-20260917/apps/desktop/src/__fixtures__/supervisor-review-selection.json",
+      "currentMainBaseSha256": null
+    }
+  ],
+  "alreadyIntegratedNativeFiles": [
+    {
+      "path": "crates/orchestrator/src/supervisor_review_selection.rs",
+      "baseSha256": null,
+      "sha256": "d42c43554dc9516d0ce3ba03ef9a3f6bcb4c72fe9ea4f2275a6af9c79633497e",
+      "bytes": 13461,
+      "lines": 320,
+      "alreadyIntegrated": true
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_review_selection_tests.rs",
+      "baseSha256": null,
+      "sha256": "bdbd35b325daa0e2db401045b675535e804063f8b0b404a07b079f18b078c277",
+      "bytes": 24279,
+      "lines": 658,
+      "alreadyIntegrated": true
+    },
+    {
+      "path": "crates/orchestrator/src/plans.rs",
+      "baseSha256": "f6ecea51ed8868a4d2bc63393626841b850d0e4b1b0fff4b8aa27960fd2e6440",
+      "sha256": "e7b484a729327b602d2cc7e0c97553a69ecb70ef2780347f1588e876d76551d3",
+      "bytes": 39257,
+      "lines": 1088,
+      "alreadyIntegrated": true
+    },
+    {
+      "path": "crates/orchestrator/src/lib.rs",
+      "baseSha256": "86cefbec0e6d1eb9c8a4e2cc925692e03d8baffb5752346c2c61679d4d7756de",
+      "sha256": "f3363898079389e676c069b51221e0afcf9d82dc514dd91afeab6cb2229030d9",
+      "bytes": 2287,
+      "lines": 84,
+      "alreadyIntegrated": true
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/supervisor_review_selection.rs",
+      "baseSha256": null,
+      "sha256": "d49110cefd1319180ce4e1c7087c163ee460ead5d5bcb00a22d9aee58472bc05",
+      "bytes": 2257,
+      "lines": 62,
+      "alreadyIntegrated": true
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/supervisor_review_selection_tests.rs",
+      "baseSha256": null,
+      "sha256": "e671ceb001b05f70ed23d5e6423949705863af0472c908f63cbc2578f1e335ca",
+      "bytes": 2900,
+      "lines": 63,
+      "alreadyIntegrated": true
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "baseSha256": "0aaeea026d072f0435ccc24e0d4ccdab049f719421fc07dfe3dae1ff9d1ca644",
+      "sha256": "291b6204e80572e5535cd46d9078dd8a3ee4caa68c1f90e799c73338494b6771",
+      "bytes": 43407,
+      "lines": 1153,
+      "alreadyIntegrated": true
+    }
+  ],
+  "patch": {
+    "path": "/tmp/codeswitchos-supervisor-dispatch-ui-final-20260917.patch",
+    "sha256": "33340ecdd14b6dfa8a75c8a9a821e883710e96dbc9156783cee7c7b327c2ca3c",
+    "bytes": 126482
+  },
+  "patchAppliedInIsolatedBaseAndAll17ResultHashesMatched": true,
+  "wireProvenance": {
+    "producerReport": "/tmp/codeswitchos-supervisor-native-dispatch-verify-attempt5-20260917.json",
+    "producerReportSha256": "2fe39f41913deaa07d36f7c93ffa1ae9d496140e484fba1966ccd471d0dd47f4",
+    "fixtures": [
+      {
+        "source": "/tmp/codeswitchos-supervisor-native-dispatch-verify-attempt5-20260917-wire.broker.json",
+        "destination": "apps/desktop/src/__fixtures__/supervisor-dispatch-broker.json",
+        "sha256": "afbe0bd21ff088b5bea66e32e0d89aaed963494b1ae099c5d7886b15dd8de160",
+        "bytes": 2634,
+        "provenance": "actual-empty-registration-broker"
+      },
+      {
+        "source": "/tmp/codeswitchos-supervisor-native-dispatch-verify-attempt5-20260917-wire.registry.json",
+        "destination": "apps/desktop/src/__fixtures__/supervisor-dispatch-registry.json",
+        "sha256": "4f1e295ca0cab4ffde0b86e805b5194b22173147ca42cc64341a9e66b204893a",
+        "bytes": 4317,
+        "provenance": "private-registry-fixture-no-native-owner"
+      }
+    ],
+    "coreSelectionWire": {
+      "source": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917.wire.json",
+      "destination": "apps/desktop/src/__fixtures__/supervisor-review-selection.json",
+      "sha256": "886e9ac4d9ad2b630290dcaeda8b872b64c0a7aa15c04ce0e399c3c798d317f7",
+      "bytes": 9604,
+      "producerReport": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917.json",
+      "producerReportSha256": "0d04deb164be876b8d6d20651440b60aeaad35b2fca6e0fd996909e49d611c7a",
+      "provenance": "actual encrypted selected-project/team reader; synthetic runtime evidence only; no native supervisor owner"
+    },
+    "priorProvenance": {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-wire-provenance-20260917.json",
+      "sha256": "dc16919f85bb5c194d6346103f62f8703412ab7936f76e302fc6e00c50fc9112"
+    }
+  },
+  "evidence": [
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-base-20260917.json",
+      "sha256": "d6e79618ee07c6982ec100cf94a5918d22887fa9a7941fabb7b87c64ceac215d",
+      "bytes": 100850
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-contract-v1-20260917.md",
+      "sha256": "5e3e770ad131f7e26854dbd233d019b2a3199492ad78366833b2e48737b613df",
+      "bytes": 14520
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-core-lib-20260917.patch",
+      "sha256": "e06da34b39bdf35f9359cd0eaa62a7272aa3e51bb22bedc9a3926bd6c7a1b3ed",
+      "bytes": 311
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-dependencies-20260917.json",
+      "sha256": "191dec21b18451161c3715387f998f4e487e22cd6fe6986e0919125a685e4019",
+      "bytes": 3021
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-desktop-lib-20260917.patch",
+      "sha256": "fdea0ec367519485c2aa38841e9f0ca176cb48f72c5ae3a4b13a754184704c4b",
+      "bytes": 719
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-extract-plan-20260917.cjs",
+      "sha256": "7d492b28f115c74d608de7b8531b4868442d2661f977812ae954f4006c12a515",
+      "bytes": 2867
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-final-20260917.patch",
+      "sha256": "33340ecdd14b6dfa8a75c8a9a821e883710e96dbc9156783cee7c7b327c2ca3c",
+      "bytes": 126482
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-frontend-attempt1-20260917-result.json",
+      "sha256": "1d0f2f0507900e24bc135f8450464d59ed575e84c4d7da5cc30d5a6d9f021b52",
+      "bytes": 231953
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-frontend-attempt1-20260917-typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-frontend-attempt1-20260917-vitest.json",
+      "sha256": "58cc4b0c55c54376a2eba8baf0fa4d690aef32458196b48b0e0f17423543df93",
+      "bytes": 29022
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-frontend-attempt1-20260917-vitest.log",
+      "sha256": "51ade0cb645b8bf7e811bd54500f6c1c21b5bc72a6f11e9057a285814cb6ce9c",
+      "bytes": 12570
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-frontend-checkpoint-v1-20260917.json",
+      "sha256": "029b80c2aabe19cf4b49e43701f3be9714249d8099824c4fcd741465d5688344",
+      "bytes": 7417
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-frontend-driver-v1-20260917.py",
+      "sha256": "cb9b46e594ea909e896aa8ee58ce0ce68f0f7e326a7fa98c1156f2f310cec5a4",
+      "bytes": 5124
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-frontend-freeze-v1-20260917.py",
+      "sha256": "b217a1b8ddc471834f215bdbebfad366e631c7b8f13fdf2f8ffe36ff182b80dd",
+      "bytes": 3197
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-frontend-inputs-v1-20260917.json",
+      "sha256": "3815ee3f520220524be2f5686de0f99524a11d8bcf5c7b41d794b86dd670c826",
+      "bytes": 105663
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-frontend-plan-v1-20260917.json",
+      "sha256": "81bdc74718bed3f4e6950163d847348a03f1afc6bf257bacfedab7b348d31375",
+      "bytes": 9494
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917-clean.log",
+      "sha256": "49f9977b47034a8bfdfb7eb9993aab54e498f9f4fccba168f81e7138a0b2c4f0",
+      "bytes": 37
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917-plan-authentication.log",
+      "sha256": "7298c9498864b6be1e06da8915ed8db8474ef7bb1de6e51554da9fe2ce83a38b",
+      "bytes": 3048
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917-selection-core.log",
+      "sha256": "301c5793ee72bf33d82a061a60200c07e316acdf83e597f14ae403cbf44c5753",
+      "bytes": 2896
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917-selection-native.log",
+      "sha256": "f52f4c22eb515e9324d19a28fc519d5f1ae9ab720c81cd59cb824d088398c17e",
+      "bytes": 1952
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917-strict.log",
+      "sha256": "13a65a8ebbc3fc1dc96b9fa98f3a4f86a23031ef2565d6bd40143d3344e6b806",
+      "bytes": 1101
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917.json",
+      "sha256": "0d04deb164be876b8d6d20651440b60aeaad35b2fca6e0fd996909e49d611c7a",
+      "bytes": 135324
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-attempt1-20260917.wire.json",
+      "sha256": "886e9ac4d9ad2b630290dcaeda8b872b64c0a7aa15c04ce0e399c3c798d317f7",
+      "bytes": 9604
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-checkpoint-v1-20260917.json",
+      "sha256": "c6efb547422b6ee4fdeb9406a2f5fb7a0ec1c11f1dc2678d429fd8e3fb37d63b",
+      "bytes": 3648
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-contract-source-20260917.json",
+      "sha256": "d09142f84294250b01f9fac9ba3762cbb03faa0993c55eeb20c4ac78a2593571",
+      "bytes": 1073
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-driver-v1-20260917.py",
+      "sha256": "02b17a484741ca7217c54ceeb69bff80924b394cc1c3db3eafaceb7e3dd10263",
+      "bytes": 4918
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-freeze-v1-20260917.py",
+      "sha256": "aaead2fe9782ebe88b37fc61d3cf89e069045809837e841ed838cd4a96308bea",
+      "bytes": 6353
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-inputs-v1-20260917.json",
+      "sha256": "17755b772dbd4c32b6dd71d92180d8f256ab11b103ae27380bce19e2a53918a7",
+      "bytes": 106604
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-plan-v1-20260917.json",
+      "sha256": "875897f364c4ae2cf667a1a1573a746818f21e2498bac80ae7d0ed05237b5458",
+      "bytes": 7035
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-v1-core-lib-20260917.patch",
+      "sha256": "018f8f089e01e7b80d705463a22c1dd3834c17dd50bb86149c8d98bc6cea6733",
+      "bytes": 317
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-native-v1-desktop-lib-20260917.patch",
+      "sha256": "fdea0ec367519485c2aa38841e9f0ca176cb48f72c5ae3a4b13a754184704c4b",
+      "bytes": 719
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-package-20260917.py",
+      "sha256": "bbb3aa23cd44e3d81f5a3f81237f0d21923855094507a088e576d19006a79873",
+      "bytes": 10683
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-rebase-20260917.json",
+      "sha256": "0c7582e74b8d4838d6bd0d331b7506d0726b2d028a054f178989545ba8e23944",
+      "bytes": 117688
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-rebase-20260917.py",
+      "sha256": "a7c6f9fdc5b343d48fcc1e319644acdb1aa9f1ced76fdf45483303a038094e54",
+      "bytes": 5198
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-renderer-checkpoint-v1-20260917.json",
+      "sha256": "e5e5d984c43981e56601c5684e15cb20a46671eac985fdab2130225593acd2b8",
+      "bytes": 1375
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-renderer-checkpoint-v2-20260917.json",
+      "sha256": "aab3741cc139e3040aac7f0a177e5ed3db8b8fd7336487d8677cfcd2d48b0da1",
+      "bytes": 1762
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-renderer-checkpoint-v3-20260917.json",
+      "sha256": "04c5f981a0cd836527241858d6cf6c15229998359127f2d0fabdc9a2c4bd975c",
+      "bytes": 1762
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-renderer-checkpoint-v4-20260917.json",
+      "sha256": "03c9795e78102f765069d8a186956972f7b3965443faac9cb110fc5c873b2541",
+      "bytes": 1762
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-renderer-v1-v2-20260917.patch",
+      "sha256": "e072ae6472ec41bfcd65ca55b8d02c3a93edc8eb331fbacab1a4332521c61a44",
+      "bytes": 5442
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-renderer-v2-v3-20260917.patch",
+      "sha256": "f517eb343c0dbcea0b9e879e27b6e5f533f7fea01311aa7d7790387b2a5f470a",
+      "bytes": 10726
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-renderer-v3-v4-20260917.patch",
+      "sha256": "a921f2906f6a10c3346f849663f8cba096d8ec529652f5940531767ea6a9f44f",
+      "bytes": 1543
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-root-review-v4-20260917.json",
+      "sha256": "66743ec50fb93d729afcea05840c5ab92d3faf4a1ecf736e6ecb37889e3549f7",
+      "bytes": 1491
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-tested-to-final-doc-20260917.patch",
+      "sha256": "49ac7dd92536085e802fbceffda562e68568f53449608a95b9f3365d8a0d53eb",
+      "bytes": 2268
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-wire-provenance-20260917.json",
+      "sha256": "dc16919f85bb5c194d6346103f62f8703412ab7936f76e302fc6e00c50fc9112",
+      "bytes": 1035
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dispatch-ui-wire-provenance-v2-20260917.json",
+      "sha256": "52f32c9ede670cd74bd24b4357e9b26b62eebac228765d5135631980f8c0870c",
+      "bytes": 1780
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-native-dispatch-checkpoint-v8-20260917.json",
+      "sha256": "d93a34a42330d3332a80f28a85a3f1f2f5da70e5fab7fed79ab3c0c69d014f56",
+      "bytes": 11053
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-native-dispatch-driver-v7-20260917.py",
+      "sha256": "df4317aa2768009bcc723c89c0cbdbef0b57f5a871c8116b04225cf2be66c2b1",
+      "bytes": 8936
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-native-dispatch-inputs-v8-20260917.json",
+      "sha256": "c4be83d54e0e901ba83d8714e911857415c479b8f4016fe032abf7f4faa9b389",
+      "bytes": 99927
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-native-dispatch-verification-plan-v6-20260917.json",
+      "sha256": "293a4d18d53e4f12c8cc63cc2cbb4d966fce029ea755ae9b5c85febad75333d7",
+      "bytes": 25389
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-native-dispatch-verify-attempt5-20260917-after.json",
+      "sha256": "c208eb16660283d2c5ced47f0140704974a44ce154302235e578aeaaa0952f7d",
+      "bytes": 97602
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-native-dispatch-verify-attempt5-20260917-before.json",
+      "sha256": "c208eb16660283d2c5ced47f0140704974a44ce154302235e578aeaaa0952f7d",
+      "bytes": 97602
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-native-dispatch-verify-attempt5-20260917-supervisor-dispatch.log",
+      "sha256": "5a533deae382b906e4be489af82aebfdba536e38be8e490b15c70c6fd1079b97",
+      "bytes": 2483
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-native-dispatch-verify-attempt5-20260917-supervisor-turn-desktop.log",
+      "sha256": "b938b5f31e6bf1404c54b157347466c04c4db5be14bdcb4dbbf9224687e23d65",
+      "bytes": 798
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-native-dispatch-verify-attempt5-20260917-wire.broker.json",
+      "sha256": "afbe0bd21ff088b5bea66e32e0d89aaed963494b1ae099c5d7886b15dd8de160",
+      "bytes": 2634
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-native-dispatch-verify-attempt5-20260917-wire.registry.json",
+      "sha256": "4f1e295ca0cab4ffde0b86e805b5194b22173147ca42cc64341a9e66b204893a",
+      "bytes": 4317
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-native-dispatch-verify-attempt5-20260917.json",
+      "sha256": "2fe39f41913deaa07d36f7c93ffa1ae9d496140e484fba1966ccd471d0dd47f4",
+      "bytes": 73318
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-review-selection-core-peer-review-v1-20260917.json",
+      "sha256": "a5bc0472318fe5ed4454dc477e8ae6742bf43b18bb66f3897bc0331aaeb40854",
+      "bytes": 3218
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-review-selection-main-merge-20260917.json",
+      "sha256": "87079f6a0f4a2270504ba881f2628befd40ad727aa449e3ac2edb2bf9bf211ec",
+      "bytes": 2894
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-review-selection-main-verification-20260917.json",
+      "sha256": "2157d2c8a6b9452948315c4ff9fd3fa49572db94aa4869877c478d772b437555",
+      "bytes": 3361
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-review-selection-production-v1-20260917.json",
+      "sha256": "c872482593fab254403d7efb3d65192a2c78895a9342ca8211be2619dbf66c52",
+      "bytes": 674
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-review-selection-test-corrections-20260917.patch",
+      "sha256": "caac6beb05bde0bddb7795efb664990a679f0fca258ae5cfb77c028f810dd7f7",
+      "bytes": 10442
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-review-selection-test-handoff-20260917.json",
+      "sha256": "9021ee1749c99b8d3005cf3be02ea6c7de857b0d677f4a234ebf56384daee110",
+      "bytes": 4361
+    }
+  ],
+  "terminalSessions": [
+    3016,
+    14700
+  ],
+  "allHandlesTerminal": true,
+  "heavyLeaseReleasedTo": "/root",
+  "limitations": [
+    "No GUI launch, provider request, successful native supervisor owner, model execution, runtime qualification or security-policy change was performed by this component.",
+    "The actual broker fixture is eligibility-blocked under empty registration; registry confirmation states are explicitly synthetic with no native owner; selection runtime evidence is explicitly synthetic.",
+    "Original request/turn retention is scoped to the current API/app session. No durable restart discovery or history-to-owner reconstruction is introduced.",
+    "Different-UUID supervisor replacement remains unsupported by the existing desktop selection/preparer binding. Same-ID generation changes require the current authenticated recipient.",
+    "Stop acknowledgment does not prove descendant quiescence. Missing status does not prove settlement. No self-approval, worker-write, application approval or Apply control is introduced.",
+    "Only the frozen focused 49 Rust and 78 frontend cases were run for this component; no full frontend suite or debug package build was repeated."
+  ]
+}

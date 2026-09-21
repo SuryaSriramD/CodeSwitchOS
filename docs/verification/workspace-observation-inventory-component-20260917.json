@@ -1,0 +1,953 @@
+{
+  "version": 1,
+  "component": "workspace-observation-inventory",
+  "date": "2026-09-17",
+  "scope": [
+    "crates/orchestrator/src/workspace_observation.rs",
+    "crates/orchestrator/tests/workspace_observation.rs",
+    "crates/orchestrator/tests/workspace_observation/inventory.rs",
+    "crates/orchestrator/src/worker_artifact/inventory_tests.rs",
+    "docs/workspace-observation-inventory.md"
+  ],
+  "status": "125 unique functional tests have passing evidence; strict/fmt pass on final Rust; original failures retained",
+  "base": {
+    "path": "/tmp/codeswitchos-workspace-observation-inventory-base-20260917.json",
+    "sha256": "83fa77eabedbbd455bb1dbc8ac957e46fe9b003cc1279ed91b7f7dbe7f675cba",
+    "bytes": 143522
+  },
+  "files": [
+    {
+      "path": "crates/orchestrator/src/workspace_observation.rs",
+      "source": "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/crates/orchestrator/src/workspace_observation.rs",
+      "baseSha256": "d438a3ba5102ded09423cc811e66dd7aba00b6dafed7b5bf37de594246fd2482",
+      "sha256": "1ad5a614f74cfa06dead789c3653076812e686e7ca706dff4c91ae991e15407b",
+      "bytes": 43680,
+      "strictTestedSha256": "1ad5a614f74cfa06dead789c3653076812e686e7ca706dff4c91ae991e15407b"
+    },
+    {
+      "path": "crates/orchestrator/tests/workspace_observation.rs",
+      "source": "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/crates/orchestrator/tests/workspace_observation.rs",
+      "baseSha256": "cfded4e06c769aaabeaef17306f155c65865afac778fe97c8e05fd62f2a79a31",
+      "sha256": "fbfbe97c312142a08835e25c4032638ae538e4a02236742f5aaa3c56923fba5a",
+      "bytes": 38984,
+      "strictTestedSha256": "fbfbe97c312142a08835e25c4032638ae538e4a02236742f5aaa3c56923fba5a"
+    },
+    {
+      "path": "crates/orchestrator/tests/workspace_observation/inventory.rs",
+      "source": "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/crates/orchestrator/tests/workspace_observation/inventory.rs",
+      "baseSha256": null,
+      "sha256": "52f5d7e8ea706bc986e8da24d9635ad7023cdf894859dc09b0839aa5f2fad64a",
+      "bytes": 25497,
+      "strictTestedSha256": "52f5d7e8ea706bc986e8da24d9635ad7023cdf894859dc09b0839aa5f2fad64a"
+    },
+    {
+      "path": "crates/orchestrator/src/worker_artifact/inventory_tests.rs",
+      "source": "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/crates/orchestrator/src/worker_artifact/inventory_tests.rs",
+      "baseSha256": "7472e7b1857d9cc12968bccf11d337c9d1239fd8c1f8d3e3fb91a4094193e531",
+      "sha256": "686e7936b7901166c19ba5791b220c1e22c6dddea4afce95dd382beed519f9e8",
+      "bytes": 39340,
+      "strictTestedSha256": "686e7936b7901166c19ba5791b220c1e22c6dddea4afce95dd382beed519f9e8"
+    },
+    {
+      "path": "docs/workspace-observation-inventory.md",
+      "source": "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/docs/workspace-observation-inventory.md",
+      "baseSha256": null,
+      "sha256": "e036acd40bb020947be9d42ef844b6d67b81d7344765f7bcdedec2e0028295bd",
+      "bytes": 6757,
+      "strictTestedSha256": "c8b3559a5025a6cc0df8091c1c80eabb3d9bc168d2d4559ecc659f2e4fe58670"
+    }
+  ],
+  "patch": {
+    "path": "/tmp/codeswitchos-workspace-observation-inventory-final-20260917.patch",
+    "sha256": "4529a5f26cb1b3e66cf11f7918c4dd48e93f51c4bf918ad3360cc466da4cacf7",
+    "bytes": 59952
+  },
+  "finalInputs": {
+    "path": "/tmp/codeswitchos-workspace-observation-inventory-inputs-final-20260917.json",
+    "sha256": "67f06a84ee50e0e61474f21ebdf9974e93f23c361a85c42a42840dd622f90dcc",
+    "bytes": 96208
+  },
+  "inputCount": 787,
+  "verification": {
+    "uniquePassed": 125,
+    "newUniqueTests": 14,
+    "namedExecutions": 127,
+    "failedNamedExecutionsRetained": 2,
+    "compileOnlyFailuresRetained": 1,
+    "strictFailedAttemptsRetained": 2,
+    "successfulStrict": {
+      "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt5-20260917-clippy.log",
+      "sha256": "4c6ad32364b178b17a2734f58f9ae7733a9a4f7d725d47fb59c5c4308919e83c",
+      "bytes": 222
+    },
+    "successfulFmt": {
+      "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt5-20260917-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "passingNames": [
+      "corrupt_archive_is_rejected_after_intent_without_observing_edited_contents",
+      "current_core_and_held_root_are_rechecked_before_commit",
+      "different_store_or_changed_command_cannot_adopt_a_live_stage",
+      "edited_evidence_is_immutable_encrypted_and_does_not_restore_execution",
+      "encrypted_details_and_inline_summary_must_agree_on_reopen",
+      "existing_unadmitted_writer_and_mutation_intent_exclude_observation",
+      "failed_commit_keeps_exact_stage_for_explicit_retry_without_reobserving",
+      "inspection_after_core_restart_preserves_edits_without_recreating_execution_handle",
+      "inspection_authenticates_baseline_metadata_before_publishing_dirty_facts",
+      "inspection_cannot_read_under_an_unreleased_writer_or_mutation_fence",
+      "inspection_requires_original_root_and_settled_preparation_identity",
+      "inventory::authentic_historical_receipt_and_reference_inventory_survive_real_reopen",
+      "inventory::exact_intent_stage_and_final_rows_have_only_original_project_and_direct_blob",
+      "inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills",
+      "inventory::failed_blob_write_retains_expected_reference_and_blocks_reobservation",
+      "inventory::lost_prepared_owner_keeps_real_blob_reference_without_publication_or_restart_authority",
+      "inventory::navigating_to_another_project_does_not_relabel_prepared_observation",
+      "inventory::occupied_evidence_key_refuses_before_blob_write",
+      "inventory::replaced_latest_head_removes_only_its_old_resource_edge",
+      "inventory::storage_failure_retry_maps_original_bytes_once_without_tree_read",
+      "inventory::substituted_expected_or_intent_row_rejects_final_mapping",
+      "inventory::unavailable_original_capture_refuses_new_final_inventory_but_keeps_staged_ref",
+      "inventory::unclassified_existing_intent_is_not_backfilled_or_reobserved",
+      "latest_projection_cannot_substitute_for_the_exact_command_and_event_evidence",
+      "losing_stage_blocks_old_command_reobservation_across_core_restart",
+      "lost_ack_retry_does_not_read_changed_tree_or_append_another_event",
+      "transient_storage_path_failure_preserves_the_same_prepared_evidence",
+      "worker_artifact::tests::artifact_consumption::active_turn_input_and_tool_guard_detects_invalidation_even_without_new_input",
+      "worker_artifact::tests::artifact_consumption::callback_return_is_history_and_original_job_cannot_be_relaunched",
+      "worker_artifact::tests::artifact_consumption::candidate_pending_commit_rechecks_withdrawal_but_prior_history_keeps_exact_proof",
+      "worker_artifact::tests::artifact_consumption::candidate_prepare_and_reopen_reject_missing_original_consumption_receipt",
+      "worker_artifact::tests::artifact_consumption::candidate_rejects_newer_producer_version_that_dependent_did_not_consume",
+      "worker_artifact::tests::artifact_consumption::completed_receipt_ack_after_stop_does_not_restore_execution",
+      "worker_artifact::tests::artifact_consumption::consumption_history_authenticates_original_selection_and_publication_after_withdrawal",
+      "worker_artifact::tests::artifact_consumption::dependent_output_and_exact_candidate_keep_both_lineages",
+      "worker_artifact::tests::artifact_consumption::encrypted_first_use_preserves_common_capture_and_actual_independent_input",
+      "worker_artifact::tests::artifact_consumption::exact_consumption_ack_retries_do_not_repeat_materialization",
+      "worker_artifact::tests::artifact_consumption::initialization_completion_after_expired_guard_cannot_publish_ready",
+      "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_fresh_guard_prevents_write",
+      "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_observation_prevents_new_guard_or_write",
+      "worker_artifact::tests::artifact_consumption::initialization_observation_stop_prevents_first_write_without_poll_lease",
+      "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+      "worker_artifact::tests::artifact_consumption::initialization_stop_during_fresh_guard_prevents_write",
+      "worker_artifact::tests::artifact_consumption::invalidation_after_reservation_prevents_the_exact_transport_claim",
+      "worker_artifact::tests::artifact_consumption::invalidation_after_setup_denies_new_admission_and_keeps_writer_unreleased",
+      "worker_artifact::tests::artifact_consumption::lost_selection_ack_retains_exact_command_and_changed_payload_is_rejected",
+      "worker_artifact::tests::artifact_consumption::mismatched_plan_generation_and_fabricated_artifact_pin_fail_closed",
+      "worker_artifact::tests::artifact_consumption::missing_and_rolled_back_edge_heads_cannot_hide_original_receipts",
+      "worker_artifact::tests::artifact_consumption::missing_consumption_projection_does_not_fall_back_to_common_capture",
+      "worker_artifact::tests::artifact_consumption::missing_pre_effect_journal_rejects_before_any_filesystem_mutation",
+      "worker_artifact::tests::artifact_consumption::no_live_source_tree_is_reopened_for_consumption",
+      "worker_artifact::tests::artifact_consumption::nonexecuting_retention_keeps_original_completed_resources_after_invalidation",
+      "worker_artifact::tests::artifact_consumption::old_core_cannot_mutate_but_new_core_can_read_original_receipt_history",
+      "worker_artifact::tests::artifact_consumption::optional_new_publication_preserves_old_selection_and_exact_consumed_bytes",
+      "worker_artifact::tests::artifact_consumption::original_deadline_is_not_restarted_on_an_explicit_retry",
+      "worker_artifact::tests::artifact_consumption::plain_create_and_ordinary_callback_never_implicitly_pick_dependency",
+      "worker_artifact::tests::artifact_consumption::real_worker_setup_pins_consumption_context_without_inference",
+      "worker_artifact::tests::artifact_consumption::replacement_withdrawal_and_invalidation_block_original_pin",
+      "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+      "worker_artifact::tests::artifact_consumption::stop_before_preparation_is_sticky_and_retains_owner_for_error_inspection",
+      "worker_artifact::tests::artifact_consumption::stopped_original_retention_does_not_rearm_execution_or_recreate_history_owner",
+      "worker_artifact::tests::artifact_consumption::withdrawal_after_earlier_current_check_blocks_execution_and_fresh_admission",
+      "worker_artifact::tests::byte_screening_rejects_output_without_redaction_or_blob_publication",
+      "worker_artifact::tests::competing_live_owner_nonce_cannot_acknowledge_another_original_reservation",
+      "worker_artifact::tests::early_lifecycle_ack_failure_cannot_reclaim_or_read_on_new_owner",
+      "worker_artifact::tests::failed_blob_write_retries_exact_retained_manifest_without_source_reobservation",
+      "worker_artifact::tests::historical_numeric_overflow_and_wrong_full_observation_identity_fail_closed",
+      "worker_artifact::tests::integration_candidate::candidate_history_capacity_and_paging_are_explicit_and_bounded",
+      "worker_artifact::tests::integration_candidate::changed_core_fences_original_preparation_but_fresh_core_reads_history",
+      "worker_artifact::tests::integration_candidate::changed_live_trees_are_never_read_by_prepare_publish_or_open",
+      "worker_artifact::tests::integration_candidate::competing_retained_preparations_commit_one_exact_result",
+      "worker_artifact::tests::integration_candidate::concurrent_same_command_produces_one_immutable_receipt",
+      "worker_artifact::tests::integration_candidate::deletion_untracked_binary_and_executable_bytes_survive_publication_reopen",
+      "worker_artifact::tests::integration_candidate::exact_lost_ack_retry_returns_same_receipt_without_recomputation",
+      "worker_artifact::tests::integration_candidate::exact_team_baseline_pin_and_original_capture_receipt_are_required",
+      "worker_artifact::tests::integration_candidate::freezes_complete_conflicts_and_never_exposes_partial_candidate",
+      "worker_artifact::tests::integration_candidate::freezes_exact_clean_two_assignment_tree_without_execution_or_baseline_mutation",
+      "worker_artifact::tests::integration_candidate::frozen_blob_corruption_is_not_replaced_by_a_new_merge_claim",
+      "worker_artifact::tests::integration_candidate::malformed_foreign_duplicate_or_stale_pins_fail_before_preparation",
+      "worker_artifact::tests::integration_candidate::ordered_inputs_change_provenance_without_changing_clean_content",
+      "worker_artifact::tests::integration_candidate::original_prepared_result_retries_blob_failure_with_exact_inputs",
+      "worker_artifact::tests::integration_candidate::original_stop_cannot_be_rearmed_by_an_unrelated_new_token",
+      "worker_artifact::tests::integration_candidate::pinned_older_artifact_is_preserved_after_an_optional_new_version",
+      "worker_artifact::tests::integration_candidate::plan_stop_between_prepare_and_publication_blocks_fresh_commit",
+      "worker_artifact::tests::integration_candidate::preserved_later_receipt_rejects_intact_older_index_and_absent_index",
+      "worker_artifact::tests::integration_candidate::preserved_receipt_detects_missing_or_tampered_candidate_projection",
+      "worker_artifact::tests::integration_candidate::prestart_cancellation_returns_no_preparation_or_persistence",
+      "worker_artifact::tests::integration_candidate::reopen_store_authenticates_exact_historical_inputs_without_execution_revival",
+      "worker_artifact::tests::integration_candidate::same_command_changed_payload_is_rejected_after_commit",
+      "worker_artifact::tests::integration_candidate::stop_after_encrypted_staging_never_commits_on_retained_retry",
+      "worker_artifact::tests::inventory::actual_equal_chunk_metadata_deduplicates_but_conflicting_sizes_reject",
+      "worker_artifact::tests::inventory::changed_original_owner_nonce_cannot_continue_prior_attribution",
+      "worker_artifact::tests::inventory::dependent_output_authenticates_consumption_and_settles_after_withdrawal",
+      "worker_artifact::tests::inventory::every_stage_maps_observation_and_exact_archive_refs_with_application_pending",
+      "worker_artifact::tests::inventory::exact_lost_ack_at_each_inventory_boundary_preserves_mappings_after_stop",
+      "worker_artifact::tests::inventory::fabricated_consumption_pin_cannot_seed_new_attribution",
+      "worker_artifact::tests::inventory::failed_blob_publication_keeps_all_expected_references_without_reobserving",
+      "worker_artifact::tests::inventory::later_settlement_uses_original_project_after_real_navigation",
+      "worker_artifact::tests::inventory::legacy_exact_ack_survives_unavailable_new_source_without_backfill_or_preflight",
+      "worker_artifact::tests::inventory::legacy_reserved_and_reading_progress_maps_only_new_manifest_and_later_receipts",
+      "worker_artifact::tests::inventory::maximum_worker_metadata_has_36_references_and_fits_commit_and_both_readers",
+      "worker_artifact::tests::inventory::missing_original_observation_command_cannot_seed_new_attribution",
+      "worker_artifact::tests::inventory::missing_prior_publication_head_source_rejects_new_head_inventory",
+      "worker_artifact::tests::inventory::new_version_after_legacy_maps_only_new_version_and_new_heads",
+      "worker_artifact::tests::inventory::reconstructed_legacy_stage_remains_interrupted_without_inventory_or_new_effects",
+      "worker_artifact::tests::inventory::reopened_store_reads_exact_artifact_mapping_without_republication",
+      "worker_artifact::tests::inventory::repeated_real_archives_share_chunks_and_retain_each_observation_and_old_receipt",
+      "worker_artifact::tests::inventory::shaped_different_project_source_cannot_own_original_workspace_rows",
+      "worker_artifact::tests::inventory::sql_guard_failure_leaves_no_manifest_command_event_or_inventory",
+      "worker_artifact::tests::inventory::substituted_original_job_fields_cannot_seed_new_attribution",
+      "worker_artifact::tests::inventory::unavailable_original_capture_publication_cannot_seed_new_attribution",
+      "worker_artifact::tests::lost_final_commit_ack_returns_original_artifact_and_settles_only_retained_claim",
+      "worker_artifact::tests::lost_manifest_ack_retains_exact_first_pass_bytes_after_source_changes",
+      "worker_artifact::tests::pending_capacity_is_bounded_and_drop_does_not_refill_or_settle",
+      "worker_artifact::tests::preliminary_observation_stop_returns_no_artifact_and_keeps_started_fence",
+      "worker_artifact::tests::preserved_later_receipts_reject_rollback_missing_journal_head_and_pending_index",
+      "worker_artifact::tests::progress_distinguishes_inert_pending_rejected_and_acknowledged_reservation",
+      "worker_artifact::tests::publishes_exact_working_bytes_and_history_without_baseline_or_execution_adoption",
+      "worker_artifact::tests::reconstructed_same_command_never_restarts_reserved_or_staged_source_reads",
+      "worker_artifact::tests::restart_history_requires_current_reader_core_and_cannot_recreate_live_owner",
+      "worker_artifact::tests::source_drift_after_authenticated_observation_is_terminal_for_original_command",
+      "worker_artifact::tests::stale_or_changed_observation_and_job_fail_before_artifact_reservation",
+      "worker_artifact::tests::strict_preliminary_output_observation_rejects_packs_redirects_and_case_metadata",
+      "workspace_observation::inventory_head_tests::missing_current_head_sample_with_immutable_history_rejects_fresh_write",
+      "workspace_observation::inventory_head_tests::older_authentic_head_sample_cannot_override_later_immutable_receipt"
+    ],
+    "groups": {
+      "externalObservation": 27,
+      "privateHead": 2,
+      "artifactInventory": 21,
+      "directArtifact": 17,
+      "artifactConsumption": 35,
+      "directCandidate": 23
+    },
+    "carried25From": {
+      "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt1-20260917.json",
+      "sha256": "85d64f8fed0aab855dcb36f3afbf8c084e503f1eb2c530dda2ff6d4592dad0cc",
+      "bytes": 11619
+    },
+    "remaining100From": {
+      "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt3-20260917.json",
+      "sha256": "490d549e709349484879f1f0cdbb4115cb21f38794c9ce8d49f02aa8826da08a",
+      "bytes": 48302
+    },
+    "allFrozenBeforeAfterInputsEqualWithinEachAttempt": true
+  },
+  "boundaries": {
+    "functionalCheckpoint": {
+      "path": "/tmp/codeswitchos-workspace-observation-inventory-checkpoint-v3-20260917.json",
+      "sha256": "728868dde8ad72beac12c39b225f146e784a74027d500e8bbaf76b9b431b343b",
+      "bytes": 4745
+    },
+    "functionalProductionSha256": "a2fec24c7c6e31dca305f197c50efdbebf50a971f47b4e8b7cabf50a18eff0ee",
+    "strictCheckpoint": {
+      "path": "/tmp/codeswitchos-workspace-observation-inventory-checkpoint-v5-20260917.json",
+      "sha256": "360ac4cdbd86e679e1c281e7614dd60a7aef377c660fbb53f3a30b3d7be7cf2b",
+      "bytes": 5673
+    },
+    "functionalToStrictDeltas": [
+      {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-v3-to-v4-20260917.patch",
+        "sha256": "a4b5a1e2de4f0552d80dba43575937031f822a87180ed2cf69334233d096fa6d",
+        "bytes": 486
+      },
+      {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-v4-to-v5-20260917.patch",
+        "sha256": "22734b4e6d1a09578db0bc20da73574b32cfb5d45e44f1abb01abc981ea9fc5c",
+        "bytes": 988
+      }
+    ],
+    "functionalToStrictExplanation": "One unnecessary production borrow and two equivalent singleton-slice test assertions; root explicitly approved carrying functional results, no behavior or authority change.",
+    "docOnlyAfterChecks": {
+      "path": "/tmp/codeswitchos-workspace-observation-inventory-doc-verification-only-20260917.patch",
+      "sha256": "dcedf3b7779f749d6e4add8077fe28081d5d4db6b0a73fa6c2d9339e3bd9bc6b",
+      "bytes": 3023
+    },
+    "codeUnchangedAfterSuccessfulStrict": true
+  },
+  "attempts": [
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt1-20260917.json",
+        "sha256": "85d64f8fed0aab855dcb36f3afbf8c084e503f1eb2c530dda2ff6d4592dad0cc",
+        "bytes": 11619
+      },
+      "status": "failed",
+      "outer": {
+        "sessionId": null,
+        "exitCode": null,
+        "note": "Original tool launch output was unavailable after compaction. Original driver report authenticates all three child wait results; exact-name pgrep after terminal found no driver. No relaunch."
+      },
+      "allRecordedChildHandlesTerminal": true,
+      "stages": [
+        {
+          "step": "clean",
+          "command": [
+            "node",
+            "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/scripts/native.mjs",
+            "cargo",
+            "clean",
+            "-p",
+            "codeswitch-storage",
+            "-p",
+            "codeswitch-workspace",
+            "-p",
+            "codeswitch-orchestrator",
+            "-p",
+            "codeswitch-providers",
+            "-p",
+            "codeswitch-runner"
+          ],
+          "pid": 87800,
+          "exitCode": 0,
+          "passed": [],
+          "failed": [],
+          "exactNames": true,
+          "inputsUnchanged": true,
+          "log": "/tmp/codeswitchos-workspace-observation-inventory-attempt1-20260917-clean.log",
+          "logSha256": "f21d3a10309b58ee8977f9eaee96529f633f6809ff9494a5f00e1ea7216c5a03"
+        },
+        {
+          "step": "helper",
+          "command": [
+            "node",
+            "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/scripts/native.mjs",
+            "cargo",
+            "build",
+            "-p",
+            "codeswitch-runner",
+            "--bin",
+            "codeswitch-runner"
+          ],
+          "pid": 87804,
+          "exitCode": 0,
+          "passed": [],
+          "failed": [],
+          "exactNames": true,
+          "inputsUnchanged": true,
+          "log": "/tmp/codeswitchos-workspace-observation-inventory-attempt1-20260917-helper.log",
+          "logSha256": "738f9765daec4328878090c368f98a1da8eb017e9c0d266178535fbc9f8a20e2"
+        },
+        {
+          "step": "observation",
+          "command": [
+            "node",
+            "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/scripts/native.mjs",
+            "cargo",
+            "test",
+            "-p",
+            "codeswitch-orchestrator",
+            "--test",
+            "workspace_observation",
+            "--",
+            "--test-threads=1"
+          ],
+          "pid": 87815,
+          "exitCode": 101,
+          "passed": [
+            "corrupt_archive_is_rejected_after_intent_without_observing_edited_contents",
+            "current_core_and_held_root_are_rechecked_before_commit",
+            "different_store_or_changed_command_cannot_adopt_a_live_stage",
+            "edited_evidence_is_immutable_encrypted_and_does_not_restore_execution",
+            "encrypted_details_and_inline_summary_must_agree_on_reopen",
+            "existing_unadmitted_writer_and_mutation_intent_exclude_observation",
+            "failed_commit_keeps_exact_stage_for_explicit_retry_without_reobserving",
+            "inspection_after_core_restart_preserves_edits_without_recreating_execution_handle",
+            "inspection_authenticates_baseline_metadata_before_publishing_dirty_facts",
+            "inspection_cannot_read_under_an_unreleased_writer_or_mutation_fence",
+            "inspection_requires_original_root_and_settled_preparation_identity",
+            "inventory::authentic_historical_receipt_and_reference_inventory_survive_real_reopen",
+            "inventory::exact_intent_stage_and_final_rows_have_only_original_project_and_direct_blob",
+            "inventory::failed_blob_write_retains_expected_reference_and_blocks_reobservation",
+            "inventory::lost_prepared_owner_keeps_real_blob_reference_without_publication_or_restart_authority",
+            "inventory::occupied_evidence_key_refuses_before_blob_write",
+            "inventory::replaced_latest_head_removes_only_its_old_resource_edge",
+            "inventory::storage_failure_retry_maps_original_bytes_once_without_tree_read",
+            "inventory::substituted_expected_or_intent_row_rejects_final_mapping",
+            "inventory::unavailable_original_capture_refuses_new_final_inventory_but_keeps_staged_ref",
+            "inventory::unclassified_existing_intent_is_not_backfilled_or_reobserved",
+            "latest_projection_cannot_substitute_for_the_exact_command_and_event_evidence",
+            "losing_stage_blocks_old_command_reobservation_across_core_restart",
+            "lost_ack_retry_does_not_read_changed_tree_or_append_another_event",
+            "transient_storage_path_failure_preserves_the_same_prepared_evidence"
+          ],
+          "failed": [
+            "inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills",
+            "inventory::navigating_to_another_project_does_not_relabel_prepared_observation"
+          ],
+          "exactNames": false,
+          "inputsUnchanged": true,
+          "log": "/tmp/codeswitchos-workspace-observation-inventory-attempt1-20260917-observation.log",
+          "logSha256": "2e30aaeee5047071596dbcec8c09ac286a42d7477d4049e370331ac3fc5a3b41"
+        }
+      ],
+      "before": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt1-20260917-before.json",
+        "sha256": "2a33811ca2af4748ee9053456168b71259aed1ebc4373aec21270d0682f7f39d",
+        "bytes": 94431
+      },
+      "after": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt1-20260917-after.json",
+        "sha256": "2a33811ca2af4748ee9053456168b71259aed1ebc4373aec21270d0682f7f39d",
+        "bytes": 94431
+      }
+    },
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt2-20260917.json",
+        "sha256": "c96c49274dfc47d0c8fc42df0569c6ca1db6899d4ef52e67891d5d4ed784013b",
+        "bytes": 2395
+      },
+      "status": "failed",
+      "outer": {
+        "toolChunk": "b74c3e",
+        "exitCode": 1,
+        "sessionId": null
+      },
+      "allRecordedChildHandlesTerminal": true,
+      "stages": [
+        {
+          "step": "corrected-legacy",
+          "command": [
+            "node",
+            "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/scripts/native.mjs",
+            "cargo",
+            "test",
+            "-p",
+            "codeswitch-orchestrator",
+            "--test",
+            "workspace_observation",
+            "inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills",
+            "--",
+            "--exact",
+            "--test-threads=1"
+          ],
+          "pid": 88078,
+          "exitCode": 101,
+          "passed": [],
+          "failed": [],
+          "exactNames": false,
+          "inputsUnchanged": true,
+          "log": "/tmp/codeswitchos-workspace-observation-inventory-attempt2-20260917-corrected-legacy.log",
+          "logSha256": "8cf9acb66efd255791f359131a9d1b85848cf2130632f3775dd2a83a6255967e"
+        }
+      ],
+      "before": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt2-20260917-before.json",
+        "sha256": "b513b6a6a60f65511e3c83f06a9bfd4e0897b8c05dfb788004bad9f719cd8798",
+        "bytes": 94431
+      },
+      "after": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt2-20260917-after.json",
+        "sha256": "b513b6a6a60f65511e3c83f06a9bfd4e0897b8c05dfb788004bad9f719cd8798",
+        "bytes": 94431
+      }
+    },
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt3-20260917.json",
+        "sha256": "490d549e709349484879f1f0cdbb4115cb21f38794c9ce8d49f02aa8826da08a",
+        "bytes": 48302
+      },
+      "status": "failed",
+      "outer": {
+        "sessionId": 6355,
+        "terminalChunk": "2ad70a",
+        "exitCode": 1
+      },
+      "allRecordedChildHandlesTerminal": true,
+      "stages": [
+        {
+          "step": "corrected-legacy",
+          "command": [
+            "node",
+            "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/scripts/native.mjs",
+            "cargo",
+            "test",
+            "-p",
+            "codeswitch-orchestrator",
+            "--test",
+            "workspace_observation",
+            "inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills",
+            "--",
+            "--exact",
+            "--test-threads=1"
+          ],
+          "pid": 88291,
+          "exitCode": 0,
+          "passed": [
+            "inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills"
+          ],
+          "failed": [],
+          "exactNames": true,
+          "inputsUnchanged": true,
+          "log": "/tmp/codeswitchos-workspace-observation-inventory-attempt3-20260917-corrected-legacy.log",
+          "logSha256": "5acbc9cc20357df3da3e59ca79ad294a9f74cf0ada82e52c51057df63f76ba0c"
+        },
+        {
+          "step": "corrected-navigation",
+          "command": [
+            "node",
+            "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/scripts/native.mjs",
+            "cargo",
+            "test",
+            "-p",
+            "codeswitch-orchestrator",
+            "--test",
+            "workspace_observation",
+            "inventory::navigating_to_another_project_does_not_relabel_prepared_observation",
+            "--",
+            "--exact",
+            "--test-threads=1"
+          ],
+          "pid": 88303,
+          "exitCode": 0,
+          "passed": [
+            "inventory::navigating_to_another_project_does_not_relabel_prepared_observation"
+          ],
+          "failed": [],
+          "exactNames": true,
+          "inputsUnchanged": true,
+          "log": "/tmp/codeswitchos-workspace-observation-inventory-attempt3-20260917-corrected-navigation.log",
+          "logSha256": "60493e51d0528f48dfc78e8a75cd66aa89715b09ef04c6ce942f1afcfda16891"
+        },
+        {
+          "step": "head",
+          "command": [
+            "node",
+            "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/scripts/native.mjs",
+            "cargo",
+            "test",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "workspace_observation::inventory_head_tests::",
+            "--",
+            "--test-threads=1"
+          ],
+          "pid": 88308,
+          "exitCode": 0,
+          "passed": [
+            "workspace_observation::inventory_head_tests::missing_current_head_sample_with_immutable_history_rejects_fresh_write",
+            "workspace_observation::inventory_head_tests::older_authentic_head_sample_cannot_override_later_immutable_receipt"
+          ],
+          "failed": [],
+          "exactNames": true,
+          "inputsUnchanged": true,
+          "log": "/tmp/codeswitchos-workspace-observation-inventory-attempt3-20260917-head.log",
+          "logSha256": "5cf2d189f787087b3ec9c482061a963632cdd236b1bbccc8c0ae8af7fac856d6"
+        },
+        {
+          "step": "artifact-inventory",
+          "command": [
+            "node",
+            "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/scripts/native.mjs",
+            "cargo",
+            "test",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "worker_artifact::tests::inventory::",
+            "--",
+            "--test-threads=1"
+          ],
+          "pid": 88377,
+          "exitCode": 0,
+          "passed": [
+            "worker_artifact::tests::inventory::actual_equal_chunk_metadata_deduplicates_but_conflicting_sizes_reject",
+            "worker_artifact::tests::inventory::changed_original_owner_nonce_cannot_continue_prior_attribution",
+            "worker_artifact::tests::inventory::dependent_output_authenticates_consumption_and_settles_after_withdrawal",
+            "worker_artifact::tests::inventory::every_stage_maps_observation_and_exact_archive_refs_with_application_pending",
+            "worker_artifact::tests::inventory::exact_lost_ack_at_each_inventory_boundary_preserves_mappings_after_stop",
+            "worker_artifact::tests::inventory::fabricated_consumption_pin_cannot_seed_new_attribution",
+            "worker_artifact::tests::inventory::failed_blob_publication_keeps_all_expected_references_without_reobserving",
+            "worker_artifact::tests::inventory::later_settlement_uses_original_project_after_real_navigation",
+            "worker_artifact::tests::inventory::legacy_exact_ack_survives_unavailable_new_source_without_backfill_or_preflight",
+            "worker_artifact::tests::inventory::legacy_reserved_and_reading_progress_maps_only_new_manifest_and_later_receipts",
+            "worker_artifact::tests::inventory::maximum_worker_metadata_has_36_references_and_fits_commit_and_both_readers",
+            "worker_artifact::tests::inventory::missing_original_observation_command_cannot_seed_new_attribution",
+            "worker_artifact::tests::inventory::missing_prior_publication_head_source_rejects_new_head_inventory",
+            "worker_artifact::tests::inventory::new_version_after_legacy_maps_only_new_version_and_new_heads",
+            "worker_artifact::tests::inventory::reconstructed_legacy_stage_remains_interrupted_without_inventory_or_new_effects",
+            "worker_artifact::tests::inventory::reopened_store_reads_exact_artifact_mapping_without_republication",
+            "worker_artifact::tests::inventory::repeated_real_archives_share_chunks_and_retain_each_observation_and_old_receipt",
+            "worker_artifact::tests::inventory::shaped_different_project_source_cannot_own_original_workspace_rows",
+            "worker_artifact::tests::inventory::sql_guard_failure_leaves_no_manifest_command_event_or_inventory",
+            "worker_artifact::tests::inventory::substituted_original_job_fields_cannot_seed_new_attribution",
+            "worker_artifact::tests::inventory::unavailable_original_capture_publication_cannot_seed_new_attribution"
+          ],
+          "failed": [],
+          "exactNames": true,
+          "inputsUnchanged": true,
+          "log": "/tmp/codeswitchos-workspace-observation-inventory-attempt3-20260917-artifact-inventory.log",
+          "logSha256": "8faee05da17b6febd12ecf67d37d3ec6aff1b414d88187d28ada845f822558a2"
+        },
+        {
+          "step": "artifact",
+          "command": [
+            "node",
+            "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/scripts/native.mjs",
+            "cargo",
+            "test",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "worker_artifact::tests::",
+            "--",
+            "--test-threads=1",
+            "--skip",
+            "::inventory::",
+            "--skip",
+            "::artifact_check_requests::",
+            "--skip",
+            "::validation_workspace::",
+            "--skip",
+            "::integration_candidate::",
+            "--skip",
+            "::artifact_consumption::"
+          ],
+          "pid": 88408,
+          "exitCode": 0,
+          "passed": [
+            "worker_artifact::tests::byte_screening_rejects_output_without_redaction_or_blob_publication",
+            "worker_artifact::tests::competing_live_owner_nonce_cannot_acknowledge_another_original_reservation",
+            "worker_artifact::tests::early_lifecycle_ack_failure_cannot_reclaim_or_read_on_new_owner",
+            "worker_artifact::tests::failed_blob_write_retries_exact_retained_manifest_without_source_reobservation",
+            "worker_artifact::tests::historical_numeric_overflow_and_wrong_full_observation_identity_fail_closed",
+            "worker_artifact::tests::lost_final_commit_ack_returns_original_artifact_and_settles_only_retained_claim",
+            "worker_artifact::tests::lost_manifest_ack_retains_exact_first_pass_bytes_after_source_changes",
+            "worker_artifact::tests::pending_capacity_is_bounded_and_drop_does_not_refill_or_settle",
+            "worker_artifact::tests::preliminary_observation_stop_returns_no_artifact_and_keeps_started_fence",
+            "worker_artifact::tests::preserved_later_receipts_reject_rollback_missing_journal_head_and_pending_index",
+            "worker_artifact::tests::progress_distinguishes_inert_pending_rejected_and_acknowledged_reservation",
+            "worker_artifact::tests::publishes_exact_working_bytes_and_history_without_baseline_or_execution_adoption",
+            "worker_artifact::tests::reconstructed_same_command_never_restarts_reserved_or_staged_source_reads",
+            "worker_artifact::tests::restart_history_requires_current_reader_core_and_cannot_recreate_live_owner",
+            "worker_artifact::tests::source_drift_after_authenticated_observation_is_terminal_for_original_command",
+            "worker_artifact::tests::stale_or_changed_observation_and_job_fail_before_artifact_reservation",
+            "worker_artifact::tests::strict_preliminary_output_observation_rejects_packs_redirects_and_case_metadata"
+          ],
+          "failed": [],
+          "exactNames": true,
+          "inputsUnchanged": true,
+          "log": "/tmp/codeswitchos-workspace-observation-inventory-attempt3-20260917-artifact.log",
+          "logSha256": "3dc55b9f6c798cc03c20fcf9fdd890fb53ef54ce9907b27ed561502f55d03ce8"
+        },
+        {
+          "step": "consumption",
+          "command": [
+            "node",
+            "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/scripts/native.mjs",
+            "cargo",
+            "test",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "worker_artifact::tests::artifact_consumption::",
+            "--",
+            "--test-threads=1",
+            "--skip",
+            "::dependency_inbox::"
+          ],
+          "pid": 88468,
+          "exitCode": 0,
+          "passed": [
+            "worker_artifact::tests::artifact_consumption::active_turn_input_and_tool_guard_detects_invalidation_even_without_new_input",
+            "worker_artifact::tests::artifact_consumption::callback_return_is_history_and_original_job_cannot_be_relaunched",
+            "worker_artifact::tests::artifact_consumption::candidate_pending_commit_rechecks_withdrawal_but_prior_history_keeps_exact_proof",
+            "worker_artifact::tests::artifact_consumption::candidate_prepare_and_reopen_reject_missing_original_consumption_receipt",
+            "worker_artifact::tests::artifact_consumption::candidate_rejects_newer_producer_version_that_dependent_did_not_consume",
+            "worker_artifact::tests::artifact_consumption::completed_receipt_ack_after_stop_does_not_restore_execution",
+            "worker_artifact::tests::artifact_consumption::consumption_history_authenticates_original_selection_and_publication_after_withdrawal",
+            "worker_artifact::tests::artifact_consumption::dependent_output_and_exact_candidate_keep_both_lineages",
+            "worker_artifact::tests::artifact_consumption::encrypted_first_use_preserves_common_capture_and_actual_independent_input",
+            "worker_artifact::tests::artifact_consumption::exact_consumption_ack_retries_do_not_repeat_materialization",
+            "worker_artifact::tests::artifact_consumption::initialization_completion_after_expired_guard_cannot_publish_ready",
+            "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_fresh_guard_prevents_write",
+            "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_observation_prevents_new_guard_or_write",
+            "worker_artifact::tests::artifact_consumption::initialization_observation_stop_prevents_first_write_without_poll_lease",
+            "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+            "worker_artifact::tests::artifact_consumption::initialization_stop_during_fresh_guard_prevents_write",
+            "worker_artifact::tests::artifact_consumption::invalidation_after_reservation_prevents_the_exact_transport_claim",
+            "worker_artifact::tests::artifact_consumption::invalidation_after_setup_denies_new_admission_and_keeps_writer_unreleased",
+            "worker_artifact::tests::artifact_consumption::lost_selection_ack_retains_exact_command_and_changed_payload_is_rejected",
+            "worker_artifact::tests::artifact_consumption::mismatched_plan_generation_and_fabricated_artifact_pin_fail_closed",
+            "worker_artifact::tests::artifact_consumption::missing_and_rolled_back_edge_heads_cannot_hide_original_receipts",
+            "worker_artifact::tests::artifact_consumption::missing_consumption_projection_does_not_fall_back_to_common_capture",
+            "worker_artifact::tests::artifact_consumption::missing_pre_effect_journal_rejects_before_any_filesystem_mutation",
+            "worker_artifact::tests::artifact_consumption::no_live_source_tree_is_reopened_for_consumption",
+            "worker_artifact::tests::artifact_consumption::nonexecuting_retention_keeps_original_completed_resources_after_invalidation",
+            "worker_artifact::tests::artifact_consumption::old_core_cannot_mutate_but_new_core_can_read_original_receipt_history",
+            "worker_artifact::tests::artifact_consumption::optional_new_publication_preserves_old_selection_and_exact_consumed_bytes",
+            "worker_artifact::tests::artifact_consumption::original_deadline_is_not_restarted_on_an_explicit_retry",
+            "worker_artifact::tests::artifact_consumption::plain_create_and_ordinary_callback_never_implicitly_pick_dependency",
+            "worker_artifact::tests::artifact_consumption::real_worker_setup_pins_consumption_context_without_inference",
+            "worker_artifact::tests::artifact_consumption::replacement_withdrawal_and_invalidation_block_original_pin",
+            "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+            "worker_artifact::tests::artifact_consumption::stop_before_preparation_is_sticky_and_retains_owner_for_error_inspection",
+            "worker_artifact::tests::artifact_consumption::stopped_original_retention_does_not_rearm_execution_or_recreate_history_owner",
+            "worker_artifact::tests::artifact_consumption::withdrawal_after_earlier_current_check_blocks_execution_and_fresh_admission"
+          ],
+          "failed": [],
+          "exactNames": true,
+          "inputsUnchanged": true,
+          "log": "/tmp/codeswitchos-workspace-observation-inventory-attempt3-20260917-consumption.log",
+          "logSha256": "dc9b61b01106f2d2e38ce8875cafd0f41c08a1ac4cb5d2fd6fc58050aaf90a6e"
+        },
+        {
+          "step": "candidate",
+          "command": [
+            "node",
+            "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/scripts/native.mjs",
+            "cargo",
+            "test",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "worker_artifact::tests::integration_candidate::",
+            "--",
+            "--test-threads=1",
+            "--skip",
+            "::integration_workspace::",
+            "--skip",
+            "::inspection_tests::",
+            "--skip",
+            "::destination_tests::",
+            "--skip",
+            "approved_dependency_dag_cannot_create_ordinary_workspace_without_consumption"
+          ],
+          "pid": 88728,
+          "exitCode": 0,
+          "passed": [
+            "worker_artifact::tests::integration_candidate::candidate_history_capacity_and_paging_are_explicit_and_bounded",
+            "worker_artifact::tests::integration_candidate::changed_core_fences_original_preparation_but_fresh_core_reads_history",
+            "worker_artifact::tests::integration_candidate::changed_live_trees_are_never_read_by_prepare_publish_or_open",
+            "worker_artifact::tests::integration_candidate::competing_retained_preparations_commit_one_exact_result",
+            "worker_artifact::tests::integration_candidate::concurrent_same_command_produces_one_immutable_receipt",
+            "worker_artifact::tests::integration_candidate::deletion_untracked_binary_and_executable_bytes_survive_publication_reopen",
+            "worker_artifact::tests::integration_candidate::exact_lost_ack_retry_returns_same_receipt_without_recomputation",
+            "worker_artifact::tests::integration_candidate::exact_team_baseline_pin_and_original_capture_receipt_are_required",
+            "worker_artifact::tests::integration_candidate::freezes_complete_conflicts_and_never_exposes_partial_candidate",
+            "worker_artifact::tests::integration_candidate::freezes_exact_clean_two_assignment_tree_without_execution_or_baseline_mutation",
+            "worker_artifact::tests::integration_candidate::frozen_blob_corruption_is_not_replaced_by_a_new_merge_claim",
+            "worker_artifact::tests::integration_candidate::malformed_foreign_duplicate_or_stale_pins_fail_before_preparation",
+            "worker_artifact::tests::integration_candidate::ordered_inputs_change_provenance_without_changing_clean_content",
+            "worker_artifact::tests::integration_candidate::original_prepared_result_retries_blob_failure_with_exact_inputs",
+            "worker_artifact::tests::integration_candidate::original_stop_cannot_be_rearmed_by_an_unrelated_new_token",
+            "worker_artifact::tests::integration_candidate::pinned_older_artifact_is_preserved_after_an_optional_new_version",
+            "worker_artifact::tests::integration_candidate::plan_stop_between_prepare_and_publication_blocks_fresh_commit",
+            "worker_artifact::tests::integration_candidate::preserved_later_receipt_rejects_intact_older_index_and_absent_index",
+            "worker_artifact::tests::integration_candidate::preserved_receipt_detects_missing_or_tampered_candidate_projection",
+            "worker_artifact::tests::integration_candidate::prestart_cancellation_returns_no_preparation_or_persistence",
+            "worker_artifact::tests::integration_candidate::reopen_store_authenticates_exact_historical_inputs_without_execution_revival",
+            "worker_artifact::tests::integration_candidate::same_command_changed_payload_is_rejected_after_commit",
+            "worker_artifact::tests::integration_candidate::stop_after_encrypted_staging_never_commits_on_retained_retry"
+          ],
+          "failed": [],
+          "exactNames": true,
+          "inputsUnchanged": true,
+          "log": "/tmp/codeswitchos-workspace-observation-inventory-attempt3-20260917-candidate.log",
+          "logSha256": "b0c3d050d5beb6bc4c30424bc948866a4df565f63563caeab57a605cc7f19753"
+        },
+        {
+          "step": "clippy",
+          "command": [
+            "node",
+            "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/scripts/native.mjs",
+            "cargo",
+            "clippy",
+            "-p",
+            "codeswitch-orchestrator",
+            "--all-targets",
+            "--all-features",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "pid": 88749,
+          "exitCode": 101,
+          "passed": [],
+          "failed": [],
+          "exactNames": true,
+          "inputsUnchanged": true,
+          "log": "/tmp/codeswitchos-workspace-observation-inventory-attempt3-20260917-clippy.log",
+          "logSha256": "f7983c07ab41d659f470a9494d65483c11b5ee72d031f794a048f8931a390712"
+        }
+      ],
+      "before": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt3-20260917-before.json",
+        "sha256": "67724e7a2cae3fcbda83bbcfcd55565dc93ff68a2b5696e6b1df392cb82628b0",
+        "bytes": 94431
+      },
+      "after": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt3-20260917-after.json",
+        "sha256": "67724e7a2cae3fcbda83bbcfcd55565dc93ff68a2b5696e6b1df392cb82628b0",
+        "bytes": 94431
+      }
+    },
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt4-20260917.json",
+        "sha256": "21a13470cdaecc89a45d5652e261db5f26aae4fbfa68154a238dd6c6876ba0ae",
+        "bytes": 2152
+      },
+      "status": "failed",
+      "outer": {
+        "sessionId": 48861,
+        "terminalChunk": "517b25",
+        "exitCode": 1
+      },
+      "allRecordedChildHandlesTerminal": true,
+      "stages": [
+        {
+          "step": "clippy",
+          "command": [
+            "node",
+            "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/scripts/native.mjs",
+            "cargo",
+            "clippy",
+            "-p",
+            "codeswitch-orchestrator",
+            "--all-targets",
+            "--all-features",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "pid": 88891,
+          "exitCode": 101,
+          "passed": [],
+          "failed": [],
+          "exactNames": true,
+          "inputsUnchanged": true,
+          "log": "/tmp/codeswitchos-workspace-observation-inventory-attempt4-20260917-clippy.log",
+          "logSha256": "eefb95948026167db516ff3539427b3e1cd6a26bdec519f6aad6aca7201d3bd8"
+        }
+      ],
+      "before": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt4-20260917-before.json",
+        "sha256": "2db6b0e625ecdfb8a4caf57c6f1370ac6b0a19b926b419814da10b6b843ffe20",
+        "bytes": 94431
+      },
+      "after": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt4-20260917-after.json",
+        "sha256": "2db6b0e625ecdfb8a4caf57c6f1370ac6b0a19b926b419814da10b6b843ffe20",
+        "bytes": 94431
+      }
+    },
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt5-20260917.json",
+        "sha256": "99e2c529e6f8d3ee063ef790b0ae5ca26bfb561e4a911a33cbff8dade7912d20",
+        "bytes": 2844
+      },
+      "status": "passed",
+      "outer": {
+        "sessionId": 8868,
+        "terminalChunk": "5a2ffb",
+        "exitCode": 0
+      },
+      "allRecordedChildHandlesTerminal": true,
+      "stages": [
+        {
+          "step": "clippy",
+          "command": [
+            "node",
+            "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/scripts/native.mjs",
+            "cargo",
+            "clippy",
+            "-p",
+            "codeswitch-orchestrator",
+            "--all-targets",
+            "--all-features",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "pid": 88997,
+          "exitCode": 0,
+          "passed": [],
+          "failed": [],
+          "exactNames": true,
+          "inputsUnchanged": true,
+          "log": "/tmp/codeswitchos-workspace-observation-inventory-attempt5-20260917-clippy.log",
+          "logSha256": "4c6ad32364b178b17a2734f58f9ae7733a9a4f7d725d47fb59c5c4308919e83c"
+        },
+        {
+          "step": "fmt",
+          "command": [
+            "node",
+            "/tmp/codeswitchos-parallel-20260916-preview/workspace-observation-inventory/scripts/native.mjs",
+            "cargo",
+            "fmt",
+            "--all",
+            "--",
+            "--check"
+          ],
+          "pid": 89005,
+          "exitCode": 0,
+          "passed": [],
+          "failed": [],
+          "exactNames": true,
+          "inputsUnchanged": true,
+          "log": "/tmp/codeswitchos-workspace-observation-inventory-attempt5-20260917-fmt.log",
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "before": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt5-20260917-before.json",
+        "sha256": "629a903cbbf581112a79e9f0ab91200cc83240e639ef11c769ec8ee2cf86d4eb",
+        "bytes": 94431
+      },
+      "after": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-attempt5-20260917-after.json",
+        "sha256": "629a903cbbf581112a79e9f0ab91200cc83240e639ef11c769ec8ee2cf86d4eb",
+        "bytes": 94431
+      }
+    }
+  ],
+  "failures": [
+    {
+      "attempt": 1,
+      "cause": "First legacy ACK legitimately settles original read-only lifecycle; fixture incorrectly required whole-global inventory equality. Another fixture used rejected old CreateProject while already open.",
+      "correction": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-v1-to-v2-20260917.patch",
+        "sha256": "c0c4f31f89e6eba0f589c09e2278e6d7a005835a43b0acbff6fc9fb2e50ef3c2",
+        "bytes": 6323
+      }
+    },
+    {
+      "attempt": 2,
+      "cause": "New test tried private claim_id field access.",
+      "correction": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-v2-to-v3-20260917.patch",
+        "sha256": "f6c300c7cd0957296df47d702a6d938bce0a95b4349a6accb69b35ef42245c32",
+        "bytes": 890
+      }
+    },
+    {
+      "attempt": 3,
+      "cause": "Strict needless-borrows-for-generic-args only after all100 continuation cases passed.",
+      "correction": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-v3-to-v4-20260917.patch",
+        "sha256": "a4b5a1e2de4f0552d80dba43575937031f822a87180ed2cf69334233d096fa6d",
+        "bytes": 486
+      }
+    },
+    {
+      "attempt": 4,
+      "cause": "Strict cloned-ref-to-slice-refs in two assertion helpers.",
+      "correction": {
+        "path": "/tmp/codeswitchos-workspace-observation-inventory-v4-to-v5-20260917.patch",
+        "sha256": "22734b4e6d1a09578db0bc20da73574b32cfb5d45e44f1abb01abc981ea9fc5c",
+        "bytes": 988
+      }
+    }
+  ],
+  "limits": [
+    "Synthetic temporary encrypted Stores/BlobStores/repositories and existing held mount fixtures; no provider/UI/Keychain/native APFS run.",
+    "Private head fixtures substitute a typed sampled head while retaining real immutable command/event history; no physical SQL-corruption claim.",
+    "Expected BlobRef is not evidence of physical publication or owner/recovery authority.",
+    "No deletion, complete legacy/orphan physical coverage, qualification, writer-release or execution authority added."
+  ],
+  "lease": "Released to root after original session8868 terminal0; no active recorded test/build handles."
+}

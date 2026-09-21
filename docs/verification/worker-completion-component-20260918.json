@@ -1,0 +1,710 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-09-18",
+  "status": "passed",
+  "component": "worker one-turn completion",
+  "baselineRegression": {
+    "path": "/tmp/codeswitchos-worker-completion-baseline-red-20260918.json",
+    "sha256": "bfb1eec79c2382ff13df20726c4a2a933fcc11fcfd7074c489be461017613ccc"
+  },
+  "verification": {
+    "path": "/tmp/codeswitchos-worker-completion-rust-attempt1-20260918.json",
+    "sha256": "7736532314be395bd4408c39acfc4af36c48321e0895cc134d0055d4e3bb01a7"
+  },
+  "steps": [
+    {
+      "name": "admission",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-orchestrator",
+        "--features",
+        "fixture-dispatch",
+        "--test",
+        "admission",
+        "--",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "seconds": 106.03,
+      "log": "/tmp/codeswitchos-worker-completion-rust-attempt1-20260918-admission.log",
+      "logSha256": "da8b89ebf5c2cde470b3d19e983195720d08f4e309e37fa12e8bd29e15c841ff",
+      "rustCases": [
+        {
+          "name": "acknowledgment_expiry_before_admission_or_submission_never_reaches_transport",
+          "status": "ok"
+        },
+        {
+          "name": "acknowledgments_are_exact_to_subject_project_profile_policy_and_payload",
+          "status": "ok"
+        },
+        {
+          "name": "an_active_assignment_cannot_take_another_slot_through_a_different_workspace",
+          "status": "ok"
+        },
+        {
+          "name": "approval_desktop::desktop_owner_routes_real_approve_deny_stop_and_keeps_only_redacted_history",
+          "status": "ok"
+        },
+        {
+          "name": "approval_desktop::general_stop_cancels_actual_helper_without_an_approval_and_retains_unknown_effects",
+          "status": "ok"
+        },
+        {
+          "name": "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "status": "ok"
+        },
+        {
+          "name": "concurrent_exact_duplicate_admissions_mint_only_one_transport_permit",
+          "status": "ok"
+        },
+        {
+          "name": "concurrent_store_handles_cannot_oversubscribe_shared_account_or_project_budget",
+          "status": "ok"
+        },
+        {
+          "name": "duplicate_profile_observation_never_unrevokes_its_current_record",
+          "status": "ok"
+        },
+        {
+          "name": "duplicate_settings_return_exact_historical_receipts_without_restoring_old_limits",
+          "status": "ok"
+        },
+        {
+          "name": "failed_transport_keeps_claimed_reservation_until_execution_resolves_and_reconciles",
+          "status": "ok"
+        },
+        {
+          "name": "managed::a_path_only_admission_service_cannot_claim_a_managed_permit_or_recreate_its_receipt",
+          "status": "ok"
+        },
+        {
+          "name": "managed::claimed_managed_writes_recheck_current_plan_account_profile_policy_capacity_and_core",
+          "status": "ok"
+        },
+        {
+          "name": "managed::claimed_write_guard_blocks_separate_store_revocation_until_the_bounded_write_finishes",
+          "status": "ok"
+        },
+        {
+          "name": "managed::delivered_context_does_not_allow_an_unclaimed_managed_turn_to_submit",
+          "status": "ok"
+        },
+        {
+          "name": "managed::managed_admission_claim_and_each_delivery_phase_retain_exact_workspace_authority",
+          "status": "ok"
+        },
+        {
+          "name": "managed::managed_claimed_writes_reject_replaced_directory_missing_mount_and_shared_cancellation",
+          "status": "ok"
+        },
+        {
+          "name": "managed::managed_prepare_requires_exact_project_assignment_workspace_and_physical_writer_scope",
+          "status": "ok"
+        },
+        {
+          "name": "managed::managed_workspace_revision_changes_fence_prepare_admit_claim_and_claimed_writes",
+          "status": "ok"
+        },
+        {
+          "name": "managed::managed_wrapper_rejects_another_store_or_supervisor_subject",
+          "status": "ok"
+        },
+        {
+          "name": "managed::native_preflight_allows_database_progress_and_rechecks_revocation_before_claim_or_write",
+          "status": "ok"
+        },
+        {
+          "name": "native_approvals::buffered_native_invalidation_after_user_decision_is_polled_before_reply_preparation_or_write",
+          "status": "ok"
+        },
+        {
+          "name": "native_approvals::decision_poll_persistence_failure_stops_before_any_response_and_retains_resolution",
+          "status": "ok"
+        },
+        {
+          "name": "native_approvals::failed_initial_request_commit_retains_inspected_identity_and_records_interrupted_request",
+          "status": "ok"
+        },
+        {
+          "name": "native_approvals::lost_written_ack_preserves_exact_late_facts_without_resending_approved_effect",
+          "status": "ok"
+        },
+        {
+          "name": "native_approvals::managed_user_approve_deny_and_stop_preserve_separate_delivery_and_effect_facts",
+          "status": "ok"
+        },
+        {
+          "name": "native_approvals::managed_wait_expiry_and_account_revocation_stop_without_native_reply",
+          "status": "ok"
+        },
+        {
+          "name": "native_approvals::opt_in_does_not_supply_a_missing_qualified_tool_ceiling",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::changed_launch_command_or_policy_cannot_enter_managed_dispatch",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::completed_persistent_turn_invalidates_pending_approval_without_post_completion_reply",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::completion_before_commit_recovers_exact_observation_then_original_stop",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::completion_lost_ack_recovers_exact_observation_then_original_stop",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::completion_stop_before_commit_recovers_without_replaying_the_turn",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::completion_stop_lost_ack_recovers_without_replaying_the_turn",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::context_reads::actual_original_worker_reads_later_peer_detail_old_cursor_and_fresh_head_without_new_turn",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::context_reads::stop_before_original_read_request_never_queues_context_or_releases_writer",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::context_reads::uncertain_read_preparation_stops_original_owner_and_retains_exact_history_without_reply",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::core_restart_preserves_native_receipts_but_cannot_replay_the_claimed_turn",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::input_answers::actual_native_resolution_invalidates_original_answer_before_any_write",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::input_answers::answer_intent_failure_or_lost_ack_stops_before_response_and_preserves_exact_lookup",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::input_answers::authentic_child_exit_invalidates_pending_input_and_retains_stop_commit_until_ack",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::input_answers::claimed_or_queued_persistence_failure_never_replays_or_delivers_answer",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::input_answers::legacy_profile_question_still_stops_without_registering_an_answer_owner",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::input_answers::missing_or_mismatched_original_user_intent_blocks_real_owner_before_send",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::input_answers::opted_profile_secret_oversized_or_ambiguous_request_remains_stop_only",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::input_answers::original_account_or_profile_revocation_after_user_intent_prevents_reply",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::input_answers::original_managed_answer_wire_and_restart_history_are_actual_typed_data_only",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::input_answers::original_request_deadline_expires_without_renewal_or_default_answer",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::input_answers::queued_first_reply_does_not_hide_a_later_original_request_expiry",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::input_answers::retained_registry_routes_explicit_user_answer_and_recovers_exact_command_without_requeue",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::input_answers::stopped_ledger_commit_retains_pending_obligation_until_original_ack",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::input_answers::two_original_requests_require_fresh_ledger_revision_and_deliver_once_each",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::input_answers::written_fact_failure_retries_original_full_write_observation_without_replay",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::managed_native_turn_persists_actual_delivery_without_promoting_success",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::native_approval_is_recorded_redacted_and_stopped_without_acceptance_or_tool_effects",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::persistent_completed_provider_turn_stops_original_owner_without_watchdog_expiry",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::persistent_failed_provider_turn_remains_unknown_and_stops_original_owner",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::persistent_interrupted_provider_turn_remains_unknown_and_stops_original_owner",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::questions::bounded_large_question_reports_full_content_unavailable_instead_of_clipped_options",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::questions::original_question_reaches_pump_trigger_and_scoped_read_without_answer_or_release",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::questions::question_observation_before_commit_and_lost_ack_retry_same_owner_without_native_replay",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::questions::sensitive_question_is_visible_as_unavailable_without_retaining_secret_or_answer",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::revoked_managed_native_turn_stops_before_any_model_input_and_never_requeues",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch::user_stop_after_completion_keeps_the_original_completion_stop_and_effect_uncertainty",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch_recovery::acceptance_before_full_write_stays_queued_and_uses_acceptance_revision_identity",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch_recovery::altered_manifest_prior_acceptance_or_saved_cursor_cannot_be_blessed_by_recovery",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch_recovery::exact_late_delivery_facts_after_unknown_do_not_restore_authority_and_reject_wrong_bindings",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch_recovery::missing_native_command_receipt_cannot_be_replaced_by_projection_flags",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch_recovery::new_core_recovers_committed_gaps_in_bounded_pages_without_native_replay_or_authority",
+          "status": "ok"
+        },
+        {
+          "name": "native_dispatch_recovery::new_core_recovery_preserves_existing_live_delivery_and_concurrent_retries_commit_once",
+          "status": "ok"
+        },
+        {
+          "name": "native_worker::approval_registry_finishes_a_persistent_completed_child_and_preserves_actual_input_receipts",
+          "status": "ok"
+        },
+        {
+          "name": "native_worker::bridge_general_stop_after_admission_needs_no_tool_prompt",
+          "status": "ok"
+        },
+        {
+          "name": "native_worker::bridge_rechecks_account_and_exact_configuration_before_any_model_input",
+          "status": "ok"
+        },
+        {
+          "name": "native_worker::bridge_rejects_missing_or_foreign_exact_frame_consent_without_sending_input",
+          "status": "ok"
+        },
+        {
+          "name": "native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects",
+          "status": "ok"
+        },
+        {
+          "name": "native_worker::bridge_stop_is_available_during_silent_handshake_and_before_or_after_preview",
+          "status": "ok"
+        },
+        {
+          "name": "native_worker::delayed_startup_notification_rejects_consent_wait_and_keeps_original_frame",
+          "status": "ok"
+        },
+        {
+          "name": "native_worker::pinned_startup_suppression_allows_preparation_without_sending_model_input",
+          "status": "ok"
+        },
+        {
+          "name": "native_worker::prepared_bridge_retains_exact_frame_for_fresh_acknowledgment_and_one_submission",
+          "status": "ok"
+        },
+        {
+          "name": "native_worker::retained_before_commit_failure_keeps_exact_pending_observation_without_replay",
+          "status": "ok"
+        },
+        {
+          "name": "native_worker::retained_completed_turn_is_terminal_evidence_without_writer_release",
+          "status": "ok"
+        },
+        {
+          "name": "native_worker::retained_expired_confirmation_keeps_original_owner_without_input_or_rearm",
+          "status": "ok"
+        },
+        {
+          "name": "native_worker::retained_lost_ack_keeps_exact_pending_observation_without_replay",
+          "status": "ok"
+        },
+        {
+          "name": "native_worker::setup_history_rejects_latest_projection_tampering_and_keeps_original_receipts",
+          "status": "ok"
+        },
+        {
+          "name": "native_worker::startup_notification_despite_opt_out_rejects_setup_without_retry_or_turn",
+          "status": "ok"
+        },
+        {
+          "name": "plan_revocation_cannot_commit_between_the_transport_claim_and_submission",
+          "status": "ok"
+        },
+        {
+          "name": "previously_minted_permit_rechecks_current_authority_before_transport",
+          "status": "ok"
+        },
+        {
+          "name": "profile_expiry_is_rechecked_at_admission_and_before_transport",
+          "status": "ok"
+        },
+        {
+          "name": "profile_for_another_physical_worker_directory_and_replaced_directories_are_rejected",
+          "status": "ok"
+        },
+        {
+          "name": "reconciled_attempts_still_count_toward_a_reduced_total_account_limit",
+          "status": "ok"
+        },
+        {
+          "name": "reconciliation_duplicate_is_a_receipt_and_cannot_release_another_attempt",
+          "status": "ok"
+        },
+        {
+          "name": "reconnecting_the_same_subscription_account_does_not_reset_its_usage",
+          "status": "ok"
+        },
+        {
+          "name": "reduced_project_or_account_limits_fence_existing_permits_and_keep_reservations",
+          "status": "ok"
+        },
+        {
+          "name": "revoked_plan_account_profile_policy_or_core_prevents_fresh_admission",
+          "status": "ok"
+        },
+        {
+          "name": "startup_recovery::altered_scheduler_cursor_cannot_claim_completion_without_original_receipt",
+          "status": "ok"
+        },
+        {
+          "name": "startup_recovery::bounded_issue_samples_do_not_stop_later_valid_records",
+          "status": "ok"
+        },
+        {
+          "name": "startup_recovery::completed_context_checkpoint_corruption_is_an_issue_not_completed_or_retry_forever",
+          "status": "ok"
+        },
+        {
+          "name": "startup_recovery::empty_startup_is_bounded_idempotent_and_delayed_receipts_refresh_current_view",
+          "status": "ok"
+        },
+        {
+          "name": "startup_recovery::interrupt_approvals_before_context_then_recover_child_commit_without_scheduler_ack",
+          "status": "ok"
+        },
+        {
+          "name": "startup_recovery::retained_page_receipt_follows_a_concurrent_later_checkpoint_instead_of_livelocking",
+          "status": "ok"
+        },
+        {
+          "name": "startup_recovery::second_core_resumes_native_page_after_ack_gap_without_rescanning_original_receipts",
+          "status": "ok"
+        },
+        {
+          "name": "startup_recovery::separate_store_owners_converge_without_duplicate_historical_facts",
+          "status": "ok"
+        },
+        {
+          "name": "supervisor_and_worker_admission_atomically_reserve_consume_and_dispatch_then_submit_exactly_once",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::approval_projection_revision_dispatch_and_admission_tampering_fail_closed",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::changed_qualified_workspace_revision_blocks_enrollment_before_any_ceiling_is_written",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::committed_claim_with_lost_ack_never_returns_a_replacement_permit",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::deny_needs_no_positive_ceiling_and_stop_never_prepares_a_native_response",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::legacy_exact_policy_serialization_and_command_receipt_digest_remain_compatible",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::observed_request_bound_and_elapsed_deadline_cannot_be_reset_by_reinspection",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::restarted_core_interrupts_requests_and_never_remints_claim_or_replays_response",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+          "status": "ok"
+        },
+        {
+          "name": "tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply",
+          "status": "ok"
+        },
+        {
+          "name": "unknown_charges_require_a_fresh_directed_ack_and_never_allow_unattended_inference",
+          "status": "ok"
+        },
+        {
+          "name": "unrelated_or_changed_input_cannot_be_admitted_or_submitted_under_queued_context",
+          "status": "ok"
+        },
+        {
+          "name": "worker_context_reads::another_original_worker_request_or_store_cannot_choose_reader_scope",
+          "status": "ok"
+        },
+        {
+          "name": "worker_context_reads::current_core_plan_profile_and_managed_workspace_fences_prevent_new_samples",
+          "status": "ok"
+        },
+        {
+          "name": "worker_context_reads::failed_original_submit_returns_no_reader_and_does_not_restore_permit",
+          "status": "ok"
+        },
+        {
+          "name": "worker_context_reads::invented_cursor_and_unwritten_snapshot_handle_are_refused_without_sampling",
+          "status": "ok"
+        },
+        {
+          "name": "worker_context_reads::legacy_profile_or_missing_original_team_seal_cannot_mint_read_owner",
+          "status": "ok"
+        },
+        {
+          "name": "worker_context_reads::original_user_exclusion_is_not_reintroduced_by_fresh_snapshot",
+          "status": "ok"
+        },
+        {
+          "name": "worker_context_reads::post_start_recent_page_contains_new_peer_sources_without_startup_or_delivery_mutation",
+          "status": "ok"
+        },
+        {
+          "name": "worker_context_reads::replaced_startup_seal_is_rejected_without_rebinding_original_reader",
+          "status": "ok"
+        },
+        {
+          "name": "worker_turn_desktop::bounded_confirmation_expiry_never_acknowledges_or_sends_a_model_turn",
+          "status": "ok"
+        },
+        {
+          "name": "worker_turn_desktop::changed_authority_after_review_cannot_turn_queued_user_intent_into_inference",
+          "status": "ok"
+        },
+        {
+          "name": "worker_turn_desktop::confirmation_rejects_foreign_store_and_renderer_authority_fields",
+          "status": "ok"
+        },
+        {
+          "name": "worker_turn_desktop::confirmation_stop_remains_available_before_consent_and_during_a_promptless_turn",
+          "status": "ok"
+        },
+        {
+          "name": "worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request",
+          "status": "ok"
+        },
+        {
+          "name": "worker_turn_desktop::retained_confirmation_records_exact_user_ack_then_one_native_frame_and_retries_receipt",
+          "status": "ok"
+        }
+      ],
+      "sourcesUnchanged": true
+    },
+    {
+      "name": "strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-orchestrator",
+        "-p",
+        "codeswitch-desktop",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exitCode": 0,
+      "seconds": 16.122,
+      "log": "/tmp/codeswitchos-worker-completion-rust-attempt1-20260918-strict.log",
+      "logSha256": "8735dd490479d00fe3d065885f259490ad8f18f47ad596b35def7b9a661ceb3d",
+      "rustCases": [],
+      "sourcesUnchanged": true
+    },
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exitCode": 0,
+      "seconds": 1.472,
+      "log": "/tmp/codeswitchos-worker-completion-rust-attempt1-20260918-format.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rustCases": [],
+      "sourcesUnchanged": true
+    }
+  ],
+  "distinctRustCases": 147,
+  "newCases": [
+    "native_dispatch::persistent_completed_provider_turn_stops_original_owner_without_watchdog_expiry",
+    "native_dispatch::persistent_failed_provider_turn_remains_unknown_and_stops_original_owner",
+    "native_dispatch::persistent_interrupted_provider_turn_remains_unknown_and_stops_original_owner",
+    "native_dispatch::user_stop_after_completion_keeps_the_original_completion_stop_and_effect_uncertainty",
+    "native_dispatch::completion_before_commit_recovers_exact_observation_then_original_stop",
+    "native_dispatch::completion_lost_ack_recovers_exact_observation_then_original_stop",
+    "native_dispatch::completion_stop_before_commit_recovers_without_replaying_the_turn",
+    "native_dispatch::completion_stop_lost_ack_recovers_without_replaying_the_turn",
+    "native_dispatch::completed_persistent_turn_invalidates_pending_approval_without_post_completion_reply",
+    "native_worker::approval_registry_finishes_a_persistent_completed_child_and_preserves_actual_input_receipts"
+  ],
+  "source": {
+    "integratedPaths": {
+      "crates/orchestrator/src/native_dispatch.rs": "bcaea1f292d288a5a433d39a29a1a7a537d412b75b46982a8c8c7c190ba2295a",
+      "crates/orchestrator/tests/admission/native_dispatch.rs": "d4804e1e8b68ba66210e80b0c0f3d9c0ff64b55ffdae54b5e504cc1dc8dd1787",
+      "crates/orchestrator/tests/admission/native_worker.rs": "b1c17bd574285ae06bbb3e2cf9ffe8ba7d5e1ea36a7622bf8e74976a40b02abd",
+      "crates/orchestrator/tests/fixtures/native_transport_helper.py": "956e124759588d48555f4d6bb9ea41b23bb452c056779e25426835f4064f29a0"
+    },
+    "verificationSourceCount": 1115,
+    "sourceUnchangedDuringChecks": true
+  },
+  "testHelper": {
+    "path": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar",
+    "sha256": "92558c928ae1e505c528d5612d00efc23c71d42702c5f9e0d192d66e945cc5cc"
+  },
+  "review": {
+    "result": "No actionable issue in independent source review",
+    "sourceSha256": "bcaea1f292d288a5a433d39a29a1a7a537d412b75b46982a8c8c7c190ba2295a"
+  },
+  "nativeQualification": "2/17",
+  "fullGoalComplete": false,
+  "limits": [
+    "Actual packaged runner with synthetic provider child, runtime qualification and workspace mount.",
+    "No official provider inference, GUI, Keychain or protected native experiment.",
+    "Provider completion and runner termination do not prove validated work, descendant quiescence or workspace reconciliation.",
+    "Unknown effects, reservations and unreleased writers remain.",
+    "No frontend code changed; frontend functional suites were not rerun."
+  ]
+}

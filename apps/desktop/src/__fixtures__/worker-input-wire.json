@@ -1,0 +1,463 @@
+{
+  "cases": [
+    {
+      "input": null,
+      "name": "waiting",
+      "receipt": null,
+      "turn": {
+        "actionId": "fda47202-6010-4b71-bd33-b0611d55f8bf",
+        "commands": [],
+        "dispatchId": "f3b1cd9a-1c56-45bd-bb4e-2c18f37a1be1",
+        "live": true,
+        "phase": "running",
+        "projectId": "89881dec-c83d-49b1-96b9-12bc427fe463",
+        "requests": [
+          {
+            "answerAvailable": true,
+            "answerCommandId": null,
+            "answerDigest": null,
+            "binding": {
+              "actionId": "fda47202-6010-4b71-bd33-b0611d55f8bf",
+              "authorityDigest": "f3d5994299832df12d99330734ca003f6d4a7a7a45f60911b540619381770e72",
+              "coreGeneration": 1,
+              "coreInstance": "bd09a875-ecc3-40ea-a104-73492ebe8675",
+              "dispatchId": "f3b1cd9a-1c56-45bd-bb4e-2c18f37a1be1",
+              "runId": "bebb788d-92e9-45c0-a17f-3341492ade8e"
+            },
+            "content": "fullSafe",
+            "deadlineMs": 1789715980073,
+            "identityDigest": "ae52b94059be1f39c8a5c1fd6ceeff81359ea149365aab84165b11206e572610",
+            "inputId": "5f869351-9571-6837-f333-aa2d11457f95",
+            "nativeIdentity": {
+              "itemId": "input-item-0",
+              "nativeSessionId": "11111111-1111-4111-8111-111111111111",
+              "nativeTurnId": "native-turn",
+              "requestId": {
+                "kind": "number",
+                "value": "9007199254740993"
+              }
+            },
+            "nativeResolved": false,
+            "phase": "awaitingUser",
+            "profileDigest": "81beaa6fe998776fdd688eea92a8fb723dfc869e95aa164cee1ace8843301bdf",
+            "questions": [
+              {
+                "header": "Direction",
+                "id": "direction",
+                "isOther": false,
+                "isSecret": false,
+                "options": [
+                  {
+                    "description": "Review fixture evidence",
+                    "label": "Inspect"
+                  },
+                  {
+                    "description": "Retain fixture work",
+                    "label": "Wait"
+                  }
+                ],
+                "question": "Which synthetic direction should be retained?"
+              },
+              {
+                "header": "Notes",
+                "id": "notes",
+                "isOther": true,
+                "isSecret": false,
+                "options": null,
+                "question": "Add exact synthetic notes"
+              }
+            ],
+            "requestDigest": "88a0beb3253af6bcdb80df6a9d67555937a78b1936d9bd6b877f8d83780c6f8b",
+            "revision": 1
+          }
+        ],
+        "revision": 1,
+        "runId": "bebb788d-92e9-45c0-a17f-3341492ade8e"
+      }
+    },
+    {
+      "input": {
+        "answers": {
+          "direction": [
+            "Inspect"
+          ],
+          "notes": [
+            "Exact \"User\" answer 🦀"
+          ]
+        },
+        "commandId": "ab7070c6-2cb5-48ed-ac3e-ad9e9a9be122",
+        "dispatchId": "f3b1cd9a-1c56-45bd-bb4e-2c18f37a1be1",
+        "expectedRevision": 1,
+        "inputId": "5f869351-9571-6837-f333-aa2d11457f95",
+        "requestDigest": "88a0beb3253af6bcdb80df6a9d67555937a78b1936d9bd6b877f8d83780c6f8b"
+      },
+      "name": "persisted",
+      "receipt": {
+        "commandId": "ab7070c6-2cb5-48ed-ac3e-ad9e9a9be122",
+        "message": null,
+        "request": {
+          "answers": {
+            "direction": [
+              "Inspect"
+            ],
+            "notes": [
+              "Exact \"User\" answer 🦀"
+            ]
+          },
+          "commandId": "ab7070c6-2cb5-48ed-ac3e-ad9e9a9be122",
+          "dispatchId": "f3b1cd9a-1c56-45bd-bb4e-2c18f37a1be1",
+          "expectedRevision": 1,
+          "inputId": "5f869351-9571-6837-f333-aa2d11457f95",
+          "requestDigest": "88a0beb3253af6bcdb80df6a9d67555937a78b1936d9bd6b877f8d83780c6f8b"
+        },
+        "revision": 2,
+        "state": "persisted"
+      },
+      "turn": {
+        "actionId": "fda47202-6010-4b71-bd33-b0611d55f8bf",
+        "commands": [
+          {
+            "commandId": "ab7070c6-2cb5-48ed-ac3e-ad9e9a9be122",
+            "message": null,
+            "request": {
+              "answers": {
+                "direction": [
+                  "Inspect"
+                ],
+                "notes": [
+                  "Exact \"User\" answer 🦀"
+                ]
+              },
+              "commandId": "ab7070c6-2cb5-48ed-ac3e-ad9e9a9be122",
+              "dispatchId": "f3b1cd9a-1c56-45bd-bb4e-2c18f37a1be1",
+              "expectedRevision": 1,
+              "inputId": "5f869351-9571-6837-f333-aa2d11457f95",
+              "requestDigest": "88a0beb3253af6bcdb80df6a9d67555937a78b1936d9bd6b877f8d83780c6f8b"
+            },
+            "revision": 2,
+            "state": "persisted"
+          }
+        ],
+        "dispatchId": "f3b1cd9a-1c56-45bd-bb4e-2c18f37a1be1",
+        "live": true,
+        "phase": "running",
+        "projectId": "89881dec-c83d-49b1-96b9-12bc427fe463",
+        "requests": [
+          {
+            "answerAvailable": false,
+            "answerCommandId": "ab7070c6-2cb5-48ed-ac3e-ad9e9a9be122",
+            "answerDigest": "8e19e8ad8b35bec160106a3f9b9501469ebce72bc5bce0c7d7d36c2274a45c04",
+            "binding": {
+              "actionId": "fda47202-6010-4b71-bd33-b0611d55f8bf",
+              "authorityDigest": "f3d5994299832df12d99330734ca003f6d4a7a7a45f60911b540619381770e72",
+              "coreGeneration": 1,
+              "coreInstance": "bd09a875-ecc3-40ea-a104-73492ebe8675",
+              "dispatchId": "f3b1cd9a-1c56-45bd-bb4e-2c18f37a1be1",
+              "runId": "bebb788d-92e9-45c0-a17f-3341492ade8e"
+            },
+            "content": "fullSafe",
+            "deadlineMs": 1789715980073,
+            "identityDigest": "ae52b94059be1f39c8a5c1fd6ceeff81359ea149365aab84165b11206e572610",
+            "inputId": "5f869351-9571-6837-f333-aa2d11457f95",
+            "nativeIdentity": {
+              "itemId": "input-item-0",
+              "nativeSessionId": "11111111-1111-4111-8111-111111111111",
+              "nativeTurnId": "native-turn",
+              "requestId": {
+                "kind": "number",
+                "value": "9007199254740993"
+              }
+            },
+            "nativeResolved": false,
+            "phase": "intentRecorded",
+            "profileDigest": "81beaa6fe998776fdd688eea92a8fb723dfc869e95aa164cee1ace8843301bdf",
+            "questions": [
+              {
+                "header": "Direction",
+                "id": "direction",
+                "isOther": false,
+                "isSecret": false,
+                "options": [
+                  {
+                    "description": "Review fixture evidence",
+                    "label": "Inspect"
+                  },
+                  {
+                    "description": "Retain fixture work",
+                    "label": "Wait"
+                  }
+                ],
+                "question": "Which synthetic direction should be retained?"
+              },
+              {
+                "header": "Notes",
+                "id": "notes",
+                "isOther": true,
+                "isSecret": false,
+                "options": null,
+                "question": "Add exact synthetic notes"
+              }
+            ],
+            "requestDigest": "88a0beb3253af6bcdb80df6a9d67555937a78b1936d9bd6b877f8d83780c6f8b",
+            "revision": 2
+          }
+        ],
+        "revision": 2,
+        "runId": "bebb788d-92e9-45c0-a17f-3341492ade8e"
+      }
+    },
+    {
+      "input": {
+        "answers": {
+          "direction": [
+            "Inspect"
+          ],
+          "notes": [
+            "Exact \"User\" answer 🦀"
+          ]
+        },
+        "commandId": "ab7070c6-2cb5-48ed-ac3e-ad9e9a9be122",
+        "dispatchId": "f3b1cd9a-1c56-45bd-bb4e-2c18f37a1be1",
+        "expectedRevision": 1,
+        "inputId": "5f869351-9571-6837-f333-aa2d11457f95",
+        "requestDigest": "88a0beb3253af6bcdb80df6a9d67555937a78b1936d9bd6b877f8d83780c6f8b"
+      },
+      "name": "writtenContinued",
+      "receipt": {
+        "commandId": "ab7070c6-2cb5-48ed-ac3e-ad9e9a9be122",
+        "message": null,
+        "request": {
+          "answers": {
+            "direction": [
+              "Inspect"
+            ],
+            "notes": [
+              "Exact \"User\" answer 🦀"
+            ]
+          },
+          "commandId": "ab7070c6-2cb5-48ed-ac3e-ad9e9a9be122",
+          "dispatchId": "f3b1cd9a-1c56-45bd-bb4e-2c18f37a1be1",
+          "expectedRevision": 1,
+          "inputId": "5f869351-9571-6837-f333-aa2d11457f95",
+          "requestDigest": "88a0beb3253af6bcdb80df6a9d67555937a78b1936d9bd6b877f8d83780c6f8b"
+        },
+        "revision": 7,
+        "state": "written"
+      },
+      "turn": {
+        "actionId": "fda47202-6010-4b71-bd33-b0611d55f8bf",
+        "commands": [
+          {
+            "commandId": "ab7070c6-2cb5-48ed-ac3e-ad9e9a9be122",
+            "message": null,
+            "request": {
+              "answers": {
+                "direction": [
+                  "Inspect"
+                ],
+                "notes": [
+                  "Exact \"User\" answer 🦀"
+                ]
+              },
+              "commandId": "ab7070c6-2cb5-48ed-ac3e-ad9e9a9be122",
+              "dispatchId": "f3b1cd9a-1c56-45bd-bb4e-2c18f37a1be1",
+              "expectedRevision": 1,
+              "inputId": "5f869351-9571-6837-f333-aa2d11457f95",
+              "requestDigest": "88a0beb3253af6bcdb80df6a9d67555937a78b1936d9bd6b877f8d83780c6f8b"
+            },
+            "revision": 7,
+            "state": "written"
+          }
+        ],
+        "dispatchId": "f3b1cd9a-1c56-45bd-bb4e-2c18f37a1be1",
+        "live": false,
+        "phase": "finished",
+        "projectId": "89881dec-c83d-49b1-96b9-12bc427fe463",
+        "requests": [
+          {
+            "answerAvailable": false,
+            "answerCommandId": "ab7070c6-2cb5-48ed-ac3e-ad9e9a9be122",
+            "answerDigest": "8e19e8ad8b35bec160106a3f9b9501469ebce72bc5bce0c7d7d36c2274a45c04",
+            "binding": {
+              "actionId": "fda47202-6010-4b71-bd33-b0611d55f8bf",
+              "authorityDigest": "f3d5994299832df12d99330734ca003f6d4a7a7a45f60911b540619381770e72",
+              "coreGeneration": 1,
+              "coreInstance": "bd09a875-ecc3-40ea-a104-73492ebe8675",
+              "dispatchId": "f3b1cd9a-1c56-45bd-bb4e-2c18f37a1be1",
+              "runId": "bebb788d-92e9-45c0-a17f-3341492ade8e"
+            },
+            "content": "fullSafe",
+            "deadlineMs": 1789715980073,
+            "identityDigest": "ae52b94059be1f39c8a5c1fd6ceeff81359ea149365aab84165b11206e572610",
+            "inputId": "5f869351-9571-6837-f333-aa2d11457f95",
+            "nativeIdentity": {
+              "itemId": "input-item-0",
+              "nativeSessionId": "11111111-1111-4111-8111-111111111111",
+              "nativeTurnId": "native-turn",
+              "requestId": {
+                "kind": "number",
+                "value": "9007199254740993"
+              }
+            },
+            "nativeResolved": true,
+            "phase": "written",
+            "profileDigest": "81beaa6fe998776fdd688eea92a8fb723dfc869e95aa164cee1ace8843301bdf",
+            "questions": [
+              {
+                "header": "Direction",
+                "id": "direction",
+                "isOther": false,
+                "isSecret": false,
+                "options": [
+                  {
+                    "description": "Review fixture evidence",
+                    "label": "Inspect"
+                  },
+                  {
+                    "description": "Retain fixture work",
+                    "label": "Wait"
+                  }
+                ],
+                "question": "Which synthetic direction should be retained?"
+              },
+              {
+                "header": "Notes",
+                "id": "notes",
+                "isOther": true,
+                "isSecret": false,
+                "options": null,
+                "question": "Add exact synthetic notes"
+              }
+            ],
+            "requestDigest": "88a0beb3253af6bcdb80df6a9d67555937a78b1936d9bd6b877f8d83780c6f8b",
+            "revision": 7
+          }
+        ],
+        "revision": 7,
+        "runId": "bebb788d-92e9-45c0-a17f-3341492ade8e"
+      }
+    },
+    {
+      "input": {
+        "answers": {
+          "direction": [
+            "Inspect"
+          ],
+          "notes": [
+            "Exact \"User\" answer 🦀"
+          ]
+        },
+        "commandId": "ab7070c6-2cb5-48ed-ac3e-ad9e9a9be122",
+        "dispatchId": "f3b1cd9a-1c56-45bd-bb4e-2c18f37a1be1",
+        "expectedRevision": 1,
+        "inputId": "5f869351-9571-6837-f333-aa2d11457f95",
+        "requestDigest": "88a0beb3253af6bcdb80df6a9d67555937a78b1936d9bd6b877f8d83780c6f8b"
+      },
+      "name": "restartHistoricalReceipt",
+      "receipt": {
+        "commandId": "ab7070c6-2cb5-48ed-ac3e-ad9e9a9be122",
+        "message": null,
+        "request": {
+          "answers": {
+            "direction": [
+              "Inspect"
+            ],
+            "notes": [
+              "Exact \"User\" answer 🦀"
+            ]
+          },
+          "commandId": "ab7070c6-2cb5-48ed-ac3e-ad9e9a9be122",
+          "dispatchId": "f3b1cd9a-1c56-45bd-bb4e-2c18f37a1be1",
+          "expectedRevision": 1,
+          "inputId": "5f869351-9571-6837-f333-aa2d11457f95",
+          "requestDigest": "88a0beb3253af6bcdb80df6a9d67555937a78b1936d9bd6b877f8d83780c6f8b"
+        },
+        "revision": 7,
+        "state": "written"
+      },
+      "turn": null
+    },
+    {
+      "input": null,
+      "name": "stopped",
+      "receipt": null,
+      "turn": {
+        "actionId": "7856899b-7522-40f9-b909-2de6110edf45",
+        "commands": [],
+        "dispatchId": "305d60be-0be0-4b24-a61f-acc110b8462a",
+        "live": false,
+        "phase": "finished",
+        "projectId": "926c56bb-c82e-461b-b179-b80bbd57d98a",
+        "requests": [
+          {
+            "answerAvailable": false,
+            "answerCommandId": null,
+            "answerDigest": null,
+            "binding": {
+              "actionId": "7856899b-7522-40f9-b909-2de6110edf45",
+              "authorityDigest": "32482fae5ea9de0787ef1deb23410ec6d2ff2efca3e2cd1aeec456cb8f10927d",
+              "coreGeneration": 1,
+              "coreInstance": "b94a0f02-ce62-4b60-8a22-6d0136571bd4",
+              "dispatchId": "305d60be-0be0-4b24-a61f-acc110b8462a",
+              "runId": "d0f3d941-8959-41ad-81d7-27fbe7012ddf"
+            },
+            "content": "fullSafe",
+            "deadlineMs": 1789715980664,
+            "identityDigest": "ae52b94059be1f39c8a5c1fd6ceeff81359ea149365aab84165b11206e572610",
+            "inputId": "c0560eb3-077c-9cde-6b10-691511d1fa67",
+            "nativeIdentity": {
+              "itemId": "input-item-0",
+              "nativeSessionId": "11111111-1111-4111-8111-111111111111",
+              "nativeTurnId": "native-turn",
+              "requestId": {
+                "kind": "number",
+                "value": "9007199254740993"
+              }
+            },
+            "nativeResolved": false,
+            "phase": "invalidated",
+            "profileDigest": "1934a796ed87cf50dc604b7ab99b9a869f66785bfeafcf030eaa47f2d6baab82",
+            "questions": [
+              {
+                "header": "Direction",
+                "id": "direction",
+                "isOther": false,
+                "isSecret": false,
+                "options": [
+                  {
+                    "description": "Review fixture evidence",
+                    "label": "Inspect"
+                  },
+                  {
+                    "description": "Retain fixture work",
+                    "label": "Wait"
+                  }
+                ],
+                "question": "Which synthetic direction should be retained?"
+              },
+              {
+                "header": "Notes",
+                "id": "notes",
+                "isOther": true,
+                "isSecret": false,
+                "options": null,
+                "question": "Add exact synthetic notes"
+              }
+            ],
+            "requestDigest": "88a0beb3253af6bcdb80df6a9d67555937a78b1936d9bd6b877f8d83780c6f8b",
+            "revision": 2
+          }
+        ],
+        "revision": 2,
+        "runId": "d0f3d941-8959-41ad-81d7-27fbe7012ddf"
+      }
+    }
+  ],
+  "provenance": {
+    "kind": "synthetic-managed-worker-encrypted-ledger",
+    "productionQualified": false,
+    "restoresOwner": false
+  },
+  "schemaVersion": 1,
+  "sourceTest": "native_dispatch::input_answers::original_managed_answer_wire_and_restart_history_are_actual_typed_data_only"
+}

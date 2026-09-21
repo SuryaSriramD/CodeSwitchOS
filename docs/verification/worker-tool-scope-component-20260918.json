@@ -1,0 +1,2245 @@
+{
+  "component": "Explicit User worker tool scope and desktop workflow",
+  "date": "2026-09-18",
+  "status": "verified source integrated; packaging pending",
+  "baseline": {
+    "path": "/tmp/codeswitchos-worker-context-team-final-main-audit-20260918.json",
+    "sha256": "6c776d1519887887dd4fa4c005770cf8543bc235f9b8114f6dcdee036f7ac0e3"
+  },
+  "checkpoints": [
+    {
+      "path": "/tmp/codeswitchos-worker-tool-scope-core-checkpoint-v2-20260918.json",
+      "sha256": "3cbdd3a174bc134a4999821c6684d424004c204a16745f53dbbe8aed80368a7a"
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-tool-scope-native-checkpoint-v3-20260918.json",
+      "sha256": "df9a0e5e79d9b3886c5aff097a513ad559cc619c4cde276406a6e663500f285f"
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-tool-scope-ui-checkpoint-v5-20260918.json",
+      "sha256": "8d54ad2ca1e891b038f8f983429fbd7399b819a4b65a1cc7a0d951c23c9d200b"
+    }
+  ],
+  "review": {
+    "path": "/tmp/codeswitchos-worker-tool-scope-integration-readiness-durable-20260918.json",
+    "sha256": "7e36b823dcc9f706c69a5c1204cf9589c38f97dbbb5c3d140684b2bf4466f72d"
+  },
+  "verification": {
+    "core-attempt2": {
+      "report": {
+        "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918.json",
+        "sha256": "9d4a8578c5dfa9e0437a98786741eb90a3fbc65e2e5dc25706db2fa1cf034aec"
+      },
+      "result": {
+        "status": "passed",
+        "driverPid": 49250,
+        "driver": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-core-driver-v2-20260918.py",
+          "sha256": "5b29fabd9e163fb04bf4336fbf2dfbc3208a56de985b0a92d371ee6d5bcf027a",
+          "bytes": 8062
+        },
+        "configuration": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-core-config-v3-20260918.json",
+          "sha256": "7c3de6a99ae1d26d9f1a7b2e79fccd7a577cc5179b08f494f4a08f4ffa86916c",
+          "bytes": 19746
+        },
+        "inputs": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-core-inputs-v3-20260918.json",
+          "sha256": "ee9b822722c488d96607c1dd7e870aa36ffd0ef8408ac516d459b244a5af9a57",
+          "bytes": 130962
+        },
+        "helper": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-retained-helper-20260918/codeswitch-runner",
+          "sha256": "9d86d1ebc864b2424dd3aa10f49149c7d2c883ce3aea3490c680139abe04bc5c",
+          "mode": 33216,
+          "bytes": 2975616,
+          "device": 16777231,
+          "inode": 60978631
+        },
+        "sidecar": {
+          "path": "/tmp/codeswitchos-parallel-20260918-root/worker-tool-scope-core-verify1/apps/desktop/src-tauri/binaries/codeswitch-runner-sidecar-aarch64-apple-darwin",
+          "sha256": "031f79b6ca2c8b1e412b7a74be0aaff356c11312477f6380b6ce73503a5a1c8d",
+          "bytes": 2974752,
+          "device": 16777231,
+          "inode": 60991994,
+          "mode": 33216,
+          "source": {
+            "path": "/tmp/codeswitchos-parallel-20260918-root/worker-tool-scope-native-verify1/apps/desktop/src-tauri/binaries/codeswitch-runner-sidecar-aarch64-apple-darwin",
+            "sha256": "031f79b6ca2c8b1e412b7a74be0aaff356c11312477f6380b6ce73503a5a1c8d"
+          }
+        },
+        "target": "aarch64-apple-darwin",
+        "environment": {
+          "CARGO_TARGET_DIR": "/tmp/codeswitchos-target",
+          "CARGO_INCREMENTAL": "0",
+          "CARGO_TERM_COLOR": "never",
+          "MACOSX_DEPLOYMENT_TARGET": "14.0",
+          "CODESWITCH_RUNNER_TEST_HELPER": "/tmp/codeswitchos-worker-tool-scope-retained-helper-20260918/codeswitch-runner"
+        },
+        "steps": [
+          {
+            "name": "clean",
+            "command": [
+              "cargo",
+              "clean",
+              "--target",
+              "aarch64-apple-darwin",
+              "-p",
+              "codeswitch-orchestrator",
+              "-p",
+              "codeswitch-desktop"
+            ],
+            "pid": 49251,
+            "exitCode": 0,
+            "seconds": 0.34357213973999023,
+            "before": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-clean-before.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "log": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-clean.log",
+              "sha256": "39cf5b2d619c2eef145d4536eb8025c992195e6e118f65dfab2102b14d32c05c",
+              "bytes": 36
+            },
+            "after": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-clean-after.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "inputsUnchanged": true
+          },
+          {
+            "name": "scope",
+            "command": [
+              "cargo",
+              "test",
+              "--locked",
+              "--target",
+              "aarch64-apple-darwin",
+              "-p",
+              "codeswitch-orchestrator",
+              "--lib",
+              "worker_tool_scope::tests::",
+              "--",
+              "--test-threads=1",
+              "--show-output"
+            ],
+            "pid": 49254,
+            "exitCode": 0,
+            "seconds": 58.504658937454224,
+            "before": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-scope-before.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "log": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-scope.log",
+              "sha256": "9b55564f40c917434bd3f4b189d10532465ed05e7be51245f2afcb082961a003",
+              "bytes": 3820
+            },
+            "actualTests": [
+              {
+                "name": "worker_tool_scope::tests::absent_lookup_requires_original_job_identity_and_authentic_current_scope_head",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::captured_absence_cas_rejects_second_fresh_user_command_without_partial_inventory",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::exact_ack_reopens_after_core_replacement_without_restoring_editability",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::fault_before_commit_is_absent_and_lost_ack_is_exact_original_without_second_event",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::forged_binding_and_empty_or_oversized_rules_never_commit_scope",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::history_cursor_pins_original_upper_head_across_new_replacements_and_other_jobs",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::history_paging_has_no_sixty_four_mutation_limit_and_final_safe_step_is_only_revoke",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::journaled_user_scope_is_conditional_and_does_not_enroll_or_qualify",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::original_command_conflict_is_typed_but_corrupted_or_missing_proof_is_not_conflict_or_absence",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::raw_rule_parser_rejects_duplicate_noncanonical_unknown_and_missing_fields",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::replace_identical_rules_advances_identity_and_old_exact_ack_stays_original",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::returning_to_original_conversation_binds_current_selection_for_fresh_save_and_replace",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::revoke_survives_original_plan_eligibility_loss_and_exact_saved_ack_is_historical",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::saved_scope_record_version_command_and_event_are_atomically_project_owned",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::valid_shaped_head_rollback_cannot_override_latest_original_scope",
+                "status": "ok"
+              }
+            ],
+            "expectedTests": [
+              "worker_tool_scope::tests::journaled_user_scope_is_conditional_and_does_not_enroll_or_qualify",
+              "worker_tool_scope::tests::saved_scope_record_version_command_and_event_are_atomically_project_owned",
+              "worker_tool_scope::tests::replace_identical_rules_advances_identity_and_old_exact_ack_stays_original",
+              "worker_tool_scope::tests::exact_ack_reopens_after_core_replacement_without_restoring_editability",
+              "worker_tool_scope::tests::revoke_survives_original_plan_eligibility_loss_and_exact_saved_ack_is_historical",
+              "worker_tool_scope::tests::captured_absence_cas_rejects_second_fresh_user_command_without_partial_inventory",
+              "worker_tool_scope::tests::fault_before_commit_is_absent_and_lost_ack_is_exact_original_without_second_event",
+              "worker_tool_scope::tests::original_command_conflict_is_typed_but_corrupted_or_missing_proof_is_not_conflict_or_absence",
+              "worker_tool_scope::tests::absent_lookup_requires_original_job_identity_and_authentic_current_scope_head",
+              "worker_tool_scope::tests::valid_shaped_head_rollback_cannot_override_latest_original_scope",
+              "worker_tool_scope::tests::history_cursor_pins_original_upper_head_across_new_replacements_and_other_jobs",
+              "worker_tool_scope::tests::raw_rule_parser_rejects_duplicate_noncanonical_unknown_and_missing_fields",
+              "worker_tool_scope::tests::forged_binding_and_empty_or_oversized_rules_never_commit_scope",
+              "worker_tool_scope::tests::history_paging_has_no_sixty_four_mutation_limit_and_final_safe_step_is_only_revoke",
+              "worker_tool_scope::tests::returning_to_original_conversation_binds_current_selection_for_fresh_save_and_replace"
+            ],
+            "exactNamesPassed": true,
+            "exactSummaryPassed": true,
+            "after": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-scope-after.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "inputsUnchanged": true
+          },
+          {
+            "name": "tools",
+            "command": [
+              "cargo",
+              "test",
+              "--locked",
+              "--target",
+              "aarch64-apple-darwin",
+              "-p",
+              "codeswitch-orchestrator",
+              "--features",
+              "fixture-dispatch",
+              "--test",
+              "admission",
+              "tool_approvals::",
+              "--",
+              "--test-threads=1",
+              "--show-output"
+            ],
+            "pid": 49373,
+            "exitCode": 0,
+            "seconds": 67.17859721183777,
+            "before": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-tools-before.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "log": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-tools.log",
+              "sha256": "b758b19ddd39ae6b0982a23d113065f51d333f0c6b9d58cd1df460dd6945acb9",
+              "bytes": 5656
+            },
+            "actualTests": [
+              {
+                "name": "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::approval_projection_revision_dispatch_and_admission_tampering_fail_closed",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::changed_qualified_workspace_revision_blocks_enrollment_before_any_ceiling_is_written",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::committed_claim_with_lost_ack_never_returns_a_replacement_permit",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::deny_needs_no_positive_ceiling_and_stop_never_prepares_a_native_response",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::legacy_exact_policy_serialization_and_command_receipt_digest_remain_compatible",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::observed_request_bound_and_elapsed_deadline_cannot_be_reset_by_reinspection",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::restarted_core_interrupts_requests_and_never_remints_claim_or_replays_response",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+                "status": "ok"
+              },
+              {
+                "name": "tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply",
+                "status": "ok"
+              }
+            ],
+            "expectedTests": [
+              "tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser",
+              "tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope",
+              "tool_approvals::changed_qualified_workspace_revision_blocks_enrollment_before_any_ceiling_is_written",
+              "tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply",
+              "tool_approvals::legacy_exact_policy_serialization_and_command_receipt_digest_remain_compatible",
+              "tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms",
+              "tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt",
+              "tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent",
+              "tool_approvals::deny_needs_no_positive_ceiling_and_stop_never_prepares_a_native_response",
+              "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+              "tool_approvals::restarted_core_interrupts_requests_and_never_remints_claim_or_replays_response",
+              "tool_approvals::observed_request_bound_and_elapsed_deadline_cannot_be_reset_by_reinspection",
+              "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+              "tool_approvals::committed_claim_with_lost_ack_never_returns_a_replacement_permit",
+              "tool_approvals::approval_projection_revision_dispatch_and_admission_tampering_fail_closed",
+              "tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty",
+              "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+              "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+              "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+              "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+              "tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply",
+              "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+              "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+              "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+              "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision"
+            ],
+            "exactNamesPassed": true,
+            "exactSummaryPassed": true,
+            "after": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-tools-after.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "inputsUnchanged": true
+          },
+          {
+            "name": "native-approvals",
+            "command": [
+              "cargo",
+              "test",
+              "--locked",
+              "--target",
+              "aarch64-apple-darwin",
+              "-p",
+              "codeswitch-orchestrator",
+              "--features",
+              "fixture-dispatch",
+              "--test",
+              "admission",
+              "native_approvals::",
+              "--",
+              "--test-threads=1",
+              "--show-output"
+            ],
+            "pid": 49462,
+            "exitCode": 0,
+            "seconds": 11.712559223175049,
+            "before": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-native-approvals-before.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "log": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-native-approvals.log",
+              "sha256": "57a4a80299a1a5b36af747d9a839fa642417038eff22fc3f62ebc2df0e44e8a3",
+              "bytes": 1789
+            },
+            "actualTests": [
+              {
+                "name": "native_approvals::buffered_native_invalidation_after_user_decision_is_polled_before_reply_preparation_or_write",
+                "status": "ok"
+              },
+              {
+                "name": "native_approvals::decision_poll_persistence_failure_stops_before_any_response_and_retains_resolution",
+                "status": "ok"
+              },
+              {
+                "name": "native_approvals::failed_initial_request_commit_retains_inspected_identity_and_records_interrupted_request",
+                "status": "ok"
+              },
+              {
+                "name": "native_approvals::lost_written_ack_preserves_exact_late_facts_without_resending_approved_effect",
+                "status": "ok"
+              },
+              {
+                "name": "native_approvals::managed_user_approve_deny_and_stop_preserve_separate_delivery_and_effect_facts",
+                "status": "ok"
+              },
+              {
+                "name": "native_approvals::managed_wait_expiry_and_account_revocation_stop_without_native_reply",
+                "status": "ok"
+              },
+              {
+                "name": "native_approvals::opt_in_does_not_supply_a_missing_qualified_tool_ceiling",
+                "status": "ok"
+              }
+            ],
+            "expectedTests": [
+              "native_approvals::managed_user_approve_deny_and_stop_preserve_separate_delivery_and_effect_facts",
+              "native_approvals::managed_wait_expiry_and_account_revocation_stop_without_native_reply",
+              "native_approvals::opt_in_does_not_supply_a_missing_qualified_tool_ceiling",
+              "native_approvals::failed_initial_request_commit_retains_inspected_identity_and_records_interrupted_request",
+              "native_approvals::lost_written_ack_preserves_exact_late_facts_without_resending_approved_effect",
+              "native_approvals::decision_poll_persistence_failure_stops_before_any_response_and_retains_resolution",
+              "native_approvals::buffered_native_invalidation_after_user_decision_is_polled_before_reply_preparation_or_write"
+            ],
+            "exactNamesPassed": true,
+            "exactSummaryPassed": true,
+            "after": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-native-approvals-after.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "inputsUnchanged": true
+          },
+          {
+            "name": "approval-desktop",
+            "command": [
+              "cargo",
+              "test",
+              "--locked",
+              "--target",
+              "aarch64-apple-darwin",
+              "-p",
+              "codeswitch-orchestrator",
+              "--features",
+              "fixture-dispatch",
+              "--test",
+              "admission",
+              "approval_desktop::",
+              "--",
+              "--test-threads=1",
+              "--show-output"
+            ],
+            "pid": 49507,
+            "exitCode": 0,
+            "seconds": 4.624419927597046,
+            "before": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-approval-desktop-before.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "log": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-approval-desktop.log",
+              "sha256": "e075b5e82c1294c01f6b212ecfa7939aff2dd3e09acc12b53ea8195333e11d90",
+              "bytes": 942
+            },
+            "actualTests": [
+              {
+                "name": "approval_desktop::desktop_owner_routes_real_approve_deny_stop_and_keeps_only_redacted_history",
+                "status": "ok"
+              },
+              {
+                "name": "approval_desktop::general_stop_cancels_actual_helper_without_an_approval_and_retains_unknown_effects",
+                "status": "ok"
+              },
+              {
+                "name": "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+                "status": "ok"
+              }
+            ],
+            "expectedTests": [
+              "approval_desktop::general_stop_cancels_actual_helper_without_an_approval_and_retains_unknown_effects",
+              "approval_desktop::desktop_owner_routes_real_approve_deny_stop_and_keeps_only_redacted_history",
+              "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors"
+            ],
+            "exactNamesPassed": true,
+            "exactSummaryPassed": true,
+            "after": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-approval-desktop-after.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "inputsUnchanged": true
+          },
+          {
+            "name": "native-worker",
+            "command": [
+              "cargo",
+              "test",
+              "--locked",
+              "--target",
+              "aarch64-apple-darwin",
+              "-p",
+              "codeswitch-orchestrator",
+              "--features",
+              "fixture-dispatch",
+              "--test",
+              "admission",
+              "native_worker::",
+              "--",
+              "--test-threads=1",
+              "--show-output"
+            ],
+            "pid": 49520,
+            "exitCode": 0,
+            "seconds": 17.041030168533325,
+            "before": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-native-worker-before.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "log": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-native-worker.log",
+              "sha256": "85af8915a998d9491fbeafcff2e438343828c9075e484520f6272f681833dd50",
+              "bytes": 3053
+            },
+            "actualTests": [
+              {
+                "name": "native_worker::bridge_general_stop_after_admission_needs_no_tool_prompt",
+                "status": "ok"
+              },
+              {
+                "name": "native_worker::bridge_rechecks_account_and_exact_configuration_before_any_model_input",
+                "status": "ok"
+              },
+              {
+                "name": "native_worker::bridge_rejects_missing_or_foreign_exact_frame_consent_without_sending_input",
+                "status": "ok"
+              },
+              {
+                "name": "native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects",
+                "status": "ok"
+              },
+              {
+                "name": "native_worker::bridge_stop_is_available_during_silent_handshake_and_before_or_after_preview",
+                "status": "ok"
+              },
+              {
+                "name": "native_worker::delayed_startup_notification_rejects_consent_wait_and_keeps_original_frame",
+                "status": "ok"
+              },
+              {
+                "name": "native_worker::pinned_startup_suppression_allows_preparation_without_sending_model_input",
+                "status": "ok"
+              },
+              {
+                "name": "native_worker::prepared_bridge_retains_exact_frame_for_fresh_acknowledgment_and_one_submission",
+                "status": "ok"
+              },
+              {
+                "name": "native_worker::retained_before_commit_failure_keeps_exact_pending_observation_without_replay",
+                "status": "ok"
+              },
+              {
+                "name": "native_worker::retained_completed_turn_is_terminal_evidence_without_writer_release",
+                "status": "ok"
+              },
+              {
+                "name": "native_worker::retained_expired_confirmation_keeps_original_owner_without_input_or_rearm",
+                "status": "ok"
+              },
+              {
+                "name": "native_worker::retained_lost_ack_keeps_exact_pending_observation_without_replay",
+                "status": "ok"
+              },
+              {
+                "name": "native_worker::setup_history_rejects_latest_projection_tampering_and_keeps_original_receipts",
+                "status": "ok"
+              },
+              {
+                "name": "native_worker::startup_notification_despite_opt_out_rejects_setup_without_retry_or_turn",
+                "status": "ok"
+              }
+            ],
+            "expectedTests": [
+              "native_worker::pinned_startup_suppression_allows_preparation_without_sending_model_input",
+              "native_worker::startup_notification_despite_opt_out_rejects_setup_without_retry_or_turn",
+              "native_worker::delayed_startup_notification_rejects_consent_wait_and_keeps_original_frame",
+              "native_worker::bridge_general_stop_after_admission_needs_no_tool_prompt",
+              "native_worker::setup_history_rejects_latest_projection_tampering_and_keeps_original_receipts",
+              "native_worker::prepared_bridge_retains_exact_frame_for_fresh_acknowledgment_and_one_submission",
+              "native_worker::bridge_rejects_missing_or_foreign_exact_frame_consent_without_sending_input",
+              "native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects",
+              "native_worker::bridge_stop_is_available_during_silent_handshake_and_before_or_after_preview",
+              "native_worker::bridge_rechecks_account_and_exact_configuration_before_any_model_input",
+              "native_worker::retained_expired_confirmation_keeps_original_owner_without_input_or_rearm",
+              "native_worker::retained_completed_turn_is_terminal_evidence_without_writer_release",
+              "native_worker::retained_before_commit_failure_keeps_exact_pending_observation_without_replay",
+              "native_worker::retained_lost_ack_keeps_exact_pending_observation_without_replay"
+            ],
+            "exactNamesPassed": true,
+            "exactSummaryPassed": true,
+            "after": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-native-worker-after.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "inputsUnchanged": true
+          },
+          {
+            "name": "worker-turn",
+            "command": [
+              "cargo",
+              "test",
+              "--locked",
+              "--target",
+              "aarch64-apple-darwin",
+              "-p",
+              "codeswitch-orchestrator",
+              "--features",
+              "fixture-dispatch",
+              "--test",
+              "admission",
+              "worker_turn_desktop::",
+              "--",
+              "--test-threads=1",
+              "--show-output"
+            ],
+            "pid": 49583,
+            "exitCode": 0,
+            "seconds": 9.594693899154663,
+            "before": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-worker-turn-before.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "log": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-worker-turn.log",
+              "sha256": "b5adf3b671cf1a208051f3dbe1afe71041c3e07d3cf685d41af461571d12230c",
+              "bytes": 1576
+            },
+            "actualTests": [
+              {
+                "name": "worker_turn_desktop::bounded_confirmation_expiry_never_acknowledges_or_sends_a_model_turn",
+                "status": "ok"
+              },
+              {
+                "name": "worker_turn_desktop::changed_authority_after_review_cannot_turn_queued_user_intent_into_inference",
+                "status": "ok"
+              },
+              {
+                "name": "worker_turn_desktop::confirmation_rejects_foreign_store_and_renderer_authority_fields",
+                "status": "ok"
+              },
+              {
+                "name": "worker_turn_desktop::confirmation_stop_remains_available_before_consent_and_during_a_promptless_turn",
+                "status": "ok"
+              },
+              {
+                "name": "worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request",
+                "status": "ok"
+              },
+              {
+                "name": "worker_turn_desktop::retained_confirmation_records_exact_user_ack_then_one_native_frame_and_retries_receipt",
+                "status": "ok"
+              }
+            ],
+            "expectedTests": [
+              "worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request",
+              "worker_turn_desktop::retained_confirmation_records_exact_user_ack_then_one_native_frame_and_retries_receipt",
+              "worker_turn_desktop::confirmation_stop_remains_available_before_consent_and_during_a_promptless_turn",
+              "worker_turn_desktop::bounded_confirmation_expiry_never_acknowledges_or_sends_a_model_turn",
+              "worker_turn_desktop::changed_authority_after_review_cannot_turn_queued_user_intent_into_inference",
+              "worker_turn_desktop::confirmation_rejects_foreign_store_and_renderer_authority_fields"
+            ],
+            "exactNamesPassed": true,
+            "exactSummaryPassed": true,
+            "after": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-worker-turn-after.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "inputsUnchanged": true
+          },
+          {
+            "name": "managed",
+            "command": [
+              "cargo",
+              "test",
+              "--locked",
+              "--target",
+              "aarch64-apple-darwin",
+              "-p",
+              "codeswitch-orchestrator",
+              "--features",
+              "fixture-dispatch",
+              "--test",
+              "admission",
+              "managed::",
+              "--",
+              "--test-threads=1",
+              "--show-output"
+            ],
+            "pid": 49609,
+            "exitCode": 0,
+            "seconds": 9.06607699394226,
+            "before": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-managed-before.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "log": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-managed.log",
+              "sha256": "553f45378f8c9cfd1f62a31bd128330b7581f4fbf1b806546c8f49e2d8cefd03",
+              "bytes": 2284
+            },
+            "actualTests": [
+              {
+                "name": "managed::a_path_only_admission_service_cannot_claim_a_managed_permit_or_recreate_its_receipt",
+                "status": "ok"
+              },
+              {
+                "name": "managed::claimed_managed_writes_recheck_current_plan_account_profile_policy_capacity_and_core",
+                "status": "ok"
+              },
+              {
+                "name": "managed::claimed_write_guard_blocks_separate_store_revocation_until_the_bounded_write_finishes",
+                "status": "ok"
+              },
+              {
+                "name": "managed::delivered_context_does_not_allow_an_unclaimed_managed_turn_to_submit",
+                "status": "ok"
+              },
+              {
+                "name": "managed::managed_admission_claim_and_each_delivery_phase_retain_exact_workspace_authority",
+                "status": "ok"
+              },
+              {
+                "name": "managed::managed_claimed_writes_reject_replaced_directory_missing_mount_and_shared_cancellation",
+                "status": "ok"
+              },
+              {
+                "name": "managed::managed_prepare_requires_exact_project_assignment_workspace_and_physical_writer_scope",
+                "status": "ok"
+              },
+              {
+                "name": "managed::managed_workspace_revision_changes_fence_prepare_admit_claim_and_claimed_writes",
+                "status": "ok"
+              },
+              {
+                "name": "managed::managed_wrapper_rejects_another_store_or_supervisor_subject",
+                "status": "ok"
+              },
+              {
+                "name": "managed::native_preflight_allows_database_progress_and_rechecks_revocation_before_claim_or_write",
+                "status": "ok"
+              }
+            ],
+            "expectedTests": [
+              "managed::managed_admission_claim_and_each_delivery_phase_retain_exact_workspace_authority",
+              "managed::managed_workspace_revision_changes_fence_prepare_admit_claim_and_claimed_writes",
+              "managed::a_path_only_admission_service_cannot_claim_a_managed_permit_or_recreate_its_receipt",
+              "managed::delivered_context_does_not_allow_an_unclaimed_managed_turn_to_submit",
+              "managed::managed_prepare_requires_exact_project_assignment_workspace_and_physical_writer_scope",
+              "managed::managed_wrapper_rejects_another_store_or_supervisor_subject",
+              "managed::claimed_managed_writes_recheck_current_plan_account_profile_policy_capacity_and_core",
+              "managed::managed_claimed_writes_reject_replaced_directory_missing_mount_and_shared_cancellation",
+              "managed::claimed_write_guard_blocks_separate_store_revocation_until_the_bounded_write_finishes",
+              "managed::native_preflight_allows_database_progress_and_rechecks_revocation_before_claim_or_write"
+            ],
+            "exactNamesPassed": true,
+            "exactSummaryPassed": true,
+            "after": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-managed-after.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "inputsUnchanged": true
+          },
+          {
+            "name": "startup-recovery",
+            "command": [
+              "cargo",
+              "test",
+              "--locked",
+              "--target",
+              "aarch64-apple-darwin",
+              "-p",
+              "codeswitch-orchestrator",
+              "--features",
+              "fixture-dispatch",
+              "--test",
+              "admission",
+              "startup_recovery::",
+              "--",
+              "--test-threads=1",
+              "--show-output"
+            ],
+            "pid": 49615,
+            "exitCode": 0,
+            "seconds": 2.7409398555755615,
+            "before": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-startup-recovery-before.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "log": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-startup-recovery.log",
+              "sha256": "ad100a518e6641f3ec30a4a25f31c730dbc44f10b55ae2dc8b07c0c411c70153",
+              "bytes": 1954
+            },
+            "actualTests": [
+              {
+                "name": "startup_recovery::altered_scheduler_cursor_cannot_claim_completion_without_original_receipt",
+                "status": "ok"
+              },
+              {
+                "name": "startup_recovery::bounded_issue_samples_do_not_stop_later_valid_records",
+                "status": "ok"
+              },
+              {
+                "name": "startup_recovery::completed_context_checkpoint_corruption_is_an_issue_not_completed_or_retry_forever",
+                "status": "ok"
+              },
+              {
+                "name": "startup_recovery::empty_startup_is_bounded_idempotent_and_delayed_receipts_refresh_current_view",
+                "status": "ok"
+              },
+              {
+                "name": "startup_recovery::interrupt_approvals_before_context_then_recover_child_commit_without_scheduler_ack",
+                "status": "ok"
+              },
+              {
+                "name": "startup_recovery::retained_page_receipt_follows_a_concurrent_later_checkpoint_instead_of_livelocking",
+                "status": "ok"
+              },
+              {
+                "name": "startup_recovery::second_core_resumes_native_page_after_ack_gap_without_rescanning_original_receipts",
+                "status": "ok"
+              },
+              {
+                "name": "startup_recovery::separate_store_owners_converge_without_duplicate_historical_facts",
+                "status": "ok"
+              }
+            ],
+            "expectedTests": [
+              "startup_recovery::empty_startup_is_bounded_idempotent_and_delayed_receipts_refresh_current_view",
+              "startup_recovery::interrupt_approvals_before_context_then_recover_child_commit_without_scheduler_ack",
+              "startup_recovery::second_core_resumes_native_page_after_ack_gap_without_rescanning_original_receipts",
+              "startup_recovery::bounded_issue_samples_do_not_stop_later_valid_records",
+              "startup_recovery::separate_store_owners_converge_without_duplicate_historical_facts",
+              "startup_recovery::retained_page_receipt_follows_a_concurrent_later_checkpoint_instead_of_livelocking",
+              "startup_recovery::completed_context_checkpoint_corruption_is_an_issue_not_completed_or_retry_forever",
+              "startup_recovery::altered_scheduler_cursor_cannot_claim_completion_without_original_receipt"
+            ],
+            "exactNamesPassed": true,
+            "exactSummaryPassed": true,
+            "after": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-startup-recovery-after.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "inputsUnchanged": true
+          },
+          {
+            "name": "strict",
+            "command": [
+              "cargo",
+              "clippy",
+              "--locked",
+              "--target",
+              "aarch64-apple-darwin",
+              "-p",
+              "codeswitch-orchestrator",
+              "-p",
+              "codeswitch-desktop",
+              "--all-targets",
+              "--all-features",
+              "--",
+              "-D",
+              "warnings"
+            ],
+            "pid": 49617,
+            "exitCode": 0,
+            "seconds": 33.579514026641846,
+            "before": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-strict-before.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "log": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-strict.log",
+              "sha256": "f57fba47eff640aee34593ebb166ff83c214f077773662f23eb980a73003261a",
+              "bytes": 913
+            },
+            "after": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-strict-after.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "inputsUnchanged": true
+          },
+          {
+            "name": "fmt",
+            "command": [
+              "cargo",
+              "fmt",
+              "--all",
+              "--",
+              "--check"
+            ],
+            "pid": 49694,
+            "exitCode": 0,
+            "seconds": 2.758089065551758,
+            "before": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-fmt-before.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "log": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-fmt.log",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "after": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-fmt-after.json",
+              "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+              "bytes": 129372
+            },
+            "inputsUnchanged": true
+          }
+        ],
+        "active": null,
+        "allHandlesTerminal": true,
+        "scope": "88 targeted CORE cases then strict/fmt. Synthetic native fixture pipes only; no native qualification or provider experiment.",
+        "final": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-final.json",
+          "sha256": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+          "bytes": 129372
+        },
+        "inputsUnchanged": true,
+        "endedAtUnix": 1789722677.582792
+      }
+    },
+    "native-attempt4": {
+      "report": {
+        "path": "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918.json",
+        "sha256": "d98557c9f66343524cd739313b105a0c9840d53bc8dc25f907ff7ee5644c0a27"
+      },
+      "result": {
+        "status": "passed",
+        "configuration": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-native-verify-config-v5-20260918.json",
+          "sha256": "ec42f9e08e84192f2e55f3fd6bfb5b34d800c9a09ab7d36ed7edc25b1c2aeb16",
+          "bytes": 11664
+        },
+        "driver": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-native-verify-driver-v1-20260918.py",
+          "sha256": "fb9111822149b90695ce43aeff833e653e5d812ff64f95ce23634d0703a31ac7",
+          "bytes": 9330
+        },
+        "inputs": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-native-verify1-inputs-v4-20260918.json",
+          "sha256": "595c6fecb8e3b38a14e6f377a7db0e272d820788f825c5fba68ade785d288adb",
+          "bytes": 134759
+        },
+        "driverPid": 47192,
+        "target": "aarch64-apple-darwin",
+        "environment": {
+          "CARGO_TARGET_DIR": "/tmp/codeswitchos-target",
+          "CARGO_INCREMENTAL": "0",
+          "CARGO_TERM_COLOR": "never",
+          "MACOSX_DEPLOYMENT_TARGET": "14.0"
+        },
+        "helper": {
+          "path": "/tmp/codeswitchos-parallel-20260918-root/worker-tool-scope-native-verify1/apps/desktop/src-tauri/binaries/codeswitch-runner-sidecar-aarch64-apple-darwin",
+          "relativePath": "apps/desktop/src-tauri/binaries/codeswitch-runner-sidecar-aarch64-apple-darwin",
+          "sha256": "031f79b6ca2c8b1e412b7a74be0aaff356c11312477f6380b6ce73503a5a1c8d",
+          "mode": 33216,
+          "bytes": 2974752,
+          "device": 16777231,
+          "inode": 60984907,
+          "source": {
+            "path": "/tmp/codeswitchos-parallel-20260918-root/worker-tool-scope/apps/desktop/src-tauri/binaries/codeswitch-runner-sidecar-aarch64-apple-darwin",
+            "sha256": "031f79b6ca2c8b1e412b7a74be0aaff356c11312477f6380b6ce73503a5a1c8d"
+          },
+          "setup": {
+            "path": "/tmp/codeswitchos-worker-tool-scope-verification-setup-20260918.json",
+            "sha256": "8d3f40ce418fee3637dc8b0acfb9c4c7f6bd8f21612bc062449fd8660f5c9c65"
+          }
+        },
+        "steps": [
+          {
+            "name": "clean",
+            "command": [
+              "cargo",
+              "clean",
+              "--target",
+              "aarch64-apple-darwin",
+              "-p",
+              "codeswitch-orchestrator",
+              "-p",
+              "codeswitch-desktop"
+            ],
+            "pid": 47194,
+            "exitCode": 0,
+            "seconds": 0.7256298065185547,
+            "before": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918-clean-before.json",
+              "sha256": "7168f315e20688e1aed145160bab4053a5a400c01f245570c48240167b6f2b9e",
+              "bytes": 129147
+            },
+            "log": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918-clean.log",
+              "sha256": "c76c86079348029dbead48267f347ac1468720c39e6c3b53706f57c79df29259",
+              "bytes": 38
+            },
+            "after": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918-clean-after.json",
+              "sha256": "7168f315e20688e1aed145160bab4053a5a400c01f245570c48240167b6f2b9e",
+              "bytes": 129147
+            },
+            "inputsUnchanged": true
+          },
+          {
+            "name": "native-tests",
+            "command": [
+              "cargo",
+              "test",
+              "--locked",
+              "--target",
+              "aarch64-apple-darwin",
+              "-p",
+              "codeswitch-desktop",
+              "--lib",
+              "worker_tool_scope::tests::",
+              "--",
+              "--test-threads=1",
+              "--show-output"
+            ],
+            "pid": 47196,
+            "exitCode": 0,
+            "seconds": 49.567830085754395,
+            "before": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918-native-tests-before.json",
+              "sha256": "7168f315e20688e1aed145160bab4053a5a400c01f245570c48240167b6f2b9e",
+              "bytes": 129147
+            },
+            "log": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918-native-tests.log",
+              "sha256": "1c4183d137e8d4f9a2481705a6f7c1d65f2af9216a2635dcb9b682c4e399fe0c",
+              "bytes": 4522
+            },
+            "actualTests": [
+              {
+                "name": "worker_tool_scope::tests::abandoned_mutation_keeps_lock_and_permit_while_status_and_exact_lookup_remain_independent",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::abandoned_read_retains_lock_and_read_permit_without_excluding_recovery",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::absence_sampled_before_any_operation_cannot_settle_a_new_same_command_attempt",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::durable_ack_can_be_recovered_while_original_worker_still_retains_its_permit",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::encrypted_scope_journey_exports_actual_native_wire",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::failed_worker_redacts_errors_and_requires_exact_absence_before_another_save",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::malformed_scope_is_refused_before_native_mutation_retention",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::native_wire_bounds_count_escaped_utf8_and_reject_unsafe_integer_tokens",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::oversized_read_response_is_refused_and_releases_its_original_permit",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::panic_unwind_releases_original_lock_and_permit_without_claiming_absence",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::queued_shutdown_prevents_service_entry_and_keeps_exact_uncertain_status",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::receipt_from_different_original_request_is_refused_by_native_boundary",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::renderer_cannot_supply_actor_qualification_or_executable_authority",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::replaced_core_refuses_original_queued_mutation_without_a_scope_record",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::restart_conflict_is_authenticated_rejection_and_does_not_block_a_later_valid_save",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::same_command_changed_payload_cannot_recover_or_replace_original_scope",
+                "status": "ok"
+              },
+              {
+                "name": "worker_tool_scope::tests::stale_absence_cannot_settle_a_new_completed_exact_retry",
+                "status": "ok"
+              }
+            ],
+            "expectedTests": [
+              "worker_tool_scope::tests::abandoned_mutation_keeps_lock_and_permit_while_status_and_exact_lookup_remain_independent",
+              "worker_tool_scope::tests::abandoned_read_retains_lock_and_read_permit_without_excluding_recovery",
+              "worker_tool_scope::tests::absence_sampled_before_any_operation_cannot_settle_a_new_same_command_attempt",
+              "worker_tool_scope::tests::durable_ack_can_be_recovered_while_original_worker_still_retains_its_permit",
+              "worker_tool_scope::tests::encrypted_scope_journey_exports_actual_native_wire",
+              "worker_tool_scope::tests::failed_worker_redacts_errors_and_requires_exact_absence_before_another_save",
+              "worker_tool_scope::tests::malformed_scope_is_refused_before_native_mutation_retention",
+              "worker_tool_scope::tests::native_wire_bounds_count_escaped_utf8_and_reject_unsafe_integer_tokens",
+              "worker_tool_scope::tests::oversized_read_response_is_refused_and_releases_its_original_permit",
+              "worker_tool_scope::tests::panic_unwind_releases_original_lock_and_permit_without_claiming_absence",
+              "worker_tool_scope::tests::queued_shutdown_prevents_service_entry_and_keeps_exact_uncertain_status",
+              "worker_tool_scope::tests::receipt_from_different_original_request_is_refused_by_native_boundary",
+              "worker_tool_scope::tests::renderer_cannot_supply_actor_qualification_or_executable_authority",
+              "worker_tool_scope::tests::replaced_core_refuses_original_queued_mutation_without_a_scope_record",
+              "worker_tool_scope::tests::restart_conflict_is_authenticated_rejection_and_does_not_block_a_later_valid_save",
+              "worker_tool_scope::tests::same_command_changed_payload_cannot_recover_or_replace_original_scope",
+              "worker_tool_scope::tests::stale_absence_cannot_settle_a_new_completed_exact_retry"
+            ],
+            "exactNamesPassed": true,
+            "exactSummaryPassed": true,
+            "after": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918-native-tests-after.json",
+              "sha256": "7168f315e20688e1aed145160bab4053a5a400c01f245570c48240167b6f2b9e",
+              "bytes": 129147
+            },
+            "inputsUnchanged": true
+          }
+        ],
+        "active": null,
+        "allHandlesTerminal": true,
+        "wire": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918.wire.json",
+          "sha256": "c5a6d39ad11a48ddc6d340f1f00c1d85736cbc1640a3a8734a05022ba0e28fdc",
+          "bytes": 84608,
+          "caseCount": 15,
+          "sourceTest": "worker_tool_scope::tests::encrypted_scope_journey_exports_actual_native_wire",
+          "nativeTestsPassed": 17
+        },
+        "scope": "Native seventeen-case test phase only; no native qualification, provider, GUI, mount, or packaged application execution",
+        "final": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918-final.json",
+          "sha256": "7168f315e20688e1aed145160bab4053a5a400c01f245570c48240167b6f2b9e",
+          "bytes": 129147
+        },
+        "inputsUnchanged": true,
+        "endedAtUnix": 1789721882.3748538
+      }
+    },
+    "frontend-attempt2": {
+      "report": {
+        "path": "/tmp/codeswitchos-worker-tool-scope-frontend-attempt2-20260918.json",
+        "sha256": "576cfa8ec53913a21c91424828f658ab472e2c7d7110d58cb1e38964899e5a8b"
+      },
+      "result": {
+        "status": "passed",
+        "configuration": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-frontend-final-config-v3-20260918.json",
+          "sha256": "4d89b6aa0b7129e357b8025cf662c366109e08d06a9facb765b2174a0ebbe1e9"
+        },
+        "driver": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-frontend-driver-v3-20260918.py",
+          "sha256": "78cc19322072c5daf0e848d7d6f8338b8951f571d3c1b75eab592031cdf2ff90"
+        },
+        "driverPid": 49714,
+        "inputs": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-frontend-final-config-v1-20260918-inputs.json",
+          "sha256": "9bf01f4c6136861502e4703eb3ab54e1494b3cae42567f7fc814b95eb3a0d957"
+        },
+        "before": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-frontend-attempt2-20260918-before.json",
+          "sha256": "9bf01f4c6136861502e4703eb3ab54e1494b3cae42567f7fc814b95eb3a0d957"
+        },
+        "plan": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-frontend-remaining52-plan-v1-20260918.json",
+          "sha256": "06ec50a1bb4257cb8d121e81897266c7f92f38551f73485c940cd60219ab2f62"
+        },
+        "expectedCases": 52,
+        "carried": {
+          "report": {
+            "path": "/tmp/codeswitchos-worker-tool-scope-frontend-attempt1-20260918.json",
+            "sha256": "3bf1651481d743e446558640238e2dbab901fceee0cfd8ea71919bfeae58a6e5"
+          },
+          "json": {
+            "path": "/tmp/codeswitchos-worker-tool-scope-frontend-attempt1-20260918-vitest.json",
+            "sha256": "ad3c3ac86be0de553a8b84c2c2ac7d38561325c5e8efbbe15e6b28bac5162f2a"
+          },
+          "log": {
+            "path": "/tmp/codeswitchos-worker-tool-scope-frontend-attempt1-20260918-frontend.log",
+            "sha256": "88afb2e8b7508ec4949fc0a5f2b628979b22d3e81b17631d1c1ded5c5c31bea3"
+          },
+          "names": [
+            "signing diagnostics before encrypted startup allows only explicit single-flight inspection while storage is waiting, including after navigation",
+            "signing diagnostics before encrypted startup keeps failed-startup inspection independent of database retry and preserves a verified result after read failure",
+            "signing diagnostics before encrypted startup discards a startup-panel reply after storage opens without automatically inspecting again",
+            "signing diagnostics before encrypted startup does not expose the native startup diagnostic in browser preview",
+            "project coordination UI lets the user discard an unapproved draft and start a new objective",
+            "project coordination UI keeps a newer committed plan when an earlier refresh response arrives late",
+            "project coordination UI keeps workers idle until the user confirms the exact simulated plan",
+            "project coordination UI keeps queued context stale, separates materialization, and fences stop after active recovery",
+            "project coordination UI searches evidence and combines the search with kind filtering",
+            "project coordination UI retries failed native initialization explicitly without a browser storage fallback",
+            "project coordination UI keeps navigation responsive during unlock, polls without overlap and loads state only when ready",
+            "project coordination UI discards a startup reply after unmount without polling or loading a snapshot",
+            "project coordination UI labels installed runtimes as separate from execution eligibility",
+            "native team workspace application placement replaces native simulation controls with the selected production team",
+            "native team workspace application placement connects an exact roster recipient to Context while preserving imported-history inspection",
+            "native team workspace application placement keeps the browser simulation explicitly labeled and independent of production reads",
+            "worker tool scope application placement connects the selected project to explicit scope choices without preparing a turn",
+            "native worker input preparation keeps explicit tool scope inspection separate from unavailable worker preparation",
+            "native worker input preparation does not queue a request without independently qualified configuration",
+            "native worker input preparation retains one exact request across a lost reply and navigation",
+            "native worker input preparation navigation during a pending reply cannot create a second preparation",
+            "native worker input preparation an old status across navigation cannot reopen preparation after a receipt",
+            "native worker input preparation a delayed queued reply preserves a terminal owner snapshot",
+            "worker tool scope original Rust wire consumes every original native case byte-for-byte through the strict boundary",
+            "worker tool scope original Rust wire preserves replaced revoked and paged original evidence without qualification",
+            "worker tool scope original Rust wire keeps restart historical acknowledgment conflict and absence distinct",
+            "worker tool scope strict validation accepts conditional User choices and SHA snapshot identity without qualification",
+            "worker tool scope strict validation rejects UUID snapshot substitution and mismatched current identity",
+            "worker tool scope strict validation requires explicit null fields and rejects unknown authority fields",
+            "worker tool scope strict validation binds save availability to actual binding and requires bounded assignment label",
+            "worker tool scope strict validation keeps revoke available for original active scope after eligibility loss",
+            "worker tool scope strict validation rejects empty rules and enforces exact canonical file choices and byte bounds",
+            "worker tool scope strict validation rejects unsafe counters and mismatched nullable account pairs",
+            "worker tool scope strict validation binds receipt revision source and full original request without a lifetime64 cap",
+            "worker tool scope strict validation reserves the final safe revision for revocation without imposing a lifetime count",
+            "worker tool scope strict validation allows duplicate annotation only while rejecting same-revision changed receipt",
+            "worker tool scope strict validation requires literal null lookup absence and every native envelope field",
+            "worker tool scope strict validation distinguishes authenticated same-command conflict from changed-request success",
+            "worker tool scope strict validation rejects verified absence paired with running receipt or conflict facts",
+            "worker tool scope strict validation validates original history pins and refuses cursor repetition or duplicate revisions",
+            "worker tool scope strict validation rejects raw pages beyond requested row count and history-only authority flags"
+          ],
+          "count": 41,
+          "preservedForkStartupErrors": [
+            "/private/tmp/codeswitchos-parallel-20260918-root/worker-tool-scope-ui-verify1/apps/desktop/src/worker-tool-scope-owner.test.ts",
+            "/private/tmp/codeswitchos-parallel-20260918-root/worker-tool-scope-ui-verify1/apps/desktop/src/api.test.ts",
+            "/private/tmp/codeswitchos-parallel-20260918-root/worker-tool-scope-ui-verify1/apps/desktop/src/WorkerToolScope.test.tsx"
+          ]
+        },
+        "carriedTypeScript": {
+          "report": {
+            "path": "/tmp/codeswitchos-worker-tool-scope-typescript-attempt1-20260918.json",
+            "sha256": "fe4d8d997167c0ca018849b7f64c3014c780373b26ca112ebcc895323c2a0035"
+          },
+          "log": {
+            "path": "/tmp/codeswitchos-worker-tool-scope-typescript-attempt1-20260918.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "command": [
+            "/opt/homebrew/bin/node",
+            "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/typescript@5.9.3/node_modules/typescript/bin/tsc",
+            "--noEmit"
+          ],
+          "exitCode": 0,
+          "inputsUnchanged": true
+        },
+        "expectedCombinedCases": 93,
+        "pool": "threads",
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-ui-checkpoint-v4-20260918.json",
+          "sha256": "c61f2fc7157a83a8872be5635f61421d02294bf379cf9219e2010f9d5d3391be"
+        },
+        "nativeReport": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918.json",
+          "sha256": "d98557c9f66343524cd739313b105a0c9840d53bc8dc25f907ff7ee5644c0a27"
+        },
+        "wire": {
+          "source": "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918.wire.json",
+          "sha256": "c5a6d39ad11a48ddc6d340f1f00c1d85736cbc1640a3a8734a05022ba0e28fdc",
+          "destination": "apps/desktop/src/__fixtures__/worker-tool-scope-wire.json",
+          "sourceTest": "worker_tool_scope::tests::encrypted_scope_journey_exports_actual_native_wire"
+        },
+        "steps": [
+          {
+            "name": "frontend",
+            "command": [
+              "/opt/homebrew/bin/node",
+              "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+              "run",
+              "src/worker-tool-scope-owner.test.ts",
+              "src/WorkerToolScope.test.tsx",
+              "src/api.test.ts",
+              "--pool=threads",
+              "--maxWorkers=1",
+              "--no-file-parallelism",
+              "--reporter=verbose",
+              "--reporter=json",
+              "--outputFile.json=/tmp/codeswitchos-worker-tool-scope-frontend-attempt2-20260918-vitest.json"
+            ],
+            "exitCode": 0,
+            "seconds": 60.972,
+            "log": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-frontend-attempt2-20260918-frontend.log",
+              "sha256": "4194912be17cd783d9aef31067b0b1db707b8563ad4da57f9a08c015c6cccd70"
+            },
+            "inputsUnchanged": true,
+            "json": {
+              "path": "/tmp/codeswitchos-worker-tool-scope-frontend-attempt2-20260918-vitest.json",
+              "sha256": "de0e3af5b1809247912dd758957b14d000f04f92ce1326d4814cad12086f5697"
+            },
+            "actualNamedResults": {
+              "/private/tmp/codeswitchos-parallel-20260918-root/worker-tool-scope-ui-verify1/apps/desktop/src/WorkerToolScope.test.tsx": [
+                {
+                  "name": "worker tool scope explicit controls requires explicit inspection and no-default choices before separate review and save",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope explicit controls invalidates reviewed choices on any form edit and keeps file operations explicit",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope explicit controls retains original intent across remount and keeps recovery independent of a hung save",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope explicit controls restores focus only when explicitly finishing the focused recovery control",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope explicit controls background receipt and failed recovery never steal user focus",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope explicit controls requires separate explicit revocation for original scope after project eligibility loss",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope explicit controls does not present earlier verified absence as current while an exact retry is pending",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope explicit controls displays authenticated assignment labels and distinguishes paged historical revisions",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope explicit controls displays conflict as rejected original evidence without changed-request success",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope explicit controls invalidates editable choices on navigation and fresh binding replacement",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope explicit controls shows browser capability absence without invoking native or simulated saves",
+                  "status": "passed"
+                }
+              ],
+              "/private/tmp/codeswitchos-parallel-20260918-root/worker-tool-scope-ui-verify1/apps/desktop/src/api.test.ts": [
+                {
+                  "name": "native IPC boundary marshals tool scope reads changes and recovery with only the exact request wrapper",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary marshals recovery assessments and exact cancellation without renderer authority",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary reads original-project diffs using selection and entry identities, never renderer paths",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary reads background context status without starting work or falling back to a demo owner",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary keeps production context reads explicit and preserves native failures without demo authority",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary uses typed bounded inbox operations without inventing author or delivery authority",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary inspects the native Codex installation only when explicitly requested without input authority",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary reads bounded worker history without supplying actors or execution requests",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary does not replace failed worker history with demo or executable records",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary keeps worker preparation and confirmation separate with exact retry identities",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary routes workspace preparation and stop as exact typed intent without paths or authority",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary routes exact typed tool decisions and bounded read-only history without an actor",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary reads recovery and retries its core-owned command without accepting authority or a replacement ID",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary sends snapshot capture with exact paths, project/selection guard and stable retry identity",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary sends production plan intent with stable command identity and exact approval without an actor",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary keeps context preview read-only and binds it to an exact project revision",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary keeps connection inspection read-only and sends exact preview bindings on separate registry mutations",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary uses read-only startup status and an explicit background retry without requesting a snapshot",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary binds each user mutation to a revision and a distinct command identity",
+                  "status": "passed"
+                },
+                {
+                  "name": "native IPC boundary propagates native failure and never silently switches to browser fixtures",
+                  "status": "passed"
+                }
+              ],
+              "/private/tmp/codeswitchos-parallel-20260918-root/worker-tool-scope-ui-verify1/apps/desktop/src/worker-tool-scope-owner.test.ts": [
+                {
+                  "name": "worker tool scope retained owner reads only explicitly and fences editing after project navigation",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner accepts a valid context retry while the original read never settles",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner does not let a late old read overwrite a newer error or navigate back",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner bounds each physical read lane across invalidation and preserves an independent retry",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner retains an original mutation through navigation and permits independent lookup and status",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner recovers exact persisted receipt with null native owner without claiming worker completion",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner bounds actual mutation promises across repeated receipt recovery and Finish",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner bounds abandoned recovery waits across Finish without blocking the other lane",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner independently accepts status while both receipt lookups remain unresolved",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner independently accepts exact receipt while both native status reads remain unresolved",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner retries identical requests only after terminal failure and current verified absence",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner allows repeated exact retries after Busy without inventing an unseen native epoch",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner retries after broker-slot replacement without lowering a previously observed epoch floor",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner refuses old verified absence during retry and after its rejection",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner rejects same-revision native status substitution and preserves prior evidence",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner settles authenticated conflict as rejection while preserving the changed request",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner keeps malformed absence and wrong-request recovery from retiring intent",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner enforces receipt floor on stale context and allows later exact head",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner revokes exact original binding after current eligibility and project selection change",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner retains one history page and exact next cursor while rejecting gaps",
+                  "status": "passed"
+                },
+                {
+                  "name": "worker tool scope retained owner keeps recovery identity across owner remount and disables browser operations",
+                  "status": "passed"
+                }
+              ]
+            },
+            "exactNamesMatched": true,
+            "allCasesPassed": true,
+            "exactCountersPassed": true
+          }
+        ],
+        "active": null,
+        "allHandlesTerminal": true,
+        "after": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-frontend-attempt2-20260918-after.json",
+          "sha256": "9bf01f4c6136861502e4703eb3ab54e1494b3cae42567f7fc814b95eb3a0d957"
+        },
+        "inputsUnchanged": true,
+        "exitCode": 0,
+        "combinedPassingCases": 93
+      }
+    },
+    "typescript-attempt1": {
+      "report": {
+        "path": "/tmp/codeswitchos-worker-tool-scope-typescript-attempt1-20260918.json",
+        "sha256": "fe4d8d997167c0ca018849b7f64c3014c780373b26ca112ebcc895323c2a0035"
+      },
+      "result": {
+        "sourceConfiguration": "/tmp/codeswitchos-worker-tool-scope-frontend-final-config-v1-20260918.json",
+        "inputs": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-frontend-final-config-v1-20260918-inputs.json",
+          "sha256": "9bf01f4c6136861502e4703eb3ab54e1494b3cae42567f7fc814b95eb3a0d957"
+        },
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/typescript@5.9.3/node_modules/typescript/bin/tsc",
+          "--noEmit"
+        ],
+        "cwd": "/tmp/codeswitchos-parallel-20260918-root/worker-tool-scope-ui-verify1/apps/desktop",
+        "driverPid": 49173,
+        "status": "passed",
+        "allHandlesTerminal": true,
+        "pid": 49174,
+        "exitCode": 0,
+        "inputsUnchanged": true,
+        "seconds": 13.081974029541016,
+        "log": {
+          "path": "/tmp/codeswitchos-worker-tool-scope-typescript-attempt1-20260918.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  },
+  "distinctCases": {
+    "rust": 105,
+    "frontend": 93
+  },
+  "rustCaseNames": [
+    "approval_desktop::desktop_owner_routes_real_approve_deny_stop_and_keeps_only_redacted_history",
+    "approval_desktop::general_stop_cancels_actual_helper_without_an_approval_and_retains_unknown_effects",
+    "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+    "managed::a_path_only_admission_service_cannot_claim_a_managed_permit_or_recreate_its_receipt",
+    "managed::claimed_managed_writes_recheck_current_plan_account_profile_policy_capacity_and_core",
+    "managed::claimed_write_guard_blocks_separate_store_revocation_until_the_bounded_write_finishes",
+    "managed::delivered_context_does_not_allow_an_unclaimed_managed_turn_to_submit",
+    "managed::managed_admission_claim_and_each_delivery_phase_retain_exact_workspace_authority",
+    "managed::managed_claimed_writes_reject_replaced_directory_missing_mount_and_shared_cancellation",
+    "managed::managed_prepare_requires_exact_project_assignment_workspace_and_physical_writer_scope",
+    "managed::managed_workspace_revision_changes_fence_prepare_admit_claim_and_claimed_writes",
+    "managed::managed_wrapper_rejects_another_store_or_supervisor_subject",
+    "managed::native_preflight_allows_database_progress_and_rechecks_revocation_before_claim_or_write",
+    "native_approvals::buffered_native_invalidation_after_user_decision_is_polled_before_reply_preparation_or_write",
+    "native_approvals::decision_poll_persistence_failure_stops_before_any_response_and_retains_resolution",
+    "native_approvals::failed_initial_request_commit_retains_inspected_identity_and_records_interrupted_request",
+    "native_approvals::lost_written_ack_preserves_exact_late_facts_without_resending_approved_effect",
+    "native_approvals::managed_user_approve_deny_and_stop_preserve_separate_delivery_and_effect_facts",
+    "native_approvals::managed_wait_expiry_and_account_revocation_stop_without_native_reply",
+    "native_approvals::opt_in_does_not_supply_a_missing_qualified_tool_ceiling",
+    "native_worker::bridge_general_stop_after_admission_needs_no_tool_prompt",
+    "native_worker::bridge_rechecks_account_and_exact_configuration_before_any_model_input",
+    "native_worker::bridge_rejects_missing_or_foreign_exact_frame_consent_without_sending_input",
+    "native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects",
+    "native_worker::bridge_stop_is_available_during_silent_handshake_and_before_or_after_preview",
+    "native_worker::delayed_startup_notification_rejects_consent_wait_and_keeps_original_frame",
+    "native_worker::pinned_startup_suppression_allows_preparation_without_sending_model_input",
+    "native_worker::prepared_bridge_retains_exact_frame_for_fresh_acknowledgment_and_one_submission",
+    "native_worker::retained_before_commit_failure_keeps_exact_pending_observation_without_replay",
+    "native_worker::retained_completed_turn_is_terminal_evidence_without_writer_release",
+    "native_worker::retained_expired_confirmation_keeps_original_owner_without_input_or_rearm",
+    "native_worker::retained_lost_ack_keeps_exact_pending_observation_without_replay",
+    "native_worker::setup_history_rejects_latest_projection_tampering_and_keeps_original_receipts",
+    "native_worker::startup_notification_despite_opt_out_rejects_setup_without_retry_or_turn",
+    "startup_recovery::altered_scheduler_cursor_cannot_claim_completion_without_original_receipt",
+    "startup_recovery::bounded_issue_samples_do_not_stop_later_valid_records",
+    "startup_recovery::completed_context_checkpoint_corruption_is_an_issue_not_completed_or_retry_forever",
+    "startup_recovery::empty_startup_is_bounded_idempotent_and_delayed_receipts_refresh_current_view",
+    "startup_recovery::interrupt_approvals_before_context_then_recover_child_commit_without_scheduler_ack",
+    "startup_recovery::retained_page_receipt_follows_a_concurrent_later_checkpoint_instead_of_livelocking",
+    "startup_recovery::second_core_resumes_native_page_after_ack_gap_without_rescanning_original_receipts",
+    "startup_recovery::separate_store_owners_converge_without_duplicate_historical_facts",
+    "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+    "tool_approvals::approval_projection_revision_dispatch_and_admission_tampering_fail_closed",
+    "tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope",
+    "tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply",
+    "tool_approvals::changed_qualified_workspace_revision_blocks_enrollment_before_any_ceiling_is_written",
+    "tool_approvals::committed_claim_with_lost_ack_never_returns_a_replacement_permit",
+    "tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent",
+    "tool_approvals::deny_needs_no_positive_ceiling_and_stop_never_prepares_a_native_response",
+    "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+    "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+    "tool_approvals::legacy_exact_policy_serialization_and_command_receipt_digest_remain_compatible",
+    "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+    "tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms",
+    "tool_approvals::observed_request_bound_and_elapsed_deadline_cannot_be_reset_by_reinspection",
+    "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+    "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+    "tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty",
+    "tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser",
+    "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+    "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+    "tool_approvals::restarted_core_interrupts_requests_and_never_remints_claim_or_replays_response",
+    "tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt",
+    "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+    "tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply",
+    "worker_tool_scope::tests::abandoned_mutation_keeps_lock_and_permit_while_status_and_exact_lookup_remain_independent",
+    "worker_tool_scope::tests::abandoned_read_retains_lock_and_read_permit_without_excluding_recovery",
+    "worker_tool_scope::tests::absence_sampled_before_any_operation_cannot_settle_a_new_same_command_attempt",
+    "worker_tool_scope::tests::absent_lookup_requires_original_job_identity_and_authentic_current_scope_head",
+    "worker_tool_scope::tests::captured_absence_cas_rejects_second_fresh_user_command_without_partial_inventory",
+    "worker_tool_scope::tests::durable_ack_can_be_recovered_while_original_worker_still_retains_its_permit",
+    "worker_tool_scope::tests::encrypted_scope_journey_exports_actual_native_wire",
+    "worker_tool_scope::tests::exact_ack_reopens_after_core_replacement_without_restoring_editability",
+    "worker_tool_scope::tests::failed_worker_redacts_errors_and_requires_exact_absence_before_another_save",
+    "worker_tool_scope::tests::fault_before_commit_is_absent_and_lost_ack_is_exact_original_without_second_event",
+    "worker_tool_scope::tests::forged_binding_and_empty_or_oversized_rules_never_commit_scope",
+    "worker_tool_scope::tests::history_cursor_pins_original_upper_head_across_new_replacements_and_other_jobs",
+    "worker_tool_scope::tests::history_paging_has_no_sixty_four_mutation_limit_and_final_safe_step_is_only_revoke",
+    "worker_tool_scope::tests::journaled_user_scope_is_conditional_and_does_not_enroll_or_qualify",
+    "worker_tool_scope::tests::malformed_scope_is_refused_before_native_mutation_retention",
+    "worker_tool_scope::tests::native_wire_bounds_count_escaped_utf8_and_reject_unsafe_integer_tokens",
+    "worker_tool_scope::tests::original_command_conflict_is_typed_but_corrupted_or_missing_proof_is_not_conflict_or_absence",
+    "worker_tool_scope::tests::oversized_read_response_is_refused_and_releases_its_original_permit",
+    "worker_tool_scope::tests::panic_unwind_releases_original_lock_and_permit_without_claiming_absence",
+    "worker_tool_scope::tests::queued_shutdown_prevents_service_entry_and_keeps_exact_uncertain_status",
+    "worker_tool_scope::tests::raw_rule_parser_rejects_duplicate_noncanonical_unknown_and_missing_fields",
+    "worker_tool_scope::tests::receipt_from_different_original_request_is_refused_by_native_boundary",
+    "worker_tool_scope::tests::renderer_cannot_supply_actor_qualification_or_executable_authority",
+    "worker_tool_scope::tests::replace_identical_rules_advances_identity_and_old_exact_ack_stays_original",
+    "worker_tool_scope::tests::replaced_core_refuses_original_queued_mutation_without_a_scope_record",
+    "worker_tool_scope::tests::restart_conflict_is_authenticated_rejection_and_does_not_block_a_later_valid_save",
+    "worker_tool_scope::tests::returning_to_original_conversation_binds_current_selection_for_fresh_save_and_replace",
+    "worker_tool_scope::tests::revoke_survives_original_plan_eligibility_loss_and_exact_saved_ack_is_historical",
+    "worker_tool_scope::tests::same_command_changed_payload_cannot_recover_or_replace_original_scope",
+    "worker_tool_scope::tests::saved_scope_record_version_command_and_event_are_atomically_project_owned",
+    "worker_tool_scope::tests::stale_absence_cannot_settle_a_new_completed_exact_retry",
+    "worker_tool_scope::tests::valid_shaped_head_rollback_cannot_override_latest_original_scope",
+    "worker_turn_desktop::bounded_confirmation_expiry_never_acknowledges_or_sends_a_model_turn",
+    "worker_turn_desktop::changed_authority_after_review_cannot_turn_queued_user_intent_into_inference",
+    "worker_turn_desktop::confirmation_rejects_foreign_store_and_renderer_authority_fields",
+    "worker_turn_desktop::confirmation_stop_remains_available_before_consent_and_during_a_promptless_turn",
+    "worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request",
+    "worker_turn_desktop::retained_confirmation_records_exact_user_ack_then_one_native_frame_and_retries_receipt"
+  ],
+  "sourceFiles": [
+    {
+      "path": "crates/orchestrator/src/worker_tool_scope.rs",
+      "baseSha256": null,
+      "sha256": "3b5b14243e70c38c16966ae3fd2242df4351f51b9e4a8eaf9b8b86df2d707976",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-source-20260918/crates/orchestrator/src/worker_tool_scope.rs",
+      "baseSnapshot": null,
+      "integratedSha256": "3b5b14243e70c38c16966ae3fd2242df4351f51b9e4a8eaf9b8b86df2d707976"
+    },
+    {
+      "path": "crates/orchestrator/src/worker_tool_scope_tests.rs",
+      "baseSha256": null,
+      "sha256": "e471e32aa29c74e78f5752d650f7c5be93c788c94cd860d3d2e9fe1fa3fb7d2f",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-source-20260918/crates/orchestrator/src/worker_tool_scope_tests.rs",
+      "baseSnapshot": null,
+      "integratedSha256": "e471e32aa29c74e78f5752d650f7c5be93c788c94cd860d3d2e9fe1fa3fb7d2f"
+    },
+    {
+      "path": "crates/orchestrator/src/tool_approvals.rs",
+      "baseSha256": "8ac0cc58206a422a041ac144d461abedddbbb197b1d29c6ab61bba767d0cc83b",
+      "sha256": "13ed6ddcba0bffa4444cda4a7c2f29fa00ebe64ea50b3d7199323a396199da9f",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-source-20260918/crates/orchestrator/src/tool_approvals.rs",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-base-20260918/crates/orchestrator/src/tool_approvals.rs",
+      "integratedSha256": "13ed6ddcba0bffa4444cda4a7c2f29fa00ebe64ea50b3d7199323a396199da9f"
+    },
+    {
+      "path": "crates/orchestrator/src/workspace_jobs.rs",
+      "baseSha256": "511835ff8210953510f8af10218d5c71d17938f591df0275911ae64db6641630",
+      "sha256": "8c22de31b584464d9ef2d91764246dfdc0e910ae84bffa2f684035d5f98845c0",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-source-20260918/crates/orchestrator/src/workspace_jobs.rs",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-base-20260918/crates/orchestrator/src/workspace_jobs.rs",
+      "integratedSha256": "8c22de31b584464d9ef2d91764246dfdc0e910ae84bffa2f684035d5f98845c0"
+    },
+    {
+      "path": "crates/orchestrator/src/lib.rs",
+      "baseSha256": "baf561d43f6c336aac7f82490ee7cab34932c354496fa9c4a8eedc0c2d60d204",
+      "sha256": "7c28875d175aec3e2acdb10afd83b1c3d91a996e4e168b505d700ecdb7173a62",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-source-20260918/crates/orchestrator/src/lib.rs",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-base-20260918/crates/orchestrator/src/lib.rs",
+      "integratedSha256": "7c28875d175aec3e2acdb10afd83b1c3d91a996e4e168b505d700ecdb7173a62"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "baseSha256": "4d471f9aefe3748262e30913b0ec66df24cd93efad896a8802ea887f27fc6431",
+      "sha256": "240533d7ad602b655250da20fdfc78c0f2a744c22d62ab80f7eca40a63e61deb",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-source-20260918/crates/orchestrator/tests/admission/tool_approvals.rs",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-base-20260918/crates/orchestrator/tests/admission/tool_approvals.rs",
+      "integratedSha256": "240533d7ad602b655250da20fdfc78c0f2a744c22d62ab80f7eca40a63e61deb"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/native_approvals.rs",
+      "baseSha256": "3879d5af7112ecb2b58253b53cdb58ae218555eb2a13a867f79c85e8137bd55d",
+      "sha256": "7ea659e5ec015657dd4bb7fa3e4673d39f93c5a15c83c2d809dbcc07e2ab5b15",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-source-20260918/crates/orchestrator/tests/admission/native_approvals.rs",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-base-20260918/crates/orchestrator/tests/admission/native_approvals.rs",
+      "integratedSha256": "7ea659e5ec015657dd4bb7fa3e4673d39f93c5a15c83c2d809dbcc07e2ab5b15"
+    },
+    {
+      "path": "docs/worker-tool-scope.md",
+      "baseSha256": null,
+      "sha256": "489f62c3d87772d2318fbfcf443d9975e8e2252daef9d609444feef1c6210c1a",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-source-20260918/docs/worker-tool-scope.md",
+      "baseSnapshot": null,
+      "integratedSha256": "0eec9ff28843f0c20e9e8c103a9243a4085dac4426d88ab351d8a344c7f53023"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission.rs",
+      "baseSha256": "d88cbd7f905cc8345d980ad3355199d5ddc9abfe7e8ce0bdef0d96f99221adbe",
+      "sha256": "c3e16bc64ba0cf3904767d3819cd02b066f88694451b61de47eba95595ac4d5b",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-source-20260918/crates/orchestrator/tests/admission.rs",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-base-20260918/crates/orchestrator/tests/admission.rs",
+      "integratedSha256": "c3e16bc64ba0cf3904767d3819cd02b066f88694451b61de47eba95595ac4d5b"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/managed.rs",
+      "baseSha256": "ceadaedf348d6aa67df27abbd1f07a39409489092bc538a2f45c5d6291a3ed5e",
+      "sha256": "e919608cc84d2d67157f8b6f5aa29740f2e0136771ffcac251dcbe7e31423acd",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-source-20260918/crates/orchestrator/tests/admission/managed.rs",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-base-20260918/crates/orchestrator/tests/admission/managed.rs",
+      "integratedSha256": "e919608cc84d2d67157f8b6f5aa29740f2e0136771ffcac251dcbe7e31423acd"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/approval_desktop.rs",
+      "baseSha256": "d048217a74bd87692c32369adce3fbeaed55185aabdfdf3483d49d62f4245b2b",
+      "sha256": "edc083bb7c49bc5d3a4be116ddb64625f3a4269fbe2a53d00e9d44e5e07cd797",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-source-20260918/crates/orchestrator/tests/admission/approval_desktop.rs",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-base-20260918/crates/orchestrator/tests/admission/approval_desktop.rs",
+      "integratedSha256": "edc083bb7c49bc5d3a4be116ddb64625f3a4269fbe2a53d00e9d44e5e07cd797"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/native_worker.rs",
+      "baseSha256": "f636c23666ec7f426fee70d0bd278142c02e932052bf2124e759ba29f91b4040",
+      "sha256": "27ea5bb438fe3c5c67dec73d86137e66fd3b57c2aa88d5ebdfbced554587ee39",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-source-20260918/crates/orchestrator/tests/admission/native_worker.rs",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-base-20260918/crates/orchestrator/tests/admission/native_worker.rs",
+      "integratedSha256": "27ea5bb438fe3c5c67dec73d86137e66fd3b57c2aa88d5ebdfbced554587ee39"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/worker_turn_desktop.rs",
+      "baseSha256": "bdc6da4e21227bf8c53653afff1a3b4e8602587c61acac5cd8aabe6006e03593",
+      "sha256": "6215c4479797156b7d2a41cac8b215deda7442e60bec88c1c2fe85d486992093",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-source-20260918/crates/orchestrator/tests/admission/worker_turn_desktop.rs",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-base-20260918/crates/orchestrator/tests/admission/worker_turn_desktop.rs",
+      "integratedSha256": "6215c4479797156b7d2a41cac8b215deda7442e60bec88c1c2fe85d486992093"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/startup_recovery.rs",
+      "baseSha256": "e87521255bb4bfea32bcce4bafc9fe797b9f5bbfec41663ee813093bc1dc3381",
+      "sha256": "bda40e0ad88d193be4f5ae7a3ec66969b96f10bd0c701b3780e8fdff32a010b1",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-source-20260918/crates/orchestrator/tests/admission/startup_recovery.rs",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-base-20260918/crates/orchestrator/tests/admission/startup_recovery.rs",
+      "integratedSha256": "bda40e0ad88d193be4f5ae7a3ec66969b96f10bd0c701b3780e8fdff32a010b1"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_check_selection_tests.rs",
+      "baseSha256": "874d0e09f5103af6ea19b4ea7425fe2e3b79f5162d8226117d46963391f6cdac",
+      "sha256": "dbdc161b611650cb3d4fd23cad4b2d38b4c86f45ce1d67e42dd936eceac0338b",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-source-20260918/crates/orchestrator/src/integration_check_selection_tests.rs",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v1-base-20260918/crates/orchestrator/src/integration_check_selection_tests.rs",
+      "integratedSha256": "dbdc161b611650cb3d4fd23cad4b2d38b4c86f45ce1d67e42dd936eceac0338b"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_checks.rs",
+      "baseSha256": "a6deec80e35c139a28f331c92126f6217037399f7b116b4d7ee20ba2be463b7c",
+      "sha256": "aa6bbaabbe760d1fdf18c0d9ceea2617a8ec8fea7c1b03268b04532d0de2779f",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v2-source-20260918/crates/orchestrator/src/integration_checks.rs",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-core-final-v2-base-20260918/crates/orchestrator/src/integration_checks.rs",
+      "integratedSha256": "aa6bbaabbe760d1fdf18c0d9ceea2617a8ec8fea7c1b03268b04532d0de2779f"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/worker_tool_scope.rs",
+      "baseSha256": null,
+      "sha256": "ad4e8bfdefb566bff0270ac65a43f7cbb8f2e8d7f54c1c534643ffd914595504",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-native-source-v3-20260918/apps/desktop/src-tauri/src/worker_tool_scope.rs",
+      "integratedSha256": "ad4e8bfdefb566bff0270ac65a43f7cbb8f2e8d7f54c1c534643ffd914595504"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+      "baseSha256": null,
+      "sha256": "5ab69ca38607d8bda3f821775f70e44a926449f2b2eb96560f96c5d48beca4f5",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-native-source-v3-20260918/apps/desktop/src-tauri/src/worker_tool_scope_tests.rs",
+      "integratedSha256": "5ab69ca38607d8bda3f821775f70e44a926449f2b2eb96560f96c5d48beca4f5"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "baseSha256": "90081a763ee1c57352a419844908e4924ef02528b8d3091f624f857a78199fa8",
+      "sha256": "3242a76ec60a5f7ffc8733bce07245744054dae90a2db73521af23a308ce9192",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-native-source-v3-20260918/apps/desktop/src-tauri/src/lib.rs",
+      "integratedSha256": "3242a76ec60a5f7ffc8733bce07245744054dae90a2db73521af23a308ce9192"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/recovery.rs",
+      "baseSha256": "c2af597c10730b229bacfdebcd2dbb40822501eba24150e94017c81fbc66bcff",
+      "sha256": "0bdc23d3fc7db8e75633fc7820addef57c959bedd17894f0ab79d84f03e525e2",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-native-source-v3-20260918/apps/desktop/src-tauri/src/recovery.rs",
+      "integratedSha256": "0bdc23d3fc7db8e75633fc7820addef57c959bedd17894f0ab79d84f03e525e2"
+    },
+    {
+      "path": "packages/shared/src/index.ts",
+      "baseSha256": "05be8d01b94d5a0204db754b048404407c5b2ad55e130a20003a231f5ab48d52",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-ui-base-20260918/packages/shared/src/index.ts",
+      "sha256": "d2c10677baa07f7d54e0b6013726ff795db9b733460a7e98bc61976365438bd1",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/packages/shared/src/index.ts",
+      "integratedSha256": "d2c10677baa07f7d54e0b6013726ff795db9b733460a7e98bc61976365438bd1"
+    },
+    {
+      "path": "packages/shared/src/worker-tool-scope.ts",
+      "baseSha256": null,
+      "baseSnapshot": null,
+      "sha256": "8267394c1b0fb97b842ab8539cd7d9548056b20438fb67dd7628f686ea84df30",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/packages/shared/src/worker-tool-scope.ts",
+      "integratedSha256": "8267394c1b0fb97b842ab8539cd7d9548056b20438fb67dd7628f686ea84df30"
+    },
+    {
+      "path": "apps/desktop/src/api.ts",
+      "baseSha256": "7f27eb02a942885b21171881ebda77ac0878f0c59c04bbf92c43c383b2ed2628",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-ui-base-20260918/apps/desktop/src/api.ts",
+      "sha256": "d9a909d9d73312d272b5fb71e92f3a6be7b6c103a46c35e3eb0d41a0becf14c9",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/apps/desktop/src/api.ts",
+      "integratedSha256": "d9a909d9d73312d272b5fb71e92f3a6be7b6c103a46c35e3eb0d41a0becf14c9"
+    },
+    {
+      "path": "apps/desktop/src/api.test.ts",
+      "baseSha256": "28880f3c0a89003d463ca5e505e56c139d41787c979dbfeaa0e6326ab66813f4",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-ui-base-20260918/apps/desktop/src/api.test.ts",
+      "sha256": "a35a933ee784d9345cdd3df26b5a06034d80b6b27973fa64312baed56946bd4a",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/apps/desktop/src/api.test.ts",
+      "integratedSha256": "a35a933ee784d9345cdd3df26b5a06034d80b6b27973fa64312baed56946bd4a"
+    },
+    {
+      "path": "apps/desktop/src/demo.ts",
+      "baseSha256": "520079331fafead49cb1afd70e9f9f79481e66e2c2df2688c15c879e7a8a6c49",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-ui-base-20260918/apps/desktop/src/demo.ts",
+      "sha256": "5188025a8bcf206a494eb37f7fee3872e84776b0808f1e5b6be8ec09969695ab",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/apps/desktop/src/demo.ts",
+      "integratedSha256": "5188025a8bcf206a494eb37f7fee3872e84776b0808f1e5b6be8ec09969695ab"
+    },
+    {
+      "path": "apps/desktop/src/App.tsx",
+      "baseSha256": "7bcd3f36b590791b1ab81e8be70ba35cc736f23a475053e0591ba9da45080997",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-ui-base-20260918/apps/desktop/src/App.tsx",
+      "sha256": "6e45da6e9357f2f4363fd47a4ed870a87aa90dbeddbdf1a9d1574f7955955a98",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/apps/desktop/src/App.tsx",
+      "integratedSha256": "6e45da6e9357f2f4363fd47a4ed870a87aa90dbeddbdf1a9d1574f7955955a98"
+    },
+    {
+      "path": "apps/desktop/src/App.test.tsx",
+      "baseSha256": "93e493e909bf150df12ae3d222f78db39ecc6232409aa25e547cea7eb0221056",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-ui-base-20260918/apps/desktop/src/App.test.tsx",
+      "sha256": "df3837762caadccf1c44d7fe45af383e3de7aa3f38da25606ee4bcaf1e55bebb",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/apps/desktop/src/App.test.tsx",
+      "integratedSha256": "df3837762caadccf1c44d7fe45af383e3de7aa3f38da25606ee4bcaf1e55bebb"
+    },
+    {
+      "path": "apps/desktop/src/WorkerLaunches.tsx",
+      "baseSha256": "a2c4b58a85d4f6923d9c2d4d663dc42f5e9ab59bb8fe50effac208484e59552c",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-ui-base-20260918/apps/desktop/src/WorkerLaunches.tsx",
+      "sha256": "075cc4d9637f39f1ce9b54f33a6f53f2ffbebe6e1b2f2e0793007af1e9773b88",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/apps/desktop/src/WorkerLaunches.tsx",
+      "integratedSha256": "075cc4d9637f39f1ce9b54f33a6f53f2ffbebe6e1b2f2e0793007af1e9773b88"
+    },
+    {
+      "path": "apps/desktop/src/WorkerLaunches.test.tsx",
+      "baseSha256": "ab357d0a627a01545ab77cdd74ab0fb1b6278b23ec355f3fac115a9a4ca3c569",
+      "baseSnapshot": "/tmp/codeswitchos-worker-tool-scope-ui-base-20260918/apps/desktop/src/WorkerLaunches.test.tsx",
+      "sha256": "63f39c9e3d5a44ce51a576bd0dfdbe27f6b7f90f6ac259aa8a2cf623b857f06e",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/apps/desktop/src/WorkerLaunches.test.tsx",
+      "integratedSha256": "63f39c9e3d5a44ce51a576bd0dfdbe27f6b7f90f6ac259aa8a2cf623b857f06e"
+    },
+    {
+      "path": "apps/desktop/src/WorkerToolScope.tsx",
+      "baseSha256": null,
+      "baseSnapshot": null,
+      "sha256": "d0af3e3cdd5184668298d0cab036d30f729675e4fdf156f44f08a25685d3c3f4",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/apps/desktop/src/WorkerToolScope.tsx",
+      "integratedSha256": "d0af3e3cdd5184668298d0cab036d30f729675e4fdf156f44f08a25685d3c3f4"
+    },
+    {
+      "path": "apps/desktop/src/WorkerToolScope.test.tsx",
+      "baseSha256": null,
+      "baseSnapshot": null,
+      "sha256": "fc3102d84ae901705d98b28b61b811824484c42e15b5277079c180a55d2b75bb",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/apps/desktop/src/WorkerToolScope.test.tsx",
+      "integratedSha256": "fc3102d84ae901705d98b28b61b811824484c42e15b5277079c180a55d2b75bb"
+    },
+    {
+      "path": "apps/desktop/src/worker-tool-scope-owner.ts",
+      "baseSha256": null,
+      "baseSnapshot": null,
+      "sha256": "96555f1d57184da00066e29cd2e80e3047d18881c268abffa1d4f5a3726c0aa8",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/apps/desktop/src/worker-tool-scope-owner.ts",
+      "integratedSha256": "96555f1d57184da00066e29cd2e80e3047d18881c268abffa1d4f5a3726c0aa8"
+    },
+    {
+      "path": "apps/desktop/src/worker-tool-scope-owner.test.ts",
+      "baseSha256": null,
+      "baseSnapshot": null,
+      "sha256": "71036440426fe8bcd4420e38dce1ca6f78c0253938db6c94a244e2170fe7f592",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/apps/desktop/src/worker-tool-scope-owner.test.ts",
+      "integratedSha256": "71036440426fe8bcd4420e38dce1ca6f78c0253938db6c94a244e2170fe7f592"
+    },
+    {
+      "path": "apps/desktop/src/worker-tool-scope-validation.ts",
+      "baseSha256": null,
+      "baseSnapshot": null,
+      "sha256": "7bc6e36ef08f2877da9e1dc6ac7cad5076b608f7e42020f1670e5614e9af627c",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/apps/desktop/src/worker-tool-scope-validation.ts",
+      "integratedSha256": "7bc6e36ef08f2877da9e1dc6ac7cad5076b608f7e42020f1670e5614e9af627c"
+    },
+    {
+      "path": "apps/desktop/src/worker-tool-scope-validation.test.ts",
+      "baseSha256": null,
+      "baseSnapshot": null,
+      "sha256": "bdf45f580a30f04e481c786013c6e1880e6c854e7100223369408414986a1694",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/apps/desktop/src/worker-tool-scope-validation.test.ts",
+      "integratedSha256": "bdf45f580a30f04e481c786013c6e1880e6c854e7100223369408414986a1694"
+    },
+    {
+      "path": "apps/desktop/src/WorkerToolScope.wire.test.ts",
+      "baseSha256": null,
+      "baseSnapshot": null,
+      "sha256": "b5befedbc192a9f57b75eafed7640be070515bee5962c9c3f54af7e12bc3a75b",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/apps/desktop/src/WorkerToolScope.wire.test.ts",
+      "integratedSha256": "b5befedbc192a9f57b75eafed7640be070515bee5962c9c3f54af7e12bc3a75b"
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/worker-tool-scope-wire.json",
+      "baseSha256": null,
+      "baseSnapshot": null,
+      "sha256": "c5a6d39ad11a48ddc6d340f1f00c1d85736cbc1640a3a8734a05022ba0e28fdc",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/apps/desktop/src/__fixtures__/worker-tool-scope-wire.json",
+      "integratedSha256": "c5a6d39ad11a48ddc6d340f1f00c1d85736cbc1640a3a8734a05022ba0e28fdc"
+    },
+    {
+      "path": "docs/worker-tool-scope-desktop.md",
+      "baseSha256": null,
+      "baseSnapshot": null,
+      "sha256": "ff297d3a5fd9c671dabd71ecdf610322b6671775fb31121b693f1b5b34179129",
+      "snapshot": "/tmp/codeswitchos-worker-tool-scope-ui-v5-source-20260918/docs/worker-tool-scope-desktop.md",
+      "integratedSha256": "be02d9ce7720fe3cddfd380f687aee7ee373ecc113fc3b19350785ab9a3220ec"
+    }
+  ],
+  "postVerificationDocumentationOnly": [
+    "docs/worker-tool-scope.md",
+    "docs/worker-tool-scope-desktop.md",
+    "README.md",
+    "IMPLEMENTATION_PLAN.md",
+    "docs/IMPLEMENTATION_STATUS.md"
+  ],
+  "authenticatedEvidenceFiles": {
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918.json": "9d4a8578c5dfa9e0437a98786741eb90a3fbc65e2e5dc25706db2fa1cf034aec",
+    "/tmp/codeswitchos-worker-tool-scope-core-driver-v2-20260918.py": "5b29fabd9e163fb04bf4336fbf2dfbc3208a56de985b0a92d371ee6d5bcf027a",
+    "/tmp/codeswitchos-worker-tool-scope-core-config-v3-20260918.json": "7c3de6a99ae1d26d9f1a7b2e79fccd7a577cc5179b08f494f4a08f4ffa86916c",
+    "/tmp/codeswitchos-worker-tool-scope-core-inputs-v3-20260918.json": "ee9b822722c488d96607c1dd7e870aa36ffd0ef8408ac516d459b244a5af9a57",
+    "/tmp/codeswitchos-worker-context-team-final-main-audit-20260918.json": "6c776d1519887887dd4fa4c005770cf8543bc235f9b8114f6dcdee036f7ac0e3",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/worker-context-team-main-build-20260918.json": "4432b05a3895b9c55192ffd510b1e44cf6b079ad6865e34cb298dafc8e8e772d",
+    "/tmp/codeswitchos-worker-context-team-main-build-attempt1-20260918.json": "0090c18b5ea14c1e9c1d922182843d35a6638c5cdc3f2d45f3e915f0ca84e335",
+    "/tmp/codeswitchos-worker-context-team-main-build-20260918.py": "bf2e2a35bfd83b2ffa59e0bb7cd2f331acad612bd1ba037ebe6cd10907ad44e2",
+    "/tmp/codeswitchos-worker-context-team-package-inspection-v2-20260918.py": "1a9d78e7805cf5efa62b24f562e32196980f757d9f84a2129057aa3fa545d0d7",
+    "/tmp/codeswitchos-worker-context-team-main-build-attempt1-20260918-inputs.json": "5305367d2d6e5d0e1e4cbe08b90477eeaff9a0e0b0ec7c7100e08aa3ac503307",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/binaries/codeswitch-runner-sidecar-aarch64-apple-darwin": "031f79b6ca2c8b1e412b7a74be0aaff356c11312477f6380b6ce73503a5a1c8d",
+    "/tmp/codeswitchos-worker-context-packaged-helper-attempt1-20260918.json": "3e9498bf2763d87b6895293686a78125727ed9bb9adee5237419059ef7b58841",
+    "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar": "9d86d1ebc864b2424dd3aa10f49149c7d2c883ce3aea3490c680139abe04bc5c",
+    "/tmp/codeswitchos-worker-context-packaged-helper-attempt1-20260918.log": "a03148339a5b90d9e9e6dca9aa22aee9f763d680737293daa8fa22e02adef9f9",
+    "/tmp/codeswitchos-worker-context-team-documentation-update-20260918.json": "26e8cfbd95136e9b4c0966f19d4128e2235a293eef1167de1baec2a9efefc31b",
+    "/tmp/codeswitchos-worker-tool-scope-core-checkpoint-v2-20260918.json": "3cbdd3a174bc134a4999821c6684d424004c204a16745f53dbbe8aed80368a7a",
+    "/tmp/codeswitchos-worker-tool-scope-core-base-20260918.json": "7f1852f51c035050c42ee78d81b3ec3db631f53c6ea9d6d6a06aad04642fce0f",
+    "/tmp/codeswitchos-worker-tool-scope-core-production-v4-20260918.json": "eed5f1e2c2cf238f8c0dfc7786b22b85d5427adfee38eaa21cb6952b5e57a525",
+    "/tmp/codeswitchos-worker-tool-scope-core-production-v3-v4-20260918.patch": "b40c3fab424a6bd5b6fa26bf9cd6399eaf1db53b316efc0aa3885b0507f83f8d",
+    "/tmp/codeswitchos-worker-tool-scope-core-final-v1-20260918.patch": "3db8f69f133872662604967c4352afde5912d986f8a8eb8273f1bceccd74b9f4",
+    "/tmp/codeswitchos-worker-tool-scope-core-test-plan-v1-20260918.json": "08d576ce42a9c7a9dcd8e315a5efbb1562ecd5985bcdbb212a40858ebd7b84f2",
+    "/tmp/codeswitchos-worker-tool-scope-retained-helper-20260918/codeswitch-runner": "9d86d1ebc864b2424dd3aa10f49149c7d2c883ce3aea3490c680139abe04bc5c",
+    "/tmp/codeswitchos-worker-tool-scope-core-checkpoint-v1-20260918.json": "bf5be9b0884e6669fd1d0031f7b7c24ecc156bf37548f91ef502b2bd7d83a3d1",
+    "/tmp/codeswitchos-worker-tool-scope-core-v1-v2-20260918.patch": "b37c832c59d136e7ccec18cd131634e88863f8ee0f605bed19203fa9169ff43f",
+    "/tmp/codeswitchos-parallel-20260918-root/worker-tool-scope-core-verify1/apps/desktop/src-tauri/binaries/codeswitch-runner-sidecar-aarch64-apple-darwin": "031f79b6ca2c8b1e412b7a74be0aaff356c11312477f6380b6ce73503a5a1c8d",
+    "/tmp/codeswitchos-parallel-20260918-root/worker-tool-scope-native-verify1/apps/desktop/src-tauri/binaries/codeswitch-runner-sidecar-aarch64-apple-darwin": "031f79b6ca2c8b1e412b7a74be0aaff356c11312477f6380b6ce73503a5a1c8d",
+    "/tmp/codeswitchos-worker-tool-scope-native-checkpoint-v3-20260918.json": "df9a0e5e79d9b3886c5aff097a513ad559cc619c4cde276406a6e663500f285f",
+    "/tmp/codeswitchos-worker-tool-scope-api-v5-20260918.md": "8f0db3f59aef0766cd2cd4125e67d4c97cff5088eb13afaba955a67ea2ada725",
+    "/tmp/codeswitchos-worker-tool-scope-native-v1-20260918.patch": "0929019d5e07f745a534a298138465de2b8889f1c9a91b118d336a412147861f",
+    "/tmp/codeswitchos-worker-tool-scope-native-plan-v1-20260918.json": "e6f3ef3f9366307f18f9cf717e0812f8a149777c6db65d39de0ff8ea300d74ad",
+    "/tmp/codeswitchos-worker-tool-scope-native-checkpoint-v2-20260918.json": "c69bcdc311b67fe997ca4446f714ef24f6ea2e54e27e64046e6264946159d927",
+    "/tmp/codeswitchos-worker-tool-scope-native-checkpoint-v1-20260918.json": "16c0738ef34cf50adacd3a038aa6b6ae1ba882cf2ac0a4d0b2abb9e7e4671645",
+    "/tmp/codeswitchos-worker-tool-scope-native-v1-v2-20260918.patch": "d1889a4efa7f5e3321c964bff216af8d24286584ac2cda40028dee4083180ac3",
+    "/tmp/codeswitchos-worker-tool-scope-native-v2-v3-20260918.patch": "74368e7ccb34e6b842c9e7b75350a3a69bc8b0c05c8de9324c273acc836b27b3",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt3-20260918.json": "2594ec2d9a6e43eb35f0df4bb773af8496cc7f7db4c53576cb0cde7934256388",
+    "/tmp/codeswitchos-worker-tool-scope-native-verify-config-v4-20260918.json": "edf8e47c9e05830ae759d67537a7046223f8833bf1dd4ea0853cb693d61d01bc",
+    "/tmp/codeswitchos-worker-tool-scope-native-verify1-inputs-v3-20260918.json": "c0d046f95a92917727f19a2d468fc069f97e417d114bca708b4a29b5d136203b",
+    "/tmp/codeswitchos-worker-tool-scope-core-production-v3-20260918.json": "2d349910d9bebbffa63990113d541bb1daa1f8bf5640ca59ee181917e00ad832",
+    "/tmp/codeswitchos-worker-tool-scope-core-production-v2-v3-20260918.patch": "cdb6e6bc110f91c5e1314cc2e4edb9a8ff3b8068057a9312bef823d152da2279",
+    "/tmp/codeswitchos-parallel-20260918-root/worker-tool-scope/apps/desktop/src-tauri/binaries/codeswitch-runner-sidecar-aarch64-apple-darwin": "031f79b6ca2c8b1e412b7a74be0aaff356c11312477f6380b6ce73503a5a1c8d",
+    "/tmp/codeswitchos-worker-tool-scope-verification-setup-20260918.json": "8d3f40ce418fee3637dc8b0acfb9c4c7f6bd8f21612bc062449fd8660f5c9c65",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt2-20260918.json": "df7e3f4668cd3430fd964631c6e3521da8f5248c4e8402aec8e7425bdf7651f2",
+    "/tmp/codeswitchos-worker-tool-scope-native-verify-config-v3-20260918.json": "e4991ba772ec6618c847347391bbb1cc37ca857bfe505574bffcd9ed70337b96",
+    "/tmp/codeswitchos-worker-tool-scope-native-verify1-inputs-v2-20260918.json": "c3bef94c8d55a9a80e9788278465464df08125ebc76c77240ca1638de2907a25",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt1-20260918.json": "b080b7ed07ac37d4bff2cbeec3bb8a03bfd5d5570766b1547ef97be6b5ef461d",
+    "/tmp/codeswitchos-worker-tool-scope-native-verify-config-v2-20260918.json": "d3f5efbc24bb2d0f3bb50d92f77830a7c504f34590ccb5d4c9341df00f4c0137",
+    "/tmp/codeswitchos-worker-tool-scope-native-verify1-inputs-20260918.json": "dd291296caf51f8501eb6008a09fa5db7a181ddfe098ef6ebfa633f68868abb1",
+    "/tmp/codeswitchos-worker-tool-scope-core-production-v2-20260918.json": "f4d9b02366bc07783466cb889ae2e109832fc6f067049ff15f0401cdad1e46e4",
+    "/tmp/codeswitchos-worker-tool-scope-core-production-v1-v2-20260918.patch": "6e23550ddfcd0ce211cd3fd055c336b26483fc55ee1ab5ae03cc18f1ea185002",
+    "/tmp/codeswitchos-worker-tool-scope-native-verify-driver-v1-20260918.py": "fb9111822149b90695ce43aeff833e653e5d812ff64f95ce23634d0703a31ac7",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt1-20260918-clean-before.json": "4752d34bece3660eab949a5f97ad7f38fe7e680a0945b6e6dcd14f540461d446",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt1-20260918-clean.log": "8f269e2f34ae6128b90b9540380110f0ec7381843074bfa3803426525c69afeb",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt1-20260918-clean-after.json": "4752d34bece3660eab949a5f97ad7f38fe7e680a0945b6e6dcd14f540461d446",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt1-20260918-native-tests-before.json": "4752d34bece3660eab949a5f97ad7f38fe7e680a0945b6e6dcd14f540461d446",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt1-20260918-native-tests.log": "d6a4af39c8ca7e000c96122931e647a0e96ad1fa739bf239fd0e5e367130cc8b",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt1-20260918-native-tests-after.json": "4752d34bece3660eab949a5f97ad7f38fe7e680a0945b6e6dcd14f540461d446",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt1-20260918-final.json": "4752d34bece3660eab949a5f97ad7f38fe7e680a0945b6e6dcd14f540461d446",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt2-20260918-clean-before.json": "c2b25fcef5ffa6a69cee0a124f286cf4892447024944ea456c5bd87405da1d0d",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt2-20260918-clean.log": "5ca215222af53e2636f4471c3e652c485030a34080da58e5d28d9114bab49e99",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt2-20260918-clean-after.json": "c2b25fcef5ffa6a69cee0a124f286cf4892447024944ea456c5bd87405da1d0d",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt2-20260918-native-tests-before.json": "c2b25fcef5ffa6a69cee0a124f286cf4892447024944ea456c5bd87405da1d0d",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt2-20260918-native-tests.log": "e54a89dd13656c2385120e4545a8c2dc40a196b7d946cc52b04bdbab77b55951",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt2-20260918-native-tests-after.json": "c2b25fcef5ffa6a69cee0a124f286cf4892447024944ea456c5bd87405da1d0d",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt2-20260918-final.json": "c2b25fcef5ffa6a69cee0a124f286cf4892447024944ea456c5bd87405da1d0d",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt3-20260918-clean-before.json": "1497fa2ee46683e703ca16f30eee2d4f4e76a054757d00ab84092a0eed9f5646",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt3-20260918-clean.log": "3e6e5111f2c305ee5b3531386e2d9d7be0a658844c615b4b455d5d983cdce2a0",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt3-20260918-clean-after.json": "1497fa2ee46683e703ca16f30eee2d4f4e76a054757d00ab84092a0eed9f5646",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt3-20260918-native-tests-before.json": "1497fa2ee46683e703ca16f30eee2d4f4e76a054757d00ab84092a0eed9f5646",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt3-20260918-native-tests.log": "4aa99d32378e1fc0f2945467e76df2f30ac5acbbf77d84f175012b6b5533e7d2",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt3-20260918-native-tests-after.json": "1497fa2ee46683e703ca16f30eee2d4f4e76a054757d00ab84092a0eed9f5646",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt3-20260918-final.json": "1497fa2ee46683e703ca16f30eee2d4f4e76a054757d00ab84092a0eed9f5646",
+    "/tmp/codeswitchos-worker-tool-scope-core-config-v1-20260918.json": "e492d173b8084f1f4f5bfb78a242b1f758bf3ca0471e87c51deb9f44b0dd3936",
+    "/tmp/codeswitchos-worker-tool-scope-core-inputs-v1-20260918.json": "06f3ab99445f71ddd1946738b03e4ff7f6787af350e378cde60ecfc8e2df2c55",
+    "/tmp/codeswitchos-worker-tool-scope-core-driver-v1-20260918.py": "687beedf64957658a57dd5ea53f2500eb787f4b71bace1871c99b7e89027a866",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918.json": "d98557c9f66343524cd739313b105a0c9840d53bc8dc25f907ff7ee5644c0a27",
+    "/tmp/codeswitchos-worker-tool-scope-native-verify-config-v5-20260918.json": "ec42f9e08e84192f2e55f3fd6bfb5b34d800c9a09ab7d36ed7edc25b1c2aeb16",
+    "/tmp/codeswitchos-worker-tool-scope-native-verify1-inputs-v4-20260918.json": "595c6fecb8e3b38a14e6f377a7db0e272d820788f825c5fba68ade785d288adb",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918-clean-before.json": "7168f315e20688e1aed145160bab4053a5a400c01f245570c48240167b6f2b9e",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918-clean.log": "c76c86079348029dbead48267f347ac1468720c39e6c3b53706f57c79df29259",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918-clean-after.json": "7168f315e20688e1aed145160bab4053a5a400c01f245570c48240167b6f2b9e",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918-native-tests-before.json": "7168f315e20688e1aed145160bab4053a5a400c01f245570c48240167b6f2b9e",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918-native-tests.log": "1c4183d137e8d4f9a2481705a6f7c1d65f2af9216a2635dcb9b682c4e399fe0c",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918-native-tests-after.json": "7168f315e20688e1aed145160bab4053a5a400c01f245570c48240167b6f2b9e",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918.wire.json": "c5a6d39ad11a48ddc6d340f1f00c1d85736cbc1640a3a8734a05022ba0e28fdc",
+    "/tmp/codeswitchos-worker-tool-scope-native-attempt4-20260918-final.json": "7168f315e20688e1aed145160bab4053a5a400c01f245570c48240167b6f2b9e",
+    "/tmp/codeswitchos-worker-tool-scope-core-config-v2-20260918.json": "1e917e4651872664ef15e40eaa8c1846dae0fd691b6d63816b5368da3089f134",
+    "/tmp/codeswitchos-worker-tool-scope-core-inputs-v2-20260918.json": "6f1e2b235c61ce304117ee8f624b66c0b666b9115eb6fedcc1a36fd187ad1db3",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt1-20260918.json": "eb01b07e37cb56a67a3415220768fd0a5644b629a22a08aeabae4dcb2dcf9637",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt1-20260918-clean-before.json": "9095f2f861009957c3d2e97b33f978653cbc4d6e7a84dec616598912051a70cd",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt1-20260918-clean.log": "e21109d7675be600f5ce5d027d74d84b3c2de9d1dad93cd27f99415c56ac44b2",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt1-20260918-clean-after.json": "9095f2f861009957c3d2e97b33f978653cbc4d6e7a84dec616598912051a70cd",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt1-20260918-scope-before.json": "9095f2f861009957c3d2e97b33f978653cbc4d6e7a84dec616598912051a70cd",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt1-20260918-scope.log": "da619ac3ddc9343e17eccfb405fe6fa73fa7e40b4927f76ed960aa4c75fe208f",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt1-20260918-scope-after.json": "9095f2f861009957c3d2e97b33f978653cbc4d6e7a84dec616598912051a70cd",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt1-20260918-final.json": "9095f2f861009957c3d2e97b33f978653cbc4d6e7a84dec616598912051a70cd",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-clean-before.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-clean.log": "39cf5b2d619c2eef145d4536eb8025c992195e6e118f65dfab2102b14d32c05c",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-clean-after.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-scope-before.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-scope.log": "9b55564f40c917434bd3f4b189d10532465ed05e7be51245f2afcb082961a003",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-scope-after.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-tools-before.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-tools.log": "b758b19ddd39ae6b0982a23d113065f51d333f0c6b9d58cd1df460dd6945acb9",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-tools-after.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-native-approvals-before.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-native-approvals.log": "57a4a80299a1a5b36af747d9a839fa642417038eff22fc3f62ebc2df0e44e8a3",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-native-approvals-after.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-approval-desktop-before.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-approval-desktop.log": "e075b5e82c1294c01f6b212ecfa7939aff2dd3e09acc12b53ea8195333e11d90",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-approval-desktop-after.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-native-worker-before.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-native-worker.log": "85af8915a998d9491fbeafcff2e438343828c9075e484520f6272f681833dd50",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-native-worker-after.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-worker-turn-before.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-worker-turn.log": "b5adf3b671cf1a208051f3dbe1afe71041c3e07d3cf685d41af461571d12230c",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-worker-turn-after.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-managed-before.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-managed.log": "553f45378f8c9cfd1f62a31bd128330b7581f4fbf1b806546c8f49e2d8cefd03",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-managed-after.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-startup-recovery-before.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-startup-recovery.log": "ad100a518e6641f3ec30a4a25f31c730dbc44f10b55ae2dc8b07c0c411c70153",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-startup-recovery-after.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-strict-before.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-strict.log": "f57fba47eff640aee34593ebb166ff83c214f077773662f23eb980a73003261a",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-strict-after.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-fmt-before.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-fmt-after.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-core-attempt2-20260918-final.json": "0fdf8d5d4ef4d3b4db7a4ba4c68e4ae209789167021997671a744ce84e5c893e",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-attempt2-20260918.json": "576cfa8ec53913a21c91424828f658ab472e2c7d7110d58cb1e38964899e5a8b",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-final-config-v3-20260918.json": "4d89b6aa0b7129e357b8025cf662c366109e08d06a9facb765b2174a0ebbe1e9",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-driver-v3-20260918.py": "78cc19322072c5daf0e848d7d6f8338b8951f571d3c1b75eab592031cdf2ff90",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-final-config-v1-20260918-inputs.json": "9bf01f4c6136861502e4703eb3ab54e1494b3cae42567f7fc814b95eb3a0d957",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-dependencies-v1-20260918.json": "9fbd625ba38e28d3deb4ceef0584391401825e0e8c137530c2ab4bda31146dea",
+    "/opt/homebrew/bin/node": "0c45beedbde68e147083ffed066aadbab5df99a9fa661e62bd2950cfee36c6e9",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs": "39db22f579acf5639bbb17a261408debbde03f4692c0c439e77e7f13aeba74d6",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/typescript@5.9.3/node_modules/typescript/bin/tsc": "8d5fa5bd883fec0979fc2004f1fe1d99aef40570155d550eadc0b03b55513bf0",
+    "/tmp/codeswitchos-worker-tool-scope-ui-checkpoint-v4-20260918.json": "c61f2fc7157a83a8872be5635f61421d02294bf379cf9219e2010f9d5d3391be",
+    "/tmp/codeswitchos-worker-tool-scope-ui-owned-base-20260918.json": "d97eeb94d16be75604fa2ce2210e6f005ce85572bd335e647e729ff7f00f2466",
+    "/tmp/codeswitchos-worker-tool-scope-ui-production-v1-20260918.json": "92f4255642bdcb5390383405e54ebb30e002d1395b7c0d86006aa2a019c25ab1",
+    "/tmp/codeswitchos-worker-tool-scope-ui-v4-20260918.patch": "0d83e10ed762c21fc601d55cb19898155834366b837c786c7c99f434005b31c2",
+    "/tmp/codeswitchos-worker-tool-scope-ui-production-v1-v2-20260918.patch": "b7a561f9d71a933ce709008c8838ce78bb8fd1bc901d2c9f6eb4b9ea40488481",
+    "/tmp/codeswitchos-worker-tool-scope-ui-test-plan-v4-20260918.json": "9ebc505ba6e2d1de26e71c4b4b886534c1aaef588829d263dbb55d6a0dbdd278",
+    "/tmp/codeswitchos-worker-tool-scope-ui-checkpoint-v3-20260918.json": "2dd3c11529fde5f1f6d73b1bc0e8d6fb7a0cee1b586d489f707b0d59e92327dd",
+    "/tmp/codeswitchos-worker-tool-scope-ui-v2-20260918.patch": "a4f255ba0d345758186cb42583e7bffe32a0c951679edafae330cbdeda34d174",
+    "/tmp/codeswitchos-worker-tool-scope-ui-test-plan-v3-20260918.json": "dcd47864f3f447ae6bfb8b63a17681417ccab1b8157223cbaa37e6b3e8d57e3b",
+    "/tmp/codeswitchos-worker-tool-scope-ui-checkpoint-v2-20260918.json": "73b49904e29c498db1a71a37dfa8dbd5795ef9d4deed1ace800db96be0e31a37",
+    "/tmp/codeswitchos-worker-tool-scope-ui-test-plan-v2-20260918.json": "411d00b52ce37cb556e9ab8bd486236e33968d1bd998c3eb93d46d7bab682f10",
+    "/tmp/codeswitchos-worker-tool-scope-ui-v2-v3-20260918.patch": "895354fe8c021560130272cf8cf3733886ada052c9a4604f5dfc5a22382d2ffe",
+    "/tmp/codeswitchos-worker-tool-scope-ui-v3-v4-20260918.patch": "449fa21f90ab83b7288ff5b3940848ff5b54e38d871fd5451ebae49b5b1b5319",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-setup-v2-20260918.json": "17369777551b666e760ac72a512aacdcba38492be5b209877d5b722caea57b6b",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-draft-inputs-v2-20260918.json": "ec0159abea12288cc686a2accebd0290bbc55d2df67678e5df429b43cb63fa4e",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-remaining52-plan-v1-20260918.json": "06ec50a1bb4257cb8d121e81897266c7f92f38551f73485c940cd60219ab2f62",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-draft-config-v2-20260918.json": "8c5876f9052547abd2af526875e5cdda73770a1bea6106d271affd975955e4cc",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-driver-v1-20260918.py": "78ad00d5236ce4f936ea47e68951e6096116135f52721ff6e8c2e91174dec8bf",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-final-config-v1-20260918-wire-pin-delta.json": "427abcba5836ab6d55b427334a1cc22e3c461e0ee1e2242335c001b97fba348d",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-attempt1-20260918.json": "3bf1651481d743e446558640238e2dbab901fceee0cfd8ea71919bfeae58a6e5",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-final-config-v1-20260918.json": "327cba3bf110f1f7e197122f27408e932a8414a7885cce50ac240716e578a7d3",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-attempt1-20260918-before.json": "9bf01f4c6136861502e4703eb3ab54e1494b3cae42567f7fc814b95eb3a0d957",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-attempt1-20260918-frontend.log": "88afb2e8b7508ec4949fc0a5f2b628979b22d3e81b17631d1c1ded5c5c31bea3",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-attempt1-20260918-vitest.json": "ad3c3ac86be0de553a8b84c2c2ac7d38561325c5e8efbbe15e6b28bac5162f2a",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-attempt1-20260918-after.json": "9bf01f4c6136861502e4703eb3ab54e1494b3cae42567f7fc814b95eb3a0d957",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-threads-support-v1-20260918.json": "7be2e57bea2988596b2a572ad3077c8e5214280db9a9ea82dfbc3c52041b223e",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cac.uFydS1Z4.js": "27cc9365d180bee3da005fe6c4d485868caf9d8f54280759eea28842836af549",
+    "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js": "a236001d048380e2c67d05423fc9ea3f26b07ee019ba8d6e622082f29d49102e",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-driver-v2-v3-20260918.patch": "ad09f1ec4d5396951e85c23b638992a73215f06b042159ab8cca9168e3c26fa3",
+    "/tmp/codeswitchos-worker-tool-scope-typescript-attempt1-20260918.json": "fe4d8d997167c0ca018849b7f64c3014c780373b26ca112ebcc895323c2a0035",
+    "/tmp/codeswitchos-worker-tool-scope-typescript-attempt1-20260918.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-final-config-v2-20260918.json": "51f99ec3e268520fb321b3a42c485f30d8e7c799ad2a4278ea3d3449821a1212",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-driver-v2-20260918.py": "7005f0af14b1a3663cf0316c8e8345587a9ea023fee589043021bbf11bbdca11",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-driver-v1-v2-20260918.patch": "18d5c7c78538844adac12639701f45186d832a645763314e4e0b275c12b89824",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-attempt2-20260918-before.json": "9bf01f4c6136861502e4703eb3ab54e1494b3cae42567f7fc814b95eb3a0d957",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-attempt2-20260918-frontend.log": "4194912be17cd783d9aef31067b0b1db707b8563ad4da57f9a08c015c6cccd70",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-attempt2-20260918-vitest.json": "de0e3af5b1809247912dd758957b14d000f04f92ce1326d4814cad12086f5697",
+    "/tmp/codeswitchos-worker-tool-scope-frontend-attempt2-20260918-after.json": "9bf01f4c6136861502e4703eb3ab54e1494b3cae42567f7fc814b95eb3a0d957",
+    "/tmp/codeswitchos-worker-tool-scope-ui-checkpoint-v5-20260918.json": "8d54ad2ca1e891b038f8f983429fbd7399b819a4b65a1cc7a0d951c23c9d200b",
+    "/tmp/codeswitchos-worker-tool-scope-ui-v5-20260918.patch": "50f9ec8d8a2d04f4da25d79c0c5646e0a6aa33dcf2f23a1fe6c24c6e57b6a8ac",
+    "/tmp/codeswitchos-worker-tool-scope-ui-v4-v5-20260918.patch": "6a842a28b6801f09b098d0d67e49eaa969f745267f9b37301fb7261398132224"
+  },
+  "limits": [
+    "Native qualification remains 2/17",
+    "No GUI or live provider execution",
+    "No descendant quiescence, writer release, complete checks or Apply authority",
+    "Current packaged bundle predates this increment"
+  ],
+  "priorFailuresRetained": [
+    "Native attempts 1/2 compiler errors",
+    "Native attempt3 real-API fixture setup errors",
+    "Core attempt1 test-only exhaustive error match",
+    "Frontend attempt1 three fork-worker startup timeouts; 41 passing cases retained and 52 previously unstarted cases passed with threads"
+  ]
+}

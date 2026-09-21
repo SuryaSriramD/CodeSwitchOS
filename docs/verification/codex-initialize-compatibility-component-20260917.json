@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "component": "Product Codex initialization fixed notification suppression",
+  "recordedAt": "2026-09-17T07:14:06.916332+00:00",
+  "handoff": {
+    "path": "/tmp/codeswitchos-codex-initialize-compatibility-handoff-20260917.json",
+    "sha256": "2307858bdbde6ceb635b7466afbc8ebc0e350bb288d8512a1e284b5da0505437",
+    "bytes": 7690
+  },
+  "mergeReceipt": {
+    "path": "/tmp/codeswitchos-codex-initialize-compatibility-merged-20260917.json",
+    "sha256": "b930e7b28d2f0fe9d5d22ac0387e6e9c8e7d23f0b268432e809f610f37d0f146",
+    "bytes": 6794
+  },
+  "sourceFiles": [
+    {
+      "path": "crates/providers/src/protocol.rs",
+      "sha256": "e7258fd0afee79dda7a52d554f40bc022e116801664151acff28005a9065572a",
+      "baseSha256": "25751d94ecc4da22e05c302d7ed34891965e1e1c471d4d7dd61fcc760bafa51f",
+      "reviewedSha256": "e7258fd0afee79dda7a52d554f40bc022e116801664151acff28005a9065572a",
+      "bytes": 19446
+    },
+    {
+      "path": "crates/providers/tests/sessions.rs",
+      "sha256": "c259cca15d28e0ad56de3b0721d74f891cbecfadf3eed3286d8055dd172b47e3",
+      "baseSha256": "09ea24440c13947c54c9b5685acdba1fabb1f6b5fa6be1a9cc076e4507dc3f60",
+      "reviewedSha256": "c259cca15d28e0ad56de3b0721d74f891cbecfadf3eed3286d8055dd172b47e3",
+      "bytes": 39065
+    },
+    {
+      "path": "crates/providers/tests/codex_named_permissions.rs",
+      "sha256": "ec7d0c6b3a0e70ea899beae327c954e66014bb10736370a246afc891c6f11e1a",
+      "baseSha256": "6cdb8ae011a1f3ee45554f869a7914c9ad687542200bb2dbf93aec7d5e7ac311",
+      "reviewedSha256": "ec7d0c6b3a0e70ea899beae327c954e66014bb10736370a246afc891c6f11e1a",
+      "bytes": 17698
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/native_worker.rs",
+      "sha256": "98606dc0c37d6880b4195cd6468099536641e4907fc8e2fe4e5c1e3650272abb",
+      "baseSha256": "5df1ca18bbdf87625fc627a19fb67e771b1ea4d2e70d5e9d712a6bcdf14e3f38",
+      "reviewedSha256": "98606dc0c37d6880b4195cd6468099536641e4907fc8e2fe4e5c1e3650272abb",
+      "bytes": 28694
+    },
+    {
+      "path": "docs/codex-initialize-compatibility.md",
+      "sha256": "a15fde408d2241a0ebf97c3b13e96715748f33c2f2ef2730bcc136726ebdfb0d",
+      "baseSha256": null,
+      "reviewedSha256": "db3513e03d8f83516c836e92b5288cfab243b17414c41ef7301ff80c365151b7",
+      "bytes": 4833
+    }
+  ],
+  "preservedFiles": [
+    {
+      "path": "Cargo.lock",
+      "sha256": "da49b49988ba7ce5e4b5eb22dfa9511867ef401243604a900319271961bfa998"
+    },
+    {
+      "path": "crates/orchestrator/src/codex_qualification_candidate.rs",
+      "sha256": "627358041de0a81ef051754ab26a6bb9cfe0b7ec6cf1a02fb42f475ffe943657"
+    },
+    {
+      "path": "crates/orchestrator/src/codex_qualification_sidecar_recipe.rs",
+      "sha256": "5e80c7f332861da19b63f52ea0ba90277ec68485ca9e4281b86ae358dfbe5a9d"
+    },
+    {
+      "path": "crates/orchestrator/src/experiment_execution_recipe.rs",
+      "sha256": "930975a0bb619786652591d1640e3270728a4e77a7a4fe4f8b633b459f1e0d68"
+    },
+    {
+      "path": "crates/orchestrator/src/qualification_app_server_transcript.rs",
+      "sha256": "e71828a14797e4228349105a2d083c3016e5388e59ac045f2cbc076bfdfe51d6"
+    }
+  ],
+  "checks": [
+    {
+      "stage": "clean",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clean",
+        "-p",
+        "codeswitch-providers",
+        "-p",
+        "codeswitch-orchestrator"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/codex-initialize-compatibility",
+      "environment": {
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": "/tmp/codeswitchos-target"
+      },
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-codex-initialize-compatibility-clean-attempt1-20260917.log",
+        "sha256": "187b4fb059ff00f057ba4845cdaee53c61f4d5ab9efe0e318d3bd427bbe70fdc",
+        "bytes": 39
+      }
+    },
+    {
+      "stage": "providers",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-providers",
+        "--",
+        "--test-threads=1"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/codex-initialize-compatibility",
+      "environment": {
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": "/tmp/codeswitchos-target"
+      },
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-codex-initialize-compatibility-providers-attempt1-20260917.log",
+        "sha256": "e4b29521d9215dda2434fb991d7ba6b8ee9f557933974e3964f86f0af393068b",
+        "bytes": 9234
+      }
+    },
+    {
+      "stage": "native-worker",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "admission",
+        "native_worker::",
+        "--",
+        "--test-threads=1"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/codex-initialize-compatibility",
+      "environment": {
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": "/tmp/codeswitchos-target"
+      },
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-codex-initialize-compatibility-native-worker-attempt1-20260917.log",
+        "sha256": "1387772301478d75cd57bb80ff88348efdf4fe6ac85798e83f97346b6d037b8c",
+        "bytes": 1740
+      }
+    },
+    {
+      "stage": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "-p",
+        "codeswitch-providers",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/codex-initialize-compatibility",
+      "environment": {
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": "/tmp/codeswitchos-target"
+      },
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-codex-initialize-compatibility-clippy-attempt1-20260917.log",
+        "sha256": "dcdd3c95bc774ddcc33b3e8067f5f68d66a104a48fa8af416bfe259a8d67edbd",
+        "bytes": 502
+      }
+    },
+    {
+      "stage": "fmt",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/codex-initialize-compatibility",
+      "environment": {
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": "/tmp/codeswitchos-target"
+      },
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-codex-initialize-compatibility-fmt-attempt1-20260917.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    }
+  ],
+  "testCounts": {
+    "providersUnit": 51,
+    "providersNamedPermissions": 11,
+    "providersSessions": 28,
+    "admissionNativeWorker": 10,
+    "uniquePassing": 100,
+    "newRegressions": 6,
+    "failed": 0,
+    "ignored": 0
+  },
+  "completeApplicationSuiteRerun": false,
+  "productionDelta": "Shared fixed initialize capability adds singleton remoteControl/status/changed opt-out only",
+  "limits": [
+    "Installed official runtime, account/model, Keychain and APFS were not invoked by these synthetic component tests.",
+    "Startup suppression is not remote-control disablement, containment evidence, permission qualification or model authority.",
+    "Ordinary strict worker handling still rejects any unexpected received startup notification.",
+    "Existing qualification recipe and transcript bytes remain frozen and require separately versioned compatibility work.",
+    "Profile serialization/digests and original pending frame bytes are unchanged; new initialize frames have new digests.",
+    "Scoped tests overlap prior snapshots and are not added to complete application totals."
+  ],
+  "nativeQualification": {
+    "passed": 2,
+    "total": 17
+  },
+  "productionExecutionAvailable": false
+}

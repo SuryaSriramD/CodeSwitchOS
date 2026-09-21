@@ -1,0 +1,846 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-09-18",
+  "status": "verified source integrated; packaging is subsequent",
+  "behavior": "Explicit local skill directory selection, retained complete regular-file capture, reviewed classes and declarations, existing immutable encrypted import and export.",
+  "source": {
+    "baseFiles": 1082,
+    "integratedPaths": {
+      "apps/desktop/src-tauri/src/skills_hub.rs": "7bd76dc0810274383ef3c71afe5c7179c51482f1160119ad3e2810bbca2df9a5",
+      "apps/desktop/src-tauri/src/skills_hub_directory.rs": "aa0726bba13136210c7bdc85d9b90b38f0a161281185c4a42bf23a900cf37544",
+      "apps/desktop/src-tauri/src/skills_hub_directory_tests.rs": "07787f4b05665fd2e0299449f0c3a88a79727d32d8a6117ad30e65ab6a574921",
+      "apps/desktop/src-tauri/Cargo.toml": "e8d8ab909a1ad582d09704a28b7d187b18ca8183ea9abcb9b262aaaed88d55dc",
+      "apps/desktop/src-tauri/src/lib.rs": "82da8424734bb0ae0be9b1a7d3e62c6982a5deb936c290af235fb91520fc2e4b",
+      "docs/skill-directory-import.md": "8f9483d084af24bc85f81ecee77c7072a081d8e08175e60c227985be96b219d5",
+      "crates/orchestrator/src/skills.rs": "0358abe1ef024a46fcc9ef8ffe21b7e5f095c8053ac7cc8b8e3589d9d3fa3b09",
+      "crates/orchestrator/src/skills_directory.rs": "37a2b4b1b4a32005e1e7708cebf5989237017fd7086a3cf4b1a1126a4b18fb8d",
+      "crates/orchestrator/src/skills_directory_fs.rs": "91f6167f49557528d673f1bc2b01ded5476e5769d2cd3c93bd3ed7c3f91f0d95",
+      "crates/orchestrator/src/skills_directory_tests.rs": "7e088f9de0cbcee7b6e4cbec8347eafa5db9033c2c3c6fbf7df3a53638aa9f80",
+      "docs/skills-registry.md": "828cadfc91cbdb7f2f4b45c0cb726f42239961ee54ec87d9c334a55c0773ffc1",
+      "packages/shared/src/skills-hub.ts": "6d34a9e74ad15073add4ba2b76a84b2c21e043092341e46b170362b398fa327a",
+      "apps/desktop/src/SkillsHub.tsx": "19f26597aed8e3d8d97fb101190bf5db3d1405ef481a9adb4b0b8a7dced11010",
+      "apps/desktop/src/SkillsHub.test.tsx": "b83b76e925f843996c01d9bd642fef74af680426d3566f0429aa8cd7f378bd20",
+      "apps/desktop/src/skills-hub-api.ts": "35fd6df92af573912c92fb31539821a388ff133eb3fd04359a18b5c79573595b",
+      "apps/desktop/src/skills-hub-api.test.ts": "78b720955752de7a615cda5ec77b657a9e3d78f1ccf9217e4fa27ed0562d9755",
+      "apps/desktop/src/skills-hub-test-fixtures.ts": "fcc92bcf8aa22681d491d603fa4f831299cfffd975496795f0a8ad4779e2f9fa",
+      "apps/desktop/src/SkillDirectoryImport.tsx": "1752155d71704c3119b087e9ef9aa5de4a0ce2db4c864a56dff77990a5399cc7",
+      "apps/desktop/src/SkillDirectoryImport.test.tsx": "ac60dff789f7c966f4f2dee09c5520cb62fabba20e883b19319ce0784db9d2ba",
+      "apps/desktop/src/skill-directory-validation.ts": "c8c55198d65fa954e6729d04d5970986f9a7c0330f7ad1f37eb11076b0ad2e09",
+      "apps/desktop/src/skill-directory-validation.test.ts": "0e9dfcf0836e93773e194477c2b784df18fdeb3a741b3e79d7ef8def1b2c1419",
+      "docs/skills-hub-desktop.md": "87ea5730cda9d36d675ef99719d9346972caad51f0417ddfb502a7ac9dcb3de0",
+      "apps/desktop/src/skills-hub-validation.ts": "dbdea1d603dee967eec8790b88dd605edafdc504f2f3df1443114a47d3a8d8d7",
+      "apps/desktop/src/skill-directory-wire.test.ts": "73ac0e27fbef339de0d1ebede90e87087c1228f4c794e158a9a64411f8b7bbfe",
+      "apps/desktop/src/fixtures/skills-directory-native-wire.json": "01edc45bd5fe945b4a238df65296a07e6a458205d86b422abcf0e16f3ece88ec"
+    }
+  },
+  "verification": {
+    "rust": {
+      "path": "/tmp/codeswitchos-skill-directory-rust-attempt3-20260918.json",
+      "sha256": "6883005134fef543313f3680a17f567e80c978169b804d351f0063a42fbea2fb",
+      "sourceCount": 1093,
+      "distinctPassedCases": 80,
+      "steps": [
+        {
+          "name": "core-skills",
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--target",
+            "aarch64-apple-darwin",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "skills::",
+            "--",
+            "--test-threads=1",
+            "--show-output"
+          ],
+          "exitCode": 0,
+          "seconds": 84.287,
+          "log": "/tmp/codeswitchos-skill-directory-rust-attempt3-20260918-core-skills.log",
+          "logSha256": "827573f604aa3f9d8d1e8d6272211ad098eee7692ffcb63becd07e686696812b",
+          "rustCases": [
+            {
+              "name": "skills::directory::tests::directory_checks_component_aliases_without_normalizing_physical_names",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_complete_tree_encrypted_reopen_export_reimport_preserves_bytes_modes_classes",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_detects_before_open_fifo_substitution_without_reading_it",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_detects_final_namespace_empty_directory_and_root_replacement",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_detects_same_file_change_during_read_and_earlier_file_late_drift",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_digest_binds_exact_paths_modes_bytes_but_not_advisory_classes",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_enforces_file_total_and_entry_count_bounds_without_omission",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_mount_identity_ignores_only_padding_after_required_nul",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_rejects_empty_fileless_depth_and_path_limit_trees",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_rejects_invalid_names_and_screens_complete_raw_files_and_paths",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_rejects_root_and_ancestor_symlinks_and_noncanonical_roots",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_rejects_symlinks_hardlinks_fifo_socket_and_special_modes",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_rejects_visible_extended_attributes_including_resource_fork",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_retained_capture_uses_original_bytes_after_edit_and_source_removal",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_review_requires_exact_classes_and_existing_strict_portable_validation",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_scope_validation_fences_original_session_and_selected_project",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_xattr_names_allow_only_exact_os_provenance_and_reject_malformed_lists",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::approve_then_inspect_keeps_semantic_digest_and_updates_freshness",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::bounded_versions_reject_without_eviction_and_disable_remains_possible",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::bounds_reject_oversized_transport_files_paths_and_sidecar",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::byte_work_releases_gate_and_scope_change_rejects_preview_and_export",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::bytes_modes_sidecar_and_opaque_metadata_all_change_identity",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::colon_and_component_whitespace_roundtrip_with_portability_unknown",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::complete_bundle_preserves_binary_modes_provider_metadata_and_unicode",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::corrupt_blob_rejects_export_without_fallback_but_does_not_claim_native_inspection",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::dependency_resolution_is_exact_and_transitive_native_facts_are_unverified",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::duplicate_keys_and_unknown_schema_reject_before_persistence",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::exact_lost_ack_recovers_original_without_preview_or_republishing",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::export_reimport_preserves_identity_without_approval_or_test_state",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::failed_sql_can_retry_same_retained_preview_and_never_reconstruct",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::invalid_mode_base64_and_entrypoints_reject",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::inventory::changed_replay_request_cannot_relabel_saved_ownership",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::inventory::disabling_and_rolling_back_retains_both_bundle_versions_and_immutable_references",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::inventory::failure_before_commit_publishes_no_ownership_and_keeps_staged_blob_unclaimed",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::inventory::identical_imports_in_two_projects_are_shared_with_exact_owner_ids",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::inventory::import_attributes_exact_registry_command_event_and_complete_bundle_blob",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::inventory::legacy_retry_preserves_unmapped_original_receipt_and_new_scope_maps_only_new_records",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::inventory::lost_ack_and_actual_reopen_recover_original_ownership_without_another_write",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::no_mutation_lifetime_cap_and_stale_approval_inspection_rejects",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::original_import_receipt_cannot_be_relabelled_or_replaced_by_later_duplicate",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::original_preview_is_invalid_after_core_restart_saved_receipt_is_inert",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::original_project_receipt_survives_navigation_but_mutation_does_not",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::original_scope_receipt_is_required_after_unrelated_import_and_relabel_rejects",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::overlay_is_separate_exact_immutable_dependency_and_does_not_mutate_base",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::pagination_requires_exact_revision_and_current_selection",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::paths_reject_lexical_exact_ascii_aliases_and_file_parents",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::preview_is_nonmutating_and_missing_preview_cannot_import",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::pure_graph_cycle_and_depth_bounds_report_explicit_blockers",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::pure_graph_nodes_edges_and_wrong_label_alias_are_bounded",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::raw_secret_patterns_are_screened_before_base64_storage",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::reopen_preserves_original_facts_but_not_current_core_authority",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::rollback_deleted_head_or_later_orphan_event_fail_closed",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::same_name_version_different_hash_remain_separate_and_duplicate_bytes_keep_origin",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::scope_approval_disable_and_version_rollback_are_explicit_inert_intent",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::scope_change_after_blob_staging_leaves_no_receipt_or_automatic_retry",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::scope_lost_ack_is_exact_and_does_not_repeat_generation",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::unicode_normalization_forms_remain_distinct_exact_inert_bytes",
+              "status": "ok"
+            }
+          ],
+          "sourcesUnchanged": true
+        },
+        {
+          "name": "native-skills",
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--target",
+            "aarch64-apple-darwin",
+            "-p",
+            "codeswitch-desktop",
+            "--lib",
+            "skills_hub::",
+            "--",
+            "--test-threads=1"
+          ],
+          "exitCode": 0,
+          "seconds": 46.169,
+          "log": "/tmp/codeswitchos-skill-directory-rust-attempt3-20260918-native-skills.log",
+          "logSha256": "4ebb73af84a7f97138cebcf72decf535361c6c141cab108a84ce49e871ca7256",
+          "rustCases": [
+            {
+              "name": "skills_hub::directory::tests::actual_directory_wire_import_export_and_portable_reimport_preserve_identity",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::directory::tests::cancelled_choice_preserves_original_capture_and_prepared_preview",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::directory::tests::directory_choice_and_preview_retain_exact_files_without_reopening_source",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::directory::tests::directory_preview_rejects_changed_capture_project_and_core_bindings",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::directory::tests::directory_request_rejects_paths_unknown_fields_and_oversized_declarations",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::directory::tests::every_original_file_needs_one_class_and_declarations_change_bundle_identity",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::directory::tests::missing_or_replaced_directory_handle_cannot_supply_a_preview",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::directory::tests::navigation_before_capture_and_after_capture_rejects_old_selection",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::directory::tests::unresolved_original_import_blocks_directory_replacement_until_receipt_recovery",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::tests::absent_preview_only_reaches_saved_ack_path",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::tests::acknowledged_import_releases_only_its_original_preview",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::tests::bounded_native_requests_reject_extra_payload",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::tests::exact_complete_export_uses_shared_exclusive_mode_and_readback",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::tests::metadata_serialization_stops_at_cap_without_retaining_a_second_payload",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::tests::native_save_lane_is_independent_but_single_flight",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::tests::null_receipt_does_not_accept_mismatched_original_identity",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::tests::one_unused_preview_can_be_replaced_without_reconstructing_it",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::tests::only_exact_terminal_original_outcome_allows_preview_replacement",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::tests::original_command_cannot_change_revision_hash_scope_or_id",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::tests::original_lane_survives_dropped_waiter_until_worker_finishes",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::tests::real_registry_wire_fixture_preserves_all_classes_and_inspection_semantics",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::tests::receipt_lookup_rejects_relabelled_saved_mutation",
+              "status": "ok"
+            },
+            {
+              "name": "skills_hub::tests::unresolved_import_cannot_be_evicted_by_new_preview",
+              "status": "ok"
+            }
+          ],
+          "sourcesUnchanged": true
+        },
+        {
+          "name": "strict",
+          "command": [
+            "cargo",
+            "clippy",
+            "--locked",
+            "--target",
+            "aarch64-apple-darwin",
+            "-p",
+            "codeswitch-orchestrator",
+            "-p",
+            "codeswitch-desktop",
+            "--all-targets",
+            "--all-features",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "exitCode": 0,
+          "seconds": 25.342,
+          "log": "/tmp/codeswitchos-skill-directory-rust-attempt3-20260918-strict.log",
+          "logSha256": "1e99a393cc3649e72a0d0d9644d4c3a7913aa0457158d95dfe76ddd8707a4d4a",
+          "rustCases": [],
+          "sourcesUnchanged": true
+        },
+        {
+          "name": "format",
+          "command": [
+            "cargo",
+            "fmt",
+            "--all",
+            "--",
+            "--check"
+          ],
+          "exitCode": 0,
+          "seconds": 2.849,
+          "log": "/tmp/codeswitchos-skill-directory-rust-attempt3-20260918-format.log",
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "rustCases": [],
+          "sourcesUnchanged": true
+        }
+      ]
+    },
+    "frontend": {
+      "path": "/tmp/codeswitchos-skill-directory-ui-attempt1-20260918.json",
+      "sha256": "f394a8ce36b4b9a67b9c9a401cbd3da129a7fb0ad8fc5b28b88ad525e5a37e89",
+      "sourceCount": 1094,
+      "passedCases": 67,
+      "suiteFiles": 8,
+      "steps": [
+        {
+          "name": "frontend",
+          "command": [
+            "/opt/homebrew/bin/node",
+            "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/node_modules/vitest/vitest.mjs",
+            "run",
+            "src/SkillDirectoryImport.test.tsx",
+            "src/skill-directory-validation.test.ts",
+            "src/skill-directory-wire.test.ts",
+            "src/SkillsHub.test.tsx",
+            "src/skills-hub-api.test.ts",
+            "src/skills-hub-validation.test.ts",
+            "src/skills-hub-wire.test.ts",
+            "src/AppSkillsHub.test.tsx",
+            "--pool=threads",
+            "--maxWorkers=1",
+            "--no-file-parallelism",
+            "--reporter=verbose"
+          ],
+          "exitCode": 0,
+          "seconds": 84.199,
+          "log": "/tmp/codeswitchos-skill-directory-ui-attempt1-20260918-frontend.log",
+          "logSha256": "23384af6464c1e0e4fb0603fd6e3776d4318a1117666484b85a9a069519f8262",
+          "rustCases": [],
+          "sourcesUnchanged": true
+        },
+        {
+          "name": "typescript",
+          "command": [
+            "/opt/homebrew/bin/node",
+            "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/node_modules/typescript/bin/tsc",
+            "--noEmit"
+          ],
+          "exitCode": 0,
+          "seconds": 11.368,
+          "log": "/tmp/codeswitchos-skill-directory-ui-attempt1-20260918-typescript.log",
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "rustCases": [],
+          "sourcesUnchanged": true
+        }
+      ]
+    },
+    "wire": {
+      "path": "apps/desktop/src/fixtures/skills-directory-native-wire.json",
+      "sha256": "01edc45bd5fe945b4a238df65296a07e6a458205d86b422abcf0e16f3ece88ec",
+      "producer": "skills_hub::directory::tests::actual_directory_wire_import_export_and_portable_reimport_preserve_identity",
+      "bytes": 8243
+    }
+  },
+  "priorAttempts": [
+    {
+      "path": "/tmp/codeswitchos-skill-directory-rust-attempt1-20260918.json",
+      "sha256": "b5a14c6b4266f69603e27ad019505ce12cfab7cd26a888a1f749211b85241efe",
+      "status": "failed",
+      "steps": [
+        {
+          "name": "core-skills",
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--target",
+            "aarch64-apple-darwin",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "skills::",
+            "--",
+            "--test-threads=1"
+          ],
+          "exitCode": 101,
+          "seconds": 93.387,
+          "log": "/tmp/codeswitchos-skill-directory-rust-attempt1-20260918-core-skills.log",
+          "logSha256": "8c2e720b62d766b0425a4895cc58fb8e8079d461014bcb0c7d82a392908233f3",
+          "rustCases": [
+            {
+              "name": "skills::directory::tests::directory_checks_component_aliases_without_normalizing_physical_names",
+              "status": "FAILED"
+            },
+            {
+              "name": "skills::directory::tests::directory_complete_tree_encrypted_reopen_export_reimport_preserves_bytes_modes_classes",
+              "status": "FAILED"
+            },
+            {
+              "name": "skills::directory::tests::directory_detects_before_open_fifo_substitution_without_reading_it",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_detects_final_namespace_empty_directory_and_root_replacement",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_detects_same_file_change_during_read_and_earlier_file_late_drift",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_digest_binds_exact_paths_modes_bytes_but_not_advisory_classes",
+              "status": "FAILED"
+            },
+            {
+              "name": "skills::directory::tests::directory_enforces_file_total_and_entry_count_bounds_without_omission",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_rejects_empty_fileless_depth_and_path_limit_trees",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_rejects_invalid_names_and_screens_complete_raw_files_and_paths",
+              "status": "FAILED"
+            },
+            {
+              "name": "skills::directory::tests::directory_rejects_root_and_ancestor_symlinks_and_noncanonical_roots",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_rejects_symlinks_hardlinks_fifo_socket_and_special_modes",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_rejects_visible_extended_attributes_including_resource_fork",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_retained_capture_uses_original_bytes_after_edit_and_source_removal",
+              "status": "FAILED"
+            },
+            {
+              "name": "skills::directory::tests::directory_review_requires_exact_classes_and_existing_strict_portable_validation",
+              "status": "FAILED"
+            },
+            {
+              "name": "skills::directory::tests::directory_scope_validation_fences_original_session_and_selected_project",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::approve_then_inspect_keeps_semantic_digest_and_updates_freshness",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::bounded_versions_reject_without_eviction_and_disable_remains_possible",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::bounds_reject_oversized_transport_files_paths_and_sidecar",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::byte_work_releases_gate_and_scope_change_rejects_preview_and_export",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::bytes_modes_sidecar_and_opaque_metadata_all_change_identity",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::colon_and_component_whitespace_roundtrip_with_portability_unknown",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::complete_bundle_preserves_binary_modes_provider_metadata_and_unicode",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::corrupt_blob_rejects_export_without_fallback_but_does_not_claim_native_inspection",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::dependency_resolution_is_exact_and_transitive_native_facts_are_unverified",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::duplicate_keys_and_unknown_schema_reject_before_persistence",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::exact_lost_ack_recovers_original_without_preview_or_republishing",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::export_reimport_preserves_identity_without_approval_or_test_state",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::failed_sql_can_retry_same_retained_preview_and_never_reconstruct",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::invalid_mode_base64_and_entrypoints_reject",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::inventory::changed_replay_request_cannot_relabel_saved_ownership",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::inventory::disabling_and_rolling_back_retains_both_bundle_versions_and_immutable_references",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::inventory::failure_before_commit_publishes_no_ownership_and_keeps_staged_blob_unclaimed",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::inventory::identical_imports_in_two_projects_are_shared_with_exact_owner_ids",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::inventory::import_attributes_exact_registry_command_event_and_complete_bundle_blob",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::inventory::legacy_retry_preserves_unmapped_original_receipt_and_new_scope_maps_only_new_records",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::inventory::lost_ack_and_actual_reopen_recover_original_ownership_without_another_write",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::no_mutation_lifetime_cap_and_stale_approval_inspection_rejects",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::original_import_receipt_cannot_be_relabelled_or_replaced_by_later_duplicate",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::original_preview_is_invalid_after_core_restart_saved_receipt_is_inert",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::original_project_receipt_survives_navigation_but_mutation_does_not",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::original_scope_receipt_is_required_after_unrelated_import_and_relabel_rejects",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::overlay_is_separate_exact_immutable_dependency_and_does_not_mutate_base",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::pagination_requires_exact_revision_and_current_selection",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::paths_reject_lexical_exact_ascii_aliases_and_file_parents",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::preview_is_nonmutating_and_missing_preview_cannot_import",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::pure_graph_cycle_and_depth_bounds_report_explicit_blockers",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::pure_graph_nodes_edges_and_wrong_label_alias_are_bounded",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::raw_secret_patterns_are_screened_before_base64_storage",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::reopen_preserves_original_facts_but_not_current_core_authority",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::rollback_deleted_head_or_later_orphan_event_fail_closed",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::same_name_version_different_hash_remain_separate_and_duplicate_bytes_keep_origin",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::scope_approval_disable_and_version_rollback_are_explicit_inert_intent",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::scope_change_after_blob_staging_leaves_no_receipt_or_automatic_retry",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::scope_lost_ack_is_exact_and_does_not_repeat_generation",
+              "status": "ok"
+            },
+            {
+              "name": "skills::tests::unicode_normalization_forms_remain_distinct_exact_inert_bytes",
+              "status": "ok"
+            }
+          ],
+          "sourcesUnchanged": true
+        }
+      ]
+    },
+    {
+      "path": "/tmp/codeswitchos-skill-directory-rust-attempt2-20260918.json",
+      "sha256": "b9c114c38148e74f92b6c9c21295afc7c2f35dc793c0295e20029b2181487713",
+      "status": "failed",
+      "steps": [
+        {
+          "name": "core-skills",
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--target",
+            "aarch64-apple-darwin",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "skills::",
+            "--",
+            "--test-threads=1",
+            "--show-output"
+          ],
+          "exitCode": 101,
+          "seconds": 48.515,
+          "log": "/tmp/codeswitchos-skill-directory-rust-attempt2-20260918-core-skills.log",
+          "logSha256": "1447837aa2721e9ec0fde3cc6484d8a80090a51c92fb9efd5513e1ae35f58751",
+          "rustCases": [
+            {
+              "name": "skills::directory::tests::directory_checks_component_aliases_without_normalizing_physical_names",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_complete_tree_encrypted_reopen_export_reimport_preserves_bytes_modes_classes",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_detects_before_open_fifo_substitution_without_reading_it",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_detects_final_namespace_empty_directory_and_root_replacement",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_detects_same_file_change_during_read_and_earlier_file_late_drift",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_digest_binds_exact_paths_modes_bytes_but_not_advisory_classes",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_enforces_file_total_and_entry_count_bounds_without_omission",
+              "status": "ok"
+            },
+            {
+              "name": "skills::directory::tests::directory_mount_identity_ignores_only_padding_after_required_nul",
+              "status": "ok"
+            }
+          ],
+          "sourcesUnchanged": true
+        }
+      ]
+    }
+  ],
+  "corrections": [
+    "Initial blanket xattr rejection refused fresh macOS files with com.apple.provenance. Exact bounded-name exception is explicitly omitted metadata; all other xattrs remain refused.",
+    "APFS rejects malformed UTF-8 filename creation with EILSEQ. Physical case is explicitly unavailable; direct production entry decoder rejection passes.",
+    "Mount identity uses only the bounded required NUL-terminated name, excluding unused suffix bytes.",
+    "A 64 KiB recursive stack buffer overflowed at supported depth. A bounded heap buffer fixes it; a 32-component success and 33-component rejection pass without a stack override.",
+    "Mutation tests now assert the intended hook ran, preventing unrelated early refusals from satisfying them.",
+    "Pre-run native fixture review corrected navigation to the actual project registration API and made wire publication exclusive."
+  ],
+  "diagnostic": {
+    "path": "/tmp/codeswitchos-skill-directory-xattr-diagnostic-20260918.json",
+    "sha256": "6d0a413a285116bae83fd1be70d24c0fb789518d62127f5fb71f6ef1e9a9f6a1"
+  },
+  "limits": [
+    "Capture is non-atomic; observed consistency is not a transactional filesystem snapshot.",
+    "Portable data excludes ownership, ACLs, timestamps, directory modes, empty directories and allowed OS provenance metadata.",
+    "The cooperative eight-second budget cannot preempt a blocked kernel call.",
+    "No GUI chooser, skill script, official provider, credential store, APFS image or protected native qualification experiment was run.",
+    "Physical mount-crossing behavior remains source-checked, not demonstrated by a mount experiment.",
+    "Native Skills invocation, effective enablement, skill-aware handoff and full beta acceptance remain unfinished."
+  ],
+  "nativeQualification": "2/17",
+  "fullGoalComplete": false
+}

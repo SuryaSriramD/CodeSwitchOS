@@ -1,0 +1,19 @@
+[package]
+name = "codeswitch-runner"
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+rust-version = "1.85"
+description = "Private single-action watchdog with bounded inherited-pipe control"
+
+[dependencies]
+codeswitch-providers = { path = "../providers" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["serde", "v4"] }
+libc = "0.2"
+base64 = "0.22"
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"

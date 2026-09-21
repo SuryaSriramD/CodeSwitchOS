@@ -1,0 +1,1129 @@
+{
+  "version": 1,
+  "component": "project-deletion-inventory",
+  "status": "verified isolated component; awaiting exact main integration",
+  "completedAtUtc": "2026-09-17T09:45:58.956002+00:00",
+  "source": {
+    "copyRoot": "/tmp/codeswitchos-parallel-20260916-preview/project-deletion",
+    "baseManifest": "/tmp/codeswitchos-project-deletion-base-20260917.json",
+    "baseManifestSha256": "074796c906cd9dd66134e7ef412ad6141c1bc6ccc90dc1eb6df0d5edf3e16482",
+    "files": [
+      {
+        "path": "crates/storage/src/inventory.rs",
+        "baseSha256": null,
+        "sha256": "e4f23dcbcdd81938cf9237e4e9908a91be669810ee91bc0241607b598771545c",
+        "testedSha256": "e4f23dcbcdd81938cf9237e4e9908a91be669810ee91bc0241607b598771545c",
+        "bytes": 33136
+      },
+      {
+        "path": "crates/storage/src/inventory_scan.rs",
+        "baseSha256": null,
+        "sha256": "fb50f8133c61ed2dd214c0e407cb049e56559ae2e709d0e774f738c8276ae85c",
+        "testedSha256": "fb50f8133c61ed2dd214c0e407cb049e56559ae2e709d0e774f738c8276ae85c",
+        "bytes": 24514
+      },
+      {
+        "path": "crates/storage/src/inventory_tests.rs",
+        "baseSha256": null,
+        "sha256": "32cddb0f3d5d4039517044ca00691dcc253cb57a90baea867de901afa027e8bf",
+        "testedSha256": "32cddb0f3d5d4039517044ca00691dcc253cb57a90baea867de901afa027e8bf",
+        "bytes": 23768
+      },
+      {
+        "path": "crates/storage/src/schema_v3.sql",
+        "baseSha256": null,
+        "sha256": "33b9434c44eea143324fddeec8aab83df56c3da019886d6aebc7dea10829db1d",
+        "testedSha256": "33b9434c44eea143324fddeec8aab83df56c3da019886d6aebc7dea10829db1d",
+        "bytes": 1464
+      },
+      {
+        "path": "crates/storage/src/lib.rs",
+        "baseSha256": "cc867ea18adb1ff29220ad89284ff7edf4beaed7e0551382ee4904142d4ac7fb",
+        "sha256": "4b0f1536fcc61bd9082d923dd06bac242a319257ea13d1011f0bbc4e7d236b43",
+        "testedSha256": "4b0f1536fcc61bd9082d923dd06bac242a319257ea13d1011f0bbc4e7d236b43",
+        "bytes": 45039
+      },
+      {
+        "path": "crates/storage/src/latest_command.rs",
+        "baseSha256": "338c26b1e2aeb676d2fde7a1f0c39eb700678dc47817397308cb234cd5ff53b0",
+        "sha256": "48cd9bbde05ed868501ed850e5325de931ff93c29f3a43fc820bb6cf1d5cb5f7",
+        "testedSha256": "48cd9bbde05ed868501ed850e5325de931ff93c29f3a43fc820bb6cf1d5cb5f7",
+        "bytes": 8170
+      },
+      {
+        "path": "crates/orchestrator/src/projects.rs",
+        "baseSha256": "64554d956c841c3a171a5c9e3ebfd4ac26531737ad1d15b8789c0d0c3a37154b",
+        "sha256": "c92a6c3989692fdd800753e31fbd31515dab2dd6cc811f67693cce3263fb17e2",
+        "testedSha256": "c92a6c3989692fdd800753e31fbd31515dab2dd6cc811f67693cce3263fb17e2",
+        "bytes": 22778
+      },
+      {
+        "path": "crates/orchestrator/src/projects_tests.rs",
+        "baseSha256": "f46b361f52d95b0512ccca60227db714a5075194d08b1ce4a130193f5e193bdb",
+        "sha256": "b7c9ed5b7ad685b7c98441ce37f918a54e4c1edc2dfaa684517e564e710933b3",
+        "testedSha256": "b7c9ed5b7ad685b7c98441ce37f918a54e4c1edc2dfaa684517e564e710933b3",
+        "bytes": 19222
+      },
+      {
+        "path": "crates/orchestrator/src/project_history.rs",
+        "baseSha256": "fd2163f63630217a891b47dea81ea3d3a7f9266313a2c06def911f95fae2b9cf",
+        "sha256": "3db1ddcd6a92cd17ebd0d57b7d24cc945e814373cf489b0de494bdfe04d93bfb",
+        "testedSha256": "3db1ddcd6a92cd17ebd0d57b7d24cc945e814373cf489b0de494bdfe04d93bfb",
+        "bytes": 38801
+      },
+      {
+        "path": "crates/orchestrator/src/project_history_tests.rs",
+        "baseSha256": "3512b2c99bb4d7788a9c33c64dfb5e82d9d15475415aa8eb3d3cb4bc60ece743",
+        "sha256": "f85ffc2d95e99089db826599acf96f078046c32a170dbf4484230709e499ae56",
+        "testedSha256": "f85ffc2d95e99089db826599acf96f078046c32a170dbf4484230709e499ae56",
+        "bytes": 44755
+      },
+      {
+        "path": "docs/project-deletion-storage.md",
+        "baseSha256": null,
+        "sha256": "4983637f16a533fa0d4bb4ebd1b1fdb355a87569b433ee1f96b53bb6ba10c7f4",
+        "testedSha256": "159ea4145d8ef77a3c7a2b67f80aeb1f297399cc331179fb51acdff17faad449",
+        "bytes": 9464
+      }
+    ],
+    "patch": "/tmp/codeswitchos-project-deletion-inventory-final-20260917.patch",
+    "patchSha256": "be2d3a4a81e91ca386145cc242cc9bd8b7549e5eb32ca3d5efcc2748bd0bd7a1",
+    "checkpoint": "/tmp/codeswitchos-project-deletion-inventory-checkpoint-v3-20260917.json",
+    "checkpointSha256": "86a138d04c68dd723d552883019b328ab8abb54c4db2dc661356d763be83d1dc",
+    "verificationInputCount": 681,
+    "verificationInputs": "/tmp/codeswitchos-project-deletion-verification-inputs-20260917.json",
+    "verificationInputsSha256": "1071e34e6e1c0a5685ea3725c57fe92abfa10d792b61a7aa317a3ad4bc766b8c",
+    "codeUnchangedDuringChecks": true,
+    "docOnlyAfterChecks": [
+      {
+        "path": "docs/project-deletion-storage.md",
+        "beforeSha256": "159ea4145d8ef77a3c7a2b67f80aeb1f297399cc331179fb51acdff17faad449",
+        "afterSha256": "4983637f16a533fa0d4bb4ebd1b1fdb355a87569b433ee1f96b53bb6ba10c7f4",
+        "change": "Validation paragraph records actual successful checks; no compiled/include input changed."
+      }
+    ],
+    "lockUnchanged": true,
+    "lockSha256": "da49b49988ba7ce5e4b5eb22dfa9511867ef401243604a900319271961bfa998"
+  },
+  "verification": {
+    "driver": "/tmp/codeswitchos-project-deletion-verify-driver-20260917.py",
+    "driverSha256": "a726eff3875bb84710911276a790df5da99426e2f2dd44b1d15f6699f7f8f5f8",
+    "receipt": "/tmp/codeswitchos-project-deletion-attempt1-20260917.json",
+    "receiptSha256": "52a192f5a81b4faf94bd47d65cb628667f53a25bfc9fcca7de0b61ab91b337ac",
+    "checks": [
+      {
+        "name": "clean",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "clean",
+          "-p",
+          "codeswitch-storage",
+          "-p",
+          "codeswitch-orchestrator"
+        ],
+        "exitCode": 0,
+        "seconds": 0.8640260420000001,
+        "log": "/tmp/codeswitchos-project-deletion-attempt1-20260917-clean.log",
+        "logSha256": "a5064da5b4d7546d74511c15cc9f99c57491ab6a4dee2dec505fb7075a84153d",
+        "results": [],
+        "passed": 0,
+        "expectedNames": null,
+        "exactNamedPasses": true
+      },
+      {
+        "name": "inventory",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-storage",
+          "--all-features",
+          "--lib",
+          "inventory::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "seconds": 68.615191333,
+        "log": "/tmp/codeswitchos-project-deletion-attempt1-20260917-inventory.log",
+        "logSha256": "a33191a5085b4d413642d7b1e016966976aebcfaa9313f563bd877404fafa67c",
+        "results": [
+          [
+            "inventory::tests::acknowledged_outbox_changes_preview_hash_without_losing_event_ownership",
+            "ok"
+          ],
+          [
+            "inventory::tests::altered_resource_mapping_is_rejected_against_original_command_claim",
+            "ok"
+          ],
+          [
+            "inventory::tests::arbitrarily_shared_resources_keep_every_reference_without_a_global_owner_limit",
+            "ok"
+          ],
+          [
+            "inventory::tests::bounded_writer_rejects_escaped_metadata_without_a_full_second_buffer",
+            "ok"
+          ],
+          [
+            "inventory::tests::changed_row_is_stale_and_changed_attribution_cannot_claim_another_project",
+            "ok"
+          ],
+          [
+            "inventory::tests::companion_projection_cannot_be_relabelled_from_an_older_valid_origin",
+            "ok"
+          ],
+          [
+            "inventory::tests::derived_projection_bindings_match_actual_rows_and_are_immutable_request_inputs",
+            "ok"
+          ],
+          [
+            "inventory::tests::exact_retry_is_read_only_and_changed_ownership_or_resource_rejects",
+            "ok"
+          ],
+          [
+            "inventory::tests::external_and_managed_resources_are_visible_without_claiming_physical_cleanup",
+            "ok"
+          ],
+          [
+            "inventory::tests::large_shared_command_proof_shortens_nonempty_pages_without_losing_events",
+            "ok"
+          ],
+          [
+            "inventory::tests::legacy_rows_stay_visible_and_unmapped_without_inferred_uuid_ownership",
+            "ok"
+          ],
+          [
+            "inventory::tests::migration_and_restore_preserve_legacy_receipts_without_inventing_inventory",
+            "ok"
+          ],
+          [
+            "inventory::tests::orphan_or_altered_search_rows_are_not_accepted_as_complete_coverage",
+            "ok"
+          ],
+          [
+            "inventory::tests::oversized_raw_row_is_rejected_before_copy_and_no_preview_is_truncated",
+            "ok"
+          ],
+          [
+            "inventory::tests::owned_rows_and_derived_search_outbox_are_covered_but_never_deletion_authority",
+            "ok"
+          ],
+          [
+            "inventory::tests::paged_inventory_traverses_more_than_ten_thousand_events_without_a_global_cap",
+            "ok"
+          ],
+          [
+            "inventory::tests::paged_scan_bounds_each_request_and_cannot_continue_after_completion",
+            "ok"
+          ],
+          [
+            "inventory::tests::paged_scan_invalidates_on_outbox_acknowledgment",
+            "ok"
+          ],
+          [
+            "inventory::tests::paged_scan_invalidates_on_same_connection_write_without_retaining_locks",
+            "ok"
+          ],
+          [
+            "inventory::tests::paged_scan_invalidates_on_second_connection_write",
+            "ok"
+          ],
+          [
+            "inventory::tests::post_commit_lost_ack_and_reopen_recover_exact_inventory_without_rewriting",
+            "ok"
+          ],
+          [
+            "inventory::tests::primary_projection_cannot_be_relabelled_from_an_older_valid_origin",
+            "ok"
+          ],
+          [
+            "inventory::tests::projection_command_event_and_inventory_rollback_atomically_before_commit",
+            "ok"
+          ],
+          [
+            "inventory::tests::shared_blob_references_include_immutable_receipts_across_projects",
+            "ok"
+          ],
+          [
+            "inventory::tests::shared_resource_group_spans_pages_and_is_published_only_when_complete",
+            "ok"
+          ],
+          [
+            "inventory::tests::unclassified_overwrite_invalidates_head_mapping_but_not_old_receipt",
+            "ok"
+          ],
+          [
+            "inventory::tests::wrong_companion_event_scope_and_noncanonical_owners_reject_before_writes",
+            "ok"
+          ]
+        ],
+        "passed": 27,
+        "expectedNames": [
+          "inventory::tests::owned_rows_and_derived_search_outbox_are_covered_but_never_deletion_authority",
+          "inventory::tests::legacy_rows_stay_visible_and_unmapped_without_inferred_uuid_ownership",
+          "inventory::tests::shared_blob_references_include_immutable_receipts_across_projects",
+          "inventory::tests::unclassified_overwrite_invalidates_head_mapping_but_not_old_receipt",
+          "inventory::tests::exact_retry_is_read_only_and_changed_ownership_or_resource_rejects",
+          "inventory::tests::wrong_companion_event_scope_and_noncanonical_owners_reject_before_writes",
+          "inventory::tests::projection_command_event_and_inventory_rollback_atomically_before_commit",
+          "inventory::tests::post_commit_lost_ack_and_reopen_recover_exact_inventory_without_rewriting",
+          "inventory::tests::changed_row_is_stale_and_changed_attribution_cannot_claim_another_project",
+          "inventory::tests::altered_resource_mapping_is_rejected_against_original_command_claim",
+          "inventory::tests::acknowledged_outbox_changes_preview_hash_without_losing_event_ownership",
+          "inventory::tests::orphan_or_altered_search_rows_are_not_accepted_as_complete_coverage",
+          "inventory::tests::migration_and_restore_preserve_legacy_receipts_without_inventing_inventory",
+          "inventory::tests::bounded_writer_rejects_escaped_metadata_without_a_full_second_buffer",
+          "inventory::tests::primary_projection_cannot_be_relabelled_from_an_older_valid_origin",
+          "inventory::tests::companion_projection_cannot_be_relabelled_from_an_older_valid_origin",
+          "inventory::tests::derived_projection_bindings_match_actual_rows_and_are_immutable_request_inputs",
+          "inventory::tests::oversized_raw_row_is_rejected_before_copy_and_no_preview_is_truncated",
+          "inventory::tests::external_and_managed_resources_are_visible_without_claiming_physical_cleanup",
+          "inventory::tests::paged_inventory_traverses_more_than_ten_thousand_events_without_a_global_cap",
+          "inventory::tests::paged_scan_invalidates_on_same_connection_write_without_retaining_locks",
+          "inventory::tests::large_shared_command_proof_shortens_nonempty_pages_without_losing_events",
+          "inventory::tests::paged_scan_invalidates_on_second_connection_write",
+          "inventory::tests::paged_scan_invalidates_on_outbox_acknowledgment",
+          "inventory::tests::shared_resource_group_spans_pages_and_is_published_only_when_complete",
+          "inventory::tests::arbitrarily_shared_resources_keep_every_reference_without_a_global_owner_limit",
+          "inventory::tests::paged_scan_bounds_each_request_and_cannot_continue_after_completion"
+        ],
+        "exactNamedPasses": true
+      },
+      {
+        "name": "storage",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-storage",
+          "--all-features",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "seconds": 69.570123792,
+        "log": "/tmp/codeswitchos-project-deletion-attempt1-20260917-storage.log",
+        "logSha256": "48f1ac713b7b112bb77a40422ac694dc8ab08a05d2d845a1fb6edd13f5c3de25",
+        "results": [
+          [
+            "command_evidence_tests::command_evidence_accepts_zero_events_and_the_complete_maximum_event_batch",
+            "ok"
+          ],
+          [
+            "command_evidence_tests::command_evidence_read_does_not_require_the_dispatch_gate",
+            "ok"
+          ],
+          [
+            "command_evidence_tests::malformed_or_oversized_receipt_ranges_fail_closed",
+            "ok"
+          ],
+          [
+            "command_evidence_tests::missing_command_is_absent_but_wrong_projection_key_is_rejected",
+            "ok"
+          ],
+          [
+            "command_evidence_tests::missing_event_inside_receipt_range_is_an_integrity_error_not_partial_evidence",
+            "ok"
+          ],
+          [
+            "command_evidence_tests::original_receipt_keeps_exact_events_after_interleaved_commits_and_reopen",
+            "ok"
+          ],
+          [
+            "command_ids::tests::prefix_is_literal_sorted_and_bounded_across_reopen",
+            "ok"
+          ],
+          [
+            "command_ids::tests::preserved_receipts_remain_visible_without_a_projection_and_reads_do_not_write",
+            "ok"
+          ],
+          [
+            "command_ids::tests::unsafe_prefixes_and_unbounded_limits_are_rejected",
+            "ok"
+          ],
+          [
+            "dispatch_gate::tests::a_symlink_at_the_lock_leaf_is_never_followed",
+            "ok"
+          ],
+          [
+            "dispatch_gate::tests::actual_sigkill_releases_gate_but_retains_committed_claim",
+            "ok"
+          ],
+          [
+            "dispatch_gate::tests::child_process",
+            "ignored"
+          ],
+          [
+            "dispatch_gate::tests::database_path_replacement_and_system_parent_aliases_are_detected",
+            "ok"
+          ],
+          [
+            "dispatch_gate::tests::guard_is_bound_to_exact_store_and_guarded_errors_leave_no_partial_commit",
+            "ok"
+          ],
+          [
+            "dispatch_gate::tests::held_gate_commits_claim_without_holding_sqlite_transaction_or_blocking_reads",
+            "ok"
+          ],
+          [
+            "dispatch_gate::tests::independent_store_handles_and_all_normal_commit_variants_wait_for_dispatch",
+            "ok"
+          ],
+          [
+            "dispatch_gate::tests::parent_directory_rebinding_cannot_split_the_database_gate",
+            "ok"
+          ],
+          [
+            "dispatch_gate::tests::private_lock_paths_reject_symlinks_permissions_replacement_and_hardlink_aliases",
+            "ok"
+          ],
+          [
+            "dispatch_gate::tests::recursive_acquisition_is_bounded_and_dropping_guard_releases_gate",
+            "ok"
+          ],
+          [
+            "dispatch_gate::tests::same_store_threads_and_outbox_writes_share_dispatch_exclusion",
+            "ok"
+          ],
+          [
+            "dispatch_gate::tests::separate_process_commit_waits_until_dispatch_finishes",
+            "ok"
+          ],
+          [
+            "dispatch_gate::workspace_lifecycle_guard_tests::actual_sigkill_releases_owner_lock_without_resolving_durable_operation",
+            "ok"
+          ],
+          [
+            "dispatch_gate::workspace_lifecycle_guard_tests::child_process",
+            "ignored"
+          ],
+          [
+            "dispatch_gate::workspace_lifecycle_guard_tests::guard_drop_releases_only_the_advisory_lock_and_keeps_durable_reservation",
+            "ok"
+          ],
+          [
+            "dispatch_gate::workspace_lifecycle_guard_tests::invalid_nil_and_noncanonical_operation_ids_create_no_lock_files",
+            "ok"
+          ],
+          [
+            "dispatch_gate::workspace_lifecycle_guard_tests::same_operation_excludes_handles_and_threads_without_blocking_other_work",
+            "ok"
+          ],
+          [
+            "dispatch_gate::workspace_lifecycle_guard_tests::separate_process_conflict_is_nonblocking_and_normal_commits_still_progress",
+            "ok"
+          ],
+          [
+            "dispatch_gate::workspace_lifecycle_guard_tests::validation_rejects_replaced_operation_lock_directory_and_database",
+            "ok"
+          ],
+          [
+            "experiment_key::native::signing_tests::native_array_conversion_rejects_wrong_types_and_oversized_groups",
+            "ok"
+          ],
+          [
+            "experiment_key::native::signing_tests::native_metadata_conversion_bounds_cf_types_without_sec_task_or_keychain",
+            "ok"
+          ],
+          [
+            "experiment_key::native::tests::foundation_dictionary_retains_object_context_without_cf_type_cast",
+            "ok"
+          ],
+          [
+            "experiment_key::native::tests::native_errors_never_mean_added_or_trigger_fallback",
+            "ok"
+          ],
+          [
+            "experiment_key::native::tests::query_is_exact_add_only_non_synchronized_private_namespace",
+            "ok"
+          ],
+          [
+            "experiment_key::signing_preflight::tests::absent_application_or_groups_denies_before_any_enrollment",
+            "ok"
+          ],
+          [
+            "experiment_key::signing_preflight::tests::array_count_string_bytes_types_and_control_values_are_bounded",
+            "ok"
+          ],
+          [
+            "experiment_key::signing_preflight::tests::exact_group_need_not_be_first_and_still_proves_no_keychain_result",
+            "ok"
+          ],
+          [
+            "experiment_key::signing_preflight::tests::exact_private_metadata_is_compatible_but_never_accepted_or_authorized",
+            "ok"
+          ],
+          [
+            "experiment_key::signing_preflight::tests::malformed_wrong_team_or_bundle_identifiers_fail_closed",
+            "ok"
+          ],
+          [
+            "experiment_key::signing_preflight::tests::no_wildcard_default_or_foreign_access_group_substitution",
+            "ok"
+          ],
+          [
+            "experiment_key::signing_preflight::tests::read_failure_remains_unavailable_without_raw_error_or_partial_success",
+            "ok"
+          ],
+          [
+            "experiment_key::tests::collision_and_all_failures_never_supply_or_retain_a_key_or_retry",
+            "ok"
+          ],
+          [
+            "experiment_key::tests::completion_checks_deadline_without_poll_and_acknowledged_key_can_expire_before_take",
+            "ok"
+          ],
+          [
+            "experiment_key::tests::drop_does_not_wait_or_remove_effect_and_worker_retains_original_completion",
+            "ok"
+          ],
+          [
+            "experiment_key::tests::expiration_after_preparation_prevents_add_even_without_caller_poll",
+            "ok"
+          ],
+          [
+            "experiment_key::tests::fixed_namespace_and_binding_reject_aliases_empty_ids_and_oversized_digests",
+            "ok"
+          ],
+          [
+            "experiment_key::tests::invalid_budget_starts_no_worker_or_native_call",
+            "ok"
+          ],
+          [
+            "experiment_key::tests::only_exact_app_identifier_is_an_allowed_access_group",
+            "ok"
+          ],
+          [
+            "experiment_key::tests::original_keepalive_survives_caller_and_owner_drop_until_native_completion",
+            "ok"
+          ],
+          [
+            "experiment_key::tests::poisoned_state_preserves_outcome_but_fails_closed_for_consumption",
+            "ok"
+          ],
+          [
+            "experiment_key::tests::signing_preparation_failure_has_no_native_invocation",
+            "ok"
+          ],
+          [
+            "experiment_key::tests::stop_before_add_prevents_call_and_cannot_be_undone",
+            "ok"
+          ],
+          [
+            "experiment_key::tests::stop_during_native_add_retains_late_success_but_permanently_disarms_key",
+            "ok"
+          ],
+          [
+            "experiment_key::tests::successful_original_add_yields_exact_generated_key_once_without_durable_claim",
+            "ok"
+          ],
+          [
+            "experiment_key::tests::timeout_during_native_add_is_not_completion_and_late_result_never_rearms",
+            "ok"
+          ],
+          [
+            "experiment_key::tests::worker_panic_is_unknown_with_original_possible_effect_identity",
+            "ok"
+          ],
+          [
+            "inventory::tests::acknowledged_outbox_changes_preview_hash_without_losing_event_ownership",
+            "ok"
+          ],
+          [
+            "inventory::tests::altered_resource_mapping_is_rejected_against_original_command_claim",
+            "ok"
+          ],
+          [
+            "inventory::tests::arbitrarily_shared_resources_keep_every_reference_without_a_global_owner_limit",
+            "ok"
+          ],
+          [
+            "inventory::tests::bounded_writer_rejects_escaped_metadata_without_a_full_second_buffer",
+            "ok"
+          ],
+          [
+            "inventory::tests::changed_row_is_stale_and_changed_attribution_cannot_claim_another_project",
+            "ok"
+          ],
+          [
+            "inventory::tests::companion_projection_cannot_be_relabelled_from_an_older_valid_origin",
+            "ok"
+          ],
+          [
+            "inventory::tests::derived_projection_bindings_match_actual_rows_and_are_immutable_request_inputs",
+            "ok"
+          ],
+          [
+            "inventory::tests::exact_retry_is_read_only_and_changed_ownership_or_resource_rejects",
+            "ok"
+          ],
+          [
+            "inventory::tests::external_and_managed_resources_are_visible_without_claiming_physical_cleanup",
+            "ok"
+          ],
+          [
+            "inventory::tests::large_shared_command_proof_shortens_nonempty_pages_without_losing_events",
+            "ok"
+          ],
+          [
+            "inventory::tests::legacy_rows_stay_visible_and_unmapped_without_inferred_uuid_ownership",
+            "ok"
+          ],
+          [
+            "inventory::tests::migration_and_restore_preserve_legacy_receipts_without_inventing_inventory",
+            "ok"
+          ],
+          [
+            "inventory::tests::orphan_or_altered_search_rows_are_not_accepted_as_complete_coverage",
+            "ok"
+          ],
+          [
+            "inventory::tests::oversized_raw_row_is_rejected_before_copy_and_no_preview_is_truncated",
+            "ok"
+          ],
+          [
+            "inventory::tests::owned_rows_and_derived_search_outbox_are_covered_but_never_deletion_authority",
+            "ok"
+          ],
+          [
+            "inventory::tests::paged_inventory_traverses_more_than_ten_thousand_events_without_a_global_cap",
+            "ok"
+          ],
+          [
+            "inventory::tests::paged_scan_bounds_each_request_and_cannot_continue_after_completion",
+            "ok"
+          ],
+          [
+            "inventory::tests::paged_scan_invalidates_on_outbox_acknowledgment",
+            "ok"
+          ],
+          [
+            "inventory::tests::paged_scan_invalidates_on_same_connection_write_without_retaining_locks",
+            "ok"
+          ],
+          [
+            "inventory::tests::paged_scan_invalidates_on_second_connection_write",
+            "ok"
+          ],
+          [
+            "inventory::tests::post_commit_lost_ack_and_reopen_recover_exact_inventory_without_rewriting",
+            "ok"
+          ],
+          [
+            "inventory::tests::primary_projection_cannot_be_relabelled_from_an_older_valid_origin",
+            "ok"
+          ],
+          [
+            "inventory::tests::projection_command_event_and_inventory_rollback_atomically_before_commit",
+            "ok"
+          ],
+          [
+            "inventory::tests::shared_blob_references_include_immutable_receipts_across_projects",
+            "ok"
+          ],
+          [
+            "inventory::tests::shared_resource_group_spans_pages_and_is_published_only_when_complete",
+            "ok"
+          ],
+          [
+            "inventory::tests::unclassified_overwrite_invalidates_head_mapping_but_not_old_receipt",
+            "ok"
+          ],
+          [
+            "inventory::tests::wrong_companion_event_scope_and_noncanonical_owners_reject_before_writes",
+            "ok"
+          ],
+          [
+            "latest_command::tests::existing_v1_store_migrates_index_and_preserves_exact_receipts_across_reopen",
+            "ok"
+          ],
+          [
+            "latest_command::tests::latest_query_rejects_tied_or_invalid_revisions_and_wrong_receipt_key",
+            "ok"
+          ],
+          [
+            "latest_command::tests::restore_rejects_newer_zero_and_invalid_layout_sources_without_creating_target",
+            "ok"
+          ],
+          [
+            "latest_command::tests::restore_v1_encrypted_backup_migrates_only_destination_and_preserves_search_receipts",
+            "ok"
+          ],
+          [
+            "projection_keys::tests::literal_prefix_paging_keeps_high_watermark_and_does_not_load_payloads",
+            "ok"
+          ],
+          [
+            "redaction::tests::binary_screen_preserves_bytes_and_detects_embedded_plaintext_credentials",
+            "ok"
+          ],
+          [
+            "tests::blob_encryption_deduplication_and_tamper_detection",
+            "ok"
+          ],
+          [
+            "tests::companion_commits_are_durable_and_retries_preserve_original_primary_response",
+            "ok"
+          ],
+          [
+            "tests::companion_keys_revisions_counts_and_total_request_bytes_are_bounded",
+            "ok"
+          ],
+          [
+            "tests::companion_observer_faults_rollback_each_staging_boundary",
+            "ok"
+          ],
+          [
+            "tests::companion_values_receive_the_same_secret_screen_as_primary_and_events",
+            "ok"
+          ],
+          [
+            "tests::competing_companion_updates_through_separate_stores_admit_only_one_writer",
+            "ok"
+          ],
+          [
+            "tests::competing_writers_cannot_both_commit_a_stale_revision",
+            "ok"
+          ],
+          [
+            "tests::database_and_wal_are_encrypted_and_wrong_key_fails",
+            "ok"
+          ],
+          [
+            "tests::empty_companions_preserve_existing_guarded_and_unguarded_fingerprints",
+            "ok"
+          ],
+          [
+            "tests::encrypted_backup_restores_events_search_projection_and_outbox",
+            "ok"
+          ],
+          [
+            "tests::failed_mid_transaction_leaves_no_events_projection_outbox_or_command",
+            "ok"
+          ],
+          [
+            "tests::future_schema_is_rejected_without_migration",
+            "ok"
+          ],
+          [
+            "tests::guarded_commits_reject_changed_dependencies_without_events_or_receipts",
+            "ok"
+          ],
+          [
+            "tests::guarded_cross_projection_races_cannot_both_commit_from_stale_reads",
+            "ok"
+          ],
+          [
+            "tests::guards_are_bounded_order_independent_and_part_of_command_identity",
+            "ok"
+          ],
+          [
+            "tests::identical_companion_commands_racing_return_one_original_receipt",
+            "ok"
+          ],
+          [
+            "tests::known_secrets_are_rejected_and_explicit_redaction_is_accepted",
+            "ok"
+          ],
+          [
+            "tests::observer_compatibility_and_post_commit_errors_preserve_durable_receipts",
+            "ok"
+          ],
+          [
+            "tests::plaintext_database_is_never_accepted_or_converted_implicitly",
+            "ok"
+          ],
+          [
+            "tests::repeated_commands_return_original_response_and_changed_inputs_fail",
+            "ok"
+          ],
+          [
+            "tests::search_is_literal_and_project_scoped",
+            "ok"
+          ],
+          [
+            "tests::search_kind_filters_project_and_schema_before_result_limit",
+            "ok"
+          ],
+          [
+            "tests::second_companion_failure_rolls_back_primary_events_and_first_companion",
+            "ok"
+          ],
+          [
+            "tests::separate_connections_use_database_revision_exclusion",
+            "ok"
+          ],
+          [
+            "tests::stale_companion_is_rejected_before_any_write",
+            "ok"
+          ],
+          [
+            "tests::transactions_replay_and_acknowledgments_are_durable",
+            "ok"
+          ]
+        ],
+        "passed": 112,
+        "expectedNames": null,
+        "exactNamedPasses": true
+      },
+      {
+        "name": "projects",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-features",
+          "--lib",
+          "projects::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "seconds": 33.708073708,
+        "log": "/tmp/codeswitchos-project-deletion-attempt1-20260917-projects.log",
+        "logSha256": "528cc898eaadb983c7732428293595002e022ca101e2239bfb78f2b23030a33a",
+        "results": [
+          [
+            "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+            "ok"
+          ],
+          [
+            "service::projects::tests::canonical_duplicate_keeps_identity_and_does_not_rename_or_duplicate_project",
+            "ok"
+          ],
+          [
+            "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+            "ok"
+          ],
+          [
+            "service::projects::tests::concurrent_commands_with_one_revision_commit_only_one_selection",
+            "ok"
+          ],
+          [
+            "service::projects::tests::current_core_selection_and_catalog_revisions_fence_mutation",
+            "ok"
+          ],
+          [
+            "service::projects::tests::deletion_inventory_preserves_shared_catalog_and_excluded_repository_references",
+            "ok"
+          ],
+          [
+            "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+            "ok"
+          ],
+          [
+            "service::projects::tests::legacy_project_is_read_without_migration_and_roundtrip_preserves_its_history",
+            "ok"
+          ],
+          [
+            "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+            "ok"
+          ],
+          [
+            "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+            "ok"
+          ],
+          [
+            "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+            "ok"
+          ],
+          [
+            "service::projects::tests::scoped_search_rejects_old_project_and_old_revision_after_navigation",
+            "ok"
+          ]
+        ],
+        "passed": 12,
+        "expectedNames": [
+          "service::projects::tests::legacy_project_is_read_without_migration_and_roundtrip_preserves_its_history",
+          "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+          "service::projects::tests::canonical_duplicate_keeps_identity_and_does_not_rename_or_duplicate_project",
+          "service::projects::tests::current_core_selection_and_catalog_revisions_fence_mutation",
+          "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+          "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+          "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+          "service::projects::tests::scoped_search_rejects_old_project_and_old_revision_after_navigation",
+          "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+          "service::projects::tests::concurrent_commands_with_one_revision_commit_only_one_selection",
+          "service::projects::tests::deletion_inventory_preserves_shared_catalog_and_excluded_repository_references",
+          "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows"
+        ],
+        "exactNamedPasses": true
+      },
+      {
+        "name": "history",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-features",
+          "--lib",
+          "project_history::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "seconds": 4.235190958000004,
+        "log": "/tmp/codeswitchos-project-deletion-attempt1-20260917-history.log",
+        "logSha256": "aa513d54747a7e277ad2cd5f18356c06be284727cda9ea964c305729d04e693e",
+        "results": [
+          [
+            "project_history::tests::bom_crlf_and_multibyte_bytes_survive_export_import_exactly",
+            "ok"
+          ],
+          [
+            "project_history::tests::bounded_pages_pin_head_and_sections_preserve_utf8_boundaries",
+            "ok"
+          ],
+          [
+            "project_history::tests::concurrent_exact_import_commits_once",
+            "ok"
+          ],
+          [
+            "project_history::tests::corrupt_raw_blob_rejects_read_context_and_export_without_fallback",
+            "ok"
+          ],
+          [
+            "project_history::tests::deduplicated_import_receipt_retains_actual_new_container_provenance",
+            "ok"
+          ],
+          [
+            "project_history::tests::deletion_inventory_tracks_actual_shared_history_blobs_without_removing_evidence",
+            "ok"
+          ],
+          [
+            "project_history::tests::exact_lost_ack_retry_and_off_selected_receipt_do_not_reimport",
+            "ok"
+          ],
+          [
+            "project_history::tests::forged_pins_and_wrong_raw_identity_fail",
+            "ok"
+          ],
+          [
+            "project_history::tests::import_reopen_read_search_and_explicit_selection_are_connected",
+            "ok"
+          ],
+          [
+            "project_history::tests::imported_text_is_not_automatically_in_context_and_real_compiler_reports_omissions",
+            "ok"
+          ],
+          [
+            "project_history::tests::lost_preview_and_old_core_cannot_reconstruct_fresh_import",
+            "ok"
+          ],
+          [
+            "project_history::tests::malformed_saved_maximum_revision_returns_error_without_arithmetic_panic",
+            "ok"
+          ],
+          [
+            "project_history::tests::maximum_document_batch_commits_without_dependent_projection_overflow",
+            "ok"
+          ],
+          [
+            "project_history::tests::multi_document_export_roundtrips_exact_bytes_and_provenance_in_other_project",
+            "ok"
+          ],
+          [
+            "project_history::tests::old_authenticated_head_and_missing_head_reject_preserved_receipts",
+            "ok"
+          ],
+          [
+            "project_history::tests::orphan_immutable_command_without_projection_is_not_empty_history",
+            "ok"
+          ],
+          [
+            "project_history::tests::portable_digests_and_claimed_provider_authority_are_not_trusted",
+            "ok"
+          ],
+          [
+            "project_history::tests::portable_selection_imports_only_chosen_documents_and_deduplicates_bytes",
+            "ok"
+          ],
+          [
+            "project_history::tests::pre_inventory_history_ack_uses_legacy_receipt_and_leaves_coverage_unmapped",
+            "ok"
+          ],
+          [
+            "project_history::tests::preview_cancel_is_nondurable_and_preserves_literal_utf8",
+            "ok"
+          ],
+          [
+            "project_history::tests::read_search_context_and_export_do_not_mutate_any_saved_fact",
+            "ok"
+          ],
+          [
+            "project_history::tests::repeated_context_changes_never_prevent_deselection",
+            "ok"
+          ],
+          [
+            "project_history::tests::same_command_changed_payload_or_cross_project_receipt_fails",
+            "ok"
+          ],
+          [
+            "project_history::tests::saved_metadata_tamper_does_not_match_original_receipt",
+            "ok"
+          ],
+          [
+            "project_history::tests::selection_lost_ack_is_idempotent_and_old_pins_do_not_mutate_new_selection",
+            "ok"
+          ],
+          [
+            "project_history::tests::sensitive_malformed_oversized_and_unknown_portable_fields_are_rejected_before_writes",
+            "ok"
+          ],
+          [
+            "project_history::tests::staged_blob_failure_retains_original_preview_and_has_no_import_until_commit",
+            "ok"
+          ],
+          [
+            "project_history::tests::stale_scope_and_project_isolation_cover_all_read_mutation_surfaces",
+            "ok"
+          ],
+          [
+            "project_history::tests::trusted_retrieval_returns_current_selection_guard_and_refuses_other_project",
+            "ok"
+          ],
+          [
+            "project_history::tests::wrong_projection_receipt_namespace_cannot_be_acknowledged",
+            "ok"
+          ]
+        ],
+        "passed": 30,
+        "expectedNames": [
+          "project_history::tests::preview_cancel_is_nondurable_and_preserves_literal_utf8",
+          "project_history::tests::import_reopen_read_search_and_explicit_selection_are_connected",
+          "project_history::tests::exact_lost_ack_retry_and_off_selected_receipt_do_not_reimport",
+          "project_history::tests::same_command_changed_payload_or_cross_project_receipt_fails",
+          "project_history::tests::staged_blob_failure_retains_original_preview_and_has_no_import_until_commit",
+          "project_history::tests::lost_preview_and_old_core_cannot_reconstruct_fresh_import",
+          "project_history::tests::portable_selection_imports_only_chosen_documents_and_deduplicates_bytes",
+          "project_history::tests::multi_document_export_roundtrips_exact_bytes_and_provenance_in_other_project",
+          "project_history::tests::imported_text_is_not_automatically_in_context_and_real_compiler_reports_omissions",
+          "project_history::tests::selection_lost_ack_is_idempotent_and_old_pins_do_not_mutate_new_selection",
+          "project_history::tests::forged_pins_and_wrong_raw_identity_fail",
+          "project_history::tests::stale_scope_and_project_isolation_cover_all_read_mutation_surfaces",
+          "project_history::tests::old_authenticated_head_and_missing_head_reject_preserved_receipts",
+          "project_history::tests::orphan_immutable_command_without_projection_is_not_empty_history",
+          "project_history::tests::bounded_pages_pin_head_and_sections_preserve_utf8_boundaries",
+          "project_history::tests::sensitive_malformed_oversized_and_unknown_portable_fields_are_rejected_before_writes",
+          "project_history::tests::portable_digests_and_claimed_provider_authority_are_not_trusted",
+          "project_history::tests::maximum_document_batch_commits_without_dependent_projection_overflow",
+          "project_history::tests::repeated_context_changes_never_prevent_deselection",
+          "project_history::tests::malformed_saved_maximum_revision_returns_error_without_arithmetic_panic",
+          "project_history::tests::concurrent_exact_import_commits_once",
+          "project_history::tests::corrupt_raw_blob_rejects_read_context_and_export_without_fallback",
+          "project_history::tests::read_search_context_and_export_do_not_mutate_any_saved_fact",
+          "project_history::tests::bom_crlf_and_multibyte_bytes_survive_export_import_exactly",
+          "project_history::tests::deduplicated_import_receipt_retains_actual_new_container_provenance",
+          "project_history::tests::saved_metadata_tamper_does_not_match_original_receipt",
+          "project_history::tests::wrong_projection_receipt_namespace_cannot_be_acknowledged",
+          "project_history::tests::trusted_retrieval_returns_current_selection_guard_and_refuses_other_project",
+          "project_history::tests::deletion_inventory_tracks_actual_shared_history_blobs_without_removing_evidence",
+          "project_history::tests::pre_inventory_history_ack_uses_legacy_receipt_and_leaves_coverage_unmapped"
+        ],
+        "exactNamedPasses": true
+      },
+      {
+        "name": "clippy",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "clippy",
+          "-p",
+          "codeswitch-storage",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-targets",
+          "--all-features",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exitCode": 0,
+        "seconds": 17.889278875000002,
+        "log": "/tmp/codeswitchos-project-deletion-attempt1-20260917-clippy.log",
+        "logSha256": "8a68f6a096b57ff608177727e93ef4e61acb0ddf1770fee1fe8a6794eaa45471",
+        "results": [],
+        "passed": 0,
+        "expectedNames": null,
+        "exactNamedPasses": true
+      },
+      {
+        "name": "fmt",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "fmt",
+          "--all",
+          "--",
+          "--check"
+        ],
+        "exitCode": 0,
+        "seconds": 2.0230634579999958,
+        "log": "/tmp/codeswitchos-project-deletion-attempt1-20260917-fmt.log",
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "results": [],
+        "passed": 0,
+        "expectedNames": null,
+        "exactNamedPasses": true
+      }
+    ],
+    "uniquePassed": 154,
+    "newTests": 31,
+    "ignored": [
+      "dispatch_gate::tests::child_process",
+      "dispatch_gate::workspace_lifecycle_guard_tests::child_process"
+    ],
+    "initialFailures": [],
+    "terminalSession": 80751,
+    "terminalExitCode": 0
+  },
+  "implemented": [
+    "Schema v3 atomic bounded project/application ownership and shared/external resource reference indexing",
+    "Store-derived immutable primary/companion projection row bindings",
+    "Real project catalog/history adapters with exact legacy acknowledgment recovery",
+    "Original-connection bounded keyset inventory pages with write invalidation and hash chain",
+    "Complete individual shared-reference edges and explicit partial summary coverage"
+  ],
+  "observedCases": [
+    "11,001-event scan without total history limit",
+    "Maximum1000-event commit proof causes shorter complete pages without omitted rows",
+    "Same-connection writes, external-connection writes and outbox ACK invalidate original scan",
+    "70-project shared resource preserves every edge with bounded summary",
+    "Old authentic primary and companion origins cannot relabel newer bytes",
+    "Pre-v3 catalog/history duplicate receipts recover without retroactive ownership"
+  ],
+  "limitations": {
+    "erasureImplemented": false,
+    "confirmationAvailable": false,
+    "legacyOwnershipInferred": false,
+    "completeDomainCoverage": false,
+    "liveWorkSettled": false,
+    "physicalBlobInventoryComplete": false,
+    "physicalResourceCleanupVerified": false,
+    "managedResourceSettlementVerified": false,
+    "originalRepositoriesOrProviderStoresDeleted": false,
+    "realUserDataDeleted": false,
+    "nativeProviderAPFSKeychainFixturesRun": false
+  },
+  "nextRequiredContracts": [
+    "Verified ownership for remaining domains and ambiguous legacy objects",
+    "Durable deletion fence across all admission and write paths",
+    "Settlement and exact accounting of live/uncertain managed resources",
+    "Physical blob reachability and original-directory cleanup with shared-reference retention",
+    "Exact explicit-confirmation operation and interruption/retry/completion evidence"
+  ]
+}

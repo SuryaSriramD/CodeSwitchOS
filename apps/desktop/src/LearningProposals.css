@@ -1,0 +1,9 @@
+.learning-proposals { border-top: 1px solid var(--border, #42444a); margin-top: 2rem; padding-top: 1.4rem; }
+.learning-proposals fieldset, .learning-proposals > section { border: 1px solid var(--border, #42444a); border-radius: .5rem; margin: 1rem 0; padding: 1rem; }
+.learning-proposals label { display: grid; gap: .35rem; margin: .7rem 0; }
+.learning-proposals textarea { min-height: 6rem; resize: vertical; }
+.learning-proposals button { margin: .25rem .4rem .25rem 0; }
+.learning-proposals pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24rem; overflow: auto; }
+.learning-proposals li { margin: .7rem 0; }
+.learning-proposals details { margin: .6rem 0; }
+.learning-proposals .learning-actions { display: flex; flex-wrap: wrap; gap: .4rem; }

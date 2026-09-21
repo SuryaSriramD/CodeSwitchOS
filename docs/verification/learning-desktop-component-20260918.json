@@ -1,0 +1,959 @@
+{
+  "schemaVersion": 1,
+  "component": "Desktop staged User learning proposals",
+  "status": "passed",
+  "sourceCopy": "/tmp/codeswitchos-parallel-20260916-preview/learning-desktop",
+  "finalSourceSnapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918",
+  "scope": "Explicit memory and complete Skill create/patch proposal authoring, immutable original evidence references, preview/stage/history/inspection, and original save recovery; proposed content remains inactive and unevaluated.",
+  "native": {
+    "report": {
+      "path": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918.json",
+      "sha256": "eaf0b004649b118b15f74e35457e2771d51db61151a521206f4ec6288a18b21d"
+    },
+    "uniqueCases": 35,
+    "newCases": 21,
+    "existingSkillsCases": 14,
+    "strictDesktopAllTargetsAllFeatures": true,
+    "wholeCopyFmt": true,
+    "inputCount": 487,
+    "inputsUnchanged": true,
+    "originalExecSession": 24427,
+    "allHandlesTerminal": true,
+    "exactPassedNames": [
+      "learning_hub::tests::learning_desktop_actual_encrypted_journey_exports_original_wire",
+      "learning_hub::tests::learning_desktop_barrier_old_lookup_rejects_completed_retry",
+      "learning_hub::tests::learning_desktop_changed_original_command_fields_are_rejected",
+      "learning_hub::tests::learning_desktop_counted_output_covers_real_maximum_bundle_and_worst_structural_page",
+      "learning_hub::tests::learning_desktop_entered_failure_requires_actual_absence_before_exact_retry",
+      "learning_hub::tests::learning_desktop_lookup_epoch_rejects_same_view_aba_replacement",
+      "learning_hub::tests::learning_desktop_lookup_sampled_none_cannot_settle_new_same_command",
+      "learning_hub::tests::learning_desktop_lost_ack_recovers_original_receipt_without_reentering",
+      "learning_hub::tests::learning_desktop_navigation_keeps_original_preparation_and_ack",
+      "learning_hub::tests::learning_desktop_old_ticket_never_resamples_after_bounded_eviction",
+      "learning_hub::tests::learning_desktop_original_blocking_worker_retains_lock_after_abandoned_await",
+      "learning_hub::tests::learning_desktop_panic_keeps_entered_attempt_unconfirmed_until_lookup",
+      "learning_hub::tests::learning_desktop_replacing_resolved_preview_updates_old_retry_facts",
+      "learning_hub::tests::learning_desktop_required_null_and_unknown_fields_are_strict",
+      "learning_hub::tests::learning_desktop_reservation_recovery_never_starts_read",
+      "learning_hub::tests::learning_desktop_retired_status_binds_exact_completed_identity",
+      "learning_hub::tests::learning_desktop_saved_history_lookup_does_not_restore_preparation",
+      "learning_hub::tests::learning_desktop_shutdown_after_entry_allows_original_atomic_completion",
+      "learning_hub::tests::learning_desktop_shutdown_before_entry_has_no_core_commit",
+      "learning_hub::tests::learning_desktop_tickets_bind_broker_core_and_refuse_exhaustion",
+      "learning_hub::tests::learning_desktop_unresolved_preparation_survives_navigation_and_new_preview_refusal",
+      "skills_hub::tests::absent_preview_only_reaches_saved_ack_path",
+      "skills_hub::tests::acknowledged_import_releases_only_its_original_preview",
+      "skills_hub::tests::bounded_native_requests_reject_extra_payload",
+      "skills_hub::tests::exact_complete_export_uses_shared_exclusive_mode_and_readback",
+      "skills_hub::tests::metadata_serialization_stops_at_cap_without_retaining_a_second_payload",
+      "skills_hub::tests::native_save_lane_is_independent_but_single_flight",
+      "skills_hub::tests::null_receipt_does_not_accept_mismatched_original_identity",
+      "skills_hub::tests::one_unused_preview_can_be_replaced_without_reconstructing_it",
+      "skills_hub::tests::only_exact_terminal_original_outcome_allows_preview_replacement",
+      "skills_hub::tests::original_command_cannot_change_revision_hash_scope_or_id",
+      "skills_hub::tests::original_lane_survives_dropped_waiter_until_worker_finishes",
+      "skills_hub::tests::real_registry_wire_fixture_preserves_all_classes_and_inspection_semantics",
+      "skills_hub::tests::receipt_lookup_rejects_relabelled_saved_mutation",
+      "skills_hub::tests::unresolved_import_cannot_be_evicted_by_new_preview"
+    ]
+  },
+  "frontend": {
+    "report": {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-attempt1-20260918.json",
+      "sha256": "b6cea3c3d9519a31938d9d4c22bbbb42b0505b9f456587bf90e2daeb86547810"
+    },
+    "uniqueCases": 86,
+    "newCases": 61,
+    "existingSkillsApiPlacementCases": 25,
+    "typescriptNoEmit": true,
+    "inputCount": 953,
+    "inputsUnchanged": true,
+    "originalExecSession": 49325,
+    "allHandlesTerminal": true,
+    "exactPassedNames": [
+      "Learning explicit API maps all nine exact wrappers without work during construction",
+      "Learning explicit API keeps every browser method unavailable without a simulated success",
+      "Learning explicit API extends the existing Skills factory without changing its request adapter",
+      "Learning strict original-data validation accepts the exact User draft and canonical prepared metadata",
+      "Learning strict original-data validation rejects invented author and authority fields in a draft",
+      "Learning strict original-data validation requires every nullable draft field and exact original evidence keys",
+      "Learning strict original-data validation rejects duplicate evidence, overlong memory and out-of-range confidence",
+      "Learning strict original-data validation rejects modified candidate bytes without a matching domain digest",
+      "Learning strict original-data validation binds full prepared content and evidence to the explicit original draft",
+      "Learning strict original-data validation rejects a different fresh core author even with recomputed valid hashes",
+      "Learning strict original-data validation rejects a different fresh author generation even with recomputed valid hashes",
+      "Learning strict original-data validation accepts historical candidate authorship from its original generation",
+      "Learning strict original-data validation rejects a memory receipt spuriously claiming a proposed bundle",
+      "Learning strict original-data validation rejects candidate and receipt predecessor digest mismatch",
+      "Learning strict original-data validation keeps intact candidate and unavailable original evidence distinct",
+      "Learning strict original-data validation requires no fabricated evidence details when candidate bytes are unavailable",
+      "Learning strict original-data validation rejects any positive execution or activation flag",
+      "Learning strict original-data validation binds receipt metadata, previous version and bundle to the reviewed preview",
+      "Learning strict original-data validation rejects Save plus absence and unverified retry promises",
+      "Learning strict original-data validation rejects contradictory saved lookup absence",
+      "Learning strict original-data validation rejects unsafe ticket integers, omitted token fields and relabeled reads",
+      "Learning strict original-data validation rejects retired reads that claim cached data or running work",
+      "Learning retained request and form lifecycle mounts without automatic reads, preparation or staging",
+      "Learning retained request and form lifecycle authors a memory proposal only after explicit original evidence selection",
+      "Learning retained request and form lifecycle retires matching preparation on direct ACK and cannot stage it again after Finish",
+      "Learning retained request and form lifecycle recovers a never-settling save by exact receipt and retires the consumed preparation",
+      "Learning retained request and form lifecycle remount keeps the original recovery identity without reconstructing a consumed preview",
+      "Learning retained request and form lifecycle late original save success cannot replace a newer prepared proposal",
+      "Learning retained request and form lifecycle an old receipt lookup cannot clear a different already prepared candidate",
+      "Learning retained request and form lifecycle absence status never settles an unresolved original save",
+      "Learning retained request and form lifecycle rejects old absence during retry and cannot finish after the retry reply fails",
+      "Learning retained request and form lifecycle independent status succeeds while the receipt lookup never settles",
+      "Learning retained request and form lifecycle independent receipt lookup succeeds while save status never settles",
+      "Learning retained request and form lifecycle late failed save and status handlers cannot regress the recovered terminal receipt",
+      "Learning retained request and form lifecycle recovers a lost reservation ACK with the original read ID without allocating another ticket",
+      "Learning retained request and form lifecycle unknown reservation remains unknown and does not dispatch or create a replacement read",
+      "Learning retained request and form lifecycle discarding an unstarted reservation fences its late ACK before any data call",
+      "Learning retained request and form lifecycle terminal status recovers a never-settling read and permits the next explicit read",
+      "Learning retained request and form lifecycle retired terminal status ends waiting without inventing the missing cached result",
+      "Learning retained request and form lifecycle status absence preserves a pending read and its exact identity",
+      "Learning retained request and form lifecycle primary read rejection does not claim completion while recovery is unresolved",
+      "Learning retained request and form lifecycle recovery rejection does not claim completion while the primary read is unresolved",
+      "Learning retained request and form lifecycle primary read success retires an unresolved recovery and late errors cannot affect a later read",
+      "Learning retained request and form lifecycle recovered read success fences late primary success and failure handlers",
+      "Learning retained request and form lifecycle navigation and remount preserve pending read identity and original project label",
+      "Learning retained request and form lifecycle historical proposal pagination after navigation retains the original project and cursor",
+      "Learning retained request and form lifecycle wrong project cannot stage or retry the original preparation",
+      "Learning retained request and form lifecycle selecting bundle B without previewing it cannot prepare previously previewed A",
+      "Learning retained request and form lifecycle pending replacement file invalidates the old bundle and failed reading cannot restore it",
+      "Learning retained request and form lifecycle late A file bytes cannot replace the explicitly chosen B file",
+      "Learning retained request and form lifecycle complete B preview binds prepare to B and includes every declared procedure field",
+      "Learning retained request and form lifecycle New proposal requires a new bundle choice even when old preview data remains",
+      "Learning retained request and form lifecycle complete skill patch requires and preserves an explicitly selected saved baseline",
+      "Learning retained request and form lifecycle receipt-only recovery resolves a never-settling save without inventing native worker completion",
+      "Learning retained request and form lifecycle late original success after receipt-only recovery cannot consume a newer preparation",
+      "Learning retained request and form lifecycle late original and status errors after receipt-only recovery cannot regress a newer preparation",
+      "Learning retained request and form lifecycle browser mode keeps all proposal reads and writes unavailable",
+      "Learning original encrypted Rust wire authenticates actual memory, complete skill create, patch and revision candidates and ACKs",
+      "Learning original encrypted Rust wire consumes original bounded source, list and version pages with their exact read digests",
+      "Learning original encrypted Rust wire preserves original missing evidence, bundle and candidate distinctions without inventing bytes",
+      "Learning original encrypted Rust wire renders the original recovered staged receipt after navigation without rebuilding a prepared owner",
+      "Skills Hub persisted registry journey performs no native calls on navigation and previews only an explicitly chosen bundle",
+      "Skills Hub persisted registry journey requires explicit import of the exact retained preview and fresh registry",
+      "Skills Hub persisted registry journey retains original failed command across navigation and recovers originating receipt",
+      "Skills Hub persisted registry journey retries only the exact original payload and preserves it through absence",
+      "Skills Hub persisted registry journey never checks absence while a mutation is still running, including after remount",
+      "Skills Hub persisted registry journey retiring authenticated absence records no success and requires fresh review",
+      "Skills Hub persisted registry journey drops a file read after project changes before any native preview",
+      "Skills Hub persisted registry journey rejects chooser selection after project or selection revision changes before file read",
+      "Skills Hub persisted registry journey rejects late previews after API replacement and preserves API-scoped pending state",
+      "Skills Hub persisted registry journey keeps prior authenticated list through malformed or failed refresh with controls stale",
+      "Skills Hub persisted registry journey requires static inspection before exact desired approval and never claims effective readiness",
+      "Skills Hub persisted registry journey disables the exact saved approval without requiring new compatibility inspection",
+      "Skills Hub persisted registry journey rolls desired selection back only by explicitly approving the chosen older hash",
+      "Skills Hub persisted registry journey ignores a late inspection after target changes",
+      "Skills Hub persisted registry journey retains the original export across project navigation and displays the chosen basename",
+      "Skills Hub persisted registry journey loads every pinned page before desired replacement and preserves exact revision",
+      "Skills Hub persisted registry journey drops late list replies after project change and keeps browser preview inert",
+      "Skills Hub application placement opens real registry controls without any team and reads only explicitly",
+      "Skills Hub application placement keeps browser Skills route explicit and inert",
+      "Skills native API and exact file input maps every explicit request without navigation calls or export paths",
+      "Skills native API and exact file input rejects all browser actions without effects",
+      "Skills native API and exact file input preserves accepted file bytes \ufeffBOM\r\n\u96ea",
+      "Skills native API and exact file input preserves accepted file bytes a\r\nb",
+      "Skills native API and exact file input preserves accepted file bytes caf\u00e9 e\u0301 \ud83d\ude42",
+      "Skills native API and exact file input rejects oversize before allocation and malformed UTF-8 or changed bytes"
+    ]
+  },
+  "totalDistinctCases": 121,
+  "allPassedFirstAttempt": true,
+  "failures": [],
+  "wire": {
+    "destination": "apps/desktop/src-tauri/fixtures/learning-native-wire.json",
+    "source": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918.wire.json",
+    "sha256": "cddaa463d56afd88fec1a48b0071f1076fd56124db6f888b0b8c6aa9f0fe165f",
+    "bytes": 80667,
+    "producer": {
+      "path": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918.json",
+      "sha256": "eaf0b004649b118b15f74e35457e2771d51db61151a521206f4ec6288a18b21d"
+    },
+    "sourceTest": "learning_hub::tests::learning_desktop_actual_encrypted_journey_exports_original_wire",
+    "provenance": "Original Rust serde bytes from actual encrypted User submission and temporary filesystem fixtures; no provider/evaluation/approval/promotion",
+    "nativeReport": {
+      "path": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918.json",
+      "sha256": "eaf0b004649b118b15f74e35457e2771d51db61151a521206f4ec6288a18b21d"
+    },
+    "byteIdentical": true,
+    "fixtureTestedSha256": "cddaa463d56afd88fec1a48b0071f1076fd56124db6f888b0b8c6aa9f0fe165f"
+  },
+  "owned": [
+    {
+      "path": "apps/desktop/src-tauri/src/learning_hub.rs",
+      "baseSha256": null,
+      "sha256": "8854c164be12ab26872c4b610bb4d5f96146daa30a205a88e41d030360df435c",
+      "bytes": 33812,
+      "frontendTestedSha256": "8854c164be12ab26872c4b610bb4d5f96146daa30a205a88e41d030360df435c",
+      "nativeTestedSha256": "8854c164be12ab26872c4b610bb4d5f96146daa30a205a88e41d030360df435c",
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src-tauri/src/learning_hub.rs"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/learning_hub_types.rs",
+      "baseSha256": null,
+      "sha256": "8bea520dba9c4c69a23c4d830badd06e50009cc36dce3a5b5ef51f57671cdfb6",
+      "bytes": 4876,
+      "frontendTestedSha256": "8bea520dba9c4c69a23c4d830badd06e50009cc36dce3a5b5ef51f57671cdfb6",
+      "nativeTestedSha256": "8bea520dba9c4c69a23c4d830badd06e50009cc36dce3a5b5ef51f57671cdfb6",
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src-tauri/src/learning_hub_types.rs"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/learning_hub_tests.rs",
+      "baseSha256": null,
+      "sha256": "0e7e79544bdaa14ca6c437623e173857af4fd5b317adcfeb400df12579b15c18",
+      "bytes": 40624,
+      "frontendTestedSha256": "0e7e79544bdaa14ca6c437623e173857af4fd5b317adcfeb400df12579b15c18",
+      "nativeTestedSha256": "0e7e79544bdaa14ca6c437623e173857af4fd5b317adcfeb400df12579b15c18",
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src-tauri/src/learning_hub_tests.rs"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/skills_hub.rs",
+      "baseSha256": "11c2ae734f29265e6892306d94da508d1dc3b596d5b7b07ebaedff625fc73cd2",
+      "sha256": "0ae9ecc89086f3c563f111d0fb1bc78415f50d47274c7ea498aa8ca61bacac80",
+      "bytes": 11865,
+      "frontendTestedSha256": "0ae9ecc89086f3c563f111d0fb1bc78415f50d47274c7ea498aa8ca61bacac80",
+      "nativeTestedSha256": "0ae9ecc89086f3c563f111d0fb1bc78415f50d47274c7ea498aa8ca61bacac80",
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src-tauri/src/skills_hub.rs"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "baseSha256": "70c18474d8bda5ceaa623d18a2b914c4a24efb31d2fe2d50af4fa1b02532ddcc",
+      "sha256": "9c9e3d5f2135382d7997f876127c04ffc72cf6b457734d6c23d2fc02de32158a",
+      "bytes": 44739,
+      "frontendTestedSha256": "9c9e3d5f2135382d7997f876127c04ffc72cf6b457734d6c23d2fc02de32158a",
+      "nativeTestedSha256": "9c9e3d5f2135382d7997f876127c04ffc72cf6b457734d6c23d2fc02de32158a",
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src-tauri/src/lib.rs"
+    },
+    {
+      "path": "apps/desktop/src-tauri/fixtures/learning-native-wire.json",
+      "baseSha256": null,
+      "sha256": "cddaa463d56afd88fec1a48b0071f1076fd56124db6f888b0b8c6aa9f0fe165f",
+      "bytes": 80667,
+      "frontendTestedSha256": "cddaa463d56afd88fec1a48b0071f1076fd56124db6f888b0b8c6aa9f0fe165f",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src-tauri/fixtures/learning-native-wire.json"
+    },
+    {
+      "path": "packages/shared/src/learning.ts",
+      "baseSha256": null,
+      "sha256": "8fb7d471f6c5ed6372738d3c910d187fbea321544ef03759d567a1e465288780",
+      "bytes": 7966,
+      "frontendTestedSha256": "8fb7d471f6c5ed6372738d3c910d187fbea321544ef03759d567a1e465288780",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/packages/shared/src/learning.ts"
+    },
+    {
+      "path": "packages/shared/src/skills-hub.ts",
+      "baseSha256": "0aeff5d05cc2e0e9fc6d12b1278522057bf3e6d483f52aacabbd1f6d9e4d06b6",
+      "sha256": "ed73348f763d15488e8c5c011068da8d3d3569a4c025d152cfbabb3f8d74f6cd",
+      "bytes": 5267,
+      "frontendTestedSha256": "ed73348f763d15488e8c5c011068da8d3d3569a4c025d152cfbabb3f8d74f6cd",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/packages/shared/src/skills-hub.ts"
+    },
+    {
+      "path": "apps/desktop/src/learning-api.ts",
+      "baseSha256": null,
+      "sha256": "76c23d272c5d76369478096550f2f322b0217d208a39cc3c7eee43fdaa9abf46",
+      "bytes": 1107,
+      "frontendTestedSha256": "76c23d272c5d76369478096550f2f322b0217d208a39cc3c7eee43fdaa9abf46",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/learning-api.ts"
+    },
+    {
+      "path": "apps/desktop/src/learning-api.test.ts",
+      "baseSha256": null,
+      "sha256": "7aad40b39adb07c8c8e09ef7afe0bb8c655aa6737a8904a3a7180fdefba2f012",
+      "bytes": 2166,
+      "frontendTestedSha256": "7aad40b39adb07c8c8e09ef7afe0bb8c655aa6737a8904a3a7180fdefba2f012",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/learning-api.test.ts"
+    },
+    {
+      "path": "apps/desktop/src/learning-owner.ts",
+      "baseSha256": null,
+      "sha256": "ce290169c8ff99256e4e36c341006c91c64fb12f3c1be9d0114351eb40de3a16",
+      "bytes": 14918,
+      "frontendTestedSha256": "ce290169c8ff99256e4e36c341006c91c64fb12f3c1be9d0114351eb40de3a16",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/learning-owner.ts"
+    },
+    {
+      "path": "apps/desktop/src/learning-validation.ts",
+      "baseSha256": null,
+      "sha256": "a69eb748cb37cb5116e4943c5aa3d16564125a6088a69ec9ad6a46a485266c5b",
+      "bytes": 24141,
+      "frontendTestedSha256": "a69eb748cb37cb5116e4943c5aa3d16564125a6088a69ec9ad6a46a485266c5b",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/learning-validation.ts"
+    },
+    {
+      "path": "apps/desktop/src/learning-validation.test.ts",
+      "baseSha256": null,
+      "sha256": "f387ddbd6d83eb2d5df77b85e6170627c8227e0d49a9f0a22a43f061d17b9726",
+      "bytes": 8276,
+      "frontendTestedSha256": "f387ddbd6d83eb2d5df77b85e6170627c8227e0d49a9f0a22a43f061d17b9726",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/learning-validation.test.ts"
+    },
+    {
+      "path": "apps/desktop/src/LearningProposals.tsx",
+      "baseSha256": null,
+      "sha256": "cd5b39f52ddbd220633efb0b2ff9394a17476d916f1fe096cec5fc352a7e42c6",
+      "bytes": 26227,
+      "frontendTestedSha256": "cd5b39f52ddbd220633efb0b2ff9394a17476d916f1fe096cec5fc352a7e42c6",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/LearningProposals.tsx"
+    },
+    {
+      "path": "apps/desktop/src/LearningProposals.test.tsx",
+      "baseSha256": null,
+      "sha256": "c710ab8eb1456902939dcf604f7ffe4f32385ae2fe2d8c783f6452ab78a59140",
+      "bytes": 32382,
+      "frontendTestedSha256": "c710ab8eb1456902939dcf604f7ffe4f32385ae2fe2d8c783f6452ab78a59140",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/LearningProposals.test.tsx"
+    },
+    {
+      "path": "apps/desktop/src/LearningProposals.css",
+      "baseSha256": null,
+      "sha256": "e7cb781cfb41b1eda36e987e1afca2506f8d39e5f1320a377e49d41008689467",
+      "bytes": 764,
+      "frontendTestedSha256": "e7cb781cfb41b1eda36e987e1afca2506f8d39e5f1320a377e49d41008689467",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/LearningProposals.css"
+    },
+    {
+      "path": "apps/desktop/src/learning-wire.test.ts",
+      "baseSha256": null,
+      "sha256": "37afadd7ee056356abdf6e7b014896c73dff4bc784946358045893107762fbd8",
+      "bytes": 7521,
+      "frontendTestedSha256": "37afadd7ee056356abdf6e7b014896c73dff4bc784946358045893107762fbd8",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/learning-wire.test.ts"
+    },
+    {
+      "path": "apps/desktop/src/learning-test-fixtures.ts",
+      "baseSha256": null,
+      "sha256": "1662941bbf7eadcf6d34366655350b3540922f944399940fd52ebfe2f6bea194",
+      "bytes": 9672,
+      "frontendTestedSha256": "1662941bbf7eadcf6d34366655350b3540922f944399940fd52ebfe2f6bea194",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/learning-test-fixtures.ts"
+    },
+    {
+      "path": "apps/desktop/src/SkillsHub.tsx",
+      "baseSha256": "d91422571e0b25f98620f0d46f10d7e3b3dc52b4a3a97afc093856473727eeab",
+      "sha256": "5ed05bcec2268272f5595ccddca475bcd120083f9a9ad7ed3173235b85283491",
+      "bytes": 25286,
+      "frontendTestedSha256": "5ed05bcec2268272f5595ccddca475bcd120083f9a9ad7ed3173235b85283491",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/SkillsHub.tsx"
+    },
+    {
+      "path": "apps/desktop/src/skills-hub-api.ts",
+      "baseSha256": "d0dbaba10a30e8a8094dd6f7ea3251028e34c9903f24ed8f75963e65fc681c23",
+      "sha256": "b5982d8401e068e487e90faec599ba09e3e65eb73ca0eec52ab8c2f61a5c683c",
+      "bytes": 1021,
+      "frontendTestedSha256": "b5982d8401e068e487e90faec599ba09e3e65eb73ca0eec52ab8c2f61a5c683c",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/skills-hub-api.ts"
+    },
+    {
+      "path": "apps/desktop/src/skills-hub-test-fixtures.ts",
+      "baseSha256": "fbfbec75f551c7c0e39196a80b973f2fb2711add2a2d79f741c16931d84ba32c",
+      "sha256": "043128ff1fd7734b6570f62f6d20bbe94c04efb5ed72e2b7b898559d567bade9",
+      "bytes": 6047,
+      "frontendTestedSha256": "043128ff1fd7734b6570f62f6d20bbe94c04efb5ed72e2b7b898559d567bade9",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/skills-hub-test-fixtures.ts"
+    },
+    {
+      "path": "apps/desktop/src/AppSkillsHub.test.tsx",
+      "baseSha256": "25dc3088254b4cdaa248459d7c38e2d1e851e8aadae4e811f9cbfdce6e5204b8",
+      "sha256": "bd02040448378fa46216a4a39b7102c1153dc7999099d3e0810771b6bfd3ee4c",
+      "bytes": 2765,
+      "frontendTestedSha256": "bd02040448378fa46216a4a39b7102c1153dc7999099d3e0810771b6bfd3ee4c",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/AppSkillsHub.test.tsx"
+    },
+    {
+      "path": "docs/learning-desktop.md",
+      "baseSha256": null,
+      "sha256": "4da129e41881d346824789444a29b393b61072edaacec6c1b15397050c53106c",
+      "bytes": 6487,
+      "frontendTestedSha256": "34dac7d004468181e4d32b9002cc79a517b3bf5244bb8a4ebe57838929c63921",
+      "nativeTestedSha256": null,
+      "snapshot": "/tmp/codeswitchos-learning-desktop-final-source-20260918/docs/learning-desktop.md"
+    }
+  ],
+  "docOnlyDelta": {
+    "path": "/tmp/codeswitchos-learning-desktop-final-doc-only-20260918.patch",
+    "sha256": "809bfdff1602693002dcae7cfc225791c3e5b79731c5c34f67859a50fc4a25a4"
+  },
+  "sourcePhases": [
+    "Native five-source freeze verified35/strict/fmt before creating the consumer fixture.",
+    "Original Rust fixture copied unchanged and its exact SHA assertion added before frontend953-input freeze.",
+    "Frontend86 and TypeScript passed on the frozen23 owned paths.",
+    "Only docs/learning-desktop.md verification results changed after passing checks; its tested bytes remain in the frontend snapshot."
+  ],
+  "limitations": [
+    "No provider call, inference, evaluation, approval, activation or promotion authority.",
+    "No GUI or native runtime qualification.",
+    "Proposals are explicitly User-authored; imported history retains import provenance.",
+    "Historical receipts/data do not reconstruct a prepared owner or establish worker quiescence.",
+    "Full approved-learning evaluation and exact approval remain later work.",
+    "Component baseline intentionally precedes the independently verified worker-question merge; root will verify assembled main after integration."
+  ],
+  "allHandlesTerminal": true,
+  "heavyLeaseHeld": false,
+  "artifactReferences": [
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-base-20260918.json",
+      "sha256": "c1c1baa39bf844e30f62f7be569b76e96be54e9d1c9363487db0a51eb9fca76d",
+      "bytes": 2829
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-base-source-20260918/apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "70c18474d8bda5ceaa623d18a2b914c4a24efb31d2fe2d50af4fa1b02532ddcc",
+      "bytes": 44184
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-base-source-20260918/apps/desktop/src-tauri/src/skills_hub.rs",
+      "sha256": "11c2ae734f29265e6892306d94da508d1dc3b596d5b7b07ebaedff625fc73cd2",
+      "bytes": 11798
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-base-source-20260918/apps/desktop/src/AppSkillsHub.test.tsx",
+      "sha256": "25dc3088254b4cdaa248459d7c38e2d1e851e8aadae4e811f9cbfdce6e5204b8",
+      "bytes": 2380
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-base-source-20260918/apps/desktop/src/SkillsHub.tsx",
+      "sha256": "d91422571e0b25f98620f0d46f10d7e3b3dc52b4a3a97afc093856473727eeab",
+      "bytes": 25109
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-base-source-20260918/apps/desktop/src/skills-hub-api.ts",
+      "sha256": "d0dbaba10a30e8a8094dd6f7ea3251028e34c9903f24ed8f75963e65fc681c23",
+      "bytes": 935
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-base-source-20260918/apps/desktop/src/skills-hub-test-fixtures.ts",
+      "sha256": "fbfbec75f551c7c0e39196a80b973f2fb2711add2a2d79f741c16931d84ba32c",
+      "bytes": 5963
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-base-source-20260918/packages/shared/src/skills-hub.ts",
+      "sha256": "0aeff5d05cc2e0e9fc6d12b1278522057bf3e6d483f52aacabbd1f6d9e4d06b6",
+      "bytes": 5172
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-dependency-links-20260918.json",
+      "sha256": "6df12ea2b365557aea4b4ea03eef1fc00813a03c7887c1edd5e2e03f4d66a043",
+      "bytes": 15266
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-design-v1-20260918.md",
+      "sha256": "a54d9f4a12d250796faa9435e74003adb20c3ee591627f5626eda00c79a64433",
+      "bytes": 12806
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-doc-only-20260918.patch",
+      "sha256": "809bfdff1602693002dcae7cfc225791c3e5b79731c5c34f67859a50fc4a25a4",
+      "bytes": 1594
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src-tauri/fixtures/learning-native-wire.json",
+      "sha256": "cddaa463d56afd88fec1a48b0071f1076fd56124db6f888b0b8c6aa9f0fe165f",
+      "bytes": 80667
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src-tauri/src/learning_hub.rs",
+      "sha256": "8854c164be12ab26872c4b610bb4d5f96146daa30a205a88e41d030360df435c",
+      "bytes": 33812
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src-tauri/src/learning_hub_tests.rs",
+      "sha256": "0e7e79544bdaa14ca6c437623e173857af4fd5b317adcfeb400df12579b15c18",
+      "bytes": 40624
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src-tauri/src/learning_hub_types.rs",
+      "sha256": "8bea520dba9c4c69a23c4d830badd06e50009cc36dce3a5b5ef51f57671cdfb6",
+      "bytes": 4876
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "9c9e3d5f2135382d7997f876127c04ffc72cf6b457734d6c23d2fc02de32158a",
+      "bytes": 44739
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src-tauri/src/skills_hub.rs",
+      "sha256": "0ae9ecc89086f3c563f111d0fb1bc78415f50d47274c7ea498aa8ca61bacac80",
+      "bytes": 11865
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/AppSkillsHub.test.tsx",
+      "sha256": "bd02040448378fa46216a4a39b7102c1153dc7999099d3e0810771b6bfd3ee4c",
+      "bytes": 2765
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/LearningProposals.css",
+      "sha256": "e7cb781cfb41b1eda36e987e1afca2506f8d39e5f1320a377e49d41008689467",
+      "bytes": 764
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/LearningProposals.test.tsx",
+      "sha256": "c710ab8eb1456902939dcf604f7ffe4f32385ae2fe2d8c783f6452ab78a59140",
+      "bytes": 32382
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/LearningProposals.tsx",
+      "sha256": "cd5b39f52ddbd220633efb0b2ff9394a17476d916f1fe096cec5fc352a7e42c6",
+      "bytes": 26227
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/SkillsHub.tsx",
+      "sha256": "5ed05bcec2268272f5595ccddca475bcd120083f9a9ad7ed3173235b85283491",
+      "bytes": 25286
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/learning-api.test.ts",
+      "sha256": "7aad40b39adb07c8c8e09ef7afe0bb8c655aa6737a8904a3a7180fdefba2f012",
+      "bytes": 2166
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/learning-api.ts",
+      "sha256": "76c23d272c5d76369478096550f2f322b0217d208a39cc3c7eee43fdaa9abf46",
+      "bytes": 1107
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/learning-owner.ts",
+      "sha256": "ce290169c8ff99256e4e36c341006c91c64fb12f3c1be9d0114351eb40de3a16",
+      "bytes": 14918
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/learning-test-fixtures.ts",
+      "sha256": "1662941bbf7eadcf6d34366655350b3540922f944399940fd52ebfe2f6bea194",
+      "bytes": 9672
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/learning-validation.test.ts",
+      "sha256": "f387ddbd6d83eb2d5df77b85e6170627c8227e0d49a9f0a22a43f061d17b9726",
+      "bytes": 8276
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/learning-validation.ts",
+      "sha256": "a69eb748cb37cb5116e4943c5aa3d16564125a6088a69ec9ad6a46a485266c5b",
+      "bytes": 24141
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/learning-wire.test.ts",
+      "sha256": "37afadd7ee056356abdf6e7b014896c73dff4bc784946358045893107762fbd8",
+      "bytes": 7521
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/skills-hub-api.ts",
+      "sha256": "b5982d8401e068e487e90faec599ba09e3e65eb73ca0eec52ab8c2f61a5c683c",
+      "bytes": 1021
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/apps/desktop/src/skills-hub-test-fixtures.ts",
+      "sha256": "043128ff1fd7734b6570f62f6d20bbe94c04efb5ed72e2b7b898559d567bade9",
+      "bytes": 6047
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/docs/learning-desktop.md",
+      "sha256": "4da129e41881d346824789444a29b393b61072edaacec6c1b15397050c53106c",
+      "bytes": 6487
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/packages/shared/src/learning.ts",
+      "sha256": "8fb7d471f6c5ed6372738d3c910d187fbea321544ef03759d567a1e465288780",
+      "bytes": 7966
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-final-source-20260918/packages/shared/src/skills-hub.ts",
+      "sha256": "ed73348f763d15488e8c5c011068da8d3d3569a4c025d152cfbabb3f8d74f6cd",
+      "bytes": 5267
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-freeze-frontend-v2-20260918.py",
+      "sha256": "3fa81529c13791a92e527d5ad92680fc6dbea4830b7c34de05d31624d1d69367",
+      "bytes": 4952
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-attempt1-20260918-after.json",
+      "sha256": "168323a6068f179e61cf9bbc23c2a4c0aed0c8438c02bb472131d9fc7bcf1a5d",
+      "bytes": 115662
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-attempt1-20260918-before.json",
+      "sha256": "168323a6068f179e61cf9bbc23c2a4c0aed0c8438c02bb472131d9fc7bcf1a5d",
+      "bytes": 115662
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-attempt1-20260918-typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-attempt1-20260918-vitest.json",
+      "sha256": "df24aa5d445c329f471981a69e7bcb434aeec84f3b6d6ce1c96b45cb3f1009d8",
+      "bytes": 33304
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-attempt1-20260918-vitest.log",
+      "sha256": "3c901ccce868284a78226722ce5ae77416e558cb644326bea7cd285ccc07e98a",
+      "bytes": 13882
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-attempt1-20260918.json",
+      "sha256": "b6cea3c3d9519a31938d9d4c22bbbb42b0505b9f456587bf90e2daeb86547810",
+      "bytes": 21166
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-checkpoint-v1-20260918.json",
+      "sha256": "fbbd1d63e989b600965df59b4e8cd55f538a81dc1002a04654c5633a8b4639f4",
+      "bytes": 8523
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-driver-peer-review-v1-20260918.json",
+      "sha256": "1f048ed9900fd0401a37698d35d1c9ddc7847250b6b582062edf424407f689c8",
+      "bytes": 3208
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-driver-peer-review-v2-20260918.json",
+      "sha256": "c5b084e0332c8336bb461fa653a47ac98a50a496dfcc2a33f6cc047fb9427b6f",
+      "bytes": 1102
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-driver-v1-20260918.py",
+      "sha256": "a021d3d8a90d58a53e670aa84e82901f95da92971d59086523d5e4aa4f1d001f",
+      "bytes": 6937
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-driver-v1-v2-20260918.patch",
+      "sha256": "a112cbd42e955949a4605d0e50d930e3e09b3984a159916db7959a1a2d3aef51",
+      "bytes": 832
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-driver-v2-20260918.py",
+      "sha256": "a63498e40fdb721af8fbbcadfa0735e733911f6b3dfdc598b0bb0f917654828c",
+      "bytes": 7167
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-inputs-v1-20260918.json",
+      "sha256": "168323a6068f179e61cf9bbc23c2a4c0aed0c8438c02bb472131d9fc7bcf1a5d",
+      "bytes": 115662
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-plan-v1-20260918.json",
+      "sha256": "59a8788c39a57d15d283d7cdcd78595cdaaa2663f7896bf83c85b57991889329",
+      "bytes": 10932
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-production-v3-20260918.json",
+      "sha256": "e4bc284810812cbc0852e1920c664f5d428b83c0583f62bb46f996cc31113107",
+      "bytes": 2960
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src-tauri/fixtures/learning-native-wire.json",
+      "sha256": "cddaa463d56afd88fec1a48b0071f1076fd56124db6f888b0b8c6aa9f0fe165f",
+      "bytes": 80667
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src-tauri/src/learning_hub.rs",
+      "sha256": "8854c164be12ab26872c4b610bb4d5f96146daa30a205a88e41d030360df435c",
+      "bytes": 33812
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src-tauri/src/learning_hub_tests.rs",
+      "sha256": "0e7e79544bdaa14ca6c437623e173857af4fd5b317adcfeb400df12579b15c18",
+      "bytes": 40624
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src-tauri/src/learning_hub_types.rs",
+      "sha256": "8bea520dba9c4c69a23c4d830badd06e50009cc36dce3a5b5ef51f57671cdfb6",
+      "bytes": 4876
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "9c9e3d5f2135382d7997f876127c04ffc72cf6b457734d6c23d2fc02de32158a",
+      "bytes": 44739
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src-tauri/src/skills_hub.rs",
+      "sha256": "0ae9ecc89086f3c563f111d0fb1bc78415f50d47274c7ea498aa8ca61bacac80",
+      "bytes": 11865
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src/AppSkillsHub.test.tsx",
+      "sha256": "bd02040448378fa46216a4a39b7102c1153dc7999099d3e0810771b6bfd3ee4c",
+      "bytes": 2765
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src/LearningProposals.css",
+      "sha256": "e7cb781cfb41b1eda36e987e1afca2506f8d39e5f1320a377e49d41008689467",
+      "bytes": 764
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src/LearningProposals.test.tsx",
+      "sha256": "c710ab8eb1456902939dcf604f7ffe4f32385ae2fe2d8c783f6452ab78a59140",
+      "bytes": 32382
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src/LearningProposals.tsx",
+      "sha256": "cd5b39f52ddbd220633efb0b2ff9394a17476d916f1fe096cec5fc352a7e42c6",
+      "bytes": 26227
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src/SkillsHub.tsx",
+      "sha256": "5ed05bcec2268272f5595ccddca475bcd120083f9a9ad7ed3173235b85283491",
+      "bytes": 25286
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src/learning-api.test.ts",
+      "sha256": "7aad40b39adb07c8c8e09ef7afe0bb8c655aa6737a8904a3a7180fdefba2f012",
+      "bytes": 2166
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src/learning-api.ts",
+      "sha256": "76c23d272c5d76369478096550f2f322b0217d208a39cc3c7eee43fdaa9abf46",
+      "bytes": 1107
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src/learning-owner.ts",
+      "sha256": "ce290169c8ff99256e4e36c341006c91c64fb12f3c1be9d0114351eb40de3a16",
+      "bytes": 14918
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src/learning-test-fixtures.ts",
+      "sha256": "1662941bbf7eadcf6d34366655350b3540922f944399940fd52ebfe2f6bea194",
+      "bytes": 9672
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src/learning-validation.test.ts",
+      "sha256": "f387ddbd6d83eb2d5df77b85e6170627c8227e0d49a9f0a22a43f061d17b9726",
+      "bytes": 8276
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src/learning-validation.ts",
+      "sha256": "a69eb748cb37cb5116e4943c5aa3d16564125a6088a69ec9ad6a46a485266c5b",
+      "bytes": 24141
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src/learning-wire.test.ts",
+      "sha256": "37afadd7ee056356abdf6e7b014896c73dff4bc784946358045893107762fbd8",
+      "bytes": 7521
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src/skills-hub-api.ts",
+      "sha256": "b5982d8401e068e487e90faec599ba09e3e65eb73ca0eec52ab8c2f61a5c683c",
+      "bytes": 1021
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/apps/desktop/src/skills-hub-test-fixtures.ts",
+      "sha256": "043128ff1fd7734b6570f62f6d20bbe94c04efb5ed72e2b7b898559d567bade9",
+      "bytes": 6047
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/docs/learning-desktop.md",
+      "sha256": "34dac7d004468181e4d32b9002cc79a517b3bf5244bb8a4ebe57838929c63921",
+      "bytes": 5809
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/packages/shared/src/learning.ts",
+      "sha256": "8fb7d471f6c5ed6372738d3c910d187fbea321544ef03759d567a1e465288780",
+      "bytes": 7966
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-v1-source-20260918/packages/shared/src/skills-hub.ts",
+      "sha256": "ed73348f763d15488e8c5c011068da8d3d3569a4c025d152cfbabb3f8d74f6cd",
+      "bytes": 5267
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-main-docs-overlay-20260918.json",
+      "sha256": "8cf2a3905e4c6b992e46726560c021ec9f380c31ae1826827a27d3b2472af5de",
+      "bytes": 5523
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-main-runtime-overlay-20260918.json",
+      "sha256": "fbe4657077d01ee7abf3ae280b23c8cf66ad9ce838929b3f2c044c075d4975cc",
+      "bytes": 11905
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918-after.json",
+      "sha256": "2ec29340ba87e2fad574ab90a31768b13cc56bc35a50f4bb3b7a18b6820033ac",
+      "bytes": 114643
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918-before.json",
+      "sha256": "2ec29340ba87e2fad574ab90a31768b13cc56bc35a50f4bb3b7a18b6820033ac",
+      "bytes": 114643
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918-clean-arm64-helper.log",
+      "sha256": "3e2c690f36f4df64c00094db48a035724b064785818be4694a67057f49eccae3",
+      "bytes": 37
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918-clean-host.log",
+      "sha256": "8a3514aae974ec42f01286fd1ee1f44f86d65fafdd3f9578c2716ea77fb868fd",
+      "bytes": 39
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918-learning.log",
+      "sha256": "234fa2df6c2484c8c620cabf404f26b09e15b46978047df4aeffd6edd751acb3",
+      "bytes": 3656
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918-skills.log",
+      "sha256": "f7796308d1ab214d77cfd6cab616289cabb5ea8b869b2e42e05ab42b80535f14",
+      "bytes": 1884
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918-strict.log",
+      "sha256": "ec9dd7bed2a2781b7e1cb895dcc5c5dc0f966648c5315164693181efef32ba4a",
+      "bytes": 1065
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918.json",
+      "sha256": "eaf0b004649b118b15f74e35457e2771d51db61151a521206f4ec6288a18b21d",
+      "bytes": 14724
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918.wire.json",
+      "sha256": "cddaa463d56afd88fec1a48b0071f1076fd56124db6f888b0b8c6aa9f0fe165f",
+      "bytes": 80667
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-checkpoint-v1-20260918.json",
+      "sha256": "25cfa175befb8e60c05d0db6205357846a5b0f807f23b7777e4cde66c6c6d712",
+      "bytes": 5069
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-checkpoint-v2-20260918.json",
+      "sha256": "7aad76a0e03ff946fd012da5afb181ff28b479ec016bbb5be9d566d362f6c022",
+      "bytes": 5604
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-driver-peer-review-v2-20260918.json",
+      "sha256": "fddf39042fda8fc856e7308f730b6209c1376ffea9b5ddb0575513a50edf8154",
+      "bytes": 1143
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-driver-v1-20260918.py",
+      "sha256": "1cccba97defd98c195498764a42694b28e9c83dcc7ca8905d83dd465baad9ec3",
+      "bytes": 7456
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-driver-v1-v2-20260918.patch",
+      "sha256": "2b19835aa7bd2a3517bbe0e15ddfe717da3fa15fb21117545db5a6af1396b81c",
+      "bytes": 2747
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-driver-v2-20260918.py",
+      "sha256": "9eef5a0ad576dd6d714a41db3cd8a916f6fca72d9140bdc51a4634c9a4496d92",
+      "bytes": 7700
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-inputs-v1-20260918.json",
+      "sha256": "2ec29340ba87e2fad574ab90a31768b13cc56bc35a50f4bb3b7a18b6820033ac",
+      "bytes": 114643
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-plan-v1-20260918.json",
+      "sha256": "c2000c68b8065fda49cea2eb3a32fd5862813fa1b21f80e5ce16eacef739d323",
+      "bytes": 5086
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-production-v3-20260918.json",
+      "sha256": "85a5bd3253ef69faaf8f9428ac86a25de5529de6f1dfc68c8684c4902d3acbc6",
+      "bytes": 1978
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-tests-peer-review-v2-20260918.json",
+      "sha256": "98eafacbe188980fc83f8f7e1c6bfcb0c42fa3fd7009a6af1c1b03f039b4ef88",
+      "bytes": 1518
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-v1-20260918.patch",
+      "sha256": "fe44bfbb07d261f423883dbbf600cd3add56012e3afae294be8a4ce16e54bb5a",
+      "bytes": 83645
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-v1-source-20260918/apps/desktop/src-tauri/src/learning_hub.rs",
+      "sha256": "8854c164be12ab26872c4b610bb4d5f96146daa30a205a88e41d030360df435c",
+      "bytes": 33812
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-v1-source-20260918/apps/desktop/src-tauri/src/learning_hub_tests.rs",
+      "sha256": "0e7e79544bdaa14ca6c437623e173857af4fd5b317adcfeb400df12579b15c18",
+      "bytes": 40624
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-v1-source-20260918/apps/desktop/src-tauri/src/learning_hub_types.rs",
+      "sha256": "8bea520dba9c4c69a23c4d830badd06e50009cc36dce3a5b5ef51f57671cdfb6",
+      "bytes": 4876
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-v1-source-20260918/apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "9c9e3d5f2135382d7997f876127c04ffc72cf6b457734d6c23d2fc02de32158a",
+      "bytes": 44739
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-v1-source-20260918/apps/desktop/src-tauri/src/skills_hub.rs",
+      "sha256": "0ae9ecc89086f3c563f111d0fb1bc78415f50d47274c7ea498aa8ca61bacac80",
+      "bytes": 11865
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-package-final-20260918.py",
+      "sha256": "a87ca29afc4d524015ca50688a6eef7ed9dbd42446c8ad51bd9ef73902a38bb6",
+      "bytes": 10546
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-root-prefrontend-audit-20260918.json",
+      "sha256": "978d554e58169cbbb8d65be7e94d355e753fe5474fac365dcd1960001a2caf6e",
+      "bytes": 1352
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-tests-checkpoint-v2-20260918.json",
+      "sha256": "0e31ef5d9a1ae9e247a3e6498bbbca17a76519bc7ab7bb4f49fc57745e373d3c",
+      "bytes": 3301
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-tests-checkpoint-v3-20260918.json",
+      "sha256": "4c5b41eede00c18f5d2b1900960481ea1afbeebf70e13f6903ab1bbb57471b2d",
+      "bytes": 3565
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-ticket-addendum-20260918.md",
+      "sha256": "68bf83f4aff8ca3a0a31dbafa5d167df89a8d6be10b734e3047dab8c56b25aee",
+      "bytes": 2235
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-wire-binding-delta-20260918.patch",
+      "sha256": "3c3e5c2dc19810150079da1a3449b9f4edb9bbb3f7b0cd5167adf875d2db8318",
+      "bytes": 1802
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-wire-provenance-20260918.json",
+      "sha256": "949c46a0ce36ee52973f84468c7b48737cfd6b54f04e31884cde744c0cb3cd4f",
+      "bytes": 1236
+    },
+    {
+      "path": "/tmp/codeswitchos-parallel-20260916-preview/learning-desktop/apps/desktop/src-tauri/binaries/codeswitch-runner-sidecar-aarch64-apple-darwin",
+      "sha256": "0de5c14b5430130a1b4377803002c358d673e997f2aa0c092bc673f4dd625330",
+      "bytes": 2975536
+    }
+  ]
+}

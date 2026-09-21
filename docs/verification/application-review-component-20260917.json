@@ -1,0 +1,793 @@
+{
+  "component": "saved-application-review",
+  "status": "component verified; no application authority or native qualification",
+  "sourceRoot": "/tmp/codeswitchos-parallel-20260916-preview/application-review",
+  "finalCheckpoint": {
+    "path": "/tmp/codeswitchos-application-review-checkpoint-v5-20260917.json",
+    "sha256": "c350f04d69374d08c8fa2cb9e25527d01cddfb811704bec2d7c5c9a7d53fe3e3",
+    "bytes": 17580
+  },
+  "finalFiles": [
+    {
+      "path": "crates/orchestrator/src/integration_application_review.rs",
+      "baseSha256": null,
+      "sha256": "814042ad807da2e757bde33bca8cb106df8d5735c81dc1f088b884f8bc414fde",
+      "bytes": 31488,
+      "snapshot": "/tmp/codeswitchos-application-review-source-v5-20260917/crates/orchestrator/src/integration_application_review.rs",
+      "source": "/tmp/codeswitchos-parallel-20260916-preview/application-review/crates/orchestrator/src/integration_application_review.rs",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/src/integration_application_review_codec.rs",
+      "baseSha256": null,
+      "sha256": "477f4e58fab369c607e1fc5c2337b13706afd36467d14af25132041aee78970c",
+      "bytes": 59985,
+      "snapshot": "/tmp/codeswitchos-application-review-source-v5-20260917/crates/orchestrator/src/integration_application_review_codec.rs",
+      "source": "/tmp/codeswitchos-parallel-20260916-preview/application-review/crates/orchestrator/src/integration_application_review_codec.rs",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/src/integration_application_review_ledger.rs",
+      "baseSha256": null,
+      "sha256": "5bdf7fa9f0d3d8bf1144bbbc70925491fa08bf942f3971a8b86d1cd7c92d422d",
+      "bytes": 12985,
+      "snapshot": "/tmp/codeswitchos-application-review-source-v5-20260917/crates/orchestrator/src/integration_application_review_ledger.rs",
+      "source": "/tmp/codeswitchos-parallel-20260916-preview/application-review/crates/orchestrator/src/integration_application_review_ledger.rs",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/src/integration_application_review_tests.rs",
+      "baseSha256": null,
+      "sha256": "bec5af4e4a7c5ab78edcc2e85f6d18e1bcab136830dd9513b9347e48eec1ef0a",
+      "bytes": 44464,
+      "snapshot": "/tmp/codeswitchos-application-review-source-v5-20260917/crates/orchestrator/src/integration_application_review_tests.rs",
+      "source": "/tmp/codeswitchos-parallel-20260916-preview/application-review/crates/orchestrator/src/integration_application_review_tests.rs",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/src/integration_candidate.rs",
+      "baseSha256": "b2fb7aa315c5479291166c5449f7d575c79cb02944a344a45d93671c206f87f3",
+      "sha256": "a6f435b62ff06ed6be6abf7b2694d822ffa88e3c81fc2034adad11eb5e02e9ae",
+      "bytes": 25621,
+      "snapshot": "/tmp/codeswitchos-application-review-source-v5-20260917/crates/orchestrator/src/integration_candidate.rs",
+      "source": "/tmp/codeswitchos-parallel-20260916-preview/application-review/crates/orchestrator/src/integration_candidate.rs",
+      "currentMainBaseSha256": "b2fb7aa315c5479291166c5449f7d575c79cb02944a344a45d93671c206f87f3"
+    },
+    {
+      "path": "docs/integration-application-review.md",
+      "baseSha256": null,
+      "sha256": "147beb7f989ebd2c7735ed563b17f9a06dfce343a149ece4f912d0532e76215e",
+      "bytes": 9761,
+      "snapshot": "/tmp/codeswitchos-application-review-source-v5-20260917/docs/integration-application-review.md",
+      "source": "/tmp/codeswitchos-parallel-20260916-preview/application-review/docs/integration-application-review.md",
+      "currentMainBaseSha256": null
+    }
+  ],
+  "uniqueNamedTests": 62,
+  "namedPassingResults": [
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_complete_candidate_metadata_shape_100k_paths_pages_and_row_bound",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_corrupt_descriptor_is_rejected_before_storage_read",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_current_candidate_bounds_do_not_admit_generic_snapshot_limits",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_duplicate_unordered_unsafe_and_overlimit_paths_reject_before_emit",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_empty_delta_has_no_xattr_chunks_and_authenticates_empty_stream",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_exact_binary_unicode_empty_add_delete_mode_roundtrip",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_missing_chunk_and_wrong_stream_or_manifest_hash_reject",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_noncanonical_xattr_names_lengths_and_summary_reject",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_original_check_interrupts_hash_encode_decode_and_emit_without_retry",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_page_hash_and_noncontiguous_directory_reject_even_with_new_stream_hash",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_path_and_xattr_logical_screen_is_not_chunk_local",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_range_substitution_is_not_accepted_as_original_metadata",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_real_encrypted_xattr_stream_crosses_chunk_and_image_boundaries",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_secret_across_planned_xattr_chunk_boundary_prevents_every_emit",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_sensitive_last_image_is_rejected_before_any_emit",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::codec::tests::review_codec_trailing_page_bytes_and_invalid_option_tags_reject",
+      "report": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_checkout_sample_failure_is_one_shot_without_blob_or_intent_rewrite",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_commit_rejection_and_blob_retry_preserve_exact_sample",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_existing_ack_precedes_cancelled_new_options_without_reobservation",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_expected_references_are_durable_before_any_new_put",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_final_ack_after_stop_and_new_reader_core_is_historical",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_fresh_input_drift_blocks_sample_but_plan_stop_keeps_saved_history",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_incomplete_restart_reports_missing_blobs_without_owner",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_input_change_between_load_and_intent_prevents_sampling",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_intent_failure_and_lost_ack_do_not_repeat_sampling",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_lost_intent_ack_does_not_bypass_first_sample_admission",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_maximum_descriptor_inventory_commit_is_metadata_only",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_newly_created_target_stays_unknown_and_pages_reject_wrong_offsets",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_original_deadline_includes_decode_and_sample_retries",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_plan_ack_after_stop_performs_no_blob_write",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_ready_ack_is_history_even_if_payload_later_disappears",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_ready_rechecks_all_persisted_chunks_after_earlier_puts",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_ready_rechecks_reused_capture_and_candidate_blobs",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_real_encrypted_roundtrip_classifies_without_application",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_same_command_changed_payload_and_rolled_back_heads_are_rejected",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_source_proof_loss_rejects_history_after_ready",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_stopped_put_retains_expected_references_and_never_rearms",
+      "report": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json"
+    },
+    {
+      "name": "integration_candidate::application_review::tests::saved_review_lost_intent_ack_rechecks_core_and_navigation_before_sampling",
+      "report": "/tmp/codeswitchos-application-review-navigation-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::approved_dependency_dag_cannot_create_ordinary_workspace_without_consumption",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::candidate_history_capacity_and_paging_are_explicit_and_bounded",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::changed_core_fences_original_preparation_but_fresh_core_reads_history",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::changed_live_trees_are_never_read_by_prepare_publish_or_open",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::competing_retained_preparations_commit_one_exact_result",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::concurrent_same_command_produces_one_immutable_receipt",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::deletion_untracked_binary_and_executable_bytes_survive_publication_reopen",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::exact_lost_ack_retry_returns_same_receipt_without_recomputation",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::exact_team_baseline_pin_and_original_capture_receipt_are_required",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::freezes_complete_conflicts_and_never_exposes_partial_candidate",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::freezes_exact_clean_two_assignment_tree_without_execution_or_baseline_mutation",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::frozen_blob_corruption_is_not_replaced_by_a_new_merge_claim",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::malformed_foreign_duplicate_or_stale_pins_fail_before_preparation",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::ordered_inputs_change_provenance_without_changing_clean_content",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::original_prepared_result_retries_blob_failure_with_exact_inputs",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::original_stop_cannot_be_rearmed_by_an_unrelated_new_token",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::pinned_older_artifact_is_preserved_after_an_optional_new_version",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::plan_stop_between_prepare_and_publication_blocks_fresh_commit",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::preserved_later_receipt_rejects_intact_older_index_and_absent_index",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::preserved_receipt_detects_missing_or_tampered_candidate_projection",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::prestart_cancellation_returns_no_preparation_or_persistence",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::reopen_store_authenticates_exact_historical_inputs_without_execution_revival",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::same_command_changed_payload_is_rejected_after_commit",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::stop_after_encrypted_staging_never_commits_on_retained_retry",
+      "report": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "checkpoint": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json"
+    }
+  ],
+  "extraPassingInvocationsInFailedAttempt1": 3,
+  "reports": [
+    {
+      "step": "clean",
+      "attempt": "attempt1",
+      "path": "/tmp/codeswitchos-application-review-clean-attempt1-20260917.json",
+      "sha256": "19f117b983e674ec8184167d12300e50c3fd0b13f775213d1a5ca35d2bc3e40d",
+      "bytes": 196379,
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-clean-attempt1-20260917.log",
+        "sha256": "440895582bd66885afadc0a73092c12e1c1ac6f54f4845210cc4cfb4b8854f50",
+        "bytes": 39
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 0.7537820339202881,
+      "passedNames": [],
+      "failedNames": [],
+      "sourceStable": true,
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json",
+        "sha256": "733af37350195fe0fc03561cc0f9f939f74b427a03feddc7a10e0eb3bd363ebd",
+        "bytes": 12512
+      }
+    },
+    {
+      "step": "codec",
+      "attempt": "attempt1",
+      "path": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.json",
+      "sha256": "2774f629e1d7861a4a0b9abf2f3cfc5488162253a78eb3f3dc304c25ab414812",
+      "bytes": 201098,
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-codec-attempt1-20260917.log",
+        "sha256": "f56611de160af497ac2c3e1f8799026638e1b6db032d47b4ce22583e4264132f",
+        "bytes": 3693
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 74.81508708000183,
+      "passedNames": [
+        "integration_candidate::application_review::codec::tests::review_codec_complete_candidate_metadata_shape_100k_paths_pages_and_row_bound",
+        "integration_candidate::application_review::codec::tests::review_codec_corrupt_descriptor_is_rejected_before_storage_read",
+        "integration_candidate::application_review::codec::tests::review_codec_current_candidate_bounds_do_not_admit_generic_snapshot_limits",
+        "integration_candidate::application_review::codec::tests::review_codec_duplicate_unordered_unsafe_and_overlimit_paths_reject_before_emit",
+        "integration_candidate::application_review::codec::tests::review_codec_empty_delta_has_no_xattr_chunks_and_authenticates_empty_stream",
+        "integration_candidate::application_review::codec::tests::review_codec_exact_binary_unicode_empty_add_delete_mode_roundtrip",
+        "integration_candidate::application_review::codec::tests::review_codec_missing_chunk_and_wrong_stream_or_manifest_hash_reject",
+        "integration_candidate::application_review::codec::tests::review_codec_noncanonical_xattr_names_lengths_and_summary_reject",
+        "integration_candidate::application_review::codec::tests::review_codec_original_check_interrupts_hash_encode_decode_and_emit_without_retry",
+        "integration_candidate::application_review::codec::tests::review_codec_page_hash_and_noncontiguous_directory_reject_even_with_new_stream_hash",
+        "integration_candidate::application_review::codec::tests::review_codec_path_and_xattr_logical_screen_is_not_chunk_local",
+        "integration_candidate::application_review::codec::tests::review_codec_range_substitution_is_not_accepted_as_original_metadata",
+        "integration_candidate::application_review::codec::tests::review_codec_real_encrypted_xattr_stream_crosses_chunk_and_image_boundaries",
+        "integration_candidate::application_review::codec::tests::review_codec_secret_across_planned_xattr_chunk_boundary_prevents_every_emit",
+        "integration_candidate::application_review::codec::tests::review_codec_sensitive_last_image_is_rejected_before_any_emit",
+        "integration_candidate::application_review::codec::tests::review_codec_trailing_page_bytes_and_invalid_option_tags_reject"
+      ],
+      "failedNames": [],
+      "sourceStable": true,
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json",
+        "sha256": "733af37350195fe0fc03561cc0f9f939f74b427a03feddc7a10e0eb3bd363ebd",
+        "bytes": 12512
+      }
+    },
+    {
+      "step": "service",
+      "attempt": "attempt1",
+      "path": "/tmp/codeswitchos-application-review-service-attempt1-20260917.json",
+      "sha256": "5c1d7acaebc84b45fe600dc6fd6f748bc55ab3ee5e42aaeaf1c4398ebce68d97",
+      "bytes": 202537,
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-service-attempt1-20260917.log",
+        "sha256": "2f2be75de6765501068973d421e3475e7a60e11781ad4311fc5db1428f7995ac",
+        "bytes": 15732
+      },
+      "exitCode": 101,
+      "elapsedSeconds": 26.888531923294067,
+      "passedNames": [
+        "integration_candidate::application_review::tests::saved_review_input_change_between_load_and_intent_prevents_sampling",
+        "integration_candidate::application_review::tests::saved_review_maximum_descriptor_inventory_commit_is_metadata_only",
+        "integration_candidate::application_review::tests::saved_review_original_deadline_includes_decode_and_sample_retries"
+      ],
+      "failedNames": [
+        "integration_candidate::application_review::tests::saved_review_checkout_sample_failure_is_one_shot_without_blob_or_intent_rewrite",
+        "integration_candidate::application_review::tests::saved_review_commit_rejection_and_blob_retry_preserve_exact_sample",
+        "integration_candidate::application_review::tests::saved_review_existing_ack_precedes_cancelled_new_options_without_reobservation",
+        "integration_candidate::application_review::tests::saved_review_expected_references_are_durable_before_any_new_put",
+        "integration_candidate::application_review::tests::saved_review_final_ack_after_stop_and_new_reader_core_is_historical",
+        "integration_candidate::application_review::tests::saved_review_fresh_input_drift_blocks_sample_but_plan_stop_keeps_saved_history",
+        "integration_candidate::application_review::tests::saved_review_incomplete_restart_reports_missing_blobs_without_owner",
+        "integration_candidate::application_review::tests::saved_review_intent_failure_and_lost_ack_do_not_repeat_sampling",
+        "integration_candidate::application_review::tests::saved_review_lost_intent_ack_does_not_bypass_first_sample_admission",
+        "integration_candidate::application_review::tests::saved_review_lost_intent_ack_rechecks_core_and_navigation_before_sampling",
+        "integration_candidate::application_review::tests::saved_review_newly_created_target_stays_unknown_and_pages_reject_wrong_offsets",
+        "integration_candidate::application_review::tests::saved_review_plan_ack_after_stop_performs_no_blob_write",
+        "integration_candidate::application_review::tests::saved_review_ready_ack_is_history_even_if_payload_later_disappears",
+        "integration_candidate::application_review::tests::saved_review_ready_rechecks_all_persisted_chunks_after_earlier_puts",
+        "integration_candidate::application_review::tests::saved_review_ready_rechecks_reused_capture_and_candidate_blobs",
+        "integration_candidate::application_review::tests::saved_review_real_encrypted_roundtrip_classifies_without_application",
+        "integration_candidate::application_review::tests::saved_review_same_command_changed_payload_and_rolled_back_heads_are_rejected",
+        "integration_candidate::application_review::tests::saved_review_source_proof_loss_rejects_history_after_ready",
+        "integration_candidate::application_review::tests::saved_review_stopped_put_retains_expected_references_and_never_rearms"
+      ],
+      "sourceStable": true,
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-application-review-checkpoint-v1-20260917.json",
+        "sha256": "733af37350195fe0fc03561cc0f9f939f74b427a03feddc7a10e0eb3bd363ebd",
+        "bytes": 12512
+      }
+    },
+    {
+      "step": "clean",
+      "attempt": "attempt2",
+      "path": "/tmp/codeswitchos-application-review-clean-attempt2-20260917.json",
+      "sha256": "4c7e8c87047671911a8c7e39b1dc1248b7de006be57011c4598a75f46e23cfca",
+      "bytes": 196380,
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-clean-attempt2-20260917.log",
+        "sha256": "9d16479cdd9ee03bb93c624eed1d8a432ea3bec314de26c16e970d835b3d37d4",
+        "bytes": 39
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 0.31702113151550293,
+      "passedNames": [],
+      "failedNames": [],
+      "sourceStable": true,
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json",
+        "sha256": "e0ebb0d5b3aa577e63c50a946e45da993946ef53d48bdbd421df08a2c7e32b40",
+        "bytes": 14052
+      }
+    },
+    {
+      "step": "service",
+      "attempt": "attempt2",
+      "path": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+      "sha256": "c1cba15b1f1bcf779360b3ccd5c54bce9781ab1c453c6bef274c1f7b78c4c32a",
+      "bytes": 202464,
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-service-attempt2-20260917.log",
+        "sha256": "46cc85f2490450e20c830db5bf7afb44c6e672d6e69dfa69cfe67ba5dbd3e480",
+        "bytes": 4639
+      },
+      "exitCode": 101,
+      "elapsedSeconds": 66.88815522193909,
+      "passedNames": [
+        "integration_candidate::application_review::tests::saved_review_checkout_sample_failure_is_one_shot_without_blob_or_intent_rewrite",
+        "integration_candidate::application_review::tests::saved_review_commit_rejection_and_blob_retry_preserve_exact_sample",
+        "integration_candidate::application_review::tests::saved_review_existing_ack_precedes_cancelled_new_options_without_reobservation",
+        "integration_candidate::application_review::tests::saved_review_expected_references_are_durable_before_any_new_put",
+        "integration_candidate::application_review::tests::saved_review_final_ack_after_stop_and_new_reader_core_is_historical",
+        "integration_candidate::application_review::tests::saved_review_fresh_input_drift_blocks_sample_but_plan_stop_keeps_saved_history",
+        "integration_candidate::application_review::tests::saved_review_incomplete_restart_reports_missing_blobs_without_owner",
+        "integration_candidate::application_review::tests::saved_review_input_change_between_load_and_intent_prevents_sampling",
+        "integration_candidate::application_review::tests::saved_review_intent_failure_and_lost_ack_do_not_repeat_sampling",
+        "integration_candidate::application_review::tests::saved_review_lost_intent_ack_does_not_bypass_first_sample_admission",
+        "integration_candidate::application_review::tests::saved_review_maximum_descriptor_inventory_commit_is_metadata_only",
+        "integration_candidate::application_review::tests::saved_review_newly_created_target_stays_unknown_and_pages_reject_wrong_offsets",
+        "integration_candidate::application_review::tests::saved_review_original_deadline_includes_decode_and_sample_retries",
+        "integration_candidate::application_review::tests::saved_review_plan_ack_after_stop_performs_no_blob_write",
+        "integration_candidate::application_review::tests::saved_review_ready_ack_is_history_even_if_payload_later_disappears",
+        "integration_candidate::application_review::tests::saved_review_ready_rechecks_all_persisted_chunks_after_earlier_puts",
+        "integration_candidate::application_review::tests::saved_review_ready_rechecks_reused_capture_and_candidate_blobs",
+        "integration_candidate::application_review::tests::saved_review_real_encrypted_roundtrip_classifies_without_application",
+        "integration_candidate::application_review::tests::saved_review_same_command_changed_payload_and_rolled_back_heads_are_rejected",
+        "integration_candidate::application_review::tests::saved_review_source_proof_loss_rejects_history_after_ready",
+        "integration_candidate::application_review::tests::saved_review_stopped_put_retains_expected_references_and_never_rearms"
+      ],
+      "failedNames": [
+        "integration_candidate::application_review::tests::saved_review_lost_intent_ack_rechecks_core_and_navigation_before_sampling"
+      ],
+      "sourceStable": true,
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-application-review-checkpoint-v2-20260917.json",
+        "sha256": "e0ebb0d5b3aa577e63c50a946e45da993946ef53d48bdbd421df08a2c7e32b40",
+        "bytes": 14052
+      }
+    },
+    {
+      "step": "navigation",
+      "attempt": "attempt3",
+      "path": "/tmp/codeswitchos-application-review-navigation-attempt3-20260917.json",
+      "sha256": "0b8380b81d34034197884eeac458463267e40ef45b38ac0755416750891794c3",
+      "bytes": 196718,
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-navigation-attempt3-20260917.log",
+        "sha256": "ad500cf1c3b593f1360cb903c7522949ef6649769a80f6c1a299b5bb59f383c8",
+        "bytes": 574
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 20.00251007080078,
+      "passedNames": [
+        "integration_candidate::application_review::tests::saved_review_lost_intent_ack_rechecks_core_and_navigation_before_sampling"
+      ],
+      "failedNames": [],
+      "sourceStable": true,
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json",
+        "sha256": "5eda3e72053866c246552c6c9aeead00d67db8a9fcb2e8d0a1e46c2007ed12e1",
+        "bytes": 14814
+      }
+    },
+    {
+      "step": "candidate",
+      "attempt": "attempt3",
+      "path": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.json",
+      "sha256": "3ca458146070d000b354afa658b11c4d031f1ea50669a27b56022d9c061bcbd2",
+      "bytes": 202795,
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-candidate-attempt3-20260917.log",
+        "sha256": "ebd2f7f18289f3592de4d320957328a695f2a2b407fe5ced48237daed3a8a466",
+        "bytes": 3274
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 38.524030923843384,
+      "passedNames": [
+        "worker_artifact::tests::integration_candidate::approved_dependency_dag_cannot_create_ordinary_workspace_without_consumption",
+        "worker_artifact::tests::integration_candidate::candidate_history_capacity_and_paging_are_explicit_and_bounded",
+        "worker_artifact::tests::integration_candidate::changed_core_fences_original_preparation_but_fresh_core_reads_history",
+        "worker_artifact::tests::integration_candidate::changed_live_trees_are_never_read_by_prepare_publish_or_open",
+        "worker_artifact::tests::integration_candidate::competing_retained_preparations_commit_one_exact_result",
+        "worker_artifact::tests::integration_candidate::concurrent_same_command_produces_one_immutable_receipt",
+        "worker_artifact::tests::integration_candidate::deletion_untracked_binary_and_executable_bytes_survive_publication_reopen",
+        "worker_artifact::tests::integration_candidate::exact_lost_ack_retry_returns_same_receipt_without_recomputation",
+        "worker_artifact::tests::integration_candidate::exact_team_baseline_pin_and_original_capture_receipt_are_required",
+        "worker_artifact::tests::integration_candidate::freezes_complete_conflicts_and_never_exposes_partial_candidate",
+        "worker_artifact::tests::integration_candidate::freezes_exact_clean_two_assignment_tree_without_execution_or_baseline_mutation",
+        "worker_artifact::tests::integration_candidate::frozen_blob_corruption_is_not_replaced_by_a_new_merge_claim",
+        "worker_artifact::tests::integration_candidate::malformed_foreign_duplicate_or_stale_pins_fail_before_preparation",
+        "worker_artifact::tests::integration_candidate::ordered_inputs_change_provenance_without_changing_clean_content",
+        "worker_artifact::tests::integration_candidate::original_prepared_result_retries_blob_failure_with_exact_inputs",
+        "worker_artifact::tests::integration_candidate::original_stop_cannot_be_rearmed_by_an_unrelated_new_token",
+        "worker_artifact::tests::integration_candidate::pinned_older_artifact_is_preserved_after_an_optional_new_version",
+        "worker_artifact::tests::integration_candidate::plan_stop_between_prepare_and_publication_blocks_fresh_commit",
+        "worker_artifact::tests::integration_candidate::preserved_later_receipt_rejects_intact_older_index_and_absent_index",
+        "worker_artifact::tests::integration_candidate::preserved_receipt_detects_missing_or_tampered_candidate_projection",
+        "worker_artifact::tests::integration_candidate::prestart_cancellation_returns_no_preparation_or_persistence",
+        "worker_artifact::tests::integration_candidate::reopen_store_authenticates_exact_historical_inputs_without_execution_revival",
+        "worker_artifact::tests::integration_candidate::same_command_changed_payload_is_rejected_after_commit",
+        "worker_artifact::tests::integration_candidate::stop_after_encrypted_staging_never_commits_on_retained_retry"
+      ],
+      "failedNames": [],
+      "sourceStable": true,
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json",
+        "sha256": "5eda3e72053866c246552c6c9aeead00d67db8a9fcb2e8d0a1e46c2007ed12e1",
+        "bytes": 14814
+      }
+    },
+    {
+      "step": "clippy",
+      "attempt": "attempt3",
+      "path": "/tmp/codeswitchos-application-review-clippy-attempt3-20260917.json",
+      "sha256": "d8eaceb8dd81ef8cca4ce1fea4c7fe512898bfdee6997728faac319f6b4f7d57",
+      "bytes": 196315,
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-clippy-attempt3-20260917.log",
+        "sha256": "599a8da53c7b67eb1f83c1362518c31cf04982e7e5dbf809537aaba4f0ebcb48",
+        "bytes": 2909
+      },
+      "exitCode": 101,
+      "elapsedSeconds": 10.861233949661255,
+      "passedNames": [],
+      "failedNames": [],
+      "sourceStable": true,
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-application-review-checkpoint-v3-20260917.json",
+        "sha256": "5eda3e72053866c246552c6c9aeead00d67db8a9fcb2e8d0a1e46c2007ed12e1",
+        "bytes": 14814
+      }
+    },
+    {
+      "step": "clippy",
+      "attempt": "attempt4",
+      "path": "/tmp/codeswitchos-application-review-clippy-attempt4-20260917.json",
+      "sha256": "6d0325a1d9beaf4b4bd2e66c47a3848e4f93ee2344aef9189311bbd251e99bdf",
+      "bytes": 196313,
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-clippy-attempt4-20260917.log",
+        "sha256": "915788eb84dd0f5693fff39fd26ced3325d423929e12a1f1012fdf69aef53f6a",
+        "bytes": 209
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 10.094885110855103,
+      "passedNames": [],
+      "failedNames": [],
+      "sourceStable": true,
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-application-review-checkpoint-v4-20260917.json",
+        "sha256": "b77ade90e5ba50c059ffb50c4dba95c2d0cdcefc8e88eae76d66b0886d744abf",
+        "bytes": 15828
+      }
+    },
+    {
+      "step": "fmt",
+      "attempt": "attempt4",
+      "path": "/tmp/codeswitchos-application-review-fmt-attempt4-20260917.json",
+      "sha256": "6b17a789120ae819bc82fa9547b7b19640f5f9736f3382ec1a2e9627809654f6",
+      "bytes": 196225,
+      "log": {
+        "path": "/tmp/codeswitchos-application-review-fmt-attempt4-20260917.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 1.1697218418121338,
+      "passedNames": [],
+      "failedNames": [],
+      "sourceStable": true,
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-application-review-checkpoint-v4-20260917.json",
+        "sha256": "b77ade90e5ba50c059ffb50c4dba95c2d0cdcefc8e88eae76d66b0886d744abf",
+        "bytes": 15828
+      }
+    }
+  ],
+  "verificationPhases": [
+    {
+      "source": "v1",
+      "evidence": "codec16 passed; service3pass19fail before Intent due duplicate core guard; unused test import warning retained"
+    },
+    {
+      "source": "v2",
+      "evidence": "guard collection fixed; service21pass1fail at invalid legacy navigation setup; no assertions changed"
+    },
+    {
+      "source": "v3",
+      "evidence": "actual Projects navigation fixture exact1pass; candidate24pass; initial strict failed4 style diagnostics"
+    },
+    {
+      "source": "v4",
+      "evidence": "equivalent codec iterator and lifetime alias only; strict all-target/all-feature Clippy and whole-copy fmt passed; no functional reruns"
+    },
+    {
+      "source": "v5",
+      "evidence": "post-check documentation only; final Rust exactly equals strict-compiled v4"
+    }
+  ],
+  "retainedFailures": [
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-application-review-service-attempt1-20260917.json",
+        "sha256": "5c1d7acaebc84b45fe600dc6fd6f748bc55ab3ee5e42aaeaf1c4398ebce68d97",
+        "bytes": 202537
+      },
+      "diagnosis": {
+        "path": "/tmp/codeswitchos-application-review-failure-diagnosis-attempt1-20260917.json",
+        "sha256": "5511c36aae3525a078fde945c8d9a9ed38de8ffc1c70cd3c06c3b03d0e983c8d",
+        "bytes": 4230
+      },
+      "correction": {
+        "path": "/tmp/codeswitchos-application-review-v1-v2-20260917.diff",
+        "sha256": "5a379e231b8a4604796d9d1df1c95dabc21a8e84d9f9b8edd792d9d0e1e9e918",
+        "bytes": 1713
+      }
+    },
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-application-review-service-attempt2-20260917.json",
+        "sha256": "c1cba15b1f1bcf779360b3ccd5c54bce9781ab1c453c6bef274c1f7b78c4c32a",
+        "bytes": 202464
+      },
+      "cause": "Test navigation used Operation::CreateProject although a project was already open; actual Projects Register replaces setup only.",
+      "correction": {
+        "path": "/tmp/codeswitchos-application-review-v2-v3-20260917.diff",
+        "sha256": "e5adb122063b4014673daaa3d773fe706ec44d483955e1db2d1c4e37c12cc18b",
+        "bytes": 1809
+      }
+    },
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-application-review-clippy-attempt3-20260917.json",
+        "sha256": "d8eaceb8dd81ef8cca4ce1fea4c7fe512898bfdee6997728faac319f6b4f7d57",
+        "bytes": 196315
+      },
+      "correction": {
+        "path": "/tmp/codeswitchos-application-review-codec-style-20260917.json",
+        "sha256": "6f098ecb32b69c283b2094adc3dbdf7cc08ccc6664a7de916a0811c7b4b31e3f",
+        "bytes": 1886
+      }
+    }
+  ],
+  "baseline": {
+    "path": "/tmp/codeswitchos-application-review-baseline-20260917.json",
+    "sha256": "ba8334f4a8aa2193dc54c39c6a3daf67b215795f296c428ba0cd788b2aa65a23",
+    "bytes": 144660
+  },
+  "observationOverlay": {
+    "path": "/tmp/codeswitchos-application-review-observation-overlay-20260917.json",
+    "sha256": "9b7b99f2723bbb7b53824e09459f532684b02b837b3974a4a21de50a27706e61",
+    "bytes": 1518
+  },
+  "initialIncludeAudit": {
+    "path": "/tmp/codeswitchos-application-review-include-audit-v1-20260917.json",
+    "sha256": "03a48431504d65e45e97c93b74cac9f3e210ef2aad9cf64b6228e8d38762f3f1",
+    "bytes": 42853
+  },
+  "sourceOnlyPeerReview": {
+    "path": "/tmp/codeswitchos-application-review-facade-peer-review-20260917.json",
+    "sha256": "b10f698ee6b4d0855f3c9b18c7e57cf21974c694b0e02c1922c2f145f3e15bba",
+    "bytes": 2378
+  },
+  "codecAuthoringCheckpoint": {
+    "path": "/tmp/codeswitchos-application-review-codec-checkpoint-v1-20260917.json",
+    "sha256": "9f8bac6d42408b524be9895cd5cd4f6847dbab69e1e69b9b0dd3ba77d3acbbba",
+    "bytes": 3803
+  },
+  "limits": [
+    "Read-only original-checkout saved reviews only; no application writes/check success/consent or restored owner.",
+    "62 functional tests include temporary-repository encrypted workflows with synthetic workspace backends; no provider/GUI/APFS/Keychain execution.",
+    "100k-path/46-resource maximum shape cases are metadata-only; no physical maximum-tree claim.",
+    "No complete-check sequence, descendant quiescence, native qualification or application gate is supplied.",
+    "Root separately merged supervisor-trigger component during verification; isolated inputs were deliberately not overlaid. Assembled integration remains root-owned."
+  ],
+  "allHandlesTerminal": true
+}

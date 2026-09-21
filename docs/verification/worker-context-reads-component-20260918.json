@@ -1,0 +1,1632 @@
+{
+  "component": "Original worker scoped context refresh",
+  "date": "2026-09-18",
+  "status": "Component-verified source integrated; live provider qualification and packaged journey remain unverified",
+  "main": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+  "base": {
+    "path": "/tmp/codeswitchos-worker-context-base-20260918.json",
+    "sha256": "978c8e69cfdbc485a6eae455b453332f267b0fc32943594a6c5c7d7f86414c4a",
+    "bytes": 128642
+  },
+  "finalNativeInputs": {
+    "path": "/tmp/codeswitchos-worker-context-rust-inputs3-20260918.json",
+    "sha256": "8effdd614d5286b5dcfddaee3da37c7b6522df2bd9be32f4d5cbfa5d21f3f655",
+    "bytes": 63686
+  },
+  "integrationScript": {
+    "path": "/tmp/codeswitchos-worker-context-integrate-20260918.py",
+    "sha256": "c313e709161dc87cbac657bcd443faf3b146a46e05ef72724239550b16262608",
+    "bytes": 7420
+  },
+  "sourceFiles": [
+    {
+      "path": "crates/orchestrator/src/admission.rs",
+      "beforeSha256": "2a1513c9a68d357fb27cb574f2fd5e9f34031d66ca901eb0b7374bb1de2e1104",
+      "sha256": "f6bb6e0efdb65ec7ddebee453360caf0a5f1cb10393f05584625789003a06ada"
+    },
+    {
+      "path": "crates/orchestrator/src/lib.rs",
+      "beforeSha256": "3b6f0d813d50bc1aa8b48acca3c59babb7a9f38b816a521cdf66d778ae74ddea",
+      "sha256": "baf561d43f6c336aac7f82490ee7cab34932c354496fa9c4a8eedc0c2d60d204"
+    },
+    {
+      "path": "crates/orchestrator/src/native_dispatch.rs",
+      "beforeSha256": "ca7f38bb7a4673312e99874b97d1b2eb0470af043e0f39ff6c336c07ae795ad9",
+      "sha256": "eb848123c7ee30847783ad052424694de7992ea1bb1c9ff0f8eb2e947e409c49"
+    },
+    {
+      "path": "crates/orchestrator/src/native_dispatch_reads.rs",
+      "beforeSha256": null,
+      "sha256": "f920689bb751baada3296738106968de30d302b66937e4c2d5b766bee53ded71"
+    },
+    {
+      "path": "crates/orchestrator/src/native_dispatch_reads_tests.rs",
+      "beforeSha256": null,
+      "sha256": "284ddcfea091849d6160c866038f3b52943191620ed7374ed876d458009894c2"
+    },
+    {
+      "path": "crates/orchestrator/src/native_supervisor.rs",
+      "beforeSha256": "b8714aa70a3635af22353039723fb54b5cd2aba36fb1f2a32e36974b1306931a",
+      "sha256": "e8b8a69334f8c2a18ba232797391fde06673cd7367be5c82016c9c473a52b867"
+    },
+    {
+      "path": "crates/orchestrator/src/native_supervisor_reads_tests.rs",
+      "beforeSha256": "0c4e851983d3b2690117c9e91f6d1726ff32f87af1508e018181205137a5366d",
+      "sha256": "67ba51543f917c465be9e9029fbaaa7468734363da62bb39c20017a68062c2b5"
+    },
+    {
+      "path": "crates/orchestrator/src/native_transport.rs",
+      "beforeSha256": "985b0c2be5d2bae77e4c0cbd95f02f72cee2a1b00d82fb8b41fd51ac69378321",
+      "sha256": "63e65f6a73886945d58f9f75acaa5d2f1d1cbf891942dc74b1c6445f3ced9c87"
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_result_tests.rs",
+      "beforeSha256": "5e97a5f9432ca17d4456e3be520deacc2c46cc108d9300c48fd38c1689be8130",
+      "sha256": "f09e2a1e1ae7615e423d574a52989f1e44785d1fded9ebec01a77e757c76164a"
+    },
+    {
+      "path": "crates/orchestrator/src/worker_context_reads.rs",
+      "beforeSha256": null,
+      "sha256": "df8fa39f5adef938b8bc4559b3e8caa2d5ac5d1e36e866c664c65dec19ccabe6"
+    },
+    {
+      "path": "crates/orchestrator/src/worker_context_reads_tests.rs",
+      "beforeSha256": null,
+      "sha256": "97f2ca3bf4275c7290cd520f9a6d0e22aad2ea3e1ed56dc7ae5d82cd7460d10c"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission.rs",
+      "beforeSha256": "5bdd752675364c2989ea96b2a4b1931db7fc9cb85de4be5f196568096996b030",
+      "sha256": "d88cbd7f905cc8345d980ad3355199d5ddc9abfe7e8ce0bdef0d96f99221adbe"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/native_context_reads.rs",
+      "beforeSha256": null,
+      "sha256": "bc17df9c6a34ce24fde6d784081b118d1c88d5dbe74a4d2a292c5f9982f1847a"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/native_dispatch.rs",
+      "beforeSha256": "845e8d4c3c0a424d9a7e462a7987fe737c5fcf13d6353f9c2f3685133a2fe447",
+      "sha256": "be8f222d94e2dd49980da46b25488ac8c99f2cb0cdba27f74938f320a52e3ae2"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/worker_context_reads.rs",
+      "beforeSha256": null,
+      "sha256": "b5aaa5da816e686368a88de8d5b30dd8daebcac8c9a4107ac21371e98282876e"
+    },
+    {
+      "path": "crates/orchestrator/tests/fixtures/native_transport_helper.py",
+      "beforeSha256": "255bbf894fe22e15c1dea2e7f7fb98959c40221383dbab6b8a8ff171d5bdd67e",
+      "sha256": "009e8afd77b91094ce83724561161e4241928ab6e009124daec90c758f601eec"
+    },
+    {
+      "path": "crates/providers/src/session/codex.rs",
+      "beforeSha256": "e398b186c7564327d1e65abe2e74cc7815664ff0719b92007de2d254b6e94a94",
+      "sha256": "2cda04e4ba048c2c3b70e4d64df6d6925bd79c40e59c55eb4d0775e01dd28f2a"
+    },
+    {
+      "path": "crates/providers/src/session/codex_worker_reads.rs",
+      "beforeSha256": null,
+      "sha256": "a6bd9ee5e061257dcf62be8ad9f8fd6a01021f5541359851b97d84deb1de51d7"
+    },
+    {
+      "path": "crates/providers/src/session/mod.rs",
+      "beforeSha256": "1f9d4ba34b169586b138a4816ea66228e47e2e80e890ca3c7917e54528756030",
+      "sha256": "0803883ae1821f67619243bcebc9f4456a9ba8f2396b317b906b97e0a44cf944"
+    },
+    {
+      "path": "crates/providers/tests/codex_worker_context_reads.rs",
+      "beforeSha256": null,
+      "sha256": "3574cef5d6cb7bf4910eae1ac3bf8cc3530dd0c540df551c384324fa5f57a638"
+    },
+    {
+      "path": "docs/worker-context-reads.md",
+      "beforeSha256": null,
+      "sha256": "79172725cb9b1aa7b8989d8f5dc44ef206c0926704e334ef004cae877ef82cd4"
+    }
+  ],
+  "distinctRustCases": 120,
+  "counts": {
+    "provider": 38,
+    "managedReader": 8,
+    "readerUnit": 3,
+    "controllerUnit": 12,
+    "connectedManagedOwner": 3,
+    "originalManagedOwnerRegressions": 5,
+    "originalAnswerOwnerRegressions": 15,
+    "transportRegressions": 29,
+    "approvalOwnerRegressions": 7
+  },
+  "functionalCases": [
+    {
+      "phase": "providers",
+      "name": "ambiguous_wire_and_result_json_are_rejected_before_reply_claim",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-worker-context-reads.log",
+        "sha256": "ab58127535962d5244528e02d6d626419828fea99df8409c9329f9bbafc0e463",
+        "bytes": 1275
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "another_identical_parser_cannot_claim_original_worker_reply",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-worker-context-reads.log",
+        "sha256": "ab58127535962d5244528e02d6d626419828fea99df8409c9329f9bbafc0e463",
+        "bytes": 1275
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "cross_scope_unknown_args_and_noncanonical_handles_are_rejected",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-worker-context-reads.log",
+        "sha256": "ab58127535962d5244528e02d6d626419828fea99df8409c9329f9bbafc0e463",
+        "bytes": 1275
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "early_native_completion_requires_exact_original_claim_not_write_inference",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-worker-context-reads.log",
+        "sha256": "ab58127535962d5244528e02d6d626419828fea99df8409c9329f9bbafc0e463",
+        "bytes": 1275
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "exact_original_request_reply_and_completion_have_separate_facts",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-worker-context-reads.log",
+        "sha256": "ab58127535962d5244528e02d6d626419828fea99df8409c9329f9bbafc0e463",
+        "bytes": 1275
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "fixed_tools_are_bound_to_fresh_experimental_session",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-worker-context-reads.log",
+        "sha256": "ab58127535962d5244528e02d6d626419828fea99df8409c9329f9bbafc0e463",
+        "bytes": 1275
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "independent_call_result_and_total_wire_budgets_are_enforced",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-worker-context-reads.log",
+        "sha256": "ab58127535962d5244528e02d6d626419828fea99df8409c9329f9bbafc0e463",
+        "bytes": 1275
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "legacy_bytes_stay_exact_and_profiles_compose_only_for_workers",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-worker-context-reads.log",
+        "sha256": "ab58127535962d5244528e02d6d626419828fea99df8409c9329f9bbafc0e463",
+        "bytes": 1275
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "resolved_stopped_and_interrupted_calls_preserve_only_late_write_history",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-worker-context-reads.log",
+        "sha256": "ab58127535962d5244528e02d6d626419828fea99df8409c9329f9bbafc0e463",
+        "bytes": 1275
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "snapshot_and_detail_keep_exact_opaque_ids_and_large_sequences",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-worker-context-reads.log",
+        "sha256": "ab58127535962d5244528e02d6d626419828fea99df8409c9329f9bbafc0e463",
+        "bytes": 1275
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "typed_rpc_ids_and_started_call_correlation_cannot_be_reused",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-worker-context-reads.log",
+        "sha256": "ab58127535962d5244528e02d6d626419828fea99df8409c9329f9bbafc0e463",
+        "bytes": 1275
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "aggregate_reply_budget_remains_across_distinct_calls",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "argument_schema_bounds_and_duplicate_fields_are_strict",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "call_count_response_and_escaped_wire_budgets_are_independent",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "early_completion_needs_original_claim_and_exact_response_not_a_receipt_inference",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "evidence_alias_preserves_exact_sealed_handle_fields",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "fixed_manifest_is_digest_bound_and_exact_pinned_function_dialect",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "genuine_started_request_reply_and_completed_preserve_exact_correlation",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "legacy_profile_bytes_and_initialize_remain_exact_without_opt_in",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "legacy_profile_does_not_accept_dynamic_calls",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "numeric_and_string_rpc_ids_are_distinct_and_duplicate_call_is_fenced",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "read_profile_rejects_claude_writable_and_resume",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "request_and_frame_from_an_identical_other_session_are_not_capabilities",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "resolution_fence_and_interrupt_prevent_write_but_retain_exact_late_receipt",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "retained_parallel_transcript_accepts_two_original_replies_before_reversed_completions",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "retained_synthetic_jsonl_fixture_requires_original_typed_reply_between_events",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "unstarted_mismatched_or_foreign_calls_never_create_a_reply",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "unsupported_wire_method_cannot_spoof_typed_started_or_request",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+        "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+        "bytes": 1742
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "input_answer_closed_item_refuses_reply_without_clearing_other_request_identity",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-session-input-answers.log",
+        "sha256": "c3ff7326c75d4b498c8b394cb3cca232d7d095e27e6cdfba6bedcd849122e954",
+        "bytes": 1307
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "input_answer_free_text_and_utf8_encoded_map_limits_are_enforced",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-session-input-answers.log",
+        "sha256": "c3ff7326c75d4b498c8b394cb3cca232d7d095e27e6cdfba6bedcd849122e954",
+        "bytes": 1307
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "input_answer_is_single_prepare_single_claim_even_if_claim_is_dropped",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-session-input-answers.log",
+        "sha256": "c3ff7326c75d4b498c8b394cb3cca232d7d095e27e6cdfba6bedcd849122e954",
+        "bytes": 1307
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "input_answer_opt_in_cannot_resume_an_existing_native_session",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-session-input-answers.log",
+        "sha256": "c3ff7326c75d4b498c8b394cb3cca232d7d095e27e6cdfba6bedcd849122e954",
+        "bytes": 1307
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "input_answer_preserves_original_typed_rpc_id_and_same_turn_progress",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-session-input-answers.log",
+        "sha256": "c3ff7326c75d4b498c8b394cb3cca232d7d095e27e6cdfba6bedcd849122e954",
+        "bytes": 1307
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "input_answer_profile_is_explicit_digest_changing_and_legacy_wire_is_unchanged",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-session-input-answers.log",
+        "sha256": "c3ff7326c75d4b498c8b394cb3cca232d7d095e27e6cdfba6bedcd849122e954",
+        "bytes": 1307
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "input_answer_requires_every_original_question_and_exact_fixed_option_labels",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-session-input-answers.log",
+        "sha256": "c3ff7326c75d4b498c8b394cb3cca232d7d095e27e6cdfba6bedcd849122e954",
+        "bytes": 1307
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "input_answer_resolution_stop_completion_and_fence_prevent_new_bytes_but_allow_exact_late_fact",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-session-input-answers.log",
+        "sha256": "c3ff7326c75d4b498c8b394cb3cca232d7d095e27e6cdfba6bedcd849122e954",
+        "bytes": 1307
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "input_answer_secret_and_ambiguous_option_labels_remain_observable_but_unanswerable",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-session-input-answers.log",
+        "sha256": "c3ff7326c75d4b498c8b394cb3cca232d7d095e27e6cdfba6bedcd849122e954",
+        "bytes": 1307
+      }
+    },
+    {
+      "phase": "providers",
+      "name": "input_answer_token_frame_and_claim_cannot_cross_identical_protocol_owners",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-session-input-answers.log",
+        "sha256": "c3ff7326c75d4b498c8b394cb3cca232d7d095e27e6cdfba6bedcd849122e954",
+        "bytes": 1307
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::context_reads::actual_original_worker_reads_later_peer_detail_old_cursor_and_fresh_head_without_new_turn",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-connected-owner.log",
+        "sha256": "09477f0805c6d66f0be80163cad3c288bcdf26deac7ecb090a2bfa1a299e4af5",
+        "bytes": 807
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::context_reads::stop_before_original_read_request_never_queues_context_or_releases_writer",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-connected-owner.log",
+        "sha256": "09477f0805c6d66f0be80163cad3c288bcdf26deac7ecb090a2bfa1a299e4af5",
+        "bytes": 807
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::context_reads::uncertain_read_preparation_stops_original_owner_and_retains_exact_history_without_reply",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-connected-owner.log",
+        "sha256": "09477f0805c6d66f0be80163cad3c288bcdf26deac7ecb090a2bfa1a299e4af5",
+        "bytes": 807
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "worker_context_reads::another_original_worker_request_or_store_cannot_choose_reader_scope",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-reader.log",
+        "sha256": "cac1e6a601757775a4faf9e95e4e9ea8d804c68ba1cee6844810ea64bc140ee4",
+        "bytes": 1128
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "worker_context_reads::current_core_plan_profile_and_managed_workspace_fences_prevent_new_samples",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-reader.log",
+        "sha256": "cac1e6a601757775a4faf9e95e4e9ea8d804c68ba1cee6844810ea64bc140ee4",
+        "bytes": 1128
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "worker_context_reads::failed_original_submit_returns_no_reader_and_does_not_restore_permit",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-reader.log",
+        "sha256": "cac1e6a601757775a4faf9e95e4e9ea8d804c68ba1cee6844810ea64bc140ee4",
+        "bytes": 1128
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "worker_context_reads::invented_cursor_and_unwritten_snapshot_handle_are_refused_without_sampling",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-reader.log",
+        "sha256": "cac1e6a601757775a4faf9e95e4e9ea8d804c68ba1cee6844810ea64bc140ee4",
+        "bytes": 1128
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "worker_context_reads::legacy_profile_or_missing_original_team_seal_cannot_mint_read_owner",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-reader.log",
+        "sha256": "cac1e6a601757775a4faf9e95e4e9ea8d804c68ba1cee6844810ea64bc140ee4",
+        "bytes": 1128
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "worker_context_reads::original_user_exclusion_is_not_reintroduced_by_fresh_snapshot",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-reader.log",
+        "sha256": "cac1e6a601757775a4faf9e95e4e9ea8d804c68ba1cee6844810ea64bc140ee4",
+        "bytes": 1128
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "worker_context_reads::post_start_recent_page_contains_new_peer_sources_without_startup_or_delivery_mutation",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-reader.log",
+        "sha256": "cac1e6a601757775a4faf9e95e4e9ea8d804c68ba1cee6844810ea64bc140ee4",
+        "bytes": 1128
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "worker_context_reads::replaced_startup_seal_is_rejected_without_rebinding_original_reader",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-reader.log",
+        "sha256": "cac1e6a601757775a4faf9e95e4e9ea8d804c68ba1cee6844810ea64bc140ee4",
+        "bytes": 1128
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "admission::worker_context_reads::tests::bounded_untrusted_text_redacts_and_preserves_utf8_and_truncation",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-reader-unit.log",
+        "sha256": "0b3d188cc48ae81b5cbc909ef998626075b58b4805772ea3a337e45c514426df",
+        "bytes": 783
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "admission::worker_context_reads::tests::recent_page_ranges_are_bounded_and_old_pages_cannot_hide_the_new_head",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-reader-unit.log",
+        "sha256": "0b3d188cc48ae81b5cbc909ef998626075b58b4805772ea3a337e45c514426df",
+        "bytes": 783
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "admission::worker_context_reads::tests::request_shape_and_owner_issued_identity_are_strict",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-reader-unit.log",
+        "sha256": "0b3d188cc48ae81b5cbc909ef998626075b58b4805772ea3a337e45c514426df",
+        "bytes": 783
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::read_controller::tests::completed_before_receipt_does_not_promote_or_erase_original_deadline",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-controller-unit.log",
+        "sha256": "269f266977bbcb732d35430bfee39e86a1ba651fe3d28440fecf38c4687efa77",
+        "bytes": 1787
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::read_controller::tests::duplicate_changed_and_unstarted_requests_cannot_replace_original_fifo_entry",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-controller-unit.log",
+        "sha256": "269f266977bbcb732d35430bfee39e86a1ba651fe3d28440fecf38c4687efa77",
+        "bytes": 1787
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::read_controller::tests::encrypted_original_proof_survives_later_head_without_becoming_current_authority",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-controller-unit.log",
+        "sha256": "269f266977bbcb732d35430bfee39e86a1ba651fe3d28440fecf38c4687efa77",
+        "bytes": 1787
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::read_controller::tests::exact_proof_rejects_substituted_payload_launch_binding_and_event_project",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-controller-unit.log",
+        "sha256": "269f266977bbcb732d35430bfee39e86a1ba651fe3d28440fecf38c4687efa77",
+        "bytes": 1787
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::read_controller::tests::later_waiting_call_expiry_is_not_hidden_by_first_queued_reply",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-controller-unit.log",
+        "sha256": "269f266977bbcb732d35430bfee39e86a1ba651fe3d28440fecf38c4687efa77",
+        "bytes": 1787
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::read_controller::tests::matching_projection_without_exact_original_command_is_not_prepared_proof",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-controller-unit.log",
+        "sha256": "269f266977bbcb732d35430bfee39e86a1ba651fe3d28440fecf38c4687efa77",
+        "bytes": 1787
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::read_controller::tests::priority_follows_actual_fallback_winner_and_ignores_no_selection_or_startup",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-controller-unit.log",
+        "sha256": "269f266977bbcb732d35430bfee39e86a1ba651fe3d28440fecf38c4687efa77",
+        "bytes": 1787
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::read_controller::tests::resolved_keeps_original_queued_call_for_late_receipt_and_no_new_request",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-controller-unit.log",
+        "sha256": "269f266977bbcb732d35430bfee39e86a1ba651fe3d28440fecf38c4687efa77",
+        "bytes": 1787
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::read_controller::tests::started_call_bound_and_zero_budget_cannot_reset_existing_waits",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-controller-unit.log",
+        "sha256": "269f266977bbcb732d35430bfee39e86a1ba651fe3d28440fecf38c4687efa77",
+        "bytes": 1787
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::read_controller::tests::three_tick_occupancy_cannot_phase_lock_free_slots_away_from_user_lanes",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-controller-unit.log",
+        "sha256": "269f266977bbcb732d35430bfee39e86a1ba651fe3d28440fecf38c4687efa77",
+        "bytes": 1787
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::read_controller::tests::two_requests_promote_on_written_independently_of_reversed_completions",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-controller-unit.log",
+        "sha256": "269f266977bbcb732d35430bfee39e86a1ba651fe3d28440fecf38c4687efa77",
+        "bytes": 1787
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::read_controller::tests::written_uncompleted_call_retains_deadline_after_fifo_moves_on",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-controller-unit.log",
+        "sha256": "269f266977bbcb732d35430bfee39e86a1ba651fe3d28440fecf38c4687efa77",
+        "bytes": 1787
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::changed_launch_command_or_policy_cannot_enter_managed_dispatch",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-regressions-changed_launch_command_or_policy_cannot_enter_managed_dispatch.log",
+        "sha256": "946f453915f645bc259b76159b0505b5ab64dc089f5bab2e9d06a0e09af29d8d",
+        "bytes": 376
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::managed_native_turn_persists_actual_delivery_without_promoting_success",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-regressions-managed_native_turn_persists_actual_delivery_without_promoting_success.log",
+        "sha256": "973e857337f4bbee2c5fd717e56bd6eefd45b5eef8f136fb455528b32aae90dc",
+        "bytes": 384
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::revoked_managed_native_turn_stops_before_any_model_input_and_never_requeues",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-regressions-revoked_managed_native_turn_stops_before_any_model_input_and_never_requeues.log",
+        "sha256": "26888c7db18de99f1203997fbe0483c9a4cdb0adc2ce8d48e1ae30de3f62fe13",
+        "bytes": 389
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::core_restart_preserves_native_receipts_but_cannot_replay_the_claimed_turn",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-regressions-core_restart_preserves_native_receipts_but_cannot_replay_the_claimed_turn.log",
+        "sha256": "b7bb7e59eaf86f8ccd88a1c19d3b53645c5283705c1b9f4e207560c470e90b8d",
+        "bytes": 387
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::native_approval_is_recorded_redacted_and_stopped_without_acceptance_or_tool_effects",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-regressions-native_approval_is_recorded_redacted_and_stopped_without_acceptance_or_tool_effects.log",
+        "sha256": "94a896ccf0628eb45658b9e001ef1d990b94108d677d3d39e316468a430b834c",
+        "bytes": 397
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::input_answers::original_managed_answer_wire_and_restart_history_are_actual_typed_data_only",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-original_managed_answer_wire_and_restart_history_are_actual_typed_data_only.log",
+        "sha256": "31aa5da6e7066d84ccffaeebc2379bcb1781ffdc884caef5dfe1d6724fd1f36f",
+        "bytes": 404
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::input_answers::legacy_profile_question_still_stops_without_registering_an_answer_owner",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-legacy_profile_question_still_stops_without_registering_an_answer_owner.log",
+        "sha256": "c5609d7ef9069ff4a1840e6f4f0508f1d2073c8d71f7b9e7403298f6ef7bc7be",
+        "bytes": 400
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::input_answers::opted_profile_secret_oversized_or_ambiguous_request_remains_stop_only",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-opted_profile_secret_oversized_or_ambiguous_request_remains_stop_only.log",
+        "sha256": "458a30cb281e68cfbdc4ce2fdb678401dec012b7f8aa312a8b1fa2e46df17c97",
+        "bytes": 398
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::input_answers::original_account_or_profile_revocation_after_user_intent_prevents_reply",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-original_account_or_profile_revocation_after_user_intent_prevents_reply.log",
+        "sha256": "544d9a6fadc40a7d1639af716052a7751443bbdda905319f141c0f26b8abf50d",
+        "bytes": 400
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::input_answers::original_request_deadline_expires_without_renewal_or_default_answer",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-original_request_deadline_expires_without_renewal_or_default_answer.log",
+        "sha256": "479ad97acf41922f1af99d8ac03521b5c930cef81dd7330be2b68fca35806716",
+        "bytes": 396
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::input_answers::actual_native_resolution_invalidates_original_answer_before_any_write",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-actual_native_resolution_invalidates_original_answer_before_any_write.log",
+        "sha256": "5b7f383545b03ccbdd8abd3ec921e396c3302ea7f07f8bc14d2a246a3085bd4a",
+        "bytes": 398
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::input_answers::answer_intent_failure_or_lost_ack_stops_before_response_and_preserves_exact_lookup",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-answer_intent_failure_or_lost_ack_stops_before_response_and_preserves_exact_lookup.log",
+        "sha256": "605b3fe846e4fd172d54bad625dafcf1f739a86a4e8480890b548f72992dc851",
+        "bytes": 411
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::input_answers::claimed_or_queued_persistence_failure_never_replays_or_delivers_answer",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-claimed_or_queued_persistence_failure_never_replays_or_delivers_answer.log",
+        "sha256": "6b74639861bc41641e67eea259e0ffe337cb0dd2b4023c5595faf045700d3b2a",
+        "bytes": 399
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::input_answers::written_fact_failure_retries_original_full_write_observation_without_replay",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-written_fact_failure_retries_original_full_write_observation_without_replay.log",
+        "sha256": "341f63da485bab00eb3fe8588d5bbebf22d9491e23cde8568de548fba23d9224",
+        "bytes": 404
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::input_answers::stopped_ledger_commit_retains_pending_obligation_until_original_ack",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-stopped_ledger_commit_retains_pending_obligation_until_original_ack.log",
+        "sha256": "da4ef3029790540389d9f55c51360e9a25659895765aca4b1f8efb3943165eea",
+        "bytes": 396
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::input_answers::authentic_child_exit_invalidates_pending_input_and_retains_stop_commit_until_ack",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-authentic_child_exit_invalidates_pending_input_and_retains_stop_commit_until_ack.log",
+        "sha256": "d4d933ff2766c1644c5007a49d759d3aa03c2f6fc377da9641f59738488b45a2",
+        "bytes": 409
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::input_answers::missing_or_mismatched_original_user_intent_blocks_real_owner_before_send",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-missing_or_mismatched_original_user_intent_blocks_real_owner_before_send.log",
+        "sha256": "c9701bf8f8379ab32371745b69953c2940cd4fca8057d3c5ea7edbbfaee2bd68",
+        "bytes": 401
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::input_answers::two_original_requests_require_fresh_ledger_revision_and_deliver_once_each",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-two_original_requests_require_fresh_ledger_revision_and_deliver_once_each.log",
+        "sha256": "044cbf848625c761c10f3376fb5d4357aecc84d6cf374f444379889caafcdbf8",
+        "bytes": 402
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::input_answers::queued_first_reply_does_not_hide_a_later_original_request_expiry",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-queued_first_reply_does_not_hide_a_later_original_request_expiry.log",
+        "sha256": "c97699a7b4918f5de72168e06080a5569e9682c024de5775fe3c84ac00688054",
+        "bytes": 393
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "native_dispatch::input_answers::retained_registry_routes_explicit_user_answer_and_recovers_exact_command_without_requeue",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-retained_registry_routes_explicit_user_answer_and_recovers_exact_command_without_requeue.log",
+        "sha256": "bdce1b3edfa9221fee0926754c51f3fda1c0c40074fdee20c0cfc3a5d70d3d0c",
+        "bytes": 417
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "approval_busy_retry_is_unclaimed_and_exact_reply_requires_guard_then_retains_late_receipt",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "approval_frame_from_identical_foreign_session_or_already_claimed_request_cannot_queue",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "approval_native_resolution_or_completion_before_remaining_write_fences_without_calling_guard",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "approval_protocol_support_cannot_bypass_independent_current_authority",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "attach_rejects_a_runner_after_polling_even_before_any_output",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "authority_revocation_between_chunks_sends_no_remaining_bytes",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "dynamic_read_authority_refusal_delivers_no_reply_and_cannot_be_retried",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "dynamic_read_reply_uses_original_chunks_and_ack_without_new_turn_or_acceptance",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "explicit_cancel_stops_an_active_synthetic_child_without_claiming_success",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "helper_backpressure_retries_only_the_refused_range",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "input_answers::current_authority_refusal_cannot_be_replaced_by_protocol_input_answer_support",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "input_answers::observed_resolution_before_remaining_answer_chunk_fences_without_authority_callback",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "input_answers::original_large_numeric_request_id_and_exact_answer_map_survive_actual_pipe",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "input_answers::original_string_request_busy_retry_writes_exact_answers_and_continues_same_turn",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "input_answers::previously_claimed_answer_cannot_gain_another_transport_claim",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "input_answers::stop_after_complete_write_retains_matching_late_input_receipt_without_resend",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "input_answers::stop_before_remaining_answer_chunk_prevents_new_bytes_and_keeps_original_deadline",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "input_answers::supervisor_scope_cannot_queue_a_worker_input_answer",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "malformed_or_truncated_provider_output_fences_and_retains_terminal_evidence",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "model_transport_rejects_all_non_model_runner_purposes_before_protocol_input",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "model_transport_still_accepts_both_legacy_model_scopes",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "polling_never_sends_queued_input_and_every_chunk_needs_its_own_guard",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "project_writer_cannot_queue_a_supervisor_read_profile_turn",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "retained_attach_rejection_keeps_original_polled_runner_and_deadline",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "retained_attach_rejection_preserves_excluded_scope_without_protocol_input",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "runner_failure_after_cancel_is_observable_once_and_never_restores_input",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "second_action_and_start_turn_control_bypass_are_rejected_before_writes",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "split_json_utf8_and_delayed_receipts_preserve_early_acceptance_and_exact_input",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "native-main",
+      "name": "two_outstanding_reads_deliver_serial_frames_before_provider_emits_completions",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+        "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+        "bytes": 3008
+      }
+    },
+    {
+      "phase": "approval-regression",
+      "name": "native_approvals::buffered_native_invalidation_after_user_decision_is_polled_before_reply_preparation_or_write",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt3-20260918-approval-owner-regressions.log",
+        "sha256": "81d91a98f1c43c24ebda2b2bc0fa8300c88936757615cfc683c4b333ee97790f",
+        "bytes": 1042
+      }
+    },
+    {
+      "phase": "approval-regression",
+      "name": "native_approvals::decision_poll_persistence_failure_stops_before_any_response_and_retains_resolution",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt3-20260918-approval-owner-regressions.log",
+        "sha256": "81d91a98f1c43c24ebda2b2bc0fa8300c88936757615cfc683c4b333ee97790f",
+        "bytes": 1042
+      }
+    },
+    {
+      "phase": "approval-regression",
+      "name": "native_approvals::failed_initial_request_commit_retains_inspected_identity_and_records_interrupted_request",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt3-20260918-approval-owner-regressions.log",
+        "sha256": "81d91a98f1c43c24ebda2b2bc0fa8300c88936757615cfc683c4b333ee97790f",
+        "bytes": 1042
+      }
+    },
+    {
+      "phase": "approval-regression",
+      "name": "native_approvals::lost_written_ack_preserves_exact_late_facts_without_resending_approved_effect",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt3-20260918-approval-owner-regressions.log",
+        "sha256": "81d91a98f1c43c24ebda2b2bc0fa8300c88936757615cfc683c4b333ee97790f",
+        "bytes": 1042
+      }
+    },
+    {
+      "phase": "approval-regression",
+      "name": "native_approvals::managed_user_approve_deny_and_stop_preserve_separate_delivery_and_effect_facts",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt3-20260918-approval-owner-regressions.log",
+        "sha256": "81d91a98f1c43c24ebda2b2bc0fa8300c88936757615cfc683c4b333ee97790f",
+        "bytes": 1042
+      }
+    },
+    {
+      "phase": "approval-regression",
+      "name": "native_approvals::managed_wait_expiry_and_account_revocation_stop_without_native_reply",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt3-20260918-approval-owner-regressions.log",
+        "sha256": "81d91a98f1c43c24ebda2b2bc0fa8300c88936757615cfc683c4b333ee97790f",
+        "bytes": 1042
+      }
+    },
+    {
+      "phase": "approval-regression",
+      "name": "native_approvals::opt_in_does_not_supply_a_missing_qualified_tool_ceiling",
+      "log": {
+        "path": "/tmp/codeswitchos-worker-context-rust-attempt3-20260918-approval-owner-regressions.log",
+        "sha256": "81d91a98f1c43c24ebda2b2bc0fa8300c88936757615cfc683c4b333ee97790f",
+        "bytes": 1042
+      }
+    }
+  ],
+  "strictChecks": [
+    "providers all targets/features",
+    "orchestrator all targets/features",
+    "desktop all targets/features",
+    "workspace formatting"
+  ],
+  "sourceInputsPerNativePhase": 503,
+  "originalMainInputsCheckedBeforeIntegration": 1030,
+  "retainedHelper": {
+    "path": "/tmp/codeswitchos-worker-context-retained-helper-20260918/codeswitch-runner",
+    "sha256": "2e8163dab83b756c943fdc2045e4999313e8667e1f486743e52cddb756dc40ff",
+    "device": 16777231,
+    "inode": 60943816,
+    "mode": "0o100700"
+  },
+  "evidence": [
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-config2-20260918.json",
+      "sha256": "edf8637e9caf2444f0322c9d2c476fe8f748108c4ec228bfd206c7daf0b63221",
+      "bytes": 4415
+    },
+    {
+      "path": "/tmp/codeswitchos-conversations-verify-driver-20260918.py",
+      "sha256": "4214af1a61e13ea15523341f451953be13e300c873391cd979c4015be52a3fc6",
+      "bytes": 5151
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-inputs2-20260918.json",
+      "sha256": "857987f79441ca507c5112e6067865078ff5b3d796a55145060a9307edf417e7",
+      "bytes": 5420
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-before.json",
+      "sha256": "eb980a60d1864dd9bef2d87bace18cd74794f2098de47196d3bc5435754848fc",
+      "bytes": 5189
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-worker-context-reads.log",
+      "sha256": "ab58127535962d5244528e02d6d626419828fea99df8409c9329f9bbafc0e463",
+      "bytes": 1275
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-codex-supervisor-reads.log",
+      "sha256": "2e1c6efd4b729ecda8af9b27812df9f6899fe0c9c0716895d176695cfe51c0bb",
+      "bytes": 1742
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-session-input-answers.log",
+      "sha256": "c3ff7326c75d4b498c8b394cb3cca232d7d095e27e6cdfba6bedcd849122e954",
+      "bytes": 1307
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-provider-strict.log",
+      "sha256": "89f0475356ba42886c1eb9c7002228b58660d35cb937830d6e691870548ef8b3",
+      "bytes": 204
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918-after.json",
+      "sha256": "eb980a60d1864dd9bef2d87bace18cd74794f2098de47196d3bc5435754848fc",
+      "bytes": 5189
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-attempt2-20260918.json",
+      "sha256": "9782bf0ee7106ee6362f0ffd3db84aea29c4e309df557740eb478a4440ea0605",
+      "bytes": 11821
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-config2-20260918.json",
+      "sha256": "d0c9cca61919a70679c5b38ba08768983c4276e45added22c00faae7e654f43f",
+      "bytes": 21057
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-inputs2-20260918.json",
+      "sha256": "d0c885326d90f503d93c1ae4fd73c1f7b4d8cd9ad07cc911d4f10570c1c0cc47",
+      "bytes": 63686
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-before.json",
+      "sha256": "a6168e1a0673d739f1b5083b3edf5e1e9e5c6fc480afc3c90120ea5b08b580c0",
+      "bytes": 63396
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-connected-owner.log",
+      "sha256": "09477f0805c6d66f0be80163cad3c288bcdf26deac7ecb090a2bfa1a299e4af5",
+      "bytes": 807
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-reader.log",
+      "sha256": "cac1e6a601757775a4faf9e95e4e9ea8d804c68ba1cee6844810ea64bc140ee4",
+      "bytes": 1128
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-reader-unit.log",
+      "sha256": "0b3d188cc48ae81b5cbc909ef998626075b58b4805772ea3a337e45c514426df",
+      "bytes": 783
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-controller-unit.log",
+      "sha256": "269f266977bbcb732d35430bfee39e86a1ba651fe3d28440fecf38c4687efa77",
+      "bytes": 1787
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-regressions-changed_launch_command_or_policy_cannot_enter_managed_dispatch.log",
+      "sha256": "946f453915f645bc259b76159b0505b5ab64dc089f5bab2e9d06a0e09af29d8d",
+      "bytes": 376
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-regressions-managed_native_turn_persists_actual_delivery_without_promoting_success.log",
+      "sha256": "973e857337f4bbee2c5fd717e56bd6eefd45b5eef8f136fb455528b32aae90dc",
+      "bytes": 384
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-regressions-revoked_managed_native_turn_stops_before_any_model_input_and_never_requeues.log",
+      "sha256": "26888c7db18de99f1203997fbe0483c9a4cdb0adc2ce8d48e1ae30de3f62fe13",
+      "bytes": 389
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-regressions-core_restart_preserves_native_receipts_but_cannot_replay_the_claimed_turn.log",
+      "sha256": "b7bb7e59eaf86f8ccd88a1c19d3b53645c5283705c1b9f4e207560c470e90b8d",
+      "bytes": 387
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-managed-regressions-native_approval_is_recorded_redacted_and_stopped_without_acceptance_or_tool_effects.log",
+      "sha256": "94a896ccf0628eb45658b9e001ef1d990b94108d677d3d39e316468a430b834c",
+      "bytes": 397
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-original_managed_answer_wire_and_restart_history_are_actual_typed_data_only.log",
+      "sha256": "31aa5da6e7066d84ccffaeebc2379bcb1781ffdc884caef5dfe1d6724fd1f36f",
+      "bytes": 404
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-legacy_profile_question_still_stops_without_registering_an_answer_owner.log",
+      "sha256": "c5609d7ef9069ff4a1840e6f4f0508f1d2073c8d71f7b9e7403298f6ef7bc7be",
+      "bytes": 400
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-opted_profile_secret_oversized_or_ambiguous_request_remains_stop_only.log",
+      "sha256": "458a30cb281e68cfbdc4ce2fdb678401dec012b7f8aa312a8b1fa2e46df17c97",
+      "bytes": 398
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-original_account_or_profile_revocation_after_user_intent_prevents_reply.log",
+      "sha256": "544d9a6fadc40a7d1639af716052a7751443bbdda905319f141c0f26b8abf50d",
+      "bytes": 400
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-original_request_deadline_expires_without_renewal_or_default_answer.log",
+      "sha256": "479ad97acf41922f1af99d8ac03521b5c930cef81dd7330be2b68fca35806716",
+      "bytes": 396
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-actual_native_resolution_invalidates_original_answer_before_any_write.log",
+      "sha256": "5b7f383545b03ccbdd8abd3ec921e396c3302ea7f07f8bc14d2a246a3085bd4a",
+      "bytes": 398
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-answer_intent_failure_or_lost_ack_stops_before_response_and_preserves_exact_lookup.log",
+      "sha256": "605b3fe846e4fd172d54bad625dafcf1f739a86a4e8480890b548f72992dc851",
+      "bytes": 411
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-claimed_or_queued_persistence_failure_never_replays_or_delivers_answer.log",
+      "sha256": "6b74639861bc41641e67eea259e0ffe337cb0dd2b4023c5595faf045700d3b2a",
+      "bytes": 399
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-written_fact_failure_retries_original_full_write_observation_without_replay.log",
+      "sha256": "341f63da485bab00eb3fe8588d5bbebf22d9491e23cde8568de548fba23d9224",
+      "bytes": 404
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-stopped_ledger_commit_retains_pending_obligation_until_original_ack.log",
+      "sha256": "da4ef3029790540389d9f55c51360e9a25659895765aca4b1f8efb3943165eea",
+      "bytes": 396
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-authentic_child_exit_invalidates_pending_input_and_retains_stop_commit_until_ack.log",
+      "sha256": "d4d933ff2766c1644c5007a49d759d3aa03c2f6fc377da9641f59738488b45a2",
+      "bytes": 409
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-missing_or_mismatched_original_user_intent_blocks_real_owner_before_send.log",
+      "sha256": "c9701bf8f8379ab32371745b69953c2940cd4fca8057d3c5ea7edbbfaee2bd68",
+      "bytes": 401
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-two_original_requests_require_fresh_ledger_revision_and_deliver_once_each.log",
+      "sha256": "044cbf848625c761c10f3376fb5d4357aecc84d6cf374f444379889caafcdbf8",
+      "bytes": 402
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-queued_first_reply_does_not_hide_a_later_original_request_expiry.log",
+      "sha256": "c97699a7b4918f5de72168e06080a5569e9682c024de5775fe3c84ac00688054",
+      "bytes": 393
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-answer-regressions-retained_registry_routes_explicit_user_answer_and_recovers_exact_command_without_requeue.log",
+      "sha256": "bdce1b3edfa9221fee0926754c51f3fda1c0c40074fdee20c0cfc3a5d70d3d0c",
+      "bytes": 417
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-transport-regressions.log",
+      "sha256": "d25a4c5850c7252a594f77d81001f178accacf45ff4dfc479ab1a6433b897356",
+      "bytes": 3008
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-retained-helper-20260918/codeswitch-runner",
+      "sha256": "2e8163dab83b756c943fdc2045e4999313e8667e1f486743e52cddb756dc40ff",
+      "bytes": 2974752
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918-after.json",
+      "sha256": "a6168e1a0673d739f1b5083b3edf5e1e9e5c6fc480afc3c90120ea5b08b580c0",
+      "bytes": 63396
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt2-20260918.json",
+      "sha256": "4045e5bab43f8bdb03e14013371bac1c0ac620743545a5dc5e871f063ac45edb",
+      "bytes": 43174
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-config3-20260918.json",
+      "sha256": "1502ac66d348b12bc57ee2b5df99301accd08cf7a8a6e3c677cd95416bca4b6d",
+      "bytes": 2377
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt3-20260918-before.json",
+      "sha256": "a6168e1a0673d739f1b5083b3edf5e1e9e5c6fc480afc3c90120ea5b08b580c0",
+      "bytes": 63396
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt3-20260918-approval-owner-regressions.log",
+      "sha256": "81d91a98f1c43c24ebda2b2bc0fa8300c88936757615cfc683c4b333ee97790f",
+      "bytes": 1042
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt3-20260918-strict-orchestrator.log",
+      "sha256": "42ffa51655b1da3b69478926e4b04ce428ad18c5400a898afd24654cf2a01d64",
+      "bytes": 924
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt3-20260918-strict-desktop.log",
+      "sha256": "5355b9964b32d9ae11195f19b98fe91455b23699ea7f3c87c20f98975477b084",
+      "bytes": 1407
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt3-20260918-workspace-format.log",
+      "sha256": "e337114aa253d9f4186ec321ff18b7363f2e18c7303fedb5cd447597c772905a",
+      "bytes": 646
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt3-20260918-after.json",
+      "sha256": "a6168e1a0673d739f1b5083b3edf5e1e9e5c6fc480afc3c90120ea5b08b580c0",
+      "bytes": 63396
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt3-20260918.json",
+      "sha256": "c8b8f36e219994f65916fee0d1ca3814ab451eae0983e58675163de2beab4445",
+      "bytes": 5704
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-config4-20260918.json",
+      "sha256": "75c0b661be54bb24d1de8922cc3d95c0a5dcd3c106a97382f97202dba27ce195",
+      "bytes": 760
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-inputs3-20260918.json",
+      "sha256": "8effdd614d5286b5dcfddaee3da37c7b6522df2bd9be32f4d5cbfa5d21f3f655",
+      "bytes": 63686
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt4-20260918-before.json",
+      "sha256": "3075d5d0de6d3cead337f167f14169df6225a2778fe41125a6bdd5e0b8e36358",
+      "bytes": 63396
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt4-20260918-workspace-format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt4-20260918-after.json",
+      "sha256": "3075d5d0de6d3cead337f167f14169df6225a2778fe41125a6bdd5e0b8e36358",
+      "bytes": 63396
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt4-20260918.json",
+      "sha256": "b623547c48ed7aa055387de9256ad55da2618c20ae9e5e1f86e3a253e38b9e07",
+      "bytes": 1920
+    },
+    {
+      "path": "/tmp/codeswitchos-parallel-20260918-root/worker-context-refresh/crates/orchestrator/tests/native_transport.rs",
+      "sha256": "01936585aa4c3f72f00c28c044ad79f5ffb439c25ba138420a000fd2637f3f07",
+      "bytes": 44761
+    },
+    {
+      "path": "/tmp/codeswitchos-parallel-20260918-root/worker-context-refresh/crates/orchestrator/tests/native_transport/input_answers.rs",
+      "sha256": "93991faad6e1aafbef5c58d706a581d9f11ef72f748c82732ed16a2c08041e90",
+      "bytes": 17221
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-attempt1-20260918.json",
+      "sha256": "0ec9d05d75517b4cb2af41000754dcfefba2d6acba45b0e833cd6761772bfb34",
+      "bytes": 4199
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-config1-20260918.json",
+      "sha256": "3faa92b901c63588372a7cf139b9f631df5c0c84e6419d01a13b9e85a5fbfb2f",
+      "bytes": 4415
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-inputs1-20260918.json",
+      "sha256": "c4c0c31e6b393aa60421403fb94c4e2bc046262ebc9957fbfbb47ded7618590b",
+      "bytes": 5420
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-attempt1-20260918-before.json",
+      "sha256": "42ae2ad16f646b9f48fd19ee9c3cbeb9aa69f4985f33b89237e05393f76ae78d",
+      "bytes": 5189
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-attempt1-20260918-codex-worker-context-reads.log",
+      "sha256": "64eea255f16549dee9a6f3440ba6e7bc1dcf1e4397ce15da92583636fbcde3bd",
+      "bytes": 1844
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-attempt1-20260918-after.json",
+      "sha256": "42ae2ad16f646b9f48fd19ee9c3cbeb9aa69f4985f33b89237e05393f76ae78d",
+      "bytes": 5189
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt1-20260918.json",
+      "sha256": "e48b39894e90537ecd177ad51755530a3d5baa6f42f189c393d885c8ef83e934",
+      "bytes": 2603
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-config1-20260918.json",
+      "sha256": "afa5069b8b6ad5c207a1321374772f4b76e6bd38b0ef1ff47b30b56e2d74b40c",
+      "bytes": 19948
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-inputs1-20260918.json",
+      "sha256": "1a384764133c5c35638e155cbab505e269c08fc251637b7cce7131c47b55672b",
+      "bytes": 63686
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt1-20260918-before.json",
+      "sha256": "6c2d1db2dc35161559c90e4711ce5a2d9341a5acea985972a2045c891283a4ca",
+      "bytes": 63396
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt1-20260918-connected-owner.log",
+      "sha256": "9e7e62d87f57f6b70ec8065c97cb6858bd0ad2fa9b0744ba7d39358c3cd6934e",
+      "bytes": 4082
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-rust-attempt1-20260918-after.json",
+      "sha256": "6c2d1db2dc35161559c90e4711ce5a2d9341a5acea985972a2045c891283a4ca",
+      "bytes": 63396
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-transport-inventory-correction-20260918.json",
+      "sha256": "1123dab2b3d3097a6a14f20998dd7a3e380f64583adb4e6124cd2517d97151f6",
+      "bytes": 3635
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-format-correction-20260918.json",
+      "sha256": "9d3d6e6faddceea5d629557e443ec236ae8512b2f3600aa0b01eda848f258cef",
+      "bytes": 401
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-reader-checkpoint-v1-20260918.json",
+      "sha256": "7eb288eee3852b90b4c1efd5293cbcd2c81359912c811cdbecb92f715847cea7",
+      "bytes": 4181
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-core-checkpoint-v2-20260918.json",
+      "sha256": "5352d8b6b1bb7a166ebb6052b309f24767b039e91caf796ef101939be011de1d",
+      "bytes": 7568
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-provider-ui-peer-review-20260918.json",
+      "sha256": "f09882411fe3396dc45968c2e849d461b38161244052d53c51d88f6068d70c1e",
+      "bytes": 2152
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-cross-boundary-ui-review-20260918.json",
+      "sha256": "4dd6a748c5a8dea378ab1c88839228cac33d77b9479523965c2a9c636386a921",
+      "bytes": 3025
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-context-fairness-ui-closure-v2-20260918.json",
+      "sha256": "43c90b8b984d601aca8391d7b6df4be2a8016a8dae0a86108d4ab6905f6e1f26",
+      "bytes": 3496
+    }
+  ],
+  "corrections": [
+    "Provider negative test unwrapped an unsupported base runtime before testing the opt-in constructor; corrected only the test.",
+    "Connected test attempted to serialize the computed ContextDeliverySnapshot; corrected it to compare its immutable record. The fixture-only child module is feature-gated.",
+    "Source review found priority advancement during Busy ticks could repeatedly favor one lane. V2 advances after actual queue acquisition and includes deterministic occupancy/fallback tests.",
+    "Transport expected inventory omitted eight existing child-module tests; all29 actual tests passed, independently audited without rerun.",
+    "rustfmt sorted one sibling test module declaration after all functional/strict passes. The final formatting check passed; no production or assertion changed."
+  ],
+  "limitations": [
+    "Actual packaged helper and private pipe use a synthetic Python child; runtime, account and mount qualification remain synthetic.",
+    "No official provider inference, GUI journey, new qualification gate, writer release, artifact consumption, native completion proof or restart owner restoration.",
+    "Current debug bundle predates this component.",
+    "Native qualification stays 2/17; first complete real worker/supervisor/two-worker journey and full beta remain unfinished."
+  ]
+}

@@ -1,0 +1,18 @@
+[workspace]
+members = ["crates/orchestrator", "crates/storage", "crates/providers", "crates/workspace", "crates/runner", "apps/desktop/src-tauri"]
+default-members = ["crates/orchestrator", "crates/storage", "crates/providers", "crates/workspace", "crates/runner"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+rust-version = "1.85"
+
+[profile.dev]
+debug = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

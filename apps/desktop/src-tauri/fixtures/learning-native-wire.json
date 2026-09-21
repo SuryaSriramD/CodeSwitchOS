@@ -1,0 +1,2269 @@
+{
+  "bundle": {
+    "effectiveEnabled": false,
+    "executionAvailable": false,
+    "files": [
+      {
+        "bytes": 30,
+        "class": "instruction",
+        "mode": 420,
+        "path": "SKILL.md",
+        "sha256": "26b103bbe392e7c0e16e989f46ec34ca8f0b4f4fac1b372695f371cb8fad1b03"
+      }
+    ],
+    "inputHash": "0d2f3df58271218713ab81704bfb5ca82599f4eb1eaf8ff2df06491ecd373340",
+    "previewId": "2c83a725-f567-4f5f-a994-f702cc432ffb",
+    "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+    "projectRevision": 1,
+    "quarantine": true,
+    "rawBytes": 30,
+    "reference": {
+      "bundleHash": "85a7255cce5a1b6a1d6396b58ef9759858874124fb6883428c6448feda666172",
+      "name": "build",
+      "namespace": "learning-fixture",
+      "version": "2"
+    },
+    "sidecar": {
+      "declaredPermissions": [],
+      "dependencies": [],
+      "entrypoints": [
+        "SKILL.md"
+      ],
+      "license": "MIT",
+      "name": "build",
+      "namespace": "learning-fixture",
+      "nativeOnly": null,
+      "origin": "User-submitted local fixture",
+      "overlayBase": null,
+      "version": "2"
+    }
+  },
+  "createDraft": {
+    "confidenceBasisPoints": 6300,
+    "content": {
+      "kind": "skillCreate",
+      "procedure": {
+        "applicability": "Only after the original build context is reviewed.",
+        "failureHandling": [
+          "Keep the proposal inactive."
+        ],
+        "inputs": [
+          "The original project evidence."
+        ],
+        "outputs": [
+          "An evaluation proposal."
+        ],
+        "preconditions": [
+          "Read the documented prerequisite."
+        ],
+        "rollback": [
+          "Retain the previous approved version."
+        ],
+        "steps": [
+          "Compare the manifest requirement."
+        ],
+        "verification": [
+          "Run approved isolated evaluation later."
+        ]
+      },
+      "reference": {
+        "bundleHash": "dc2bbd733ac6a7492b9aa79d51c280b8b36697f884d7f4744829b4fa81644b35",
+        "name": "build",
+        "namespace": "learning-fixture",
+        "version": "3"
+      }
+    },
+    "evidence": [
+      {
+        "kind": "importedHistorySection",
+        "pin": {
+          "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+          "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+          "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+          "sectionIndex": 0
+        }
+      }
+    ],
+    "expectedVersion": 0,
+    "previous": null,
+    "proposalId": "e57b6500-75c8-4cb4-8b68-c10277fa1f36",
+    "rationale": "Preserve the original imported observation for later evaluation.",
+    "risk": "medium",
+    "scope": {
+      "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "expectedProjectRevision": 1
+    },
+    "title": "Complete build procedure creation"
+  },
+  "createPreview": {
+    "active": false,
+    "candidate": {
+      "author": {
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "kind": "user"
+      },
+      "baseline": null,
+      "confidenceBasisPoints": 6300,
+      "content": {
+        "kind": "skillCreate",
+        "procedure": {
+          "applicability": "Only after the original build context is reviewed.",
+          "failureHandling": [
+            "Keep the proposal inactive."
+          ],
+          "inputs": [
+            "The original project evidence."
+          ],
+          "outputs": [
+            "An evaluation proposal."
+          ],
+          "preconditions": [
+            "Read the documented prerequisite."
+          ],
+          "rollback": [
+            "Retain the previous approved version."
+          ],
+          "steps": [
+            "Compare the manifest requirement."
+          ],
+          "verification": [
+            "Run approved isolated evaluation later."
+          ]
+        },
+        "reference": {
+          "bundleHash": "dc2bbd733ac6a7492b9aa79d51c280b8b36697f884d7f4744829b4fa81644b35",
+          "name": "build",
+          "namespace": "learning-fixture",
+          "version": "3"
+        }
+      },
+      "evidence": [
+        {
+          "blob": {
+            "hash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+            "size": 101
+          },
+          "byte_end": 101,
+          "byte_start": 0,
+          "import_source": {
+            "commandId": "project-history:181609c8-09ed-4944-84f4-a4cb0c760229:9a190377-7ab3-41b9-9966-b9b8f41d37a8",
+            "eventId": "5f0d2bf9-428c-400b-ae9a-4d9dab96de2c",
+            "eventSequence": 3,
+            "revision": 1
+          },
+          "kind": "importedHistorySection",
+          "pin": {
+            "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+            "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+            "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+            "sectionIndex": 0
+          },
+          "section_event_id": "52bda9d7-17c7-4fe2-a0eb-432519dd5e65",
+          "section_event_sequence": 4
+        }
+      ],
+      "previous": null,
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "e57b6500-75c8-4cb4-8b68-c10277fa1f36",
+      "proposedBundle": {
+        "hash": "34ff50e415e8978202e0f9bf2d3a57e59d5c0708c3afd7542cd5fced6a583689",
+        "size": 388
+      },
+      "rationale": "Preserve the original imported observation for later evaluation.",
+      "risk": "medium",
+      "state": "stagedUnevaluated",
+      "title": "Complete build procedure creation",
+      "version": 1
+    },
+    "evaluationAvailable": false,
+    "inferenceAvailable": false,
+    "metadata": {
+      "hash": "69a026e175f2487255b9612639cd5726450be79dd91e38f2ebd426f22cbee646",
+      "size": 1857
+    },
+    "previewId": "cdc4b8c8-0c58-4229-ad4f-9ef342ac2fc3",
+    "promotionAvailable": false,
+    "reference": {
+      "candidateDigest": "c3b3a6c42423e890fe5b8dc85c2d2357bd9433f1355c16b8c42fe2914aad7d89",
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "e57b6500-75c8-4cb4-8b68-c10277fa1f36",
+      "version": 1
+    }
+  },
+  "createRequest": {
+    "commandId": "8ad02ccd-11db-4a33-9e5b-6a5d515171fb",
+    "expectedVersion": 0,
+    "previewId": "cdc4b8c8-0c58-4229-ad4f-9ef342ac2fc3",
+    "reference": {
+      "candidateDigest": "c3b3a6c42423e890fe5b8dc85c2d2357bd9433f1355c16b8c42fe2914aad7d89",
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "e57b6500-75c8-4cb4-8b68-c10277fa1f36",
+      "version": 1
+    },
+    "scope": {
+      "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "expectedProjectRevision": 1
+    }
+  },
+  "createSaved": {
+    "inFlight": false,
+    "phase": "saved",
+    "previewRetained": false,
+    "receipt": {
+      "active": false,
+      "duplicate": false,
+      "evaluationAvailable": false,
+      "inferenceAvailable": false,
+      "metadata": {
+        "hash": "69a026e175f2487255b9612639cd5726450be79dd91e38f2ebd426f22cbee646",
+        "size": 1857
+      },
+      "previous": null,
+      "promotionAvailable": false,
+      "proposedBundle": {
+        "hash": "34ff50e415e8978202e0f9bf2d3a57e59d5c0708c3afd7542cd5fced6a583689",
+        "size": 388
+      },
+      "request": {
+        "commandId": "8ad02ccd-11db-4a33-9e5b-6a5d515171fb",
+        "expectedVersion": 0,
+        "previewId": "cdc4b8c8-0c58-4229-ad4f-9ef342ac2fc3",
+        "reference": {
+          "candidateDigest": "c3b3a6c42423e890fe5b8dc85c2d2357bd9433f1355c16b8c42fe2914aad7d89",
+          "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "proposalId": "e57b6500-75c8-4cb4-8b68-c10277fa1f36",
+          "version": 1
+        },
+        "scope": {
+          "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "expectedProjectRevision": 1
+        }
+      },
+      "source": {
+        "commandId": "learning-command:181609c8-09ed-4944-84f4-a4cb0c760229:e57b6500-75c8-4cb4-8b68-c10277fa1f36:8ad02ccd-11db-4a33-9e5b-6a5d515171fb",
+        "eventId": "12d9d20d-9995-4536-a8f3-8e9884ca855d",
+        "eventSequence": 8,
+        "revision": 1
+      },
+      "state": "stagedUnevaluated"
+    },
+    "request": {
+      "commandId": "8ad02ccd-11db-4a33-9e5b-6a5d515171fb",
+      "expectedVersion": 0,
+      "previewId": "cdc4b8c8-0c58-4229-ad4f-9ef342ac2fc3",
+      "reference": {
+        "candidateDigest": "c3b3a6c42423e890fe5b8dc85c2d2357bd9433f1355c16b8c42fe2914aad7d89",
+        "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "proposalId": "e57b6500-75c8-4cb4-8b68-c10277fa1f36",
+        "version": 1
+      },
+      "scope": {
+        "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "expectedProjectRevision": 1
+      }
+    },
+    "retryAvailable": false,
+    "revision": 3,
+    "verifiedAbsent": false,
+    "workerEntered": true
+  },
+  "draft": {
+    "confidenceBasisPoints": 6300,
+    "content": {
+      "kind": "memoryAdd",
+      "text": "Confirm the generated manifest before a future build."
+    },
+    "evidence": [
+      {
+        "kind": "importedHistorySection",
+        "pin": {
+          "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+          "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+          "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+          "sectionIndex": 0
+        }
+      }
+    ],
+    "expectedVersion": 0,
+    "previous": null,
+    "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+    "rationale": "Preserve the original imported observation for later evaluation.",
+    "risk": "medium",
+    "scope": {
+      "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "expectedProjectRevision": 1
+    },
+    "title": "Build prerequisite"
+  },
+  "historicalAfterNavigation": {
+    "operation": null,
+    "receipt": {
+      "active": false,
+      "duplicate": true,
+      "evaluationAvailable": false,
+      "inferenceAvailable": false,
+      "metadata": {
+        "hash": "5a08734c71d9b393ae22d3519176d7c75c33cb77c8310bbf84b8b340fbc8ce2a",
+        "size": 1240
+      },
+      "previous": null,
+      "promotionAvailable": false,
+      "proposedBundle": null,
+      "request": {
+        "commandId": "5c09159e-6114-44db-9cbc-025150aa965b",
+        "expectedVersion": 0,
+        "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+        "reference": {
+          "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+          "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+          "version": 1
+        },
+        "scope": {
+          "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "expectedProjectRevision": 1
+        }
+      },
+      "source": {
+        "commandId": "learning-command:181609c8-09ed-4944-84f4-a4cb0c760229:f531f3bd-1202-4515-bf5c-30a3d0b77bbe:5c09159e-6114-44db-9cbc-025150aa965b",
+        "eventId": "87728627-a512-4017-9c5a-d3c2e6b6db07",
+        "eventSequence": 5,
+        "revision": 1
+      },
+      "state": "stagedUnevaluated"
+    },
+    "request": {
+      "commandId": "5c09159e-6114-44db-9cbc-025150aa965b",
+      "expectedVersion": 0,
+      "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+      "reference": {
+        "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+        "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+        "version": 1
+      },
+      "scope": {
+        "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "expectedProjectRevision": 1
+      }
+    }
+  },
+  "history": {
+    "errorCode": null,
+    "identity": {
+      "kind": "data",
+      "requestDigest": "88c6c7098ee60cc76b67f4ea5a3706d3ae448e5a1ec07c910668390a2767a9d4",
+      "token": {
+        "brokerInstance": "171d06b8-4073-41de-8e02-ba6a0b94a2a2",
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "readId": "bfb95b14-4900-43b8-b99c-8b98c618c3ea",
+        "ticket": 3
+      }
+    },
+    "inFlight": false,
+    "phase": "complete",
+    "result": {
+      "kind": "history",
+      "value": {
+        "items": [
+          {
+            "active": false,
+            "duplicate": true,
+            "evaluationAvailable": false,
+            "inferenceAvailable": false,
+            "metadata": {
+              "hash": "5a08734c71d9b393ae22d3519176d7c75c33cb77c8310bbf84b8b340fbc8ce2a",
+              "size": 1240
+            },
+            "previous": null,
+            "promotionAvailable": false,
+            "proposedBundle": null,
+            "request": {
+              "commandId": "5c09159e-6114-44db-9cbc-025150aa965b",
+              "expectedVersion": 0,
+              "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+              "reference": {
+                "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+                "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+                "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+                "version": 1
+              },
+              "scope": {
+                "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+                "expectedProjectRevision": 1
+              }
+            },
+            "source": {
+              "commandId": "learning-command:181609c8-09ed-4944-84f4-a4cb0c760229:f531f3bd-1202-4515-bf5c-30a3d0b77bbe:5c09159e-6114-44db-9cbc-025150aa965b",
+              "eventId": "87728627-a512-4017-9c5a-d3c2e6b6db07",
+              "eventSequence": 5,
+              "revision": 1
+            },
+            "state": "stagedUnevaluated"
+          }
+        ],
+        "nextBefore": null,
+        "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe"
+      }
+    },
+    "revision": 2
+  },
+  "historyQuery": {
+    "kind": "history",
+    "request": {
+      "before": null,
+      "limit": 16,
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe"
+    }
+  },
+  "historySourceQuery": {
+    "kind": "sourcesHistory",
+    "request": {
+      "after": 0,
+      "expectedHistoryRevision": null,
+      "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "expectedProjectRevision": 1,
+      "limit": 16
+    }
+  },
+  "historySources": {
+    "errorCode": null,
+    "identity": {
+      "kind": "data",
+      "requestDigest": "0b33e7c413b81691b4a2c65e6c2a18122479d1c7d00ff0540fc956e127a1c653",
+      "token": {
+        "brokerInstance": "171d06b8-4073-41de-8e02-ba6a0b94a2a2",
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "readId": "52ba3bcb-b067-455e-ad79-f81fed3c2450",
+        "ticket": 5
+      }
+    },
+    "inFlight": false,
+    "phase": "complete",
+    "result": {
+      "kind": "sourcesHistory",
+      "value": {
+        "executionAvailable": false,
+        "historyRevision": 1,
+        "items": [
+          {
+            "container": {
+              "fileName": "evidence.txt",
+              "sourceFormat": "text",
+              "sourceHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48"
+            },
+            "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+            "fileName": "evidence.txt",
+            "importLabel": "importedReadOnly",
+            "importedAt": "2026-09-17T19:58:51.990390+00:00",
+            "origin": {
+              "fileName": "evidence.txt",
+              "nativeId": null,
+              "provider": null,
+              "runtimeVersion": null,
+              "sourceFormat": "text",
+              "sourceHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48"
+            },
+            "priorContainer": null,
+            "rawBytes": 101,
+            "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+            "sectionCount": 1,
+            "source": {
+              "commandId": "project-history:181609c8-09ed-4944-84f4-a4cb0c760229:9a190377-7ab3-41b9-9966-b9b8f41d37a8",
+              "eventId": "5f0d2bf9-428c-400b-ae9a-4d9dab96de2c",
+              "eventSequence": 3,
+              "revision": 1
+            }
+          }
+        ],
+        "limits": {
+          "contextBytes": 262144,
+          "contextSections": 16,
+          "documents": 64,
+          "inputBytes": 4194304,
+          "page": 16,
+          "sectionBytes": 16384,
+          "sectionsPerRead": 16,
+          "sourceBytes": 1048576
+        },
+        "nextAfter": null,
+        "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "projectRevision": 1,
+        "selection": [],
+        "selectionRevision": 0,
+        "total": 1
+      }
+    },
+    "revision": 2
+  },
+  "inspectQuery": {
+    "kind": "inspect",
+    "request": {
+      "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+      "version": 1
+    }
+  },
+  "inspection": {
+    "errorCode": null,
+    "identity": {
+      "kind": "data",
+      "requestDigest": "950c53ef5d16a8f0a808b1773bdc35b8f196c92a2d9617b8d8e7f12de60e03f8",
+      "token": {
+        "brokerInstance": "171d06b8-4073-41de-8e02-ba6a0b94a2a2",
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "readId": "9072587f-b8a5-4dbb-ae87-6e4f7e358946",
+        "ticket": 4
+      }
+    },
+    "inFlight": false,
+    "phase": "complete",
+    "result": {
+      "kind": "inspect",
+      "value": {
+        "active": false,
+        "baseline": null,
+        "candidate": {
+          "author": {
+            "coreGeneration": 1,
+            "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+            "kind": "user"
+          },
+          "baseline": null,
+          "confidenceBasisPoints": 6300,
+          "content": {
+            "kind": "memoryAdd",
+            "text": "Confirm the generated manifest before a future build."
+          },
+          "evidence": [
+            {
+              "blob": {
+                "hash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "size": 101
+              },
+              "byte_end": 101,
+              "byte_start": 0,
+              "import_source": {
+                "commandId": "project-history:181609c8-09ed-4944-84f4-a4cb0c760229:9a190377-7ab3-41b9-9966-b9b8f41d37a8",
+                "eventId": "5f0d2bf9-428c-400b-ae9a-4d9dab96de2c",
+                "eventSequence": 3,
+                "revision": 1
+              },
+              "kind": "importedHistorySection",
+              "pin": {
+                "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+                "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "sectionIndex": 0
+              },
+              "section_event_id": "52bda9d7-17c7-4fe2-a0eb-432519dd5e65",
+              "section_event_sequence": 4
+            }
+          ],
+          "previous": null,
+          "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+          "proposedBundle": null,
+          "rationale": "Preserve the original imported observation for later evaluation.",
+          "risk": "medium",
+          "state": "stagedUnevaluated",
+          "title": "Build prerequisite",
+          "version": 1
+        },
+        "candidateBytes": "intact",
+        "evaluationAvailable": false,
+        "evidence": [
+          {
+            "availability": "intact",
+            "evidence": {
+              "blob": {
+                "hash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "size": 101
+              },
+              "byte_end": 101,
+              "byte_start": 0,
+              "import_source": {
+                "commandId": "project-history:181609c8-09ed-4944-84f4-a4cb0c760229:9a190377-7ab3-41b9-9966-b9b8f41d37a8",
+                "eventId": "5f0d2bf9-428c-400b-ae9a-4d9dab96de2c",
+                "eventSequence": 3,
+                "revision": 1
+              },
+              "kind": "importedHistorySection",
+              "pin": {
+                "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+                "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "sectionIndex": 0
+              },
+              "section_event_id": "52bda9d7-17c7-4fe2-a0eb-432519dd5e65",
+              "section_event_sequence": 4
+            }
+          }
+        ],
+        "historicalDataOnly": true,
+        "inferenceAvailable": false,
+        "promotionAvailable": false,
+        "proposedBundleBytes": null,
+        "receipt": {
+          "active": false,
+          "duplicate": true,
+          "evaluationAvailable": false,
+          "inferenceAvailable": false,
+          "metadata": {
+            "hash": "5a08734c71d9b393ae22d3519176d7c75c33cb77c8310bbf84b8b340fbc8ce2a",
+            "size": 1240
+          },
+          "previous": null,
+          "promotionAvailable": false,
+          "proposedBundle": null,
+          "request": {
+            "commandId": "5c09159e-6114-44db-9cbc-025150aa965b",
+            "expectedVersion": 0,
+            "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+            "reference": {
+              "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+              "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+              "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+              "version": 1
+            },
+            "scope": {
+              "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+              "expectedProjectRevision": 1
+            }
+          },
+          "source": {
+            "commandId": "learning-command:181609c8-09ed-4944-84f4-a4cb0c760229:f531f3bd-1202-4515-bf5c-30a3d0b77bbe:5c09159e-6114-44db-9cbc-025150aa965b",
+            "eventId": "87728627-a512-4017-9c5a-d3c2e6b6db07",
+            "eventSequence": 5,
+            "revision": 1
+          },
+          "state": "stagedUnevaluated"
+        }
+      }
+    },
+    "revision": 2
+  },
+  "list": {
+    "errorCode": null,
+    "identity": {
+      "kind": "data",
+      "requestDigest": "cfa64b3cccaba529e5ecb6879d78ba236a109593c85e013ae0043635c2b75ae3",
+      "token": {
+        "brokerInstance": "171d06b8-4073-41de-8e02-ba6a0b94a2a2",
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "readId": "a288a838-d2c0-4e57-97d6-3d3430eec7fd",
+        "ticket": 2
+      }
+    },
+    "inFlight": false,
+    "phase": "complete",
+    "result": {
+      "kind": "list",
+      "value": {
+        "items": [
+          {
+            "issue": null,
+            "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+            "receipt": {
+              "active": false,
+              "duplicate": true,
+              "evaluationAvailable": false,
+              "inferenceAvailable": false,
+              "metadata": {
+                "hash": "5a08734c71d9b393ae22d3519176d7c75c33cb77c8310bbf84b8b340fbc8ce2a",
+                "size": 1240
+              },
+              "previous": null,
+              "promotionAvailable": false,
+              "proposedBundle": null,
+              "request": {
+                "commandId": "5c09159e-6114-44db-9cbc-025150aa965b",
+                "expectedVersion": 0,
+                "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+                "reference": {
+                  "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+                  "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+                  "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+                  "version": 1
+                },
+                "scope": {
+                  "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+                  "expectedProjectRevision": 1
+                }
+              },
+              "source": {
+                "commandId": "learning-command:181609c8-09ed-4944-84f4-a4cb0c760229:f531f3bd-1202-4515-bf5c-30a3d0b77bbe:5c09159e-6114-44db-9cbc-025150aa965b",
+                "eventId": "87728627-a512-4017-9c5a-d3c2e6b6db07",
+                "eventSequence": 5,
+                "revision": 1
+              },
+              "state": "stagedUnevaluated"
+            }
+          }
+        ],
+        "nextCursor": null,
+        "nonAtomic": true,
+        "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229"
+      }
+    },
+    "revision": 2
+  },
+  "listQuery": {
+    "kind": "list",
+    "request": {
+      "cursor": null,
+      "limit": 16,
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229"
+    }
+  },
+  "lookup": {
+    "operation": {
+      "inFlight": false,
+      "phase": "saved",
+      "previewRetained": false,
+      "receipt": {
+        "active": false,
+        "duplicate": false,
+        "evaluationAvailable": false,
+        "inferenceAvailable": false,
+        "metadata": {
+          "hash": "5a08734c71d9b393ae22d3519176d7c75c33cb77c8310bbf84b8b340fbc8ce2a",
+          "size": 1240
+        },
+        "previous": null,
+        "promotionAvailable": false,
+        "proposedBundle": null,
+        "request": {
+          "commandId": "5c09159e-6114-44db-9cbc-025150aa965b",
+          "expectedVersion": 0,
+          "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+          "reference": {
+            "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+            "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+            "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+            "version": 1
+          },
+          "scope": {
+            "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+            "expectedProjectRevision": 1
+          }
+        },
+        "source": {
+          "commandId": "learning-command:181609c8-09ed-4944-84f4-a4cb0c760229:f531f3bd-1202-4515-bf5c-30a3d0b77bbe:5c09159e-6114-44db-9cbc-025150aa965b",
+          "eventId": "87728627-a512-4017-9c5a-d3c2e6b6db07",
+          "eventSequence": 5,
+          "revision": 1
+        },
+        "state": "stagedUnevaluated"
+      },
+      "request": {
+        "commandId": "5c09159e-6114-44db-9cbc-025150aa965b",
+        "expectedVersion": 0,
+        "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+        "reference": {
+          "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+          "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+          "version": 1
+        },
+        "scope": {
+          "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "expectedProjectRevision": 1
+        }
+      },
+      "retryAvailable": false,
+      "revision": 3,
+      "verifiedAbsent": false,
+      "workerEntered": true
+    },
+    "receipt": {
+      "active": false,
+      "duplicate": true,
+      "evaluationAvailable": false,
+      "inferenceAvailable": false,
+      "metadata": {
+        "hash": "5a08734c71d9b393ae22d3519176d7c75c33cb77c8310bbf84b8b340fbc8ce2a",
+        "size": 1240
+      },
+      "previous": null,
+      "promotionAvailable": false,
+      "proposedBundle": null,
+      "request": {
+        "commandId": "5c09159e-6114-44db-9cbc-025150aa965b",
+        "expectedVersion": 0,
+        "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+        "reference": {
+          "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+          "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+          "version": 1
+        },
+        "scope": {
+          "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "expectedProjectRevision": 1
+        }
+      },
+      "source": {
+        "commandId": "learning-command:181609c8-09ed-4944-84f4-a4cb0c760229:f531f3bd-1202-4515-bf5c-30a3d0b77bbe:5c09159e-6114-44db-9cbc-025150aa965b",
+        "eventId": "87728627-a512-4017-9c5a-d3c2e6b6db07",
+        "eventSequence": 5,
+        "revision": 1
+      },
+      "state": "stagedUnevaluated"
+    },
+    "request": {
+      "commandId": "5c09159e-6114-44db-9cbc-025150aa965b",
+      "expectedVersion": 0,
+      "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+      "reference": {
+        "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+        "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+        "version": 1
+      },
+      "scope": {
+        "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "expectedProjectRevision": 1
+      }
+    }
+  },
+  "missingBundle": {
+    "errorCode": null,
+    "identity": {
+      "kind": "data",
+      "requestDigest": "eab8421fa060b97fb885839be81056330cf118adf376ff94636ce229eba567b6",
+      "token": {
+        "brokerInstance": "171d06b8-4073-41de-8e02-ba6a0b94a2a2",
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "readId": "25e8b55c-b91f-4ca7-a11a-262ff0039a7b",
+        "ticket": 10
+      }
+    },
+    "inFlight": false,
+    "phase": "complete",
+    "result": {
+      "kind": "inspect",
+      "value": {
+        "active": false,
+        "baseline": {
+          "availability": "intact",
+          "evidence": {
+            "blob": {
+              "hash": "47427fb541d9c37bb2021af9b5d8e238ba3ac5a9e3dd8f2ba738904c1f2db53c",
+              "size": 388
+            },
+            "import_source": {
+              "commandId": "skill-registry:181609c8-09ed-4944-84f4-a4cb0c760229:d5817b8b-f5a4-41f9-b5b9-17939aa28c34",
+              "eventId": "adf646a9-451a-474f-bc8b-45de6fdd7383",
+              "eventSequence": 6,
+              "revision": 1
+            },
+            "kind": "skillVersion",
+            "reference": {
+              "bundleHash": "650b00036c30ad59a179a122736463aae650f881c489d9eb582471f6656aa7c3",
+              "name": "build",
+              "namespace": "learning-fixture",
+              "version": "1"
+            }
+          }
+        },
+        "candidate": {
+          "author": {
+            "coreGeneration": 1,
+            "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+            "kind": "user"
+          },
+          "baseline": {
+            "blob": {
+              "hash": "47427fb541d9c37bb2021af9b5d8e238ba3ac5a9e3dd8f2ba738904c1f2db53c",
+              "size": 388
+            },
+            "import_source": {
+              "commandId": "skill-registry:181609c8-09ed-4944-84f4-a4cb0c760229:d5817b8b-f5a4-41f9-b5b9-17939aa28c34",
+              "eventId": "adf646a9-451a-474f-bc8b-45de6fdd7383",
+              "eventSequence": 6,
+              "revision": 1
+            },
+            "kind": "skillVersion",
+            "reference": {
+              "bundleHash": "650b00036c30ad59a179a122736463aae650f881c489d9eb582471f6656aa7c3",
+              "name": "build",
+              "namespace": "learning-fixture",
+              "version": "1"
+            }
+          },
+          "confidenceBasisPoints": 6300,
+          "content": {
+            "baseline": {
+              "bundleHash": "650b00036c30ad59a179a122736463aae650f881c489d9eb582471f6656aa7c3",
+              "name": "build",
+              "namespace": "learning-fixture",
+              "version": "1"
+            },
+            "kind": "skillPatch",
+            "procedure": {
+              "applicability": "Only after the original build context is reviewed.",
+              "failureHandling": [
+                "Keep the proposal inactive."
+              ],
+              "inputs": [
+                "The original project evidence."
+              ],
+              "outputs": [
+                "An evaluation proposal."
+              ],
+              "preconditions": [
+                "Read the documented prerequisite."
+              ],
+              "rollback": [
+                "Retain the previous approved version."
+              ],
+              "steps": [
+                "Compare the manifest requirement."
+              ],
+              "verification": [
+                "Run approved isolated evaluation later."
+              ]
+            },
+            "reference": {
+              "bundleHash": "85a7255cce5a1b6a1d6396b58ef9759858874124fb6883428c6448feda666172",
+              "name": "build",
+              "namespace": "learning-fixture",
+              "version": "2"
+            }
+          },
+          "evidence": [
+            {
+              "blob": {
+                "hash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "size": 101
+              },
+              "byte_end": 101,
+              "byte_start": 0,
+              "import_source": {
+                "commandId": "project-history:181609c8-09ed-4944-84f4-a4cb0c760229:9a190377-7ab3-41b9-9966-b9b8f41d37a8",
+                "eventId": "5f0d2bf9-428c-400b-ae9a-4d9dab96de2c",
+                "eventSequence": 3,
+                "revision": 1
+              },
+              "kind": "importedHistorySection",
+              "pin": {
+                "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+                "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "sectionIndex": 0
+              },
+              "section_event_id": "52bda9d7-17c7-4fe2-a0eb-432519dd5e65",
+              "section_event_sequence": 4
+            },
+            {
+              "blob": {
+                "hash": "47427fb541d9c37bb2021af9b5d8e238ba3ac5a9e3dd8f2ba738904c1f2db53c",
+                "size": 388
+              },
+              "import_source": {
+                "commandId": "skill-registry:181609c8-09ed-4944-84f4-a4cb0c760229:d5817b8b-f5a4-41f9-b5b9-17939aa28c34",
+                "eventId": "adf646a9-451a-474f-bc8b-45de6fdd7383",
+                "eventSequence": 6,
+                "revision": 1
+              },
+              "kind": "skillVersion",
+              "reference": {
+                "bundleHash": "650b00036c30ad59a179a122736463aae650f881c489d9eb582471f6656aa7c3",
+                "name": "build",
+                "namespace": "learning-fixture",
+                "version": "1"
+              }
+            }
+          ],
+          "previous": null,
+          "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "proposalId": "b1460c2e-adac-4594-a5d4-ee24f9ec2996",
+          "proposedBundle": {
+            "hash": "d94433a5fa6c08fbb463c8416fb89cf7d263a7008a7763838346e259524dc75a",
+            "size": 388
+          },
+          "rationale": "Preserve the original imported observation for later evaluation.",
+          "risk": "medium",
+          "state": "stagedUnevaluated",
+          "title": "Complete build procedure patch",
+          "version": 1
+        },
+        "candidateBytes": "intact",
+        "evaluationAvailable": false,
+        "evidence": [
+          {
+            "availability": "unavailable",
+            "evidence": {
+              "blob": {
+                "hash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "size": 101
+              },
+              "byte_end": 101,
+              "byte_start": 0,
+              "import_source": {
+                "commandId": "project-history:181609c8-09ed-4944-84f4-a4cb0c760229:9a190377-7ab3-41b9-9966-b9b8f41d37a8",
+                "eventId": "5f0d2bf9-428c-400b-ae9a-4d9dab96de2c",
+                "eventSequence": 3,
+                "revision": 1
+              },
+              "kind": "importedHistorySection",
+              "pin": {
+                "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+                "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "sectionIndex": 0
+              },
+              "section_event_id": "52bda9d7-17c7-4fe2-a0eb-432519dd5e65",
+              "section_event_sequence": 4
+            }
+          },
+          {
+            "availability": "intact",
+            "evidence": {
+              "blob": {
+                "hash": "47427fb541d9c37bb2021af9b5d8e238ba3ac5a9e3dd8f2ba738904c1f2db53c",
+                "size": 388
+              },
+              "import_source": {
+                "commandId": "skill-registry:181609c8-09ed-4944-84f4-a4cb0c760229:d5817b8b-f5a4-41f9-b5b9-17939aa28c34",
+                "eventId": "adf646a9-451a-474f-bc8b-45de6fdd7383",
+                "eventSequence": 6,
+                "revision": 1
+              },
+              "kind": "skillVersion",
+              "reference": {
+                "bundleHash": "650b00036c30ad59a179a122736463aae650f881c489d9eb582471f6656aa7c3",
+                "name": "build",
+                "namespace": "learning-fixture",
+                "version": "1"
+              }
+            }
+          }
+        ],
+        "historicalDataOnly": true,
+        "inferenceAvailable": false,
+        "promotionAvailable": false,
+        "proposedBundleBytes": "unavailable",
+        "receipt": {
+          "active": false,
+          "duplicate": true,
+          "evaluationAvailable": false,
+          "inferenceAvailable": false,
+          "metadata": {
+            "hash": "c117c85b4d4f689ee2746ac168cffc5ae8e1da9bd1b0f177a3eb14a8845df1da",
+            "size": 2947
+          },
+          "previous": null,
+          "promotionAvailable": false,
+          "proposedBundle": {
+            "hash": "d94433a5fa6c08fbb463c8416fb89cf7d263a7008a7763838346e259524dc75a",
+            "size": 388
+          },
+          "request": {
+            "commandId": "bebcfd5d-fe46-4f33-85e7-0685642d4bd3",
+            "expectedVersion": 0,
+            "previewId": "c321305d-83e2-4d6f-b569-646182e8df8e",
+            "reference": {
+              "candidateDigest": "4d18d4937e46901d680cc683a2e6a455f98891e470551f02efe2c6660b816b50",
+              "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+              "proposalId": "b1460c2e-adac-4594-a5d4-ee24f9ec2996",
+              "version": 1
+            },
+            "scope": {
+              "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+              "expectedProjectRevision": 1
+            }
+          },
+          "source": {
+            "commandId": "learning-command:181609c8-09ed-4944-84f4-a4cb0c760229:b1460c2e-adac-4594-a5d4-ee24f9ec2996:bebcfd5d-fe46-4f33-85e7-0685642d4bd3",
+            "eventId": "3c8de9b8-7c32-4e38-a144-d7428c100f75",
+            "eventSequence": 7,
+            "revision": 1
+          },
+          "state": "stagedUnevaluated"
+        }
+      }
+    },
+    "revision": 2
+  },
+  "missingBundleQuery": {
+    "kind": "inspect",
+    "request": {
+      "candidateDigest": "4d18d4937e46901d680cc683a2e6a455f98891e470551f02efe2c6660b816b50",
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "b1460c2e-adac-4594-a5d4-ee24f9ec2996",
+      "version": 1
+    }
+  },
+  "missingCandidate": {
+    "errorCode": null,
+    "identity": {
+      "kind": "data",
+      "requestDigest": "950c53ef5d16a8f0a808b1773bdc35b8f196c92a2d9617b8d8e7f12de60e03f8",
+      "token": {
+        "brokerInstance": "171d06b8-4073-41de-8e02-ba6a0b94a2a2",
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "readId": "f4d56bbc-6e29-4d43-9ef8-d985699f93af",
+        "ticket": 11
+      }
+    },
+    "inFlight": false,
+    "phase": "complete",
+    "result": {
+      "kind": "inspect",
+      "value": {
+        "active": false,
+        "baseline": null,
+        "candidate": null,
+        "candidateBytes": "unavailable",
+        "evaluationAvailable": false,
+        "evidence": [],
+        "historicalDataOnly": true,
+        "inferenceAvailable": false,
+        "promotionAvailable": false,
+        "proposedBundleBytes": null,
+        "receipt": {
+          "active": false,
+          "duplicate": true,
+          "evaluationAvailable": false,
+          "inferenceAvailable": false,
+          "metadata": {
+            "hash": "5a08734c71d9b393ae22d3519176d7c75c33cb77c8310bbf84b8b340fbc8ce2a",
+            "size": 1240
+          },
+          "previous": null,
+          "promotionAvailable": false,
+          "proposedBundle": null,
+          "request": {
+            "commandId": "5c09159e-6114-44db-9cbc-025150aa965b",
+            "expectedVersion": 0,
+            "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+            "reference": {
+              "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+              "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+              "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+              "version": 1
+            },
+            "scope": {
+              "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+              "expectedProjectRevision": 1
+            }
+          },
+          "source": {
+            "commandId": "learning-command:181609c8-09ed-4944-84f4-a4cb0c760229:f531f3bd-1202-4515-bf5c-30a3d0b77bbe:5c09159e-6114-44db-9cbc-025150aa965b",
+            "eventId": "87728627-a512-4017-9c5a-d3c2e6b6db07",
+            "eventSequence": 5,
+            "revision": 1
+          },
+          "state": "stagedUnevaluated"
+        }
+      }
+    },
+    "revision": 2
+  },
+  "missingEvidence": {
+    "errorCode": null,
+    "identity": {
+      "kind": "data",
+      "requestDigest": "950c53ef5d16a8f0a808b1773bdc35b8f196c92a2d9617b8d8e7f12de60e03f8",
+      "token": {
+        "brokerInstance": "171d06b8-4073-41de-8e02-ba6a0b94a2a2",
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "readId": "a7bf1443-21d9-4237-9576-3b2016216c96",
+        "ticket": 9
+      }
+    },
+    "inFlight": false,
+    "phase": "complete",
+    "result": {
+      "kind": "inspect",
+      "value": {
+        "active": false,
+        "baseline": null,
+        "candidate": {
+          "author": {
+            "coreGeneration": 1,
+            "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+            "kind": "user"
+          },
+          "baseline": null,
+          "confidenceBasisPoints": 6300,
+          "content": {
+            "kind": "memoryAdd",
+            "text": "Confirm the generated manifest before a future build."
+          },
+          "evidence": [
+            {
+              "blob": {
+                "hash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "size": 101
+              },
+              "byte_end": 101,
+              "byte_start": 0,
+              "import_source": {
+                "commandId": "project-history:181609c8-09ed-4944-84f4-a4cb0c760229:9a190377-7ab3-41b9-9966-b9b8f41d37a8",
+                "eventId": "5f0d2bf9-428c-400b-ae9a-4d9dab96de2c",
+                "eventSequence": 3,
+                "revision": 1
+              },
+              "kind": "importedHistorySection",
+              "pin": {
+                "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+                "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "sectionIndex": 0
+              },
+              "section_event_id": "52bda9d7-17c7-4fe2-a0eb-432519dd5e65",
+              "section_event_sequence": 4
+            }
+          ],
+          "previous": null,
+          "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+          "proposedBundle": null,
+          "rationale": "Preserve the original imported observation for later evaluation.",
+          "risk": "medium",
+          "state": "stagedUnevaluated",
+          "title": "Build prerequisite",
+          "version": 1
+        },
+        "candidateBytes": "intact",
+        "evaluationAvailable": false,
+        "evidence": [
+          {
+            "availability": "unavailable",
+            "evidence": {
+              "blob": {
+                "hash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "size": 101
+              },
+              "byte_end": 101,
+              "byte_start": 0,
+              "import_source": {
+                "commandId": "project-history:181609c8-09ed-4944-84f4-a4cb0c760229:9a190377-7ab3-41b9-9966-b9b8f41d37a8",
+                "eventId": "5f0d2bf9-428c-400b-ae9a-4d9dab96de2c",
+                "eventSequence": 3,
+                "revision": 1
+              },
+              "kind": "importedHistorySection",
+              "pin": {
+                "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+                "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "sectionIndex": 0
+              },
+              "section_event_id": "52bda9d7-17c7-4fe2-a0eb-432519dd5e65",
+              "section_event_sequence": 4
+            }
+          }
+        ],
+        "historicalDataOnly": true,
+        "inferenceAvailable": false,
+        "promotionAvailable": false,
+        "proposedBundleBytes": null,
+        "receipt": {
+          "active": false,
+          "duplicate": true,
+          "evaluationAvailable": false,
+          "inferenceAvailable": false,
+          "metadata": {
+            "hash": "5a08734c71d9b393ae22d3519176d7c75c33cb77c8310bbf84b8b340fbc8ce2a",
+            "size": 1240
+          },
+          "previous": null,
+          "promotionAvailable": false,
+          "proposedBundle": null,
+          "request": {
+            "commandId": "5c09159e-6114-44db-9cbc-025150aa965b",
+            "expectedVersion": 0,
+            "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+            "reference": {
+              "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+              "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+              "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+              "version": 1
+            },
+            "scope": {
+              "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+              "expectedProjectRevision": 1
+            }
+          },
+          "source": {
+            "commandId": "learning-command:181609c8-09ed-4944-84f4-a4cb0c760229:f531f3bd-1202-4515-bf5c-30a3d0b77bbe:5c09159e-6114-44db-9cbc-025150aa965b",
+            "eventId": "87728627-a512-4017-9c5a-d3c2e6b6db07",
+            "eventSequence": 5,
+            "revision": 1
+          },
+          "state": "stagedUnevaluated"
+        }
+      }
+    },
+    "revision": 2
+  },
+  "older": {
+    "errorCode": null,
+    "identity": {
+      "kind": "data",
+      "requestDigest": "9a0af0bac9128346eb2075e03cdceaa7ae6ae484caaaadb8fd2c8fe90af78e52",
+      "token": {
+        "brokerInstance": "171d06b8-4073-41de-8e02-ba6a0b94a2a2",
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "readId": "bd5d4463-2074-4236-a48c-f773101b7378",
+        "ticket": 8
+      }
+    },
+    "inFlight": false,
+    "phase": "complete",
+    "result": {
+      "kind": "history",
+      "value": {
+        "items": [
+          {
+            "active": false,
+            "duplicate": true,
+            "evaluationAvailable": false,
+            "inferenceAvailable": false,
+            "metadata": {
+              "hash": "5a08734c71d9b393ae22d3519176d7c75c33cb77c8310bbf84b8b340fbc8ce2a",
+              "size": 1240
+            },
+            "previous": null,
+            "promotionAvailable": false,
+            "proposedBundle": null,
+            "request": {
+              "commandId": "5c09159e-6114-44db-9cbc-025150aa965b",
+              "expectedVersion": 0,
+              "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+              "reference": {
+                "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+                "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+                "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+                "version": 1
+              },
+              "scope": {
+                "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+                "expectedProjectRevision": 1
+              }
+            },
+            "source": {
+              "commandId": "learning-command:181609c8-09ed-4944-84f4-a4cb0c760229:f531f3bd-1202-4515-bf5c-30a3d0b77bbe:5c09159e-6114-44db-9cbc-025150aa965b",
+              "eventId": "87728627-a512-4017-9c5a-d3c2e6b6db07",
+              "eventSequence": 5,
+              "revision": 1
+            },
+            "state": "stagedUnevaluated"
+          }
+        ],
+        "nextBefore": null,
+        "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe"
+      }
+    },
+    "revision": 2
+  },
+  "olderQuery": {
+    "kind": "history",
+    "request": {
+      "before": 2,
+      "limit": 1,
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe"
+    }
+  },
+  "patchDraft": {
+    "confidenceBasisPoints": 6300,
+    "content": {
+      "baseline": {
+        "bundleHash": "650b00036c30ad59a179a122736463aae650f881c489d9eb582471f6656aa7c3",
+        "name": "build",
+        "namespace": "learning-fixture",
+        "version": "1"
+      },
+      "kind": "skillPatch",
+      "procedure": {
+        "applicability": "Only after the original build context is reviewed.",
+        "failureHandling": [
+          "Keep the proposal inactive."
+        ],
+        "inputs": [
+          "The original project evidence."
+        ],
+        "outputs": [
+          "An evaluation proposal."
+        ],
+        "preconditions": [
+          "Read the documented prerequisite."
+        ],
+        "rollback": [
+          "Retain the previous approved version."
+        ],
+        "steps": [
+          "Compare the manifest requirement."
+        ],
+        "verification": [
+          "Run approved isolated evaluation later."
+        ]
+      },
+      "reference": {
+        "bundleHash": "85a7255cce5a1b6a1d6396b58ef9759858874124fb6883428c6448feda666172",
+        "name": "build",
+        "namespace": "learning-fixture",
+        "version": "2"
+      }
+    },
+    "evidence": [
+      {
+        "kind": "importedHistorySection",
+        "pin": {
+          "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+          "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+          "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+          "sectionIndex": 0
+        }
+      },
+      {
+        "kind": "skillVersion",
+        "reference": {
+          "bundleHash": "650b00036c30ad59a179a122736463aae650f881c489d9eb582471f6656aa7c3",
+          "name": "build",
+          "namespace": "learning-fixture",
+          "version": "1"
+        }
+      }
+    ],
+    "expectedVersion": 0,
+    "previous": null,
+    "proposalId": "b1460c2e-adac-4594-a5d4-ee24f9ec2996",
+    "rationale": "Preserve the original imported observation for later evaluation.",
+    "risk": "medium",
+    "scope": {
+      "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "expectedProjectRevision": 1
+    },
+    "title": "Complete build procedure patch"
+  },
+  "patchPreview": {
+    "active": false,
+    "candidate": {
+      "author": {
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "kind": "user"
+      },
+      "baseline": {
+        "blob": {
+          "hash": "47427fb541d9c37bb2021af9b5d8e238ba3ac5a9e3dd8f2ba738904c1f2db53c",
+          "size": 388
+        },
+        "import_source": {
+          "commandId": "skill-registry:181609c8-09ed-4944-84f4-a4cb0c760229:d5817b8b-f5a4-41f9-b5b9-17939aa28c34",
+          "eventId": "adf646a9-451a-474f-bc8b-45de6fdd7383",
+          "eventSequence": 6,
+          "revision": 1
+        },
+        "kind": "skillVersion",
+        "reference": {
+          "bundleHash": "650b00036c30ad59a179a122736463aae650f881c489d9eb582471f6656aa7c3",
+          "name": "build",
+          "namespace": "learning-fixture",
+          "version": "1"
+        }
+      },
+      "confidenceBasisPoints": 6300,
+      "content": {
+        "baseline": {
+          "bundleHash": "650b00036c30ad59a179a122736463aae650f881c489d9eb582471f6656aa7c3",
+          "name": "build",
+          "namespace": "learning-fixture",
+          "version": "1"
+        },
+        "kind": "skillPatch",
+        "procedure": {
+          "applicability": "Only after the original build context is reviewed.",
+          "failureHandling": [
+            "Keep the proposal inactive."
+          ],
+          "inputs": [
+            "The original project evidence."
+          ],
+          "outputs": [
+            "An evaluation proposal."
+          ],
+          "preconditions": [
+            "Read the documented prerequisite."
+          ],
+          "rollback": [
+            "Retain the previous approved version."
+          ],
+          "steps": [
+            "Compare the manifest requirement."
+          ],
+          "verification": [
+            "Run approved isolated evaluation later."
+          ]
+        },
+        "reference": {
+          "bundleHash": "85a7255cce5a1b6a1d6396b58ef9759858874124fb6883428c6448feda666172",
+          "name": "build",
+          "namespace": "learning-fixture",
+          "version": "2"
+        }
+      },
+      "evidence": [
+        {
+          "blob": {
+            "hash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+            "size": 101
+          },
+          "byte_end": 101,
+          "byte_start": 0,
+          "import_source": {
+            "commandId": "project-history:181609c8-09ed-4944-84f4-a4cb0c760229:9a190377-7ab3-41b9-9966-b9b8f41d37a8",
+            "eventId": "5f0d2bf9-428c-400b-ae9a-4d9dab96de2c",
+            "eventSequence": 3,
+            "revision": 1
+          },
+          "kind": "importedHistorySection",
+          "pin": {
+            "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+            "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+            "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+            "sectionIndex": 0
+          },
+          "section_event_id": "52bda9d7-17c7-4fe2-a0eb-432519dd5e65",
+          "section_event_sequence": 4
+        },
+        {
+          "blob": {
+            "hash": "47427fb541d9c37bb2021af9b5d8e238ba3ac5a9e3dd8f2ba738904c1f2db53c",
+            "size": 388
+          },
+          "import_source": {
+            "commandId": "skill-registry:181609c8-09ed-4944-84f4-a4cb0c760229:d5817b8b-f5a4-41f9-b5b9-17939aa28c34",
+            "eventId": "adf646a9-451a-474f-bc8b-45de6fdd7383",
+            "eventSequence": 6,
+            "revision": 1
+          },
+          "kind": "skillVersion",
+          "reference": {
+            "bundleHash": "650b00036c30ad59a179a122736463aae650f881c489d9eb582471f6656aa7c3",
+            "name": "build",
+            "namespace": "learning-fixture",
+            "version": "1"
+          }
+        }
+      ],
+      "previous": null,
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "b1460c2e-adac-4594-a5d4-ee24f9ec2996",
+      "proposedBundle": {
+        "hash": "d94433a5fa6c08fbb463c8416fb89cf7d263a7008a7763838346e259524dc75a",
+        "size": 388
+      },
+      "rationale": "Preserve the original imported observation for later evaluation.",
+      "risk": "medium",
+      "state": "stagedUnevaluated",
+      "title": "Complete build procedure patch",
+      "version": 1
+    },
+    "evaluationAvailable": false,
+    "inferenceAvailable": false,
+    "metadata": {
+      "hash": "c117c85b4d4f689ee2746ac168cffc5ae8e1da9bd1b0f177a3eb14a8845df1da",
+      "size": 2947
+    },
+    "previewId": "c321305d-83e2-4d6f-b569-646182e8df8e",
+    "promotionAvailable": false,
+    "reference": {
+      "candidateDigest": "4d18d4937e46901d680cc683a2e6a455f98891e470551f02efe2c6660b816b50",
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "b1460c2e-adac-4594-a5d4-ee24f9ec2996",
+      "version": 1
+    }
+  },
+  "patchRequest": {
+    "commandId": "bebcfd5d-fe46-4f33-85e7-0685642d4bd3",
+    "expectedVersion": 0,
+    "previewId": "c321305d-83e2-4d6f-b569-646182e8df8e",
+    "reference": {
+      "candidateDigest": "4d18d4937e46901d680cc683a2e6a455f98891e470551f02efe2c6660b816b50",
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "b1460c2e-adac-4594-a5d4-ee24f9ec2996",
+      "version": 1
+    },
+    "scope": {
+      "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "expectedProjectRevision": 1
+    }
+  },
+  "patchSaved": {
+    "inFlight": false,
+    "phase": "saved",
+    "previewRetained": false,
+    "receipt": {
+      "active": false,
+      "duplicate": false,
+      "evaluationAvailable": false,
+      "inferenceAvailable": false,
+      "metadata": {
+        "hash": "c117c85b4d4f689ee2746ac168cffc5ae8e1da9bd1b0f177a3eb14a8845df1da",
+        "size": 2947
+      },
+      "previous": null,
+      "promotionAvailable": false,
+      "proposedBundle": {
+        "hash": "d94433a5fa6c08fbb463c8416fb89cf7d263a7008a7763838346e259524dc75a",
+        "size": 388
+      },
+      "request": {
+        "commandId": "bebcfd5d-fe46-4f33-85e7-0685642d4bd3",
+        "expectedVersion": 0,
+        "previewId": "c321305d-83e2-4d6f-b569-646182e8df8e",
+        "reference": {
+          "candidateDigest": "4d18d4937e46901d680cc683a2e6a455f98891e470551f02efe2c6660b816b50",
+          "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "proposalId": "b1460c2e-adac-4594-a5d4-ee24f9ec2996",
+          "version": 1
+        },
+        "scope": {
+          "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "expectedProjectRevision": 1
+        }
+      },
+      "source": {
+        "commandId": "learning-command:181609c8-09ed-4944-84f4-a4cb0c760229:b1460c2e-adac-4594-a5d4-ee24f9ec2996:bebcfd5d-fe46-4f33-85e7-0685642d4bd3",
+        "eventId": "3c8de9b8-7c32-4e38-a144-d7428c100f75",
+        "eventSequence": 7,
+        "revision": 1
+      },
+      "state": "stagedUnevaluated"
+    },
+    "request": {
+      "commandId": "bebcfd5d-fe46-4f33-85e7-0685642d4bd3",
+      "expectedVersion": 0,
+      "previewId": "c321305d-83e2-4d6f-b569-646182e8df8e",
+      "reference": {
+        "candidateDigest": "4d18d4937e46901d680cc683a2e6a455f98891e470551f02efe2c6660b816b50",
+        "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "proposalId": "b1460c2e-adac-4594-a5d4-ee24f9ec2996",
+        "version": 1
+      },
+      "scope": {
+        "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "expectedProjectRevision": 1
+      }
+    },
+    "retryAvailable": false,
+    "revision": 3,
+    "verifiedAbsent": false,
+    "workerEntered": true
+  },
+  "prepareRequest": {
+    "bundlePreviewId": null,
+    "draft": {
+      "confidenceBasisPoints": 6300,
+      "content": {
+        "kind": "memoryAdd",
+        "text": "Confirm the generated manifest before a future build."
+      },
+      "evidence": [
+        {
+          "kind": "importedHistorySection",
+          "pin": {
+            "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+            "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+            "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+            "sectionIndex": 0
+          }
+        }
+      ],
+      "expectedVersion": 0,
+      "previous": null,
+      "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+      "rationale": "Preserve the original imported observation for later evaluation.",
+      "risk": "medium",
+      "scope": {
+        "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "expectedProjectRevision": 1
+      },
+      "title": "Build prerequisite"
+    },
+    "identity": {
+      "kind": "prepare",
+      "requestDigest": "87b3a26d721ee5e53e754248ef7d22a6027f1b2b8397b771ec13362b9f00da2c",
+      "token": {
+        "brokerInstance": "171d06b8-4073-41de-8e02-ba6a0b94a2a2",
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "readId": "f1a8800a-fd23-4798-a7f3-771071ab88d2",
+        "ticket": 1
+      }
+    }
+  },
+  "prepareView": {
+    "errorCode": null,
+    "identity": {
+      "kind": "prepare",
+      "requestDigest": "87b3a26d721ee5e53e754248ef7d22a6027f1b2b8397b771ec13362b9f00da2c",
+      "token": {
+        "brokerInstance": "171d06b8-4073-41de-8e02-ba6a0b94a2a2",
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "readId": "f1a8800a-fd23-4798-a7f3-771071ab88d2",
+        "ticket": 1
+      }
+    },
+    "inFlight": false,
+    "phase": "complete",
+    "result": {
+      "kind": "prepare",
+      "value": {
+        "active": false,
+        "candidate": {
+          "author": {
+            "coreGeneration": 1,
+            "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+            "kind": "user"
+          },
+          "baseline": null,
+          "confidenceBasisPoints": 6300,
+          "content": {
+            "kind": "memoryAdd",
+            "text": "Confirm the generated manifest before a future build."
+          },
+          "evidence": [
+            {
+              "blob": {
+                "hash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "size": 101
+              },
+              "byte_end": 101,
+              "byte_start": 0,
+              "import_source": {
+                "commandId": "project-history:181609c8-09ed-4944-84f4-a4cb0c760229:9a190377-7ab3-41b9-9966-b9b8f41d37a8",
+                "eventId": "5f0d2bf9-428c-400b-ae9a-4d9dab96de2c",
+                "eventSequence": 3,
+                "revision": 1
+              },
+              "kind": "importedHistorySection",
+              "pin": {
+                "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+                "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+                "sectionIndex": 0
+              },
+              "section_event_id": "52bda9d7-17c7-4fe2-a0eb-432519dd5e65",
+              "section_event_sequence": 4
+            }
+          ],
+          "previous": null,
+          "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+          "proposedBundle": null,
+          "rationale": "Preserve the original imported observation for later evaluation.",
+          "risk": "medium",
+          "state": "stagedUnevaluated",
+          "title": "Build prerequisite",
+          "version": 1
+        },
+        "evaluationAvailable": false,
+        "inferenceAvailable": false,
+        "metadata": {
+          "hash": "5a08734c71d9b393ae22d3519176d7c75c33cb77c8310bbf84b8b340fbc8ce2a",
+          "size": 1240
+        },
+        "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+        "promotionAvailable": false,
+        "reference": {
+          "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+          "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+          "version": 1
+        }
+      }
+    },
+    "revision": 2
+  },
+  "preview": {
+    "active": false,
+    "candidate": {
+      "author": {
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "kind": "user"
+      },
+      "baseline": null,
+      "confidenceBasisPoints": 6300,
+      "content": {
+        "kind": "memoryAdd",
+        "text": "Confirm the generated manifest before a future build."
+      },
+      "evidence": [
+        {
+          "blob": {
+            "hash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+            "size": 101
+          },
+          "byte_end": 101,
+          "byte_start": 0,
+          "import_source": {
+            "commandId": "project-history:181609c8-09ed-4944-84f4-a4cb0c760229:9a190377-7ab3-41b9-9966-b9b8f41d37a8",
+            "eventId": "5f0d2bf9-428c-400b-ae9a-4d9dab96de2c",
+            "eventSequence": 3,
+            "revision": 1
+          },
+          "kind": "importedHistorySection",
+          "pin": {
+            "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+            "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+            "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+            "sectionIndex": 0
+          },
+          "section_event_id": "52bda9d7-17c7-4fe2-a0eb-432519dd5e65",
+          "section_event_sequence": 4
+        }
+      ],
+      "previous": null,
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+      "proposedBundle": null,
+      "rationale": "Preserve the original imported observation for later evaluation.",
+      "risk": "medium",
+      "state": "stagedUnevaluated",
+      "title": "Build prerequisite",
+      "version": 1
+    },
+    "evaluationAvailable": false,
+    "inferenceAvailable": false,
+    "metadata": {
+      "hash": "5a08734c71d9b393ae22d3519176d7c75c33cb77c8310bbf84b8b340fbc8ce2a",
+      "size": 1240
+    },
+    "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+    "promotionAvailable": false,
+    "reference": {
+      "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+      "version": 1
+    }
+  },
+  "provenance": {
+    "evaluationAvailable": false,
+    "kind": "actualEncryptedUserSubmission",
+    "promotionAvailable": false,
+    "providerCalls": false,
+    "temporaryCheckout": true
+  },
+  "request": {
+    "commandId": "5c09159e-6114-44db-9cbc-025150aa965b",
+    "expectedVersion": 0,
+    "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+    "reference": {
+      "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+      "version": 1
+    },
+    "scope": {
+      "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "expectedProjectRevision": 1
+    }
+  },
+  "revisedPreview": {
+    "active": false,
+    "candidate": {
+      "author": {
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "kind": "user"
+      },
+      "baseline": null,
+      "confidenceBasisPoints": 6300,
+      "content": {
+        "kind": "memoryAdd",
+        "text": "Confirm the generated manifest before a future build."
+      },
+      "evidence": [
+        {
+          "blob": {
+            "hash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+            "size": 101
+          },
+          "byte_end": 101,
+          "byte_start": 0,
+          "import_source": {
+            "commandId": "project-history:181609c8-09ed-4944-84f4-a4cb0c760229:9a190377-7ab3-41b9-9966-b9b8f41d37a8",
+            "eventId": "5f0d2bf9-428c-400b-ae9a-4d9dab96de2c",
+            "eventSequence": 3,
+            "revision": 1
+          },
+          "kind": "importedHistorySection",
+          "pin": {
+            "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+            "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+            "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+            "sectionIndex": 0
+          },
+          "section_event_id": "52bda9d7-17c7-4fe2-a0eb-432519dd5e65",
+          "section_event_sequence": 4
+        }
+      ],
+      "previous": {
+        "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+        "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+        "version": 1
+      },
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+      "proposedBundle": null,
+      "rationale": "Preserve the original imported observation for later evaluation.",
+      "risk": "medium",
+      "state": "stagedUnevaluated",
+      "title": "Revised build prerequisite",
+      "version": 2
+    },
+    "evaluationAvailable": false,
+    "inferenceAvailable": false,
+    "metadata": {
+      "hash": "b4b1d3ebe6a1dd26174959a93174930f86d2c95379b55958d376732c230e7da9",
+      "size": 1445
+    },
+    "previewId": "601bbabd-c6c4-4e6f-b669-d22811408ba6",
+    "promotionAvailable": false,
+    "reference": {
+      "candidateDigest": "37dd625dd189fcddefc501f82ccacb9a6ff1858776e5a44750aa7b8f781148ae",
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+      "version": 2
+    }
+  },
+  "revisedSaved": {
+    "inFlight": false,
+    "phase": "saved",
+    "previewRetained": false,
+    "receipt": {
+      "active": false,
+      "duplicate": false,
+      "evaluationAvailable": false,
+      "inferenceAvailable": false,
+      "metadata": {
+        "hash": "b4b1d3ebe6a1dd26174959a93174930f86d2c95379b55958d376732c230e7da9",
+        "size": 1445
+      },
+      "previous": {
+        "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+        "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+        "version": 1
+      },
+      "promotionAvailable": false,
+      "proposedBundle": null,
+      "request": {
+        "commandId": "77003ac8-e6d8-4dd5-8e79-6ed42da109ea",
+        "expectedVersion": 1,
+        "previewId": "601bbabd-c6c4-4e6f-b669-d22811408ba6",
+        "reference": {
+          "candidateDigest": "37dd625dd189fcddefc501f82ccacb9a6ff1858776e5a44750aa7b8f781148ae",
+          "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+          "version": 2
+        },
+        "scope": {
+          "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "expectedProjectRevision": 1
+        }
+      },
+      "source": {
+        "commandId": "learning-command:181609c8-09ed-4944-84f4-a4cb0c760229:f531f3bd-1202-4515-bf5c-30a3d0b77bbe:77003ac8-e6d8-4dd5-8e79-6ed42da109ea",
+        "eventId": "e5f85c52-18d8-41a1-aee5-3526bd4426bb",
+        "eventSequence": 9,
+        "revision": 2
+      },
+      "state": "stagedUnevaluated"
+    },
+    "request": {
+      "commandId": "77003ac8-e6d8-4dd5-8e79-6ed42da109ea",
+      "expectedVersion": 1,
+      "previewId": "601bbabd-c6c4-4e6f-b669-d22811408ba6",
+      "reference": {
+        "candidateDigest": "37dd625dd189fcddefc501f82ccacb9a6ff1858776e5a44750aa7b8f781148ae",
+        "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+        "version": 2
+      },
+      "scope": {
+        "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "expectedProjectRevision": 1
+      }
+    },
+    "retryAvailable": false,
+    "revision": 3,
+    "verifiedAbsent": false,
+    "workerEntered": true
+  },
+  "revisionDraft": {
+    "confidenceBasisPoints": 6300,
+    "content": {
+      "kind": "memoryAdd",
+      "text": "Confirm the generated manifest before a future build."
+    },
+    "evidence": [
+      {
+        "kind": "importedHistorySection",
+        "pin": {
+          "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+          "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+          "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+          "sectionIndex": 0
+        }
+      }
+    ],
+    "expectedVersion": 1,
+    "previous": {
+      "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+      "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+      "version": 1
+    },
+    "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+    "rationale": "Preserve the original imported observation for later evaluation.",
+    "risk": "medium",
+    "scope": {
+      "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "expectedProjectRevision": 1
+    },
+    "title": "Revised build prerequisite"
+  },
+  "saved": {
+    "inFlight": false,
+    "phase": "saved",
+    "previewRetained": false,
+    "receipt": {
+      "active": false,
+      "duplicate": false,
+      "evaluationAvailable": false,
+      "inferenceAvailable": false,
+      "metadata": {
+        "hash": "5a08734c71d9b393ae22d3519176d7c75c33cb77c8310bbf84b8b340fbc8ce2a",
+        "size": 1240
+      },
+      "previous": null,
+      "promotionAvailable": false,
+      "proposedBundle": null,
+      "request": {
+        "commandId": "5c09159e-6114-44db-9cbc-025150aa965b",
+        "expectedVersion": 0,
+        "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+        "reference": {
+          "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+          "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+          "version": 1
+        },
+        "scope": {
+          "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+          "expectedProjectRevision": 1
+        }
+      },
+      "source": {
+        "commandId": "learning-command:181609c8-09ed-4944-84f4-a4cb0c760229:f531f3bd-1202-4515-bf5c-30a3d0b77bbe:5c09159e-6114-44db-9cbc-025150aa965b",
+        "eventId": "87728627-a512-4017-9c5a-d3c2e6b6db07",
+        "eventSequence": 5,
+        "revision": 1
+      },
+      "state": "stagedUnevaluated"
+    },
+    "request": {
+      "commandId": "5c09159e-6114-44db-9cbc-025150aa965b",
+      "expectedVersion": 0,
+      "previewId": "c1efe614-598f-45b9-b13d-e810008b4c7c",
+      "reference": {
+        "candidateDigest": "d1073bfbabadc6e7c00346726368c3c9e08b10299c9457ebf331062942b75fa9",
+        "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "proposalId": "f531f3bd-1202-4515-bf5c-30a3d0b77bbe",
+        "version": 1
+      },
+      "scope": {
+        "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "expectedProjectRevision": 1
+      }
+    },
+    "retryAvailable": false,
+    "revision": 3,
+    "verifiedAbsent": false,
+    "workerEntered": true
+  },
+  "schemaVersion": 1,
+  "sectionQuery": {
+    "kind": "sourceSections",
+    "request": {
+      "after": 0,
+      "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+      "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+      "expectedProjectRevision": 1,
+      "limit": 16,
+      "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48"
+    }
+  },
+  "sections": {
+    "errorCode": null,
+    "identity": {
+      "kind": "data",
+      "requestDigest": "e0c7f1b32da5696976e4ddba37c0b57b89df02287255fbee910318b2572d95b6",
+      "token": {
+        "brokerInstance": "171d06b8-4073-41de-8e02-ba6a0b94a2a2",
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "readId": "ca3c7558-9ae0-4379-8a7e-177e26a515f4",
+        "ticket": 6
+      }
+    },
+    "inFlight": false,
+    "phase": "complete",
+    "result": {
+      "kind": "sourceSections",
+      "value": {
+        "conversation": {
+          "container": {
+            "fileName": "evidence.txt",
+            "sourceFormat": "text",
+            "sourceHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48"
+          },
+          "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+          "fileName": "evidence.txt",
+          "importLabel": "importedReadOnly",
+          "importedAt": "2026-09-17T19:58:51.990390+00:00",
+          "origin": {
+            "fileName": "evidence.txt",
+            "nativeId": null,
+            "provider": null,
+            "runtimeVersion": null,
+            "sourceFormat": "text",
+            "sourceHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48"
+          },
+          "priorContainer": null,
+          "rawBytes": 101,
+          "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+          "sectionCount": 1,
+          "source": {
+            "commandId": "project-history:181609c8-09ed-4944-84f4-a4cb0c760229:9a190377-7ab3-41b9-9966-b9b8f41d37a8",
+            "eventId": "5f0d2bf9-428c-400b-ae9a-4d9dab96de2c",
+            "eventSequence": 3,
+            "revision": 1
+          }
+        },
+        "executionAvailable": false,
+        "historyRevision": 1,
+        "nextAfter": null,
+        "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "projectRevision": 1,
+        "sections": [
+          {
+            "byteEnd": 101,
+            "byteStart": 0,
+            "eventId": "52bda9d7-17c7-4fe2-a0eb-432519dd5e65",
+            "pin": {
+              "conversationId": "bc0cca9a-75a4-46a3-a4b0-95925c6c8c35",
+              "rawHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+              "sectionHash": "356d365f83c6ee3647f7c28b24893bd0d48a2feacb78adb97e901248d793fb48",
+              "sectionIndex": 0
+            },
+            "text": "User imported observation: record the build prerequisite for later evaluation. No model or check ran."
+          }
+        ]
+      }
+    },
+    "revision": 2
+  },
+  "skillQuery": {
+    "kind": "sourcesSkills",
+    "request": {
+      "after": 0,
+      "expectedRegistryRevision": null,
+      "limit": 16,
+      "scope": {
+        "expectedProjectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "expectedProjectRevision": 1
+      }
+    }
+  },
+  "skills": {
+    "errorCode": null,
+    "identity": {
+      "kind": "data",
+      "requestDigest": "3fc7a7baf4c70e605dfa50edc811999a33c3295db318a0e9f8b6ede548e4078d",
+      "token": {
+        "brokerInstance": "171d06b8-4073-41de-8e02-ba6a0b94a2a2",
+        "coreGeneration": 1,
+        "coreInstance": "d297503d-65ac-470f-85ba-d49321f62dc7",
+        "readId": "b5ec6341-d6f3-41af-9f91-c8169c775fff",
+        "ticket": 7
+      }
+    },
+    "inFlight": false,
+    "phase": "complete",
+    "result": {
+      "kind": "sourcesSkills",
+      "value": {
+        "approvals": [],
+        "effectiveEnabled": false,
+        "executionAvailable": false,
+        "items": [
+          {
+            "effectiveEnabled": false,
+            "executionAvailable": false,
+            "fileCount": 1,
+            "importSource": {
+              "commandId": "skill-registry:181609c8-09ed-4944-84f4-a4cb0c760229:d5817b8b-f5a4-41f9-b5b9-17939aa28c34",
+              "eventId": "adf646a9-451a-474f-bc8b-45de6fdd7383",
+              "eventSequence": 6,
+              "revision": 1
+            },
+            "quarantine": true,
+            "rawBytes": 30,
+            "reference": {
+              "bundleHash": "650b00036c30ad59a179a122736463aae650f881c489d9eb582471f6656aa7c3",
+              "name": "build",
+              "namespace": "learning-fixture",
+              "version": "1"
+            },
+            "sidecar": {
+              "declaredPermissions": [],
+              "dependencies": [],
+              "entrypoints": [
+                "SKILL.md"
+              ],
+              "license": "MIT",
+              "name": "build",
+              "namespace": "learning-fixture",
+              "nativeOnly": null,
+              "origin": "User-submitted local fixture",
+              "overlayBase": null,
+              "version": "1"
+            }
+          }
+        ],
+        "nextAfter": null,
+        "projectId": "181609c8-09ed-4944-84f4-a4cb0c760229",
+        "registryRevision": 1,
+        "total": 1
+      }
+    },
+    "revision": 2
+  }
+}

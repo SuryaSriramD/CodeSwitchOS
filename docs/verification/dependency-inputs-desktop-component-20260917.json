@@ -1,0 +1,676 @@
+{
+  "component": "First-use exact dependency desktop inputs",
+  "createdAt": "2026-09-17T09:11:38.539707+00:00",
+  "scope": "Isolated component verification; merged source. Full combined application and packaged native journey pending.",
+  "handoff": {
+    "path": "/tmp/codeswitchos-dependency-inputs-desktop-handoff-20260917.json",
+    "sha256": "4455e7c5e1984944b54d612d2a0acf18ae42332b8e2ae68017522cce556b5a85"
+  },
+  "integration": {
+    "ownedFilesMerged": 20,
+    "borrowedImplementationMatched": 30,
+    "borrowedDocumentDifference": {
+      "path": "docs/artifact-consumption.md",
+      "mainSha256": "5d2ca0bf1881ae872238f2d4b0844bf75a22a266eda2a0cfa07c4f2fe229a85a",
+      "description": "Retained final core verification prose; borrowed tested copy contained interim verification prose. No implementation difference."
+    }
+  },
+  "evidence": {
+    "component": "First-use exact dependency desktop inputs",
+    "copy": "/private/tmp/codeswitchos-parallel-20260916-preview/dependency-inputs-desktop",
+    "owned": [
+      {
+        "path": "docs/dependency-inputs-desktop.md",
+        "base_sha256": null,
+        "sha256": "93704e13c93e5bbdb6675385d31ec1dce86a33641318414f6b3b3e03c51ee4a5",
+        "tested_sha256": "cd41fe5b6a38af2f9b172a8616b11098a0c8f31f92ba10ad60bda32b9241697c",
+        "bytes": 7977,
+        "lines": 32
+      },
+      {
+        "path": "packages/shared/src/dependency-inputs.ts",
+        "base_sha256": null,
+        "sha256": "d154816e052bd084d1b529a533d41ec6e7311da25ed2dce7fae790b2d02d8b03",
+        "tested_sha256": "d154816e052bd084d1b529a533d41ec6e7311da25ed2dce7fae790b2d02d8b03",
+        "bytes": 5083,
+        "lines": 167
+      },
+      {
+        "path": "packages/shared/src/index.ts",
+        "base_sha256": "dad85c73ed8d511f02bb8029cde24df31c1d83a9b0d691abd6ee94d7c8dafda2",
+        "sha256": "4e20b2e63cf64cdcbaefc112fd710e2ba59f662e0489d4a33ec05b945420d8e2",
+        "tested_sha256": "4e20b2e63cf64cdcbaefc112fd710e2ba59f662e0489d4a33ec05b945420d8e2",
+        "bytes": 28582,
+        "lines": 860
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/workspace_dependencies_tests.rs",
+        "base_sha256": null,
+        "sha256": "95d33c4c332b3177492bd7132f80afe5edcef9acb09b0c211eaaba92e8ca8cbb",
+        "tested_sha256": "95d33c4c332b3177492bd7132f80afe5edcef9acb09b0c211eaaba92e8ca8cbb",
+        "bytes": 21611,
+        "lines": 584
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/lib.rs",
+        "base_sha256": "a6de048147005e3fda23f3533eb6b107d7bf01a65b266437b297a59300db7dd3",
+        "sha256": "d38cc356d28a228d5728973486480da8c185438a228b752a0ac9f9a9cb4cffdb",
+        "tested_sha256": "d38cc356d28a228d5728973486480da8c185438a228b752a0ac9f9a9cb4cffdb",
+        "bytes": 40676,
+        "lines": 1111
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/workspace_executor.rs",
+        "base_sha256": "b0315648ac08e3f071c0703c34d5f96357d439ac716ea02842a5462012d2f75a",
+        "sha256": "58f923a6622ef1e50549cc29192655d3141323bf5c130f2624aabec4c74e5903",
+        "tested_sha256": "58f923a6622ef1e50549cc29192655d3141323bf5c130f2624aabec4c74e5903",
+        "bytes": 42024,
+        "lines": 1055
+      },
+      {
+        "path": "apps/desktop/src-tauri/src/workspace_dependencies.rs",
+        "base_sha256": null,
+        "sha256": "2fd814d8c953ce6d115166de721560593a211e5767028a0ec6d05dd47c48002b",
+        "tested_sha256": "2fd814d8c953ce6d115166de721560593a211e5767028a0ec6d05dd47c48002b",
+        "bytes": 35084,
+        "lines": 878
+      },
+      {
+        "path": "apps/desktop/src/dependency-inputs-api.ts",
+        "base_sha256": null,
+        "sha256": "7be80a16e7c8906a59cbc2a19b54c7d8ff1089df86325ed433bbf8828aab4ebf",
+        "tested_sha256": "7be80a16e7c8906a59cbc2a19b54c7d8ff1089df86325ed433bbf8828aab4ebf",
+        "bytes": 1099,
+        "lines": 17
+      },
+      {
+        "path": "apps/desktop/src/dependency-inputs-validation.ts",
+        "base_sha256": null,
+        "sha256": "3a2d1dbf7f081bb9918344e6d9501fab78a081bd689ec939bfda1765b0904b61",
+        "tested_sha256": "3a2d1dbf7f081bb9918344e6d9501fab78a081bd689ec939bfda1765b0904b61",
+        "bytes": 22110,
+        "lines": 443
+      },
+      {
+        "path": "apps/desktop/src/demo.ts",
+        "base_sha256": "3f05ab4d814a762670a22a31477154d63841958413964c53d89cda0ec59e78a3",
+        "sha256": "4cf874f5e86b51f079f04d5f7845069c9ccbe147507322095498045ad5d0fa4d",
+        "tested_sha256": "4cf874f5e86b51f079f04d5f7845069c9ccbe147507322095498045ad5d0fa4d",
+        "bytes": 25370,
+        "lines": 645
+      },
+      {
+        "path": "apps/desktop/src/dependency-inputs-api.test.ts",
+        "base_sha256": null,
+        "sha256": "e7e43a3c9dc2dd557cc154980761a4bc33ed10da059dbeca7ea8045d7ff53e43",
+        "tested_sha256": "e7e43a3c9dc2dd557cc154980761a4bc33ed10da059dbeca7ea8045d7ff53e43",
+        "bytes": 1836,
+        "lines": 30
+      },
+      {
+        "path": "apps/desktop/src/dependency-inputs-validation.test.ts",
+        "base_sha256": null,
+        "sha256": "9ca214e3edaec9b4f7ac5e3671c85d411fe6c123d71ad60727f78618aaaf6bdc",
+        "tested_sha256": "9ca214e3edaec9b4f7ac5e3671c85d411fe6c123d71ad60727f78618aaaf6bdc",
+        "bytes": 10405,
+        "lines": 251
+      },
+      {
+        "path": "apps/desktop/src/DependencyInputs.test.tsx",
+        "base_sha256": null,
+        "sha256": "e043cca32db3429d43a458ebcd3ab73f2bfa5917926db56ae3cbffc8be6a4038",
+        "tested_sha256": "e043cca32db3429d43a458ebcd3ab73f2bfa5917926db56ae3cbffc8be6a4038",
+        "bytes": 14159,
+        "lines": 252
+      },
+      {
+        "path": "apps/desktop/src/api.ts",
+        "base_sha256": "9cd04c7cdea22a3381c96a44740e98c4c8206a9bab6f63cbddae9b1b78a6db30",
+        "sha256": "12d8ecaf6cf03f87bcf312aa8cb2756d3675d9e3cd17bc9952639d2e4630a846",
+        "tested_sha256": "12d8ecaf6cf03f87bcf312aa8cb2756d3675d9e3cd17bc9952639d2e4630a846",
+        "bytes": 8750,
+        "lines": 157
+      },
+      {
+        "path": "apps/desktop/src/dependency-inputs-test-fixtures.ts",
+        "base_sha256": null,
+        "sha256": "4c87fb1fd257d5f9d5211a47d3854ce8f8f025d1f576f2a5a4dd13a9a45c9ed5",
+        "tested_sha256": "4c87fb1fd257d5f9d5211a47d3854ce8f8f025d1f576f2a5a4dd13a9a45c9ed5",
+        "bytes": 5542,
+        "lines": 193
+      },
+      {
+        "path": "apps/desktop/src/DependencyInputs.tsx",
+        "base_sha256": null,
+        "sha256": "b4ec3b162eb710da773784cf9efcf56771a51a6e717cef45aef3b6e82a569a3b",
+        "tested_sha256": "b4ec3b162eb710da773784cf9efcf56771a51a6e717cef45aef3b6e82a569a3b",
+        "bytes": 25415,
+        "lines": 533
+      },
+      {
+        "path": "apps/desktop/src/ManagedWorkspaces.tsx",
+        "base_sha256": "6be043f02a6a5aa446397ad3cbdcba8edb60b89fc96cabe14c6be7e54954ff6f",
+        "sha256": "fe2422fcf07bf31078974cdcd2283534b49a4fd4826ac6ea0acd1b4d4788e360",
+        "tested_sha256": "fe2422fcf07bf31078974cdcd2283534b49a4fd4826ac6ea0acd1b4d4788e360",
+        "bytes": 12344,
+        "lines": 187
+      },
+      {
+        "path": "apps/desktop/src-tauri/fixtures/dependency-core-wire.json",
+        "base_sha256": null,
+        "sha256": "b0722697e2ef042a1258b5db3ccd8847d904786b152d9799df7f5c06a660a981",
+        "tested_sha256": "b0722697e2ef042a1258b5db3ccd8847d904786b152d9799df7f5c06a660a981",
+        "bytes": 90320,
+        "lines": 2174
+      },
+      {
+        "path": "apps/desktop/src/fixtures/dependency-native-wire.json",
+        "base_sha256": null,
+        "sha256": "fcc5c2b284b24eb35bb48662cd12db7e2db41b88ba46f45dabb3e557e9554826",
+        "tested_sha256": "fcc5c2b284b24eb35bb48662cd12db7e2db41b88ba46f45dabb3e557e9554826",
+        "bytes": 37430,
+        "lines": 857
+      },
+      {
+        "path": "apps/desktop/src/dependency-inputs-wire.test.ts",
+        "base_sha256": null,
+        "sha256": "5e0d0ce05f7fa14730994fd8affb548f366b87d1a4235876bf94fb44cf3a0993",
+        "tested_sha256": "5e0d0ce05f7fa14730994fd8affb548f366b87d1a4235876bf94fb44cf3a0993",
+        "bytes": 3642,
+        "lines": 76
+      }
+    ],
+    "patch": {
+      "path": "/tmp/codeswitchos-dependency-inputs-desktop-20260917.patch",
+      "sha256": "0e0e2329018a12541c816cf47184279a934909b26e6782eaf241bd17ce3ebee9",
+      "checkedAgainstMain": true,
+      "reconstructedAll20Hashes": true,
+      "reconstructionDirectory": "/tmp/codeswitchos-dependency-desktop-handoff-base-20260917"
+    },
+    "baseline": {
+      "path": "/tmp/codeswitchos-dependency-inputs-desktop-baseline-20260917.json",
+      "sha256": "c626dbab71c6a21394ba851ed68df75909e95494236c68000cda415a0de57a00"
+    },
+    "testedCheckpoint": {
+      "path": "/tmp/codeswitchos-dependency-inputs-desktop-checkpoint-v4-20260917.json",
+      "sha256": "aa39d868bfcedd6f87d8107f0c7eb7077162c7b0e54f739751851ed935d83e52"
+    },
+    "borrowed": {
+      "path": "/tmp/codeswitchos-dependency-inputs-desktop-borrowed-v3-20260917.json",
+      "sha256": "eb33256b1666cbebc843c6a8d4bc5c3d462bfa27c694526f5c32f1aa5b1f1db4",
+      "files": {
+        "crates/workspace/src/lib.rs": {
+          "before_sha256": "4c5b47b9314f4a00ea0d02592a1995b1945180378962f80c3946292666ec7bd5",
+          "sha256": "4c5b47b9314f4a00ea0d02592a1995b1945180378962f80c3946292666ec7bd5",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/workspace/src/snapshot.rs": {
+          "before_sha256": "30e19701e47ffec8e69f522b478279d41b23ffac2167296aec74c94428f04f65",
+          "sha256": "30e19701e47ffec8e69f522b478279d41b23ffac2167296aec74c94428f04f65",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/workspace/src/snapshot_materialization.rs": {
+          "before_sha256": "aedfb68b86144d10fb46cefd8eb72c266961bb1a2599dd5a34bd795220acb084",
+          "sha256": "aedfb68b86144d10fb46cefd8eb72c266961bb1a2599dd5a34bd795220acb084",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/integration_candidate_inputs.rs": {
+          "before_sha256": "c00234dcdaecde40f3378e26939e79a92bc168004d51f5bb8f3a669b7b4f78aa",
+          "sha256": "40e1f9912a52de8e5b7f070971b0778530cbeedfb4f715ce91b185d5eeb0b84b",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v7-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/worker_request_tests.rs": {
+          "before_sha256": "411d64d2d999b1b1f421be08705d94b0cdc1bff796d04f4d6bd7932fc008c743",
+          "sha256": "411d64d2d999b1b1f421be08705d94b0cdc1bff796d04f4d6bd7932fc008c743",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/artifact_check_requests.rs": {
+          "before_sha256": "35564c0975b2539d9cb306910e88f93aa335b4dd0f3f8962f2fcea3d5d94cb8c",
+          "sha256": "35564c0975b2539d9cb306910e88f93aa335b4dd0f3f8962f2fcea3d5d94cb8c",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/managed_workspace.rs": {
+          "before_sha256": "c1bb811c32964082a2ca0d41a0b03d38753850fc8f145072660a1af83c55aba1",
+          "sha256": "c1bb811c32964082a2ca0d41a0b03d38753850fc8f145072660a1af83c55aba1",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/lib.rs": {
+          "before_sha256": "cf461bfa3616459487dbfd4dc5a2b31b48ffe08c9d3034c7756593744799e978",
+          "sha256": "42f944325ba2677ef58b05ccd92daadf9b4618c3bfdb865e630ac5b739ae70de",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v7-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/workspace_inspection.rs": {
+          "before_sha256": "5c06d1a0c15719d454add5f08362245b6f1e2a971b0235658b253515b1cff84f",
+          "sha256": "5c06d1a0c15719d454add5f08362245b6f1e2a971b0235658b253515b1cff84f",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/worker_request.rs": {
+          "before_sha256": "1ca75030ae38858725a4d38d73f3b54b31faa5184e5f69b2b443aed72ca0442f",
+          "sha256": "1ca75030ae38858725a4d38d73f3b54b31faa5184e5f69b2b443aed72ca0442f",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/workspace_lifecycle.rs": {
+          "before_sha256": "5cf2088c35fde31c2a1445e7fcd840c75b82aca815eed5a9cb6b587f5a92b9b7",
+          "sha256": "5cf2088c35fde31c2a1445e7fcd840c75b82aca815eed5a9cb6b587f5a92b9b7",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/admission.rs": {
+          "before_sha256": "7d0c8c1fbf62120a783ad53de1c1f986c1bdba5560530a25fde7cfb76802236f",
+          "sha256": "7d0c8c1fbf62120a783ad53de1c1f986c1bdba5560530a25fde7cfb76802236f",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/workspace_observation.rs": {
+          "before_sha256": "d438a3ba5102ded09423cc811e66dd7aba00b6dafed7b5bf37de594246fd2482",
+          "sha256": "d438a3ba5102ded09423cc811e66dd7aba00b6dafed7b5bf37de594246fd2482",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/workspace_jobs.rs": {
+          "before_sha256": "a3784973938f4064c7de4918ff635bb57dd3c377463347ee78760ccfe7ecffab",
+          "sha256": "511835ff8210953510f8af10218d5c71d17938f591df0275911ae64db6641630",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v7-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/worker_artifact.rs": {
+          "before_sha256": "6b7033ae07519802b7dd3064438375f6d60cfc693faa27b6ae93d5ccf0fcf87c",
+          "sha256": "6b7033ae07519802b7dd3064438375f6d60cfc693faa27b6ae93d5ccf0fcf87c",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/worker_artifact/tests.rs": {
+          "before_sha256": "acbcc1208b668b2238a2d9dc395083a80b2e622f51de07e749bdf6443cd0fdf9",
+          "sha256": "acbcc1208b668b2238a2d9dc395083a80b2e622f51de07e749bdf6443cd0fdf9",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/workspace/src/snapshot_dependency_materialization_tests.rs": {
+          "before_sha256": "1259a80fc134c9dc3bdd940ba69d0150ec70d3ecefa116bc659c7fa10f01939c",
+          "sha256": "1259a80fc134c9dc3bdd940ba69d0150ec70d3ecefa116bc659c7fa10f01939c",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/workspace/src/snapshot_dependency_materialization.rs": {
+          "before_sha256": "2e7dbb2ee023ce08fe196af07b20d80b255e28a665e71baa2ce07491c569c421",
+          "sha256": "2e7dbb2ee023ce08fe196af07b20d80b255e28a665e71baa2ce07491c569c421",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/artifact_consumption_tests.rs": {
+          "before_sha256": "309eecfd0487ddeec80e4a2db4f4309e035adf718c4cbb96b6b2e33ba9bf1b89",
+          "sha256": "3ba10cba80034e5f6c21792473e7ddd1420907e9f9840c9ea9395863e1e24928",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/artifact_dependencies_ledger.rs": {
+          "before_sha256": "016142dd194afbcc922bc0be57fb638d99d100b7a624ce80a4e9f78eaaac2708",
+          "sha256": "016142dd194afbcc922bc0be57fb638d99d100b7a624ce80a4e9f78eaaac2708",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/artifact_consumption.rs": {
+          "before_sha256": "fe5a4ce7f9ac1eca190e4eab1ac73173271e3938c8f9f7ab71801c6c1710ec9c",
+          "sha256": "86f6ad4e91e4ae2cd8366b62a95c22ab8a1ebc23dc1e1a74d59c85626e6c8aea",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v7-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/worker_repository_input.rs": {
+          "before_sha256": "241930d006931c68527b3eb61b0b58424318390822819a753d37a6f4568ef846",
+          "sha256": "241930d006931c68527b3eb61b0b58424318390822819a753d37a6f4568ef846",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/artifact_dependencies_types.rs": {
+          "before_sha256": "8060ab7514cb964b77926aa69328fff8f28898ba26561b9bd28665bfaff0c002",
+          "sha256": "8060ab7514cb964b77926aa69328fff8f28898ba26561b9bd28665bfaff0c002",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/artifact_dependencies.rs": {
+          "before_sha256": "9bd904deb0cd637594ef36cda8facb243c01a61f97fe63245a8eef18c872fa7c",
+          "sha256": "c0ad0fbec119eeec9d3e867e92e01e3a4020a822b1b85270ef913544f6464d72",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v7-20260917.json",
+          "owned": false
+        },
+        "docs/artifact-consumption.md": {
+          "before_sha256": "d5ffb634adfcc1965a3fd35c8e6b4e55e08484c2649c3d1cc0b87f9df8b5f397",
+          "sha256": "d5ffb634adfcc1965a3fd35c8e6b4e55e08484c2649c3d1cc0b87f9df8b5f397",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/native_worker.rs": {
+          "before_sha256": "3093b29c459238954c835bb5ca4c3ff3a1a8cc0d933de0241aa48c8bf0abc438",
+          "sha256": "3093b29c459238954c835bb5ca4c3ff3a1a8cc0d933de0241aa48c8bf0abc438",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/artifact_check_requests_tests.rs": {
+          "before_sha256": "696d6213266907355dccc9d334892798361e011b60c3df9a439fa898879ea751",
+          "sha256": "696d6213266907355dccc9d334892798361e011b60c3df9a439fa898879ea751",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/integration_candidate_tests.rs": {
+          "before_sha256": "d03f3e45e8287566e26b4a1ca2a113a84fa390596a624af943075147bf645e72",
+          "sha256": "f445ff6d50e3d0044b59526ccc83d4e184166598f713197c2faf7a9550828275",
+          "upstream": "/tmp/codeswitchos-artifact-consumption-checkpoint-v5-20260917.json",
+          "owned": false
+        },
+        "crates/orchestrator/src/experiment_restricted_canary_tests.rs": {
+          "before_sha256": "f095fb6bc8f5ecbd48203870ed5dadf5d0a31d1eeafb1a7190fdd74eb78b844f",
+          "sha256": "78c9702b1f005d031d2c299fd41dce66fe46fa440eba3fef0e7eb4bc67c68d9d",
+          "upstream": "/tmp/codeswitchos-terminal-delivery-source-20260917.json",
+          "owned": false
+        },
+        "crates/runner/src/watchdog.rs": {
+          "before_sha256": "ea10f375d7f42a4f8723953911e9cb867db481b9271befb849e5b8a3a943ac0b",
+          "sha256": "514486343a5b3474f6b8b19b58deefbbb8bb899125f38a158c6f9dbdd5d462da",
+          "upstream": "/tmp/codeswitchos-terminal-delivery-source-20260917.json",
+          "owned": false
+        },
+        "crates/runner/tests/duplex.rs": {
+          "before_sha256": "eee4d6c28316ea957e15dcabe9653f0ac7c10907b82449d0ed486a426610a3f3",
+          "sha256": "b67063403c566847fa8ec55c5ab4eebf8af9adb059b6695f71bf319db41811f0",
+          "upstream": "/tmp/codeswitchos-terminal-delivery-source-20260917.json",
+          "owned": false
+        }
+      },
+      "excludedFromPatch": true
+    },
+    "results": [
+      {
+        "path": "/tmp/codeswitchos-dependency-desktop-native-attempt1-20260917-result.json",
+        "sha256": "7e125312ea2012ed14264b385a12d762c162e594f0da9be47be830c108b73932"
+      },
+      {
+        "path": "/tmp/codeswitchos-dependency-desktop-frontend-attempt1-20260917-result.json",
+        "sha256": "a81a916db72401394b9ac5e1b55c28b6d32ee877575aedd7b87f86fa8ae915b7"
+      }
+    ],
+    "logs": [
+      {
+        "path": "/tmp/codeswitchos-dependency-desktop-native-attempt1-20260917-clean.log",
+        "sha256": "0bdaeb2aa6a92a0fdfec2d2cc4d0ab71946de5d0654e08c526e4629130ae0f28",
+        "bytes": 21,
+        "exitCode": 0,
+        "command": [
+          "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+          "clean",
+          "-p",
+          "codeswitch-desktop",
+          "-p",
+          "codeswitch-orchestrator",
+          "-p",
+          "codeswitch-providers",
+          "-p",
+          "codeswitch-workspace",
+          "-p",
+          "codeswitch-runner"
+        ]
+      },
+      {
+        "path": "/tmp/codeswitchos-dependency-desktop-native-attempt1-20260917-executor.log",
+        "sha256": "639e8d016f5649856ca460fe7e92be7762a396df47d7e7b27c4d9fa2a65b3c43",
+        "bytes": 14384,
+        "exitCode": 0,
+        "command": [
+          "/opt/homebrew/bin/node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-desktop",
+          "--lib",
+          "workspace_executor::",
+          "--",
+          "--test-threads=1"
+        ]
+      },
+      {
+        "path": "/tmp/codeswitchos-dependency-desktop-native-attempt1-20260917-dispatch.log",
+        "sha256": "d6a836b0ab3fe15ffeb2b4fc76a3775f5f7be74fecb17a70f1b8ec237a7ffe9e",
+        "bytes": 912,
+        "exitCode": 0,
+        "command": [
+          "/opt/homebrew/bin/node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-desktop",
+          "--lib",
+          "worker_dispatch::",
+          "--",
+          "--test-threads=1"
+        ]
+      },
+      {
+        "path": "/tmp/codeswitchos-dependency-desktop-native-attempt1-20260917-clippy.log",
+        "sha256": "7c1ead70e6a716b2bf19f2453ee926af39ab57f0ec71977781a97e132b908668",
+        "bytes": 8148,
+        "exitCode": 0,
+        "command": [
+          "/opt/homebrew/bin/node",
+          "scripts/native.mjs",
+          "cargo",
+          "clippy",
+          "--locked",
+          "-p",
+          "codeswitch-desktop",
+          "--all-targets",
+          "--all-features",
+          "--",
+          "-D",
+          "warnings"
+        ]
+      },
+      {
+        "path": "/tmp/codeswitchos-dependency-desktop-native-attempt1-20260917-fmt.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "exitCode": 0,
+        "command": [
+          "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+          "fmt",
+          "--all",
+          "--",
+          "--check"
+        ]
+      },
+      {
+        "path": "/tmp/codeswitchos-dependency-desktop-frontend-attempt1-20260917-vitest.log",
+        "sha256": "43ad31a5f1fa981301302fccc1844cbf36a780fce5f2ce941a38745382d46d01",
+        "bytes": 283,
+        "exitCode": 0,
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/tmp/codeswitchos-parallel-20260916-preview/dependency-inputs-desktop/apps/desktop/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/DependencyInputs.test.tsx",
+          "src/dependency-inputs-validation.test.ts",
+          "src/dependency-inputs-api.test.ts",
+          "src/dependency-inputs-wire.test.ts",
+          "src/ManagedWorkspaces.test.tsx",
+          "src/api.test.ts",
+          "src/WorkerTurns.test.tsx",
+          "src/WorkerLaunches.test.tsx",
+          "--maxWorkers=1"
+        ]
+      },
+      {
+        "path": "/tmp/codeswitchos-dependency-desktop-frontend-attempt1-20260917-typescript.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "exitCode": 0,
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/tmp/codeswitchos-parallel-20260916-preview/dependency-inputs-desktop/apps/desktop/node_modules/typescript/bin/tsc",
+          "--noEmit"
+        ]
+      }
+    ],
+    "provenance": [
+      {
+        "path": "/tmp/codeswitchos-artifact-consumption-wire-export-final1-20260917.json",
+        "sha256": "d73774938af5f68abedf7e3a779828ea26af1edaad0b15ee6f367046b491848e"
+      },
+      {
+        "path": "/tmp/codeswitchos-artifact-consumption-wire-export-final1-20260917.wire.json",
+        "sha256": "b0722697e2ef042a1258b5db3ccd8847d904786b152d9799df7f5c06a660a981"
+      },
+      {
+        "path": "/tmp/codeswitchos-dependency-wire-adapter-fixture-20260917.py",
+        "sha256": "26ff38c6283d8aa04deeef3807d5abb3c6358549a229f670de02048356f5ed78"
+      },
+      {
+        "path": "/tmp/codeswitchos-artifact-consumption-tested-to-final-style-20260917.json",
+        "sha256": "475f114aa5bd9085fbcb935dcf55e09a5292a2d56555a5f031ec3d7e4303717e"
+      },
+      {
+        "path": "/tmp/codeswitchos-artifact-consumption-handoff-20260917.json",
+        "sha256": "26afe5681bd8b522737547126dced79d883ae853fe4db8dd48ba01a432c2a758"
+      },
+      {
+        "path": "/tmp/codeswitchos-artifact-consumption-merged-20260917.json",
+        "sha256": "aafb75c6d465d3d8551d1ffb763ce02c8e5c93c7df2f57f94166eee5842e1052"
+      },
+      {
+        "path": "/tmp/codeswitchos-dependency-desktop-verify-20260917.py",
+        "sha256": "acc8eef26806fb023373aff272d21d93a78b84277ed4735189f8d2c459d7e473"
+      },
+      {
+        "path": "/tmp/codeswitchos-dependency-desktop-tested-doc-20260917.md",
+        "sha256": "cd41fe5b6a38af2f9b172a8616b11098a0c8f31f92ba10ad60bda32b9241697c"
+      }
+    ],
+    "testCounts": {
+      "nativeUnique": 28,
+      "nativeNew": 17,
+      "nativeExisting": 11,
+      "frontend": 97,
+      "frontendFiles": 8,
+      "frontendNew": 38,
+      "frontendMaxWorkers": 1,
+      "failed": 0,
+      "ignored": 0,
+      "nativeNamedTests": [
+        "workspace_executor::dependencies::tests::actual_core_wire_maps_to_exact_path_free_desktop_fixture",
+        "workspace_executor::dependencies::tests::changed_selection_cannot_replace_existing_owner_request",
+        "workspace_executor::dependencies::tests::dropping_original_mutation_ticket_marks_its_attempt_terminal",
+        "workspace_executor::dependencies::tests::duplicate_ack_control_never_queues_a_second_advance",
+        "workspace_executor::dependencies::tests::duplicate_native_start_keeps_original_callback_and_its_retained_resources",
+        "workspace_executor::dependencies::tests::exact_preparation_identity_includes_scope_and_selected_version",
+        "workspace_executor::dependencies::tests::final_job_and_ended_phase_publish_atomically_after_original_scope_returns",
+        "workspace_executor::dependencies::tests::metadata_serialization_stops_before_unbounded_escaped_input_is_copied",
+        "workspace_executor::dependencies::tests::one_pending_control_mailbox_rejects_overlapping_new_commands",
+        "workspace_executor::dependencies::tests::racing_terminal_history_signals_stop_and_publishes_non_ready_with_job",
+        "workspace_executor::dependencies::tests::request_rejects_actor_path_and_unknown_fields",
+        "workspace_executor::dependencies::tests::saved_prepared_history_never_creates_dependency_or_live_owner",
+        "workspace_executor::dependencies::tests::stale_or_ended_owner_does_not_accept_ack_control",
+        "workspace_executor::dependencies::tests::stale_prepared_history_never_signals_stop_or_overwrites_ready_state",
+        "workspace_executor::dependencies::tests::stop_between_final_job_retention_and_finish_cannot_restore_ready",
+        "workspace_executor::dependencies::tests::stop_reaches_original_token_while_pending_and_never_claims_quiescence",
+        "workspace_executor::dependencies::tests::terminal_effect_uncertainty_cannot_queue_any_advance",
+        "workspace_executor::tests::blocked_owner_retains_lock_and_exact_cancel_without_holding_status",
+        "workspace_executor::tests::cancellation_dto_rejects_renderer_authority_fields",
+        "workspace_executor::tests::disconnected_task_queue_requests_cancellation_without_claiming_owner_ended",
+        "workspace_executor::tests::metadata_refresh_cannot_steal_first_pending_launch_or_recreate_an_ended_owner",
+        "workspace_executor::tests::panic_leaves_fixed_reconciliation_status_and_no_live_controls",
+        "workspace_executor::tests::phase_progress_cannot_block_an_exact_older_stop_but_future_revisions_fail",
+        "workspace_executor::tests::queued_trusted_task_is_bounded_and_cancelled_before_it_can_run",
+        "workspace_executor::tests::restored_core_uncertainty_cancels_old_owner_without_claiming_it_stopped",
+        "workspace_executor::tests::restored_prepared_metadata_never_restores_a_live_scope_or_callback",
+        "worker_dispatch::tests::completed_owner_drop_keeps_saved_dispatch_and_never_restores_configuration",
+        "worker_dispatch::tests::discarded_queued_owner_is_reconciliation_and_retains_exact_request"
+      ],
+      "newFrontendNamedTests": {
+        "apps/desktop/src/DependencyInputs.test.tsx": [
+          "never queries or simulates consumption in browser preview",
+          "offers no version default and submits exactly the User-chosen older artifact",
+          "prepares only the selected exact version and leaves worker confirmation separate",
+          "retains uncertain selection through navigation and recovers the originating project receipt",
+          "does not retire absent receipts while native mutation may still be running",
+          "retries the original preparation unchanged after unmount",
+          "does not convert restored consumption history into a live owner or a second repository",
+          "ignores late project reads and artifact pages after navigation",
+          "withdraws the original pin instead of a newest-version guess",
+          "never exposes an advance retry for terminal native uncertainty",
+          "retries lost acknowledgment controls with their original IDs and revisions",
+          "does not offer worker review from an impossible Ready reply",
+          "announces preparation transitions without repeating stable polling or moving focus",
+          "names each edge and repeated input action for its assignments"
+        ],
+        "apps/desktop/src/dependency-inputs-validation.test.ts": [
+          "accepts selected, withdrawn and invalidated original receipts",
+          "rejects changed exact commands, wrong provenance and execution claims",
+          "rejects unknown keys and malformed enum objects",
+          "keeps old selected version valid when a newer publication exists",
+          "rejects missing or rolled-back previously authenticated edge heads",
+          "requires pinned contiguous artifact pages without alias or duplicate entries",
+          "rejects wrong project and unjustified current selection",
+          "keeps terminal absence distinct from unseen or in-flight attempts",
+          "rejects history-to-live resurrection and sticky Stop rollback",
+          "requires exact owner request and private pending acknowledgment state",
+          "accepts only the original bounded retry receipt",
+          "rejects same-revision owner changes and relabelled original physical identity",
+          "requires a genuinely newer immutable source for a newer selection revision",
+          "accepts only a complete original Ready repository",
+          "rejects Ready with incomplete, historical or mismatched consumption",
+          "rejects Ready with Stop, unresolved acknowledgments or terminal uncertainty",
+          "preserves plan title LF, TAB and Unicode without weakening identifiers",
+          "rejects blank, overlong and prohibited-control plan titles"
+        ],
+        "apps/desktop/src/dependency-inputs-api.test.ts": [
+          "uses only exact typed commands and no path/config/native authority fields",
+          "rejects every effect/read endpoint in browser preview"
+        ],
+        "apps/desktop/src/dependency-inputs-wire.test.ts": [
+          "preserves approved plan titles including LF, TAB and Unicode",
+          "authenticates the exact older selected version against a newer published page",
+          "accepts the actual live Prepared consumption and final owner-ended transition",
+          "retains exact consumed history after authenticated withdrawal without granting readiness"
+        ]
+      }
+    },
+    "checks": {
+      "strictDesktopAllTargetsAllFeaturesClippy": true,
+      "wholeCopyFmt": true,
+      "typescript": true,
+      "sourceHashesUnchangedDuringChecks": 51
+    },
+    "failures": [],
+    "postCheckChanges": [
+      "Only docs/dependency-inputs-desktop.md verification paragraph updated after checks; tested bytes retained separately."
+    ],
+    "limitations": [
+      "No actual full desktop native bridge, packaged GUI, APFS, Keychain, provider or model run.",
+      "Entry control/lifetime tests are synthetic; exact core wire comes from encrypted Store with synthetic mounted backend.",
+      "First-use preparation only; later mid-work dependency refresh remains pending.",
+      "No execution or qualification authority comes from receipt/history; executionAvailable remains false."
+    ],
+    "handles": [
+      {
+        "session": 84731,
+        "exitCode": 0
+      },
+      {
+        "session": 64085,
+        "exitCode": 0
+      }
+    ],
+    "heavyLease": "Released; all owned handles terminal; no queued commands."
+  }
+}

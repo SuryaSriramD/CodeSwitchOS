@@ -1,0 +1,144 @@
+{
+  "recordedAt": "2026-09-16T19:30:38.200053+00:00",
+  "handoff": "/tmp/codeswitchos-history-context-hash-handoff-20260917.json",
+  "handoffSha256": "de6f3faadec0ef79af7b659fe73431cec73df96508844ded97ec3638c7f82a2a",
+  "patch": {
+    "path": "/private/tmp/codeswitchos-history-context-hash-final-20260917.patch",
+    "sha256": "42460b0ad09fd261b71606ea96be38d512d7264b3f8c76048bb95a4714da6c85",
+    "bytes": 133850
+  },
+  "integratedFiles": [
+    {
+      "path": "apps/desktop/src/project-history-validation.ts",
+      "sha256": "22bb5ac9f9f94030e6cc6308a7e2e4ef27887264cf6898ebd3ded2b8bc46b53a",
+      "bytes": 20180,
+      "baseSha256": "39a9122d97806827bcad92ed04c64abee992fe0565cb49874ad29685cf7b38eb",
+      "new": false
+    },
+    {
+      "path": "apps/desktop/src/ImportedHistoryContext.test.tsx",
+      "sha256": "acb6ff4246ff38adf8cc50a03f51ad0bc67f3046cf4b8fa4ef8873c19a326cb3",
+      "bytes": 4715,
+      "baseSha256": "9af9d02d37547f367890f26b020d0e066d3222182a7ba641909212e48e480120",
+      "new": false
+    },
+    {
+      "path": "apps/desktop/src/history-context-wire.test.tsx",
+      "sha256": "f3858a7e2d5201c507042ab93eb1f315ff2428c2a0d5730b40b900a27edfa170",
+      "bytes": 7078,
+      "baseSha256": null,
+      "new": true
+    },
+    {
+      "path": "apps/desktop/src/fixtures/history-context-wire.json",
+      "sha256": "4719123fc711bcd2ed19022aa7281eabcd46621c5e315a40cd79c3e60bc14c72",
+      "bytes": 112959,
+      "baseSha256": null,
+      "new": true
+    },
+    {
+      "path": "docs/selected-history-desktop.md",
+      "sha256": "214c65cfbe689c9743d5fe5b13701fbcdbd6543f33d0e5194a829ead57266f88",
+      "bytes": 10233,
+      "baseSha256": "70cd785cb44ab9dfbc0edb6584286682dc5e75b9fd8ca149f3f1816bf883c7fe",
+      "new": false
+    }
+  ],
+  "allPostMergeHashesMatch": true,
+  "checks": {
+    "oldValidatorProof": {
+      "handle": 44739,
+      "exitCode": 1,
+      "expectedFailure": true,
+      "compiledCasesRejected": 3,
+      "noPlanPassed": 1,
+      "skipped": 10
+    },
+    "fixedFocused": {
+      "handle": 46698,
+      "exitCode": 0,
+      "passed": 66,
+      "files": 6,
+      "newActualWireAndComponentTests": 14,
+      "seconds": 85.93,
+      "maxWorkers": 1,
+      "command": "pnpm_config_verify_deps_before_run=warn pnpm --filter @codeswitchos/desktop exec vitest run src/history-context-wire.test.tsx src/project-history-validation.test.ts src/ImportedHistoryContext.test.tsx src/ProjectHistory.test.tsx src/project-history-api.test.ts src/project-history-file.test.ts src/ContextPreview.test.tsx --maxWorkers=1",
+      "note": "The optional project-history-file.test.ts argument does not exist; Vitest matched six actual files. No seventh suite is claimed."
+    },
+    "typeScript": {
+      "handle": 56532,
+      "exitCode": 0,
+      "command": "pnpm_config_verify_deps_before_run=warn pnpm --filter @codeswitchos/desktop exec tsc --noEmit"
+    },
+    "sourceStableDuringFinalChecks": true,
+    "allHandlesTerminal": true,
+    "patchAppliesToMain": true
+  },
+  "producerFixture": {
+    "output": {
+      "path": "/private/tmp/codeswitchos-history-context-wire-20260917.json",
+      "sha256": "4719123fc711bcd2ed19022aa7281eabcd46621c5e315a40cd79c3e60bc14c72",
+      "bytes": 112959
+    },
+    "generationResult": {
+      "path": "/private/tmp/codeswitchos-history-context-wire-generator-result-20260917.json",
+      "sha256": "63a4373b26dadd2c7004a6d87319997819ff6fd5a9736988bc519efbaa4e4ce9",
+      "bytes": 846
+    },
+    "inputs": {
+      "path": "/private/tmp/codeswitchos-history-context-wire-generator-inputs-20260917.json",
+      "sha256": "8dfcedc38ab48b895909827916dd204991c08e5f8e41676961271bdbc64db2db",
+      "bytes": 640
+    },
+    "generator": {
+      "path": "/private/tmp/codeswitchos-history-context-wire-generator-20260917.rs",
+      "sha256": "626439491952fe097ef170666b04169c1408023aa4dd48ae484269034599464f",
+      "bytes": 2640
+    },
+    "actualServiceGeneratorTestsPassed": 1,
+    "auditRustDiffExcludedFromPatch": true
+  },
+  "nativeFailureEvidence": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/history-native-ui-attempt2-20260917.json",
+    "sha256": "3a4f044afb596a1fc874fa0eca927e173f6ad973a6080a3a27ec028d043a35fb",
+    "bytes": 4976
+  },
+  "limitations": [
+    "No full suite/build or packaged native journey rerun in this follow-up.",
+    "Only frontend validation/test/fixture/documentation files owned; no compiler or shared schema changes.",
+    "Native gates remain2/17; no provider/model call.",
+    "Expected old-validator failure and initial assembled/native records remain unchanged."
+  ],
+  "logs": [
+    {
+      "path": "/private/tmp/codeswitchos-history-context-old-validator-20260917.log",
+      "sha256": "e4a954ba7e54f8425f4a9b9e8f206a11ae759905138ae7c3572db2246da1ea42",
+      "bytes": 1739
+    },
+    {
+      "path": "/private/tmp/codeswitchos-history-context-fixed-focused-20260917.log",
+      "sha256": "b98354a292689f7e3da0988f5b9b211433a8bcde2fcb933cf7cadabb2585b56d",
+      "bytes": 395
+    },
+    {
+      "path": "/private/tmp/codeswitchos-history-context-typecheck-20260917.log",
+      "sha256": "4556eb4243a726c20e74f57a85391240e33523fc2f82dd73c3793fa7b0793083",
+      "bytes": 116
+    },
+    {
+      "path": "/private/tmp/codeswitchos-history-context-wire-generator-20260917.log",
+      "sha256": "6868fb037252a6d934521c9207569f725082fa4516342a6af209614e4f6454d1",
+      "bytes": 1060
+    },
+    {
+      "path": "/private/tmp/codeswitchos-history-context-hash-initial-patch-check-20260917.log",
+      "sha256": "4a2561195b053a994bf976b41fc3b45adfd6fe4d5507b7ca1645c40561ee44d5",
+      "bytes": 239
+    },
+    {
+      "path": "/private/tmp/codeswitchos-history-context-hash-final-patch-check-20260917.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ]
+}

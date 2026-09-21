@@ -1,0 +1,2829 @@
+{
+  "schemaVersion": 1,
+  "component": "Read-only saved application-run desktop history",
+  "createdAt": "2026-09-17T17:15:50.094338+00:00",
+  "root": "/tmp/codeswitchos-parallel-20260916-preview/application-run-desktop",
+  "status": "verified-component-awaiting-root-integration",
+  "ownedFileCount": 20,
+  "owned": [
+    {
+      "path": "apps/desktop/src-tauri/src/integration_application_runs.rs",
+      "baseSha256": null,
+      "sha256": "7e28a344b06f5ec41be485ddc707c5360784999409eaae650c5770ee1fd46feb",
+      "bytes": 17322,
+      "testedSha256": "7e28a344b06f5ec41be485ddc707c5360784999409eaae650c5770ee1fd46feb",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src-tauri/src/integration_application_runs.rs",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_application_runs_types.rs",
+      "baseSha256": null,
+      "sha256": "3d1c7b8977f387a37acaff689cc29b1b0b5cba3f3678f080b44d528b0bdecf07",
+      "bytes": 11621,
+      "testedSha256": "3d1c7b8977f387a37acaff689cc29b1b0b5cba3f3678f080b44d528b0bdecf07",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src-tauri/src/integration_application_runs_types.rs",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_application_runs_tests.rs",
+      "baseSha256": null,
+      "sha256": "deae090aa4a938aee1c7b9d05421abc19ad270ba923a3281c79d3a021f57c440",
+      "bytes": 45674,
+      "testedSha256": "deae090aa4a938aee1c7b9d05421abc19ad270ba923a3281c79d3a021f57c440",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src-tauri/src/integration_application_runs_tests.rs",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_application_reviews.rs",
+      "baseSha256": "83882fd4ac42e81509bea9df6960d61e3c88a7af70077b5a06e0a06a68456ad0",
+      "sha256": "b44593f1b3cbb4f14880eff4ad18166bea63aefbd96cd6dc73e95b756dc6ec42",
+      "bytes": 44409,
+      "testedSha256": "b44593f1b3cbb4f14880eff4ad18166bea63aefbd96cd6dc73e95b756dc6ec42",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src-tauri/src/integration_application_reviews.rs",
+      "currentMainBaseSha256": "83882fd4ac42e81509bea9df6960d61e3c88a7af70077b5a06e0a06a68456ad0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_application_reviews_types.rs",
+      "baseSha256": "d14092fda7fd91f14d4338b6019b8ac7f2dc961dba1008f2d22315e8131fc2ce",
+      "sha256": "790673d4166d314a17ed310eda52c124feeb2a05989cf4fdf371ac606f75feac",
+      "bytes": 8872,
+      "testedSha256": "790673d4166d314a17ed310eda52c124feeb2a05989cf4fdf371ac606f75feac",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src-tauri/src/integration_application_reviews_types.rs",
+      "currentMainBaseSha256": "d14092fda7fd91f14d4338b6019b8ac7f2dc961dba1008f2d22315e8131fc2ce"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "baseSha256": "291b6204e80572e5535cd46d9078dd8a3ee4caa68c1f90e799c73338494b6771",
+      "sha256": "d97a8a5f777ba6e4ba2ce08bab831d81275a0644c8165e102f438ec685bb9295",
+      "bytes": 43804,
+      "testedSha256": "d97a8a5f777ba6e4ba2ce08bab831d81275a0644c8165e102f438ec685bb9295",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src-tauri/src/lib.rs",
+      "currentMainBaseSha256": "291b6204e80572e5535cd46d9078dd8a3ee4caa68c1f90e799c73338494b6771"
+    },
+    {
+      "path": "packages/shared/src/application-runs.ts",
+      "baseSha256": null,
+      "sha256": "5535e73357a21fac2ca3dc4a3119134f2101a04d2971a81d5e1d89bf0163eaed",
+      "bytes": 5024,
+      "testedSha256": "5535e73357a21fac2ca3dc4a3119134f2101a04d2971a81d5e1d89bf0163eaed",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/packages/shared/src/application-runs.ts",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "packages/shared/src/application-reviews.ts",
+      "baseSha256": "e1340c83869277f21db957e5deb097c5698c0c4790f4db8690edc76eef7edf18",
+      "sha256": "9428106844785efe37c7bb67d149e98f9656ae25149122d297fac07dfed3b5ad",
+      "bytes": 6132,
+      "testedSha256": "9428106844785efe37c7bb67d149e98f9656ae25149122d297fac07dfed3b5ad",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/packages/shared/src/application-reviews.ts",
+      "currentMainBaseSha256": "e1340c83869277f21db957e5deb097c5698c0c4790f4db8690edc76eef7edf18"
+    },
+    {
+      "path": "apps/desktop/src/application-reviews-api.ts",
+      "baseSha256": "a2ed6dbe43791d383296c0f1931aec9626a1903653d78846373d75eb1e150f95",
+      "sha256": "cf55881c65852dfb34586dfc127d3cc83782436bf4997a3456a4fd014c5b0867",
+      "bytes": 1935,
+      "testedSha256": "cf55881c65852dfb34586dfc127d3cc83782436bf4997a3456a4fd014c5b0867",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src/application-reviews-api.ts",
+      "currentMainBaseSha256": "a2ed6dbe43791d383296c0f1931aec9626a1903653d78846373d75eb1e150f95"
+    },
+    {
+      "path": "apps/desktop/src/application-reviews-api.test.ts",
+      "baseSha256": "fcf84341553e24ad1e45de888b84aa3acc685afc2785ac2ce1c1727236d412c5",
+      "sha256": "5d40fc985223db9cabbcfdcdb7e970282483f089a93d10acf76fd7afb2a505ec",
+      "bytes": 5100,
+      "testedSha256": "5d40fc985223db9cabbcfdcdb7e970282483f089a93d10acf76fd7afb2a505ec",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src/application-reviews-api.test.ts",
+      "currentMainBaseSha256": "fcf84341553e24ad1e45de888b84aa3acc685afc2785ac2ce1c1727236d412c5"
+    },
+    {
+      "path": "apps/desktop/src/ApplicationRunHistory.tsx",
+      "baseSha256": null,
+      "sha256": "16b6239866cb1c05d96b2a4bfa9bde065d4b80069ec87eabe1325e671735a615",
+      "bytes": 21800,
+      "testedSha256": "16b6239866cb1c05d96b2a4bfa9bde065d4b80069ec87eabe1325e671735a615",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src/ApplicationRunHistory.tsx",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/ApplicationRunHistory.test.tsx",
+      "baseSha256": null,
+      "sha256": "f5e41dee87c9e23829fb95ecf4b08abf4914f89117568135bc9560f016572e19",
+      "bytes": 22591,
+      "testedSha256": "f5e41dee87c9e23829fb95ecf4b08abf4914f89117568135bc9560f016572e19",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src/ApplicationRunHistory.test.tsx",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/application-runs-validation.ts",
+      "baseSha256": null,
+      "sha256": "5b44fee6696093a340f27892892d3a837f4afb37721753ab9da991d0e4acea18",
+      "bytes": 17652,
+      "testedSha256": "5b44fee6696093a340f27892892d3a837f4afb37721753ab9da991d0e4acea18",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src/application-runs-validation.ts",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/application-runs-validation.test.ts",
+      "baseSha256": null,
+      "sha256": "8b0b697239a7fd5cb474f994ca2c36d76f1839a54f676a592ac9c92158adab8a",
+      "bytes": 9368,
+      "testedSha256": "8b0b697239a7fd5cb474f994ca2c36d76f1839a54f676a592ac9c92158adab8a",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src/application-runs-validation.test.ts",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/application-runs-wire.test.ts",
+      "baseSha256": null,
+      "sha256": "ef3d9c14cb1e4f5a1ac5bfd64853dba4aa23fdf715628c93137c8e1804c985ad",
+      "bytes": 3448,
+      "testedSha256": "ef3d9c14cb1e4f5a1ac5bfd64853dba4aa23fdf715628c93137c8e1804c985ad",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src/application-runs-wire.test.ts",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/IntegrationApplicationReviews.tsx",
+      "baseSha256": "9411e1a38bd2731ca1b3cddfc45a9ba62dd65d18a7ab355e623a02be089130f5",
+      "sha256": "0ebe5f1d182e9bf5c4958b3720e231d501152acfaa687e5d08b6220651ca1f64",
+      "bytes": 30562,
+      "testedSha256": "0ebe5f1d182e9bf5c4958b3720e231d501152acfaa687e5d08b6220651ca1f64",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src/IntegrationApplicationReviews.tsx",
+      "currentMainBaseSha256": "9411e1a38bd2731ca1b3cddfc45a9ba62dd65d18a7ab355e623a02be089130f5"
+    },
+    {
+      "path": "apps/desktop/src/IntegrationApplicationReviews.test.tsx",
+      "baseSha256": "64cab9feaceaa3a84f2bdc5357871ed8eda19ae0828a7cb7d69830540d1f7e16",
+      "sha256": "6f84b8783495fa87c43caf55c3f5bb8755c139b3099bcb5ee15386a6361e441d",
+      "bytes": 40199,
+      "testedSha256": "6f84b8783495fa87c43caf55c3f5bb8755c139b3099bcb5ee15386a6361e441d",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src/IntegrationApplicationReviews.test.tsx",
+      "currentMainBaseSha256": "64cab9feaceaa3a84f2bdc5357871ed8eda19ae0828a7cb7d69830540d1f7e16"
+    },
+    {
+      "path": "apps/desktop/src-tauri/fixtures/application-run-core-wire.json",
+      "baseSha256": null,
+      "sha256": "8291eb42c7c4aa77615cd73f684ba7c758db6e2304648dbdadef29216ff28dc6",
+      "bytes": 143924,
+      "testedSha256": "8291eb42c7c4aa77615cd73f684ba7c758db6e2304648dbdadef29216ff28dc6",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src-tauri/fixtures/application-run-core-wire.json",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/application-run-desktop-wire.json",
+      "baseSha256": null,
+      "sha256": "4fe9e3f3181131257903685c35fff81e992485de553dd18d732bcaa1ecf8f0c0",
+      "bytes": 198532,
+      "testedSha256": "4fe9e3f3181131257903685c35fff81e992485de553dd18d732bcaa1ecf8f0c0",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/apps/desktop/src/__fixtures__/application-run-desktop-wire.json",
+      "currentMainBaseSha256": null
+    },
+    {
+      "path": "docs/application-run-desktop.md",
+      "baseSha256": null,
+      "sha256": "8cd9bba39285a5ee58c1a2d91a743bbd3f7618fb0c0a62a7685f482a31427dee",
+      "bytes": 6399,
+      "testedSha256": "62ddf4d018131181e3f3ae73ce48a319bd23484350fbdbe532abe2a07f01e13c",
+      "snapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917/docs/application-run-desktop.md",
+      "currentMainBaseSha256": null
+    }
+  ],
+  "sourceSnapshot": "/tmp/codeswitchos-application-run-desktop-final-source-20260917",
+  "patch": {
+    "path": "/tmp/codeswitchos-application-run-desktop-handoff-20260917.patch",
+    "sha256": "0054c5a49a11199cc38e4c19143783d3b2d10ed3059676a0343405b88e6c07ea",
+    "bytes": 542844
+  },
+  "verification": {
+    "nativeDistinctPasses": 51,
+    "nativeFinalSourcePasses": 12,
+    "nativeCarriedPasses": 39,
+    "nativeRuns": [
+      {
+        "attempt": 1,
+        "group": "application-runs",
+        "count": 12,
+        "names": [
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_abandoned_await_keeps_original_worker_permits_and_lock",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_authenticates_saved_review_even_when_journal_absent",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_exact_read_retry_keeps_original_pins_and_stop",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_full_history_comparison_detects_same_counter_changes",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_maps_actual_core_wire_without_restoring_authority",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_maximum_escaped_step_pages_fit_twenty_mib",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_original_history_pin_and_core_generation_are_required",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_preserves_actual_mode_domain_and_execute_toggles",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_preserves_decimal_u64_identities",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_preserves_synthetic_independent_observation_slot",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_rejects_unknown_or_conflicting_step_schema",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_requires_every_nullable_claim_and_observation_field"
+        ],
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-application-runs.log",
+          "sha256": "f0fb9ebd2c69c01292afb0866577733dd2a4b7073cbf5264e6747f44b1ba67f5",
+          "bytes": 3674
+        }
+      },
+      {
+        "attempt": 1,
+        "group": "saved-reviews",
+        "count": 16,
+        "names": [
+          "integration_candidates::application_reviews::tests::saved_review_desktop_cached_classification_is_frozen_and_new_id_observes_again",
+          "integration_candidates::application_reviews::tests::saved_review_desktop_deadline_and_request_bounds_never_rearm",
+          "integration_candidates::application_reviews::tests::saved_review_desktop_deadline_atomic_before_stop_reply_confirms_sticky_stop_once",
+          "integration_candidates::application_reviews::tests::saved_review_desktop_decimal_identity_mapping_preserves_full_u64",
+          "integration_candidates::application_reviews::tests::saved_review_desktop_history_shutdown_between_preflight_and_registration_rejects_original_read",
+          "integration_candidates::application_reviews::tests::saved_review_desktop_inspection_reports_actual_missing_blob_without_resume",
+          "integration_candidates::application_reviews::tests::saved_review_desktop_lost_prepare_reply_retains_exact_single_original_sample",
+          "integration_candidates::application_reviews::tests::saved_review_desktop_page_limit_covers_worst_case_escaped_metadata_shape",
+          "integration_candidates::application_reviews::tests::saved_review_desktop_read_identity_and_stop_do_not_wait_for_data_lock",
+          "integration_candidates::application_reviews::tests::saved_review_desktop_real_blob_failure_retry_preserves_original_sample",
+          "integration_candidates::application_reviews::tests::saved_review_desktop_real_encrypted_prepare_reopen_classify_and_wire_roundtrip",
+          "integration_candidates::application_reviews::tests::saved_review_desktop_restart_history_and_cursor_are_data_only_and_core_bound",
+          "integration_candidates::application_reviews::tests::saved_review_desktop_shutdown_atomic_before_read_stop_reply_confirms_sticky_stop_once",
+          "integration_candidates::application_reviews::tests::saved_review_desktop_stop_before_runtime_capture_is_independent_and_idempotent",
+          "integration_candidates::application_reviews::tests::saved_review_desktop_stopped_incomplete_history_never_restores_owner",
+          "integration_candidates::application_reviews::tests::saved_review_desktop_worker_reservations_survive_until_actual_work_drops"
+        ],
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      {
+        "attempt": 1,
+        "group": "candidates",
+        "count": 23,
+        "names": [
+          "integration_candidates::tests::abandoned_destination_await_keeps_actual_worker_reservations_until_exit",
+          "integration_candidates::tests::actual_core_request_roundtrips_through_native_ipc_without_relabeling",
+          "integration_candidates::tests::actual_destination_wire_requests_bind_native_pages_to_the_original_candidate",
+          "integration_candidates::tests::completed_owner_can_never_be_restarted_by_retry",
+          "integration_candidates::tests::destination_cannot_displace_original_creation_or_another_in_progress_read",
+          "integration_candidates::tests::destination_ipc_never_accepts_a_renderer_path_or_duplicate_identity",
+          "integration_candidates::tests::destination_page_requires_candidate_merge_and_observation_identity",
+          "integration_candidates::tests::destination_shutdown_reaches_the_original_in_progress_observation",
+          "integration_candidates::tests::destination_stop_after_terminal_read_does_not_create_a_sample",
+          "integration_candidates::tests::destination_stop_bypasses_read_and_sample_locks_and_uses_exact_original_token",
+          "integration_candidates::tests::destination_stop_is_registered_before_background_work_can_begin",
+          "integration_candidates::tests::duplicate_inspection_identity_fields_are_rejected",
+          "integration_candidates::tests::flat_inspection_request_accepts_only_exact_identity_and_page_fields",
+          "integration_candidates::tests::inspection_cannot_displace_an_unresolved_creation",
+          "integration_candidates::tests::inspection_is_single_flight_and_shutdown_cancels_construction_token",
+          "integration_candidates::tests::metadata_counting_rejects_oversized_and_escaped_input_without_payload_buffer",
+          "integration_candidates::tests::native_saved_summary_keeps_actual_core_receipt_and_remains_inert",
+          "integration_candidates::tests::original_request_is_retained_under_originating_project",
+          "integration_candidates::tests::read_lane_releases_after_error_without_buffering_requests",
+          "integration_candidates::tests::retry_requires_the_exact_retained_request_and_one_pending_ack",
+          "integration_candidates::tests::shutdown_stops_all_original_tokens_and_does_not_clear_retained_summaries",
+          "integration_candidates::tests::stop_reaches_original_token_even_when_retry_mailbox_is_full",
+          "integration_candidates::tests::stop_then_finish_is_terminal_without_claiming_saved_result"
+        ],
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      {
+        "attempt": 2,
+        "group": "application-runs",
+        "count": 12,
+        "names": [
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_abandoned_await_keeps_original_worker_permits_and_lock",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_authenticates_saved_review_even_when_journal_absent",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_exact_read_retry_keeps_original_pins_and_stop",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_full_history_comparison_detects_same_counter_changes",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_maps_actual_core_wire_without_restoring_authority",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_maximum_escaped_step_pages_fit_twenty_mib",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_original_history_pin_and_core_generation_are_required",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_preserves_actual_mode_domain_and_execute_toggles",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_preserves_decimal_u64_identities",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_preserves_synthetic_independent_observation_slot",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_rejects_unknown_or_conflicting_step_schema",
+          "integration_candidates::application_reviews::runs::tests::application_run_desktop_requires_every_nullable_claim_and_observation_field"
+        ],
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-application-runs.log",
+          "sha256": "7644433621cd3e3483e7016fdd7792077e111f09556a11ccd7ee9fca72a83d1d",
+          "bytes": 2362
+        }
+      }
+    ],
+    "nativePassByName": {
+      "integration_candidates::application_reviews::runs::tests::application_run_desktop_abandoned_await_keeps_original_worker_permits_and_lock": {
+        "attempt": 2,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v3-20260917.json",
+          "sha256": "47f3952e9807c1679c76d9d24a139c742f0a6bd8cd98bb201c11444211733d33"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-application-runs.log",
+          "sha256": "7644433621cd3e3483e7016fdd7792077e111f09556a11ccd7ee9fca72a83d1d",
+          "bytes": 2362
+        }
+      },
+      "integration_candidates::application_reviews::runs::tests::application_run_desktop_authenticates_saved_review_even_when_journal_absent": {
+        "attempt": 2,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v3-20260917.json",
+          "sha256": "47f3952e9807c1679c76d9d24a139c742f0a6bd8cd98bb201c11444211733d33"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-application-runs.log",
+          "sha256": "7644433621cd3e3483e7016fdd7792077e111f09556a11ccd7ee9fca72a83d1d",
+          "bytes": 2362
+        }
+      },
+      "integration_candidates::application_reviews::runs::tests::application_run_desktop_exact_read_retry_keeps_original_pins_and_stop": {
+        "attempt": 2,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v3-20260917.json",
+          "sha256": "47f3952e9807c1679c76d9d24a139c742f0a6bd8cd98bb201c11444211733d33"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-application-runs.log",
+          "sha256": "7644433621cd3e3483e7016fdd7792077e111f09556a11ccd7ee9fca72a83d1d",
+          "bytes": 2362
+        }
+      },
+      "integration_candidates::application_reviews::runs::tests::application_run_desktop_full_history_comparison_detects_same_counter_changes": {
+        "attempt": 2,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v3-20260917.json",
+          "sha256": "47f3952e9807c1679c76d9d24a139c742f0a6bd8cd98bb201c11444211733d33"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-application-runs.log",
+          "sha256": "7644433621cd3e3483e7016fdd7792077e111f09556a11ccd7ee9fca72a83d1d",
+          "bytes": 2362
+        }
+      },
+      "integration_candidates::application_reviews::runs::tests::application_run_desktop_maps_actual_core_wire_without_restoring_authority": {
+        "attempt": 2,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v3-20260917.json",
+          "sha256": "47f3952e9807c1679c76d9d24a139c742f0a6bd8cd98bb201c11444211733d33"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-application-runs.log",
+          "sha256": "7644433621cd3e3483e7016fdd7792077e111f09556a11ccd7ee9fca72a83d1d",
+          "bytes": 2362
+        }
+      },
+      "integration_candidates::application_reviews::runs::tests::application_run_desktop_maximum_escaped_step_pages_fit_twenty_mib": {
+        "attempt": 2,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v3-20260917.json",
+          "sha256": "47f3952e9807c1679c76d9d24a139c742f0a6bd8cd98bb201c11444211733d33"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-application-runs.log",
+          "sha256": "7644433621cd3e3483e7016fdd7792077e111f09556a11ccd7ee9fca72a83d1d",
+          "bytes": 2362
+        }
+      },
+      "integration_candidates::application_reviews::runs::tests::application_run_desktop_original_history_pin_and_core_generation_are_required": {
+        "attempt": 2,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v3-20260917.json",
+          "sha256": "47f3952e9807c1679c76d9d24a139c742f0a6bd8cd98bb201c11444211733d33"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-application-runs.log",
+          "sha256": "7644433621cd3e3483e7016fdd7792077e111f09556a11ccd7ee9fca72a83d1d",
+          "bytes": 2362
+        }
+      },
+      "integration_candidates::application_reviews::runs::tests::application_run_desktop_preserves_actual_mode_domain_and_execute_toggles": {
+        "attempt": 2,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v3-20260917.json",
+          "sha256": "47f3952e9807c1679c76d9d24a139c742f0a6bd8cd98bb201c11444211733d33"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-application-runs.log",
+          "sha256": "7644433621cd3e3483e7016fdd7792077e111f09556a11ccd7ee9fca72a83d1d",
+          "bytes": 2362
+        }
+      },
+      "integration_candidates::application_reviews::runs::tests::application_run_desktop_preserves_decimal_u64_identities": {
+        "attempt": 2,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v3-20260917.json",
+          "sha256": "47f3952e9807c1679c76d9d24a139c742f0a6bd8cd98bb201c11444211733d33"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-application-runs.log",
+          "sha256": "7644433621cd3e3483e7016fdd7792077e111f09556a11ccd7ee9fca72a83d1d",
+          "bytes": 2362
+        }
+      },
+      "integration_candidates::application_reviews::runs::tests::application_run_desktop_preserves_synthetic_independent_observation_slot": {
+        "attempt": 2,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v3-20260917.json",
+          "sha256": "47f3952e9807c1679c76d9d24a139c742f0a6bd8cd98bb201c11444211733d33"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-application-runs.log",
+          "sha256": "7644433621cd3e3483e7016fdd7792077e111f09556a11ccd7ee9fca72a83d1d",
+          "bytes": 2362
+        }
+      },
+      "integration_candidates::application_reviews::runs::tests::application_run_desktop_rejects_unknown_or_conflicting_step_schema": {
+        "attempt": 2,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v3-20260917.json",
+          "sha256": "47f3952e9807c1679c76d9d24a139c742f0a6bd8cd98bb201c11444211733d33"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-application-runs.log",
+          "sha256": "7644433621cd3e3483e7016fdd7792077e111f09556a11ccd7ee9fca72a83d1d",
+          "bytes": 2362
+        }
+      },
+      "integration_candidates::application_reviews::runs::tests::application_run_desktop_requires_every_nullable_claim_and_observation_field": {
+        "attempt": 2,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v3-20260917.json",
+          "sha256": "47f3952e9807c1679c76d9d24a139c742f0a6bd8cd98bb201c11444211733d33"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-application-runs.log",
+          "sha256": "7644433621cd3e3483e7016fdd7792077e111f09556a11ccd7ee9fca72a83d1d",
+          "bytes": 2362
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_cached_classification_is_frozen_and_new_id_observes_again": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_deadline_and_request_bounds_never_rearm": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_deadline_atomic_before_stop_reply_confirms_sticky_stop_once": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_decimal_identity_mapping_preserves_full_u64": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_history_shutdown_between_preflight_and_registration_rejects_original_read": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_inspection_reports_actual_missing_blob_without_resume": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_lost_prepare_reply_retains_exact_single_original_sample": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_page_limit_covers_worst_case_escaped_metadata_shape": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_read_identity_and_stop_do_not_wait_for_data_lock": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_real_blob_failure_retry_preserves_original_sample": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_real_encrypted_prepare_reopen_classify_and_wire_roundtrip": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_restart_history_and_cursor_are_data_only_and_core_bound": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_shutdown_atomic_before_read_stop_reply_confirms_sticky_stop_once": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_stop_before_runtime_capture_is_independent_and_idempotent": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_stopped_incomplete_history_never_restores_owner": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::application_reviews::tests::saved_review_desktop_worker_reservations_survive_until_actual_work_drops": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+          "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+          "bytes": 3260
+        }
+      },
+      "integration_candidates::tests::abandoned_destination_await_keeps_actual_worker_reservations_until_exit": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::actual_core_request_roundtrips_through_native_ipc_without_relabeling": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::actual_destination_wire_requests_bind_native_pages_to_the_original_candidate": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::completed_owner_can_never_be_restarted_by_retry": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::destination_cannot_displace_original_creation_or_another_in_progress_read": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::destination_ipc_never_accepts_a_renderer_path_or_duplicate_identity": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::destination_page_requires_candidate_merge_and_observation_identity": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::destination_shutdown_reaches_the_original_in_progress_observation": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::destination_stop_after_terminal_read_does_not_create_a_sample": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::destination_stop_bypasses_read_and_sample_locks_and_uses_exact_original_token": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::destination_stop_is_registered_before_background_work_can_begin": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::duplicate_inspection_identity_fields_are_rejected": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::flat_inspection_request_accepts_only_exact_identity_and_page_fields": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::inspection_cannot_displace_an_unresolved_creation": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::inspection_is_single_flight_and_shutdown_cancels_construction_token": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::metadata_counting_rejects_oversized_and_escaped_input_without_payload_buffer": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::native_saved_summary_keeps_actual_core_receipt_and_remains_inert": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::original_request_is_retained_under_originating_project": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::read_lane_releases_after_error_without_buffering_requests": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::retry_requires_the_exact_retained_request_and_one_pending_ack": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::shutdown_stops_all_original_tokens_and_does_not_clear_retained_summaries": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::stop_reaches_original_token_even_when_retry_mailbox_is_full": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      },
+      "integration_candidates::tests::stop_then_finish_is_terminal_without_claiming_saved_result": {
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+          "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16"
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+          "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+          "bytes": 3364
+        }
+      }
+    },
+    "frontendDistinctPasses": 98,
+    "frontendFinalWirePasses": 3,
+    "frontendCarriedPasses": 95,
+    "frontendRuns": [
+      {
+        "attempt": 1,
+        "passed": 97,
+        "failed": 1,
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.log",
+          "sha256": "27855a24fa4ff1b706bb34c8654e2a6b30a2404599fe80af1b5dc8e9bbb612c6",
+          "bytes": 17503
+        }
+      },
+      {
+        "attempt": 2,
+        "passed": 3,
+        "failed": 0,
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt2-20260917-vitest.json",
+          "sha256": "64b8a9c873792ac817f4b69ffbf5103e22155ccb60e7eb4d76a429ba3c8ae4e2",
+          "bytes": 1894
+        },
+        "log": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt2-20260917-vitest.log",
+          "sha256": "409e6a7ae8458b481f0508018b23996fafd8820ff97619a23009db14c555c939",
+          "bytes": 905
+        }
+      }
+    ],
+    "frontendPassByName": [
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "independent history recovery lane ordering keeps page retry live when the primary page rejects",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "independent history recovery lane ordering keeps primary status live when its independent retry rejects",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "independent history recovery lane ordering keeps read-only original historical pages accessible after project navigation",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "independent history recovery lane ordering keeps status retry live when the primary status rejects",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "independent history recovery lane ordering recovers terminal step status while original hangs then reads its original cached page",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "native dependent-read status and Stop request shape sends only original request and readId for runClassify status and Stop",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "native dependent-read status and Stop request shape sends only original request and readId for runInspect status and Stop",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "native dependent-read status and Stop request shape sends only original request and readId for runSteps status and Stop",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller accepts the original page first and retires an unresolved recovery lane",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller does not infer original page completion from failed page recovery",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller does not settle an unresolved original from absent native status",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller keeps comparison explicit and shows frozen Unknown results without resume authority",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller keeps local Stop intent after a failed reply and retries the same original identity",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller performs no automatic reads and refuses browser preview",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller recovers a never-settling initial read independently and ignores its late failure",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller recovers status through one independent retry while the first status hangs",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller recovers the exact cached step page while its original reply never settles",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller renders safe timestamps outside Date range as exact Unix milliseconds",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller renders unobserved claims without inferring whether effects happened",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller retains original read identity through navigation and remount without automatic restart",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller retires late original success and finally without regressing newer native state",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller retries a never-settling original Stop independently and ignores its late error",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller returns focus to a stable heading when the selected history closes",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller shows authenticated no-run history without inferring owner settlement",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller shows missing retained blobs as incomplete inspection",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller shows original identity and retained journal facts only after explicit selection",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "ApplicationRunHistory.test.tsx",
+        "name": "original application history controller shows unavailable historical slots without dropping their sequence",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery ignores late original classify page failure and finally during the next page",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery ignores late original classify page success and finally during the next page",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery ignores late original open page failure and finally during the next page",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery ignores late original open page success and finally during the next page",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery recovers the exact classify page across navigation while its original reply never settles",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery recovers the exact open page across navigation while its original reply never settles",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery rejects a substituted classify recovery page while retaining the exact unresolved request",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery rejects a substituted open recovery page while retaining the exact unresolved request",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery settles from the original classify page and ignores late recovery failure during the next page",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery settles from the original classify page and ignores late recovery success during the next page",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery settles from the original open page and ignores late recovery failure during the next page",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery settles from the original open page and ignores late recovery success during the next page",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation does not close a settled preparation until its outstanding Stop reply settles",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation does not retire a newer saved receipt while its original owner remains retained",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation does not treat absence as settlement of an original Prepare that may still be queued",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation keeps Stop and the original card while Prepare reply is outstanding",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation late original failure cannot alter a newly requested review after proven terminal recovery",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation late original success and finally cannot release a newer exact retry",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation makes no automatic selection, history read, preparation or effect request",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation recovers a terminal native attempt while the original Prepare Promise never settles",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation rejects a substituted original reply without exposing its Ready state",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation requires native transport and a clean candidate",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation retains a failed original request across navigation and remount",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation retries an unconfirmed Stop on the same identity after a running status is recovered",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation retries only the retained original save and never repeats Prepare",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review application history entry offers explicit history for the exact discovered review without automatic journal reads",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery discards history completed after navigation and restarts discovery explicitly",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery discovers exact durable requests with no renderer preparation cache",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery holds fresh preparation while an original candidate creation is retained",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery inspects incomplete missing data without offering Ready metadata",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery keeps an in-flight original read during unmount and prevents a second read",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery late original read rejection preserves independently recovered terminal metadata",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery late original read success and finally cannot clear a newer page request",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery preserves a lost read across navigation and recovers its original readId without rereading",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery recovers a completed native read while the original read Promise never settles",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery recovers a frozen classification after a lost reply without observing twice",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery rejects a result from another read rather than presenting its metadata",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery renders the exact native Unix milliseconds outside the Date display range",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery retries an unconfirmed read Stop while preserving sticky local intent",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery shows incomplete and unreadable history without a resume or Ready control",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-reviews-api.test.ts",
+        "name": "read-only application run IPC adapter preserves original review and exact history/read/page pins in all six endpoints",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-reviews-api.test.ts",
+        "name": "read-only application run IPC adapter rejects every run read in browser preview without simulated history",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-reviews-api.test.ts",
+        "name": "saved application review IPC adapter preserves exact original requests for all owner and read operations",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-reviews-api.test.ts",
+        "name": "saved application review IPC adapter rejects every browser operation without fabricating records or readiness",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation accepts authentic saved review with no run and rejects a different original identity",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation accepts full safe timestamp range and rejects unsafe timestamps",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation accepts the actual mapped Rust actualStageObservationNotCommitted sample",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation accepts the actual mapped Rust claimSavedBeforeTokenEntry sample",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation accepts the actual mapped Rust completedDisplaceAndParents sample",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation accepts the actual mapped Rust completedExchangeAndAdd sample",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation accepts the actual mapped Rust enteredCallbackUncertainty sample",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation accepts the actual mapped Rust missingRetainedMetadataBlob sample",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation accepts the actual mapped Rust olderUnverifiableSlot sample",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation accepts the actual mapped Rust readyNoRun sample",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation accepts the actual mapped Rust reservedNoClaims sample",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation accepts the actual mapped Rust restartedDataOnlyHistory sample",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation accepts the actual mapped Rust stoppedActualObservationPersisted sample",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation keeps existing saved-review strict result tags separate",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation keeps synthetic independent observations but authenticates their own claim",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation keeps terminal evidence sticky against stale or contradictory read views",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation preserves 0640 and 0600 plus execute toggles instead of assuming 0644 or 0755",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation preserves full u64 decimal identities and rejects rounded numbers",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation preserves unavailable slots and rejects fabricated pending observations",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation rejects mismatched observation claims and invented directory ownership",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation rejects missing nullable fields while preserving explicit null",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation rejects missing sequence slots and unsupported unknown fields",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation rejects positive authority and false history counters",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-validation.test.ts",
+        "name": "application journal strict wire validation requires the full history token on every later read",
+        "attempt": 1,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+          "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+          "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+          "bytes": 38530
+        }
+      },
+      {
+        "suite": "application-runs-wire.test.ts",
+        "name": "actual encrypted journal to desktop Rust wire distinguishes claim-before-entry and actual unsaved observation without inventing durable effects",
+        "attempt": 2,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v3-20260917.json",
+          "sha256": "3ecbfd38164e111dc93cdd931a9496898189ee724f8e02fda424541d87f9df8e"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt2-20260917-vitest.json",
+          "sha256": "64b8a9c873792ac817f4b69ffbf5103e22155ccb60e7eb4d76a429ba3c8ae4e2",
+          "bytes": 1894
+        }
+      },
+      {
+        "suite": "application-runs-wire.test.ts",
+        "name": "actual encrypted journal to desktop Rust wire retains exact raw producer bytes and distinct native mapping provenance",
+        "attempt": 2,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v3-20260917.json",
+          "sha256": "3ecbfd38164e111dc93cdd931a9496898189ee724f8e02fda424541d87f9df8e"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt2-20260917-vitest.json",
+          "sha256": "64b8a9c873792ac817f4b69ffbf5103e22155ccb60e7eb4d76a429ba3c8ae4e2",
+          "bytes": 1894
+        }
+      },
+      {
+        "suite": "application-runs-wire.test.ts",
+        "name": "actual encrypted journal to desktop Rust wire retains observed created-directory metadata and honest created-path Unknown",
+        "attempt": 2,
+        "sourceCheckpoint": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v3-20260917.json",
+          "sha256": "3ecbfd38164e111dc93cdd931a9496898189ee724f8e02fda424541d87f9df8e"
+        },
+        "json": {
+          "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt2-20260917-vitest.json",
+          "sha256": "64b8a9c873792ac817f4b69ffbf5103e22155ccb60e7eb4d76a429ba3c8ae4e2",
+          "bytes": 1894
+        }
+      }
+    ],
+    "typescriptPassed": true,
+    "strictDesktopAllTargetsAllFeaturesPassed": true,
+    "wholeWorkspaceFmtPassed": true,
+    "nativeInputCountEachRun": 467,
+    "frontendInputCountEachRun": 890,
+    "allInputsUnchangedWithinEachRun": true,
+    "allHandlesTerminal": true
+  },
+  "retainedFailures": {
+    "nativeAttempt1": {
+      "report": {
+        "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917.json",
+        "sha256": "aeff45aac614b8e6bac115f18b1203e374d5574d07eeffeac30071e239e020fc",
+        "bytes": 145108
+      },
+      "functionalPasses": 51,
+      "strictExitCode": 101,
+      "diagnoses": [
+        "New RunHistory summary increased enum size; boxed only that new payload, wire unchanged.",
+        "Unused copied test Fixture.source field removed."
+      ],
+      "correction": {
+        "path": "/tmp/codeswitchos-application-run-desktop-native-v2-v3-20260917.patch",
+        "sha256": "dea252e36f5fafe12df20bf80afbb8579f16f84df2eac51a33d417a4a70e9e83",
+        "bytes": 1810
+      }
+    },
+    "frontendAttempt1": {
+      "report": {
+        "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-result.json",
+        "sha256": "5247ce2c9757493d4f9abdc9a0c650b6152b07d21860f767db259e985c3e922b",
+        "bytes": 233373
+      },
+      "passed": 97,
+      "failed": [
+        {
+          "attempt": 1,
+          "suite": "application-runs-wire.test.ts",
+          "name": "actual encrypted journal to desktop Rust wire retains exact raw producer bytes and distinct native mapping provenance",
+          "messages": [
+            "TypeError: The URL must be of scheme file\n    at Object.openSync (node:fs:556:5)\n    at readFileSync (node:fs:439:35)\n    at /private/tmp/codeswitchos-parallel-20260916-preview/application-run-desktop/apps/desktop/src/application-runs-wire.test.ts:10:17\n    at file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)"
+          ]
+        }
+      ],
+      "typescriptRan": false,
+      "correction": {
+        "path": "/tmp/codeswitchos-application-run-desktop-frontend-v2-v3-20260917.patch",
+        "sha256": "64653bff87defa7524feb16371ed0078a13b5c4b3ef0c2e312ae7b8e045cb099",
+        "bytes": 1300
+      }
+    }
+  },
+  "sourcePhases": {
+    "nativeTestedInitial": {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+      "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16",
+      "bytes": 3975
+    },
+    "nativeFinal": {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v3-20260917.json",
+      "sha256": "47f3952e9807c1679c76d9d24a139c742f0a6bd8cd98bb201c11444211733d33",
+      "bytes": 4561
+    },
+    "frontendInitial": {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+      "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1",
+      "bytes": 7843
+    },
+    "frontendFinal": {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v3-20260917.json",
+      "sha256": "3ecbfd38164e111dc93cdd931a9496898189ee724f8e02fda424541d87f9df8e",
+      "bytes": 8258
+    },
+    "documentationOnlyFinalDelta": {
+      "path": "/tmp/codeswitchos-application-run-desktop-doc-final-results-20260917.patch",
+      "sha256": "fedbf030d81d9d802ba1128ad8ccda4092ceb62fe5626cc9dcf3a7eafa01f957",
+      "bytes": 2824
+    }
+  },
+  "wireProvenance": {
+    "path": "/tmp/codeswitchos-application-run-desktop-wire-provenance-20260917.json",
+    "sha256": "98bbb487dad934b0fa0b1b6f2cadf1cdbaa251a07b6df0512db70b79c39769c0",
+    "bytes": 1774
+  },
+  "terminalSessions": [
+    {
+      "id": 5106,
+      "phase": "native1",
+      "exitCode": 101
+    },
+    {
+      "id": 40532,
+      "phase": "native2",
+      "exitCode": 0
+    },
+    {
+      "id": 19744,
+      "phase": "frontend1",
+      "exitCode": 1
+    },
+    {
+      "id": 50185,
+      "phase": "frontend2",
+      "exitCode": 0
+    }
+  ],
+  "heavyLeaseReleasedTo": "/root",
+  "historicalGeneratedObservations": [],
+  "upstreamBoundary": "Upstream producer and overlay receipts are retained by exact hash; their full transitive component histories are not requalified here.",
+  "evidence": [
+    {
+      "path": "/tmp/codeswitchos-application-journal-checkpoint-v2-20260917.json",
+      "sha256": "7d13ac1eea0c91d9c3bf7097b4c49753a7de85aa0dc3d3d91c9c0c69b16a4786",
+      "bytes": 20067
+    },
+    {
+      "path": "/tmp/codeswitchos-application-journal-checkpoint-v3-20260917.json",
+      "sha256": "3fcef48a1b190ae0ed4abfc985e9c0a02444bae59f3fc139735b434029cfae2d",
+      "bytes": 25613
+    },
+    {
+      "path": "/tmp/codeswitchos-application-journal-source-v2-20260917/crates/orchestrator/src/integration_application.rs",
+      "sha256": "71e9d3edf5edf2aa40ee075606e40d86dbe8d97dd6631c30ad1ab679101b2e76",
+      "bytes": 29498
+    },
+    {
+      "path": "/tmp/codeswitchos-application-journal-source-v2-20260917/crates/orchestrator/src/integration_application_ledger.rs",
+      "sha256": "4c17562c4c41766ff6178a290d2ffa4a9b3e064106edb045c1a8c70c9de8737e",
+      "bytes": 19612
+    },
+    {
+      "path": "/tmp/codeswitchos-application-journal-source-v2-20260917/crates/orchestrator/src/integration_application_review.rs",
+      "sha256": "0292f1ca9a97f28efcb1e99cbbf5bca5fa8e8186d8d86d4a794a5242598460aa",
+      "bytes": 31778
+    },
+    {
+      "path": "/tmp/codeswitchos-application-journal-source-v2-20260917/docs/integration-application-journal.md",
+      "sha256": "99b2b8fcf3fb37138b703d2c4499274f68cb99fc0493d1c94ff86a4d9d199e90",
+      "bytes": 8985
+    },
+    {
+      "path": "/tmp/codeswitchos-application-journal-source-v3-20260917/crates/orchestrator/src/integration_application.rs",
+      "sha256": "72ac4b12dfcdf2b0d6a6e6eca14db7349cd6b97196cf4daa6b63976fdf6b7225",
+      "bytes": 29352
+    },
+    {
+      "path": "/tmp/codeswitchos-application-journal-wire-handoff-20260917.json",
+      "sha256": "76c86c4c583e65521ce9f4f468145738a73d494a60becc48c6aa20833333bf3f",
+      "bytes": 2196
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-base-20260917.json",
+      "sha256": "3df1b54b6d3393be5ab04bb100587ae3eac0549268b5eb81368c352dc89de518",
+      "bytes": 105837
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-dependencies-20260917.json",
+      "sha256": "4e813e009f106359bf7b380d49b14626c906654a819da8b4ccd28bdcf686135e",
+      "bytes": 2857
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-design-review-v1-20260917.json",
+      "sha256": "8998fbc5e616127018b22e604a2d6740296c9a17f9b5e9037f1048ea94c3f8ea",
+      "bytes": 4769
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-design-v1-20260917.md",
+      "sha256": "c38c0ae5837f2ce9efa044bc684ecaa14813c0463eb309fa5918ee8c8a609e8d",
+      "bytes": 17123
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-doc-final-results-20260917.patch",
+      "sha256": "fedbf030d81d9d802ba1128ad8ccda4092ceb62fe5626cc9dcf3a7eafa01f957",
+      "bytes": 2824
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-doc-native-results-20260917.patch",
+      "sha256": "98a074d2b8cfbef714dbf10d58e9ff85b92f32472f8b6e7456bbb2332224b7b6",
+      "bytes": 1862
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-dynamic-reads-overlay-20260917.json",
+      "sha256": "96d24800333bc103149adbce8fcdd09f47d757852bb749e6f58068dcdc92e593",
+      "bytes": 8772
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-result.json",
+      "sha256": "5247ce2c9757493d4f9abdc9a0c650b6152b07d21860f767db259e985c3e922b",
+      "bytes": 233373
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.json",
+      "sha256": "0b959dcd6028dbaa4c5248ee7df8038ab74f096ba77713f50dca066c0b88de64",
+      "bytes": 38530
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-20260917-vitest.log",
+      "sha256": "27855a24fa4ff1b706bb34c8654e2a6b30a2404599fe80af1b5dc8e9bbb612c6",
+      "bytes": 17503
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt1-outcomes-20260917.json",
+      "sha256": "ce132c5da98039e10d6b233ab0ba030031ac070f1643bb5dc348a46732d64040",
+      "bytes": 14131
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt2-20260917-result.json",
+      "sha256": "9cf81e1ab3647b2ac0f71cdc4052d5ae9e85fc8e4979bc3cba0f964a365363c1",
+      "bytes": 222618
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt2-20260917-typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt2-20260917-vitest.json",
+      "sha256": "64b8a9c873792ac817f4b69ffbf5103e22155ccb60e7eb4d76a429ba3c8ae4e2",
+      "bytes": 1894
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-attempt2-20260917-vitest.log",
+      "sha256": "409e6a7ae8458b481f0508018b23996fafd8820ff97619a23009db14c555c939",
+      "bytes": 905
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v1-20260917.json",
+      "sha256": "5da899210fe1d71c8734b6eb8932914b382410afcc34106a6e63eea3bc1f3f10",
+      "bytes": 7374
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v2-20260917.json",
+      "sha256": "f627571d0574e2231a0c50e51164b25574fb7b26e8072dacbda64ae82e5225e1",
+      "bytes": 7843
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-checkpoint-v3-20260917.json",
+      "sha256": "3ecbfd38164e111dc93cdd931a9496898189ee724f8e02fda424541d87f9df8e",
+      "bytes": 8258
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-driver-v1-20260917.py",
+      "sha256": "b338db3609915e83bda3ff600b0a8a23a7fa0be05711dadf178a8638dc2db32d",
+      "bytes": 5144
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-inputs-v1-20260917.json",
+      "sha256": "355a1cf19a8056b96f4d0d3a97b8dfe8bc72cba4c6a3c6bb0cfb0df7db54197f",
+      "bytes": 110133
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-inputs-v2-20260917.json",
+      "sha256": "b1d7802de747ef9194ffb171edb5ffe9af2a02a42cdd71f76643ab24ddc1c1bc",
+      "bytes": 110133
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-inputs-v3-20260917.json",
+      "sha256": "3309e97986c88be50e971bbf3dc5f55768646e98a2f83a39566d04c9a188f1c6",
+      "bytes": 110133
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-plan-v1-20260917.json",
+      "sha256": "f7c5bdfe6ab57bbc0e30e9aa60c5e3690323b3f6c5c985157b9da4081ce484a8",
+      "bytes": 12185
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-plan-v2-20260917.json",
+      "sha256": "9fbd69f9b3965790fb7b56382d9889bd8e0c28bc68d3310a22429f4f2faf54ec",
+      "bytes": 12577
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-plan-v3-20260917.json",
+      "sha256": "6c7704cd203a4b51731e0eac74bbbf97c43f90e1b87cbf776ff7bd147f5fd4e0",
+      "bytes": 648
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-v1-v2-20260917.patch",
+      "sha256": "13033b24ceb6e04af9e232173e641cf23a45ee920c12971a7e5e1b31f96da0c2",
+      "bytes": 5955
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-frontend-v2-v3-20260917.patch",
+      "sha256": "64653bff87defa7524feb16371ed0078a13b5c4b3ef0c2e312ae7b8e045cb099",
+      "bytes": 1300
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-handoff-20260917.patch",
+      "sha256": "0054c5a49a11199cc38e4c19143783d3b2d10ed3059676a0343405b88e6c07ea",
+      "bytes": 542844
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-journal-overlay-20260917.json",
+      "sha256": "51ced2d24b2bc023be747289aea055cf643f53b57773f24ac8cd8da46c025059",
+      "bytes": 2491
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-application-runs.log",
+      "sha256": "f0fb9ebd2c69c01292afb0866577733dd2a4b7073cbf5264e6747f44b1ba67f5",
+      "bytes": 3674
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-candidates.log",
+      "sha256": "3f6a1af853b578a941f8fa38fdc194e29d893ceebad6b42a53f583fcf787679b",
+      "bytes": 3364
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-clean-arm64-helper.log",
+      "sha256": "8b47c4041d19bc67082470c7f1990e097d5fac725ac6cea58acc54d12b502708",
+      "bytes": 37
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-clean-host.log",
+      "sha256": "1c27b4321894d2d0f9c6a935fc9b7bd965117655990e3a9493ec9a0af276be60",
+      "bytes": 37
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-saved-reviews.log",
+      "sha256": "5f08735eee7d1a30f0be36213fd825d6c9e952906412a3c8fedd95cffd6038ca",
+      "bytes": 3260
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917-strict.log",
+      "sha256": "f189dcdff76bb387c3218f6db103bdc52507233af55e55681171d45a70432f98",
+      "bytes": 2549
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917.json",
+      "sha256": "aeff45aac614b8e6bac115f18b1203e374d5574d07eeffeac30071e239e020fc",
+      "bytes": 145108
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-attempt1-20260917.wire.json",
+      "sha256": "4fe9e3f3181131257903685c35fff81e992485de553dd18d732bcaa1ecf8f0c0",
+      "bytes": 198532
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-application-runs.log",
+      "sha256": "7644433621cd3e3483e7016fdd7792077e111f09556a11ccd7ee9fca72a83d1d",
+      "bytes": 2362
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917-strict.log",
+      "sha256": "d7b0d3d3d74b4ec469557ff4f867c586fc808d6ac9e01d828d700e6bb7dbafe4",
+      "bytes": 430
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917.json",
+      "sha256": "620b7b41e90f00c2c26c7480b67188a20c0dd67f037e78e3d3916477c6aaa24b",
+      "bytes": 127207
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-attempt2-20260917.wire.json",
+      "sha256": "4fe9e3f3181131257903685c35fff81e992485de553dd18d732bcaa1ecf8f0c0",
+      "bytes": 198532
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v1-20260917.json",
+      "sha256": "69434fefa56ac9dffa06c1c539bc8e0285eb2ba41ce38f93895d6d49cbd65579",
+      "bytes": 3393
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v2-20260917.json",
+      "sha256": "b09a0666553da9e5b8521b56e90769caff32f8153ab2d069c97efeb9cf4d1b16",
+      "bytes": 3975
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-checkpoint-v3-20260917.json",
+      "sha256": "47f3952e9807c1679c76d9d24a139c742f0a6bd8cd98bb201c11444211733d33",
+      "bytes": 4561
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-driver-v1-20260917.py",
+      "sha256": "f8066e615362844fbb2c2392c7a8fff438593d5dbb7e10522b99e07eb0127e68",
+      "bytes": 5348
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-driver-v2-20260917.py",
+      "sha256": "c2197eec645be2c55fa7742964ffd5c594256c69377a150910bae9729c078bd8",
+      "bytes": 5383
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-driver-v3-20260917.py",
+      "sha256": "e58c77caf3b60519bbfcfc4f772e3fb210646763a32c67eb19a02f2ebd86a3c8",
+      "bytes": 5920
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-inputs-v1-20260917.json",
+      "sha256": "658414ec3f90c16f0f7005edcd210cef90f1166e7338babd2895f0e64fa626a7",
+      "bytes": 107908
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-inputs-v2-20260917.json",
+      "sha256": "6c817cba72e938be74b7e360672546566f4b03cf2f0490034770a64e64c97b86",
+      "bytes": 111314
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-inputs-v3-20260917.json",
+      "sha256": "723137e13fa9d2fbd30fe65b6c62f6011064cc05ee27e0e4bd55ea96e1396782",
+      "bytes": 111314
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-plan-v1-20260917.json",
+      "sha256": "7fd98ddbb30887f094967ae80fbae14f18279ee2cf2ce29ad8f4904c77b37ecd",
+      "bytes": 8668
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-plan-v3-20260917.json",
+      "sha256": "da42cfb1d5a9f7f4156802af2a6de7dc897b0117c3db92d3c7733bcf5ec5d067",
+      "bytes": 3054
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-native-v2-v3-20260917.patch",
+      "sha256": "dea252e36f5fafe12df20bf80afbb8579f16f84df2eac51a33d417a4a70e9e83",
+      "bytes": 1810
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-package-v2-20260917.py",
+      "sha256": "9acd21667962b7f71df2c6484062b455aeb2d2cd4821849ffdc035adc8ceeae6",
+      "bytes": 10239
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-root-frontend-source-review-20260917.json",
+      "sha256": "4bc6d9cde537b11bd91d384b2094e6cd2a922e71b86a06cbcf16d74e71294f62",
+      "bytes": 3259
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-root-native-preflight-v1-20260917.json",
+      "sha256": "c4eadb70e505d2634f1bf0a551501fb9ff847e4d194c6eb34b16077c36f7d99a",
+      "bytes": 1228
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-root-native-preflight-v2-20260917.json",
+      "sha256": "141f675671ff1f2782f232f52b5461d07941337701e5791d8e6c60b41eb38433",
+      "bytes": 699
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-wire-provenance-20260917.json",
+      "sha256": "98bbb487dad934b0fa0b1b6f2cadf1cdbaa251a07b6df0512db70b79c39769c0",
+      "bytes": 1774
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-wire-source-overlay-20260917.json",
+      "sha256": "54943dfff18c766c35577f9be087c6ba8561d9ee1c06b04b16f0e12243ccb9a8",
+      "bytes": 800
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-display-mapper-source-review-20260917.json",
+      "sha256": "3ea7d9ab21682d24bb6192771c5284f4f41e7344b8a6f89ada825a6dd4a27031",
+      "bytes": 2155
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-validator-import-cleanup-20260917.patch",
+      "sha256": "9f7666cc158982c40f9deade336d03e0fc1d83299c32cd10e1f77d7422a5363e",
+      "bytes": 535
+    },
+    {
+      "path": "/tmp/codeswitchos-parallel-20260916-preview/application-run-desktop/apps/desktop/src-tauri/binaries/codeswitch-runner-sidecar-aarch64-apple-darwin",
+      "sha256": "0a0472d23e93aa0834b059c4ccedcc9183cc742bb21b2fe8af333c1b74c0f976",
+      "bytes": 2975744
+    },
+    {
+      "path": "/tmp/codeswitchos-parallel-20260916-preview/application-run-desktop/apps/desktop/src-tauri/fixtures/application-run-core-wire.json",
+      "sha256": "8291eb42c7c4aa77615cd73f684ba7c758db6e2304648dbdadef29216ff28dc6",
+      "bytes": 143924
+    },
+    {
+      "path": "/tmp/codeswitchos-parallel-20260916-preview/application-run-desktop/apps/desktop/src/__fixtures__/application-run-desktop-wire.json",
+      "sha256": "4fe9e3f3181131257903685c35fff81e992485de553dd18d732bcaa1ecf8f0c0",
+      "bytes": 198532
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dynamic-reads-handoff-20260917.json",
+      "sha256": "37ab294a38108a03ba1151bb8557cbd701ad5d2a78d2092559f5c5410d8d00e5",
+      "bytes": 10393
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-dynamic-reads-main-merge-20260917.json",
+      "sha256": "518a2ac781734c2cf62338b9a2cb1761259c1325f536357c9b510a943d7efb34",
+      "bytes": 9817
+    }
+  ],
+  "limitations": [
+    "Read-only application history and explicit frozen classification; no Apply/effect constructor, approval, complete-check result or owner reconstruction.",
+    "Fixtures are actual public core read data from private encrypted temporary checkouts plus Rust display mapping; adapter IDs/times are labels and no native IPC or production application qualification is implied.",
+    "Core history reads are authenticated before/after but non-atomic; a change undone between observations is not excluded.",
+    "Created paths/parents remain Unknown where authenticated creation recovery is unavailable; matching bytes do not prove historical effects or release the retained writer.",
+    "No GUI launch, provider/model calls, protected credential action, user-checkout action or new packaged-app verification was performed in this component."
+  ]
+}

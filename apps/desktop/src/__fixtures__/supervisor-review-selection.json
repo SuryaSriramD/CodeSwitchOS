@@ -1,0 +1,283 @@
+{
+  "page": {
+    "coverage": "Authenticated native runtime/permission/approval/failure observations and reported turn/process completion only. Question, dependency and approved-check result producers are unavailable. Text, tool names and completion claims are not classified as validated work.",
+    "decisionProgress": {
+      "decidedThrough": 0,
+      "hasMore": false,
+      "observedQueueBound": 0,
+      "revision": 0
+    },
+    "entries": [
+      {
+        "evidence": [
+          {
+            "reason": "runtimeBlockerObserved",
+            "sequence": 1,
+            "source": {
+              "commandId": "native-observation.6c99de09-894e-4e90-a535-c5f5a567013b.1",
+              "eventDigest": "9f378124b13716ddc558d7c4030d26480fac251edc0d51368dc22609f6082301",
+              "eventId": "0af5f0b1-3021-436e-8d55-f35181a46fec",
+              "eventKind": "nativeDispatchObserved",
+              "eventSequence": 19,
+              "projectionDigest": "9fc6cf7027322dfc885188ef2cc14297be3c3861869c48fd58b74317111dfd2a",
+              "projectionKey": "native.dispatch.v1.9c741aaa-35a0-43e2-895e-c89b1fa1d818.1bad751d-7790-4d21-abd8-78baa86116ef",
+              "recordedAt": "2026-09-17T15:45:16.294454+00:00",
+              "revision": 1
+            },
+            "updateId": "cf611f8681bc08bb110e31cf0b2e3256e98b495bed555f37d043a6af2a235cbe"
+          },
+          {
+            "reason": "runtimeBlockerObserved",
+            "sequence": 2,
+            "source": {
+              "commandId": "native-observation.6c99de09-894e-4e90-a535-c5f5a567013b.2",
+              "eventDigest": "549ffda8e5115c30da3d7ab63168023910e84e60599d1ce6ed4ca6295cc85fd7",
+              "eventId": "d2f678d9-7757-4155-a1a6-cc6cd7a883c5",
+              "eventKind": "nativeDispatchObserved",
+              "eventSequence": 21,
+              "projectionDigest": "ac3c3274bb3c8459f7868d2babf5d364cfccfeb88f1249c116a84f9fe6f72192",
+              "projectionKey": "native.dispatch.v1.9c741aaa-35a0-43e2-895e-c89b1fa1d818.1bad751d-7790-4d21-abd8-78baa86116ef",
+              "recordedAt": "2026-09-17T15:45:16.303395+00:00",
+              "revision": 2
+            },
+            "updateId": "cc7dafb8ef07429b5c6d03060498f0778a8323cec4095ab67005615c637981f9"
+          }
+        ],
+        "latestAttempt": null,
+        "ordinal": 1,
+        "recordedAt": "2026-09-17T15:45:16.316684+00:00",
+        "sourceCoreGeneration": 1,
+        "sourceCoreInstance": "d3418b2a-7cb9-41dd-bc73-ea720bbaf7fd",
+        "sourceTeamRevision": 3,
+        "triggerId": "bf6c29402d23adcec06c267742b4ebacebd721487c8db7e183bb3b2fca2e9d80",
+        "unresolvedSequences": [
+          1,
+          2
+        ]
+      }
+    ],
+    "executionAvailable": false,
+    "nextCursor": null,
+    "readOnly": true,
+    "recipient": {
+      "agentId": "1a566b65-5d10-4f0e-9ed9-9d6b773d8591",
+      "approvedPlanHash": "67087cca731cf6bd664839765b1cec4e53cc95cb3b6a92a8efd804b0b54dfe81",
+      "approvedPlanRevision": 1,
+      "assignmentId": null,
+      "conversationId": "b5cd8d89-6f35-42dd-82ab-621d3ea6abb0",
+      "generation": 1,
+      "parentAgentId": null,
+      "parentGeneration": null,
+      "projectId": "042a6ca9-ee84-44a5-ac4d-18ec1c15fd32",
+      "role": "supervisor",
+      "teamId": "ac528dce-6c94-4483-bd65-da48268404c4"
+    },
+    "request": {
+      "cursor": null,
+      "expectedTeamRevision": 3,
+      "limit": 16,
+      "selection": {
+        "expectedProjectId": "042a6ca9-ee84-44a5-ac4d-18ec1c15fd32",
+        "expectedSelectionRevision": 1,
+        "expectedTeamId": "ac528dce-6c94-4483-bd65-da48268404c4"
+      }
+    },
+    "triggerProgress": {
+      "hasMore": false,
+      "observedQueueBound": 2,
+      "revision": 1,
+      "scannedThrough": 2,
+      "triggerCount": 1
+    }
+  },
+  "plan": {
+    "executionDetail": "Execution unavailable. Approval saves assignment consent only. Native runner dispatch, workspace and account qualification, and per-turn admission are separate requirements.",
+    "executionEligible": false,
+    "projectId": "042a6ca9-ee84-44a5-ac4d-18ec1c15fd32",
+    "selection": {
+      "conversationId": "b5cd8d89-6f35-42dd-82ab-621d3ea6abb0",
+      "objective": "Review exact saved evidence",
+      "projectId": "042a6ca9-ee84-44a5-ac4d-18ec1c15fd32",
+      "redacted": false,
+      "registrationDigest": "a52a84e18c485e66bc4a85a453ff5d3a1a2fd6a5b4b8c7bdbd161a6d9b8eb1e2",
+      "revision": 1,
+      "slots": [
+        {
+          "assignmentId": "216d0af0-2675-439a-9ed8-bf6158ad368a",
+          "workerId": "e195d00c-74ba-490c-a530-2de78954f6f9"
+        },
+        {
+          "assignmentId": "fca93cd3-8142-444d-b877-e4fc92b221bb",
+          "workerId": "35c5ece2-2917-4a08-9c9d-1ae4053eb665"
+        }
+      ],
+      "supervisorId": "1a566b65-5d10-4f0e-9ed9-9d6b773d8591",
+      "supervisorProvider": "codex",
+      "teamId": "ac528dce-6c94-4483-bd65-da48268404c4"
+    },
+    "team": {
+      "approved": {
+        "approvedBy": {
+          "actor": {
+            "type": "user"
+          },
+          "coreGeneration": 1,
+          "coreInstance": "d3418b2a-7cb9-41dd-bc73-ea720bbaf7fd",
+          "redacted": false
+        },
+        "assignments": [
+          {
+            "acceptanceChecks": [
+              "Review"
+            ],
+            "deliverables": [
+              "Implementation"
+            ],
+            "dependsOn": [],
+            "generation": 1,
+            "id": "216d0af0-2675-439a-9ed8-bf6158ad368a",
+            "provider": "codex",
+            "scope": [
+              "src"
+            ],
+            "title": "Server café",
+            "workerId": "e195d00c-74ba-490c-a530-2de78954f6f9"
+          },
+          {
+            "acceptanceChecks": [
+              "Review"
+            ],
+            "deliverables": [
+              "Implementation"
+            ],
+            "dependsOn": [],
+            "generation": 1,
+            "id": "fca93cd3-8142-444d-b877-e4fc92b221bb",
+            "provider": "codex",
+            "scope": [
+              "src"
+            ],
+            "title": "Client 雪",
+            "workerId": "35c5ece2-2917-4a08-9c9d-1ae4053eb665"
+          }
+        ],
+        "contentHash": "67087cca731cf6bd664839765b1cec4e53cc95cb3b6a92a8efd804b0b54dfe81",
+        "revision": 1
+      },
+      "assignmentHistory": {
+        "216d0af0-2675-439a-9ed8-bf6158ad368a": {
+          "acceptanceChecks": [
+            "Review"
+          ],
+          "deliverables": [
+            "Implementation"
+          ],
+          "dependsOn": [],
+          "generation": 1,
+          "id": "216d0af0-2675-439a-9ed8-bf6158ad368a",
+          "provider": "codex",
+          "scope": [
+            "src"
+          ],
+          "title": "Server café",
+          "workerId": "e195d00c-74ba-490c-a530-2de78954f6f9"
+        },
+        "fca93cd3-8142-444d-b877-e4fc92b221bb": {
+          "acceptanceChecks": [
+            "Review"
+          ],
+          "deliverables": [
+            "Implementation"
+          ],
+          "dependsOn": [],
+          "generation": 1,
+          "id": "fca93cd3-8142-444d-b877-e4fc92b221bb",
+          "provider": "codex",
+          "scope": [
+            "src"
+          ],
+          "title": "Client 雪",
+          "workerId": "35c5ece2-2917-4a08-9c9d-1ae4053eb665"
+        }
+      },
+      "conversationId": "b5cd8d89-6f35-42dd-82ab-621d3ea6abb0",
+      "draft": {
+        "assignments": [
+          {
+            "acceptanceChecks": [
+              "Review"
+            ],
+            "deliverables": [
+              "Implementation"
+            ],
+            "dependsOn": [],
+            "generation": 1,
+            "id": "216d0af0-2675-439a-9ed8-bf6158ad368a",
+            "provider": "codex",
+            "scope": [
+              "src"
+            ],
+            "title": "Server café",
+            "workerId": "e195d00c-74ba-490c-a530-2de78954f6f9"
+          },
+          {
+            "acceptanceChecks": [
+              "Review"
+            ],
+            "deliverables": [
+              "Implementation"
+            ],
+            "dependsOn": [],
+            "generation": 1,
+            "id": "fca93cd3-8142-444d-b877-e4fc92b221bb",
+            "provider": "codex",
+            "scope": [
+              "src"
+            ],
+            "title": "Client 雪",
+            "workerId": "35c5ece2-2917-4a08-9c9d-1ae4053eb665"
+          }
+        ],
+        "contentHash": "67087cca731cf6bd664839765b1cec4e53cc95cb3b6a92a8efd804b0b54dfe81",
+        "proposedBy": {
+          "actor": {
+            "type": "user"
+          },
+          "coreGeneration": 1,
+          "coreInstance": "d3418b2a-7cb9-41dd-bc73-ea720bbaf7fd",
+          "redacted": false
+        },
+        "revision": 1
+      },
+      "draftRevision": 1,
+      "lastChange": {
+        "actor": {
+          "type": "user"
+        },
+        "coreGeneration": 1,
+        "coreInstance": "d3418b2a-7cb9-41dd-bc73-ea720bbaf7fd",
+        "redacted": false
+      },
+      "objective": "Review exact saved evidence",
+      "objectiveRevision": 1,
+      "projectId": "042a6ca9-ee84-44a5-ac4d-18ec1c15fd32",
+      "revision": 3,
+      "status": "approved",
+      "supervisorGeneration": 1,
+      "supervisorId": "1a566b65-5d10-4f0e-9ed9-9d6b773d8591",
+      "supervisorProvider": "codex",
+      "teamId": "ac528dce-6c94-4483-bd65-da48268404c4"
+    }
+  },
+  "request": {
+    "cursor": null,
+    "expectedTeamRevision": 3,
+    "limit": 16,
+    "selection": {
+      "expectedProjectId": "042a6ca9-ee84-44a5-ac4d-18ec1c15fd32",
+      "expectedSelectionRevision": 1,
+      "expectedTeamId": "ac528dce-6c94-4483-bd65-da48268404c4"
+    }
+  },
+  "syntheticRuntimeEvidence": true
+}

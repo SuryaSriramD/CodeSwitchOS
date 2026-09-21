@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-09-18",
+  "status": "packaged development build; live provider journey unverified",
+  "build": {
+    "path": "/tmp/codeswitchos-worker-completion-main-build-attempt2-20260918.json",
+    "sha256": "7d6bc31d56722f70e1bc5c102d3faeaaddc8448c6859cca9ebca6369bd69ce22",
+    "sourceCount": 1116,
+    "steps": [
+      {
+        "name": "build",
+        "command": [
+          "pnpm",
+          "desktop",
+          "build",
+          "--debug"
+        ],
+        "exitCode": 0,
+        "seconds": 55.829,
+        "log": "/tmp/codeswitchos-worker-completion-main-build-attempt2-20260918-build.log",
+        "logSha256": "543c37570faec2fe21b0b9568fac8a3633204ba2c580f71e24f3e21c53dc1e6d",
+        "rustCases": [],
+        "sourcesUnchanged": true
+      }
+    ]
+  },
+  "component": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/worker-completion-component-20260918.json",
+    "sha256": "e1d14a394bdf786b27d7c265789acae9123d5ba15b23dc78e9e34cdaf39d104f",
+    "distinctRustCases": 147
+  },
+  "packageInspection": {
+    "path": "/tmp/codeswitchos-worker-completion-package-20260918.json",
+    "sha256": "15df4d00959fac81f4f3f0096660bc07938f9839a79151f42a44ec5d0ecd32a2",
+    "passedChecks": 28,
+    "bundle": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app",
+    "bundleFiles": {
+      "Contents/Info.plist": {
+        "sha256": "6c5e65b2de5f3e1aad9f549f06e8153b49b4d44c9a3846a3224358802b712bea",
+        "bytes": 1079,
+        "mode": 420
+      },
+      "Contents/MacOS/codeswitch-desktop": {
+        "sha256": "7283776bf8e92a79cc229ac791b1739953b7682b1ea087104d8dea6fdb04dc50",
+        "bytes": 143907904,
+        "mode": 493
+      },
+      "Contents/MacOS/codeswitch-runner-sidecar": {
+        "sha256": "92558c928ae1e505c528d5612d00efc23c71d42702c5f9e0d192d66e945cc5cc",
+        "bytes": 2975632,
+        "mode": 448
+      },
+      "Contents/Resources/icon.icns": {
+        "sha256": "ac43335de4bf99506502888b586df9ac24d14a0def312504fb12eab04988f01c",
+        "bytes": 45261,
+        "mode": 448
+      },
+      "Contents/_CodeSignature/CodeResources": {
+        "sha256": "e54a9c22165464b21b064f23c63d115ca565004a192a67903e164629146543f7",
+        "bytes": 2675,
+        "mode": 420
+      }
+    },
+    "helperComparison": {
+      "actualSha256": "92558c928ae1e505c528d5612d00efc23c71d42702c5f9e0d192d66e945cc5cc",
+      "priorTestedSha256": "92558c928ae1e505c528d5612d00efc23c71d42702c5f9e0d192d66e945cc5cc",
+      "matchesPriorTestedBytes": true,
+      "helperExecutedDuringInspection": false
+    }
+  },
+  "initialBuildPreflight": {
+    "path": "/tmp/codeswitchos-worker-completion-main-build-attempt1-20260918.json",
+    "sha256": "19beddb6b551442fcfcd9c3f5498d09b496c30fc2e461afa5c3986e9cb60492f",
+    "outcome": "Rejected source movement during integration before any build subprocess started; rerun after integration process exited."
+  },
+  "nativeQualification": "2/17",
+  "fullGoalComplete": false,
+  "limits": [
+    "Ad-hoc development signing; no distribution acceptance.",
+    "No GUI, official provider, Keychain, model or protected native experiment.",
+    "Completion does not establish validated work or permit workspace writer release.",
+    "Frontend functional suites unchanged and not rerun."
+  ]
+}

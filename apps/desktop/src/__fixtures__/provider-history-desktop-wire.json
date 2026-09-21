@@ -1,0 +1,283 @@
+{
+  "discovery": {
+    "archived": false,
+    "coverage": "stateDatabaseOnly",
+    "discoveryId": "61a42e95-b869-4d21-8d0b-2930219be037",
+    "executionAvailable": false,
+    "items": [
+      {
+        "createdAt": 10,
+        "cwd": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmpIDAyH8",
+        "historyMode": "legacy",
+        "nativeId": "history-one",
+        "preview": "History preview",
+        "runtimeVersion": "0.120.0",
+        "sourceId": "46ae67c7-48c0-409b-8c17-a3696175efa3",
+        "title": "Saved discussion",
+        "updatedAt": 20
+      }
+    ],
+    "nextCursor": "2cb6b735-670e-4791-ad03-281ab2634abe",
+    "projectId": "9987a927-7a13-4fbd-addf-4abd8e488002",
+    "projectRevision": 1
+  },
+  "discoveryRequest": {
+    "archived": false,
+    "cursor": null,
+    "expectedProjectId": "9987a927-7a13-4fbd-addf-4abd8e488002",
+    "expectedProjectRevision": 1
+  },
+  "importRequest": {
+    "commandId": "d857c52a-0ecf-49de-b74a-ec950a296eef",
+    "documentIds": [
+      "9f4f1620-d45f-4494-9ba5-c32c12a86268"
+    ],
+    "expectedHistoryRevision": 0,
+    "expectedProjectId": "9987a927-7a13-4fbd-addf-4abd8e488002",
+    "expectedProjectRevision": 1,
+    "previewDigest": "45f84b4dbf1e54dd5d888d8fc3d7bc2fb01f455b0da269144b7bdf969b4ab03a",
+    "previewId": "e214c4cd-7757-4415-b65f-b141d15a7663"
+  },
+  "listRequest": {
+    "after": 0,
+    "expectedHistoryRevision": null,
+    "expectedProjectId": "9987a927-7a13-4fbd-addf-4abd8e488002",
+    "expectedProjectRevision": 1,
+    "limit": 16
+  },
+  "page": {
+    "executionAvailable": false,
+    "historyRevision": 1,
+    "items": [
+      {
+        "container": {
+          "fileName": "codex-history-14230c423ba8fa0da324cf91.txt",
+          "sourceFormat": "text",
+          "sourceHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71"
+        },
+        "conversationId": "9f4f1620-d45f-4494-9ba5-c32c12a86268",
+        "fileName": "codex-history-14230c423ba8fa0da324cf91.txt",
+        "importLabel": "importedReadOnly",
+        "importedAt": "2026-09-18T10:20:27.208896+00:00",
+        "origin": {
+          "discovery": {
+            "capturedResponseDigest": "e94be3e953b729569af85c7809c96def2dc5fb25c2067e881b0d1d63a509f0c6",
+            "coverage": "textProjection",
+            "derivedTextHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71",
+            "nativeId": "history-one",
+            "nonAtomic": true,
+            "omissionCounts": {
+              "attachmentBlocks": 0,
+              "otherItems": 0,
+              "reasoningItems": 0,
+              "toolItems": 0
+            },
+            "provider": "codex",
+            "runtimeVersion": "synthetic-history-fixture-v1",
+            "schemaVersion": 1
+          },
+          "fileName": "codex-history-14230c423ba8fa0da324cf91.txt",
+          "nativeId": null,
+          "provider": null,
+          "runtimeVersion": null,
+          "sourceFormat": "text",
+          "sourceHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71"
+        },
+        "priorContainer": null,
+        "rawBytes": 150,
+        "rawHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71",
+        "sectionCount": 1,
+        "source": {
+          "commandId": "project-history:9987a927-7a13-4fbd-addf-4abd8e488002:d857c52a-0ecf-49de-b74a-ec950a296eef",
+          "eventId": "d7dd4de2-1de2-4ac3-8796-fddfd59b26e2",
+          "eventSequence": 3,
+          "revision": 1
+        }
+      }
+    ],
+    "limits": {
+      "contextBytes": 262144,
+      "contextSections": 16,
+      "documents": 64,
+      "inputBytes": 4194304,
+      "page": 16,
+      "sectionBytes": 16384,
+      "sectionsPerRead": 16,
+      "sourceBytes": 1048576
+    },
+    "nextAfter": null,
+    "projectId": "9987a927-7a13-4fbd-addf-4abd8e488002",
+    "projectRevision": 1,
+    "selection": [],
+    "selectionRevision": 0,
+    "total": 1
+  },
+  "preview": {
+    "discoveryId": "61a42e95-b869-4d21-8d0b-2930219be037",
+    "preview": {
+      "container": {
+        "fileName": "codex-history-14230c423ba8fa0da324cf91.txt",
+        "sourceFormat": "text",
+        "sourceHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71"
+      },
+      "documents": [
+        {
+          "documentId": "9f4f1620-d45f-4494-9ba5-c32c12a86268",
+          "excerpt": "[User; turn=\"turn-one\"; item=\"item-one\"]\nNative fixture history sentinel\n\n[Assistant; turn=\"turn-one\"; item=\"item-two\"]\nPreserved assistant response\n\n",
+          "fileName": "codex-history-14230c423ba8fa0da324cf91.txt",
+          "origin": {
+            "discovery": {
+              "capturedResponseDigest": "e94be3e953b729569af85c7809c96def2dc5fb25c2067e881b0d1d63a509f0c6",
+              "coverage": "textProjection",
+              "derivedTextHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71",
+              "nativeId": "history-one",
+              "nonAtomic": true,
+              "omissionCounts": {
+                "attachmentBlocks": 0,
+                "otherItems": 0,
+                "reasoningItems": 0,
+                "toolItems": 0
+              },
+              "provider": "codex",
+              "runtimeVersion": "synthetic-history-fixture-v1",
+              "schemaVersion": 1
+            },
+            "fileName": "codex-history-14230c423ba8fa0da324cf91.txt",
+            "nativeId": null,
+            "provider": null,
+            "runtimeVersion": null,
+            "sourceFormat": "text",
+            "sourceHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71"
+          },
+          "priorContainer": null,
+          "rawBytes": 150,
+          "rawHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71",
+          "sectionCount": 1
+        }
+      ],
+      "executionAvailable": false,
+      "importLabel": "importedReadOnly",
+      "limits": {
+        "contextBytes": 262144,
+        "contextSections": 16,
+        "documents": 64,
+        "inputBytes": 4194304,
+        "page": 16,
+        "sectionBytes": 16384,
+        "sectionsPerRead": 16,
+        "sourceBytes": 1048576
+      },
+      "persistenceAvailable": true,
+      "previewDigest": "45f84b4dbf1e54dd5d888d8fc3d7bc2fb01f455b0da269144b7bdf969b4ab03a",
+      "previewId": "e214c4cd-7757-4415-b65f-b141d15a7663",
+      "projectId": "9987a927-7a13-4fbd-addf-4abd8e488002",
+      "projectRevision": 1,
+      "totalBytes": 150
+    },
+    "sourceId": "46ae67c7-48c0-409b-8c17-a3696175efa3"
+  },
+  "previewRequest": {
+    "discoveryId": "61a42e95-b869-4d21-8d0b-2930219be037",
+    "expectedProjectId": "9987a927-7a13-4fbd-addf-4abd8e488002",
+    "expectedProjectRevision": 1,
+    "sourceId": "46ae67c7-48c0-409b-8c17-a3696175efa3"
+  },
+  "read": {
+    "conversation": {
+      "container": {
+        "fileName": "codex-history-14230c423ba8fa0da324cf91.txt",
+        "sourceFormat": "text",
+        "sourceHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71"
+      },
+      "conversationId": "9f4f1620-d45f-4494-9ba5-c32c12a86268",
+      "fileName": "codex-history-14230c423ba8fa0da324cf91.txt",
+      "importLabel": "importedReadOnly",
+      "importedAt": "2026-09-18T10:20:27.208896+00:00",
+      "origin": {
+        "discovery": {
+          "capturedResponseDigest": "e94be3e953b729569af85c7809c96def2dc5fb25c2067e881b0d1d63a509f0c6",
+          "coverage": "textProjection",
+          "derivedTextHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71",
+          "nativeId": "history-one",
+          "nonAtomic": true,
+          "omissionCounts": {
+            "attachmentBlocks": 0,
+            "otherItems": 0,
+            "reasoningItems": 0,
+            "toolItems": 0
+          },
+          "provider": "codex",
+          "runtimeVersion": "synthetic-history-fixture-v1",
+          "schemaVersion": 1
+        },
+        "fileName": "codex-history-14230c423ba8fa0da324cf91.txt",
+        "nativeId": null,
+        "provider": null,
+        "runtimeVersion": null,
+        "sourceFormat": "text",
+        "sourceHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71"
+      },
+      "priorContainer": null,
+      "rawBytes": 150,
+      "rawHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71",
+      "sectionCount": 1,
+      "source": {
+        "commandId": "project-history:9987a927-7a13-4fbd-addf-4abd8e488002:d857c52a-0ecf-49de-b74a-ec950a296eef",
+        "eventId": "d7dd4de2-1de2-4ac3-8796-fddfd59b26e2",
+        "eventSequence": 3,
+        "revision": 1
+      }
+    },
+    "executionAvailable": false,
+    "historyRevision": 1,
+    "nextAfter": null,
+    "projectId": "9987a927-7a13-4fbd-addf-4abd8e488002",
+    "projectRevision": 1,
+    "sections": [
+      {
+        "byteEnd": 150,
+        "byteStart": 0,
+        "eventId": "8b3d9662-a1e1-4e7c-813d-cd88fcdae47f",
+        "pin": {
+          "conversationId": "9f4f1620-d45f-4494-9ba5-c32c12a86268",
+          "rawHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71",
+          "sectionHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71",
+          "sectionIndex": 0
+        },
+        "text": "[User; turn=\"turn-one\"; item=\"item-one\"]\nNative fixture history sentinel\n\n[Assistant; turn=\"turn-one\"; item=\"item-two\"]\nPreserved assistant response\n\n"
+      }
+    ]
+  },
+  "readRequest": {
+    "after": 0,
+    "conversationId": "9f4f1620-d45f-4494-9ba5-c32c12a86268",
+    "expectedProjectId": "9987a927-7a13-4fbd-addf-4abd8e488002",
+    "expectedProjectRevision": 1,
+    "limit": 16,
+    "rawHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71"
+  },
+  "receipt": {
+    "commandId": "d857c52a-0ecf-49de-b74a-ec950a296eef",
+    "container": {
+      "fileName": "codex-history-14230c423ba8fa0da324cf91.txt",
+      "sourceFormat": "text",
+      "sourceHash": "ccfabd2a33d9e2761bdd213edca59f658b1cc4ac53e678c323ecfcc5a8570e71"
+    },
+    "conversationIds": [
+      "9f4f1620-d45f-4494-9ba5-c32c12a86268"
+    ],
+    "duplicate": false,
+    "executionAvailable": false,
+    "historyRevision": 1,
+    "operation": "import",
+    "projectId": "9987a927-7a13-4fbd-addf-4abd8e488002",
+    "requestDigest": "26edd9e24c4cef0fcda149d9748cb9ae11061ebcd7ea59b6ac7a637b15ce9ad3",
+    "selectionRevision": 0,
+    "source": {
+      "commandId": "project-history:9987a927-7a13-4fbd-addf-4abd8e488002:d857c52a-0ecf-49de-b74a-ec950a296eef",
+      "eventId": "d7dd4de2-1de2-4ac3-8796-fddfd59b26e2",
+      "eventSequence": 3,
+      "revision": 1
+    }
+  }
+}

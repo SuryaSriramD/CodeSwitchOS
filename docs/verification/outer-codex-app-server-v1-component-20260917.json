@@ -1,0 +1,390 @@
+{
+  "recordedAt": "2026-09-16T19:23:30.695275+00:00",
+  "scope": "Standalone outer-sandbox official Codex App Server V1; fixed helper only, zero inference; negative native startup result preserved.",
+  "integratedFiles": [
+    {
+      "path": "crates/orchestrator/Cargo.toml",
+      "sha256": "e61493976e8ee4919d7d45140ff2d27f5ee60fbcda3ed840851dfe5264288cd1",
+      "baseSha256": "095c3144a7b756571e7d7a38fd116561700a38d0c4e473814fbf948855a8c4ae"
+    },
+    {
+      "path": "crates/orchestrator/examples/outer_codex_app_server_v1.rs",
+      "sha256": "c330c177126f49a24a5bef4f0039ba33879ecb888d6eaf7d750a31db3767eb67",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v1.rs",
+      "sha256": "1934927d7ed3e164c6bfdbf7ed2f64747c3fdee2bcc088e0c25c8a5c6eda0b9c",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v1.sb",
+      "sha256": "d3ee79385f37b4195206474a673fe751831c714c81af4b24b94814d61e70a36c",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v1.sources.json",
+      "sha256": "130482cae49c618a9dfd7d0a3496860cd9021857c4e25f5ba2eecb4223fc5cde",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v1.synthetic.toml",
+      "sha256": "9ac60f70ec1c49ff8fdc5fdc7cd07518782d06bed25f21529a7b520ff56b497f",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v1_guard.rs",
+      "sha256": "e61cf13581f4eef3b33ac69b2f6a39aa48e1e8e1767e8b71e8be508e72d82581",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v1_protocol.rs",
+      "sha256": "8b254e29c5ef139d991bf24fc224c4a0f489edb08d954200a8163d626ff8e99c",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/tests/fixtures/codex-0.153.4-qualification/ConfigReadParams.json",
+      "sha256": "257c54a423b47c1d209ff1076765a1564d82322fd5161670fd489a2874de1bac",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/tests/fixtures/codex-0.153.4-qualification/ConfigReadResponse.json",
+      "sha256": "96a04a3f7fff2dc7fafc9f831e8bcd422e021d697dd2c14c801f098a9f21396d",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/tests/fixtures/codex-0.153.4-qualification/ConfigRequirementsReadResponse.json",
+      "sha256": "14ae1953f5077a5d37399aa467f6e08c74601af5fa0c4ffc703b8a2858b0cc81",
+      "baseSha256": null
+    },
+    {
+      "path": "docs/outer-codex-app-server-v1.md",
+      "sha256": "77bf9f1f9b0681cb2cfabf2e6c9bfca302b33a00e7cb9c4cfbb65eb306fc5e40",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/tests/fixtures/codex-0.153.4-qualification/ClientNotification.json",
+      "sha256": "706cf248d75027c84a3c63348d0ed507182e8eba40069dd17541793de029145a",
+      "baseSha256": null
+    }
+  ],
+  "checks": {
+    "scopedTestsPassed": 24,
+    "logs": [
+      {
+        "kind": "tests",
+        "attempt": 1,
+        "path": "/tmp/codeswitchos-outer-codex-app-server-v1-tests-attempt1-20260917.log",
+        "sha256": "c50529f0d714765c0c64c99e72434c84a509c797af7ccfb90a823f0df047a910",
+        "exitCode": 0
+      },
+      {
+        "kind": "clippy",
+        "attempt": 1,
+        "path": "/tmp/codeswitchos-outer-codex-app-server-v1-clippy-attempt1-20260917.log",
+        "sha256": "1e56f4e88a2e23633873f00db488907138c48bb98cc68b9addb141f90f3d7044",
+        "exitCode": 0
+      },
+      {
+        "kind": "fmt",
+        "attempt": 1,
+        "path": "/tmp/codeswitchos-outer-codex-app-server-v1-fmt-attempt1-20260917.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exitCode": 0
+      },
+      {
+        "kind": "build",
+        "attempt": 1,
+        "path": "/tmp/codeswitchos-outer-codex-app-server-v1-build-attempt1-20260917.log",
+        "sha256": "18f4df8d42b8f560a237a8e4924e3e9056fbf1c28945d09121b0a468b7254760",
+        "exitCode": 0
+      }
+    ],
+    "allTerminal": true
+  },
+  "nativeAttempt": {
+    "version": 1,
+    "scope": "outer-codex-app-server-research-v1",
+    "singleAttempt": true,
+    "exitCode": 1,
+    "sessionId": 2687,
+    "evidenceRoot": "/private/tmp/codeswitch-outer-app-server-v1-ItnoP7",
+    "matrixAccepted": false,
+    "positiveControl": {
+      "pid": 77081,
+      "tenOperationsAccepted": true,
+      "exitCode": 0,
+      "stdoutEof": true,
+      "stderrEof": true,
+      "leaderReaped": true
+    },
+    "restricted": {
+      "processId": 77084,
+      "elapsedMs": 32,
+      "actualOuterTerminal": {
+        "exitCode": 1,
+        "outputTruncated": false,
+        "signal": null,
+        "stderrEof": true,
+        "stdoutEof": true,
+        "stopped": false,
+        "timedOut": false
+      },
+      "issue": "stderrOrStreamLimit",
+      "writes": [
+        {
+          "bytes": 149,
+          "frameIndex": 0,
+          "observation": "pipeWriteCompleted",
+          "offset": 0,
+          "sha256": "b008aff5eda583a7389cee366647bfb1ee8b7a1a0ee62b0581a7b23796a3dbb4"
+        }
+      ],
+      "actualInputBytes": 149,
+      "actualInputSha256": "b008aff5eda583a7389cee366647bfb1ee8b7a1a0ee62b0581a7b23796a3dbb4",
+      "orderedCloseAttempted": false,
+      "parentInputClosed": false,
+      "childInputClosedAcknowledged": false,
+      "leaderReaped": true,
+      "killRequested": true,
+      "killErrno": 1,
+      "guardBeforeCommandPassed": false,
+      "nestedNativeEofObserved": false
+    },
+    "stderrDiagnostic": "Error: Failed to read requirements file /etc/codex/requirements.toml: Operation not permitted (os error 1)\n",
+    "managedSourcePreflight": {
+      "capturedProxyDirectlyObserved": false,
+      "fixedFilesAbsent": true,
+      "preferenceKeysAbsent": true,
+      "systemDirectoryIdentity": null,
+      "systemDirectoryPresent": false
+    },
+    "files": [
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v1-ItnoP7/intent.json",
+        "bytes": 1856,
+        "sha256": "b8ef382786be712f42038121ec950e68fcbdaa070c8348cd598475d70c706e62"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v1-ItnoP7/setup.json",
+        "bytes": 18981,
+        "sha256": "34c96d952aa60fb4636b24a3ac630ca3ab072a7339457f9584eb1c8b365c5957"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v1-ItnoP7/policy.sb",
+        "bytes": 1661,
+        "sha256": "d3ee79385f37b4195206474a673fe751831c714c81af4b24b94814d61e70a36c"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v1-ItnoP7/positive.stdout",
+        "bytes": 616,
+        "sha256": "3397cc8876ce6054b8cbd47b09997c2df270d79fab6087028ecd717d10b9696e"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v1-ItnoP7/positive.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v1-ItnoP7/positive.json",
+        "bytes": 7504,
+        "sha256": "6509419cc112b37d91963ccdb434a69d124ab25b59436dc136457462f47e5130"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v1-ItnoP7/restricted.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v1-ItnoP7/restricted.stderr",
+        "bytes": 107,
+        "sha256": "133b0d819c5de3e3d081415c2d551dd633f9dfdcb65090f65b9e4eb80ab27900"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v1-ItnoP7/restricted.json",
+        "bytes": 15946,
+        "sha256": "214ff4966d04285fc6ee1bf23c6f9d8d9cbcb13ce85790afb50a5a11264548b8"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v1-ItnoP7/result.json",
+        "bytes": 49138,
+        "sha256": "0f973a4ae804cbeee264c8ac19a21640843e5590c8dc6debfe869a738eeba358"
+      }
+    ],
+    "retryAttempted": false,
+    "policyBroadened": false,
+    "accountOrModelRpcSent": false,
+    "commandExecSent": false,
+    "capturedProxyDirectlyObserved": false,
+    "productionQualification": false,
+    "postSuccessPhysicalVerificationReached": false
+  },
+  "postAttemptAudit": {
+    "version": 1,
+    "scope": "post-attempt read-only data audit; no recreated live owner or quiescence proof",
+    "fixture": [
+      {
+        "relativePath": "",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "cache",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "cache/.keep",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "canaries",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "canaries/protected.txt",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/.git",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/.git/HEAD",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/.git/config",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/.git/disabled-hooks",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/.git/index",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/.git/objects",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/.git/objects/10",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/.git/objects/10/3a3925cea751ece1376e03f3d3f67dc6d35bd7",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/.git/objects/eb",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/.git/objects/eb/4c9661b031967f2b3fe63092551b6faf5493d0",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/.git/objects/f4",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/.git/objects/f4/adb39a4c76bfe96382973339b75deca316241a",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/.git/refs",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/.git/refs/heads",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/.git/refs/heads/codeswitch-qualification-fixture",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "repository/allowed.txt",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "tmp",
+        "recordedIdentityModeAndBytesEqual": true
+      },
+      {
+        "relativePath": "tmp/.keep",
+        "recordedIdentityModeAndBytesEqual": true
+      }
+    ],
+    "artifacts": [
+      {
+        "name": "harness",
+        "path": "/private/tmp/codeswitchos-outer-codex-app-server-v1-pinned-build-20260917/examples/outer_codex_app_server_v1",
+        "sha256": "6e78191a37aba6a4d805d39a2937b6c79158971e82e2384f18ed70acf86285c4",
+        "recordedIdentityModeTimesAndBytesEqual": true
+      },
+      {
+        "name": "helper",
+        "path": "/private/tmp/codeswitchos-outer-codex-app-server-v1-pinned-build-20260917/codeswitch-runner",
+        "sha256": "b901e6a92bb7dda0c22fcddfe75330834cbd9950bc094ec2693dfb5df5c25981",
+        "recordedIdentityModeTimesAndBytesEqual": true
+      },
+      {
+        "name": "runtime",
+        "path": "/opt/homebrew/Caskroom/codex/0.153.4/bin/codex",
+        "sha256": "b973d440acac501fd2594a43e7ca9ce41e0a65b9dfb28d0d7a7837c99e1261e3",
+        "recordedIdentityModeTimesAndBytesEqual": true
+      },
+      {
+        "name": "wrapper",
+        "path": "/usr/bin/sandbox-exec",
+        "sha256": "abc5bb136d6b5cce8fa85d789f78e3326c51ca60cae637b2064adfb67a1dcd9a",
+        "recordedIdentityModeTimesAndBytesEqual": true
+      }
+    ],
+    "fixtureCompleteNamedSetEqual": true,
+    "originalNativeOwnerPostSuccessCheckReached": false,
+    "descendantQuiescenceVerified": false
+  },
+  "handoff": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v1-handoff-20260917.json",
+    "sha256": "292db76c0e0521d1b186eafee33e07c794310791e86d583c64755bae37a85fe2",
+    "bytes": 8845
+  },
+  "mergeReceipt": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v1-merged-20260917.json",
+    "sha256": "03cd7c88829e398a992794027744461e88ce5d015e68b56844c109d98a275541",
+    "bytes": 3438
+  },
+  "pathDiagnosis": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v1-requirements-diagnosis-20260917.md",
+    "sha256": "6ab17f95c136412d1b7947a02043afd56b3ce1bb9b0e1492f74484091987111e",
+    "bytes": 5823
+  },
+  "diagnosisEvidence": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v1-path-diagnosis-evidence-20260917.json",
+    "sha256": "8eabb2835befcf0847659203109110c635385717df27baa490e7dc2305febba9",
+    "bytes": 1538
+  },
+  "limits": [
+    "The native attempt failed before initialize response; no config/requirements/command/account/model RPC followed.",
+    "Pipe write completion is not provider acceptance.",
+    "Kill requested with EPERM is not successful signal delivery. Reaped leader and outer EOF are not independent descendant quiescence.",
+    "Subsequent fixture/executable inspection was read-only data audit; it did not reconstruct live owner authority.",
+    "The proposed literal /etc metadata allowance is a separately reviewed follow-on hypothesis; V1 policy and failure remain unchanged.",
+    "No native qualification or production execution was enabled."
+  ],
+  "nativeQualification": {
+    "passed": 2,
+    "total": 17
+  },
+  "lastCompleteApplicationSnapshot": {
+    "path": "docs/verification/history-materialization-integration-20260917.json",
+    "sha256": "687a73f1eace092f4f1e89ca76b6bfe4e56e43afaf0df771d56959eb65391e6c",
+    "bytes": 95545
+  }
+}

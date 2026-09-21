@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "scope": "Main composition of integration-check authentication reuse and supervisor check observations",
+  "status": "passed",
+  "date": "2026-09-18",
+  "root": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+  "rawReport": {
+    "path": "/tmp/codeswitchos-auth-observations-main-attempt1-20260918.json",
+    "sha256": "17a5227acea4f40dcc567d3a499475368932b9f571a5622cbbbb507dc02f30e4"
+  },
+  "checkpoint": {
+    "path": "/tmp/codeswitchos-auth-observations-main-20260918-checkpoint.json",
+    "sha256": "2c2b800187dd1a39e385e45d441cf3f33f7e186f30ab3fa5f4b2b27fd3648e36"
+  },
+  "driver": {
+    "path": "/tmp/codeswitchos-auth-observations-main-driver-20260918.py",
+    "sha256": "1b6e26572027b8ef03adedb82d2ab33664cb29ed8463fababc817625ea4086da"
+  },
+  "peerReview": {
+    "path": "/tmp/codeswitchos-auth-observations-main-peer-review-20260918.json",
+    "sha256": "5c5df1bf8ad413916feeac42e8ff0daa9a34a1ec74156e3a1ee8c73ad7bb96dc"
+  },
+  "composition": {
+    "path": "/tmp/codeswitchos-auth-reuse-main-composition-20260918/composition.json",
+    "sha256": "ef855fc8ec33dfd01625b0a26820bb07346c2b6a6019cc42e5347d8da92f114b"
+  },
+  "inputs": {
+    "path": "/tmp/codeswitchos-auth-observations-main-20260918-inputs.json",
+    "sha256": "9099fa5e78fcef1a5534f4977189f23401935921e000c5e4b9dcdb3e500c8163"
+  },
+  "inputCount": 923,
+  "inputsUnchanged": true,
+  "allHandlesTerminal": true,
+  "distinctTestsPassed": 5,
+  "exactNames": [
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_cannot_survive_a_new_head_or_plan_stop_between_gates",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_preserves_exact_baseline_guards_with_fewer_original_reads",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_rejects_changed_candidate_binding_subset_and_order",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::original_selected_owner_rechecks_disabled_catalog_after_reused_reservation",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::actual_command_outcomes_reach_supervisor_selector_and_normalized_wire_without_validation"
+  ],
+  "steps": [
+    {
+      "name": "clean-host",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/native.mjs",
+        "cargo",
+        "clean",
+        "-p",
+        "codeswitch-orchestrator",
+        "-p",
+        "codeswitch-storage",
+        "-p",
+        "codeswitch-workspace"
+      ],
+      "pid": 47211,
+      "exitCode": 0,
+      "seconds": 0.982536875000001,
+      "log": {
+        "path": "/tmp/codeswitchos-auth-observations-main-attempt1-20260918-clean-host.log",
+        "sha256": "32f91076f883e784bba9dd8f65f492f55d90e3dd41d33c7526bfad5c5013070f"
+      },
+      "expected": [],
+      "results": [],
+      "exact": true
+    },
+    {
+      "name": "reuse-boundaries",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_",
+        "--",
+        "--test-threads=1"
+      ],
+      "pid": 47223,
+      "exitCode": 0,
+      "seconds": 60.287949000000005,
+      "log": {
+        "path": "/tmp/codeswitchos-auth-observations-main-attempt1-20260918-reuse-boundaries.log",
+        "sha256": "8eeac38d0ee0753425eaf893a8bcad2a361ceb9fa996eb87d23c68e64fa700ae"
+      },
+      "expected": [
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_cannot_survive_a_new_head_or_plan_stop_between_gates",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_preserves_exact_baseline_guards_with_fewer_original_reads",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_rejects_changed_candidate_binding_subset_and_order"
+      ],
+      "results": [
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_cannot_survive_a_new_head_or_plan_stop_between_gates",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_preserves_exact_baseline_guards_with_fewer_original_reads",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_rejects_changed_candidate_binding_subset_and_order",
+          "ok"
+        ]
+      ],
+      "exact": true
+    },
+    {
+      "name": "revocation",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::original_selected_owner_rechecks_disabled_catalog_after_reused_reservation",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "pid": 47354,
+      "exitCode": 0,
+      "seconds": 14.813514999999995,
+      "log": {
+        "path": "/tmp/codeswitchos-auth-observations-main-attempt1-20260918-revocation.log",
+        "sha256": "4eaf413526264b9abaa63e29168ba954cfbe2d16c478df7f615bbabdacda62eb"
+      },
+      "expected": [
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::original_selected_owner_rechecks_disabled_catalog_after_reused_reservation"
+      ],
+      "results": [
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::original_selected_owner_rechecks_disabled_catalog_after_reused_reservation",
+          "ok"
+        ]
+      ],
+      "exact": true
+    },
+    {
+      "name": "observed-outcomes",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::actual_command_outcomes_reach_supervisor_selector_and_normalized_wire_without_validation",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "pid": 47457,
+      "exitCode": 0,
+      "seconds": 97.35525895800001,
+      "log": {
+        "path": "/tmp/codeswitchos-auth-observations-main-attempt1-20260918-observed-outcomes.log",
+        "sha256": "3ce08144b68f380e055c1fd0feea430df2da5165d911c6fb07fe48faf1fd3717"
+      },
+      "expected": [
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::actual_command_outcomes_reach_supervisor_selector_and_normalized_wire_without_validation"
+      ],
+      "results": [
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::actual_command_outcomes_reach_supervisor_selector_and_normalized_wire_without_validation",
+          "ok"
+        ]
+      ],
+      "exact": true
+    },
+    {
+      "name": "strict",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "pid": 47689,
+      "exitCode": 0,
+      "seconds": 28.771075832999998,
+      "log": {
+        "path": "/tmp/codeswitchos-auth-observations-main-attempt1-20260918-strict.log",
+        "sha256": "fc316d8e6631eb9b678ddca3648b1715e3ba5c7265c6ce037e9029b983be4810"
+      },
+      "expected": [],
+      "results": [],
+      "exact": true
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "pid": 47774,
+      "exitCode": 0,
+      "seconds": 3.009136249999983,
+      "log": {
+        "path": "/tmp/codeswitchos-auth-observations-main-attempt1-20260918-fmt.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "expected": [],
+      "results": [],
+      "exact": true
+    }
+  ],
+  "helper": {
+    "path": "/tmp/codeswitchos-integration-check-auth-reuse-baseline-helper-20260917/codeswitch-runner",
+    "sha256": "1966c9771b469c9f3def3c1a0d3e3a76a0e15b924232af9a04cdf2df37a2c756",
+    "device": 16777231,
+    "inode": 60685415,
+    "mode": "0o100500"
+  },
+  "includeClosure": "All 160 literal Rust include occurrences are closed by the input manifest. Its auxiliary list contains 159 include_str/include_bytes entries; the include! source is also hash-pinned.",
+  "coverage": [
+    "Same-gate authentication reuse preserves current head, plan, candidate, subset and order boundaries.",
+    "Disabling the catalog after reservation prevents fresh use of the original selected check owner.",
+    "Four actual fixed command outcomes reach the authenticated supervisor selector and normalized wire: zero exit, nonzero exit, interruption and transport uncertainty.",
+    "The outcome fixture selects two checks, observes only the first and retains reconciliation-required ownership."
+  ],
+  "limits": [
+    "Local temporary repositories and synthetic runtime authority only; no provider, credential, native qualification experiment or GUI action.",
+    "This is five affected composition tests, strict orchestrator all-target/all-feature Clippy and workspace formatting; no full suite, frontend run or rebuilt bundle.",
+    "Candidate validation, complete required-check execution, descendant reconciliation, writer release, final consent and production Apply remain unfinished.",
+    "The earlier intermittent Interrupted result and one-second polling policy are unchanged; this run makes no performance or root-cause claim."
+  ],
+  "rootAudit": "Raw exact test names, log hashes, unchanged full input keyset/hashes, sealed helper identity and composition hash independently checked before adding this report."
+}

@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "component": "Complete immutable Skills registry, static dependency inspection and scoped desired state",
+  "recordedAt": "2026-09-17T07:10:13.971567+00:00",
+  "handoff": {
+    "path": "/tmp/codeswitchos-skills-hub-handoff-20260917.json",
+    "sha256": "b70e2cd464ff58c5e74ffcdbb81da9e98bf06457528b91633ec5fdbbdcd349af",
+    "bytes": 10817
+  },
+  "mergeReceipt": {
+    "path": "/tmp/codeswitchos-skills-hub-merged-20260917.json",
+    "sha256": "5772aca198417fe7b4b500fcf761b2bf2eb676df7f301b9812ec39d9a690da08",
+    "bytes": 4245
+  },
+  "sourceFiles": [
+    {
+      "path": "crates/orchestrator/src/lib.rs",
+      "baseSha256": "8df7beee90181d811a8a2fa3b923d4672f446c442e1974710426b7a3ca56651d",
+      "sha256": "789d459c749d5fba959d6077e11b33d3132951994490437ab38152f6c76dc891",
+      "bytes": 1933,
+      "newFile": false
+    },
+    {
+      "path": "crates/orchestrator/src/skills.rs",
+      "baseSha256": null,
+      "sha256": "d5d6627e93ac62dc306d88f91f6a385f38a8ea73b4ff9f2c521d0140097aca24",
+      "bytes": 21098,
+      "newFile": true
+    },
+    {
+      "path": "crates/orchestrator/src/skills_types.rs",
+      "baseSha256": null,
+      "sha256": "6e8bc628220162a47a79cf1a0b549bc146903d6ec2c7e45dab44663b7bddddf3",
+      "bytes": 6100,
+      "newFile": true
+    },
+    {
+      "path": "crates/orchestrator/src/skills_bundle.rs",
+      "baseSha256": null,
+      "sha256": "2d08ead526a1f53a12b3e8f08acfc105f13140f3356c2e9e9bc04ad7a380a1d2",
+      "bytes": 11898,
+      "newFile": true
+    },
+    {
+      "path": "crates/orchestrator/src/skills_ledger.rs",
+      "baseSha256": null,
+      "sha256": "7008b02067e0fff0bf73383e909215c96e0d40adb4d6debcd2cb60e037c1d027",
+      "bytes": 10198,
+      "newFile": true
+    },
+    {
+      "path": "crates/orchestrator/src/skills_inspection.rs",
+      "baseSha256": null,
+      "sha256": "bfef5d07b2a3f8aa25330fcbbddc396941cd7f760e81e669490e2fb72560188b",
+      "bytes": 11045,
+      "newFile": true
+    },
+    {
+      "path": "crates/orchestrator/src/skills_tests.rs",
+      "baseSha256": null,
+      "sha256": "8f2b173c307515c72c9729d42535b2676a83ebe17b07763d8688252fa248e9a5",
+      "bytes": 41715,
+      "newFile": true
+    },
+    {
+      "path": "docs/skills-registry.md",
+      "baseSha256": null,
+      "sha256": "7aefc1a8c69d4590b7a5b81ad7c3fac0eeb56998899b56606188058f25d49991",
+      "bytes": 10261,
+      "newFile": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "clean",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clean",
+        "-p",
+        "codeswitch-orchestrator"
+      ],
+      "exitCode": 0,
+      "seconds": 1.05,
+      "log": "/tmp/codeswitchos-skills-hub-attempt1-clean-20260917.log",
+      "logSha256": "8d4cae47be0e9de43f00b92a69a889b23ee55c6ee96202d86c36292b3c37345d"
+    },
+    {
+      "name": "skills",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "skills::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "seconds": 62.811,
+      "log": "/tmp/codeswitchos-skills-hub-attempt1-skills-20260917.log",
+      "logSha256": "860d1b4920738b694f45f557be25fd15f296fb869810f8a8ccd5f08cf7e7442c"
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exitCode": 0,
+      "seconds": 17.284,
+      "log": "/tmp/codeswitchos-skills-hub-resumed-clippy-20260917.log",
+      "logSha256": "db211b00191cecb9b0f51b10cc79ab0e91bf14e460dca90cf252a119af4c9b5d"
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exitCode": 0,
+      "seconds": 1.871,
+      "log": "/tmp/codeswitchos-skills-hub-resumed-fmt-20260917.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "testCounts": {
+    "skillsPassed": 33,
+    "failed": 0,
+    "ignored": 0,
+    "testNames": [
+      "approve_then_inspect_keeps_semantic_digest_and_updates_freshness",
+      "bounded_versions_reject_without_eviction_and_disable_remains_possible",
+      "bounds_reject_oversized_transport_files_paths_and_sidecar",
+      "byte_work_releases_gate_and_scope_change_rejects_preview_and_export",
+      "bytes_modes_sidecar_and_opaque_metadata_all_change_identity",
+      "colon_and_component_whitespace_roundtrip_with_portability_unknown",
+      "complete_bundle_preserves_binary_modes_provider_metadata_and_unicode",
+      "corrupt_blob_rejects_export_without_fallback_but_does_not_claim_native_inspection",
+      "dependency_resolution_is_exact_and_transitive_native_facts_are_unverified",
+      "duplicate_keys_and_unknown_schema_reject_before_persistence",
+      "exact_lost_ack_recovers_original_without_preview_or_republishing",
+      "export_reimport_preserves_identity_without_approval_or_test_state",
+      "failed_sql_can_retry_same_retained_preview_and_never_reconstruct",
+      "invalid_mode_base64_and_entrypoints_reject",
+      "no_mutation_lifetime_cap_and_stale_approval_inspection_rejects",
+      "original_import_receipt_cannot_be_relabelled_or_replaced_by_later_duplicate",
+      "original_preview_is_invalid_after_core_restart_saved_receipt_is_inert",
+      "original_project_receipt_survives_navigation_but_mutation_does_not",
+      "original_scope_receipt_is_required_after_unrelated_import_and_relabel_rejects",
+      "overlay_is_separate_exact_immutable_dependency_and_does_not_mutate_base",
+      "pagination_requires_exact_revision_and_current_selection",
+      "paths_reject_lexical_exact_ascii_aliases_and_file_parents",
+      "preview_is_nonmutating_and_missing_preview_cannot_import",
+      "pure_graph_cycle_and_depth_bounds_report_explicit_blockers",
+      "pure_graph_nodes_edges_and_wrong_label_alias_are_bounded",
+      "raw_secret_patterns_are_screened_before_base64_storage",
+      "reopen_preserves_original_facts_but_not_current_core_authority",
+      "rollback_deleted_head_or_later_orphan_event_fail_closed",
+      "same_name_version_different_hash_remain_separate_and_duplicate_bytes_keep_origin",
+      "scope_approval_disable_and_version_rollback_are_explicit_inert_intent",
+      "scope_change_after_blob_staging_leaves_no_receipt_or_automatic_retry",
+      "scope_lost_ack_is_exact_and_does_not_repeat_generation",
+      "unicode_normalization_forms_remain_distinct_exact_inert_bytes"
+    ],
+    "rerunAfterResume": false
+  },
+  "strictClippyPassed": true,
+  "wholeCopyFormattingPassed": true,
+  "completeApplicationSuiteRerun": false,
+  "borrowedBaselineLimit": "The isolated Cargo manifest predates main V3 example registration. No Cargo manifest/lock is part of this patch; strict checks apply to this frozen copy. Combined main verification is separate.",
+  "limits": [
+    "All effectiveEnabled/executionAvailable flags stay false; no native skills or compatibility acceptance is claimed.",
+    "Scope approval expresses desired User state only; no provider/MCP/tool lookup, script execution, materialization, ContextPin conversion or handoff owner is supplied.",
+    "Unicode, colon and component-edge whitespace are retained exactly with target path verification unavailable.",
+    "Raw known-pattern secret screening is not general secret detection.",
+    "Blob publication and SQL are separate; eligibility or persistence failure may leave unreachable encrypted bytes.",
+    "No UI, schema or dependency changes."
+  ],
+  "effectiveEnabled": false,
+  "executionAvailable": false,
+  "nativeQualification": {
+    "passed": 2,
+    "total": 17
+  }
+}

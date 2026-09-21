@@ -1,0 +1,124 @@
+{
+  "scope": "Desktop background sync status accepts dependency backfill revisions and backlog without fabricating delivery or execution.",
+  "status": "passed",
+  "date": "2026-09-17",
+  "verification": {
+    "path": "/tmp/codeswitchos-inbox-backfill-attempt1-20260917.json",
+    "sha256": "2b75b542860f6307d8ce898ccf2216c4a5cb45d51cf89c969d5f4c913d8e9a81"
+  },
+  "verificationDetails": {
+    "scope": "Background sync accepts bounded dependency backfill progress",
+    "driver": "/tmp/codeswitchos-inbox-backfill-verify-20260917.py",
+    "driverSha256": "6137221097e28c9bb15519b74f78a4a8b08c26d4274d615bd2cc1e45990fae39",
+    "manifest": "/tmp/codeswitchos-inbox-backfill-attempt1-20260917-inputs.json",
+    "manifestSha256": "f7928ca9c5d708db6829be846e8d154b2a94d11cab7ed40a91def136ed386218",
+    "sourceInputCount": 896,
+    "wireFixture": {
+      "path": "/tmp/codeswitchos-supervisor-trigger-pump-attempt1-20260917-rust-wire.json",
+      "sha256": "d2139ff51bd0871931d084cb26c2996c8d73ed677a70616b4e34132e05dbc578",
+      "provenance": "Actual earlier Rust owner serialization from synthetic fixture; new backfill cases are separately labeled source-derived."
+    },
+    "expectedTests": [
+      "reads bounded scan coverage without starting ingestion or execution",
+      "never overlaps status reads and stops scheduling after unmount",
+      "discards a pending response from a replaced API",
+      "rejects impossible coverage and retries without displaying raw failures",
+      "does not describe an incomplete scan as synchronized",
+      "never invents a native owner in browser preview",
+      "distinguishes historical triggers from ingestion and classification backlog",
+      "keeps completed historical counts visible without showing pending reviews",
+      "shows trigger scan failure while preserving successful ingestion coverage",
+      "rejects malformed recipients, progress, aggregate counts and positive execution claims",
+      "accepts the unchanged status emitted by the compiled Rust owner fixture",
+      "keeps backfill status visible when cursors match and hasMore is true",
+      "keeps backfill status visible when cursors match and hasMore is false"
+    ],
+    "checks": [
+      {
+        "name": "vitest",
+        "command": [
+          "pnpm",
+          "--filter",
+          "@codeswitchos/desktop",
+          "exec",
+          "vitest",
+          "run",
+          "src/InboxSyncStatus.test.tsx",
+          "--maxWorkers=1",
+          "--no-file-parallelism",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-inbox-backfill-attempt1-20260917-vitest.json"
+        ],
+        "exitCode": 0,
+        "seconds": 19.264793291999997,
+        "log": "/tmp/codeswitchos-inbox-backfill-attempt1-20260917-vitest.log",
+        "logSha256": "d7cba9c3dbe7b08c9df2fae0973691a9ba9262c6719df731be83cfbd95ab3b4d",
+        "inputsUnchanged": true,
+        "result": "/tmp/codeswitchos-inbox-backfill-attempt1-20260917-vitest.json",
+        "resultSha256": "805d8c172f2c36d2c8a5a316347ae7ecff72c27b3a6a824e039e33178158aac5",
+        "passed": [
+          "reads bounded scan coverage without starting ingestion or execution",
+          "never overlaps status reads and stops scheduling after unmount",
+          "discards a pending response from a replaced API",
+          "rejects impossible coverage and retries without displaying raw failures",
+          "does not describe an incomplete scan as synchronized",
+          "never invents a native owner in browser preview",
+          "distinguishes historical triggers from ingestion and classification backlog",
+          "keeps completed historical counts visible without showing pending reviews",
+          "keeps backfill status visible when cursors match and hasMore is true",
+          "keeps backfill status visible when cursors match and hasMore is false",
+          "shows trigger scan failure while preserving successful ingestion coverage",
+          "rejects malformed recipients, progress, aggregate counts and positive execution claims",
+          "accepts the unchanged status emitted by the compiled Rust owner fixture"
+        ],
+        "exactNames": true,
+        "allPassed": true
+      },
+      {
+        "name": "typescript",
+        "command": [
+          "pnpm",
+          "--filter",
+          "@codeswitchos/desktop",
+          "exec",
+          "tsc",
+          "--noEmit"
+        ],
+        "exitCode": 0,
+        "seconds": 10.397301749999997,
+        "log": "/tmp/codeswitchos-inbox-backfill-attempt1-20260917-typescript.log",
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "inputsUnchanged": true
+      }
+    ],
+    "active": null,
+    "allHandlesTerminal": true,
+    "status": "passed",
+    "inputsUnchanged": true
+  },
+  "sourcePatch": {
+    "path": "/tmp/codeswitchos-inbox-backfill-fix-20260917.patch",
+    "sha256": "ccf6188ba1cb39b6a8886b81ecde0ef14530df2385471fc9c68f375babf5ab7a"
+  },
+  "sources": [
+    {
+      "path": "apps/desktop/src/InboxSyncStatus.tsx",
+      "sha256": "24ed755e234e9002bfe83ef1b538358a11c8a707cb00639ba52c398e55fb20a3"
+    },
+    {
+      "path": "apps/desktop/src/InboxSyncStatus.test.tsx",
+      "sha256": "ac18e4802e561bc009896abd94565c7773abf5a12daba150ce45ea1f53cbf4de"
+    }
+  ],
+  "result": {
+    "distinctFrontendTests": 13,
+    "typescriptPassed": true,
+    "all896InputsUnchanged": true,
+    "rootVerifiedRawNamesAndHashes": true
+  },
+  "evidenceLimits": [
+    "The two new backfill cases are source-derived fixtures, explicitly labeled in test code.",
+    "The separately enabled compatibility case consumes the unchanged output of the earlier compiled Rust owner with synthetic runtime evidence.",
+    "No new full suite, packaged GUI journey, provider execution, native qualification or rebuilt bundle is claimed."
+  ]
+}

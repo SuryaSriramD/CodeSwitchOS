@@ -1,0 +1,1023 @@
+{
+  "component": "Original-owner integration check execution",
+  "date": "2026-09-17",
+  "copy": "/tmp/codeswitchos-parallel-20260916-preview/integration-check-execution",
+  "files": {
+    "crates/workspace/src/snapshot_merged_materialization.rs": {
+      "sha256": "1ade156af0f60db78987f84b165b5b55f7b711919812448b4a06343f630ec7a0",
+      "base_sha256": "62e51b342e71248401ee4ec4d39cef613a520427ea7c315cd97cf2cdd5c98e2e",
+      "bytes": 8941,
+      "lines": 234,
+      "kind": "production"
+    },
+    "crates/workspace/src/lib.rs": {
+      "sha256": "c9800871d08024bfc15bd1f3490014a5a9c7071bcb860cd1032015cab36aaf18",
+      "base_sha256": "4c5b47b9314f4a00ea0d02592a1995b1945180378962f80c3946292666ec7bd5",
+      "bytes": 3938,
+      "lines": 78,
+      "kind": "production"
+    },
+    "crates/workspace/src/snapshot.rs": {
+      "sha256": "ea54b6e70f9fdb345d72e38626507e915c09a0bb5314aecac88b29702b06164b",
+      "base_sha256": "30e19701e47ffec8e69f522b478279d41b23ffac2167296aec74c94428f04f65",
+      "bytes": 32363,
+      "lines": 954,
+      "kind": "production"
+    },
+    "crates/workspace/src/snapshot_merged_materialization_tests.rs": {
+      "sha256": "c338623f626a45d82109952e707c679ba3af86ea1086decd06eefdeef4a82973",
+      "base_sha256": "5b6ca010af6b72878be2cf65a94504fb38c249e119d0597703604624a23b4b62",
+      "bytes": 14511,
+      "lines": 401,
+      "kind": "test"
+    },
+    "crates/workspace/src/snapshot_materialization.rs": {
+      "sha256": "25b53bb27aa30eda91c0fd1449b67b03fc6e44ff79b3d7b7abe38492ec90dd60",
+      "base_sha256": "aedfb68b86144d10fb46cefd8eb72c266961bb1a2599dd5a34bd795220acb084",
+      "bytes": 47970,
+      "lines": 1334,
+      "kind": "production"
+    },
+    "crates/orchestrator/src/integration_checks_tests.rs": {
+      "sha256": "1dd932820706f477c9e1e019f8e559744d8c6209cc6c84bfde19d4013eb623b9",
+      "base_sha256": null,
+      "bytes": 40006,
+      "lines": 1002,
+      "kind": "test"
+    },
+    "crates/orchestrator/src/integration_workspace_tests.rs": {
+      "sha256": "a5c847a31463c97d5a7f87d3fabb462a4380b5ef1fe0c7f23ce1a6f769cdbe51",
+      "base_sha256": "1d189b6e180ca5c57e425be2511d097d325ce7bf9d3ac8deb407d4ec51d884a5",
+      "bytes": 39305,
+      "lines": 1155,
+      "kind": "test"
+    },
+    "crates/orchestrator/src/integration_checks.rs": {
+      "sha256": "f28fa24293d4917b821546b988f4b9174190256b999bdba41a1fb3134dce9c18",
+      "base_sha256": null,
+      "bytes": 37650,
+      "lines": 985,
+      "kind": "production"
+    },
+    "crates/orchestrator/src/native_check_runtime.rs": {
+      "sha256": "2aec66d7224b53e187fb5eb723fa3aaa450f9e271a958d3ee53e4c7f41d56da8",
+      "base_sha256": null,
+      "bytes": 8970,
+      "lines": 278,
+      "kind": "production"
+    },
+    "crates/orchestrator/src/execution.rs": {
+      "sha256": "78c3c315920388a9c86443ea69a332a8a56c34e4e2b82ee36ce049383e9bffbd",
+      "base_sha256": "15cc422a0739ba06b83dc531f8cb643b39ec95f6266a4d87e70f1226dec2c9c4",
+      "bytes": 47364,
+      "lines": 1383,
+      "kind": "production"
+    },
+    "crates/orchestrator/src/lib.rs": {
+      "sha256": "0f8eee5bb54bf46792fbf2cb1c396acbcc0fd19f2e96340fcee8b9bbc2b6c877",
+      "base_sha256": "42f944325ba2677ef58b05ccd92daadf9b4618c3bfdb865e630ac5b739ae70de",
+      "bytes": 2142,
+      "lines": 78,
+      "kind": "production"
+    },
+    "crates/orchestrator/src/integration_workspace.rs": {
+      "sha256": "23fafee1ba546322f9826adc1f5270a10274608e34264f870aed40b94cdec783",
+      "base_sha256": "9111c86a1ff6d3806ce3beee9cd8105d6dd8c98281090347b56e93d8cbb85024",
+      "bytes": 35474,
+      "lines": 922,
+      "kind": "production"
+    },
+    "crates/orchestrator/src/workspace_lifecycle.rs": {
+      "sha256": "8861c838d03a277f072739ee3951d9a17093291a99aa2d3bfa895990f883fc75",
+      "base_sha256": "5cf2088c35fde31c2a1445e7fcd840c75b82aca815eed5a9cb6b587f5a92b9b7",
+      "bytes": 51207,
+      "lines": 1358,
+      "kind": "production"
+    },
+    "crates/orchestrator/src/project_checks.rs": {
+      "sha256": "74e29ef1d471e8f50aab6ac7fdf71f21b47f1c17c4f57ae164eb77927b171d25",
+      "base_sha256": "f1c21a8cc903a2348fcddd75cd2ca74da8d7ebb066bee799d20aab4a31084c08",
+      "bytes": 32561,
+      "lines": 906,
+      "kind": "production"
+    },
+    "crates/orchestrator/src/execution_checks.rs": {
+      "sha256": "42e40f9127569913389da35688b0f6047ad9e81816490d3d513036598e79884c",
+      "base_sha256": null,
+      "bytes": 8221,
+      "lines": 237,
+      "kind": "production"
+    },
+    "crates/orchestrator/src/integration_checks_types.rs": {
+      "sha256": "86ac90df8515f266c4406c79c53a71693dffc68ea42798d086969d56a5ee2b4f",
+      "base_sha256": null,
+      "bytes": 3964,
+      "lines": 119,
+      "kind": "production"
+    },
+    "crates/orchestrator/src/integration_checks_ledger.rs": {
+      "sha256": "22574f3a6a58bee6f4f45e93ccd56d9ead977b652f0ad88faed98b495158d057",
+      "base_sha256": null,
+      "bytes": 13957,
+      "lines": 366,
+      "kind": "production"
+    },
+    "docs/integration-checks.md": {
+      "sha256": "34e046c78be94567f1b56293ebf11ebc65ccc3f1dacdaf87664dff3aa666eef5",
+      "base_sha256": null,
+      "bytes": 12779,
+      "lines": 57,
+      "kind": "documentation"
+    }
+  },
+  "source_snapshot": "/tmp/codeswitchos-integration-check-execution-source-v9-20260917",
+  "checkpoint": {
+    "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v9-20260917.json",
+    "sha256": "ef97ed8a0c981f780b20ef4760b265c6c6730753337d8859076d10a5f67c3eac",
+    "bytes": 5615
+  },
+  "patch": {
+    "path": "/tmp/codeswitchos-integration-check-execution-final-20260917.patch",
+    "sha256": "5793f1ba1f045928901fd840424f0885558b1b8f5fd73e4de8fa38c70912561c",
+    "bytes": 162778
+  },
+  "unique_functional_tests": 129,
+  "functional_groups": {
+    "workspace": {
+      "count": 17,
+      "report": {
+        "path": "/tmp/codeswitchos-integration-check-execution-workspace-correction1-20260917.json",
+        "sha256": "d4504dea43bd3777833dcb5f8975de196714b93d62bfa3fe0785344fd14f769e",
+        "bytes": 98002
+      }
+    },
+    "core": {
+      "count": 26,
+      "report": {
+        "path": "/tmp/codeswitchos-integration-check-execution-core-correction1-20260917.json",
+        "sha256": "051adb033a04c422558f41a87521af8571f987488e0efa62290cb07b6579cff9",
+        "bytes": 101619
+      }
+    },
+    "prepared-owner": {
+      "count": 31,
+      "report": {
+        "path": "/tmp/codeswitchos-integration-check-execution-prepared-owner-correction1-20260917.json",
+        "sha256": "18f2496e1b168a72a25761b511a680f6aaccf31ed508da4563f70034074c429d",
+        "bytes": 102913
+      }
+    },
+    "lifecycle": {
+      "count": 20,
+      "report": {
+        "path": "/tmp/codeswitchos-integration-check-execution-lifecycle-correction1-20260917.json",
+        "sha256": "cdf973b6cedd81aa5ad8cd0e210d30d5fa4bc74d622ba67f9aecf66683999cc5",
+        "bytes": 97955
+      }
+    },
+    "catalog": {
+      "count": 14,
+      "report": {
+        "path": "/tmp/codeswitchos-integration-check-execution-catalog-correction1-20260917.json",
+        "sha256": "86706f64cf33ecb517b47429bff65dedf87638ff5425e5486c6ef13936353caa",
+        "bytes": 96259
+      }
+    },
+    "execution": {
+      "count": 10,
+      "report": {
+        "path": "/tmp/codeswitchos-integration-check-execution-execution-correction1-20260917.json",
+        "sha256": "c4db80dcde19fb41bf2fbf461aafb27385f7b1a8d700670a884d659926e4a448",
+        "bytes": 94917
+      }
+    },
+    "supervisor-execution": {
+      "count": 11,
+      "report": {
+        "path": "/tmp/codeswitchos-integration-check-execution-supervisor-execution-correction1-20260917.json",
+        "sha256": "a28a31b4d767ea873c7671be7d73df1f88572028c82d32111b6399d9024032d8",
+        "bytes": 95164
+      }
+    }
+  },
+  "exact_unique_test_names": [
+    "command_mutation_stale_revision_and_invalid_bindings_never_commit",
+    "concurrent_registration_and_dispatch_duplicates_preserve_original_receipt_once",
+    "dispatch_receipts_are_idempotent_and_unknown_actions_cannot_be_replayed",
+    "duplicate_startups_do_not_double_fence_and_old_startup_receipts_cannot_mint_authority",
+    "initial_planning_accepts_draft_zero_without_a_workspace_or_writer_generation",
+    "legacy_worker_projection_and_receipt_keep_their_original_serialized_shape",
+    "overlapping_roots_symlink_aliases_and_parent_aliases_are_rejected",
+    "prepared_actions_survive_restart_and_require_observed_nonexecution_before_release",
+    "prepared_supervisor_survives_restart_as_unsubmitted_and_needs_nonexecution_proof",
+    "project_checks::tests::competing_store_approval_and_revocation_commit_only_one_current_revision",
+    "project_checks::tests::definitions_preserve_literal_argv_and_never_touch_program_or_working_directory",
+    "project_checks::tests::disable_allows_explicit_reapproval_but_revoked_version_never_returns",
+    "project_checks::tests::explicit_check_and_version_caps_never_overwrite_prior_approvals",
+    "project_checks::tests::fresh_core_reads_historical_definitions_and_stale_core_cannot_change_or_read",
+    "project_checks::tests::history_is_bounded_descending_and_a_pinned_cursor_excludes_newer_versions",
+    "project_checks::tests::immutable_definition_projection_tampering_cannot_be_approved",
+    "project_checks::tests::intact_older_authenticated_head_cannot_hide_later_disable_or_revoke",
+    "project_checks::tests::lost_ack_duplicate_and_changed_payload_preserve_original_receipt_without_reapproval",
+    "project_checks::tests::off_selected_receipt_reconciles_history_but_mutation_cannot_bypass_selection",
+    "project_checks::tests::only_user_can_authorize_and_hash_revision_or_scope_mismatch_never_commits",
+    "project_checks::tests::proposal_exact_approval_and_replacement_are_distinct_inert_facts",
+    "project_checks::tests::reopen_authenticates_original_sources_and_unknown_receipt_is_read_only",
+    "project_checks::tests::unsafe_or_oversized_definitions_fail_without_persistence",
+    "reopen_fences_sessions_preserves_bindings_and_keeps_unknown_writer_reserved",
+    "replacing_or_moving_a_reserved_root_cannot_reuse_its_authority",
+    "result_and_close_proofs_must_match_exact_supervisor_attempt_and_dispatch",
+    "same_team_waits_for_stop_and_reconciliation_but_independent_worker_is_unchanged",
+    "separate_store_duplicate_races_return_the_same_receipt_without_new_effects",
+    "separate_store_handles_admit_only_one_supervisor_for_the_team",
+    "separate_store_handles_compete_for_one_global_workspace_reservation",
+    "snapshot::retained_materialization::tests::merged_tests::cancellation_and_expired_budget_before_start_make_no_destination",
+    "snapshot::retained_materialization::tests::merged_tests::cancellation_during_a_write_retains_partial_resources_and_no_retry",
+    "snapshot::retained_materialization::tests::merged_tests::check_handoff_has_separate_budget_and_cannot_rearm_or_use_preparation_verifier",
+    "snapshot::retained_materialization::tests::merged_tests::check_handoff_rejects_changed_tree_and_expired_preparation",
+    "snapshot::retained_materialization::tests::merged_tests::check_phase_keeps_original_stop_and_rejects_another_materializer_token",
+    "snapshot::retained_materialization::tests::merged_tests::check_phase_rejects_new_files_and_preserves_partial_effects",
+    "snapshot::retained_materialization::tests::merged_tests::clean_merge_materializes_exact_bytes_modes_deletions_and_clean_git_index",
+    "snapshot::retained_materialization::tests::merged_tests::conflicted_merge_is_rejected_before_mutation_and_attempt_cannot_be_reused",
+    "snapshot::retained_materialization::tests::merged_tests::empty_clean_merge_creates_an_independent_empty_git_tree",
+    "snapshot::retained_materialization::tests::merged_tests::equal_tree_with_different_ordered_provenance_cannot_verify_original_output",
+    "snapshot::retained_materialization::tests::merged_tests::existing_destination_is_never_adopted_or_modified_and_validation_path_is_distinct",
+    "snapshot::retained_materialization::tests::merged_tests::injected_effect_failures_keep_uncertainty_without_publishing_success",
+    "snapshot::retained_materialization::tests::merged_tests::output_and_merge_manifest_drift_and_root_substitution_are_rejected",
+    "snapshot::retained_materialization::tests::merged_tests::policy_limit_prevents_all_mutation",
+    "snapshot::retained_materialization::tests::merged_tests::provenance_is_exact_without_fabricated_capture_and_roundtrips_as_data_only",
+    "snapshot::retained_materialization::tests::merged_tests::two_destinations_have_independent_git_objects_and_worktree_inodes",
+    "snapshot::retained_materialization::tests::merged_tests::verification_cannot_extend_original_deadline_or_clear_original_stop",
+    "sqlcipher_reopen_fences_supervisor_and_requires_resolution_before_new_generation",
+    "stale_writer_generations_and_mismatched_observed_proofs_do_not_release",
+    "supervisor_authority_requires_complete_phase_specific_bindings",
+    "supervisor_lineage_cannot_regress_or_rebind_a_team_after_closing",
+    "worker_and_supervisor_authority_and_dispatch_identities_cannot_cross_scopes",
+    "worker_artifact::tests::integration_candidate::integration_workspace::authenticated_mount_aliasing_a_source_root_is_rejected_before_intent_or_writes",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_check_reads_exact_merged_tree_and_persists_output_without_validation_or_release",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_child_gets_literal_arguments_and_only_explicit_environment",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_control_byte_capture_roundtrips_at_json_expansion_bound",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_nonzero_command_does_not_run_next_approved_check",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_output_over_cap_keeps_discard_counts_and_no_validation",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::admission_expiry_prevents_any_command_spawn",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::catalog_withdrawal_after_reservation_blocks_launch_but_preserves_receipt",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_duplicate_request_and_wrong_project_cannot_read_receipt",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_executable_seal_before_claim_prevents_real_launch",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::committed_result_ack_retry_preserves_exact_bytes_after_stop",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::equal_length_executable_edit_with_restored_mtime_rejects_old_byte_evidence",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_after_admission_expiry_does_not_rearm_or_launch",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_recovers_after_stop_without_launch",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::final_launch_guard_excludes_second_connection_revocation_until_child_is_retained",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::immutable_claim_history_rejects_rolled_back_batch_projection",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::lost_claim_ack_then_result_ack_retries_launch_exactly_one_actual_child",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::missing_environment_or_runtime_revocation_never_hands_off",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::old_preparation_deadline_does_not_cancel_separate_one_hour_check_budget",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::original_stop_before_handoff_cannot_be_cleared_with_new_request",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::oversized_or_mismatched_request_is_rejected_before_phase_handoff",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::removing_check_family_from_current_execution_cannot_erase_durable_exclusion",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::reserved_check_excludes_real_lifecycle_and_overlapping_legacy_writer",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::restarted_core_fences_check_reservation_without_recreating_owner",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::silent_child_is_stopped_on_approval_revocation_and_writer_stays_reserved",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::source_mutation_by_real_child_is_not_eligible_check_evidence",
+    "worker_artifact::tests::integration_candidate::integration_workspace::complete_conflicts_never_reserve_destination",
+    "worker_artifact::tests::integration_candidate::integration_workspace::complete_original_journey_writes_exact_merge_without_execution_or_baseline_change",
+    "worker_artifact::tests::integration_candidate::integration_workspace::concurrent_same_candidate_has_one_original_owner_and_one_history_view",
+    "worker_artifact::tests::integration_candidate::integration_workspace::current_plan_stop_before_effects_keeps_history_but_blocks_preparation",
+    "worker_artifact::tests::integration_candidate::integration_workspace::evidence_ack_unknown_retains_output_and_started_fence_without_repeat",
+    "worker_artifact::tests::integration_candidate::integration_workspace::exact_delete_binary_and_executable_merge_is_preserved_on_disk",
+    "worker_artifact::tests::integration_candidate::integration_workspace::existing_child_fails_without_cleanup",
+    "worker_artifact::tests::integration_candidate::integration_workspace::final_ack_can_be_recovered_but_new_owner_is_history_only",
+    "worker_artifact::tests::integration_candidate::integration_workspace::lost_original_lifecycle_intent_ack_cannot_obtain_another_permit",
+    "worker_artifact::tests::integration_candidate::integration_workspace::mismatched_current_inputs_and_foreign_store_fail_before_intent",
+    "worker_artifact::tests::integration_candidate::integration_workspace::missing_archive_does_not_replace_pinned_input_or_redecode_on_retry",
+    "worker_artifact::tests::integration_candidate::integration_workspace::new_core_reads_history_but_cannot_restore_original_owner",
+    "worker_artifact::tests::integration_candidate::integration_workspace::newer_optional_artifact_does_not_replace_the_exact_older_candidate_pin",
+    "worker_artifact::tests::integration_candidate::integration_workspace::no_live_source_reads_and_no_new_capture_provenance",
+    "worker_artifact::tests::integration_candidate::integration_workspace::original_app_lock_and_mount_are_retained_after_partial_failure_without_cleanup",
+    "worker_artifact::tests::integration_candidate::integration_workspace::original_deadline_cannot_be_rearmed_by_retained_retry",
+    "worker_artifact::tests::integration_candidate::integration_workspace::original_root_replacement_prevents_effect",
+    "worker_artifact::tests::integration_candidate::integration_workspace::output_drift_revokes_borrowed_prepared_evidence",
+    "worker_artifact::tests::integration_candidate::integration_workspace::own_journal_missing_rollback_or_binding_loss_at_effect_entry_prevents_filesystem_mutation",
+    "worker_artifact::tests::integration_candidate::integration_workspace::plan_change_after_response_blocks_evidence_and_keeps_original_lifecycle_fence",
+    "worker_artifact::tests::integration_candidate::integration_workspace::preeffect_pending_sql_and_ack_retries_keep_original_bytes_and_one_binding",
+    "worker_artifact::tests::integration_candidate::integration_workspace::projection_rollback_missing_binding_and_later_receipts_fail_closed",
+    "worker_artifact::tests::integration_candidate::integration_workspace::same_volume_disjoint_sibling_is_supported_through_existing_verified_mount_boundary",
+    "worker_artifact::tests::integration_candidate::integration_workspace::source_receipt_drift_before_reopen_fails_without_destination_or_substitution",
+    "worker_artifact::tests::integration_candidate::integration_workspace::started_ack_uncertainty_never_enters_or_replays_materializer",
+    "worker_artifact::tests::integration_candidate::integration_workspace::stop_after_final_commit_acknowledges_history_without_prepared_availability",
+    "worker_artifact::tests::integration_candidate::integration_workspace::stop_after_physical_response_retains_tree_and_never_publishes_success",
+    "worker_artifact::tests::integration_candidate::integration_workspace::stop_after_reopen_is_sticky_and_never_starts_a_lifecycle_effect",
+    "worker_artifact::tests::integration_candidate::integration_workspace::store_reopen_authenticates_history_without_original_handles",
+    "worker_artifact::tests::integration_candidate::integration_workspace::unrelated_unreleased_writer_blocks_unknown_scope_before_any_repository_effect",
+    "workspace_lifecycle::tests::a_legacy_state_hint_cannot_rewrite_a_known_read_only_origin_as_mutating",
+    "workspace_lifecycle::tests::boot_change_between_intent_and_dispatch_prevents_callback",
+    "workspace_lifecycle::tests::callback_error_remains_fenced_and_observation_does_not_replay_effect",
+    "workspace_lifecycle::tests::caller_forged_boot_or_removed_origin_fails_the_immutable_receipt_check",
+    "workspace_lifecycle::tests::durable_intent_blocks_new_reservation_and_drop_never_releases_the_fence",
+    "workspace_lifecycle::tests::every_unadmitted_writer_blocks_unknown_scope_and_restart_does_not_release_it",
+    "workspace_lifecycle::tests::failed_observation_can_retry_without_inventing_a_mutating_helper",
+    "workspace_lifecycle::tests::immutable_origin_is_durable_before_callback_and_survives_recovery_and_store_reopen",
+    "workspace_lifecycle::tests::known_target_projection_and_allocation_facts_are_pinned_at_first_intent",
+    "workspace_lifecycle::tests::known_wrapper_target_is_preserved_when_uuid_becomes_known_on_exact_retry",
+    "workspace_lifecycle::tests::legacy_uncertainty_is_explicitly_quarantined_without_inventing_original_boot",
+    "workspace_lifecycle::tests::live_old_helper_excludes_recovery_and_later_observation_cannot_claim_quiescence",
+    "workspace_lifecycle::tests::observation_cannot_adopt_mutation_or_survive_core_replacement_as_authority",
+    "workspace_lifecycle::tests::preparation_records_known_held_volume_before_allocation_and_rejects_changed_uuid",
+    "workspace_lifecycle::tests::retained_observation_guards_fence_writer_and_settle_only_exact_committed_evidence",
+    "workspace_lifecycle::tests::same_boot_and_stale_boot_observations_fail_and_different_boot_never_releases",
+    "workspace_lifecycle::tests::separate_store_race_commits_exactly_one_writer_or_lifecycle_intent",
+    "workspace_lifecycle::tests::stable_service_retry_keeps_original_id_and_only_reobserves_settled_effect",
+    "workspace_lifecycle::tests::stable_uncertain_retry_and_explicit_recovery_preserve_mutation_fence_and_origin",
+    "workspace_lifecycle::tests::successful_effect_commits_before_writer_and_completed_command_cannot_replay"
+  ],
+  "repeated_boundary_tests": 4,
+  "exact_repeated_test_names": [
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::admission_expiry_prevents_any_command_spawn",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_after_admission_expiry_does_not_rearm_or_launch",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::old_preparation_deadline_does_not_cancel_separate_one_hour_check_budget"
+  ],
+  "new_tests": 30,
+  "final_functional_source": {
+    "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v6-20260917.json",
+    "sha256": "59bb3bd8dac156355b48114fdd245996a7fcf930507c0141ef90d80d808631c7",
+    "bytes": 10444
+  },
+  "final_compiled_source": {
+    "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v8-20260917.json",
+    "sha256": "5693dc05648cd1077e3d578959c8784059de06bf108940a953c7eea863c07ee1",
+    "bytes": 10897
+  },
+  "tested_to_final_delta": {
+    "path": "/tmp/codeswitchos-integration-check-execution-v6-final-20260917.patch",
+    "sha256": "13ff3a60dface8155aeb3e63f178c6f4d63a2bec2dda7c17550e9669b99884cc",
+    "bytes": 4262
+  },
+  "source_chronology": "v6 functional129+repeat4; v7 adds one private too_many_arguments allowance; v8 adds equivalent cfg(test) LaunchHook alias; strict alltargets/allfeatures and fmt pass on v8; v9 documentation-only verification update.",
+  "strict_clippy": {
+    "path": "/tmp/codeswitchos-integration-check-execution-clippy-style2-20260917.json",
+    "sha256": "a1c75fff8b36ecfa641a61e71cb27a8dfc23362e578333a54aee376bf6acdd06",
+    "bytes": 93138
+  },
+  "format": {
+    "path": "/tmp/codeswitchos-integration-check-execution-fmt-style2-20260917.json",
+    "sha256": "47a973380f1eb8cb33bc724f5e4f74930a6852dbe333483d876f53ddddecc5b4",
+    "bytes": 92963
+  },
+  "frozen_input_count": 368,
+  "reports": [
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-admission-correction1-20260917.json",
+      "sha256": "1e3c92bc0c3073621f31281cbf185953a0ff17485f1914534648dff51bb37e92",
+      "bytes": 93677,
+      "step": "admission",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 2,
+      "elapsed_seconds": 55.94394516944885,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-admission-correction1-20260917.log",
+        "sha256": "22c96e30268b143817f39fa47108877e39f5524f66bd98d508b4f076291240cf",
+        "bytes": 1147
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v7-20260917.json",
+        "sha256": "544fd8d5fe6026379c522e6bdda8f4bd13e2c5ed44c2e4791b53ba0d5277f326"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v6-20260917.json",
+        "sha256": "59bb3bd8dac156355b48114fdd245996a7fcf930507c0141ef90d80d808631c7"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-catalog-correction1-20260917.json",
+      "sha256": "86706f64cf33ecb517b47429bff65dedf87638ff5425e5486c6ef13936353caa",
+      "bytes": 96259,
+      "step": "catalog",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 14,
+      "elapsed_seconds": 1.224431037902832,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-catalog-correction1-20260917.log",
+        "sha256": "ea10140aaadf0efdb9551c0018e756dd7c06f33f6a5fe324f2d11b5eb7eca67e",
+        "bytes": 1786
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v7-20260917.json",
+        "sha256": "544fd8d5fe6026379c522e6bdda8f4bd13e2c5ed44c2e4791b53ba0d5277f326"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v6-20260917.json",
+        "sha256": "59bb3bd8dac156355b48114fdd245996a7fcf930507c0141ef90d80d808631c7"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-clean-correction1-20260917.json",
+      "sha256": "aedacc6336dcba6dd6809704fa62cb4423966058f1ed64444efcaa96867823be",
+      "bytes": 93131,
+      "step": "clean",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 0,
+      "elapsed_seconds": 0.422102689743042,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-clean-correction1-20260917.log",
+        "sha256": "765cbb6b57935b6bfac07be358208575b0890fc0a27e67687ad499c1da7201a5",
+        "bytes": 39
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v7-20260917.json",
+        "sha256": "544fd8d5fe6026379c522e6bdda8f4bd13e2c5ed44c2e4791b53ba0d5277f326"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v6-20260917.json",
+        "sha256": "59bb3bd8dac156355b48114fdd245996a7fcf930507c0141ef90d80d808631c7"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-clean-first1-20260917.json",
+      "sha256": "ec2e0114b8e7384b42ec90d6bc427a37e4210ff0067dd87c492849100ac956bb",
+      "bytes": 93127,
+      "step": "clean",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 0,
+      "elapsed_seconds": 0.8256289958953857,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-clean-first1-20260917.log",
+        "sha256": "b64ec4143718a1d21701616e72c1ca4b603d0c90db32461aade01296560025a2",
+        "bytes": 39
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v3-20260917.json",
+        "sha256": "5996f244acbe07e2176eae634c8c11f5fe624883b7034bf9fb5da7d65af8e8ef"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v2-20260917.json",
+        "sha256": "e45e97d187d52d25b23941cb4b5fb726ec810e86e027c69e0f450cde20a201ec"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-clippy-correction1-20260917.json",
+      "sha256": "b4b73b60f2455780a7d869b6060b42e89b0d39e994e3ba69608313fc77e9d537",
+      "bytes": 93145,
+      "step": "clippy",
+      "exit_code": 101,
+      "matched": true,
+      "passed": 0,
+      "elapsed_seconds": 10.964711904525757,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-clippy-correction1-20260917.log",
+        "sha256": "1abb8cfa6cb06e813c8bb8c774155aaf8f3bc3e049bac931babf5e2b6db33e21",
+        "bytes": 2044
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v7-20260917.json",
+        "sha256": "544fd8d5fe6026379c522e6bdda8f4bd13e2c5ed44c2e4791b53ba0d5277f326"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v6-20260917.json",
+        "sha256": "59bb3bd8dac156355b48114fdd245996a7fcf930507c0141ef90d80d808631c7"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-clippy-style1-20260917.json",
+      "sha256": "ced964a17142d8f351c96e0dba4c509a892a1141584eae27c6644e6bd4403815",
+      "bytes": 93140,
+      "step": "clippy",
+      "exit_code": 101,
+      "matched": true,
+      "passed": 0,
+      "elapsed_seconds": 10.264096975326538,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-clippy-style1-20260917.log",
+        "sha256": "bc660d0c4ff2d94aca3e58459734093a76d910b5afb5092eeec1c0668d39cfaa",
+        "bytes": 817
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v8-20260917.json",
+        "sha256": "5754acff99bf31a0ec769e9b8dfe53edbcfbb5347f334d69372245895aaf9aa2"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v7-20260917.json",
+        "sha256": "66b721ba0263393a0530128b454234bf1b2c527ebdab8898d90bed29e5b839cb"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-clippy-style2-20260917.json",
+      "sha256": "a1c75fff8b36ecfa641a61e71cb27a8dfc23362e578333a54aee376bf6acdd06",
+      "bytes": 93138,
+      "step": "clippy",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 0,
+      "elapsed_seconds": 11.236818313598633,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-clippy-style2-20260917.log",
+        "sha256": "5df896673c6b60df89e77ad6d79e9369e051d296b5090bf5ca2b7a870c646ca3",
+        "bytes": 219
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v9-20260917.json",
+        "sha256": "1497f853d752ae9f6c7daa5b57af124ad6e9f287c4505ad82eaae7df0da2dc6a"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v8-20260917.json",
+        "sha256": "5693dc05648cd1077e3d578959c8784059de06bf108940a953c7eea863c07ee1"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-core-correction1-20260917.json",
+      "sha256": "051adb033a04c422558f41a87521af8571f987488e0efa62290cb07b6579cff9",
+      "bytes": 101619,
+      "step": "core",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 26,
+      "elapsed_seconds": 268.17233514785767,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-core-correction1-20260917.log",
+        "sha256": "378cc065f714820328dda57788ccd939d724b34a7334123c2db7030ed47ec059",
+        "bytes": 4347
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v7-20260917.json",
+        "sha256": "544fd8d5fe6026379c522e6bdda8f4bd13e2c5ed44c2e4791b53ba0d5277f326"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v6-20260917.json",
+        "sha256": "59bb3bd8dac156355b48114fdd245996a7fcf930507c0141ef90d80d808631c7"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-core-first1-20260917.json",
+      "sha256": "8f29d078fc3043e6f70ba5fbd2defa8d73a2f9ee3ca18086ced4af581350e379",
+      "bytes": 96601,
+      "step": "core",
+      "exit_code": 101,
+      "matched": false,
+      "passed": 0,
+      "elapsed_seconds": 21.095552921295166,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-core-first1-20260917.log",
+        "sha256": "dcf22f60b19aded16aa443f255a0280cbd4663c6f2256c4e2fcb0f8079b2b2b4",
+        "bytes": 1072
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v4-20260917.json",
+        "sha256": "3a476b3c260af0b043bc1f34926569aad21f5d001058bafa3d49f3a371419e14"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v3-20260917.json",
+        "sha256": "561428133a6150f2cd5f56128758d3673ad8d7ba390961291107baf91134aaff"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-core-second1-20260917.json",
+      "sha256": "c88c4e40e82073da0b301bdb630ccb2e245bb8ff3eec1489960bf2ab9575f1b9",
+      "bytes": 100694,
+      "step": "core",
+      "exit_code": 101,
+      "matched": false,
+      "passed": 21,
+      "elapsed_seconds": 347.460608959198,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-core-second1-20260917.log",
+        "sha256": "893e66705a739088a9c78aa0fb8465791a204a62fbc1b00ccec4253f8d1efc2c",
+        "bytes": 5637
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v5-20260917.json",
+        "sha256": "b1440a4b71cd2bedd268ef2ae3e06119eb08026f3a381aeb4d37e1275c7fe766"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v4-20260917.json",
+        "sha256": "fce1b83c2377f78e1270b8836924a958979fb0274e68e84febaf4c90ecb950c9"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-execution-correction1-20260917.json",
+      "sha256": "c4db80dcde19fb41bf2fbf461aafb27385f7b1a8d700670a884d659926e4a448",
+      "bytes": 94917,
+      "step": "execution",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 10,
+      "elapsed_seconds": 14.273842811584473,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-execution-correction1-20260917.log",
+        "sha256": "fa52d485b23b5dd91804592dc9adeae6be4e1950d3fae06299826e54e1d34d9a",
+        "bytes": 1277
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v7-20260917.json",
+        "sha256": "544fd8d5fe6026379c522e6bdda8f4bd13e2c5ed44c2e4791b53ba0d5277f326"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v6-20260917.json",
+        "sha256": "59bb3bd8dac156355b48114fdd245996a7fcf930507c0141ef90d80d808631c7"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-fmt-style2-20260917.json",
+      "sha256": "47a973380f1eb8cb33bc724f5e4f74930a6852dbe333483d876f53ddddecc5b4",
+      "bytes": 92963,
+      "step": "fmt",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 0,
+      "elapsed_seconds": 1.1109230518341064,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-fmt-style2-20260917.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v9-20260917.json",
+        "sha256": "1497f853d752ae9f6c7daa5b57af124ad6e9f287c4505ad82eaae7df0da2dc6a"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v8-20260917.json",
+        "sha256": "5693dc05648cd1077e3d578959c8784059de06bf108940a953c7eea863c07ee1"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-handoff-correction1-20260917.json",
+      "sha256": "3abb6d570b102caaa8db3a9c2a79f8aa8f17bcf428c26f837a442a08b292a03f",
+      "bytes": 93561,
+      "step": "handoff",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 1,
+      "elapsed_seconds": 22.52014994621277,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-handoff-correction1-20260917.log",
+        "sha256": "2f032c9301a29b66582a7bc4d8d560e44faea1bc84c90f17b32d749f63a50f16",
+        "bytes": 463
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v7-20260917.json",
+        "sha256": "544fd8d5fe6026379c522e6bdda8f4bd13e2c5ed44c2e4791b53ba0d5277f326"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v6-20260917.json",
+        "sha256": "59bb3bd8dac156355b48114fdd245996a7fcf930507c0141ef90d80d808631c7"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-helper-correction1-20260917.json",
+      "sha256": "80f13a1b2e62f49d30b9bb816d93cb6b72ee2e4c1fbbfa27e5dd445ece89b2a6",
+      "bytes": 93020,
+      "step": "helper",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 0,
+      "elapsed_seconds": 1.7623889446258545,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-helper-correction1-20260917.log",
+        "sha256": "7c9c26ac9e951028f863bd09afe3c0820da026dce990cbf0ace15729f2d9f1cf",
+        "bytes": 206
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v7-20260917.json",
+        "sha256": "544fd8d5fe6026379c522e6bdda8f4bd13e2c5ed44c2e4791b53ba0d5277f326"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v6-20260917.json",
+        "sha256": "59bb3bd8dac156355b48114fdd245996a7fcf930507c0141ef90d80d808631c7"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-helper-first1-20260917.json",
+      "sha256": "523b80fb5c154e0cda4c5f5ca4fd878ad738f4ff9ff6406cdf4f0a4181b823ea",
+      "bytes": 93014,
+      "step": "helper",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 0,
+      "elapsed_seconds": 2.149418830871582,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-helper-first1-20260917.log",
+        "sha256": "2930d249ed105f88f942fbb592e206ccc7a47e9c1b382974dd7e44bf11c7beef",
+        "bytes": 206
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v3-20260917.json",
+        "sha256": "5996f244acbe07e2176eae634c8c11f5fe624883b7034bf9fb5da7d65af8e8ef"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v2-20260917.json",
+        "sha256": "e45e97d187d52d25b23941cb4b5fb726ec810e86e027c69e0f450cde20a201ec"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-lifecycle-correction1-20260917.json",
+      "sha256": "cdf973b6cedd81aa5ad8cd0e210d30d5fa4bc74d622ba67f9aecf66683999cc5",
+      "bytes": 97955,
+      "step": "lifecycle",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 20,
+      "elapsed_seconds": 0.8828048706054688,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-lifecycle-correction1-20260917.log",
+        "sha256": "e8be3c6de7687b4525325b1f8d2dbdb6d9f14f4fe9e2d04b8e22fecb58410673",
+        "bytes": 2584
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v7-20260917.json",
+        "sha256": "544fd8d5fe6026379c522e6bdda8f4bd13e2c5ed44c2e4791b53ba0d5277f326"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v6-20260917.json",
+        "sha256": "59bb3bd8dac156355b48114fdd245996a7fcf930507c0141ef90d80d808631c7"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-prepared-owner-correction1-20260917.json",
+      "sha256": "18f2496e1b168a72a25761b511a680f6aaccf31ed508da4563f70034074c429d",
+      "bytes": 102913,
+      "step": "prepared-owner",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 31,
+      "elapsed_seconds": 126.73251008987427,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-prepared-owner-correction1-20260917.log",
+        "sha256": "2be5eb0c3b9cc7e0208d825caadeedc14e0c1ae7921d70bdcd688b641d8cee46",
+        "bytes": 4891
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v7-20260917.json",
+        "sha256": "544fd8d5fe6026379c522e6bdda8f4bd13e2c5ed44c2e4791b53ba0d5277f326"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v6-20260917.json",
+        "sha256": "59bb3bd8dac156355b48114fdd245996a7fcf930507c0141ef90d80d808631c7"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-supervisor-execution-correction1-20260917.json",
+      "sha256": "a28a31b4d767ea873c7671be7d73df1f88572028c82d32111b6399d9024032d8",
+      "bytes": 95164,
+      "step": "supervisor-execution",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 11,
+      "elapsed_seconds": 2.5447378158569336,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-supervisor-execution-correction1-20260917.log",
+        "sha256": "e7398af51221ffb404269b145fab94ec15855c0b9985692cc63fe3ae55731403",
+        "bytes": 1396
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v7-20260917.json",
+        "sha256": "544fd8d5fe6026379c522e6bdda8f4bd13e2c5ed44c2e4791b53ba0d5277f326"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v6-20260917.json",
+        "sha256": "59bb3bd8dac156355b48114fdd245996a7fcf930507c0141ef90d80d808631c7"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-timeout-correction1-20260917.json",
+      "sha256": "247f1854d239ea5ce4c602606d3bc71f15cf697eb0b54f3448bda6951766a3ed",
+      "bytes": 93529,
+      "step": "timeout",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 1,
+      "elapsed_seconds": 17.037415981292725,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-timeout-correction1-20260917.log",
+        "sha256": "38a49544ca975808e24591b159bdba0ee15bb61e3a84f0c4f7a691178ce652cd",
+        "bytes": 454
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v7-20260917.json",
+        "sha256": "544fd8d5fe6026379c522e6bdda8f4bd13e2c5ed44c2e4791b53ba0d5277f326"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v6-20260917.json",
+        "sha256": "59bb3bd8dac156355b48114fdd245996a7fcf930507c0141ef90d80d808631c7"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-workspace-correction1-20260917.json",
+      "sha256": "d4504dea43bd3777833dcb5f8975de196714b93d62bfa3fe0785344fd14f769e",
+      "bytes": 98002,
+      "step": "workspace",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 17,
+      "elapsed_seconds": 9.75131607055664,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-workspace-correction1-20260917.log",
+        "sha256": "a4e1fa2fcf80097b0b1fd473bf469b45e3c455259b382d182e5d05b9b20cbc4a",
+        "bytes": 2754
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v7-20260917.json",
+        "sha256": "544fd8d5fe6026379c522e6bdda8f4bd13e2c5ed44c2e4791b53ba0d5277f326"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v6-20260917.json",
+        "sha256": "59bb3bd8dac156355b48114fdd245996a7fcf930507c0141ef90d80d808631c7"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-workspace-first1-20260917.json",
+      "sha256": "c8aae0a31dbbd5ac9f0cbbf4832111be147d1a70faf6a1e574e059c7d6c4ce63",
+      "bytes": 98004,
+      "step": "workspace",
+      "exit_code": 101,
+      "matched": false,
+      "passed": 16,
+      "elapsed_seconds": 8.91700005531311,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-workspace-first1-20260917.log",
+        "sha256": "3bcb998f266e91dca89d372fd41a6425bf3d412094616425e6b485779615a2cd",
+        "bytes": 3534
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v3-20260917.json",
+        "sha256": "5996f244acbe07e2176eae634c8c11f5fe624883b7034bf9fb5da7d65af8e8ef"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v2-20260917.json",
+        "sha256": "e45e97d187d52d25b23941cb4b5fb726ec810e86e027c69e0f450cde20a201ec"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-workspace-second1-20260917.json",
+      "sha256": "c58905b8a3479e33dd87e66f2c6a97463d17c92031668bd991e86100dbd4b460",
+      "bytes": 97999,
+      "step": "workspace",
+      "exit_code": 0,
+      "matched": true,
+      "passed": 17,
+      "elapsed_seconds": 8.573317289352417,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-execution-workspace-second1-20260917.log",
+        "sha256": "8e2910813b8f7641571169e6eea39359035cbbd7dc3b95c699e018f72c133359",
+        "bytes": 2754
+      },
+      "input_manifest": {
+        "path": "/tmp/codeswitchos-integration-check-execution-inputs-v4-20260917.json",
+        "sha256": "3a476b3c260af0b043bc1f34926569aad21f5d001058bafa3d49f3a371419e14"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v3-20260917.json",
+        "sha256": "561428133a6150f2cd5f56128758d3673ad8d7ba390961291107baf91134aaff"
+      }
+    }
+  ],
+  "historical_provenance": [
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v1-20260917.json",
+      "sha256": "8ace87cbf3fb4b778e687a5e5b6512c6d1977c5d6a1326e5ad5ad6da5587999a",
+      "bytes": 4696
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v2-20260917.json",
+      "sha256": "e45e97d187d52d25b23941cb4b5fb726ec810e86e027c69e0f450cde20a201ec",
+      "bytes": 6432
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v3-20260917.json",
+      "sha256": "561428133a6150f2cd5f56128758d3673ad8d7ba390961291107baf91134aaff",
+      "bytes": 6935
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v4-20260917.json",
+      "sha256": "fce1b83c2377f78e1270b8836924a958979fb0274e68e84febaf4c90ecb950c9",
+      "bytes": 7217
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v5-20260917.json",
+      "sha256": "fd615e62ad5538be1c10900bd8f5410db552e312770c854cd349f86dc7a520fb",
+      "bytes": 9285
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v6-20260917.json",
+      "sha256": "59bb3bd8dac156355b48114fdd245996a7fcf930507c0141ef90d80d808631c7",
+      "bytes": 10444
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v7-20260917.json",
+      "sha256": "66b721ba0263393a0530128b454234bf1b2c527ebdab8898d90bed29e5b839cb",
+      "bytes": 10629
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v8-20260917.json",
+      "sha256": "5693dc05648cd1077e3d578959c8784059de06bf108940a953c7eea863c07ee1",
+      "bytes": 10897
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-checkpoint-v9-20260917.json",
+      "sha256": "ef97ed8a0c981f780b20ef4760b265c6c6730753337d8859076d10a5f67c3eac",
+      "bytes": 5615
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-inputs-v2-20260917.json",
+      "sha256": "6df0c56b1566e670fa4f952b204820d511f7c4462ab0c3ba3b7e2cd636613bd7",
+      "bytes": 82657
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-inputs-v3-20260917.json",
+      "sha256": "5996f244acbe07e2176eae634c8c11f5fe624883b7034bf9fb5da7d65af8e8ef",
+      "bytes": 81613
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-inputs-v4-20260917.json",
+      "sha256": "3a476b3c260af0b043bc1f34926569aad21f5d001058bafa3d49f3a371419e14",
+      "bytes": 81613
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-inputs-v5-20260917.json",
+      "sha256": "b1440a4b71cd2bedd268ef2ae3e06119eb08026f3a381aeb4d37e1275c7fe766",
+      "bytes": 81613
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-inputs-v6-20260917.json",
+      "sha256": "2bed9aed798ec700affaa62c43d19be8ada9df467ce15d897efeca0a4fd690d3",
+      "bytes": 81613
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-inputs-v7-20260917.json",
+      "sha256": "544fd8d5fe6026379c522e6bdda8f4bd13e2c5ed44c2e4791b53ba0d5277f326",
+      "bytes": 81613
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-inputs-v8-20260917.json",
+      "sha256": "5754acff99bf31a0ec769e9b8dfe53edbcfbb5347f334d69372245895aaf9aa2",
+      "bytes": 81613
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-inputs-v9-20260917.json",
+      "sha256": "1497f853d752ae9f6c7daa5b57af124ad6e9f287c4505ad82eaae7df0da2dc6a",
+      "bytes": 81613
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-driver-20260917.py",
+      "sha256": "2beee3ef9a8813f728c75ff3cb97f1ab3c57a6e149f9de0290456fdd1f1e4f8b",
+      "bytes": 6770
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-driver-v4-20260917.py",
+      "sha256": "77ca0147d6ff119a9d34a69b8e91d9c383ec2d864dc8fc38711381d31b4757a0",
+      "bytes": 6049
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-driver-v6-20260917.py",
+      "sha256": "dc3e57382a3e488012a637b2531c97fbfd7fa2829636302acef4d00e009b6992",
+      "bytes": 6770
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-driver-v7-20260917.py",
+      "sha256": "27d5f297382f922141d14488cf2ec3ae35c903a0c7823c978c614df28e4967c9",
+      "bytes": 6770
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-test-plan-v6-20260917.json",
+      "sha256": "7fc8f67d7c5319f454e17b0f0463eb6a242f0142d3c2c5bd31ec342fc6805397",
+      "bytes": 21174
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-failure-analysis-20260917.md",
+      "sha256": "5e72da6275a7a532fedb5263f2d4958b798311b8ba553c09e799c30fd5938272",
+      "bytes": 2856
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-baseline-20260917.json",
+      "sha256": "2cc8ec6654f410c251838fe65ea697b770c0b74d6cf6a5651821565b62042ea4",
+      "bytes": 177154
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-baseline-recovery-20260917.json",
+      "sha256": "188d2dece4e89b41d42ad9d656df4410953507eff38071048ca30658ae95210e",
+      "bytes": 3389
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-execution-v4-v6-20260917.patch",
+      "sha256": "4d9cae8cce3bf774b9290147664a0bb1df8de4cb367aab28598060a56ae6fea0",
+      "bytes": 31491
+    }
+  ],
+  "patch_check": {
+    "path": "/tmp/codeswitchos-integration-check-execution-patchcheck-20260917.log",
+    "sha256": "9fa3b6ead7afc298499f30c5b70014c78b6686a8269611537606fa5a7c02b6a2",
+    "bytes": 13
+  },
+  "no_active_handles": true,
+  "no_main_edits": true,
+  "no_provider_apfs_keychain_gui_or_production_qualification": true,
+  "limitations": [
+    "Production QualifiedCheckRuntime has no constructor or enrollment; synthetic fixtures do not qualify containment, toolchains, resources or native descendant lifecycle.",
+    "Runs only the first frozen check; later checks remain unattempted until genuine descendant-quiescence and workspace-reconciliation evidence exists. Writer remains reconciliation-required; no Passed, release, resume or fake reconciliation constructor.",
+    "Candidate must remain pristine; qualified separate scratch/build-output support, full sequential combined checks, desktop original-owner controls, User diff review and apply remain follow-on.",
+    "Component uses exact isolated baseline predating root schema3 deletion/inspector/routing integration; assembled verification is still required. New check journal/reservation families must be included in future deletion inventory before production exposure."
+  ]
+}

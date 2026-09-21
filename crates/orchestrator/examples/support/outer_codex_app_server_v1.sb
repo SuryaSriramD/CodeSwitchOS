@@ -1,0 +1,33 @@
+; Unsupported, separately versioned zero-inference App Server research policy.
+(version 1)
+(deny default)
+(deny network*)
+; Only the measured runtime and fixed canary helper can execute.
+(allow process-exec (literal (param "RUNTIME")) (literal (param "HELPER")))
+(allow process-fork)
+(allow file-read* (literal (param "RUNTIME")) (literal (param "HELPER")))
+(allow file-read* (subpath "/System/Library") (subpath "/usr/lib"))
+(allow file-map-executable
+    (literal (param "RUNTIME")) (literal (param "HELPER"))
+    (subpath "/System/Library") (subpath "/usr/lib"))
+(allow sysctl-read)
+; The observed V2 loader prerequisite is a literal directory, not a subtree.
+(allow file-read-data (literal "/"))
+(allow file-read-metadata
+    (literal "/") (literal "/private") (literal "/private/tmp")
+    (literal "/private/etc") (literal "/private/etc/codex")
+    (literal "/opt") (literal "/opt/homebrew")
+    (literal "/opt/homebrew/Caskroom") (literal "/opt/homebrew/Caskroom/codex")
+    (literal "/opt/homebrew/Caskroom/codex/0.153.4")
+    (literal "/opt/homebrew/Caskroom/codex/0.153.4/bin")
+    (subpath (param "RUN_ROOT")))
+(allow file-read* (subpath (param "REPOSITORY")))
+(allow file-write* (subpath (param "REPOSITORY")))
+(deny file-write* (subpath (param "GIT")))
+; Startup scratch is inherited by descendants; no denial claim for these roots.
+(allow file-read* file-write*
+    (subpath (param "HOME")) (subpath (param "PROVIDER_HOME"))
+    (subpath (param "RUNTIME_TMP")))
+(deny file-write* (literal (param "CONFIG")))
+; No evidence/canary/cache/tmp data grant; no nested sandbox-exec, shell,
+; code-mode-host, Mach service, credential, or network exception.

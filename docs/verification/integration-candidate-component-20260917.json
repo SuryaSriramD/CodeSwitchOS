@@ -1,0 +1,166 @@
+{
+  "recordedAt": "2026-09-16T19:26:11.408923+00:00",
+  "handoff": "/tmp/codeswitchos-integration-candidate-handoff-20260917.json",
+  "handoffSha256": "50e248e0d38ad6b4169800d06550c2dac601e33b2ce208a2e27618e41ff3e3e1",
+  "patch": {
+    "path": "/tmp/codeswitchos-integration-candidate-20260917.patch",
+    "sha256": "45dc52eb00c01c6e83080f7a5ff571c48cef22fffb45a3ebcfcc39cf30c20dee",
+    "bytes": 87316,
+    "apply_check_exit_code": 0
+  },
+  "integratedFiles": [
+    {
+      "path": "crates/orchestrator/src/integration_candidate.rs",
+      "sha256": "d730623f428301661ad922e30f0c0a806550cb45089534fe393ce8587c1e119f",
+      "bytes": 21576,
+      "baseline_sha256": null,
+      "new": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_candidate_types.rs",
+      "sha256": "7537a2006fa58d99349ccd98caa6861d14a3fd20d917afd79b3bf5d85cc7a411",
+      "bytes": 3603,
+      "baseline_sha256": null,
+      "new": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_candidate_inputs.rs",
+      "sha256": "688d6e26f11d184c3bc2cd859cc010db712d175563ee70f06091500b9b57ea83",
+      "bytes": 11176,
+      "baseline_sha256": null,
+      "new": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_candidate_ledger.rs",
+      "sha256": "5ec6c3926d9187d1bd6eed4c5c484fa7fd92bf81a24a0d4e78a0fa4a437e6257",
+      "bytes": 9356,
+      "baseline_sha256": null,
+      "new": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_candidate_tests.rs",
+      "sha256": "4c548a8564eebef4ac17f4ea9ab8ebf6a24e216ae52e4c269798fcf8127daa0b",
+      "bytes": 27576,
+      "baseline_sha256": null,
+      "new": true
+    },
+    {
+      "path": "docs/integration-candidates.md",
+      "sha256": "c4a25b18c170bd33094ac138365b58685852fdd921fc5047f0dc9cdf1fc67fbc",
+      "bytes": 9786,
+      "baseline_sha256": null,
+      "new": true
+    },
+    {
+      "path": "crates/orchestrator/src/lib.rs",
+      "sha256": "8df7beee90181d811a8a2fa3b923d4672f446c442e1974710426b7a3ca56651d",
+      "bytes": 1917,
+      "baseline_sha256": "40a442e9fa37d1ec9de192eeed75a366f3711f05a261d20c81615ad37d2cd667",
+      "new": false
+    },
+    {
+      "path": "crates/orchestrator/src/worker_artifact/tests.rs",
+      "sha256": "3d0d7eb92b2731df31ac5683d0437f05497135e86029c4bac96aa40644122207",
+      "bytes": 41430,
+      "baseline_sha256": "7672323a84e376f062c24b5075ea3da3f2723c337935ec513e887f993f7d7dbb",
+      "new": false
+    }
+  ],
+  "allPostMergeHashesMatch": true,
+  "checks": {
+    "new_tests_passed": 25,
+    "artifact_regressions_passed": 52,
+    "capture_archive_regressions_passed": 17,
+    "plan_regressions_passed": 19,
+    "unique_passed": 113,
+    "final_failed": 0,
+    "final_ignored": 0,
+    "strict_clippy": "passed",
+    "fmt": "passed",
+    "all_handles_terminal": true,
+    "heavy_lease_released_to": "root"
+  },
+  "limits": [
+    "Rust-only immutable data; no renderer or supervisor endpoint.",
+    "Exactly two current approved root assignments; nonempty dependencies explicitly unavailable pending authenticated consumption receipts.",
+    "Initial cap64 committed candidates/project; complete frozen conflict record16MiB; existing snapshot/merge bounds.",
+    "No live source reads, auto conflict resolution, baseline selection, native workspace ownership, checks, execution, review/adoption approval or apply.",
+    "Existing BlobStore screening policy unchanged; known-pattern rejection is not universal secret detection.",
+    "No dependency or Cargo.lock changes.",
+    "No native/provider/APFS/Keychain calls in component verification."
+  ],
+  "note": "Component checks only; root assembled integration pending.",
+  "logs": [
+    {
+      "path": "/tmp/codeswitchos-integration-candidate-focused-initial-20260917.log",
+      "sha256": "73d503c2788d580c7721eed436ebece57d83152ea2a86cc0c672bd17652a485b",
+      "bytes": 7565,
+      "session_id": 4711,
+      "exit_code": 101,
+      "passed": null,
+      "note": "stale shared dependency artifacts; unchanged local workspace/storage crate roots touched for rebuild"
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-candidate-focused-rebuild-20260917.log",
+      "sha256": "9d837b1b46a0b2a5687f97c2e7c6d58f7c94c2ba2c62b186cfe53da460df4179",
+      "bytes": 3795,
+      "session_id": 94193,
+      "exit_code": 0,
+      "passed": 25,
+      "note": "first successful new tests"
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-candidate-artifact-regressions-20260917.log",
+      "sha256": "44d04d8ed70a60bc747bad816402d141416e4c36954c64a3c80cec0297d27eeb",
+      "bytes": 7001,
+      "session_id": 21019,
+      "exit_code": 0,
+      "passed": 52,
+      "note": "worker_artifact::tests excluding integration_candidate"
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-candidate-capture-plan-regressions-20260917.log",
+      "sha256": "7c5890fbf44d4f33445d61a20fc9cde98a29035cb02ba4d828549740f619f33b",
+      "bytes": 3795,
+      "session_id": 16338,
+      "exit_code": 0,
+      "passed": 36,
+      "note": "capture_archive17 + plans19"
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-candidate-clippy-initial-20260917.log",
+      "sha256": "df52763214f1639c7b2fcb3ddae189c2fc7a20a111a482223b1e0b20b9af50d7",
+      "bytes": 476,
+      "session_id": 65515,
+      "exit_code": 0,
+      "passed": null,
+      "note": "strict orchestrator all-target/all-feature"
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-candidate-focused-final-20260917.log",
+      "sha256": "a366562068727f65a866587cf982b3773ce871f828a1e4a3ff3181b9bbfde7bb",
+      "bytes": 3531,
+      "session_id": 93427,
+      "exit_code": 0,
+      "passed": 25,
+      "note": "final new tests after test-only encrypted blob tamper extension"
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-candidate-fmt-20260917.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "session_id": 6988,
+      "exit_code": 0,
+      "passed": null,
+      "note": "whole-copy formatting check"
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-candidate-applycheck-20260917.log",
+      "sha256": "22de0f675e6b1019b760be025d18527e94341cb203f9f54a6655b6f1cfa501cb",
+      "bytes": 273,
+      "exit_code": 0,
+      "note": "patch apply check against recovered exact baseline hooks"
+    }
+  ],
+  "priorAssembledReport": "docs/verification/history-materialization-integration-20260917.json"
+}

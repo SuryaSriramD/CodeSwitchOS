@@ -1,0 +1,4637 @@
+{
+  "schemaVersion": 1,
+  "component": "Explicit User answers on original live Codex worker requests",
+  "status": "verified-source-component",
+  "scope": "Original opt-in provider request, encrypted User intent, retained runner/transport, bounded desktop controls, exact historical recovery and Stop invalidation.",
+  "rust": {
+    "distinctPassingCases": 162,
+    "cases": [
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_input_answers",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_input_answers",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answer_closed_item_refuses_reply_without_clearing_other_request_identity"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_input_answers",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_input_answers",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answer_free_text_and_utf8_encoded_map_limits_are_enforced"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_input_answers",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_input_answers",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answer_is_single_prepare_single_claim_even_if_claim_is_dropped"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_input_answers",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_input_answers",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answer_opt_in_cannot_resume_an_existing_native_session"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_input_answers",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_input_answers",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answer_preserves_original_typed_rpc_id_and_same_turn_progress"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_input_answers",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_input_answers",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answer_profile_is_explicit_digest_changing_and_legacy_wire_is_unchanged"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_input_answers",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_input_answers",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answer_requires_every_original_question_and_exact_fixed_option_labels"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_input_answers",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_input_answers",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answer_resolution_stop_completion_and_fence_prevent_new_bytes_but_allow_exact_late_fact"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_input_answers",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_input_answers",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answer_secret_and_ambiguous_option_labels_remain_observable_but_unanswerable"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_input_answers",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_input_answers",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answer_token_frame_and_claim_cannot_cross_identical_protocol_owners"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_questions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_questions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "actual_correlated_input_request_preserves_order_flags_identity_without_reply_builder"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_questions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_questions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "native_resolution_is_only_cleanup_and_stop_prevents_another_request"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_questions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_questions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "outstanding_request_bound_and_late_clear_preserve_original_identity_only"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_questions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_questions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "pinned_input_fixture_is_an_actual_session_event_and_keeps_profile_wire_unchanged"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_questions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_questions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "question_field_aggregate_duplicate_key_and_count_limits_fail_closed"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "session_questions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "session_questions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "question_spoof_cross_turn_duplicate_request_and_unknown_fields_are_rejected"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_flood_is_bounded_and_cancel_revokes_every_pending_request"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "claude_control_requests_and_stop_have_no_invented_wire_approval"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "claude_exact_replay_proves_receipt_but_does_not_invent_turn_acceptance"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "claude_foreign_replay_and_changed_content_and_external_prompts_are_fenced"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_approval_identity_reuse_is_fatal_and_unknown_fields_prevent_accept"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_approvals_bind_full_callback_and_item_and_cannot_expand_scope"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_complete_before_response_still_binds_acceptance_to_original_action"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_duplicate_conflicting_and_abandoned_reply_ownership_cannot_be_recreated"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_duplicate_response_and_wrong_native_session_fence_the_instance"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_equal_wire_frames_from_other_instances_and_wrong_claim_pairs_are_rejected"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_file_approvals_include_exact_diff_and_item_completion_revokes_request"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_inference_is_only_explicit_turn_intent_and_acceptance_is_correlated_response"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_initialize_suppresses_only_remote_status_and_accepts_named_client_metadata"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_late_cancel_receipt_does_not_interrupt_a_later_action_or_revive_old_request"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_native_lifecycle_invalidates_prepared_and_claimed_replies_but_keeps_late_receipts"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_preparation_rejects_changed_request_callback_item_and_action_details"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_reply_metadata_seals_exact_request_profile_and_choice_without_turn_authority"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_resolutions_after_completion_keep_original_binding_and_late_answers_fail"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_resolved_reply_tombstones_remain_bounded_by_session_request_budget"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_resume_requires_exact_selected_session_and_rechecks_effective_settings"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "codex_unknown_requests_and_interrupt_never_become_success_or_new_authority"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "command_and_file_grant_or_policy_amendments_never_support_accept_once"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "handshake_frames_cannot_supply_sealed_turn_metadata"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "inspection_is_nonconsuming_instance_bound_and_invalidated_with_native_request"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "malformed_and_oversized_frames_poison_session_without_continuation"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "profile_and_input_are_bounded_exact_and_do_not_admit_new_runtime_versions"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "requested_suppression_never_turns_unexpected_notification_into_session_acceptance"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "sessions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "sessions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "session_core_generation_and_client_message_ids_cannot_be_reused"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "aggregate_reply_budget_remains_across_distinct_calls"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "argument_schema_bounds_and_duplicate_fields_are_strict"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "call_count_response_and_escaped_wire_budgets_are_independent"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "early_completion_needs_original_claim_and_exact_response_not_a_receipt_inference"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "evidence_alias_preserves_exact_sealed_handle_fields"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "fixed_manifest_is_digest_bound_and_exact_pinned_function_dialect"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "genuine_started_request_reply_and_completed_preserve_exact_correlation"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "legacy_profile_bytes_and_initialize_remain_exact_without_opt_in"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "legacy_profile_does_not_accept_dynamic_calls"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "numeric_and_string_rpc_ids_are_distinct_and_duplicate_call_is_fenced"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "read_profile_rejects_claude_writable_and_resume"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "request_and_frame_from_an_identical_other_session_are_not_capabilities"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "resolution_fence_and_interrupt_prevent_write_but_retain_exact_late_receipt"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "retained_parallel_transcript_accepts_two_original_replies_before_reversed_completions"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "retained_synthetic_jsonl_fixture_requires_original_typed_reply_between_events"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "unstarted_mismatched_or_foreign_calls_never_create_a_reply"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_supervisor_reads",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_supervisor_reads",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "unsupported_wire_method_cannot_spoof_typed_started_or_request"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_named_permissions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_named_permissions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "a_named_session_rejects_legacy_intent_and_stale_startup_settings"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_named_permissions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_named_permissions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "absent_parent_accepts_schema_default_but_not_an_unexpected_parent"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_named_permissions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_named_permissions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "experimental_initialize_and_named_requests_never_mix_legacy_fields"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_named_permissions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_named_permissions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "experimental_rejection_fences_without_legacy_fallback"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_named_permissions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_named_permissions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "fixed_startup_opt_out_preserves_both_profile_digests_and_experimental_flags"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_named_permissions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_named_permissions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "legacy_serialization_digest_and_experimental_opt_out_are_unchanged"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_named_permissions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_named_permissions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "named_configuration_is_pinned_and_reference_inputs_are_bounded"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_named_permissions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_named_permissions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "open_requires_exact_profile_provenance_and_valid_projection"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_named_permissions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_named_permissions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "selected_resume_pins_both_native_thread_and_startup_profile"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_named_permissions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_named_permissions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "settings_scope_and_profile_changes_fence_subsequent_actions"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-provider-config-attempt1-20260918.json",
+        "step": "codex_named_permissions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-providers",
+          "--test",
+          "codex_named_permissions",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "turn_role_change_is_expected_but_later_projection_drift_is_not"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core1-config-attempt2-20260918.json",
+        "step": "ledger-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "native_dispatch::input::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "native_dispatch::input::tests::answer_shape_rejects_sensitive_or_incomplete_inputs_without_rewriting_valid_bytes"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core1-config-attempt2-20260918.json",
+        "step": "ledger-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "native_dispatch::input::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "native_dispatch::input::tests::changed_answer_after_claim_cannot_replace_exact_original_user_intent"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core1-config-attempt2-20260918.json",
+        "step": "ledger-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "native_dispatch::input::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "native_dispatch::input::tests::copied_claim_without_original_user_intent_is_rejected_by_authenticated_reader"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core1-config-attempt2-20260918.json",
+        "step": "ledger-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "native_dispatch::input::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "native_dispatch::input::tests::exact_answer_history_survives_reopen_without_registry_or_live_owner"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core1-config-attempt2-20260918.json",
+        "step": "ledger-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "native_dispatch::input::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "native_dispatch::input::tests::native_identity_wire_uses_exact_tagged_decimal_and_camel_case_binding"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core1-config-attempt2-20260918.json",
+        "step": "ledger-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "native_dispatch::input::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "native_dispatch::input::tests::native_resolution_remains_distinct_from_an_exact_written_fact"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core1-config-attempt2-20260918.json",
+        "step": "ledger-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "native_dispatch::input::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "native_dispatch::input::tests::original_native_identity_cannot_be_relabelled_in_a_valid_input_record"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core1-config-attempt2-20260918.json",
+        "step": "ledger-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "native_dispatch::input::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "native_dispatch::input::tests::original_request_and_answer_are_owned_by_original_project_and_recover_exact_ack"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core1-config-attempt2-20260918.json",
+        "step": "routing-0",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "team_inbox::tests::original_waiting_user_input_routes_as_untrusted_observation_without_answer_authority",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "name": "team_inbox::tests::original_waiting_user_input_routes_as_untrusted_observation_without_answer_authority"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core1-config-attempt2-20260918.json",
+        "step": "routing-1",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "team_inbox::tests::waiting_user_input_requires_safe_complete_original_content_and_nonstopped_source",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "name": "team_inbox::tests::waiting_user_input_requires_safe_complete_original_content_and_nonstopped_source"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core1-config-attempt2-20260918.json",
+        "step": "routing-2",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "supervisor_triggers::tests::waiting_user_input_creates_one_scoped_review_trigger_without_answer_or_decision",
+          "--",
+          "--exact",
+          "--test-threads=1"
+        ],
+        "name": "supervisor_triggers::tests::waiting_user_input_creates_one_scoped_review_trigger_without_answer_or_decision"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "owner-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "native_dispatch::input_answers::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::input_answers::actual_native_resolution_invalidates_original_answer_before_any_write"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "owner-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "native_dispatch::input_answers::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::input_answers::answer_intent_failure_or_lost_ack_stops_before_response_and_preserves_exact_lookup"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "owner-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "native_dispatch::input_answers::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::input_answers::authentic_child_exit_invalidates_pending_input_and_retains_stop_commit_until_ack"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "owner-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "native_dispatch::input_answers::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::input_answers::claimed_or_queued_persistence_failure_never_replays_or_delivers_answer"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "owner-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "native_dispatch::input_answers::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::input_answers::legacy_profile_question_still_stops_without_registering_an_answer_owner"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "owner-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "native_dispatch::input_answers::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::input_answers::missing_or_mismatched_original_user_intent_blocks_real_owner_before_send"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "owner-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "native_dispatch::input_answers::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::input_answers::opted_profile_secret_oversized_or_ambiguous_request_remains_stop_only"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "owner-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "native_dispatch::input_answers::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::input_answers::original_account_or_profile_revocation_after_user_intent_prevents_reply"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "owner-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "native_dispatch::input_answers::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::input_answers::original_managed_answer_wire_and_restart_history_are_actual_typed_data_only"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "owner-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "native_dispatch::input_answers::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::input_answers::original_request_deadline_expires_without_renewal_or_default_answer"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "owner-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "native_dispatch::input_answers::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::input_answers::queued_first_reply_does_not_hide_a_later_original_request_expiry"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "owner-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "native_dispatch::input_answers::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::input_answers::retained_registry_routes_explicit_user_answer_and_recovers_exact_command_without_requeue"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "owner-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "native_dispatch::input_answers::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::input_answers::stopped_ledger_commit_retains_pending_obligation_until_original_ack"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "owner-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "native_dispatch::input_answers::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::input_answers::two_original_requests_require_fresh_ledger_revision_and_deliver_once_each"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "owner-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "native_dispatch::input_answers::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::input_answers::written_fact_failure_retries_original_full_write_observation_without_replay"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "approval_desktop::desktop_owner_routes_real_approve_deny_stop_and_keeps_only_redacted_history"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "approval_desktop::general_stop_cancels_actual_helper_without_an_approval_and_retains_unknown_effects"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_approvals::buffered_native_invalidation_after_user_decision_is_polled_before_reply_preparation_or_write"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_approvals::decision_poll_persistence_failure_stops_before_any_response_and_retains_resolution"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_approvals::failed_initial_request_commit_retains_inspected_identity_and_records_interrupted_request"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_approvals::lost_written_ack_preserves_exact_late_facts_without_resending_approved_effect"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_approvals::managed_user_approve_deny_and_stop_preserve_separate_delivery_and_effect_facts"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_approvals::managed_wait_expiry_and_account_revocation_stop_without_native_reply"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_approvals::opt_in_does_not_supply_a_missing_qualified_tool_ceiling"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::changed_launch_command_or_policy_cannot_enter_managed_dispatch"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::core_restart_preserves_native_receipts_but_cannot_replay_the_claimed_turn"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::managed_native_turn_persists_actual_delivery_without_promoting_success"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::native_approval_is_recorded_redacted_and_stopped_without_acceptance_or_tool_effects"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::questions::bounded_large_question_reports_full_content_unavailable_instead_of_clipped_options"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::questions::original_question_reaches_pump_trigger_and_scoped_read_without_answer_or_release"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::questions::question_observation_before_commit_and_lost_ack_retry_same_owner_without_native_replay"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::questions::sensitive_question_is_visible_as_unavailable_without_retaining_secret_or_answer"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch::revoked_managed_native_turn_stops_before_any_model_input_and_never_requeues"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "existing-owner-regressions",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--features",
+          "fixture-dispatch",
+          "--test",
+          "admission",
+          "--",
+          "native_dispatch::",
+          "native_approvals::",
+          "approval_desktop::",
+          "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+          "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+          "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+          "--skip",
+          "native_dispatch::input_answers::",
+          "--skip",
+          "approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "name": "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "approval-registry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "approval_desktop::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_desktop::tests::blocked_owner_keeps_status_responsive_and_navigation_does_not_own_it"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "approval-registry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "approval_desktop::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_desktop::tests::borrowed_initial_error_keeps_original_owner_until_caller_drop"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "approval-registry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "approval_desktop::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_desktop::tests::borrowed_terminal_turn_is_handed_back_without_drop"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "approval-registry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "approval_desktop::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_desktop::tests::borrowed_tick_panic_keeps_original_owner_until_caller_drop"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "approval-registry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "approval_desktop::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_desktop::tests::cancellation_during_blocked_tick_keeps_status_responsive_and_skips_queued_decisions"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "approval-registry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "approval_desktop::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_desktop::tests::cancellation_latches_and_bounds_drain_when_no_terminal_arrives"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "approval-registry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "approval_desktop::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_desktop::tests::exact_retry_retains_revision_identity_and_choice_after_uncertain_ack"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "approval-registry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "approval_desktop::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_desktop::tests::general_cancellation_retains_late_exact_decision_receipts_without_replay"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "approval-registry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "approval_desktop::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_desktop::tests::general_cancellation_without_a_request_precedes_the_first_tick"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "approval-registry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "approval_desktop::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_desktop::tests::historical_review_is_recursively_allowlisted_and_malformed_details_are_omitted"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "approval-registry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "approval_desktop::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_desktop::tests::owner_panic_cancels_retains_history_and_disables_all_decisions"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "approval-registry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "approval_desktop::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_desktop::tests::persistence_retry_invalidates_input_cache_before_another_answer_can_queue"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "approval-registry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "approval_desktop::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_desktop::tests::terminal_uncertain_decision_requires_its_exact_receipt_or_reconciliation"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "approval-registry",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--lib",
+          "--features",
+          "fixture-dispatch",
+          "approval_desktop::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_desktop::tests::unknown_actor_fields_missing_ceilings_and_stale_or_foreign_choices_fail"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_busy_retry_is_unclaimed_and_exact_reply_requires_guard_then_retains_late_receipt"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_frame_from_identical_foreign_session_or_already_claimed_request_cannot_queue"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_native_resolution_or_completion_before_remaining_write_fences_without_calling_guard"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "approval_protocol_support_cannot_bypass_independent_current_authority"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "attach_rejects_a_runner_after_polling_even_before_any_output"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "authority_revocation_between_chunks_sends_no_remaining_bytes"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "dynamic_read_authority_refusal_delivers_no_reply_and_cannot_be_retried"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "dynamic_read_reply_uses_original_chunks_and_ack_without_new_turn_or_acceptance"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "explicit_cancel_stops_an_active_synthetic_child_without_claiming_success"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "helper_backpressure_retries_only_the_refused_range"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answers::current_authority_refusal_cannot_be_replaced_by_protocol_input_answer_support"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answers::observed_resolution_before_remaining_answer_chunk_fences_without_authority_callback"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answers::original_large_numeric_request_id_and_exact_answer_map_survive_actual_pipe"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answers::original_string_request_busy_retry_writes_exact_answers_and_continues_same_turn"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answers::previously_claimed_answer_cannot_gain_another_transport_claim"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answers::stop_after_complete_write_retains_matching_late_input_receipt_without_resend"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answers::stop_before_remaining_answer_chunk_prevents_new_bytes_and_keeps_original_deadline"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "input_answers::supervisor_scope_cannot_queue_a_worker_input_answer"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "malformed_or_truncated_provider_output_fences_and_retains_terminal_evidence"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "model_transport_rejects_all_non_model_runner_purposes_before_protocol_input"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "model_transport_still_accepts_both_legacy_model_scopes"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "polling_never_sends_queued_input_and_every_chunk_needs_its_own_guard"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "project_writer_cannot_queue_a_supervisor_read_profile_turn"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "retained_attach_rejection_keeps_original_polled_runner_and_deadline"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "retained_attach_rejection_preserves_excluded_scope_without_protocol_input"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "runner_failure_after_cancel_is_observable_once_and_never_restores_input"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "second_action_and_start_turn_control_bypass_are_rejected_before_writes"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "split_json_utf8_and_delayed_receipts_preserve_early_acceptance_and_exact_input"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-core2-config-attempt2-20260918.json",
+        "step": "transport-tests",
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "-p",
+          "codeswitch-orchestrator",
+          "--test",
+          "native_transport",
+          "--",
+          "--test-threads=1"
+        ],
+        "name": "two_outstanding_reads_deliver_serial_frames_before_provider_emits_completions"
+      }
+    ],
+    "retained": "72 unchanged provider cases; 8 encrypted-ledger and 3 routing cases on unchanged logic from earlier phase; 79 final native/controller/transport cases. Strict compilation checks final representation and desktop wrappers."
+  },
+  "frontend": {
+    "distinctPassingCases": 83,
+    "cases": [
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests embeds original input answers without sharing the tool decision busy lane"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests exposes input controls through existing app navigation without dispatching work"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests opens through application navigation and never creates a turn"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests does not invent approvals in browser preview"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests submits one exact user choice without transmitting command text or authority"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests keeps Deny separate"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests keeps Stop task separate"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests retains an unknown response through navigation and retries the exact command"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests restores a core retry receipt without minting a new decision"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests does not offer a futile retry after the live owner is gone"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests keeps saved interrupted and uncertain requests read-only"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests disables approval without qualified scope while retaining deny and stop"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests does not allow expired, omitted or resolved requests to be approved"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests keeps live controls available when history blocks or fails"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests polls sequentially and discards late responses after navigation"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests keeps live decisions usable during a blocked older-history read"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests ends a rejected-before-enqueue retry when a fresh snapshot has no owner"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests never restores live authority from a newer cached row after owner eviction"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests accepts only an exact late receipt after provisional reconciliation (mismatch=false)"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests accepts only an exact late receipt after provisional reconciliation (mismatch=true)"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "native tool requests loads bounded history pages and does not restart an exhausted cursor"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery submits the turn ledger revision rather than the row or Stop revision"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery keeps independent Stop and exact answer recovery available during a hung answer"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery retains the full answer after live absence without inventing a receipt"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery keeps the first valid receipt when an older answer response arrives late"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery ignores late original error after exact status confirms persisted intent"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery rejects changed answers in a recovery response without retiring the original wait"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery allows only one additional recovery while both answer calls are unresolved"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery does not let a malformed high queue revision suppress later authenticated persistence"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery permits a bounded new recovery when the other answer lane rejects"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery refreshes a healthy input endpoint while independent Stop status is hung"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery refreshes healthy Stop facts while input status is hung"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery does not clear a pending status retry when its primary fails"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery does not clear a pending primary when its status recovery fails"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery retires both status waits and ignores a late original collection"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery rejects a same-dispatch project change and preserves the original answer identity"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery keeps higher historical revision facts without restoring stale answerability"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery accepts historical status receipts after request rows are gone"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery retries a hung original Stop with identical command and ignores its late failure"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery accepts Stop acknowledgment from independent status while both Stop replies hang"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery refuses Stop for a different original project even with matching dispatch"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "original worker input recovery retains exact prototype-like question IDs as data"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input controls starts with no selected answers and sends only after an explicit User submit"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input controls uses explicit other text and rejects blank input without trimming a valid answer"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input controls never makes sensitive unavailable or ambiguous requests answerable"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input controls retains the exact submitted answer through unmount and owner disappearance"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input controls keeps Stop and status controls enabled while an answer Promise never settles"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input controls shows written separately from native resolution and does not claim resumed work"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input controls expires a displayed request without submitting or renewing its deadline"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input controls exposes browser capability absence without making any native calls"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input controls does not transfer focus on a background status update"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input controls restores heading focus only when explicit recovery removes its focused button"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input controls does not restore recovery focus after the User moves away and back"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input controls does not restore focus when background status removes a recovery control"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input controls does not move focus after a failed explicit recovery"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input controls keeps separate questions and answer forms bound to their original inputs"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input IPC adapter uses the two exact command wrappers and retains the original answer object"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input IPC adapter propagates a native failure without fabricating a receipt"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input IPC adapter rejects both capabilities in browser preview"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation preserves signed decimal native IDs beyond JavaScript integer precision"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation rejects native number coercion and noncanonical decimal spelling"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation requires all DTO fields including explicit nullable receipt message"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation rejects missing extra and duplicate question answer bindings"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation accepts exact fixed choices and refuses invented choices"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation permits explicit other text without trimming meaningful bytes"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation rejects whitespace-only NUL and oversized UTF-8 answers"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation enforces eight values and total encoded map bound"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation compares canonical answer keys while preserving answer array order"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation binds recovered receipts to every original answer field"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation allows historical persisted receipts without a current request row"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation rejects written receipts without an authenticated later ledger revision"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation rejects invented ledger revisions on process-local answer states"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation rejects changed dispatch binding and unsafe integer revisions"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation keeps record last-change revision distinct from the turn ledger head"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation rejects unavailable content claiming answerability"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation never treats secret or duplicate-label questions as answerable"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation enforces input turn row and command collection bounds"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation rejects false or undefined collections and receipts rather than inferring absence"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation requires independent Stop receipt to match its exact WorkerTurn revision"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-config.json",
+        "step": "frontend",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/worker-input-api.test.ts",
+          "src/worker-input-validation.test.ts",
+          "src/WorkerInputRequests.test.tsx",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "src/ToolApprovals.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-ui1-attempt1-20260918-vitest.json"
+        ],
+        "name": "worker input wire validation requires the Stop cancellation flag to agree with the native state"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-final-attempt2-20260918-config.json",
+        "step": "final-wire",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-final-attempt2-20260918-vitest.json"
+        ],
+        "name": "actual Rust worker input wire decodes every actual turn and full original answer receipt with exact tagged native identity"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-final-attempt2-20260918-config.json",
+        "step": "final-wire",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-final-attempt2-20260918-vitest.json"
+        ],
+        "name": "actual Rust worker input wire preserves exact saved answers deadline and written history across owner loss without replay"
+      },
+      {
+        "phase": "/tmp/codeswitchos-worker-input-final-attempt2-20260918-config.json",
+        "step": "final-wire",
+        "command": [
+          "/opt/homebrew/bin/node",
+          "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/vitest.mjs",
+          "run",
+          "src/WorkerInputRequests.wire.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-worker-input-final-attempt2-20260918-vitest.json"
+        ],
+        "name": "actual Rust worker input wire renders actual written and stopped observations as read-only without qualification or automatic answers"
+      }
+    ],
+    "retained": "80 unchanged cases from initial 83-pass run; three wire cases repeated against final Rust-generated bytes. Final TypeScript passed."
+  },
+  "phases": [
+    {
+      "path": "/tmp/codeswitchos-worker-input-provider-attempt1-20260918.json",
+      "sha256": "a3a012cf40b63131e1801931e3a879206dcee2e6c41daebf58c99eafa3681f08"
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-input-core1-attempt2-20260918.json",
+      "sha256": "e72e6029a2b752b4c42c9ee86edcd9da0b858338f3fec93e8c5e7c310b973fc8"
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-input-core2-attempt2-20260918.json",
+      "sha256": "8e44615b868363220ac16392c9584d26cb5cd13037fc9747e81a54e2fd3235d7"
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918.json",
+      "sha256": "48fbab0dede8ecf1882449e03d5ea177171c7ec810d62b0fed23a402c76941fd"
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-input-final-attempt1-20260918.json",
+      "sha256": "fb66e0b3b2519afe17182bdbe10d93c811643ba6f9c30ea92365707e49b6b725"
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-input-final-attempt2-20260918.json",
+      "sha256": "8624d04ca863c929b947b20877080f1b95402511a5c82618a90b85ebaf82c36f"
+    }
+  ],
+  "preservedFailures": [
+    {
+      "path": "/tmp/codeswitchos-worker-input-core1-attempt1-20260918.json",
+      "sha256": "457ab76b27287b119feb64a617bb7bad7307d9a0dc2d5ee953534d03a8e883d0"
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-input-core1-attempt2-20260918.json",
+      "sha256": "e72e6029a2b752b4c42c9ee86edcd9da0b858338f3fec93e8c5e7c310b973fc8"
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-input-core2-attempt1-20260918.json",
+      "sha256": "8bc2a1d4d46493497faf7b77b038e78ae0d1dda80c50ddeb531a47573b4b8100"
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-input-ui1-attempt1-20260918.json",
+      "sha256": "48fbab0dede8ecf1882449e03d5ea177171c7ec810d62b0fed23a402c76941fd"
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-input-core2-attempt2-20260918.json",
+      "sha256": "8e44615b868363220ac16392c9584d26cb5cd13037fc9747e81a54e2fd3235d7"
+    },
+    {
+      "path": "/tmp/codeswitchos-worker-input-final-attempt1-20260918.json",
+      "sha256": "fb66e0b3b2519afe17182bdbe10d93c811643ba6f9c30ea92365707e49b6b725"
+    }
+  ],
+  "corrections": [
+    "Missing Value test import and large private enum representation corrected before final strict compilation.",
+    "Registry persistence-retry state now immediately disables cached input answerability.",
+    "Timeout fixture now services runner heartbeats and requires the exact original-request expiry error; no timeout policy increased.",
+    "Authentic worker Terminal now retains durable input invalidation; nominal and lost-acknowledgment regression passed.",
+    "Frontend case manifest corrected from 81 to actual 83 passing cases; no runtime changes or duplicate pass count.",
+    "Isolated desktop sidecar staged from the exact prebuilt ARM helper after missing-artifact build failure.",
+    "Strict check passed; inventory guard then rejected four new Tauri-generated schemas. Independent audit verified all 1021 original inputs unchanged; remaining phase explicitly excludes generated schemas."
+  ],
+  "strictGeneratedOutputAudit": {
+    "path": "/tmp/codeswitchos-worker-input-strict-generated-output-audit-20260918.json",
+    "sha256": "9e1f7faddb1bdf34a384c73ef50f35bf24b5b2632a6173d8c709110eb0c4b61a"
+  },
+  "helperBuild": {
+    "path": "/tmp/codeswitchos-worker-input-helper-build-20260918.json",
+    "sha256": "2f5f6ccd99ada9fb20b3cd5c3464f3f5f43ed54a2eac66ed269c5993bf1b2ef0"
+  },
+  "helper": {
+    "path": "/tmp/codeswitchos-worker-input-retained-helper-20260918/codeswitch-runner",
+    "sha256": "04562138404b5753617768524cddc7a76c72d72910e274495a4adfa3d3ee7924"
+  },
+  "sidecarStaging": {
+    "path": "/tmp/codeswitchos-worker-input-sidecar-staged-20260918.json",
+    "sha256": "5d644c7d977165e0ebed01eecdf1b25f924fa120fcdd5b859e1de8866ffc264e"
+  },
+  "wire": {
+    "producer": "native_dispatch::input_answers::original_managed_answer_wire_and_restart_history_are_actual_typed_data_only",
+    "raw": {
+      "path": "/tmp/codeswitchos-worker-input-native-wire-attempt2-20260918.json",
+      "sha256": "3b01216263afff1381cce2db983fd0760d29512f5607d6969e9876a74caa8be9"
+    },
+    "fixture": "apps/desktop/src/__fixtures__/worker-input-wire.json",
+    "byteIdentical": true,
+    "provenance": {
+      "kind": "synthetic-managed-worker-encrypted-ledger",
+      "productionQualified": false,
+      "restoresOwner": false
+    }
+  },
+  "finalInputs": {
+    "path": "/tmp/codeswitchos-worker-input-final-attempt2-20260918-inputs.json",
+    "sha256": "16601eb2e4d416f2df25cefa2a8bec57f7c68fd5a276d5b50d3f5c49ec174b76",
+    "bytes": 128482
+  },
+  "integration": {
+    "baseline": {
+      "path": "/tmp/codeswitchos-worker-input-answers-base-20260918.json",
+      "sha256": "131197c185c3c7672d16b9cf52e01acff697c2b1d837b76f04fce3112bbadf8b"
+    },
+    "all998MainInputsUnchanged": true,
+    "exactTestedSourceFiles": {
+      "apps/desktop/src-tauri/src/lib.rs": "90081a763ee1c57352a419844908e4924ef02528b8d3091f624f857a78199fa8",
+      "apps/desktop/src/ToolApprovals.test.tsx": "058addcac97af12a4101e906a577f35a57db664990c454c23c239aa231b5ff59",
+      "apps/desktop/src/ToolApprovals.tsx": "021203a0a31eb1dd65d96acec093b5c933186d93021e347db3e5233dd2ca7b88",
+      "apps/desktop/src/WorkerInputRequests.test.tsx": "efcda87c8b50650c505fdc687e247e6fc73a179ef510bf14f90667c279566b2f",
+      "apps/desktop/src/WorkerInputRequests.tsx": "9aa95bd22ba609a62ab9bf7f5227272bf34bcd48bea53b8aa438456655d4f5f1",
+      "apps/desktop/src/WorkerInputRequests.wire.test.tsx": "d3efeab713c2924876edc42f1bc44d7e3ad3e2a6545bb49bb698452482a15c75",
+      "apps/desktop/src/__fixtures__/worker-input-wire.json": "3b01216263afff1381cce2db983fd0760d29512f5607d6969e9876a74caa8be9",
+      "apps/desktop/src/api.ts": "7f27eb02a942885b21171881ebda77ac0878f0c59c04bbf92c43c383b2ed2628",
+      "apps/desktop/src/demo.ts": "520079331fafead49cb1afd70e9f9f79481e66e2c2df2688c15c879e7a8a6c49",
+      "apps/desktop/src/worker-input-api.test.ts": "dba92c3553a1023631961dbcb1031dfb60a038e1bb84d07abd5a57a40f0e935b",
+      "apps/desktop/src/worker-input-api.ts": "45796d61382cc0e902bfacd1fab5250bb7f583f3e9f7bb7ed9ca8ac4afb10b54",
+      "apps/desktop/src/worker-input-owner.ts": "938fe9d840ddc1094479968d510f464cb9aacb4454eb518c953515b36db5aa1a",
+      "apps/desktop/src/worker-input-test-fixtures.ts": "ccfd5426779411ca71bdc4a91535d06dce1d4bb025bbb3ea2e83f3c7671aa434",
+      "apps/desktop/src/worker-input-validation.test.ts": "a2e8389f47389f21bb986b7b6cb4d2fdfd0c585345749d45498108b0d1b00d69",
+      "apps/desktop/src/worker-input-validation.ts": "57c14202e11657e94b3db07a264d0022b920c741a1322871b7dc9a7614aca466",
+      "crates/orchestrator/src/approval_desktop.rs": "b4dcda27a73ca3cb2736bff01f5b2118521c49134de81829ad4caeffadcd6f6a",
+      "crates/orchestrator/src/lib.rs": "3b6f0d813d50bc1aa8b48acca3c59babb7a9f38b816a521cdf66d778ae74ddea",
+      "crates/orchestrator/src/native_dispatch.rs": "ca7f38bb7a4673312e99874b97d1b2eb0470af043e0f39ff6c336c07ae795ad9",
+      "crates/orchestrator/src/native_dispatch_input.rs": "875e16357845af19d3a2bcff9654c59c68823f715443febf9f78b55af0c2d87f",
+      "crates/orchestrator/src/native_dispatch_inventory.rs": "6e0516dcb898f3668ca19570ac29b98801fc40f666b66f399187f0bc5b89df8b",
+      "crates/orchestrator/src/native_supervisor_reads_tests.rs": "0c4e851983d3b2690117c9e91f6d1726ff32f87af1508e018181205137a5366d",
+      "crates/orchestrator/src/native_transport.rs": "985b0c2be5d2bae77e4c0cbd95f02f72cee2a1b00d82fb8b41fd51ac69378321",
+      "crates/orchestrator/src/supervisor_result_tests.rs": "5e97a5f9432ca17d4456e3be520deacc2c46cc108d9300c48fd38c1689be8130",
+      "crates/orchestrator/src/supervisor_triggers.rs": "d4f476340513c034242f9886ede99de63f73631562bad285eff87818acda106e",
+      "crates/orchestrator/src/supervisor_triggers_tests.rs": "40a0935520727f5366994200650c3b769712dce391c76d8ce70478097c3660ea",
+      "crates/orchestrator/src/team_inbox.rs": "4582a806bee6e053d2215d6caae35aae8e8cf08cc1bb64fc7b42fecdaf9a37c3",
+      "crates/orchestrator/src/team_inbox_tests.rs": "5732776f79fcdd017560a6df47fd97c25f86ca4ebbb24faff86b9bd359eb1083",
+      "crates/orchestrator/src/worker_input.rs": "928cc257ee3e083b33adbff993dc8e5631b30448caf2ee1825a9fb26094ab0d2",
+      "crates/orchestrator/src/worker_input_tests.rs": "f1289ac6f2dc31977bc3805eb2304f7917e42273940ca763fcc3ceda74d8dffe",
+      "crates/orchestrator/tests/admission/native_dispatch.rs": "845e8d4c3c0a424d9a7e462a7987fe737c5fcf13d6353f9c2f3685133a2fe447",
+      "crates/orchestrator/tests/admission/native_input_answers.rs": "ac42b8dba9fabef17df330a95a9bfd52d9872c3386250ff07553872e6c3de66e",
+      "crates/orchestrator/tests/fixtures/native_transport_helper.py": "255bbf894fe22e15c1dea2e7f7fb98959c40221383dbab6b8a8ff171d5bdd67e",
+      "crates/orchestrator/tests/fixtures/native_transport_input_answers.py": "1987d7c394685056b55d1215d1db32a2941500c7ce7fd0ea934c334e771dfa24",
+      "crates/orchestrator/tests/native_transport.rs": "01936585aa4c3f72f00c28c044ad79f5ffb439c25ba138420a000fd2637f3f07",
+      "crates/orchestrator/tests/native_transport/input_answers.rs": "93991faad6e1aafbef5c58d706a581d9f11ef72f748c82732ed16a2c08041e90",
+      "crates/providers/src/session/codex.rs": "e398b186c7564327d1e65abe2e74cc7815664ff0719b92007de2d254b6e94a94",
+      "crates/providers/src/session/codex_input.rs": "c7d6115703bc9e615920abc213254c30dd62196c7cecefd3204d7b18e346c290",
+      "crates/providers/src/session/input_answers.rs": "7743b8cbb98eb5f465640d836e7ecfeb31623ae37edf23f4760cb4627857183a",
+      "crates/providers/src/session/mod.rs": "1f9d4ba34b169586b138a4816ea66228e47e2e80e890ca3c7917e54528756030",
+      "crates/providers/src/session/questions.rs": "27fc326f7f0eb2f75d0157a195f43bab5505a834ca11278a04dfd7669b4820cd",
+      "crates/providers/tests/session_input_answers.rs": "45b029916671ea2a2db0c5aec2b718014c0d43a74c325bbfe66c9d36857f0f3e",
+      "docs/worker-input-answers-desktop.md": "26729e372b2ecdb98fd4df09d5e2e0a19905ec75f739c464516a2dec7c07388f",
+      "docs/worker-input-answers.md": "be0da5b35a5e2e4e3a18473f71fb98d4507e515eaf76c0ab6f22371161350e30",
+      "packages/shared/src/index.ts": "05be8d01b94d5a0204db754b048404407c5b2ad55e130a20003a231f5ab48d52",
+      "packages/shared/src/worker-input.ts": "c2e3b7f50abbfea79d5a7ace7bb6eed5fd55b46f4c074e2f0c797b0c2bac4ca6"
+    },
+    "sourceFileCount": 1020,
+    "stagedSidecarIsAdditionalBuildInput": true
+  },
+  "limitations": [
+    "Synthetic provider child and admission/mount/qualification facts; actual SQLCipher storage, original ARM runner and pipe transport.",
+    "No live provider, GUI or protected native experiment ran. Native qualification remains 2/17.",
+    "Opt-in profile requires fresh qualified admission; legacy profiles remain stop-only. No supervisor answering authority.",
+    "Written bytes and native resolution do not establish model understanding, completed work, descendant quiescence or writer release.",
+    "No native execution owner is reconstructed from history; no new full suite, rebuilt desktop bundle, complete checks, Apply or beta readiness is claimed."
+  ]
+}

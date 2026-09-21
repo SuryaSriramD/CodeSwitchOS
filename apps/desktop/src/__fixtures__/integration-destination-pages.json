@@ -1,0 +1,1510 @@
+{
+  "pages": [
+    {
+      "after": 0,
+      "candidateId": "e404775d-5ef3-4c75-b429-5b79c44158b7",
+      "entries": [
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 1,
+            "contentHash": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+            "executable": false,
+            "gitObjectId": "c227083464fb9af8955c90d2924774ee50abb547"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-000.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 1,
+            "contentHash": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+            "executable": false,
+            "gitObjectId": "56a6051ca2b02b04ef92d5150c9ef600403cb1de"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-001.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 1,
+            "contentHash": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+            "executable": false,
+            "gitObjectId": "d8263ee9860594d2806b0dfd1bfd17528b0ba2a4"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-002.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 1,
+            "contentHash": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+            "executable": false,
+            "gitObjectId": "e440e5c842586965a7fb77deda2eca68612b1f53"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-003.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 1,
+            "contentHash": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+            "executable": false,
+            "gitObjectId": "bf0d87ab1b2b0ec1a11a3973d2845b42413d9767"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-004.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 1,
+            "contentHash": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+            "executable": false,
+            "gitObjectId": "7813681f5b41c028345ca62a2be376bae70b7f61"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-005.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 1,
+            "contentHash": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
+            "executable": false,
+            "gitObjectId": "62f9457511f879886bb7728c986fe10b0ece6bcb"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-006.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 1,
+            "contentHash": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+            "executable": false,
+            "gitObjectId": "c7930257dfef505fd996e1d6f22f2f35149990d0"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-007.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 1,
+            "contentHash": "2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3",
+            "executable": false,
+            "gitObjectId": "301160a93062df23030a69f4b5e4d9bf71866ee9"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-008.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 1,
+            "contentHash": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7",
+            "executable": false,
+            "gitObjectId": "f11c82a4cb6cc2e8f3bdf52b5cdeaad4d5bb214e"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-009.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",
+            "executable": false,
+            "gitObjectId": "9a037142aa3c1b4c490e1a38251620f113465330"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-010.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",
+            "executable": false,
+            "gitObjectId": "9d607966b721abde8931ddd052181fae905db503"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-011.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918",
+            "executable": false,
+            "gitObjectId": "3cacc0b93c9c9c03a72da624ca28a09ba5c1336f"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-012.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278",
+            "executable": false,
+            "gitObjectId": "ca7bf83ac53a27a2a914bed25e1a07478dd8ef47"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-013.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61",
+            "executable": false,
+            "gitObjectId": "da2d3988d7d1a255376770b1e87394ebb42febb3"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-014.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb",
+            "executable": false,
+            "gitObjectId": "3f10ffe7a4c473619c926cfb1e8d95e726e5a0ec"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-015.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "b17ef6d19c7a5b1ee83b907c595526dcb1eb06db8227d650d5dda0a9f4ce8cd9",
+            "executable": false,
+            "gitObjectId": "19c7bdba7b1e9bfe80365a50420a6d538ca503c3"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-016.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "4523540f1504cd17100c4835e85b7eefd49911580f8efff0599a8f283be6b9e3",
+            "executable": false,
+            "gitObjectId": "8e2afd342773582f9484b796cdc0b84736e8194e"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-017.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a",
+            "executable": false,
+            "gitObjectId": "25bf17fc5aaabd17402e77a2b16f95fbea7310d2"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-018.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "9400f1b21cb527d7fa3d3eabba93557a18ebe7a2ca4e471cfe5e4c5b4ca7f767",
+            "executable": false,
+            "gitObjectId": "dec2bf5d6199c7cd0d84f3dc1e76a73ccc336302"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-019.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
+            "executable": false,
+            "gitObjectId": "2edeafb09db0093bae6ff060e2dcd2166f5c9387"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-020.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",
+            "executable": false,
+            "gitObjectId": "b5045cc4046dbc1d7cafa4c603fd3cdf35dc5dde"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-021.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "785f3ec7eb32f30b90cd0fcf3657d388b5ff4297f2f9716ff66e9b69c05ddd09",
+            "executable": false,
+            "gitObjectId": "8fdd954df9831dfd29ceec0d74829b02f3f5d8c3"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-022.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "535fa30d7e25dd8a49f1536779734ec8286108d115da5045d77f3b4185d8f790",
+            "executable": false,
+            "gitObjectId": "b39356075901abfb43d27aef2ae5b76b6aee19c4"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-023.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "c2356069e9d1e79ca924378153cfbbfb4d4416b1f99d41a2940bfdb66c5319db",
+            "executable": false,
+            "gitObjectId": "cabf43b5ddf813cbe89697372a21373f14921884"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-024.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "b7a56873cd771f2c446d369b649430b65a756ba278ff97ec81bb6f55b2e73569",
+            "executable": false,
+            "gitObjectId": "410b14d2ce6f958c13adcb30807e8673074c49d9"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-025.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "5f9c4ab08cac7457e9111a30e4664920607ea2c115a1433d7be98e97e64244ca",
+            "executable": false,
+            "gitObjectId": "978b4e8e518d1242cbf102a1bebdb52e41705102"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-026.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "670671cd97404156226e507973f2ab8330d3022ca96e0c93bdbdb320c41adcaf",
+            "executable": false,
+            "gitObjectId": "a5c750feac4168f62cfd29aa62b4624f0a430cd5"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-027.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "59e19706d51d39f66711c2653cd7eb1291c94d9b55eb14bda74ce4dc636d015a",
+            "executable": false,
+            "gitObjectId": "368f89ceef179cc546403ac0d5ef1d0e4b340447"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-028.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "35135aaa6cc23891b40cb3f378c53a17a1127210ce60e125ccf03efcfdaec458",
+            "executable": false,
+            "gitObjectId": "d99e90eb9675f72290ba32fbf844c1cb45c72718"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-029.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4",
+            "executable": false,
+            "gitObjectId": "8580e7b684b14da5d9f84ab4eaf2f5139d508cbe"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-030.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "eb1e33e8a81b697b75855af6bfcdbcbf7cbbde9f94962ceaec1ed8af21f5a50f",
+            "executable": false,
+            "gitObjectId": "b74e882ae378d7e5aae630f48c20dd1e40186d98"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-031.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "e29c9c180c6279b0b02abd6a1801c7c04082cf486ec027aa13515e4f3884bb6b",
+            "executable": false,
+            "gitObjectId": "1758dddccea2b3b02d21228a0d06a45a35c0d861"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-032.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "c6f3ac57944a531490cd39902d0f777715fd005efac9a30622d5f5205e7f6894",
+            "executable": false,
+            "gitObjectId": "dc7b54ad014355b948b93c4c6c5891da053d5fdd"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-033.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "86e50149658661312a9e0b35558d84f6c6d3da797f552a9657fe0558ca40cdef",
+            "executable": false,
+            "gitObjectId": "3e932fe8f188bb6dbcb02afe1306fa6e0b90357b"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-034.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "9f14025af0065b30e47e23ebb3b491d39ae8ed17d33739e5ff3827ffb3634953",
+            "executable": false,
+            "gitObjectId": "597975b413303a8c3cb711640e290794dc8077a8"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-035.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269",
+            "executable": false,
+            "gitObjectId": "dce6588ca1420a69eea5699f2ec5d666daf16a6a"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-036.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "7a61b53701befdae0eeeffaecc73f14e20b537bb0f8b91ad7c2936dc63562b25",
+            "executable": false,
+            "gitObjectId": "7c091989d018956d085a80a955a265ebbb0d0a49"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-037.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "aea92132c4cbeb263e6ac2bf6c183b5d81737f179f21efdc5863739672f0f470",
+            "executable": false,
+            "gitObjectId": "c24b6ae77df02a87472b208f251fad88382a2e55"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-038.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "0b918943df0962bc7a1824c0555a389347b4febdc7cf9d1254406d80ce44e3f9",
+            "executable": false,
+            "gitObjectId": "72f523f36edb05f0f59e02607fd52a844817ed85"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-039.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "d59eced1ded07f84c145592f65bdf854358e009c5cd705f5215bf18697fed103",
+            "executable": false,
+            "gitObjectId": "86ee83a4a26867a79e0a5a8948153cff8f4cf9a4"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-040.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "3d914f9348c9cc0ff8a79716700b9fcd4d2f3e711608004eb8f138bcba7f14d9",
+            "executable": false,
+            "gitObjectId": "aaa6442fe902e96a5233b136b973b96a4011fc18"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-041.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049",
+            "executable": false,
+            "gitObjectId": "f70d7bba4ae1f07682e0358bd7a2068094fc023b"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-042.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "44cb730c420480a0477b505ae68af508fb90f96cf0ec54c6ad16949dd427f13a",
+            "executable": false,
+            "gitObjectId": "ac4213d6e97d9cfeb1d7bc8f948c06114a56de18"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-043.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "71ee45a3c0db9a9865f7313dd3372cf60dca6479d46261f3542eb9346e4a04d6",
+            "executable": false,
+            "gitObjectId": "d2e1cefe89e17269cf846b1b537654757ac8b735"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-044.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "811786ad1ae74adfdd20dd0372abaaebc6246e343aebd01da0bfc4c02bf0106c",
+            "executable": false,
+            "gitObjectId": "7d37386284a97324cbac474cb5ea5360d361d104"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-045.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "25fc0e7096fc653718202dc30b0c580b8ab87eac11a700cba03a7c021bc35b0c",
+            "executable": false,
+            "gitObjectId": "abc4eff6ac83026669840d289fce80cc9a42baaa"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-046.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "31489056e0916d59fe3add79e63f095af3ffb81604691f21cad442a85c7be617",
+            "executable": false,
+            "gitObjectId": "801f1801027f3350b08ad85c984db805cd32e736"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-047.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "98010bd9270f9b100b6214a21754fd33bdc8d41b2bc9f9dd16ff54d3c34ffd71",
+            "executable": false,
+            "gitObjectId": "31ff414b74c276a48419201e1024d3b860413a3b"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-048.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "0e17daca5f3e175f448bacace3bc0da47d0655a74c8dd0dc497a3afbdad95f1f",
+            "executable": false,
+            "gitObjectId": "2e66562e2705f8e5c5ddccceeecaab861194f30a"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-049.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "1a6562590ef19d1045d06c4055742d38288e9e6dcd71ccde5cee80f1d5a774eb",
+            "executable": false,
+            "gitObjectId": "c5b431b6cba29540b4b284840ff229bce0460886"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-050.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "031b4af5197ec30a926f48cf40e11a7dbc470048a21e4003b7a3c07c5dab1baa",
+            "executable": false,
+            "gitObjectId": "7003e7fe1fa0b91d6e034f2f7ac38f2f5989f85c"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-051.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "41cfc0d1f2d127b04555b7246d84019b4d27710a3f3aff6e7764375b1e06e05d",
+            "executable": false,
+            "gitObjectId": "613955421088a491231b1c6c7766f0f95a5c5824"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-052.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "2858dcd1057d3eae7f7d5f782167e24b61153c01551450a628cee722509f6529",
+            "executable": false,
+            "gitObjectId": "8783e305111947a209a0689074d8dfa60d33582e"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-053.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "2fca346db656187102ce806ac732e06a62df0dbb2829e511a770556d398e1a6e",
+            "executable": false,
+            "gitObjectId": "43c451e0c6da52ad30bb605a60c7cb34497f3d30"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-054.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "02d20bbd7e394ad5999a4cebabac9619732c343a4cac99470c03e23ba2bdc2bc",
+            "executable": false,
+            "gitObjectId": "7c6ba0fe181de786f8f09b1b8cc1ad6bbc1dd5a4"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-055.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "7688b6ef52555962d008fff894223582c484517cea7da49ee67800adc7fc8866",
+            "executable": false,
+            "gitObjectId": "2ebc6516c7df177c819b752dfac7b5ce5064189f"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-056.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "c837649cce43f2729138e72cc315207057ac82599a59be72765a477f22d14a54",
+            "executable": false,
+            "gitObjectId": "f0b5c72cad2a31240e128db4bc833e782855f796"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-057.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "6208ef0f7750c111548cf90b6ea1d0d0a66f6bff40dbef07cb45ec436263c7d6",
+            "executable": false,
+            "gitObjectId": "4800c7da68cf871d3228361b50e329df2115f8b7"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-058.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "3e1e967e9b793e908f8eae83c74dba9bcccce6a5535b4b462bd9994537bfe15c",
+            "executable": false,
+            "gitObjectId": "fc9afb48e033d9a7d2a778e81ae0e9424950c1cd"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-059.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "39fa9ec190eee7b6f4dff1100d6343e10918d044c75eac8f9e9a2596173f80c9",
+            "executable": false,
+            "gitObjectId": "2b82dfea308730c4f925388dbb683e6eae360640"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-060.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "d029fa3a95e174a19934857f535eb9427d967218a36ea014b70ad704bc6c8d1c",
+            "executable": false,
+            "gitObjectId": "eebd1d10b6ec9917baf4df7f2e3de79e031a9af7"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-061.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "81b8a03f97e8787c53fe1a86bda042b6f0de9b0ec9c09357e107c99ba4d6948a",
+            "executable": false,
+            "gitObjectId": "b2412e34dff05e77952f3f930772631cac5a3be7"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-062.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "da4ea2a5506f2693eae190d9360a1f31793c98a1adade51d93533a6f520ace1c",
+            "executable": false,
+            "gitObjectId": "4e9e288487445d1193130dba3e3c6af29b242115"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-063.txt"
+        }
+      ],
+      "mergeDigest": "f64d0db48472218f77a14a9885ce630a8dec559a68dde22d301bfa9316641e77",
+      "nextAfter": 64,
+      "observationDigest": "91390ac207a820d18380015d9fabdaf5e7dfc7b625e5b0b4b1b812f56d0768e0",
+      "projectId": "b3eb8ef1-be93-4bb6-9c83-e243644c9dff",
+      "totalPaths": 70
+    },
+    {
+      "after": 64,
+      "candidateId": "e404775d-5ef3-4c75-b429-5b79c44158b7",
+      "entries": [
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "a68b412c4282555f15546cf6e1fc42893b7e07f271557ceb021821098dd66c1b",
+            "executable": false,
+            "gitObjectId": "4b6f9c39e5c757bf387d465c53026b336dd8b96c"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-064.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "108c995b953c8a35561103e2014cf828eb654a99e310f87fab94c2f4b7d2a04f",
+            "executable": false,
+            "gitObjectId": "b44fe09a7a833a4736542e3a089713d34eb4abaa"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-065.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "3ada92f28b4ceda38562ebf047c6ff05400d4c572352a1142eedfef67d21e662",
+            "executable": false,
+            "gitObjectId": "d1cbcfa54043559204a5b30b0d1b808dfe9cb552"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-066.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "49d180ecf56132819571bf39d9b7b342522a2ac6d23c1418d3338251bfe469c8",
+            "executable": false,
+            "gitObjectId": "832332893ab752cd7a530a0d45c00fdf2f436453"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-067.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "a21855da08cb102d1d217c53dc5824a3a795c1c1a44e971bf01ab9da3a2acbbf",
+            "executable": false,
+            "gitObjectId": "3d9aebb2cce8cad52bcdc4d24760f88a683c1eed"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-068.txt"
+        },
+        {
+          "baseline": null,
+          "candidate": {
+            "bytes": 2,
+            "contentHash": "c75cb66ae28d8ebc6eded002c28a8ba0d06d3a78c6b5cbf9b2ade051f0775ac4",
+            "executable": false,
+            "gitObjectId": "8c0474e3239fc7c1a693d29caba0c85b872b6c1d"
+          },
+          "capturedWorkingFingerprint": null,
+          "capturedWorkingObserved": false,
+          "change": "added",
+          "changedSinceCapture": null,
+          "destination": null,
+          "destinationKind": "absent",
+          "index": [],
+          "issues": [],
+          "obstructionPath": null,
+          "path": "entry-069.txt"
+        }
+      ],
+      "mergeDigest": "f64d0db48472218f77a14a9885ce630a8dec559a68dde22d301bfa9316641e77",
+      "nextAfter": null,
+      "observationDigest": "91390ac207a820d18380015d9fabdaf5e7dfc7b625e5b0b4b1b812f56d0768e0",
+      "projectId": "b3eb8ef1-be93-4bb6-9c83-e243644c9dff",
+      "totalPaths": 70
+    }
+  ],
+  "receipt": {
+    "duplicate": false,
+    "record": {
+      "candidate": {
+        "contentDigest": "5c54203b8596c0f35ce4d06c4abaf039b0ef8f1d781f245f5173cf935689eac7",
+        "fileCount": 71,
+        "rawBytes": 154,
+        "workingTreeDigest": "a2597f3ef9ed4fade1607c0040015ab73ad9b5df0547b956032a88c47af5381f"
+      },
+      "candidateId": "e404775d-5ef3-4c75-b429-5b79c44158b7",
+      "conflictCount": 0,
+      "executionAvailable": false,
+      "frozenRecord": {
+        "hash": "04312a5975a03c5f412d0fabfdf7462553d30023ce76915b50779fe8561c4ea8",
+        "size": 1308
+      },
+      "inputs": {
+        "artifacts": [
+          {
+            "jobId": "09fba4cc-9590-ca07-cf79-4c6b90eb4ab1",
+            "publication": {
+              "commandId": "artifact:a3ced75c-6aea-9828-1ed4-d924919a02d6:4",
+              "eventId": "93b79557-e1fd-4f7d-b395-1c1c5680b89e",
+              "eventSequence": 44,
+              "revision": 4
+            },
+            "recordDigest": "1595db81a1552be681c19f47788d252b2dcc8bb753f2e43ab70165d86e51b1d6",
+            "workspaceId": "0773b0b8-9d93-48bd-a165-11830606c47b"
+          },
+          {
+            "jobId": "04ed44cc-3208-718d-59b1-0ef18fe32fe6",
+            "publication": {
+              "commandId": "artifact:4211da46-f5dd-bf53-c3d4-20ec4ac7286d:4",
+              "eventId": "ed60882e-a352-4639-9274-48723c2ed979",
+              "eventSequence": 86,
+              "revision": 4
+            },
+            "recordDigest": "002aff5fd85e24946fae06621c06484262e4819c9fa5d1d165556840de346d84",
+            "workspaceId": "f5a91653-62e2-47ce-ad2a-bd4932b75162"
+          }
+        ],
+        "baseline": {
+          "archiveDigest": "96d857caa95b8da9dcab68668d73fa47f74c34b06293ead828f973c7f044e4fd",
+          "captureDigest": "46e780fb20adfaa2c5738c997e60035dd8303e803d4c681daf27fc52b18caabd",
+          "captureId": "e242fe8b-85e4-4a66-8e23-1840a3772a74",
+          "publication": {
+            "commandId": "capture",
+            "eventId": "f8300835-8082-4c28-9bdc-b49a8ffd7816",
+            "eventSequence": 7,
+            "revision": 1
+          },
+          "recordDigest": "4470934b7135d5729512fdbd6419dfd3b68e0dfe6b1cfcb8fdf4222e5fd1974f",
+          "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a"
+        },
+        "teamBaselineDigest": "532cb3b8c02d6b43aa8000ed3834bdfc594293f53feb664aff96a8121e26557a"
+      },
+      "mergeDigest": "f64d0db48472218f77a14a9885ce630a8dec559a68dde22d301bfa9316641e77",
+      "outcome": "clean",
+      "request": {
+        "approvedPlanHash": "b61cec95f2dc67f3c3f08b75fc9ee3548d8394cf8df49dc31562621b322f772c",
+        "approvedPlanRevision": 1,
+        "artifacts": [
+          {
+            "artifact": {
+              "archiveDigest": "aa5177ef3a4e9dfdfa137c0b015af33c0cfa1c23954205db56ba2440ba82b1c2",
+              "artifactId": "a3ced75c-6aea-9828-1ed4-d924919a02d6",
+              "captureDigest": "9664258964b5807485ffe8cc3ecb89154fa48e37314839ed4262ea19577d4dc3",
+              "revision": 1,
+              "snapshotId": "20bd5b0854c2ba11e86c200efe253dea2dd8463cc371b606919bc8005f93a2d4",
+              "workingTreeDigest": "a2597f3ef9ed4fade1607c0040015ab73ad9b5df0547b956032a88c47af5381f"
+            },
+            "assignmentGeneration": 1,
+            "assignmentId": "b14ecf03-8a11-47ab-be0d-c3b857cb890c"
+          },
+          {
+            "artifact": {
+              "archiveDigest": "393f169b1e35d29b0661cc826f7af3122880f2317421b667d2ff7726b9754704",
+              "artifactId": "4211da46-f5dd-bf53-c3d4-20ec4ac7286d",
+              "captureDigest": "f87c5dcb77aa3b4fbcf5b123ffdef98125ae5000c526cc4e54317f6e352f695a",
+              "revision": 1,
+              "snapshotId": "c1a681ae67f0a6bdfeb9fb725f5bf00aff7f459a87a96a0dd6b37aab9cb6a8db",
+              "workingTreeDigest": "f5083520b1c4d52df95dbd023140f150baa23aa8c49d19b8dedcefc3b449129a"
+            },
+            "assignmentGeneration": 1,
+            "assignmentId": "e5ef419e-69f7-4fdb-93fe-c78c761246a0"
+          }
+        ],
+        "commandId": "e404775d-5ef3-4c75-b429-5b79c44158b7",
+        "expectedProjectRevision": 1,
+        "expectedTeamRevision": 3,
+        "selection": {
+          "expectedProjectId": "b3eb8ef1-be93-4bb6-9c83-e243644c9dff",
+          "expectedSelectionRevision": 1,
+          "expectedTeamId": "ed7f8ec8-cbef-4eb4-8d90-0412a5e575e8"
+        }
+      },
+      "requestDigest": "f17d1986fb73c8f6272c366ae67236aae9881cd06fbc1bee1f5586bff8e31b19",
+      "requestedBy": {
+        "actor": "user",
+        "coreGeneration": 1,
+        "coreInstance": "c7ef2a70-28b6-4ec7-9b5d-bbc515b963c9"
+      },
+      "revision": 1
+    },
+    "source": {
+      "commandId": "integration-candidate:b3eb8ef1-be93-4bb6-9c83-e243644c9dff:e404775d-5ef3-4c75-b429-5b79c44158b7",
+      "eventId": "96553730-0ec9-450e-9121-26d476a52b27",
+      "eventSequence": 92,
+      "revision": 1
+    }
+  },
+  "summary": {
+    "applicationAvailable": false,
+    "atomic": false,
+    "blockers": [
+      "completeChecksUnavailable"
+    ],
+    "candidateContentDigest": "5c54203b8596c0f35ce4d06c4abaf039b0ef8f1d781f245f5173cf935689eac7",
+    "candidateSource": {
+      "commandId": "integration-candidate:b3eb8ef1-be93-4bb6-9c83-e243644c9dff:e404775d-5ef3-4c75-b429-5b79c44158b7",
+      "eventId": "96553730-0ec9-450e-9121-26d476a52b27",
+      "eventSequence": 92,
+      "revision": 1
+    },
+    "coverage": "affectedPathsAndIndex",
+    "currentInputsAtObservation": true,
+    "executionAvailable": false,
+    "headChanged": false,
+    "indexComparedToCapture": false,
+    "indexConflictPathCount": 0,
+    "indexEntryCount": 0,
+    "indexHash": null,
+    "issuePaths": 0,
+    "limits": {
+      "maxFileBytes": 33554432,
+      "maxIndexBytes": 16777216,
+      "maxPathBytes": 16777216,
+      "maxPaths": 50000,
+      "maxTotalBytes": 268435456,
+      "pageSize": 64
+    },
+    "observationDigest": "91390ac207a820d18380015d9fabdaf5e7dfc7b625e5b0b4b1b812f56d0768e0",
+    "observedHead": null,
+    "previewOnly": true,
+    "request": {
+      "candidateId": "e404775d-5ef3-4c75-b429-5b79c44158b7",
+      "expectedMergeDigest": "f64d0db48472218f77a14a9885ce630a8dec559a68dde22d301bfa9316641e77",
+      "expectedRevision": 1,
+      "projectId": "b3eb8ef1-be93-4bb6-9c83-e243644c9dff"
+    },
+    "sourceHead": null,
+    "totalPaths": 70,
+    "version": 1
+  }
+}

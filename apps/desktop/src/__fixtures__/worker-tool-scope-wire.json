@@ -1,0 +1,1936 @@
+{
+  "cases": [
+    {
+      "kind": "context",
+      "name": "initialContext",
+      "request": {
+        "expectedJobRevision": 1,
+        "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff"
+      },
+      "response": {
+        "assignmentTitle": "Worker review scope 雪",
+        "binding": {
+          "accountBindingId": null,
+          "accountGeneration": null,
+          "admissionPolicyRevision": null,
+          "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+          "identity": {
+            "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+            "approvedPlanRevision": 1,
+            "assignmentGeneration": 1,
+            "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+            "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+            "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+            "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+            "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+            "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+            "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+            "provider": "codex",
+            "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+            "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+            "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+          },
+          "observedJobRevision": 1,
+          "projectRevision": 1,
+          "selectionRevision": 1,
+          "teamRevision": 3
+        },
+        "conversationTitle": "Conversation 08a9013f-cf52-4c9b-a175-4e76c721a97f",
+        "current": null,
+        "executionAvailable": false,
+        "identity": {
+          "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+          "approvedPlanRevision": 1,
+          "assignmentGeneration": 1,
+          "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+          "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+          "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+          "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+          "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+          "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+          "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+          "provider": "codex",
+          "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+          "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+          "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+        },
+        "projectName": "Fixture",
+        "qualificationAvailable": false,
+        "request": {
+          "expectedJobRevision": 1,
+          "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff"
+        },
+        "revokeAvailable": false,
+        "saveAvailable": true,
+        "unavailableReason": null
+      }
+    },
+    {
+      "kind": "mutation",
+      "name": "save",
+      "request": {
+        "binding": {
+          "accountBindingId": null,
+          "accountGeneration": null,
+          "admissionPolicyRevision": null,
+          "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+          "identity": {
+            "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+            "approvedPlanRevision": 1,
+            "assignmentGeneration": 1,
+            "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+            "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+            "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+            "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+            "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+            "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+            "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+            "provider": "codex",
+            "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+            "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+            "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+          },
+          "observedJobRevision": 1,
+          "projectRevision": 1,
+          "selectionRevision": 1,
+          "teamRevision": 3
+        },
+        "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+        "expectedRevision": 0,
+        "operation": {
+          "kind": "set",
+          "rules": {
+            "commands": {
+              "maxCommandBytes": 4096
+            },
+            "fileChanges": {
+              "allowed": [
+                "add",
+                "update",
+                "delete"
+              ],
+              "maxFiles": 4,
+              "maxTotalDiffBytes": 8192
+            }
+          }
+        }
+      },
+      "response": {
+        "digest": "2aadbc8d49252fe20ccd2d26368628fcafd8660f6707a23e179ba12b98a4aafd",
+        "duplicate": false,
+        "executionAvailable": false,
+        "record": {
+          "coreGeneration": 1,
+          "coreInstance": "012d1077-101c-4863-80e2-3f16aea92438",
+          "request": {
+            "binding": {
+              "accountBindingId": null,
+              "accountGeneration": null,
+              "admissionPolicyRevision": null,
+              "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+              "identity": {
+                "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                "approvedPlanRevision": 1,
+                "assignmentGeneration": 1,
+                "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                "provider": "codex",
+                "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+              },
+              "observedJobRevision": 1,
+              "projectRevision": 1,
+              "selectionRevision": 1,
+              "teamRevision": 3
+            },
+            "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+            "expectedRevision": 0,
+            "operation": {
+              "kind": "set",
+              "rules": {
+                "commands": {
+                  "maxCommandBytes": 4096
+                },
+                "fileChanges": {
+                  "allowed": [
+                    "add",
+                    "update",
+                    "delete"
+                  ],
+                  "maxFiles": 4,
+                  "maxTotalDiffBytes": 8192
+                }
+              }
+            }
+          },
+          "revision": 1,
+          "scopeId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3",
+          "state": "active"
+        },
+        "source": {
+          "commandId": "worker-tool-scope:fd0af056-24e7-4eb7-a2bb-346016e7c0a3:0c9106aa-cecf-4445-a526-29b5f1afced7",
+          "eventId": "fb149cc3-b51e-4685-994e-5f22baf1d4cb",
+          "eventSequence": 9,
+          "revision": 1
+        }
+      }
+    },
+    {
+      "kind": "status",
+      "name": "saveStatus",
+      "request": {
+        "binding": {
+          "accountBindingId": null,
+          "accountGeneration": null,
+          "admissionPolicyRevision": null,
+          "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+          "identity": {
+            "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+            "approvedPlanRevision": 1,
+            "assignmentGeneration": 1,
+            "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+            "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+            "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+            "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+            "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+            "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+            "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+            "provider": "codex",
+            "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+            "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+            "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+          },
+          "observedJobRevision": 1,
+          "projectRevision": 1,
+          "selectionRevision": 1,
+          "teamRevision": 3
+        },
+        "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+        "expectedRevision": 0,
+        "operation": {
+          "kind": "set",
+          "rules": {
+            "commands": {
+              "maxCommandBytes": 4096
+            },
+            "fileChanges": {
+              "allowed": [
+                "add",
+                "update",
+                "delete"
+              ],
+              "maxFiles": 4,
+              "maxTotalDiffBytes": 8192
+            }
+          }
+        }
+      },
+      "response": {
+        "operation": {
+          "conflict": null,
+          "inFlight": false,
+          "receipt": {
+            "digest": "2aadbc8d49252fe20ccd2d26368628fcafd8660f6707a23e179ba12b98a4aafd",
+            "duplicate": false,
+            "executionAvailable": false,
+            "record": {
+              "coreGeneration": 1,
+              "coreInstance": "012d1077-101c-4863-80e2-3f16aea92438",
+              "request": {
+                "binding": {
+                  "accountBindingId": null,
+                  "accountGeneration": null,
+                  "admissionPolicyRevision": null,
+                  "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+                  "identity": {
+                    "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                    "approvedPlanRevision": 1,
+                    "assignmentGeneration": 1,
+                    "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                    "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                    "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                    "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                    "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                    "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                    "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                    "provider": "codex",
+                    "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                    "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                    "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+                  },
+                  "observedJobRevision": 1,
+                  "projectRevision": 1,
+                  "selectionRevision": 1,
+                  "teamRevision": 3
+                },
+                "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+                "expectedRevision": 0,
+                "operation": {
+                  "kind": "set",
+                  "rules": {
+                    "commands": {
+                      "maxCommandBytes": 4096
+                    },
+                    "fileChanges": {
+                      "allowed": [
+                        "add",
+                        "update",
+                        "delete"
+                      ],
+                      "maxFiles": 4,
+                      "maxTotalDiffBytes": 8192
+                    }
+                  }
+                }
+              },
+              "revision": 1,
+              "scopeId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3",
+              "state": "active"
+            },
+            "source": {
+              "commandId": "worker-tool-scope:fd0af056-24e7-4eb7-a2bb-346016e7c0a3:0c9106aa-cecf-4445-a526-29b5f1afced7",
+              "eventId": "fb149cc3-b51e-4685-994e-5f22baf1d4cb",
+              "eventSequence": 9,
+              "revision": 1
+            }
+          },
+          "request": {
+            "binding": {
+              "accountBindingId": null,
+              "accountGeneration": null,
+              "admissionPolicyRevision": null,
+              "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+              "identity": {
+                "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                "approvedPlanRevision": 1,
+                "assignmentGeneration": 1,
+                "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                "provider": "codex",
+                "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+              },
+              "observedJobRevision": 1,
+              "projectRevision": 1,
+              "selectionRevision": 1,
+              "teamRevision": 3
+            },
+            "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+            "expectedRevision": 0,
+            "operation": {
+              "kind": "set",
+              "rules": {
+                "commands": {
+                  "maxCommandBytes": 4096
+                },
+                "fileChanges": {
+                  "allowed": [
+                    "add",
+                    "update",
+                    "delete"
+                  ],
+                  "maxFiles": 4,
+                  "maxTotalDiffBytes": 8192
+                }
+              }
+            }
+          },
+          "revision": 2,
+          "verifiedAbsent": false
+        },
+        "request": {
+          "binding": {
+            "accountBindingId": null,
+            "accountGeneration": null,
+            "admissionPolicyRevision": null,
+            "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+            "identity": {
+              "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+              "approvedPlanRevision": 1,
+              "assignmentGeneration": 1,
+              "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+              "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+              "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+              "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+              "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+              "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+              "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+              "provider": "codex",
+              "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+              "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+              "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+            },
+            "observedJobRevision": 1,
+            "projectRevision": 1,
+            "selectionRevision": 1,
+            "teamRevision": 3
+          },
+          "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+          "expectedRevision": 0,
+          "operation": {
+            "kind": "set",
+            "rules": {
+              "commands": {
+                "maxCommandBytes": 4096
+              },
+              "fileChanges": {
+                "allowed": [
+                  "add",
+                  "update",
+                  "delete"
+                ],
+                "maxFiles": 4,
+                "maxTotalDiffBytes": 8192
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "context",
+      "name": "savedContext",
+      "request": {
+        "expectedJobRevision": 1,
+        "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff"
+      },
+      "response": {
+        "assignmentTitle": "Worker review scope 雪",
+        "binding": {
+          "accountBindingId": null,
+          "accountGeneration": null,
+          "admissionPolicyRevision": null,
+          "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+          "identity": {
+            "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+            "approvedPlanRevision": 1,
+            "assignmentGeneration": 1,
+            "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+            "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+            "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+            "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+            "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+            "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+            "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+            "provider": "codex",
+            "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+            "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+            "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+          },
+          "observedJobRevision": 1,
+          "projectRevision": 1,
+          "selectionRevision": 1,
+          "teamRevision": 3
+        },
+        "conversationTitle": "Conversation 08a9013f-cf52-4c9b-a175-4e76c721a97f",
+        "current": {
+          "digest": "2aadbc8d49252fe20ccd2d26368628fcafd8660f6707a23e179ba12b98a4aafd",
+          "duplicate": false,
+          "executionAvailable": false,
+          "record": {
+            "coreGeneration": 1,
+            "coreInstance": "012d1077-101c-4863-80e2-3f16aea92438",
+            "request": {
+              "binding": {
+                "accountBindingId": null,
+                "accountGeneration": null,
+                "admissionPolicyRevision": null,
+                "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+                "identity": {
+                  "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                  "approvedPlanRevision": 1,
+                  "assignmentGeneration": 1,
+                  "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                  "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                  "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                  "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                  "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                  "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                  "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                  "provider": "codex",
+                  "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                  "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                  "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+                },
+                "observedJobRevision": 1,
+                "projectRevision": 1,
+                "selectionRevision": 1,
+                "teamRevision": 3
+              },
+              "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+              "expectedRevision": 0,
+              "operation": {
+                "kind": "set",
+                "rules": {
+                  "commands": {
+                    "maxCommandBytes": 4096
+                  },
+                  "fileChanges": {
+                    "allowed": [
+                      "add",
+                      "update",
+                      "delete"
+                    ],
+                    "maxFiles": 4,
+                    "maxTotalDiffBytes": 8192
+                  }
+                }
+              }
+            },
+            "revision": 1,
+            "scopeId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3",
+            "state": "active"
+          },
+          "source": {
+            "commandId": "worker-tool-scope:fd0af056-24e7-4eb7-a2bb-346016e7c0a3:0c9106aa-cecf-4445-a526-29b5f1afced7",
+            "eventId": "fb149cc3-b51e-4685-994e-5f22baf1d4cb",
+            "eventSequence": 9,
+            "revision": 1
+          }
+        },
+        "executionAvailable": false,
+        "identity": {
+          "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+          "approvedPlanRevision": 1,
+          "assignmentGeneration": 1,
+          "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+          "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+          "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+          "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+          "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+          "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+          "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+          "provider": "codex",
+          "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+          "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+          "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+        },
+        "projectName": "Fixture",
+        "qualificationAvailable": false,
+        "request": {
+          "expectedJobRevision": 1,
+          "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff"
+        },
+        "revokeAvailable": true,
+        "saveAvailable": true,
+        "unavailableReason": null
+      }
+    },
+    {
+      "kind": "mutation",
+      "name": "replace",
+      "request": {
+        "binding": {
+          "accountBindingId": null,
+          "accountGeneration": null,
+          "admissionPolicyRevision": null,
+          "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+          "identity": {
+            "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+            "approvedPlanRevision": 1,
+            "assignmentGeneration": 1,
+            "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+            "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+            "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+            "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+            "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+            "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+            "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+            "provider": "codex",
+            "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+            "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+            "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+          },
+          "observedJobRevision": 1,
+          "projectRevision": 1,
+          "selectionRevision": 1,
+          "teamRevision": 3
+        },
+        "commandId": "f31f74c9-db4e-4d5a-bf23-f24f345ca41b",
+        "expectedRevision": 1,
+        "operation": {
+          "kind": "set",
+          "rules": {
+            "commands": {
+              "maxCommandBytes": 512
+            },
+            "fileChanges": null
+          }
+        }
+      },
+      "response": {
+        "digest": "a379c90160f5b174c7d139e14c3f46c92e9e7ab12d1535044d8fc5e45c6a44f9",
+        "duplicate": false,
+        "executionAvailable": false,
+        "record": {
+          "coreGeneration": 1,
+          "coreInstance": "012d1077-101c-4863-80e2-3f16aea92438",
+          "request": {
+            "binding": {
+              "accountBindingId": null,
+              "accountGeneration": null,
+              "admissionPolicyRevision": null,
+              "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+              "identity": {
+                "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                "approvedPlanRevision": 1,
+                "assignmentGeneration": 1,
+                "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                "provider": "codex",
+                "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+              },
+              "observedJobRevision": 1,
+              "projectRevision": 1,
+              "selectionRevision": 1,
+              "teamRevision": 3
+            },
+            "commandId": "f31f74c9-db4e-4d5a-bf23-f24f345ca41b",
+            "expectedRevision": 1,
+            "operation": {
+              "kind": "set",
+              "rules": {
+                "commands": {
+                  "maxCommandBytes": 512
+                },
+                "fileChanges": null
+              }
+            }
+          },
+          "revision": 2,
+          "scopeId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3",
+          "state": "active"
+        },
+        "source": {
+          "commandId": "worker-tool-scope:fd0af056-24e7-4eb7-a2bb-346016e7c0a3:f31f74c9-db4e-4d5a-bf23-f24f345ca41b",
+          "eventId": "5031c52e-98e4-4b84-8e9c-868b46fda526",
+          "eventSequence": 10,
+          "revision": 2
+        }
+      }
+    },
+    {
+      "kind": "context",
+      "name": "replacedContext",
+      "request": {
+        "expectedJobRevision": 1,
+        "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff"
+      },
+      "response": {
+        "assignmentTitle": "Worker review scope 雪",
+        "binding": {
+          "accountBindingId": null,
+          "accountGeneration": null,
+          "admissionPolicyRevision": null,
+          "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+          "identity": {
+            "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+            "approvedPlanRevision": 1,
+            "assignmentGeneration": 1,
+            "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+            "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+            "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+            "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+            "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+            "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+            "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+            "provider": "codex",
+            "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+            "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+            "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+          },
+          "observedJobRevision": 1,
+          "projectRevision": 1,
+          "selectionRevision": 1,
+          "teamRevision": 3
+        },
+        "conversationTitle": "Conversation 08a9013f-cf52-4c9b-a175-4e76c721a97f",
+        "current": {
+          "digest": "a379c90160f5b174c7d139e14c3f46c92e9e7ab12d1535044d8fc5e45c6a44f9",
+          "duplicate": false,
+          "executionAvailable": false,
+          "record": {
+            "coreGeneration": 1,
+            "coreInstance": "012d1077-101c-4863-80e2-3f16aea92438",
+            "request": {
+              "binding": {
+                "accountBindingId": null,
+                "accountGeneration": null,
+                "admissionPolicyRevision": null,
+                "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+                "identity": {
+                  "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                  "approvedPlanRevision": 1,
+                  "assignmentGeneration": 1,
+                  "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                  "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                  "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                  "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                  "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                  "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                  "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                  "provider": "codex",
+                  "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                  "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                  "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+                },
+                "observedJobRevision": 1,
+                "projectRevision": 1,
+                "selectionRevision": 1,
+                "teamRevision": 3
+              },
+              "commandId": "f31f74c9-db4e-4d5a-bf23-f24f345ca41b",
+              "expectedRevision": 1,
+              "operation": {
+                "kind": "set",
+                "rules": {
+                  "commands": {
+                    "maxCommandBytes": 512
+                  },
+                  "fileChanges": null
+                }
+              }
+            },
+            "revision": 2,
+            "scopeId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3",
+            "state": "active"
+          },
+          "source": {
+            "commandId": "worker-tool-scope:fd0af056-24e7-4eb7-a2bb-346016e7c0a3:f31f74c9-db4e-4d5a-bf23-f24f345ca41b",
+            "eventId": "5031c52e-98e4-4b84-8e9c-868b46fda526",
+            "eventSequence": 10,
+            "revision": 2
+          }
+        },
+        "executionAvailable": false,
+        "identity": {
+          "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+          "approvedPlanRevision": 1,
+          "assignmentGeneration": 1,
+          "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+          "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+          "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+          "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+          "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+          "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+          "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+          "provider": "codex",
+          "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+          "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+          "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+        },
+        "projectName": "Fixture",
+        "qualificationAvailable": false,
+        "request": {
+          "expectedJobRevision": 1,
+          "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff"
+        },
+        "revokeAvailable": true,
+        "saveAvailable": true,
+        "unavailableReason": null
+      }
+    },
+    {
+      "kind": "context",
+      "name": "ineligibleContext",
+      "request": {
+        "expectedJobRevision": 1,
+        "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff"
+      },
+      "response": {
+        "assignmentTitle": "Worker review scope 雪",
+        "binding": null,
+        "conversationTitle": "Conversation 08a9013f-cf52-4c9b-a175-4e76c721a97f",
+        "current": {
+          "digest": "a379c90160f5b174c7d139e14c3f46c92e9e7ab12d1535044d8fc5e45c6a44f9",
+          "duplicate": false,
+          "executionAvailable": false,
+          "record": {
+            "coreGeneration": 1,
+            "coreInstance": "012d1077-101c-4863-80e2-3f16aea92438",
+            "request": {
+              "binding": {
+                "accountBindingId": null,
+                "accountGeneration": null,
+                "admissionPolicyRevision": null,
+                "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+                "identity": {
+                  "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                  "approvedPlanRevision": 1,
+                  "assignmentGeneration": 1,
+                  "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                  "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                  "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                  "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                  "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                  "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                  "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                  "provider": "codex",
+                  "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                  "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                  "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+                },
+                "observedJobRevision": 1,
+                "projectRevision": 1,
+                "selectionRevision": 1,
+                "teamRevision": 3
+              },
+              "commandId": "f31f74c9-db4e-4d5a-bf23-f24f345ca41b",
+              "expectedRevision": 1,
+              "operation": {
+                "kind": "set",
+                "rules": {
+                  "commands": {
+                    "maxCommandBytes": 512
+                  },
+                  "fileChanges": null
+                }
+              }
+            },
+            "revision": 2,
+            "scopeId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3",
+            "state": "active"
+          },
+          "source": {
+            "commandId": "worker-tool-scope:fd0af056-24e7-4eb7-a2bb-346016e7c0a3:f31f74c9-db4e-4d5a-bf23-f24f345ca41b",
+            "eventId": "5031c52e-98e4-4b84-8e9c-868b46fda526",
+            "eventSequence": 10,
+            "revision": 2
+          }
+        },
+        "executionAvailable": false,
+        "identity": {
+          "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+          "approvedPlanRevision": 1,
+          "assignmentGeneration": 1,
+          "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+          "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+          "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+          "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+          "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+          "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+          "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+          "provider": "codex",
+          "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+          "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+          "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+        },
+        "projectName": "Project 634440fe-ee53-4baf-85ac-415e5fd6e814",
+        "qualificationAvailable": false,
+        "request": {
+          "expectedJobRevision": 1,
+          "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff"
+        },
+        "revokeAvailable": true,
+        "saveAvailable": false,
+        "unavailableReason": "Current job inputs no longer permit a new scope; original saved scope can still be revoked."
+      }
+    },
+    {
+      "kind": "mutation",
+      "name": "revoke",
+      "request": {
+        "binding": {
+          "accountBindingId": null,
+          "accountGeneration": null,
+          "admissionPolicyRevision": null,
+          "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+          "identity": {
+            "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+            "approvedPlanRevision": 1,
+            "assignmentGeneration": 1,
+            "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+            "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+            "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+            "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+            "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+            "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+            "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+            "provider": "codex",
+            "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+            "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+            "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+          },
+          "observedJobRevision": 1,
+          "projectRevision": 1,
+          "selectionRevision": 1,
+          "teamRevision": 3
+        },
+        "commandId": "37db69b9-eb65-4078-be29-a25ab2592502",
+        "expectedRevision": 2,
+        "operation": {
+          "kind": "revoke"
+        }
+      },
+      "response": {
+        "digest": "a874bd28680132f458e172956eb616a62515d2e325c6fd35e3704a0869ca8323",
+        "duplicate": false,
+        "executionAvailable": false,
+        "record": {
+          "coreGeneration": 1,
+          "coreInstance": "012d1077-101c-4863-80e2-3f16aea92438",
+          "request": {
+            "binding": {
+              "accountBindingId": null,
+              "accountGeneration": null,
+              "admissionPolicyRevision": null,
+              "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+              "identity": {
+                "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                "approvedPlanRevision": 1,
+                "assignmentGeneration": 1,
+                "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                "provider": "codex",
+                "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+              },
+              "observedJobRevision": 1,
+              "projectRevision": 1,
+              "selectionRevision": 1,
+              "teamRevision": 3
+            },
+            "commandId": "37db69b9-eb65-4078-be29-a25ab2592502",
+            "expectedRevision": 2,
+            "operation": {
+              "kind": "revoke"
+            }
+          },
+          "revision": 3,
+          "scopeId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3",
+          "state": "revoked"
+        },
+        "source": {
+          "commandId": "worker-tool-scope:fd0af056-24e7-4eb7-a2bb-346016e7c0a3:37db69b9-eb65-4078-be29-a25ab2592502",
+          "eventId": "978424ad-014f-4b4c-8546-2f414cdad7e5",
+          "eventSequence": 12,
+          "revision": 3
+        }
+      }
+    },
+    {
+      "kind": "context",
+      "name": "revokedContext",
+      "request": {
+        "expectedJobRevision": 1,
+        "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff"
+      },
+      "response": {
+        "assignmentTitle": "Worker review scope 雪",
+        "binding": null,
+        "conversationTitle": "Conversation 08a9013f-cf52-4c9b-a175-4e76c721a97f",
+        "current": {
+          "digest": "a874bd28680132f458e172956eb616a62515d2e325c6fd35e3704a0869ca8323",
+          "duplicate": false,
+          "executionAvailable": false,
+          "record": {
+            "coreGeneration": 1,
+            "coreInstance": "012d1077-101c-4863-80e2-3f16aea92438",
+            "request": {
+              "binding": {
+                "accountBindingId": null,
+                "accountGeneration": null,
+                "admissionPolicyRevision": null,
+                "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+                "identity": {
+                  "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                  "approvedPlanRevision": 1,
+                  "assignmentGeneration": 1,
+                  "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                  "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                  "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                  "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                  "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                  "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                  "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                  "provider": "codex",
+                  "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                  "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                  "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+                },
+                "observedJobRevision": 1,
+                "projectRevision": 1,
+                "selectionRevision": 1,
+                "teamRevision": 3
+              },
+              "commandId": "37db69b9-eb65-4078-be29-a25ab2592502",
+              "expectedRevision": 2,
+              "operation": {
+                "kind": "revoke"
+              }
+            },
+            "revision": 3,
+            "scopeId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3",
+            "state": "revoked"
+          },
+          "source": {
+            "commandId": "worker-tool-scope:fd0af056-24e7-4eb7-a2bb-346016e7c0a3:37db69b9-eb65-4078-be29-a25ab2592502",
+            "eventId": "978424ad-014f-4b4c-8546-2f414cdad7e5",
+            "eventSequence": 12,
+            "revision": 3
+          }
+        },
+        "executionAvailable": false,
+        "identity": {
+          "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+          "approvedPlanRevision": 1,
+          "assignmentGeneration": 1,
+          "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+          "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+          "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+          "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+          "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+          "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+          "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+          "provider": "codex",
+          "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+          "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+          "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+        },
+        "projectName": "Project 634440fe-ee53-4baf-85ac-415e5fd6e814",
+        "qualificationAvailable": false,
+        "request": {
+          "expectedJobRevision": 1,
+          "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff"
+        },
+        "revokeAvailable": false,
+        "saveAvailable": false,
+        "unavailableReason": "Current job inputs no longer permit a new scope; original saved scope can still be revoked."
+      }
+    },
+    {
+      "kind": "history",
+      "name": "historyFirst",
+      "request": {
+        "after": null,
+        "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+        "limit": 2
+      },
+      "response": {
+        "executionAvailable": false,
+        "historicalDataOnly": true,
+        "identity": {
+          "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+          "approvedPlanRevision": 1,
+          "assignmentGeneration": 1,
+          "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+          "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+          "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+          "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+          "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+          "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+          "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+          "provider": "codex",
+          "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+          "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+          "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+        },
+        "items": [
+          {
+            "digest": "2aadbc8d49252fe20ccd2d26368628fcafd8660f6707a23e179ba12b98a4aafd",
+            "duplicate": false,
+            "executionAvailable": false,
+            "record": {
+              "coreGeneration": 1,
+              "coreInstance": "012d1077-101c-4863-80e2-3f16aea92438",
+              "request": {
+                "binding": {
+                  "accountBindingId": null,
+                  "accountGeneration": null,
+                  "admissionPolicyRevision": null,
+                  "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+                  "identity": {
+                    "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                    "approvedPlanRevision": 1,
+                    "assignmentGeneration": 1,
+                    "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                    "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                    "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                    "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                    "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                    "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                    "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                    "provider": "codex",
+                    "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                    "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                    "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+                  },
+                  "observedJobRevision": 1,
+                  "projectRevision": 1,
+                  "selectionRevision": 1,
+                  "teamRevision": 3
+                },
+                "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+                "expectedRevision": 0,
+                "operation": {
+                  "kind": "set",
+                  "rules": {
+                    "commands": {
+                      "maxCommandBytes": 4096
+                    },
+                    "fileChanges": {
+                      "allowed": [
+                        "add",
+                        "update",
+                        "delete"
+                      ],
+                      "maxFiles": 4,
+                      "maxTotalDiffBytes": 8192
+                    }
+                  }
+                }
+              },
+              "revision": 1,
+              "scopeId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3",
+              "state": "active"
+            },
+            "source": {
+              "commandId": "worker-tool-scope:fd0af056-24e7-4eb7-a2bb-346016e7c0a3:0c9106aa-cecf-4445-a526-29b5f1afced7",
+              "eventId": "fb149cc3-b51e-4685-994e-5f22baf1d4cb",
+              "eventSequence": 9,
+              "revision": 1
+            }
+          },
+          {
+            "digest": "a379c90160f5b174c7d139e14c3f46c92e9e7ab12d1535044d8fc5e45c6a44f9",
+            "duplicate": false,
+            "executionAvailable": false,
+            "record": {
+              "coreGeneration": 1,
+              "coreInstance": "012d1077-101c-4863-80e2-3f16aea92438",
+              "request": {
+                "binding": {
+                  "accountBindingId": null,
+                  "accountGeneration": null,
+                  "admissionPolicyRevision": null,
+                  "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+                  "identity": {
+                    "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                    "approvedPlanRevision": 1,
+                    "assignmentGeneration": 1,
+                    "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                    "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                    "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                    "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                    "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                    "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                    "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                    "provider": "codex",
+                    "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                    "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                    "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+                  },
+                  "observedJobRevision": 1,
+                  "projectRevision": 1,
+                  "selectionRevision": 1,
+                  "teamRevision": 3
+                },
+                "commandId": "f31f74c9-db4e-4d5a-bf23-f24f345ca41b",
+                "expectedRevision": 1,
+                "operation": {
+                  "kind": "set",
+                  "rules": {
+                    "commands": {
+                      "maxCommandBytes": 512
+                    },
+                    "fileChanges": null
+                  }
+                }
+              },
+              "revision": 2,
+              "scopeId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3",
+              "state": "active"
+            },
+            "source": {
+              "commandId": "worker-tool-scope:fd0af056-24e7-4eb7-a2bb-346016e7c0a3:f31f74c9-db4e-4d5a-bf23-f24f345ca41b",
+              "eventId": "5031c52e-98e4-4b84-8e9c-868b46fda526",
+              "eventSequence": 10,
+              "revision": 2
+            }
+          }
+        ],
+        "nextCursor": "{\"jobId\":\"4e6808b6-4f1d-4140-4916-b44c6a0b2fff\",\"workspaceId\":\"fd0af056-24e7-4eb7-a2bb-346016e7c0a3\",\"upper\":3,\"upperDigest\":\"a874bd28680132f458e172956eb616a62515d2e325c6fd35e3704a0869ca8323\",\"after\":2}",
+        "request": {
+          "after": null,
+          "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+          "limit": 2
+        }
+      }
+    },
+    {
+      "kind": "history",
+      "name": "historySecond",
+      "request": {
+        "after": "{\"jobId\":\"4e6808b6-4f1d-4140-4916-b44c6a0b2fff\",\"workspaceId\":\"fd0af056-24e7-4eb7-a2bb-346016e7c0a3\",\"upper\":3,\"upperDigest\":\"a874bd28680132f458e172956eb616a62515d2e325c6fd35e3704a0869ca8323\",\"after\":2}",
+        "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+        "limit": 2
+      },
+      "response": {
+        "executionAvailable": false,
+        "historicalDataOnly": true,
+        "identity": {
+          "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+          "approvedPlanRevision": 1,
+          "assignmentGeneration": 1,
+          "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+          "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+          "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+          "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+          "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+          "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+          "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+          "provider": "codex",
+          "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+          "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+          "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+        },
+        "items": [
+          {
+            "digest": "a874bd28680132f458e172956eb616a62515d2e325c6fd35e3704a0869ca8323",
+            "duplicate": false,
+            "executionAvailable": false,
+            "record": {
+              "coreGeneration": 1,
+              "coreInstance": "012d1077-101c-4863-80e2-3f16aea92438",
+              "request": {
+                "binding": {
+                  "accountBindingId": null,
+                  "accountGeneration": null,
+                  "admissionPolicyRevision": null,
+                  "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+                  "identity": {
+                    "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                    "approvedPlanRevision": 1,
+                    "assignmentGeneration": 1,
+                    "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                    "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                    "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                    "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                    "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                    "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                    "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                    "provider": "codex",
+                    "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                    "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                    "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+                  },
+                  "observedJobRevision": 1,
+                  "projectRevision": 1,
+                  "selectionRevision": 1,
+                  "teamRevision": 3
+                },
+                "commandId": "37db69b9-eb65-4078-be29-a25ab2592502",
+                "expectedRevision": 2,
+                "operation": {
+                  "kind": "revoke"
+                }
+              },
+              "revision": 3,
+              "scopeId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3",
+              "state": "revoked"
+            },
+            "source": {
+              "commandId": "worker-tool-scope:fd0af056-24e7-4eb7-a2bb-346016e7c0a3:37db69b9-eb65-4078-be29-a25ab2592502",
+              "eventId": "978424ad-014f-4b4c-8546-2f414cdad7e5",
+              "eventSequence": 12,
+              "revision": 3
+            }
+          }
+        ],
+        "nextCursor": null,
+        "request": {
+          "after": "{\"jobId\":\"4e6808b6-4f1d-4140-4916-b44c6a0b2fff\",\"workspaceId\":\"fd0af056-24e7-4eb7-a2bb-346016e7c0a3\",\"upper\":3,\"upperDigest\":\"a874bd28680132f458e172956eb616a62515d2e325c6fd35e3704a0869ca8323\",\"after\":2}",
+          "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+          "limit": 2
+        }
+      }
+    },
+    {
+      "kind": "lookup",
+      "name": "historicalReceiptAfterRestart",
+      "request": {
+        "binding": {
+          "accountBindingId": null,
+          "accountGeneration": null,
+          "admissionPolicyRevision": null,
+          "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+          "identity": {
+            "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+            "approvedPlanRevision": 1,
+            "assignmentGeneration": 1,
+            "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+            "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+            "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+            "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+            "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+            "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+            "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+            "provider": "codex",
+            "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+            "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+            "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+          },
+          "observedJobRevision": 1,
+          "projectRevision": 1,
+          "selectionRevision": 1,
+          "teamRevision": 3
+        },
+        "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+        "expectedRevision": 0,
+        "operation": {
+          "kind": "set",
+          "rules": {
+            "commands": {
+              "maxCommandBytes": 4096
+            },
+            "fileChanges": {
+              "allowed": [
+                "add",
+                "update",
+                "delete"
+              ],
+              "maxFiles": 4,
+              "maxTotalDiffBytes": 8192
+            }
+          }
+        }
+      },
+      "response": {
+        "conflict": null,
+        "inFlight": false,
+        "receipt": {
+          "digest": "2aadbc8d49252fe20ccd2d26368628fcafd8660f6707a23e179ba12b98a4aafd",
+          "duplicate": true,
+          "executionAvailable": false,
+          "record": {
+            "coreGeneration": 1,
+            "coreInstance": "012d1077-101c-4863-80e2-3f16aea92438",
+            "request": {
+              "binding": {
+                "accountBindingId": null,
+                "accountGeneration": null,
+                "admissionPolicyRevision": null,
+                "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+                "identity": {
+                  "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                  "approvedPlanRevision": 1,
+                  "assignmentGeneration": 1,
+                  "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                  "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                  "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                  "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                  "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                  "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                  "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                  "provider": "codex",
+                  "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                  "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                  "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+                },
+                "observedJobRevision": 1,
+                "projectRevision": 1,
+                "selectionRevision": 1,
+                "teamRevision": 3
+              },
+              "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+              "expectedRevision": 0,
+              "operation": {
+                "kind": "set",
+                "rules": {
+                  "commands": {
+                    "maxCommandBytes": 4096
+                  },
+                  "fileChanges": {
+                    "allowed": [
+                      "add",
+                      "update",
+                      "delete"
+                    ],
+                    "maxFiles": 4,
+                    "maxTotalDiffBytes": 8192
+                  }
+                }
+              }
+            },
+            "revision": 1,
+            "scopeId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3",
+            "state": "active"
+          },
+          "source": {
+            "commandId": "worker-tool-scope:fd0af056-24e7-4eb7-a2bb-346016e7c0a3:0c9106aa-cecf-4445-a526-29b5f1afced7",
+            "eventId": "fb149cc3-b51e-4685-994e-5f22baf1d4cb",
+            "eventSequence": 9,
+            "revision": 1
+          }
+        },
+        "request": {
+          "binding": {
+            "accountBindingId": null,
+            "accountGeneration": null,
+            "admissionPolicyRevision": null,
+            "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+            "identity": {
+              "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+              "approvedPlanRevision": 1,
+              "assignmentGeneration": 1,
+              "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+              "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+              "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+              "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+              "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+              "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+              "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+              "provider": "codex",
+              "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+              "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+              "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+            },
+            "observedJobRevision": 1,
+            "projectRevision": 1,
+            "selectionRevision": 1,
+            "teamRevision": 3
+          },
+          "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+          "expectedRevision": 0,
+          "operation": {
+            "kind": "set",
+            "rules": {
+              "commands": {
+                "maxCommandBytes": 4096
+              },
+              "fileChanges": {
+                "allowed": [
+                  "add",
+                  "update",
+                  "delete"
+                ],
+                "maxFiles": 4,
+                "maxTotalDiffBytes": 8192
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "lookup",
+      "name": "conflictingReceiptAfterRestart",
+      "request": {
+        "binding": {
+          "accountBindingId": null,
+          "accountGeneration": null,
+          "admissionPolicyRevision": null,
+          "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+          "identity": {
+            "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+            "approvedPlanRevision": 1,
+            "assignmentGeneration": 1,
+            "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+            "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+            "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+            "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+            "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+            "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+            "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+            "provider": "codex",
+            "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+            "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+            "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+          },
+          "observedJobRevision": 1,
+          "projectRevision": 1,
+          "selectionRevision": 1,
+          "teamRevision": 3
+        },
+        "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+        "expectedRevision": 0,
+        "operation": {
+          "kind": "set",
+          "rules": {
+            "commands": {
+              "maxCommandBytes": 16
+            },
+            "fileChanges": {
+              "allowed": [
+                "add",
+                "update",
+                "delete"
+              ],
+              "maxFiles": 4,
+              "maxTotalDiffBytes": 8192
+            }
+          }
+        }
+      },
+      "response": {
+        "conflict": {
+          "digest": "2aadbc8d49252fe20ccd2d26368628fcafd8660f6707a23e179ba12b98a4aafd",
+          "duplicate": true,
+          "executionAvailable": false,
+          "record": {
+            "coreGeneration": 1,
+            "coreInstance": "012d1077-101c-4863-80e2-3f16aea92438",
+            "request": {
+              "binding": {
+                "accountBindingId": null,
+                "accountGeneration": null,
+                "admissionPolicyRevision": null,
+                "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+                "identity": {
+                  "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                  "approvedPlanRevision": 1,
+                  "assignmentGeneration": 1,
+                  "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                  "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                  "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                  "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                  "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                  "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                  "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                  "provider": "codex",
+                  "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                  "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                  "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+                },
+                "observedJobRevision": 1,
+                "projectRevision": 1,
+                "selectionRevision": 1,
+                "teamRevision": 3
+              },
+              "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+              "expectedRevision": 0,
+              "operation": {
+                "kind": "set",
+                "rules": {
+                  "commands": {
+                    "maxCommandBytes": 4096
+                  },
+                  "fileChanges": {
+                    "allowed": [
+                      "add",
+                      "update",
+                      "delete"
+                    ],
+                    "maxFiles": 4,
+                    "maxTotalDiffBytes": 8192
+                  }
+                }
+              }
+            },
+            "revision": 1,
+            "scopeId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3",
+            "state": "active"
+          },
+          "source": {
+            "commandId": "worker-tool-scope:fd0af056-24e7-4eb7-a2bb-346016e7c0a3:0c9106aa-cecf-4445-a526-29b5f1afced7",
+            "eventId": "fb149cc3-b51e-4685-994e-5f22baf1d4cb",
+            "eventSequence": 9,
+            "revision": 1
+          }
+        },
+        "inFlight": false,
+        "receipt": null,
+        "request": {
+          "binding": {
+            "accountBindingId": null,
+            "accountGeneration": null,
+            "admissionPolicyRevision": null,
+            "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+            "identity": {
+              "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+              "approvedPlanRevision": 1,
+              "assignmentGeneration": 1,
+              "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+              "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+              "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+              "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+              "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+              "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+              "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+              "provider": "codex",
+              "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+              "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+              "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+            },
+            "observedJobRevision": 1,
+            "projectRevision": 1,
+            "selectionRevision": 1,
+            "teamRevision": 3
+          },
+          "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+          "expectedRevision": 0,
+          "operation": {
+            "kind": "set",
+            "rules": {
+              "commands": {
+                "maxCommandBytes": 16
+              },
+              "fileChanges": {
+                "allowed": [
+                  "add",
+                  "update",
+                  "delete"
+                ],
+                "maxFiles": 4,
+                "maxTotalDiffBytes": 8192
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "status",
+      "name": "conflictStatus",
+      "request": {
+        "binding": {
+          "accountBindingId": null,
+          "accountGeneration": null,
+          "admissionPolicyRevision": null,
+          "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+          "identity": {
+            "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+            "approvedPlanRevision": 1,
+            "assignmentGeneration": 1,
+            "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+            "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+            "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+            "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+            "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+            "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+            "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+            "provider": "codex",
+            "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+            "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+            "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+          },
+          "observedJobRevision": 1,
+          "projectRevision": 1,
+          "selectionRevision": 1,
+          "teamRevision": 3
+        },
+        "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+        "expectedRevision": 0,
+        "operation": {
+          "kind": "set",
+          "rules": {
+            "commands": {
+              "maxCommandBytes": 16
+            },
+            "fileChanges": {
+              "allowed": [
+                "add",
+                "update",
+                "delete"
+              ],
+              "maxFiles": 4,
+              "maxTotalDiffBytes": 8192
+            }
+          }
+        }
+      },
+      "response": {
+        "operation": {
+          "conflict": {
+            "digest": "2aadbc8d49252fe20ccd2d26368628fcafd8660f6707a23e179ba12b98a4aafd",
+            "duplicate": true,
+            "executionAvailable": false,
+            "record": {
+              "coreGeneration": 1,
+              "coreInstance": "012d1077-101c-4863-80e2-3f16aea92438",
+              "request": {
+                "binding": {
+                  "accountBindingId": null,
+                  "accountGeneration": null,
+                  "admissionPolicyRevision": null,
+                  "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+                  "identity": {
+                    "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                    "approvedPlanRevision": 1,
+                    "assignmentGeneration": 1,
+                    "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                    "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                    "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                    "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                    "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                    "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                    "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                    "provider": "codex",
+                    "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                    "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                    "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+                  },
+                  "observedJobRevision": 1,
+                  "projectRevision": 1,
+                  "selectionRevision": 1,
+                  "teamRevision": 3
+                },
+                "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+                "expectedRevision": 0,
+                "operation": {
+                  "kind": "set",
+                  "rules": {
+                    "commands": {
+                      "maxCommandBytes": 4096
+                    },
+                    "fileChanges": {
+                      "allowed": [
+                        "add",
+                        "update",
+                        "delete"
+                      ],
+                      "maxFiles": 4,
+                      "maxTotalDiffBytes": 8192
+                    }
+                  }
+                }
+              },
+              "revision": 1,
+              "scopeId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3",
+              "state": "active"
+            },
+            "source": {
+              "commandId": "worker-tool-scope:fd0af056-24e7-4eb7-a2bb-346016e7c0a3:0c9106aa-cecf-4445-a526-29b5f1afced7",
+              "eventId": "fb149cc3-b51e-4685-994e-5f22baf1d4cb",
+              "eventSequence": 9,
+              "revision": 1
+            }
+          },
+          "inFlight": false,
+          "receipt": null,
+          "request": {
+            "binding": {
+              "accountBindingId": null,
+              "accountGeneration": null,
+              "admissionPolicyRevision": null,
+              "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+              "identity": {
+                "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+                "approvedPlanRevision": 1,
+                "assignmentGeneration": 1,
+                "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+                "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+                "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+                "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+                "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+                "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+                "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+                "provider": "codex",
+                "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+                "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+                "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+              },
+              "observedJobRevision": 1,
+              "projectRevision": 1,
+              "selectionRevision": 1,
+              "teamRevision": 3
+            },
+            "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+            "expectedRevision": 0,
+            "operation": {
+              "kind": "set",
+              "rules": {
+                "commands": {
+                  "maxCommandBytes": 16
+                },
+                "fileChanges": {
+                  "allowed": [
+                    "add",
+                    "update",
+                    "delete"
+                  ],
+                  "maxFiles": 4,
+                  "maxTotalDiffBytes": 8192
+                }
+              }
+            }
+          },
+          "revision": 2,
+          "verifiedAbsent": false
+        },
+        "request": {
+          "binding": {
+            "accountBindingId": null,
+            "accountGeneration": null,
+            "admissionPolicyRevision": null,
+            "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+            "identity": {
+              "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+              "approvedPlanRevision": 1,
+              "assignmentGeneration": 1,
+              "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+              "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+              "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+              "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+              "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+              "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+              "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+              "provider": "codex",
+              "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+              "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+              "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+            },
+            "observedJobRevision": 1,
+            "projectRevision": 1,
+            "selectionRevision": 1,
+            "teamRevision": 3
+          },
+          "commandId": "0c9106aa-cecf-4445-a526-29b5f1afced7",
+          "expectedRevision": 0,
+          "operation": {
+            "kind": "set",
+            "rules": {
+              "commands": {
+                "maxCommandBytes": 16
+              },
+              "fileChanges": {
+                "allowed": [
+                  "add",
+                  "update",
+                  "delete"
+                ],
+                "maxFiles": 4,
+                "maxTotalDiffBytes": 8192
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "lookup",
+      "name": "absentReceipt",
+      "request": {
+        "binding": {
+          "accountBindingId": null,
+          "accountGeneration": null,
+          "admissionPolicyRevision": null,
+          "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+          "identity": {
+            "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+            "approvedPlanRevision": 1,
+            "assignmentGeneration": 1,
+            "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+            "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+            "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+            "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+            "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+            "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+            "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+            "provider": "codex",
+            "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+            "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+            "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+          },
+          "observedJobRevision": 1,
+          "projectRevision": 1,
+          "selectionRevision": 1,
+          "teamRevision": 3
+        },
+        "commandId": "e32e8f39-deea-403b-984b-36656e56e096",
+        "expectedRevision": 0,
+        "operation": {
+          "kind": "set",
+          "rules": {
+            "commands": {
+              "maxCommandBytes": 4096
+            },
+            "fileChanges": {
+              "allowed": [
+                "add",
+                "update",
+                "delete"
+              ],
+              "maxFiles": 4,
+              "maxTotalDiffBytes": 8192
+            }
+          }
+        }
+      },
+      "response": {
+        "conflict": null,
+        "inFlight": false,
+        "receipt": null,
+        "request": {
+          "binding": {
+            "accountBindingId": null,
+            "accountGeneration": null,
+            "admissionPolicyRevision": null,
+            "digest": "43713556368d65a4cc9e1454313db32a3addca4886c45bc6b350db8b6daab787",
+            "identity": {
+              "approvedPlanHash": "19bf3b2308d7e1d7a5049a81b58c72022d26374d2ad9d2553cb06f61c3d6920d",
+              "approvedPlanRevision": 1,
+              "assignmentGeneration": 1,
+              "assignmentId": "6eb3186a-7466-431d-b744-352e00a84aef",
+              "captureDigest": "e2498b8f38a0849b180bbeb69574d6c64666d1ab46973541a0382c22bbb129f4",
+              "captureId": "0770d0ec-e727-1a49-077d-436de26454ab",
+              "conversationId": "08a9013f-cf52-4c9b-a175-4e76c721a97f",
+              "jobId": "4e6808b6-4f1d-4140-4916-b44c6a0b2fff",
+              "originalJobDigest": "50d072879e9d824c5d0cdb1e4a7f904a7f93d6158c88ad8480e8e04ff1179495",
+              "projectId": "634440fe-ee53-4baf-85ac-415e5fd6e814",
+              "provider": "codex",
+              "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+              "teamId": "c971a814-16dd-4c32-a7a7-387afc4a11ec",
+              "workspaceId": "fd0af056-24e7-4eb7-a2bb-346016e7c0a3"
+            },
+            "observedJobRevision": 1,
+            "projectRevision": 1,
+            "selectionRevision": 1,
+            "teamRevision": 3
+          },
+          "commandId": "e32e8f39-deea-403b-984b-36656e56e096",
+          "expectedRevision": 0,
+          "operation": {
+            "kind": "set",
+            "rules": {
+              "commands": {
+                "maxCommandBytes": 4096
+              },
+              "fileChanges": {
+                "allowed": [
+                  "add",
+                  "update",
+                  "delete"
+                ],
+                "maxFiles": 4,
+                "maxTotalDiffBytes": 8192
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "executionAvailable": false,
+    "kind": "encrypted-core-native-tool-scope-test",
+    "productionQualified": false
+  },
+  "schemaVersion": 1,
+  "sourceTest": "worker_tool_scope::tests::encrypted_scope_journey_exports_actual_native_wire"
+}

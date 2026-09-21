@@ -1,0 +1,1323 @@
+{
+  "schemaVersion": 1,
+  "component": "Integration candidate original-project inventory and expected encrypted publication bytes",
+  "status": "passedWithRetainedTestOracleFailures",
+  "copy": "/tmp/codeswitchos-parallel-20260918-root/candidate-inventory",
+  "main": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+  "scope": "Five owned files; original retained candidates and synthetic temporary workspaces with actual encrypted Store/BlobStore. No deletion/effect/provider/GUI/credential authority.",
+  "exactDistinctPassed": 56,
+  "newInventoryCases": 18,
+  "functionalPhases": [
+    {
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      },
+      "passed": 17,
+      "failed": 1,
+      "note": "Original inventory group failed; only exact17 passed cases carried."
+    },
+    {
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v4-20260918.json",
+        "sha256": "2b61c9feed8e6c59ea80e0304e5d555e85d4a1a984aeed35de5751f9d699aee9"
+      },
+      "passed": 0,
+      "failed": 1,
+      "note": "Focused retry reached second incorrect pre-existing assertion."
+    },
+    {
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      },
+      "passed": 39,
+      "failed": 0,
+      "note": "Corrected1 + existing candidate24/inspection10/project4."
+    }
+  ],
+  "strict": {
+    "status": "passed",
+    "report": {
+      "path": "/tmp/codeswitchos-candidate-inventory-clippy-attempt3-20260918.json",
+      "sha256": "63f987a37151ef96b6ece5372ce373aa4f705ef370946c9fafb22ad052ef7531"
+    }
+  },
+  "fmt": {
+    "status": "passed",
+    "report": {
+      "path": "/tmp/codeswitchos-candidate-inventory-fmt-attempt3-20260918.json",
+      "sha256": "dc7c4390a7cef3853f05b447b9f0a3acc2fcdb875e817d1e479af24c6b43d9a2"
+    }
+  },
+  "namedResults": [
+    {
+      "name": "service::projects::inventory_authentication_tests::newer_navigation_receipt_rejects_older_exact_active_and_catalog_heads",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-projects-attempt3-20260918.json",
+        "sha256": "2fa91d1e9c3753dc0c700b43849dcd4e2d82731c7dc66226e635b6ad7f94d7b1"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "service::projects::inventory_authentication_tests::newer_navigation_rejects_matching_old_primary_even_with_current_catalog",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-projects-attempt3-20260918.json",
+        "sha256": "2fa91d1e9c3753dc0c700b43849dcd4e2d82731c7dc66226e635b6ad7f94d7b1"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "service::projects::inventory_authentication_tests::newer_navigation_rejects_matching_old_primary_when_catalog_head_is_missing",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-projects-attempt3-20260918.json",
+        "sha256": "2fa91d1e9c3753dc0c700b43849dcd4e2d82731c7dc66226e635b6ad7f94d7b1"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "service::projects::inventory_authentication_tests::newer_primary_receipt_rejects_older_exact_navigation_head_for_new_capture",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-projects-attempt3-20260918.json",
+        "sha256": "2fa91d1e9c3753dc0c700b43849dcd4e2d82731c7dc66226e635b6ad7f94d7b1"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::approved_dependency_dag_cannot_create_ordinary_workspace_without_consumption",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::candidate_history_capacity_and_paging_are_explicit_and_bounded",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::changed_core_fences_original_preparation_but_fresh_core_reads_history",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::changed_live_trees_are_never_read_by_prepare_publish_or_open",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::competing_retained_preparations_commit_one_exact_result",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::concurrent_same_command_produces_one_immutable_receipt",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::deletion_untracked_binary_and_executable_bytes_survive_publication_reopen",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::exact_lost_ack_retry_returns_same_receipt_without_recomputation",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::exact_team_baseline_pin_and_original_capture_receipt_are_required",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::freezes_complete_conflicts_and_never_exposes_partial_candidate",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::freezes_exact_clean_two_assignment_tree_without_execution_or_baseline_mutation",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::frozen_blob_corruption_is_not_replaced_by_a_new_merge_claim",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inspection_tests::clean_inspection_preserves_exact_bom_crlf_unicode_modes_and_binary_identity",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inspection-attempt3-20260918.json",
+        "sha256": "99b3f383d7466038a1ed5f8ed2c7ddf098737c67f11895f19a9203231bafa0aa"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inspection_tests::conflicted_inspection_retains_all_three_sides_and_never_shows_partial_merge",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inspection-attempt3-20260918.json",
+        "sha256": "99b3f383d7466038a1ed5f8ed2c7ddf098737c67f11895f19a9203231bafa0aa"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inspection_tests::deletion_and_mode_only_changes_are_visible_without_inventing_text_edits",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inspection-attempt3-20260918.json",
+        "sha256": "99b3f383d7466038a1ed5f8ed2c7ddf098737c67f11895f19a9203231bafa0aa"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inspection_tests::empty_candidate_has_an_explicit_complete_empty_manifest",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inspection-attempt3-20260918.json",
+        "sha256": "99b3f383d7466038a1ed5f8ed2c7ddf098737c67f11895f19a9203231bafa0aa"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inspection_tests::fresh_reader_can_inspect_history_after_plan_stop_but_stale_core_cannot",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inspection-attempt3-20260918.json",
+        "sha256": "99b3f383d7466038a1ed5f8ed2c7ddf098737c67f11895f19a9203231bafa0aa"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inspection_tests::frozen_inspection_never_rereads_live_sources_or_switches_to_newer_artifact",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inspection-attempt3-20260918.json",
+        "sha256": "99b3f383d7466038a1ed5f8ed2c7ddf098737c67f11895f19a9203231bafa0aa"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inspection_tests::original_stop_revokes_all_retained_inspection_reads",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inspection-attempt3-20260918.json",
+        "sha256": "99b3f383d7466038a1ed5f8ed2c7ddf098737c67f11895f19a9203231bafa0aa"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inspection_tests::oversized_text_is_explicit_without_truncation_and_exact_limit_is_preserved",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inspection-attempt3-20260918.json",
+        "sha256": "99b3f383d7466038a1ed5f8ed2c7ddf098737c67f11895f19a9203231bafa0aa"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inspection_tests::paged_manifest_covers_every_sorted_change_and_rejects_unbound_reads",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inspection-attempt3-20260918.json",
+        "sha256": "99b3f383d7466038a1ed5f8ed2c7ddf098737c67f11895f19a9203231bafa0aa"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inspection_tests::wrong_project_pins_and_tampered_saved_projection_never_produce_inspection",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inspection-attempt3-20260918.json",
+        "sha256": "99b3f383d7466038a1ed5f8ed2c7ddf098737c67f11895f19a9203231bafa0aa"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::actual_project_navigation_does_not_reassign_saved_or_pending_candidates",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory_failed-attempt3-20260918.json",
+        "sha256": "1395749fd710f29999230f158f762acc5dc1d3b48fcee9b81edc86ce16a5c23d"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::blob_missing_and_corruption_do_not_change_original_published_facts",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::changed_expected_stage_head_blocks_new_bytes_and_retained_final_publication",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::changed_original_capture_rejects_new_stage_before_any_blob_publication",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::clean_publication_maps_eight_rows_and_six_exact_blob_edges",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::conflict_candidate_keeps_expected_bytes_and_published_result_distinct",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::different_retained_result_cannot_replace_original_expected_stage",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::distinct_candidate_publishers_preserve_both_index_entries_and_atomic_mappings",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::durable_stage_precedes_blob_write_and_failure_retains_only_expected_bytes",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::exact_legacy_candidate_ack_stays_unmapped_without_creating_a_stage",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::final_ack_after_stop_ignores_later_stage_damage_without_backfill",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::inspector_rejects_missing_and_rolled_back_final_index_with_intact_candidate",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::lost_stage_ack_reuses_original_bytes_without_recomputing_or_duplicate_events",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::persisted_shape_valid_project_without_original_event_cannot_attribute_a_stage",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::real_stale_guard_refuses_expected_stage_atomically_before_blob_io",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::selection_original_evidence_corruption_views_cannot_attribute_a_stage",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::stop_after_blob_preserves_unpublished_expectation_and_does_not_resume_on_reopen",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::two_actual_candidate_ids_share_exact_blob_without_collapsing_reference_edges",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::malformed_foreign_duplicate_or_stale_pins_fail_before_preparation",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::ordered_inputs_change_provenance_without_changing_clean_content",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::original_prepared_result_retries_blob_failure_with_exact_inputs",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::original_stop_cannot_be_rearmed_by_an_unrelated_new_token",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::pinned_older_artifact_is_preserved_after_an_optional_new_version",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::plan_stop_between_prepare_and_publication_blocks_fresh_commit",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::preserved_later_receipt_rejects_intact_older_index_and_absent_index",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::preserved_receipt_detects_missing_or_tampered_candidate_projection",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::prestart_cancellation_returns_no_preparation_or_persistence",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::reopen_store_authenticates_exact_historical_inputs_without_execution_revival",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::same_command_changed_payload_is_rejected_after_commit",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::stop_after_encrypted_staging_never_commits_on_retained_retry",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    }
+  ],
+  "originalFailures": [
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::actual_project_navigation_does_not_reassign_saved_or_pending_candidates",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.log",
+        "sha256": "3fe77d14994ddb68a99582f0513acb66d8e6e8fc4eb39301bc2daca955f8e7ff"
+      },
+      "exitCode": 101
+    },
+    {
+      "name": "worker_artifact::tests::integration_candidate::inventory_tests::actual_project_navigation_does_not_reassign_saved_or_pending_candidates",
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory_failed-attempt2-20260918.json",
+        "sha256": "efe904e012e215d6b468dc6fc34a5b0ea0b4ffe5f3c3b2713bad41aac9c12eea"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory_failed-attempt2-20260918.log",
+        "sha256": "664dceeab6c54e99a3bc449371650d6fc04e31f47b4280c45e7a1584047d79ce"
+      },
+      "exitCode": 101
+    }
+  ],
+  "testOnlyCorrections": [
+    {
+      "attempt": "attempt1",
+      "finding": "Test incorrectly expected project A-only blob in project B resource list. Store filters resources to requested project.",
+      "correction": "Require absence in B and exact original BlobRef/project/refcount 6 in A. All original SQL ownership/navigation/denial assertions retained.",
+      "delta": {
+        "path": "/tmp/codeswitchos-candidate-inventory-v3-to-v4-20260918.patch",
+        "sha256": "a6931caae4cf18d53f5b5ade0c7c63fd3c4d2a8e19a069ff0787f59f6149d94a"
+      }
+    },
+    {
+      "attempt": "attempt2",
+      "finding": "Wrong-project read expected None despite original candidate UUID event with absent wrong-project head; existing reader returns InvalidState for inconsistent evidence.",
+      "correction": "Require existing exact InvalidState message; no production behavior change.",
+      "delta": {
+        "path": "/tmp/codeswitchos-candidate-inventory-v4-to-v5-20260918.patch",
+        "sha256": "7d07043e58317f00a3ff297d4a9d85800e80ea2b1d0f683a3f7d5af1181d121e"
+      }
+    }
+  ],
+  "productionChangesAfterFirstTest": false,
+  "inputCountPerStep": 941,
+  "allStepInputsUnchanged": true,
+  "allOriginalHandlesTerminal": true,
+  "heavyLeaseReleasedToRoot": true,
+  "steps": [
+    {
+      "step": "clean",
+      "attempt": "attempt1",
+      "originalSession": 49698,
+      "pid": 55628,
+      "exitCode": 0,
+      "terminal": true,
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-clean-attempt1-20260918.json",
+        "sha256": "2d1d71ac71081561fff44a33efde98dc893ba73e90e4bfe4ceb3bf53aa0bb8bd"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-candidate-inventory-clean-attempt1-20260918.log",
+        "sha256": "995cfb81ace61603125a78db6ca019a3ff97393a67fd72d7139c8ad0c0891f62"
+      },
+      "passedCount": 0,
+      "failedCount": 0,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "step": "inventory",
+      "attempt": "attempt1",
+      "originalSession": 68236,
+      "pid": 55671,
+      "exitCode": 101,
+      "terminal": true,
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+        "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.log",
+        "sha256": "3fe77d14994ddb68a99582f0513acb66d8e6e8fc4eb39301bc2daca955f8e7ff"
+      },
+      "passedCount": 17,
+      "failedCount": 1,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+        "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+      }
+    },
+    {
+      "step": "inventory_failed",
+      "attempt": "attempt2",
+      "originalSession": 76951,
+      "pid": 57793,
+      "exitCode": 101,
+      "terminal": true,
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory_failed-attempt2-20260918.json",
+        "sha256": "efe904e012e215d6b468dc6fc34a5b0ea0b4ffe5f3c3b2713bad41aac9c12eea"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory_failed-attempt2-20260918.log",
+        "sha256": "664dceeab6c54e99a3bc449371650d6fc04e31f47b4280c45e7a1584047d79ce"
+      },
+      "passedCount": 0,
+      "failedCount": 1,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v4-20260918.json",
+        "sha256": "2b61c9feed8e6c59ea80e0304e5d555e85d4a1a984aeed35de5751f9d699aee9"
+      }
+    },
+    {
+      "step": "inventory_failed",
+      "attempt": "attempt3",
+      "originalSession": 55598,
+      "pid": 58420,
+      "exitCode": 0,
+      "terminal": true,
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory_failed-attempt3-20260918.json",
+        "sha256": "1395749fd710f29999230f158f762acc5dc1d3b48fcee9b81edc86ce16a5c23d"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inventory_failed-attempt3-20260918.log",
+        "sha256": "ce5c636771165af906c4bbbba2d01c70f4c55d90425e6418e372bd03564a4564"
+      },
+      "passedCount": 1,
+      "failedCount": 0,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "step": "candidate",
+      "attempt": "attempt3",
+      "originalSession": 57937,
+      "pid": 58808,
+      "exitCode": 0,
+      "terminal": true,
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+        "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.log",
+        "sha256": "337b05538def97b8a9284ec646be2c45a298d3780d4b051a629dd877f37bd26c"
+      },
+      "passedCount": 24,
+      "failedCount": 0,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "step": "inspection",
+      "attempt": "attempt3",
+      "originalSession": 57826,
+      "pid": 59212,
+      "exitCode": 0,
+      "terminal": true,
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inspection-attempt3-20260918.json",
+        "sha256": "99b3f383d7466038a1ed5f8ed2c7ddf098737c67f11895f19a9203231bafa0aa"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-candidate-inventory-inspection-attempt3-20260918.log",
+        "sha256": "1ef1b7fd84aed9fbf641a53c06c8d5968d00f2fbd913b36d0f2af9ea7a5b58d0"
+      },
+      "passedCount": 10,
+      "failedCount": 0,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "step": "projects",
+      "attempt": "attempt3",
+      "originalSession": null,
+      "pid": 59299,
+      "exitCode": 0,
+      "terminal": true,
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-projects-attempt3-20260918.json",
+        "sha256": "2fa91d1e9c3753dc0c700b43849dcd4e2d82731c7dc66226e635b6ad7f94d7b1"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-candidate-inventory-projects-attempt3-20260918.log",
+        "sha256": "1b9f1de4a28b0a7d01824e0857d3757464c4ab072b632a8798feb6aa65d09d9a"
+      },
+      "passedCount": 4,
+      "failedCount": 0,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "step": "clippy",
+      "attempt": "attempt3",
+      "originalSession": 68817,
+      "pid": 59307,
+      "exitCode": 0,
+      "terminal": true,
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-clippy-attempt3-20260918.json",
+        "sha256": "63f987a37151ef96b6ece5372ce373aa4f705ef370946c9fafb22ad052ef7531"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-candidate-inventory-clippy-attempt3-20260918.log",
+        "sha256": "93a8aa834101bc99cc0fadf66dd65c220e71d5d9eb1fd4b209140c2be9cc1244"
+      },
+      "passedCount": 0,
+      "failedCount": 0,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    },
+    {
+      "step": "fmt",
+      "attempt": "attempt3",
+      "originalSession": 65255,
+      "pid": 59389,
+      "exitCode": 0,
+      "terminal": true,
+      "report": {
+        "path": "/tmp/codeswitchos-candidate-inventory-fmt-attempt3-20260918.json",
+        "sha256": "dc7c4390a7cef3853f05b447b9f0a3acc2fcdb875e817d1e479af24c6b43d9a2"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-candidate-inventory-fmt-attempt3-20260918.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "passedCount": 0,
+      "failedCount": 0,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+        "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+      }
+    }
+  ],
+  "finalFiles": [
+    {
+      "path": "crates/orchestrator/src/integration_candidate.rs",
+      "baseSha256": "ea93f1b182c593f603a1519dbd9d0b2258df63fd8ada7bc3569371c627c18b69",
+      "testedSha256": "892a54646dcdfd0366b8e8f4f88548f9fc7c63be6049e7933fa26688f82b7a9e",
+      "sha256": "892a54646dcdfd0366b8e8f4f88548f9fc7c63be6049e7933fa26688f82b7a9e",
+      "snapshot": "/tmp/codeswitchos-candidate-inventory-final-20260918-source/crates/orchestrator/src/integration_candidate.rs",
+      "testedSnapshot": "/tmp/codeswitchos-candidate-inventory-v5-source-20260918/crates/orchestrator/src/integration_candidate.rs",
+      "postVerificationChange": null
+    },
+    {
+      "path": "crates/orchestrator/src/integration_candidate_tests.rs",
+      "baseSha256": "61b0eb68073cbd82524365b2af11b281d6a229234817c66201a9b62e73436a1a",
+      "testedSha256": "a950c29e0d0645c966af0f2a2dfc515e7ac44fbbc094833c419f9d126b47aa98",
+      "sha256": "a950c29e0d0645c966af0f2a2dfc515e7ac44fbbc094833c419f9d126b47aa98",
+      "snapshot": "/tmp/codeswitchos-candidate-inventory-final-20260918-source/crates/orchestrator/src/integration_candidate_tests.rs",
+      "testedSnapshot": "/tmp/codeswitchos-candidate-inventory-v5-source-20260918/crates/orchestrator/src/integration_candidate_tests.rs",
+      "postVerificationChange": null
+    },
+    {
+      "path": "crates/orchestrator/src/integration_candidate_inventory.rs",
+      "baseSha256": null,
+      "testedSha256": "c7abb5f22e9e3db66b61b4de9801d7b52841b46ef9a7316010d5df984773d0c1",
+      "sha256": "c7abb5f22e9e3db66b61b4de9801d7b52841b46ef9a7316010d5df984773d0c1",
+      "snapshot": "/tmp/codeswitchos-candidate-inventory-final-20260918-source/crates/orchestrator/src/integration_candidate_inventory.rs",
+      "testedSnapshot": "/tmp/codeswitchos-candidate-inventory-v5-source-20260918/crates/orchestrator/src/integration_candidate_inventory.rs",
+      "postVerificationChange": null
+    },
+    {
+      "path": "crates/orchestrator/src/integration_candidate_inventory_tests.rs",
+      "baseSha256": null,
+      "testedSha256": "7d8e0052fdc9cd0df33e8e53c00efc0050de7279b05f8d197bfdfe403e15592f",
+      "sha256": "7d8e0052fdc9cd0df33e8e53c00efc0050de7279b05f8d197bfdfe403e15592f",
+      "snapshot": "/tmp/codeswitchos-candidate-inventory-final-20260918-source/crates/orchestrator/src/integration_candidate_inventory_tests.rs",
+      "testedSnapshot": "/tmp/codeswitchos-candidate-inventory-v5-source-20260918/crates/orchestrator/src/integration_candidate_inventory_tests.rs",
+      "postVerificationChange": null
+    },
+    {
+      "path": "docs/integration-candidate-inventory.md",
+      "baseSha256": null,
+      "testedSha256": "2ddbc0d84f7b1137ee29d01671712c025c3f4a065bd25e51f1aa6ca787f88919",
+      "sha256": "8df7a3f6ca66cbc0c1eb3471efc9039f351c20c145183620c99583239d79ead7",
+      "snapshot": "/tmp/codeswitchos-candidate-inventory-final-20260918-source/docs/integration-candidate-inventory.md",
+      "testedSnapshot": "/tmp/codeswitchos-candidate-inventory-v5-source-20260918/docs/integration-candidate-inventory.md",
+      "postVerificationChange": "verification documentation only"
+    }
+  ],
+  "finalCheckpoint": {
+    "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+    "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+  },
+  "finalDriver": {
+    "path": "/tmp/codeswitchos-candidate-inventory-driver-v4-20260918.py",
+    "sha256": "041dc33ec1660981fcbc6004f780543afccee7e5981becb0e25c11b53cb9f034"
+  },
+  "continuationPlan": {
+    "path": "/tmp/codeswitchos-candidate-inventory-test-plan-v4-20260918.json",
+    "sha256": "6a6d49137afc2a7354458b3a37c81db1c298c2d0a26183914c328b65e57b17ba"
+  },
+  "finalPatch": {
+    "path": "/tmp/codeswitchos-candidate-inventory-final-20260918.patch",
+    "sha256": "8532338b3ae899f8b81676150334a4c6186043647a18c1beb59deabd02267994"
+  },
+  "documentationOnlyDelta": {
+    "path": "/tmp/codeswitchos-candidate-inventory-verification-doc-only-20260918.patch",
+    "sha256": "89edb32a848f21fc5a24d3d24514f1bed8ac1e73222b2bb90f3c60c2ead0a033"
+  },
+  "mainBaseAudit": {
+    "path": "/tmp/codeswitchos-candidate-inventory-main-base-audit-20260918.json",
+    "sha256": "d67dee912e0590acdba6cf8ee9c5c8bda49294058265273f423acf5db611134d"
+  },
+  "limits": [
+    "Not all56 cases ran on one source checkpoint;17 original passes are carried across two corrections confined to the same failed test body.",
+    "Read-view corruption tests retain original encrypted immutable receipts but do not claim physical SQL rollback.",
+    "Stale-guard failure reaches real Store CAS before blob IO; no after-row-staging fault injection is claimed.",
+    "Same exact blob sharing is genuine across two candidate IDs in one project; two real projects verify separation. Independent-project equal frozen blobs are not claimed.",
+    "No helper/native/provider/GUI/credential or quiescence/effect/erasure experiment ran.",
+    "Latest separately verified main question/learning components were not overlaid during candidate checks; root will compose."
+  ],
+  "artifacts": [
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-base-20260918.json",
+      "sha256": "e023b4ba34513dbfd80361f5218750029de6936a8dac5e66cbdd86b72a04f75e"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.json",
+      "sha256": "3c6e3f38a70d1355070bf33ab72a2aa8aee524dd044c850e833410322c47a763"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-candidate-attempt3-20260918.log",
+      "sha256": "337b05538def97b8a9284ec646be2c45a298d3780d4b051a629dd877f37bd26c"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v2-20260918.json",
+      "sha256": "25380b3e7eb2b3e98ea8e04cdf43566ba8f8c0f078fa8d89f512f7d50b24c8ec"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v3-20260918.json",
+      "sha256": "8646aa999f917eb62e0b61aa2135bd5c18cfe745dff0935f0da15f6ac9832000"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v4-20260918.json",
+      "sha256": "2b61c9feed8e6c59ea80e0304e5d555e85d4a1a984aeed35de5751f9d699aee9"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-checkpoint-v5-20260918.json",
+      "sha256": "d7c2dae43fbf6d3d74e63a059ee03973e6f110bed5000989c024473cd806e4f4"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-clean-attempt1-20260918.json",
+      "sha256": "2d1d71ac71081561fff44a33efde98dc893ba73e90e4bfe4ceb3bf53aa0bb8bd"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-clean-attempt1-20260918.log",
+      "sha256": "995cfb81ace61603125a78db6ca019a3ff97393a67fd72d7139c8ad0c0891f62"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-clippy-attempt3-20260918.json",
+      "sha256": "63f987a37151ef96b6ece5372ce373aa4f705ef370946c9fafb22ad052ef7531"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-clippy-attempt3-20260918.log",
+      "sha256": "93a8aa834101bc99cc0fadf66dd65c220e71d5d9eb1fd4b209140c2be9cc1244"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-core-negative-tests-review-v2-20260918.json",
+      "sha256": "b522037330518c4579831e0ce1e57ed83230e4a6b77750fc3fe63c48fb003a9e"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-core-peer-review-v1-20260918.json",
+      "sha256": "29b2fdf21f64df88fea0eef9fa2a3c1609965c12b09f0ffd7151d3543ea340ee"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-driver-v1-20260918.py",
+      "sha256": "36c9286de1290bc59d60fd73603c09e2592bc39bfbbc41d367d51626f6e66493"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-driver-v2-20260918.py",
+      "sha256": "fe89f9ea3852899bc590d714f31ae5e578f6ea04a63bd605a39544fc76b4e2a5"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-driver-v2-v3-20260918.patch",
+      "sha256": "191aa7043c49382d43f9d5ede1b0ff1c81811d6f651e717e6d442340e895218f"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-driver-v3-20260918.py",
+      "sha256": "a1bd1b5adb1393f1421b5daa8fcfa7537168733a0177a4a9cccc7a8228886b4e"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-driver-v3-v4-20260918.patch",
+      "sha256": "a541dbe28fc7ed5aec51fc9372195d988203b5e3c6fffa9523adff832fe9e686"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-driver-v4-20260918.py",
+      "sha256": "041dc33ec1660981fcbc6004f780543afccee7e5981becb0e25c11b53cb9f034"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-final-20260918-source/crates/orchestrator/src/integration_candidate.rs",
+      "sha256": "892a54646dcdfd0366b8e8f4f88548f9fc7c63be6049e7933fa26688f82b7a9e"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-final-20260918-source/crates/orchestrator/src/integration_candidate_inventory.rs",
+      "sha256": "c7abb5f22e9e3db66b61b4de9801d7b52841b46ef9a7316010d5df984773d0c1"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-final-20260918-source/crates/orchestrator/src/integration_candidate_inventory_tests.rs",
+      "sha256": "7d8e0052fdc9cd0df33e8e53c00efc0050de7279b05f8d197bfdfe403e15592f"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-final-20260918-source/crates/orchestrator/src/integration_candidate_tests.rs",
+      "sha256": "a950c29e0d0645c966af0f2a2dfc515e7ac44fbbc094833c419f9d126b47aa98"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-final-20260918-source/docs/integration-candidate-inventory.md",
+      "sha256": "8df7a3f6ca66cbc0c1eb3471efc9039f351c20c145183620c99583239d79ead7"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-final-20260918.patch",
+      "sha256": "8532338b3ae899f8b81676150334a4c6186043647a18c1beb59deabd02267994"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-fmt-attempt3-20260918.json",
+      "sha256": "dc7c4390a7cef3853f05b447b9f0a3acc2fcdb875e817d1e479af24c6b43d9a2"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-fmt-attempt3-20260918.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-freeze-v2-20260918.py",
+      "sha256": "efc2dd43d5196c029c617415a8ce4df0c8eb2c5311ef25977da98bbb676a5728"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-freeze-v4-20260918.py",
+      "sha256": "10e43cbf4e681bc0dda530a386a2284147a26729f0a9853e039ee465f3a2b988"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-freeze-v5-20260918.py",
+      "sha256": "6a275e58c21551b4597052382bd52c9736095414ce27290d9d764d31e495ad95"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-inputs-v2-20260918.json",
+      "sha256": "f545feb855c03c7976b345adaa85cb038e3a173cebfadbd57465e81912bc95cc"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-inputs-v4-20260918.json",
+      "sha256": "f884215ca92afd950e3fa7437f5d47cf6c0c724e97184e17db52593be2836df9"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-inputs-v5-20260918.json",
+      "sha256": "e8d7d12c32cbd36b51d251cdacc355d7fe65a5d12d5472b7db8f1f127d7a5def"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-inspection-attempt3-20260918.json",
+      "sha256": "99b3f383d7466038a1ed5f8ed2c7ddf098737c67f11895f19a9203231bafa0aa"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-inspection-attempt3-20260918.log",
+      "sha256": "1ef1b7fd84aed9fbf641a53c06c8d5968d00f2fbd913b36d0f2af9ea7a5b58d0"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.json",
+      "sha256": "63bcb2ab53a3b3254a2fe97ef5a123b0bfebf40e3fd90dc2a298a32c387c017f"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-inventory-attempt1-20260918.log",
+      "sha256": "3fe77d14994ddb68a99582f0513acb66d8e6e8fc4eb39301bc2daca955f8e7ff"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-inventory_failed-attempt2-20260918.json",
+      "sha256": "efe904e012e215d6b468dc6fc34a5b0ea0b4ffe5f3c3b2713bad41aac9c12eea"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-inventory_failed-attempt2-20260918.log",
+      "sha256": "664dceeab6c54e99a3bc449371650d6fc04e31f47b4280c45e7a1584047d79ce"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-inventory_failed-attempt3-20260918.json",
+      "sha256": "1395749fd710f29999230f158f762acc5dc1d3b48fcee9b81edc86ce16a5c23d"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-inventory_failed-attempt3-20260918.log",
+      "sha256": "ce5c636771165af906c4bbbba2d01c70f4c55d90425e6418e372bd03564a4564"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-main-base-audit-20260918.json",
+      "sha256": "d67dee912e0590acdba6cf8ee9c5c8bda49294058265273f423acf5db611134d"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-main-overlay-20260918.json",
+      "sha256": "87c77d5d949a090e2f981b85ea6374137804d86f02bcd9c73c1394630cb76c3e"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-package-20260918.py",
+      "sha256": "89706ef3cac9b39670022c5640e6f0c28f1ddb26b8bf3fccd87dd5b497ef0815"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-production-v2-20260918-source/crates/orchestrator/src/integration_candidate.rs",
+      "sha256": "892a54646dcdfd0366b8e8f4f88548f9fc7c63be6049e7933fa26688f82b7a9e"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-production-v2-20260918-source/crates/orchestrator/src/integration_candidate_inventory.rs",
+      "sha256": "c7abb5f22e9e3db66b61b4de9801d7b52841b46ef9a7316010d5df984773d0c1"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-production-v2-20260918-source/crates/orchestrator/src/integration_candidate_inventory_tests.rs",
+      "sha256": "0a7919b55fec5383f02d39827339ac9afc2895d68323e2df26bea1f02860e69a"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-production-v2-20260918-source/crates/orchestrator/src/integration_candidate_tests.rs",
+      "sha256": "a950c29e0d0645c966af0f2a2dfc515e7ac44fbbc094833c419f9d126b47aa98"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-production-v2-20260918-source/docs/integration-candidate-inventory.md",
+      "sha256": "2ddbc0d84f7b1137ee29d01671712c025c3f4a065bd25e51f1aa6ca787f88919"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-production-v2-20260918.json",
+      "sha256": "e449d891290de1e68b2bbd846f7e487889097628f75d7275ccfce8b39a43cff4"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-production-v2-20260918.patch",
+      "sha256": "459914ac238d0e567c12117846fc1c5c83d60061da7383f1e5deb788897a4f84"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-projects-attempt3-20260918.json",
+      "sha256": "2fa91d1e9c3753dc0c700b43849dcd4e2d82731c7dc66226e635b6ad7f94d7b1"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-projects-attempt3-20260918.log",
+      "sha256": "1b9f1de4a28b0a7d01824e0857d3757464c4ab072b632a8798feb6aa65d09d9a"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-root-evidence-audit-20260918.json",
+      "sha256": "4d200e09b8188ccb2cd182958dafd5a32eb2863a24cb560e64409c959d4ab44c"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-takeover-v1-20260918-source/crates/orchestrator/src/integration_candidate.rs",
+      "sha256": "ecbb5df453af341cac9cac79bd4799f6a64707e3e1cc2d25eb70b45b06fcffdf"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-takeover-v1-20260918-source/crates/orchestrator/src/integration_candidate_inventory.rs",
+      "sha256": "fe49987be1152f6366e131130e49fe8e0180410fb6614d8043dd72a6bc0a12ea"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-takeover-v1-20260918-source/crates/orchestrator/src/integration_candidate_inventory_tests.rs",
+      "sha256": "e1cf5144d48dfef5ecd6b22521799eeb7c591298fb458f6b37f8de8426ffb486"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-takeover-v1-20260918-source/crates/orchestrator/src/integration_candidate_tests.rs",
+      "sha256": "a950c29e0d0645c966af0f2a2dfc515e7ac44fbbc094833c419f9d126b47aa98"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-takeover-v1-20260918.json",
+      "sha256": "2b81bc9625188a5f1d197960645fae0b2372ed90702e4438ce5754c8a0f2eeda"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-takeover-v1-to-v2-20260918.patch",
+      "sha256": "7e7e20932b41585357cfac7734da289570fa43e77fab494873db4563e804ca53"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-test-peer-review-v1-20260918.json",
+      "sha256": "679289843525bf6c6a97ae00b348ea1e635a66b8b3b59255152ebe034e0f4459"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-test-plan-v2-20260918.json",
+      "sha256": "9e7d3a1b8ba075f0bc78c35579131f12fa7d8628a838b0a16a9ab70edf3b6224"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-test-plan-v3-20260918.json",
+      "sha256": "7e7da88257930c9b04864e0f53f5ad563abd91d43b20478c8783d71f84cf1a60"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-test-plan-v4-20260918.json",
+      "sha256": "6a6d49137afc2a7354458b3a37c81db1c298c2d0a26183914c328b65e57b17ba"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-v3-to-v4-20260918.patch",
+      "sha256": "a6931caae4cf18d53f5b5ade0c7c63fd3c4d2a8e19a069ff0787f59f6149d94a"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-v4-20260918.patch",
+      "sha256": "ac6f6e58b993959b21fb720cc3ea6e711029442b6b06933354b01837798e64cc"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-v4-source-20260918/crates/orchestrator/src/integration_candidate.rs",
+      "sha256": "892a54646dcdfd0366b8e8f4f88548f9fc7c63be6049e7933fa26688f82b7a9e"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-v4-source-20260918/crates/orchestrator/src/integration_candidate_inventory.rs",
+      "sha256": "c7abb5f22e9e3db66b61b4de9801d7b52841b46ef9a7316010d5df984773d0c1"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-v4-source-20260918/crates/orchestrator/src/integration_candidate_inventory_tests.rs",
+      "sha256": "048291f439507e2d658df3253577cff4651eaea50394803791b06c80c6a574eb"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-v4-source-20260918/crates/orchestrator/src/integration_candidate_tests.rs",
+      "sha256": "a950c29e0d0645c966af0f2a2dfc515e7ac44fbbc094833c419f9d126b47aa98"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-v4-source-20260918/docs/integration-candidate-inventory.md",
+      "sha256": "2ddbc0d84f7b1137ee29d01671712c025c3f4a065bd25e51f1aa6ca787f88919"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-v4-to-v5-20260918.patch",
+      "sha256": "7d07043e58317f00a3ff297d4a9d85800e80ea2b1d0f683a3f7d5af1181d121e"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-v5-20260918.patch",
+      "sha256": "ff5c4a3f882f733a55266e41428e713c9a0d3708c2106a98274c074588b23f35"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-v5-source-20260918/crates/orchestrator/src/integration_candidate.rs",
+      "sha256": "892a54646dcdfd0366b8e8f4f88548f9fc7c63be6049e7933fa26688f82b7a9e"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-v5-source-20260918/crates/orchestrator/src/integration_candidate_inventory.rs",
+      "sha256": "c7abb5f22e9e3db66b61b4de9801d7b52841b46ef9a7316010d5df984773d0c1"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-v5-source-20260918/crates/orchestrator/src/integration_candidate_inventory_tests.rs",
+      "sha256": "7d8e0052fdc9cd0df33e8e53c00efc0050de7279b05f8d197bfdfe403e15592f"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-v5-source-20260918/crates/orchestrator/src/integration_candidate_tests.rs",
+      "sha256": "a950c29e0d0645c966af0f2a2dfc515e7ac44fbbc094833c419f9d126b47aa98"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-v5-source-20260918/docs/integration-candidate-inventory.md",
+      "sha256": "2ddbc0d84f7b1137ee29d01671712c025c3f4a065bd25e51f1aa6ca787f88919"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-verification-doc-only-20260918.patch",
+      "sha256": "89edb32a848f21fc5a24d3d24514f1bed8ac1e73222b2bb90f3c60c2ead0a033"
+    },
+    {
+      "path": "/tmp/codeswitchos-candidate-inventory-verification-v2-to-v3-20260918.patch",
+      "sha256": "2fa775743877555835f50023305337fa0a4e5494e65de7a05ec90b176b04e9b5"
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "commit": "3d2ee51ca2d5db578f328aa75e20aa22c0197c9a",
+  "purpose": "Fixed V3 initialization identity and exact notification opt-out; unchanged V1 config/default allowlist is separate",
+  "files": [
+    {
+      "path": "app-server/src/request_processors/initialize_processor.rs",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server/src/request_processors/initialize_processor.rs",
+      "sha256": "6e73dce0275c7264b23ee0a312f215fead241ce55dc1a86fa1dbd109ad4278e0",
+      "bytes": 7553,
+      "lines": [
+        [
+          70,
+          105
+        ],
+        [
+          111,
+          150
+        ]
+      ]
+    },
+    {
+      "path": "login/src/auth/default_client.rs",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/login/src/auth/default_client.rs",
+      "sha256": "e50fc9a61d4b91127e2c248e15d45e735831e4070c396fa8efbc693717cfb23b",
+      "bytes": 13288,
+      "lines": [
+        [
+          39,
+          41
+        ],
+        [
+          63,
+          96
+        ],
+        [
+          164,
+          214
+        ]
+      ]
+    },
+    {
+      "path": "app-server/src/lib.rs",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server/src/lib.rs",
+      "sha256": "13f10bc2b5f08b24c27cbb77db205d1a35bc8900938112724328298467732665",
+      "bytes": 57562,
+      "lines": [
+        [
+          448,
+          455
+        ],
+        [
+          933,
+          935
+        ],
+        [
+          1047,
+          1104
+        ],
+        [
+          1133,
+          1145
+        ]
+      ]
+    },
+    {
+      "path": "app-server/src/transport.rs",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server/src/transport.rs",
+      "sha256": "0245a0e377833def981d77767b5f269eb43c96ff47400f15d964a982d7b56019",
+      "bytes": 8721,
+      "lines": [
+        [
+          100,
+          155
+        ]
+      ]
+    },
+    {
+      "path": "app-server-transport/src/transport/remote_control/mod.rs",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server-transport/src/transport/remote_control/mod.rs",
+      "sha256": "21e97397c5b798396393a5c1977b1b2db9e341fbab2c5e47828c33b547117c11",
+      "bytes": 41171,
+      "lines": [
+        [
+          933,
+          992
+        ]
+      ]
+    },
+    {
+      "path": "app-server-transport/src/transport/remote_control/desired_state.rs",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server-transport/src/transport/remote_control/desired_state.rs",
+      "sha256": "9dda2c9e2b0dde596f4f588316c1f13fd3e30e03aac53c0826b17b3653a2cb49",
+      "bytes": 6823,
+      "lines": [
+        [
+          15,
+          31
+        ]
+      ]
+    }
+  ],
+  "schemas": [
+    {
+      "path": "v1/InitializeParams.json",
+      "sha256": "6f0094be9a65242ec779a40794cbd4fdfa32fca1e45084a16adfb50501d33ea2",
+      "bytes": 2143,
+      "lines": [
+        [
+          45,
+          53
+        ]
+      ]
+    },
+    {
+      "path": "ServerNotification.json",
+      "sha256": "1a59e2cecb8e7930c4358f7a92245d9d52c96adb0e02b210fc39772ed10610fc",
+      "bytes": 201174,
+      "lines": [
+        [
+          7679,
+          7700
+        ]
+      ]
+    }
+  ],
+  "inheritedGuardSha256": "e61cf13581f4eef3b33ac69b2f6a39aa48e1e8e1767e8b71e8be508e72d82581",
+  "inheritedPolicySha256": "43fdbe5e7b864d3e60d07fa1a971f1ea674c4fc2ebbb84eabc31f9588e003dce"
+}

@@ -1,0 +1,772 @@
+{
+  "version": 1,
+  "component": "plan-project-inventory",
+  "status": "verified isolated component; not yet integrated into main",
+  "createdAtUtc": "2026-09-17T11:43:23.994127+00:00",
+  "copyRoot": "/tmp/codeswitchos-parallel-20260916-preview/plan-inventory",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/plans.rs",
+      "baseSha256": "d8797174c4c48141305fa4e1007d695c69434c1df9a4249143d00e607de9567f",
+      "sha256": "f6ecea51ed8868a4d2bc63393626841b850d0e4b1b0fff4b8aa27960fd2e6440",
+      "testedSha256": "f6ecea51ed8868a4d2bc63393626841b850d0e4b1b0fff4b8aa27960fd2e6440",
+      "bytes": 38854
+    },
+    {
+      "path": "crates/orchestrator/tests/plans.rs",
+      "baseSha256": "fe0e13dc7f5d85aaa04ad05472fd590d6f2758324cdea4acb481da39a3fce842",
+      "sha256": "46bd6db503a5aeffeb877353aaa75fdfc0fffee9ec78690ceb329f4a3d314e57",
+      "testedSha256": "46bd6db503a5aeffeb877353aaa75fdfc0fffee9ec78690ceb329f4a3d314e57",
+      "bytes": 30537
+    },
+    {
+      "path": "crates/orchestrator/tests/plans/inventory.rs",
+      "baseSha256": null,
+      "sha256": "1eb0ae0009d3efb9f061cbc7ecf1d9f3ced99261a66465ddf6f7f5a11285bfe1",
+      "testedSha256": "1eb0ae0009d3efb9f061cbc7ecf1d9f3ced99261a66465ddf6f7f5a11285bfe1",
+      "bytes": 17475
+    },
+    {
+      "path": "docs/plan-inventory.md",
+      "baseSha256": null,
+      "sha256": "319251b8536011412220076599c86e11d26b50e9aa1e238e6a334aa8e51dc9db",
+      "testedSha256": "c674a0a1cb890fc9c74815f70344c86800e80d217728b5dfc96454648cc6d02e",
+      "bytes": 4479
+    }
+  ],
+  "baseManifest": {
+    "path": "/tmp/codeswitchos-plan-inventory-base-20260917.json",
+    "sha256": "148f0a1f472332e9a6b565bc2ce7e6b8fd3990f14138c9aac259cb1ff871ffbd"
+  },
+  "finalPatch": {
+    "path": "/tmp/codeswitchos-plan-inventory-final-20260917.patch",
+    "sha256": "71c67251319f03d5e1b57affdc8607073b589f2fd69bc96069ef6ec6cafc445e"
+  },
+  "checkpoints": [
+    {
+      "path": "/tmp/codeswitchos-plan-inventory-checkpoint-v1-20260917.json",
+      "sha256": "89d0a50bc316f6a8ccebad7d92a75c1e12efff8a49f9e2e83b8df41194ee8ba2"
+    },
+    {
+      "path": "/tmp/codeswitchos-plan-inventory-checkpoint-v2-20260917.json",
+      "sha256": "86c35719f117f78a05f71fedd46f3287054d1f64b118da3a966352937d2239b6"
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "report": {
+        "path": "/tmp/codeswitchos-plan-inventory-attempt1-20260917.json",
+        "sha256": "1ac7ff8798bd12c0963b96c756523c4c19a6085634f7748dc5e7c6352bf5b79d"
+      },
+      "driver": {
+        "path": "/tmp/codeswitchos-plan-inventory-verify-driver-20260917.py",
+        "sha256": "aa4233052f298e8a6429ddaf7046dde269c0499c8d68f99609da443f6280a667"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-plan-inventory-checkpoint-v1-20260917.json",
+        "sha256": "89d0a50bc316f6a8ccebad7d92a75c1e12efff8a49f9e2e83b8df41194ee8ba2"
+      },
+      "inputs": {
+        "path": "/tmp/codeswitchos-plan-inventory-verification-inputs-20260917.json",
+        "sha256": "48ee23cb23db41997896a4fd9faf91a4e5b02b59b7f0da129ceca5e22246100f"
+      },
+      "wrapperSession": 94984,
+      "wrapperExitCode": 101,
+      "terminal": true,
+      "sourceCount": 404,
+      "sourceBeforeAfterEqual": true
+    },
+    {
+      "attempt": 2,
+      "report": {
+        "path": "/tmp/codeswitchos-plan-inventory-attempt2-20260917.json",
+        "sha256": "892ab815276f17dcc69cce12ea4bb3bf47862efa46f5eaf8380b5a2b352e9194"
+      },
+      "driver": {
+        "path": "/tmp/codeswitchos-plan-inventory-verify-driver-v2-20260917.py",
+        "sha256": "f06374a311f891f379de6092b8b69e6103a7da4abaccb2d3742208190500f3ac"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-plan-inventory-checkpoint-v2-20260917.json",
+        "sha256": "86c35719f117f78a05f71fedd46f3287054d1f64b118da3a966352937d2239b6"
+      },
+      "inputs": {
+        "path": "/tmp/codeswitchos-plan-inventory-verification-inputs-v2-20260917.json",
+        "sha256": "19c158722c63fdf2b10e52791f28b0beae7ba870efeaddd17bfc4f8615016c27"
+      },
+      "wrapperSession": 39877,
+      "wrapperExitCode": 0,
+      "terminal": true,
+      "sourceCount": 404,
+      "sourceBeforeAfterEqual": true
+    }
+  ],
+  "checks": [
+    {
+      "attempt": 1,
+      "name": "clean",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clean",
+        "-p",
+        "codeswitch-storage",
+        "-p",
+        "codeswitch-orchestrator",
+        "-p",
+        "codeswitch-workspace",
+        "-p",
+        "codeswitch-providers",
+        "-p",
+        "codeswitch-runner"
+      ],
+      "exitCode": 0,
+      "seconds": 0.5162705409999999,
+      "log": "/tmp/codeswitchos-plan-inventory-attempt1-20260917-clean.log",
+      "logSha256": "5508d8c7d837e785967b8a5fd07e344b37d68e2fb4a3f4d9a089288faf430811",
+      "results": [],
+      "passed": 0,
+      "expectedNames": null,
+      "exactNamedPasses": true
+    },
+    {
+      "attempt": 1,
+      "name": "plan-inventory",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-features",
+        "--test",
+        "plans",
+        "inventory::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exitCode": 101,
+      "seconds": 15.921910749999999,
+      "log": "/tmp/codeswitchos-plan-inventory-attempt1-20260917-plan-inventory.log",
+      "logSha256": "e5e2cd064d0e9ac2eda06853fed1d80c14717f43e9a3861255cddb27de6088e3",
+      "results": [
+        [
+          "inventory::every_fresh_plan_transition_keeps_exact_project_ownership_and_historical_commands",
+          "ok"
+        ],
+        [
+          "inventory::ignored_reply_and_actual_store_reopen_recover_one_original_receipt_and_inventory",
+          "ok"
+        ],
+        [
+          "inventory::legacy_exact_retry_is_unchanged_unmapped_then_only_new_mutation_gets_ownership",
+          "ok"
+        ],
+        [
+          "inventory::missing_original_plan_receipt_and_mismatched_event_project_are_not_blessed",
+          "ok"
+        ],
+        [
+          "inventory::multiple_teams_and_projects_remain_disjoint_and_no_plan_text_becomes_a_resource",
+          "ok"
+        ],
+        [
+          "inventory::new_registration_maps_exact_plan_projection_command_and_original_event_without_resources",
+          "ok"
+        ],
+        [
+          "inventory::simultaneous_duplicate_registration_has_one_ownership_commit_and_immutable_event",
+          "ok"
+        ],
+        [
+          "inventory::stale_guard_before_commit_leaves_no_inventory_and_exact_command_can_later_commit",
+          "ok"
+        ],
+        [
+          "inventory::supervisor_proposal_maps_the_authenticated_team_project_and_foreign_actor_adds_nothing",
+          "ok"
+        ],
+        [
+          "inventory::valid_shaped_relabel_and_rollback_cannot_become_new_owned_plan_history",
+          "FAILED"
+        ]
+      ],
+      "passed": 9,
+      "expectedNames": [
+        "inventory::new_registration_maps_exact_plan_projection_command_and_original_event_without_resources",
+        "inventory::every_fresh_plan_transition_keeps_exact_project_ownership_and_historical_commands",
+        "inventory::supervisor_proposal_maps_the_authenticated_team_project_and_foreign_actor_adds_nothing",
+        "inventory::multiple_teams_and_projects_remain_disjoint_and_no_plan_text_becomes_a_resource",
+        "inventory::stale_guard_before_commit_leaves_no_inventory_and_exact_command_can_later_commit",
+        "inventory::ignored_reply_and_actual_store_reopen_recover_one_original_receipt_and_inventory",
+        "inventory::legacy_exact_retry_is_unchanged_unmapped_then_only_new_mutation_gets_ownership",
+        "inventory::valid_shaped_relabel_and_rollback_cannot_become_new_owned_plan_history",
+        "inventory::missing_original_plan_receipt_and_mismatched_event_project_are_not_blessed",
+        "inventory::simultaneous_duplicate_registration_has_one_ownership_commit_and_immutable_event"
+      ],
+      "exactNamedPasses": false
+    },
+    {
+      "attempt": 2,
+      "name": "plan-inventory",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-features",
+        "--test",
+        "plans",
+        "inventory::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "seconds": 2.805649459,
+      "log": "/tmp/codeswitchos-plan-inventory-attempt2-20260917-plan-inventory.log",
+      "logSha256": "291bd7f67c96670291e178974740a7588a636e07c7f41eb447c5d9b1238a6f94",
+      "results": [
+        [
+          "inventory::every_fresh_plan_transition_keeps_exact_project_ownership_and_historical_commands",
+          "ok"
+        ],
+        [
+          "inventory::ignored_reply_and_actual_store_reopen_recover_one_original_receipt_and_inventory",
+          "ok"
+        ],
+        [
+          "inventory::legacy_exact_retry_is_unchanged_unmapped_then_only_new_mutation_gets_ownership",
+          "ok"
+        ],
+        [
+          "inventory::missing_original_plan_receipt_and_mismatched_event_project_are_not_blessed",
+          "ok"
+        ],
+        [
+          "inventory::multiple_teams_and_projects_remain_disjoint_and_no_plan_text_becomes_a_resource",
+          "ok"
+        ],
+        [
+          "inventory::new_registration_maps_exact_plan_projection_command_and_original_event_without_resources",
+          "ok"
+        ],
+        [
+          "inventory::simultaneous_duplicate_registration_has_one_ownership_commit_and_immutable_event",
+          "ok"
+        ],
+        [
+          "inventory::stale_guard_before_commit_leaves_no_inventory_and_exact_command_can_later_commit",
+          "ok"
+        ],
+        [
+          "inventory::supervisor_proposal_maps_the_authenticated_team_project_and_foreign_actor_adds_nothing",
+          "ok"
+        ],
+        [
+          "inventory::valid_shaped_relabel_and_rollback_cannot_become_new_owned_plan_history",
+          "ok"
+        ]
+      ],
+      "passed": 10,
+      "expectedNames": [
+        "inventory::new_registration_maps_exact_plan_projection_command_and_original_event_without_resources",
+        "inventory::every_fresh_plan_transition_keeps_exact_project_ownership_and_historical_commands",
+        "inventory::supervisor_proposal_maps_the_authenticated_team_project_and_foreign_actor_adds_nothing",
+        "inventory::multiple_teams_and_projects_remain_disjoint_and_no_plan_text_becomes_a_resource",
+        "inventory::stale_guard_before_commit_leaves_no_inventory_and_exact_command_can_later_commit",
+        "inventory::ignored_reply_and_actual_store_reopen_recover_one_original_receipt_and_inventory",
+        "inventory::legacy_exact_retry_is_unchanged_unmapped_then_only_new_mutation_gets_ownership",
+        "inventory::valid_shaped_relabel_and_rollback_cannot_become_new_owned_plan_history",
+        "inventory::missing_original_plan_receipt_and_mismatched_event_project_are_not_blessed",
+        "inventory::simultaneous_duplicate_registration_has_one_ownership_commit_and_immutable_event"
+      ],
+      "exactNamedPasses": true
+    },
+    {
+      "attempt": 2,
+      "name": "plans",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-features",
+        "--test",
+        "plans",
+        "--",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "seconds": 0.7828288749999999,
+      "log": "/tmp/codeswitchos-plan-inventory-attempt2-20260917-plans.log",
+      "logSha256": "238c64a206fac416d9b8292326a23ee3079a6a531b4538246eb5f6e0d332946b",
+      "results": [
+        [
+          "a_racing_broker_selection_change_cannot_commit_a_later_guarded_plan",
+          "ok"
+        ],
+        [
+          "binding_helpers_check_identity_provider_phase_and_return_transaction_guards",
+          "ok"
+        ],
+        [
+          "broker_guards_fence_new_effects_and_duplicate_receipts",
+          "ok"
+        ],
+        [
+          "concurrent_revision_and_approval_cannot_approve_replacement_draft",
+          "ok"
+        ],
+        [
+          "durable_receipt_is_exact_historical_data_and_changed_command_identity_is_rejected",
+          "ok"
+        ],
+        [
+          "empty_team_accepts_supervisor_draft_and_exact_user_approval_with_stable_assignments",
+          "ok"
+        ],
+        [
+          "evidence_text_cannot_mint_actor_authority_and_stale_supervisor_is_rejected",
+          "ok"
+        ],
+        [
+          "exact_revision_and_hash_are_both_required_and_no_implicit_approval_occurs",
+          "ok"
+        ],
+        [
+          "inconsistent_persisted_approval_and_assignment_history_fail_closed",
+          "ok"
+        ],
+        [
+          "invalid_assignment_graphs_and_identity_aliases_do_not_modify_plan",
+          "ok"
+        ],
+        [
+          "inventory::every_fresh_plan_transition_keeps_exact_project_ownership_and_historical_commands",
+          "ok"
+        ],
+        [
+          "inventory::ignored_reply_and_actual_store_reopen_recover_one_original_receipt_and_inventory",
+          "ok"
+        ],
+        [
+          "inventory::legacy_exact_retry_is_unchanged_unmapped_then_only_new_mutation_gets_ownership",
+          "ok"
+        ],
+        [
+          "inventory::missing_original_plan_receipt_and_mismatched_event_project_are_not_blessed",
+          "ok"
+        ],
+        [
+          "inventory::multiple_teams_and_projects_remain_disjoint_and_no_plan_text_becomes_a_resource",
+          "ok"
+        ],
+        [
+          "inventory::new_registration_maps_exact_plan_projection_command_and_original_event_without_resources",
+          "ok"
+        ],
+        [
+          "inventory::simultaneous_duplicate_registration_has_one_ownership_commit_and_immutable_event",
+          "ok"
+        ],
+        [
+          "inventory::stale_guard_before_commit_leaves_no_inventory_and_exact_command_can_later_commit",
+          "ok"
+        ],
+        [
+          "inventory::supervisor_proposal_maps_the_authenticated_team_project_and_foreign_actor_adds_nothing",
+          "ok"
+        ],
+        [
+          "inventory::valid_shaped_relabel_and_rollback_cannot_become_new_owned_plan_history",
+          "ok"
+        ],
+        [
+          "known_secrets_are_screened_before_hash_approval_receipts_and_event_persistence",
+          "ok"
+        ],
+        [
+          "material_revision_revokes_old_approval_and_changes_only_changed_assignment_generation",
+          "ok"
+        ],
+        [
+          "objective_revision_invalidates_draft_approval_and_planning_bindings",
+          "ok"
+        ],
+        [
+          "removed_then_reintroduced_assignment_receives_fresh_generation",
+          "ok"
+        ],
+        [
+          "restart_fences_old_commands_and_receipts_without_replaying_mutations",
+          "ok"
+        ],
+        [
+          "restart_racing_plan_commit_cannot_authorize_any_old_core_follow_up",
+          "ok"
+        ],
+        [
+          "separate_store_concurrent_duplicates_commit_one_revision_and_return_one_receipt",
+          "ok"
+        ],
+        [
+          "stop_and_replace_fence_new_runs_and_require_a_new_exact_approval",
+          "ok"
+        ],
+        [
+          "supervisor_cannot_self_approve_change_objective_stop_or_replace_supervisor",
+          "ok"
+        ]
+      ],
+      "passed": 29,
+      "expectedNames": [
+        "inventory::new_registration_maps_exact_plan_projection_command_and_original_event_without_resources",
+        "inventory::every_fresh_plan_transition_keeps_exact_project_ownership_and_historical_commands",
+        "inventory::supervisor_proposal_maps_the_authenticated_team_project_and_foreign_actor_adds_nothing",
+        "inventory::multiple_teams_and_projects_remain_disjoint_and_no_plan_text_becomes_a_resource",
+        "inventory::stale_guard_before_commit_leaves_no_inventory_and_exact_command_can_later_commit",
+        "inventory::ignored_reply_and_actual_store_reopen_recover_one_original_receipt_and_inventory",
+        "inventory::legacy_exact_retry_is_unchanged_unmapped_then_only_new_mutation_gets_ownership",
+        "inventory::valid_shaped_relabel_and_rollback_cannot_become_new_owned_plan_history",
+        "inventory::missing_original_plan_receipt_and_mismatched_event_project_are_not_blessed",
+        "inventory::simultaneous_duplicate_registration_has_one_ownership_commit_and_immutable_event",
+        "broker_guards_fence_new_effects_and_duplicate_receipts",
+        "a_racing_broker_selection_change_cannot_commit_a_later_guarded_plan",
+        "empty_team_accepts_supervisor_draft_and_exact_user_approval_with_stable_assignments",
+        "exact_revision_and_hash_are_both_required_and_no_implicit_approval_occurs",
+        "material_revision_revokes_old_approval_and_changes_only_changed_assignment_generation",
+        "removed_then_reintroduced_assignment_receives_fresh_generation",
+        "supervisor_cannot_self_approve_change_objective_stop_or_replace_supervisor",
+        "evidence_text_cannot_mint_actor_authority_and_stale_supervisor_is_rejected",
+        "stop_and_replace_fence_new_runs_and_require_a_new_exact_approval",
+        "objective_revision_invalidates_draft_approval_and_planning_bindings",
+        "binding_helpers_check_identity_provider_phase_and_return_transaction_guards",
+        "invalid_assignment_graphs_and_identity_aliases_do_not_modify_plan",
+        "durable_receipt_is_exact_historical_data_and_changed_command_identity_is_rejected",
+        "restart_fences_old_commands_and_receipts_without_replaying_mutations",
+        "known_secrets_are_screened_before_hash_approval_receipts_and_event_persistence",
+        "separate_store_concurrent_duplicates_commit_one_revision_and_return_one_receipt",
+        "concurrent_revision_and_approval_cannot_approve_replacement_draft",
+        "restart_racing_plan_commit_cannot_authorize_any_old_core_follow_up",
+        "inconsistent_persisted_approval_and_assignment_history_fail_closed"
+      ],
+      "exactNamedPasses": true
+    },
+    {
+      "attempt": 2,
+      "name": "storage-inventory",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--all-features",
+        "--lib",
+        "inventory::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "seconds": 35.709544083,
+      "log": "/tmp/codeswitchos-plan-inventory-attempt2-20260917-storage-inventory.log",
+      "logSha256": "c10e606b21a0e2aaf708562d602d16d63d152a643b6b509327ead80a1f3e6c1c",
+      "results": [
+        [
+          "inventory::tests::acknowledged_outbox_changes_preview_hash_without_losing_event_ownership",
+          "ok"
+        ],
+        [
+          "inventory::tests::altered_resource_mapping_is_rejected_against_original_command_claim",
+          "ok"
+        ],
+        [
+          "inventory::tests::arbitrarily_shared_resources_keep_every_reference_without_a_global_owner_limit",
+          "ok"
+        ],
+        [
+          "inventory::tests::bounded_writer_rejects_escaped_metadata_without_a_full_second_buffer",
+          "ok"
+        ],
+        [
+          "inventory::tests::changed_row_is_stale_and_changed_attribution_cannot_claim_another_project",
+          "ok"
+        ],
+        [
+          "inventory::tests::companion_projection_cannot_be_relabelled_from_an_older_valid_origin",
+          "ok"
+        ],
+        [
+          "inventory::tests::derived_projection_bindings_match_actual_rows_and_are_immutable_request_inputs",
+          "ok"
+        ],
+        [
+          "inventory::tests::exact_retry_is_read_only_and_changed_ownership_or_resource_rejects",
+          "ok"
+        ],
+        [
+          "inventory::tests::external_and_managed_resources_are_visible_without_claiming_physical_cleanup",
+          "ok"
+        ],
+        [
+          "inventory::tests::large_shared_command_proof_shortens_nonempty_pages_without_losing_events",
+          "ok"
+        ],
+        [
+          "inventory::tests::legacy_rows_stay_visible_and_unmapped_without_inferred_uuid_ownership",
+          "ok"
+        ],
+        [
+          "inventory::tests::migration_and_restore_preserve_legacy_receipts_without_inventing_inventory",
+          "ok"
+        ],
+        [
+          "inventory::tests::orphan_or_altered_search_rows_are_not_accepted_as_complete_coverage",
+          "ok"
+        ],
+        [
+          "inventory::tests::oversized_raw_row_is_rejected_before_copy_and_no_preview_is_truncated",
+          "ok"
+        ],
+        [
+          "inventory::tests::owned_rows_and_derived_search_outbox_are_covered_but_never_deletion_authority",
+          "ok"
+        ],
+        [
+          "inventory::tests::paged_inventory_traverses_more_than_ten_thousand_events_without_a_global_cap",
+          "ok"
+        ],
+        [
+          "inventory::tests::paged_scan_bounds_each_request_and_cannot_continue_after_completion",
+          "ok"
+        ],
+        [
+          "inventory::tests::paged_scan_invalidates_on_outbox_acknowledgment",
+          "ok"
+        ],
+        [
+          "inventory::tests::paged_scan_invalidates_on_same_connection_write_without_retaining_locks",
+          "ok"
+        ],
+        [
+          "inventory::tests::paged_scan_invalidates_on_second_connection_write",
+          "ok"
+        ],
+        [
+          "inventory::tests::post_commit_lost_ack_and_reopen_recover_exact_inventory_without_rewriting",
+          "ok"
+        ],
+        [
+          "inventory::tests::primary_projection_cannot_be_relabelled_from_an_older_valid_origin",
+          "ok"
+        ],
+        [
+          "inventory::tests::projection_command_event_and_inventory_rollback_atomically_before_commit",
+          "ok"
+        ],
+        [
+          "inventory::tests::shared_blob_references_include_immutable_receipts_across_projects",
+          "ok"
+        ],
+        [
+          "inventory::tests::shared_resource_group_spans_pages_and_is_published_only_when_complete",
+          "ok"
+        ],
+        [
+          "inventory::tests::unclassified_overwrite_invalidates_head_mapping_but_not_old_receipt",
+          "ok"
+        ],
+        [
+          "inventory::tests::wrong_companion_event_scope_and_noncanonical_owners_reject_before_writes",
+          "ok"
+        ]
+      ],
+      "passed": 27,
+      "expectedNames": [
+        "inventory::tests::owned_rows_and_derived_search_outbox_are_covered_but_never_deletion_authority",
+        "inventory::tests::legacy_rows_stay_visible_and_unmapped_without_inferred_uuid_ownership",
+        "inventory::tests::shared_blob_references_include_immutable_receipts_across_projects",
+        "inventory::tests::unclassified_overwrite_invalidates_head_mapping_but_not_old_receipt",
+        "inventory::tests::exact_retry_is_read_only_and_changed_ownership_or_resource_rejects",
+        "inventory::tests::wrong_companion_event_scope_and_noncanonical_owners_reject_before_writes",
+        "inventory::tests::projection_command_event_and_inventory_rollback_atomically_before_commit",
+        "inventory::tests::post_commit_lost_ack_and_reopen_recover_exact_inventory_without_rewriting",
+        "inventory::tests::changed_row_is_stale_and_changed_attribution_cannot_claim_another_project",
+        "inventory::tests::altered_resource_mapping_is_rejected_against_original_command_claim",
+        "inventory::tests::acknowledged_outbox_changes_preview_hash_without_losing_event_ownership",
+        "inventory::tests::orphan_or_altered_search_rows_are_not_accepted_as_complete_coverage",
+        "inventory::tests::migration_and_restore_preserve_legacy_receipts_without_inventing_inventory",
+        "inventory::tests::bounded_writer_rejects_escaped_metadata_without_a_full_second_buffer",
+        "inventory::tests::primary_projection_cannot_be_relabelled_from_an_older_valid_origin",
+        "inventory::tests::companion_projection_cannot_be_relabelled_from_an_older_valid_origin",
+        "inventory::tests::derived_projection_bindings_match_actual_rows_and_are_immutable_request_inputs",
+        "inventory::tests::oversized_raw_row_is_rejected_before_copy_and_no_preview_is_truncated",
+        "inventory::tests::external_and_managed_resources_are_visible_without_claiming_physical_cleanup",
+        "inventory::tests::paged_inventory_traverses_more_than_ten_thousand_events_without_a_global_cap",
+        "inventory::tests::paged_scan_invalidates_on_same_connection_write_without_retaining_locks",
+        "inventory::tests::large_shared_command_proof_shortens_nonempty_pages_without_losing_events",
+        "inventory::tests::paged_scan_invalidates_on_second_connection_write",
+        "inventory::tests::paged_scan_invalidates_on_outbox_acknowledgment",
+        "inventory::tests::shared_resource_group_spans_pages_and_is_published_only_when_complete",
+        "inventory::tests::arbitrarily_shared_resources_keep_every_reference_without_a_global_owner_limit",
+        "inventory::tests::paged_scan_bounds_each_request_and_cannot_continue_after_completion"
+      ],
+      "exactNamedPasses": true
+    },
+    {
+      "attempt": 2,
+      "name": "storage-latest",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--all-features",
+        "--lib",
+        "latest_command::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "seconds": 0.40869079099999794,
+      "log": "/tmp/codeswitchos-plan-inventory-attempt2-20260917-storage-latest.log",
+      "logSha256": "95446af281d692a05d4e753802c46536cec67768ee6bf7fe623768580342867b",
+      "results": [
+        [
+          "latest_command::tests::existing_v1_store_migrates_index_and_preserves_exact_receipts_across_reopen",
+          "ok"
+        ],
+        [
+          "latest_command::tests::latest_query_rejects_tied_or_invalid_revisions_and_wrong_receipt_key",
+          "ok"
+        ],
+        [
+          "latest_command::tests::restore_rejects_newer_zero_and_invalid_layout_sources_without_creating_target",
+          "ok"
+        ],
+        [
+          "latest_command::tests::restore_v1_encrypted_backup_migrates_only_destination_and_preserves_search_receipts",
+          "ok"
+        ]
+      ],
+      "passed": 4,
+      "expectedNames": [
+        "latest_command::tests::existing_v1_store_migrates_index_and_preserves_exact_receipts_across_reopen",
+        "latest_command::tests::latest_query_rejects_tied_or_invalid_revisions_and_wrong_receipt_key",
+        "latest_command::tests::restore_v1_encrypted_backup_migrates_only_destination_and_preserves_search_receipts",
+        "latest_command::tests::restore_rejects_newer_zero_and_invalid_layout_sources_without_creating_target"
+      ],
+      "exactNamedPasses": true
+    },
+    {
+      "attempt": 2,
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exitCode": 0,
+      "seconds": 11.195782334,
+      "log": "/tmp/codeswitchos-plan-inventory-attempt2-20260917-clippy.log",
+      "logSha256": "657ae157fc46385d8e97a513411d378cc04b24c8dce2f1a87cac51b32aaac905",
+      "results": [],
+      "passed": 0,
+      "expectedNames": null,
+      "exactNamedPasses": true
+    },
+    {
+      "attempt": 2,
+      "name": "fmt",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exitCode": 0,
+      "seconds": 1.1530577079999986,
+      "log": "/tmp/codeswitchos-plan-inventory-attempt2-20260917-fmt.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "results": [],
+      "passed": 0,
+      "expectedNames": null,
+      "exactNamedPasses": true
+    }
+  ],
+  "verification": {
+    "newRustTests": 10,
+    "allPlanTests": 29,
+    "storageInventoryTests": 27,
+    "latestCommandMigrationTests": 4,
+    "distinctRustTests": 60,
+    "namedTests": {
+      "path": "/tmp/codeswitchos-plan-inventory-named-tests-20260917.json",
+      "sha256": "ee524194123222c207c866c88be636baba4ba4d927880e7024ae545301435056"
+    },
+    "strictOrchestratorAllTargetsAllFeaturesClippy": true,
+    "wholeCopyFmt": true,
+    "frozenInputCount": 404,
+    "inputEqualityEveryCompletedStage": true,
+    "allHandlesTerminal": true,
+    "cargoLockUnchanged": true,
+    "cargoLockSha256": "da49b49988ba7ce5e4b5eb22dfa9511867ef401243604a900319271961bfa998"
+  },
+  "corrections": [
+    {
+      "attempt": 1,
+      "failedTest": "inventory::valid_shaped_relabel_and_rollback_cannot_become_new_owned_plan_history",
+      "reason": "Foreign ordinary unindexed companion write intentionally clears advisory projection attribution. Initial fixture expected Stale; corrected to exact Unmapped/no owner, preserving both auth rejection and inventory immutability assertions.",
+      "productionChanged": false,
+      "testBeforeSha256": "207be560999de79a87e9166b8850b6b6849338241652803047849fb4c792dfb3",
+      "testAfterSha256": "1eb0ae0009d3efb9f061cbc7ecf1d9f3ced99261a66465ddf6f7f5a11285bfe1"
+    }
+  ],
+  "docOnlyUpdate": {
+    "tested": {
+      "path": "/tmp/codeswitchos-plan-inventory-tested-doc-20260917.md",
+      "sha256": "c674a0a1cb890fc9c74815f70344c86800e80d217728b5dfc96454648cc6d02e"
+    },
+    "finalSha256": "319251b8536011412220076599c86e11d26b50e9aa1e238e6a334aa8e51dc9db",
+    "delta": {
+      "path": "/tmp/codeswitchos-plan-inventory-doc-results-20260917.patch",
+      "sha256": "1a1cbbda92b9a16a3822abe501f9d391e94a4a896bef45eb17f2d0045c79e704"
+    },
+    "afterTests": true
+  },
+  "review": {
+    "root": "Reviewed v1 production patch; no finding.",
+    "durable_plans": "Independent same-gate source/receipt/legacy audit; no finding.",
+    "testCorrection": "Truthful inventory fixture classification; production remains the reviewed v1 bytes."
+  },
+  "limitations": [
+    "Project-only ownership of new plan projection, immutable command and original event; no resource/blob ownership inferred.",
+    "Exact legacy receipts stay unchanged and unmapped; no backfill or erasure/confirmation.",
+    "Fresh authentication of original command/event and final commit share the existing dispatch gate; metadata is not execution or project-catalog authority.",
+    "Plan lost-reply fixture discards the committed response and reopens the encrypted Store; it does not inject an error into the storage return path.",
+    "Corruption plan fixtures use ordinary foreign companion writes, not raw SQL tampering. Storage suite separately covers attribution tamper, rollback and injected ACK failure.",
+    "No GUI, provider, model, APFS or Keychain operation. Temporary encrypted Store fixtures only."
+  ],
+  "mainEdited": false
+}

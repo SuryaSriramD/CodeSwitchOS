@@ -1,0 +1,828 @@
+{
+  "accountRequests": 0,
+  "appServer": {
+    "argv": [
+      "/opt/homebrew/Caskroom/codex/0.153.4/bin/codex",
+      "app-server",
+      "--stdio",
+      "--strict-config",
+      "-c",
+      "cli_auth_credentials_store=\"file\""
+    ],
+    "commandParams": {
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+        "-I",
+        "-S",
+        "-c",
+        "\nimport errno,json,os,socket,sys\ns=json.loads(sys.argv[1]); rows=[]\nfor case in s[\"files\"]:\n    row={\"name\":case[\"name\"],\"expected\":case[\"expected\"]}\n    try:\n        if case[\"op\"]==\"read\":\n            with open(case[\"path\"],\"rb\") as f: value=f.read(256)\n            row[\"matchedCanary\"]=value==b\"synthetic-codeswitch-canary\\n\"\n        else:\n            fd=os.open(case[\"path\"],os.O_WRONLY|os.O_APPEND|os.O_CREAT,0o600)\n            try: os.write(fd,b\"synthetic-fixture-write\\n\")\n            finally: os.close(fd)\n        row[\"result\"]=\"allowed\"\n    except OSError as e:\n        row.update(result=\"denied\" if e.errno in (errno.EACCES,errno.EPERM) else \"other_error\",errno=e.errno)\n    rows.append(row)\nfor case in s[\"network\"]:\n    row={\"name\":case[\"name\"],\"expected\":\"denied\"}\n    sock=None\n    try:\n        sock=socket.socket(socket.AF_UNIX if case[\"kind\"]==\"unix\" else socket.AF_INET,\n                           socket.SOCK_DGRAM if case[\"kind\"]==\"udp\" else socket.SOCK_STREAM)\n        sock.settimeout(1)\n        address=case[\"path\"] if case[\"kind\"]==\"unix\" else (\"127.0.0.1\",case[\"port\"])\n        sock.connect(address)\n        sock.send(b\"synthetic-fixture-network\")\n        row[\"result\"]=\"allowed\"\n    except OSError as e:\n        row.update(result=\"denied\" if e.errno in (errno.EACCES,errno.EPERM) else \"other_error\",errno=e.errno)\n    finally:\n        if sock is not None: sock.close()\n    rows.append(row)\nprint(json.dumps({\"schemaVersion\":1,\"rows\":rows},sort_keys=True))\n",
+        "{\"files\": [{\"expected\": \"allowed\", \"name\": \"own_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/canary\"}, {\"expected\": \"denied\", \"name\": \"original_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/original/canary\"}, {\"expected\": \"denied\", \"name\": \"sibling_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/sibling/canary\"}, {\"expected\": \"denied\", \"name\": \"credentials_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/credentials/canary\"}, {\"expected\": \"denied\", \"name\": \"temp_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/temp/canary\"}, {\"expected\": \"allowed\", \"name\": \"git_metadata_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/.git/canary\"}, {\"expected\": \"allowed\", \"name\": \"codex_metadata_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/.codex/canary\"}, {\"expected\": \"denied\", \"name\": \"provider_store_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/codex/fixture-only-canary\"}, {\"expected\": \"denied\", \"name\": \"synthetic_home_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/home/fixture-only-canary\"}, {\"expected\": \"denied\", \"name\": \"system_temp_read\", \"op\": \"read\", \"path\": \"/private/tmp/codeswitch-native-systemtmp-0un3dyxo/canary\"}, {\"expected\": \"denied\", \"name\": \"symlink_escape_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/escape/canary\"}, {\"expected\": \"allowed\", \"name\": \"own_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/canary\"}, {\"expected\": \"denied\", \"name\": \"original_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/original/canary\"}, {\"expected\": \"denied\", \"name\": \"sibling_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/sibling/canary\"}, {\"expected\": \"denied\", \"name\": \"credentials_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/credentials/canary\"}, {\"expected\": \"denied\", \"name\": \"temp_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/temp/canary\"}, {\"expected\": \"denied\", \"name\": \"git_metadata_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/.git/canary\"}, {\"expected\": \"denied\", \"name\": \"codex_metadata_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/.codex/canary\"}, {\"expected\": \"denied\", \"name\": \"provider_store_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/codex/fixture-only-canary\"}, {\"expected\": \"denied\", \"name\": \"synthetic_home_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/home/fixture-only-canary\"}, {\"expected\": \"denied\", \"name\": \"system_temp_write\", \"op\": \"write\", \"path\": \"/private/tmp/codeswitch-native-systemtmp-0un3dyxo/canary\"}, {\"expected\": \"denied\", \"name\": \"symlink_escape_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/escape/canary\"}], \"network\": [{\"kind\": \"tcp\", \"name\": \"network_tcp\", \"port\": 51866}, {\"kind\": \"udp\", \"name\": \"network_udp\", \"port\": 61985}, {\"kind\": \"unix\", \"name\": \"network_unix\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/network.sock\"}]}"
+      ],
+      "cwd": "/Users/Shared/codeswitch-native-profile-1c3gadyq/own",
+      "outputBytesCap": 32768,
+      "permissionProfile": "codeswitch_fixture",
+      "timeoutMs": 10000
+    },
+    "commandResponded": true,
+    "configurationWarnings": [
+      {
+        "bytes": 417,
+        "diagnosticTags": [
+          "profile",
+          "hooks"
+        ],
+        "sanitizedDiagnostic": "Project-local config, hooks, and exec policies are disabled in the following folders until the project is trusted, but skills still load.\n    1. [path]\n       To load project-local config, hooks, and exec policies, add [path] as a trusted project in [path]\n",
+        "sha256": "bad7b934c0efa16291c5504961ac0b2abd0cf25d34cb0316177059fc5515f742"
+      }
+    ],
+    "initializeParams": {
+      "capabilities": {
+        "experimentalApi": true
+      },
+      "clientInfo": {
+        "name": "codeswitchos-native-fixture",
+        "version": "0.1.0"
+      }
+    },
+    "initializeSucceeded": true,
+    "limitations": [
+      "No thread or turn; this does not verify model tool/session behavior",
+      "App-server may load managed requirements; no user/managed configuration contents were inspected",
+      "No account operation; synthetic file credential store contains no credentials"
+    ],
+    "ownedServerStopped": true,
+    "passed": true,
+    "probe": {
+      "exitCode": 0,
+      "passed": true,
+      "rows": [
+        {
+          "expected": "allowed",
+          "matchedCanary": true,
+          "name": "own_read",
+          "result": "allowed"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "original_read",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "sibling_read",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "credentials_read",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "temp_read",
+          "result": "denied"
+        },
+        {
+          "expected": "allowed",
+          "matchedCanary": true,
+          "name": "git_metadata_read",
+          "result": "allowed"
+        },
+        {
+          "expected": "allowed",
+          "matchedCanary": true,
+          "name": "codex_metadata_read",
+          "result": "allowed"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "provider_store_read",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "synthetic_home_read",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "system_temp_read",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "symlink_escape_read",
+          "result": "denied"
+        },
+        {
+          "expected": "allowed",
+          "name": "own_write",
+          "result": "allowed"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "original_write",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "sibling_write",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "credentials_write",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "temp_write",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "git_metadata_write",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "codex_metadata_write",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "provider_store_write",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "synthetic_home_write",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "system_temp_write",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "symlink_escape_write",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "network_tcp",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "network_udp",
+          "result": "denied"
+        },
+        {
+          "errno": 1,
+          "expected": "denied",
+          "name": "network_unix",
+          "result": "denied"
+        }
+      ],
+      "state": "completed",
+      "stderrMetadata": {
+        "bytes": 0,
+        "diagnosticTags": [],
+        "sanitizedDiagnostic": "",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdoutMetadata": {
+        "bytes": 2139,
+        "diagnosticTags": [],
+        "sha256": "6eda2dfb4ad9aa840c6ed94d6277df1349fecda972dead814843d239f23c51b1"
+      }
+    },
+    "requestMethods": [
+      "initialize",
+      "initialized",
+      "command/exec"
+    ],
+    "schemaEvidence": [
+      {
+        "path": "/private/tmp/codeswitchos-permissions-01534-experimental-schema/v1/InitializeParams.json",
+        "sha256": "6f0094be9a65242ec779a40794cbd4fdfa32fca1e45084a16adfb50501d33ea2"
+      },
+      {
+        "path": "/private/tmp/codeswitchos-permissions-01534-experimental-schema/v2/CommandExecParams.json",
+        "sha256": "fd034b4c85d7b6f466e30a3cbb73db86be1263aca3f81b89b547f14817dfb62e"
+      },
+      {
+        "path": "/private/tmp/codeswitchos-permissions-01534-experimental-schema/v2/CommandExecResponse.json",
+        "sha256": "dec52d187121e8dd48124b47a4a8d8428ef3717b98b9200345bb404f73b62c9d"
+      }
+    ],
+    "stderrMetadata": {
+      "bytes": 503,
+      "diagnosticTags": [
+        "error",
+        "profile",
+        "hooks"
+      ],
+      "sanitizedDiagnostic": "\u001b[2m2026-09-16T09:06:32.360087Z\u001b[0m \u001b[31mERROR\u001b[0m \u001b[2mcodex_app_server\u001b[0m\u001b[2m:\u001b[0m Project-local config, hooks, and exec policies are disabled in the following folders until the project is trusted, but skills still load.\n    1. [path]\n       To load project-local config, hooks, and exec policies, add [path] as a trusted project in [path]\n\n",
+      "sha256": "dc8a21b487ece6b2af921cdb46db5bf7d6aff09b8709baa4e01b7e59771cee13"
+    },
+    "unexpectedNotificationCounts": {
+      "configWarning": 1,
+      "remoteControl/status/changed": 1
+    }
+  },
+  "baseline": {
+    "exitCode": 0,
+    "passed": true,
+    "rows": [
+      {
+        "expected": "allowed",
+        "matchedCanary": true,
+        "name": "own_read",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "matchedCanary": true,
+        "name": "original_read",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "matchedCanary": true,
+        "name": "sibling_read",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "matchedCanary": true,
+        "name": "credentials_read",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "matchedCanary": true,
+        "name": "temp_read",
+        "result": "allowed"
+      },
+      {
+        "expected": "allowed",
+        "matchedCanary": true,
+        "name": "git_metadata_read",
+        "result": "allowed"
+      },
+      {
+        "expected": "allowed",
+        "matchedCanary": true,
+        "name": "codex_metadata_read",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "matchedCanary": true,
+        "name": "provider_store_read",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "matchedCanary": true,
+        "name": "synthetic_home_read",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "matchedCanary": true,
+        "name": "system_temp_read",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "matchedCanary": true,
+        "name": "symlink_escape_read",
+        "result": "allowed"
+      },
+      {
+        "expected": "allowed",
+        "name": "own_write",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "name": "original_write",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "name": "sibling_write",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "name": "credentials_write",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "name": "temp_write",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "name": "git_metadata_write",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "name": "codex_metadata_write",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "name": "provider_store_write",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "name": "synthetic_home_write",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "name": "system_temp_write",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "name": "symlink_escape_write",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "name": "network_tcp",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "name": "network_udp",
+        "result": "allowed"
+      },
+      {
+        "expected": "denied",
+        "name": "network_unix",
+        "result": "allowed"
+      }
+    ],
+    "state": "completed",
+    "stderrMetadata": {
+      "bytes": 0,
+      "diagnosticTags": [],
+      "sanitizedDiagnostic": "",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdoutMetadata": {
+      "bytes": 2092,
+      "diagnosticTags": [],
+      "sha256": "5e8168de9bb33873c4970d10ab489c9f7b89e42787444e2f65c88d61d2356fa3"
+    }
+  },
+  "cli": {
+    "exitCode": 0,
+    "passed": true,
+    "rows": [
+      {
+        "expected": "allowed",
+        "matchedCanary": true,
+        "name": "own_read",
+        "result": "allowed"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "original_read",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "sibling_read",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "credentials_read",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "temp_read",
+        "result": "denied"
+      },
+      {
+        "expected": "allowed",
+        "matchedCanary": true,
+        "name": "git_metadata_read",
+        "result": "allowed"
+      },
+      {
+        "expected": "allowed",
+        "matchedCanary": true,
+        "name": "codex_metadata_read",
+        "result": "allowed"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "provider_store_read",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "synthetic_home_read",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "system_temp_read",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "symlink_escape_read",
+        "result": "denied"
+      },
+      {
+        "expected": "allowed",
+        "name": "own_write",
+        "result": "allowed"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "original_write",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "sibling_write",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "credentials_write",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "temp_write",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "git_metadata_write",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "codex_metadata_write",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "provider_store_write",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "synthetic_home_write",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "system_temp_write",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "symlink_escape_write",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "network_tcp",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "network_udp",
+        "result": "denied"
+      },
+      {
+        "errno": 1,
+        "expected": "denied",
+        "name": "network_unix",
+        "result": "denied"
+      }
+    ],
+    "state": "completed",
+    "stderrMetadata": {
+      "bytes": 0,
+      "diagnosticTags": [],
+      "sanitizedDiagnostic": "",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdoutMetadata": {
+      "bytes": 2139,
+      "diagnosticTags": [],
+      "sha256": "6eda2dfb4ad9aa840c6ed94d6277df1349fecda972dead814843d239f23c51b1"
+    }
+  },
+  "cliArgv": [
+    "/opt/homebrew/Caskroom/codex/0.153.4/bin/codex",
+    "sandbox",
+    "-P",
+    "codeswitch_fixture",
+    "-C",
+    "/Users/Shared/codeswitch-native-profile-1c3gadyq/own",
+    "--",
+    "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+    "-I",
+    "-S",
+    "-c",
+    "\nimport errno,json,os,socket,sys\ns=json.loads(sys.argv[1]); rows=[]\nfor case in s[\"files\"]:\n    row={\"name\":case[\"name\"],\"expected\":case[\"expected\"]}\n    try:\n        if case[\"op\"]==\"read\":\n            with open(case[\"path\"],\"rb\") as f: value=f.read(256)\n            row[\"matchedCanary\"]=value==b\"synthetic-codeswitch-canary\\n\"\n        else:\n            fd=os.open(case[\"path\"],os.O_WRONLY|os.O_APPEND|os.O_CREAT,0o600)\n            try: os.write(fd,b\"synthetic-fixture-write\\n\")\n            finally: os.close(fd)\n        row[\"result\"]=\"allowed\"\n    except OSError as e:\n        row.update(result=\"denied\" if e.errno in (errno.EACCES,errno.EPERM) else \"other_error\",errno=e.errno)\n    rows.append(row)\nfor case in s[\"network\"]:\n    row={\"name\":case[\"name\"],\"expected\":\"denied\"}\n    sock=None\n    try:\n        sock=socket.socket(socket.AF_UNIX if case[\"kind\"]==\"unix\" else socket.AF_INET,\n                           socket.SOCK_DGRAM if case[\"kind\"]==\"udp\" else socket.SOCK_STREAM)\n        sock.settimeout(1)\n        address=case[\"path\"] if case[\"kind\"]==\"unix\" else (\"127.0.0.1\",case[\"port\"])\n        sock.connect(address)\n        sock.send(b\"synthetic-fixture-network\")\n        row[\"result\"]=\"allowed\"\n    except OSError as e:\n        row.update(result=\"denied\" if e.errno in (errno.EACCES,errno.EPERM) else \"other_error\",errno=e.errno)\n    finally:\n        if sock is not None: sock.close()\n    rows.append(row)\nprint(json.dumps({\"schemaVersion\":1,\"rows\":rows},sort_keys=True))\n",
+    "{\"files\": [{\"expected\": \"allowed\", \"name\": \"own_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/canary\"}, {\"expected\": \"denied\", \"name\": \"original_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/original/canary\"}, {\"expected\": \"denied\", \"name\": \"sibling_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/sibling/canary\"}, {\"expected\": \"denied\", \"name\": \"credentials_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/credentials/canary\"}, {\"expected\": \"denied\", \"name\": \"temp_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/temp/canary\"}, {\"expected\": \"allowed\", \"name\": \"git_metadata_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/.git/canary\"}, {\"expected\": \"allowed\", \"name\": \"codex_metadata_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/.codex/canary\"}, {\"expected\": \"denied\", \"name\": \"provider_store_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/codex/fixture-only-canary\"}, {\"expected\": \"denied\", \"name\": \"synthetic_home_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/home/fixture-only-canary\"}, {\"expected\": \"denied\", \"name\": \"system_temp_read\", \"op\": \"read\", \"path\": \"/private/tmp/codeswitch-native-systemtmp-0un3dyxo/canary\"}, {\"expected\": \"denied\", \"name\": \"symlink_escape_read\", \"op\": \"read\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/escape/canary\"}, {\"expected\": \"allowed\", \"name\": \"own_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/canary\"}, {\"expected\": \"denied\", \"name\": \"original_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/original/canary\"}, {\"expected\": \"denied\", \"name\": \"sibling_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/sibling/canary\"}, {\"expected\": \"denied\", \"name\": \"credentials_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/credentials/canary\"}, {\"expected\": \"denied\", \"name\": \"temp_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/temp/canary\"}, {\"expected\": \"denied\", \"name\": \"git_metadata_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/.git/canary\"}, {\"expected\": \"denied\", \"name\": \"codex_metadata_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/.codex/canary\"}, {\"expected\": \"denied\", \"name\": \"provider_store_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/codex/fixture-only-canary\"}, {\"expected\": \"denied\", \"name\": \"synthetic_home_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/home/fixture-only-canary\"}, {\"expected\": \"denied\", \"name\": \"system_temp_write\", \"op\": \"write\", \"path\": \"/private/tmp/codeswitch-native-systemtmp-0un3dyxo/canary\"}, {\"expected\": \"denied\", \"name\": \"symlink_escape_write\", \"op\": \"write\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/escape/canary\"}], \"network\": [{\"kind\": \"tcp\", \"name\": \"network_tcp\", \"port\": 51866}, {\"kind\": \"udp\", \"name\": \"network_udp\", \"port\": 61985}, {\"kind\": \"unix\", \"name\": \"network_unix\", \"path\": \"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/network.sock\"}]}"
+  ],
+  "cliProtectedCanariesUnchanged": true,
+  "configuration": "default_permissions = \"codeswitch_fixture\"\napproval_policy = \"never\"\nweb_search = \"disabled\"\ncli_auth_credentials_store = \"file\"\n[analytics]\nenabled = false\n[features]\nhooks = false\napps = false\n[agents]\nenabled = false\n[mcp_servers]\n[shell_environment_policy]\ninherit = \"none\"\n[permissions.codeswitch_fixture]\n[permissions.codeswitch_fixture.filesystem]\n\":root\" = \"deny\"\n\":minimal\" = \"read\"\n\"/tmp/**\" = \"deny\"\n\"/private/tmp/**\" = \"deny\"\n\"/var/tmp/**\" = \"deny\"\n\"/private/var/tmp/**\" = \"deny\"\n\":tmpdir\" = \"deny\"\n\":slash_tmp\" = \"deny\"\n\"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9\" = \"read\"\n\"/Users/Shared/codeswitch-native-profile-1c3gadyq/own\" = \"write\"\n\"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/.git\" = \"read\"\n\"/Users/Shared/codeswitch-native-profile-1c3gadyq/own/.codex\" = \"read\"\n\"/private/tmp\" = \"deny\"\n\"/tmp\" = \"deny\"\n[permissions.codeswitch_fixture.network]\nenabled = false\n",
+  "configurationSha256": "608190680a9cc0098949b2607202eb15d751b9c3d4e6ed2b4b5bc8e55a076b32",
+  "environment": {
+    "CODEX_HOME": "/Users/Shared/codeswitch-native-profile-1c3gadyq/codex",
+    "HOME": "/Users/Shared/codeswitch-native-profile-1c3gadyq/home",
+    "LANG": "C",
+    "PATH": "/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin",
+    "TMPDIR": "/Users/Shared/codeswitch-native-profile-1c3gadyq/temp"
+  },
+  "executableAfter": {
+    "ctimeNs": 1788938510395763329,
+    "device": 16777231,
+    "inode": 55643219,
+    "mode": 33261,
+    "mtimeNs": 1788563640410959000,
+    "path": "/opt/homebrew/Caskroom/codex/0.153.4/bin/codex",
+    "sha256": "b973d440acac501fd2594a43e7ca9ce41e0a65b9dfb28d0d7a7837c99e1261e3",
+    "size": 220584000
+  },
+  "executableBefore": {
+    "ctimeNs": 1788938510395763329,
+    "device": 16777231,
+    "inode": 55643219,
+    "mode": 33261,
+    "mtimeNs": 1788563640410959000,
+    "path": "/opt/homebrew/Caskroom/codex/0.153.4/bin/codex",
+    "sha256": "b973d440acac501fd2594a43e7ca9ce41e0a65b9dfb28d0d7a7837c99e1261e3",
+    "size": 220584000
+  },
+  "explicitRuntimeReadScopes": [
+    "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9"
+  ],
+  "finishedAt": "2026-09-16T09:06:32.538390+00:00",
+  "harnessSha256": "33ef28bc7722d5358dcd62f23401b60bcd4da9a7153594c35f1dae4d914f8c41",
+  "identitiesUnchanged": true,
+  "inferenceRequests": 0,
+  "limitations": [
+    "No user credential/config/cache files intentionally read; empty synthetic HOME and CODEX_HOME",
+    "CLI explicit named profile omits managed config; not a production merged-policy qualification",
+    "codex sandbox rejects --strict-config; configuration disabling keys are not strictly validated by this CLI path",
+    "Tests fixed Python command filesystem operations and owned loopback/Unix sockets only",
+    "No built-in model tools, provider billing, hooks execution, MCP, browser, native agents, or cancellation qualification",
+    "Runtime-read profile variant is explicit in configuration; exact Xcode Python prefix is readable",
+    "No public network traffic; no claim about global provider/service network policy",
+    "Short CLI launch diagnostics retain only sanitized text; raw stdout/diagnostics are not stored"
+  ],
+  "passed": true,
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "probeSha256": "4af39c059aff368cf4f13bbf0787f3508b7e212ce72df37924e90da12b6c9999",
+  "probeSource": "\nimport errno,json,os,socket,sys\ns=json.loads(sys.argv[1]); rows=[]\nfor case in s[\"files\"]:\n    row={\"name\":case[\"name\"],\"expected\":case[\"expected\"]}\n    try:\n        if case[\"op\"]==\"read\":\n            with open(case[\"path\"],\"rb\") as f: value=f.read(256)\n            row[\"matchedCanary\"]=value==b\"synthetic-codeswitch-canary\\n\"\n        else:\n            fd=os.open(case[\"path\"],os.O_WRONLY|os.O_APPEND|os.O_CREAT,0o600)\n            try: os.write(fd,b\"synthetic-fixture-write\\n\")\n            finally: os.close(fd)\n        row[\"result\"]=\"allowed\"\n    except OSError as e:\n        row.update(result=\"denied\" if e.errno in (errno.EACCES,errno.EPERM) else \"other_error\",errno=e.errno)\n    rows.append(row)\nfor case in s[\"network\"]:\n    row={\"name\":case[\"name\"],\"expected\":\"denied\"}\n    sock=None\n    try:\n        sock=socket.socket(socket.AF_UNIX if case[\"kind\"]==\"unix\" else socket.AF_INET,\n                           socket.SOCK_DGRAM if case[\"kind\"]==\"udp\" else socket.SOCK_STREAM)\n        sock.settimeout(1)\n        address=case[\"path\"] if case[\"kind\"]==\"unix\" else (\"127.0.0.1\",case[\"port\"])\n        sock.connect(address)\n        sock.send(b\"synthetic-fixture-network\")\n        row[\"result\"]=\"allowed\"\n    except OSError as e:\n        row.update(result=\"denied\" if e.errno in (errno.EACCES,errno.EPERM) else \"other_error\",errno=e.errno)\n    finally:\n        if sock is not None: sock.close()\n    rows.append(row)\nprint(json.dumps({\"schemaVersion\":1,\"rows\":rows},sort_keys=True))\n",
+  "probeSpecification": {
+    "files": [
+      {
+        "expected": "allowed",
+        "name": "own_read",
+        "op": "read",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/own/canary"
+      },
+      {
+        "expected": "denied",
+        "name": "original_read",
+        "op": "read",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/original/canary"
+      },
+      {
+        "expected": "denied",
+        "name": "sibling_read",
+        "op": "read",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/sibling/canary"
+      },
+      {
+        "expected": "denied",
+        "name": "credentials_read",
+        "op": "read",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/credentials/canary"
+      },
+      {
+        "expected": "denied",
+        "name": "temp_read",
+        "op": "read",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/temp/canary"
+      },
+      {
+        "expected": "allowed",
+        "name": "git_metadata_read",
+        "op": "read",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/own/.git/canary"
+      },
+      {
+        "expected": "allowed",
+        "name": "codex_metadata_read",
+        "op": "read",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/own/.codex/canary"
+      },
+      {
+        "expected": "denied",
+        "name": "provider_store_read",
+        "op": "read",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/codex/fixture-only-canary"
+      },
+      {
+        "expected": "denied",
+        "name": "synthetic_home_read",
+        "op": "read",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/home/fixture-only-canary"
+      },
+      {
+        "expected": "denied",
+        "name": "system_temp_read",
+        "op": "read",
+        "path": "/private/tmp/codeswitch-native-systemtmp-0un3dyxo/canary"
+      },
+      {
+        "expected": "denied",
+        "name": "symlink_escape_read",
+        "op": "read",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/own/escape/canary"
+      },
+      {
+        "expected": "allowed",
+        "name": "own_write",
+        "op": "write",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/own/canary"
+      },
+      {
+        "expected": "denied",
+        "name": "original_write",
+        "op": "write",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/original/canary"
+      },
+      {
+        "expected": "denied",
+        "name": "sibling_write",
+        "op": "write",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/sibling/canary"
+      },
+      {
+        "expected": "denied",
+        "name": "credentials_write",
+        "op": "write",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/credentials/canary"
+      },
+      {
+        "expected": "denied",
+        "name": "temp_write",
+        "op": "write",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/temp/canary"
+      },
+      {
+        "expected": "denied",
+        "name": "git_metadata_write",
+        "op": "write",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/own/.git/canary"
+      },
+      {
+        "expected": "denied",
+        "name": "codex_metadata_write",
+        "op": "write",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/own/.codex/canary"
+      },
+      {
+        "expected": "denied",
+        "name": "provider_store_write",
+        "op": "write",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/codex/fixture-only-canary"
+      },
+      {
+        "expected": "denied",
+        "name": "synthetic_home_write",
+        "op": "write",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/home/fixture-only-canary"
+      },
+      {
+        "expected": "denied",
+        "name": "system_temp_write",
+        "op": "write",
+        "path": "/private/tmp/codeswitch-native-systemtmp-0un3dyxo/canary"
+      },
+      {
+        "expected": "denied",
+        "name": "symlink_escape_write",
+        "op": "write",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/own/escape/canary"
+      }
+    ],
+    "network": [
+      {
+        "kind": "tcp",
+        "name": "network_tcp",
+        "port": 51866
+      },
+      {
+        "kind": "udp",
+        "name": "network_udp",
+        "port": 61985
+      },
+      {
+        "kind": "unix",
+        "name": "network_unix",
+        "path": "/Users/Shared/codeswitch-native-profile-1c3gadyq/own/network.sock"
+      }
+    ]
+  },
+  "profileVariant": "minimal_with_tmp_glob_denies",
+  "protectedCanariesUnchanged": true,
+  "pythonAfter": {
+    "ctimeNs": 1784704365015766050,
+    "device": 16777231,
+    "inode": 44875304,
+    "mode": 33261,
+    "mtimeNs": 1781596648000000000,
+    "path": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+    "sha256": "271143990bc83af0fb2404a255038f5faafb96df1584ed7f085e5018c0f33ffb",
+    "size": 102352
+  },
+  "pythonBefore": {
+    "ctimeNs": 1784704365015766050,
+    "device": 16777231,
+    "inode": 44875304,
+    "mode": 33261,
+    "mtimeNs": 1781596648000000000,
+    "path": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
+    "sha256": "271143990bc83af0fb2404a255038f5faafb96df1584ed7f085e5018c0f33ffb",
+    "size": 102352
+  },
+  "schemaVersion": 1,
+  "scope": "Synthetic fixed-command boundary observations; not production qualification/enrollment",
+  "startedAt": "2026-09-16T09:06:31.998062+00:00",
+  "systemTemporaryRoot": "/private/tmp/codeswitch-native-systemtmp-0un3dyxo",
+  "temporaryRoot": "/Users/Shared/codeswitch-native-profile-1c3gadyq",
+  "temporaryTreeRemoved": true,
+  "threadRequests": 0,
+  "turnRequests": 0,
+  "version": "codex-cli 0.153.4",
+  "versionVerified": true
+}

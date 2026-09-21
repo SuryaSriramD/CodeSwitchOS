@@ -1,0 +1,13 @@
+.project-checks { margin-top: 20px; padding: 24px; }
+.project-checks > p, .project-checks section > p { color: var(--text-secondary, #64748b); font-size: 13px; line-height: 1.6; }
+.project-checks code { overflow-wrap: anywhere; white-space: pre-wrap; }
+.project-checks label { display: grid; gap: 6px; margin: 12px 0; font-size: 13px; }
+.project-checks select, .project-checks input:not([type="checkbox"]) { width: 100%; }
+.project-checks .check-ack { display: flex; align-items: flex-start; }
+.project-checks .check-ack input { flex: none; margin-top: 3px; }
+.check-review, .check-editor, .check-pending { margin-top: 18px; padding: 18px; border: 1px solid var(--border, #e2e8f0); border-radius: 12px; }
+.check-editor fieldset { border: 0; padding: 0; min-width: 0; }
+.check-actions, .check-list-input { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+.check-list-input label { flex: 1; min-width: 180px; }
+.project-checks .button { margin: 4px 8px 4px 0; }
+.check-definition ol { margin: 0; padding-left: 22px; }

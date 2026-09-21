@@ -1,0 +1,120 @@
+{
+  "commit": "3d2ee51ca2d5db578f328aa75e20aa22c0197c9a",
+  "files": [
+    {
+      "path": "core/src/config/mod.rs",
+      "sha256": "b3eb0a9751522f7f6f7a7bd1b21253f2fcb4e669955819bfb6d0a7425e1fed9e",
+      "bytes": 192112
+    },
+    {
+      "path": "app-server/src/request_processors/command_exec_processor.rs",
+      "sha256": "48588860d8a3de8c5a05206c2725fab4065321fd56aa046ace820cfcdf756e4c",
+      "bytes": 12108
+    },
+    {
+      "path": "app-server/src/message_processor.rs",
+      "sha256": "e060124c3cec98dfccc02e73e0622212ffee2989c36e470043393adb966fcdb6",
+      "bytes": 71198
+    },
+    {
+      "path": "app-server/src/request_processors/config_processor.rs",
+      "sha256": "6de2e4a711b680050214ef2212147d9df3f887774b181f9a48b9ea4eb56572fc",
+      "bytes": 44133
+    },
+    {
+      "path": "config/src/lib.rs",
+      "sha256": "9977ad62b205b2f3de6438f3d615fdf59d102a55fc02c80df51210347a7ad20b",
+      "bytes": 9121
+    },
+    {
+      "path": "arg0/src/lib.rs",
+      "sha256": "21fcc89e42d209244a78f9296d5d59e13865359fcb19932c8832eb708c5b4b76",
+      "bytes": 28418
+    },
+    {
+      "path": "app-server/src/lib.rs",
+      "sha256": "13f10bc2b5f08b24c27cbb77db205d1a35bc8900938112724328298467732665",
+      "bytes": 57562
+    },
+    {
+      "path": "cli/src/main.rs",
+      "sha256": "beab9cd5ea1cbf6e8762397e39fcdec9f263b675365cd206fd808501a2102c14",
+      "bytes": 177521
+    },
+    {
+      "path": "app-server/src/config_manager.rs",
+      "sha256": "8eeb880e38dc88d6946b330e3481e40b50b7173ada2139e8dc310e20c9e477a4",
+      "bytes": 12784
+    },
+    {
+      "path": "app-server/src/config_manager_service.rs",
+      "sha256": "239eac692e3d1839105345708f61f8dc4b7056fcd41c2de1ee25f568210921dc",
+      "bytes": 33881
+    },
+    {
+      "path": "config/src/loader/mod.rs",
+      "sha256": "6fc44b60c64065994c9aa18df248eb521dba6b0e9917a8cf69fc60e0035ac56a",
+      "bytes": 76594
+    },
+    {
+      "path": "config/src/loader/macos.rs",
+      "sha256": "134899dca3966a88632202d90a247b72bdb2e82b23860ff510a1f1808e20f927",
+      "bytes": 7778
+    },
+    {
+      "path": "core/src/config/network_proxy_spec.rs",
+      "sha256": "b20229a9e88a7a025e6a7edab503658d38651f2f29b636eeba456fff2a473cee",
+      "bytes": 18108
+    },
+    {
+      "path": "config/src/loader/layer_io.rs",
+      "sha256": "a090443bc10317e086cd552c29ec4558917bdade0b397abd5229f81f93042022",
+      "bytes": 7307
+    },
+    {
+      "path": "core/src/config/permissions.rs",
+      "sha256": "ee995358b16bbda14ba55068ade39e6d2aad97878bf4bae11bcdf40b0b1c7c14",
+      "bytes": 34263
+    },
+    {
+      "path": "sandboxing/src/manager.rs",
+      "sha256": "6440592b39fa2307ce9670f207d3886992fdf3b28e5e483ce272be15cff373f4",
+      "bytes": 28656
+    },
+    {
+      "path": "config/defaults.toml",
+      "sha256": "c669759d7422f378c724256737eda9613b4b4a6760c59a1715ed6e7813bf7214",
+      "bytes": 554
+    },
+    {
+      "path": "sandboxing/src/seatbelt.rs",
+      "sha256": "34e03d38ca4ae347eb8523bb390e746e7c31d25cde6071b35c90454eb966eb70",
+      "bytes": 38954
+    },
+    {
+      "path": "config/src/config_toml.rs",
+      "sha256": "5ff36c12287c453d9421483c62da3377bd3fb9bc7de80defb80e215e0ccf3633",
+      "bytes": 39454
+    },
+    {
+      "path": "config/src/types.rs",
+      "sha256": "c5a81049a05861c6a8a4ca7384f410ebcd4438e3712d31a32a32f888e1bb1a7a",
+      "bytes": 36801
+    },
+    {
+      "path": "config/src/permissions_toml.rs",
+      "sha256": "8246747d3777d30f2bb3356353f76d8a675ef1b8a2774bbf08dfd67081d4111d",
+      "bytes": 21021
+    },
+    {
+      "path": "config/src/shell_environment_policy.rs",
+      "sha256": "93a3c447504f940a266a50ecbb0467dcf08fd7e920f5434455c6e09fad2b25c5",
+      "bytes": 6268
+    },
+    {
+      "path": "features/src/lib.rs",
+      "sha256": "b7ef7bb1bb5517a82ae7c7294f2d7a072cb00f151a3d8f5025aa2e967b036937",
+      "bytes": 59199
+    }
+  ]
+}

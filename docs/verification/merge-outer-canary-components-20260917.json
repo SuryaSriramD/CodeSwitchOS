@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "recordedAt": "2026-09-16T18:33:25.934148+00:00",
+  "scope": "Two merged components after the last complete application snapshot: pure exact snapshot merging and opt-in standalone outer-sandbox canary V1. Scoped main-worktree checks only.",
+  "mainChecks": [
+    {
+      "name": "workspace",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-workspace",
+        "--lib",
+        "--",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "seconds": 19.225,
+      "log": "/tmp/codeswitchos-merge-canary-main-20260917-workspace.log",
+      "logSha256": "b637d5cc8b8f3508c38ce019b60fc5059b99e7a62b1f3c65827c089f29ec7b0c"
+    },
+    {
+      "name": "canary",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--example",
+        "outer_sandbox_canary_v1",
+        "--features",
+        "outer-sandbox-fixture",
+        "--",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "seconds": 15.482,
+      "log": "/tmp/codeswitchos-merge-canary-main-20260917-canary.log",
+      "logSha256": "74c644237bde0e860122d8ad26bf5b792b960d67c67d483f6af15b5f9d30628c"
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exitCode": 0,
+      "seconds": 14.125,
+      "log": "/tmp/codeswitchos-merge-canary-main-20260917-clippy.log",
+      "logSha256": "c11dba0e22033f53cdc7d63275cf2e324f77b9b113a25e447e5d210e3ed1175d"
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exitCode": 0,
+      "seconds": 2.101,
+      "log": "/tmp/codeswitchos-merge-canary-main-20260917-fmt.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "testResults": {
+    "workspace": [
+      {
+        "passed": 189,
+        "failed": 0,
+        "ignored": 2
+      }
+    ],
+    "canary": [
+      {
+        "passed": 17,
+        "failed": 0,
+        "ignored": 0
+      }
+    ]
+  },
+  "uniqueMainPassingTests": 206,
+  "sourceSnapshot": {
+    "path": "/tmp/codeswitchos-merge-canary-main-20260917-sources.json",
+    "sha256": "71fa70b0fb61ae2d6bd8270a30c3565f9a307785c0f6a4c4e8294d77ae28b6a4"
+  },
+  "sourceFiles": 378,
+  "sourceBytesUnchangedThroughChecks": true,
+  "sourceScope": "Rust, TS/TSX/CSS/HTML, JSON/JSONL, TOML, fixed SBPL under component/application roots plus root Cargo manifests; generated gen, target, node_modules and AppleDouble excluded. Not the complete prior assembled snapshot scope.",
+  "components": [
+    {
+      "path": "/tmp/codeswitchos-exact-snapshot-merge-handoff-20260916.json",
+      "sha256": "847ea55f50cdc769c3ea045c996dbc29e50cff069cf85968ca0a65efb3cf4dde"
+    },
+    {
+      "path": "/tmp/codeswitchos-exact-snapshot-merge-merged-20260916.json",
+      "sha256": "fc5253e38d7926cd50738c89ae76f6d6765b965de609a9272798754d184e87e0"
+    },
+    {
+      "path": "/tmp/codeswitchos-outer-sandbox-canary-handoff-20260916.json",
+      "sha256": "3ec96b67fae12610e26baa86e5cab191d8f0dd2515e2ce917d25a9b134d17a5a"
+    },
+    {
+      "path": "/tmp/codeswitchos-outer-sandbox-canary-merged-20260917.json",
+      "sha256": "4a9c0d5713257dc0997c9941c64bdad4c462987bdf205a1fd1f9cd3bc263a869"
+    }
+  ],
+  "previousCompleteApplicationSnapshot": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/experiment-controls-integration-20260916.json",
+    "sha256": "6d1e04794d1284bf1a4116d69ff688b7475f6b5f58ef922c49c33d07e44689d1"
+  },
+  "fullApplicationSuiteRerun": false,
+  "frontendRerun": false,
+  "desktopBundleRebuilt": false,
+  "nativeExperiment": {
+    "result": {
+      "path": "/private/tmp/codeswitch-outer-canary-v1-hqCK4I/result.json",
+      "sha256": "ca2800523dd5d853ebc86f4866706209e87b3147380f100b947ce3930216dfae"
+    },
+    "protocol": "codeswitch-outer-sandbox-canary-research-v1",
+    "os": {
+      "architecture": "arm64",
+      "build": "25G83",
+      "release": "25.6.0",
+      "systemVersionFileSha256": "6151cb883e5b48d43a33d4d41956405a1cd502e0c8622319388d943e2cb804a1"
+    },
+    "matrixAccepted": false,
+    "executionAvailable": false,
+    "productionQualification": false,
+    "helperSha256": "b901e6a92bb7dda0c22fcddfe75330834cbd9950bc094ec2693dfb5df5c25981",
+    "control": {
+      "pid": 70095,
+      "passedOperations": 10,
+      "exitCode": 0,
+      "stdoutBytes": 616,
+      "stderrBytes": 0,
+      "eof": true,
+      "leaderReaped": true
+    },
+    "restricted": {
+      "pid": 70096,
+      "signal": 6,
+      "elapsedMs": 13,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "eof": true,
+      "leaderReaped": true,
+      "timedOut": false,
+      "matrixObserved": false
+    },
+    "crashSummary": {
+      "path": "/tmp/codeswitchos-outer-canary-native-first-crash-summary-20260916.json",
+      "sha256": "7a7370f8e23b7dcf6ab490fc747637c505fcaa1cd8975e11fa1f7c8d83d5c571"
+    },
+    "investigation": {
+      "path": "/tmp/codeswitchos-outer-canary-loader-findings-20260917.md",
+      "sha256": "d458aa59a91961db5a227ee66ddedb1f921a8a2a4879fdefff0d19de971440b6"
+    },
+    "exactPidDiagnostic": {
+      "path": "/tmp/codeswitchos-outer-canary-loader-diagnostics-20260917.json",
+      "sha256": "acd3197211837a0b30e200eebb9b8aeca02a97079e8d89665f192b8d5a3ea20a"
+    },
+    "observedDenial": "file-read-data /",
+    "inference": "Missing loader-startup root-directory permission is a supported hypothesis; denial and dyld stack do not prove the precise failing call.",
+    "v2": "Separately reviewed experiment in progress; sole proposed access delta is literal-root file-read-data. No V2 result is included."
+  },
+  "qualification": {
+    "gatesPassed": 2,
+    "gatesTotal": 17,
+    "changed": false
+  },
+  "limitations": [
+    "No text-hunk merge, conflict resolution, authenticated candidate admission/materialization, combined check, approval or application is supplied by the pure merge.",
+    "Standalone native experiment uses synthetic fixture only; no provider/model/account/Keychain/APFS action.",
+    "No actual byte writes, network operation, descendant quiescence, provider startup or production execution qualified.",
+    "Existing native GUI report still covers its older exact built bundle, not these follow-on sources."
+  ]
+}

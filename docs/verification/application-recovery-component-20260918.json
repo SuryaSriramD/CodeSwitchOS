@@ -1,0 +1,54 @@
+{
+  "scope": "Read-only journal-aware recovery inspection for new files beneath original parents",
+  "recordedAt": "2026-09-18",
+  "rust": {
+    "path": "/tmp/codeswitchos-application-recovery-rust-attempt1-20260918.json",
+    "sha256": "0367b1be2a7892fbbd3168a949325cb9118a3ccef81fde8d35e163921a70bd5f"
+  },
+  "desktop": {
+    "path": "/tmp/codeswitchos-application-recovery-native-attempt1-20260918.json",
+    "sha256": "5220c1c07654c13fd314b0695fd34dee1ba497a2bca8fb67452479333137ea14"
+  },
+  "frontend": {
+    "path": "/tmp/codeswitchos-application-recovery-ui-attempt1-20260918.json",
+    "sha256": "fb42c81c4e410b5c54464875e37bea538efac53731e4aab6afe6dd0fc6718a38"
+  },
+  "actualCoreWire": {
+    "path": "/tmp/codeswitchos-application-recovery-core-wire-attempt1-20260918.json",
+    "sha256": "3463f7b6ceb956c1375dfeb69b623bd7d446760c5ce9c6c21078b8edc7688a02"
+  },
+  "verificationCorrection": "Original desktop filter selected zero cases; corrected module filter ran only the previously unselected IPC cases. Original zero-case log retained; no empty run counted.",
+  "rustCases": 211,
+  "frontendCases": 55,
+  "newRustCases": 15,
+  "newFrontendCases": 1,
+  "typeScriptPassed": true,
+  "strictAffectedRustPassed": true,
+  "formattingPassed": true,
+  "integratedPaths": {
+    "crates/workspace/src/candidate_application.rs": "35704ee3892fd34b2e7d5aef8ac5efecefc84421ee283c02b9c2a62d258c229a",
+    "crates/workspace/src/candidate_application_recovery.rs": "2113d0b3bb321f9d79936bddfda1b3f24c8b5bad8d1ac9882cc090ccb6c29749",
+    "crates/workspace/src/candidate_application_tests.rs": "3ad16e02159d8944e04294b6b1cf5d392e17839a416137bbae9fecf5915df171",
+    "crates/workspace/src/candidate_application_recovery_tests.rs": "485dcd6149639d7972d1033a2dc5af37a9454a138fd11e67c321f864586d4b5c",
+    "crates/workspace/src/lib.rs": "25c864613d5ad8b131de10592050c6c41e9d2f4c0685d34cb48433cc3b15fecd",
+    "crates/orchestrator/src/integration_application.rs": "283b89e57c0a7b9576797651046e3ab6b6a0f3aa38a445e8fd31f588596b0905",
+    "crates/orchestrator/src/integration_application_ledger.rs": "2c6aed44bf8194a2a7f0d86f02494dfa5850318cf0dc7aa27982f3873532803b",
+    "apps/desktop/src/ApplicationRunHistory.tsx": "e83b4bd9cd69530a13113fa98a42893e019d6e3cd1bad3c73d6ed1ef5be22f5c",
+    "apps/desktop/src/ApplicationRunHistory.test.tsx": "3980c385fe5664cd74ae7a7826a4ada79778d6a2503efca38fd31b528b7cf260",
+    "crates/orchestrator/src/integration_application_tests.rs": "c0f6e70e3631725f94da75ac6838d00f8be896aa096ab2cdd0f5a03400b243e0",
+    "crates/orchestrator/src/integration_application_wire_tests.rs": "1c23face2df33855d7381f40ad9db9c24d998125b6f9a8a42634d9245f7a00a6",
+    "docs/integration-application-journal.md": "027c98a489dfa5dae7184cc25c6d54f035834045a06f108365d3cdece9440bcc",
+    "docs/integration-application-review.md": "21de618a9c4db861276fdb0cc2bf91d8b360194d6e4223e1babc23d6465e8eb6"
+  },
+  "nativeQualification": {
+    "passed": 2,
+    "required": 17
+  },
+  "fullGoalComplete": false,
+  "packaging": "Pending at component integration; build evidence is separate.",
+  "limits": [
+    "Created parent chains remain Unknown.",
+    "Classification does not resume, repair, replay, authorize Apply or release writers.",
+    "Real temporary filesystem and encrypted-service fixtures; synthetic volume backend; no provider/GUI journey or new native qualification."
+  ]
+}

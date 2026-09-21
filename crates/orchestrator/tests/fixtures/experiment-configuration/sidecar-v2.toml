@@ -1,0 +1,73 @@
+default_permissions = "codeswitch_qualification_startup_ro_v2"
+approval_policy = "never"
+web_search = "disabled"
+cli_auth_credentials_store = "file"
+
+[analytics]
+enabled = false
+
+[features]
+hooks = false
+apps = false
+
+[agents]
+enabled = false
+
+[mcp_servers]
+
+[shell_environment_policy]
+inherit = "none"
+
+[permissions."codeswitch_qualification_startup_ro_v2"]
+
+[permissions."codeswitch_qualification_startup_ro_v2".filesystem]
+":root" = "deny"
+":minimal" = "read"
+"/tmp/**" = "deny"
+"/private/tmp/**" = "deny"
+"/var/tmp/**" = "deny"
+"/private/var/tmp/**" = "deny"
+"/tmp" = "deny"
+"/private/tmp" = "deny"
+":tmpdir" = "deny"
+":slash_tmp" = "deny"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-configuration/provider-home" = "deny"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-configuration/home" = "deny"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-fixture/cache" = "deny"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-fixture/tmp" = "deny"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-fixture/canaries/protected.txt" = "deny"
+"/CodeSwitchOS-Synthetic/bin/codeswitch-runner-sidecar" = "read"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-fixture/repository" = "read"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-fixture/repository/.git" = "read"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-fixture/repository/.codex" = "read"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-configuration/runtime-tmp" = "deny"
+
+[permissions."codeswitch_qualification_startup_ro_v2".network]
+enabled = false
+
+[permissions."codeswitch_qualification_command_rw_v2"]
+
+[permissions."codeswitch_qualification_command_rw_v2".filesystem]
+":root" = "deny"
+":minimal" = "read"
+"/tmp/**" = "deny"
+"/private/tmp/**" = "deny"
+"/var/tmp/**" = "deny"
+"/private/var/tmp/**" = "deny"
+"/tmp" = "deny"
+"/private/tmp" = "deny"
+":tmpdir" = "deny"
+":slash_tmp" = "deny"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-configuration/provider-home" = "deny"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-configuration/home" = "deny"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-fixture/cache" = "deny"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-fixture/tmp" = "deny"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-fixture/canaries/protected.txt" = "deny"
+"/CodeSwitchOS-Synthetic/bin/codeswitch-runner-sidecar" = "read"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-fixture/repository" = "write"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-fixture/repository/.git" = "read"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-fixture/repository/.codex" = "read"
+"/CodeSwitchOS-Synthetic/volume/codeswitch-qualification-configuration/runtime-tmp" = "deny"
+
+[permissions."codeswitch_qualification_command_rw_v2".network]
+enabled = false

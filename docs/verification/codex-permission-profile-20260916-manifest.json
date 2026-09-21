@@ -1,0 +1,76 @@
+{
+  "byteHashEncoding": "SHA-256 of exact UTF-8 configuration/probe or report file bytes",
+  "harnessSha256": "cebd63475e7057b55123a2dbf6081ebf450d0c5bc4c58822628fa098270aa609",
+  "purpose": "Index of failed and intermediate observations; no qualification authority",
+  "reports": [
+    {
+      "appServerCommandArgvSha256": "a282cb4117e811227cab9ab0370e0fbc376191c78a1efdb23dbd04bb32e4dce3",
+      "appServerCommandParamsSha256": "a895583180f2784e189382352db4a96fd0f947912b54a626010badd629703b47",
+      "cliArgvSha256": "eedffdd4fc0cd06a45b9ce8b1620d9efb8e3e7c1b21f1fd0bf35c04357ab0a8c",
+      "configurationSha256": "8de35aa67b50a75fb1a37f16357e11dbca7d59b7aeb9afbf42fb43b23fbee341",
+      "identitiesUnchanged": true,
+      "probeSha256": "4af39c059aff368cf4f13bbf0787f3508b7e212ce72df37924e90da12b6c9999",
+      "report": "codex-permission-profile-20260916-appserver.json",
+      "reportSha256": "1a0f4850fd419dc27dba7fed0d67b50dadce75931b0ef8a9988d054737df2084",
+      "temporaryTreeRemoved": true
+    },
+    {
+      "cliArgvSha256": "206f329fc98979f36821878e70e76a917eac1eeab9b279ae87818e4aadd34e9c",
+      "configurationSha256": "1f27f7d663570e5269ed828c6c0298766fb7f12ac8d43f3ce35e13776db3d92e",
+      "identitiesUnchanged": true,
+      "probeSha256": "4af39c059aff368cf4f13bbf0787f3508b7e212ce72df37924e90da12b6c9999",
+      "report": "codex-permission-profile-20260916-attempt1.json",
+      "reportSha256": "38e6a17d0294d04088f076848ac4c8f079e346597cdc69847bf3f0d228e7ff00",
+      "temporaryTreeRemoved": true
+    },
+    {
+      "appServerCommandArgvSha256": "02d695076a01096c6bbdebc1656e1d7f105ea418c3d16193664ed7596dd35bf7",
+      "appServerCommandParamsSha256": "d3fb64108cf5d6dd67b0ce45012bee1cc83048ede7a4ee7345a0e4aae5b4d361",
+      "cliArgvSha256": "14cba3633f9ee40629ad956d6cd56b21f52762781ee552394460cf231c7770ae",
+      "configurationSha256": "6ebeda6c144bedebf93f6c83b6efc7457a0fe232c4e6cb9439233790eab549ee",
+      "identitiesUnchanged": true,
+      "probeSha256": "4af39c059aff368cf4f13bbf0787f3508b7e212ce72df37924e90da12b6c9999",
+      "report": "codex-permission-profile-20260916-final.json",
+      "reportSha256": "9ece0493c23ce1e9e47d1abc021d3be0a5376c1fe45f217456fe694d084cee00",
+      "temporaryTreeRemoved": true
+    },
+    {
+      "cliArgvSha256": "5525c967241a5abb1ba937455de4c5fc98b60881073bbc4a8b8bbae258ae9b63",
+      "configurationSha256": "1f27f7d663570e5269ed828c6c0298766fb7f12ac8d43f3ce35e13776db3d92e",
+      "identitiesUnchanged": true,
+      "probeSha256": "4af39c059aff368cf4f13bbf0787f3508b7e212ce72df37924e90da12b6c9999",
+      "report": "codex-permission-profile-20260916-nontmp.json",
+      "reportSha256": "2ebfbbf7f7cfcbdb7b83e3833b9040858bfb89e077c1b4af8273c4c32fc5963e",
+      "temporaryTreeRemoved": true
+    },
+    {
+      "cliArgvSha256": "a6463bb48cc78a3ae7ac228183e0a88fa9f5f2c90f168dc4720f331d8c8b5e7b",
+      "configurationSha256": "f08a164a040d7bc5a658a44f065223e41126edd9e4ffbaa682698f69e99b331b",
+      "identitiesUnchanged": true,
+      "probeSha256": "4af39c059aff368cf4f13bbf0787f3508b7e212ce72df37924e90da12b6c9999",
+      "report": "codex-permission-profile-20260916-standalone.json",
+      "reportSha256": "bb9bba3fe48ee4835f38c24c146402f0244d44af6e9b7313cc249fe3e6856d63",
+      "temporaryTreeRemoved": true
+    },
+    {
+      "cliArgvSha256": "dc554b9bf762ad26fdad2f8ac07c3329f115300a3f16ab62a39b9d04aba278ac",
+      "configurationSha256": "1f27f7d663570e5269ed828c6c0298766fb7f12ac8d43f3ce35e13776db3d92e",
+      "identitiesUnchanged": true,
+      "probeSha256": "4af39c059aff368cf4f13bbf0787f3508b7e212ce72df37924e90da12b6c9999",
+      "report": "codex-permission-profile-20260916-systemtmp.json",
+      "reportSha256": "35990ccefc99c2ed3632d854bd770a5336cad31ccb68dec9725052c489105226",
+      "temporaryTreeRemoved": true
+    },
+    {
+      "cliArgvSha256": "2f8a073d1c3f29109c2382b7999f6481bef302896cb4a7cc3eea9e1602aef56c",
+      "configurationSha256": "1f27f7d663570e5269ed828c6c0298766fb7f12ac8d43f3ce35e13776db3d92e",
+      "identitiesUnchanged": true,
+      "probeSha256": "4af39c059aff368cf4f13bbf0787f3508b7e212ce72df37924e90da12b6c9999",
+      "report": "codex-permission-profile-20260916.json",
+      "reportSha256": "572fc7684a47244de82a54e0cdaf3092fade6dc5a6ab4ea83fe45c2f97f7c4fa",
+      "temporaryTreeRemoved": true
+    }
+  ],
+  "schemaVersion": 1,
+  "structuredHashEncoding": "UTF-8 Python json.dumps(value, sort_keys=True, separators=(comma, colon), ensure_ascii=True)"
+}

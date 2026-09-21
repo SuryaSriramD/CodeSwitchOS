@@ -1,0 +1,255 @@
+{
+  "schema": "codeswitch.component-evidence.v1",
+  "component": "continuous supervisor trigger pump",
+  "date": "2026-09-17",
+  "sourceRoot": "/tmp/codeswitchos-parallel-20260916-preview/supervisor-trigger-pump",
+  "base": {
+    "path": "/tmp/codeswitchos-supervisor-trigger-pump-base-20260917.json",
+    "sha256": "db9777fce23a4efe44a0cb57206f79f0a1aac53d254e0bc1cb92c4cb8e75b6f0"
+  },
+  "checkpoint": {
+    "path": "/tmp/codeswitchos-supervisor-trigger-pump-checkpoint-v3-20260917.json",
+    "sha256": "129f17fb60a3eb6349fa2cb12e2909dae6b68292c996a0ae74e1d40ec6996c60"
+  },
+  "scopeFiles": [
+    {
+      "path": "crates/orchestrator/src/team_inbox_pump.rs",
+      "baseSha256": "b2262395619e31e7a813b2f230051439b824dd5deaabecec5cc9e2507a0f3969",
+      "testedSha256": "3438574971f28968838bb83beb399fbcab2c98a9104b1880f43c0c465a247505",
+      "sha256": "3438574971f28968838bb83beb399fbcab2c98a9104b1880f43c0c465a247505"
+    },
+    {
+      "path": "crates/orchestrator/src/team_inbox_pump_tests.rs",
+      "baseSha256": "ce4384a4f0f5b1dbfe2474f913dc0062a6ec53646baf67047c2f5eee46ea5078",
+      "testedSha256": "5789b3ebaba0459d41705973aa93d197e4ea92e00ce5d9be6e5c77af74dc120c",
+      "sha256": "5789b3ebaba0459d41705973aa93d197e4ea92e00ce5d9be6e5c77af74dc120c"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/inbox_ingestion.rs",
+      "baseSha256": "be4700408998f3df66d91736414788be6bd39e421f62e689ecf4e33cb3c704e7",
+      "testedSha256": "1647c82b16fcc9d7b6b75c16d726c9a86307851bf4c651bcad4db7537937a7b6",
+      "sha256": "1647c82b16fcc9d7b6b75c16d726c9a86307851bf4c651bcad4db7537937a7b6"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/inbox_ingestion_tests.rs",
+      "baseSha256": "fb7e99297a5a3be9a1b94ae67c3a34a0a14207adf5e47288082a51906dec9307",
+      "testedSha256": "d46b8676e9cdd7f38b7483c25dd259e50c8bc68da004b03cb43420818047acc9",
+      "sha256": "d46b8676e9cdd7f38b7483c25dd259e50c8bc68da004b03cb43420818047acc9"
+    },
+    {
+      "path": "packages/shared/src/team-inbox-ingestion.ts",
+      "baseSha256": "b403f102eba4ac8943f1a25d08bdffbc0917567fd00545e916f812bf123ce3eb",
+      "testedSha256": "42d00d9c0c2a4607d65b41471ec3266e291478fc6364c8a7f87122819fbfe6c4",
+      "sha256": "42d00d9c0c2a4607d65b41471ec3266e291478fc6364c8a7f87122819fbfe6c4"
+    },
+    {
+      "path": "apps/desktop/src/InboxSyncStatus.tsx",
+      "baseSha256": "b5b5dc26bf15fa49c1c9ad63738a85c6b989c5956f3a7e45455f4123e9011eac",
+      "testedSha256": "1baffe00993ea7139149d31334e6e91455c6a4106aee9fb956d48e0bd3b14e93",
+      "sha256": "1baffe00993ea7139149d31334e6e91455c6a4106aee9fb956d48e0bd3b14e93"
+    },
+    {
+      "path": "apps/desktop/src/InboxSyncStatus.test.tsx",
+      "baseSha256": "de7caccf8f96a54e8d5bb091a8a52c0cd97367762be6f142d007352fcc959a33",
+      "testedSha256": "84566898980948583b7b5ce5f43a9cf5905a27a8b36610af3475da681ce8b825",
+      "sha256": "84566898980948583b7b5ce5f43a9cf5905a27a8b36610af3475da681ce8b825"
+    },
+    {
+      "path": "docs/supervisor-trigger-pump.md",
+      "baseSha256": null,
+      "testedSha256": "2c49412335daae6cb69c3a5a242e5bf9581b9682e129cf74d96c8cfe9cdc63b0",
+      "sha256": "635dcfa8e96c9e163081dce7e7424bf2ec7a54c03907a65ffdb474bb2f3dfe24"
+    }
+  ],
+  "verifiedInputCount": 790,
+  "fullInputInventory": {
+    "path": "/tmp/codeswitchos-supervisor-trigger-pump-inputs-v3-20260917.json",
+    "sha256": "ed25b93e78861cad2219ff047a9704c781c91e2c419ad65a0b5c5c9a0b4af750",
+    "count": 790
+  },
+  "allInputsUnchangedDuringBothAttempts": true,
+  "rust": {
+    "uniquePassed": 73,
+    "executionsPassed": 73,
+    "newCases": 12,
+    "expectedAndObservedNames": [
+      "inbox_ingestion::tests::blocked_batch_keeps_status_responsive_and_lock_until_drop_stop_finishes",
+      "inbox_ingestion::tests::coverage_remembers_earlier_page_errors_without_claiming_global_sync",
+      "inbox_ingestion::tests::duplicate_start_and_shutdown_before_start_never_create_another_owner",
+      "inbox_ingestion::tests::fenced_owner_stops_and_never_polls_again",
+      "inbox_ingestion::tests::historical_trigger_count_is_not_backlog_or_execution_and_serializes_actual_wire",
+      "inbox_ingestion::tests::operational_failure_keeps_prior_coverage_and_retries_without_new_owner",
+      "inbox_ingestion::tests::trigger_backlog_accumulates_separately_and_resets_on_the_next_fair_pass",
+      "inbox_ingestion::tests::trigger_failure_keeps_successful_ingestion_visible_without_claiming_classification",
+      "supervisor_triggers::tests::admission_and_trigger_companions_commit_atomically_and_lost_reply_never_remints_permit",
+      "supervisor_triggers::tests::authenticated_decision_prefix_revision_change_fences_unsent_transport",
+      "supervisor_triggers::tests::bounded_batches_and_concurrent_duplicate_pollers_have_one_membership_per_source",
+      "supervisor_triggers::tests::coalescing_uses_structured_sources_only_and_never_consumes_decisions_or_admission",
+      "supervisor_triggers::tests::companion_collision_rolls_back_admission_execution_and_head",
+      "supervisor_triggers::tests::competing_trigger_selections_cannot_create_two_active_team_reviews",
+      "supervisor_triggers::tests::current_core_change_at_atomic_commit_blocks_both_reservations",
+      "supervisor_triggers::tests::encrypted_reopen_preserves_attempt_history_without_resending_or_restoring_selection",
+      "supervisor_triggers::tests::failed_accepted_attempt_retains_evidence_and_retry_requires_new_run_and_directed_ack",
+      "supervisor_triggers::tests::manual_admission_keeps_legacy_serialization_and_does_not_claim_a_trigger",
+      "supervisor_triggers::tests::omitted_or_foreign_subset_cannot_become_a_trigger_selection",
+      "supervisor_triggers::tests::partial_decision_leaves_other_members_pending_for_explicit_fresh_attempt",
+      "supervisor_triggers::tests::plan_account_policy_profile_core_and_store_changes_block_admission_without_trigger_claim",
+      "supervisor_triggers::tests::scan_bound_advances_past_ineligible_events_without_inference",
+      "supervisor_triggers::tests::tampered_trigger_companion_or_removed_binding_cannot_claim_transport",
+      "team_context_preview::tests::absent_ingestion_checkpoint_reports_committed_backlog_and_does_not_route",
+      "team_context_preview::tests::approved_supervisor_and_workers_preview_real_roster_without_any_writes",
+      "team_context_preview::tests::authorized_source_detail_is_utf8_bounded_and_explicitly_truncated",
+      "team_context_preview::tests::exclusions_and_size_bounds_keep_required_roster_and_bindings",
+      "team_context_preview::tests::post_read_team_and_core_rechecks_reject_raced_authority",
+      "team_context_preview::tests::preview_partial_execution_binding_is_rejected_by_normal_compile_and_queue",
+      "team_context_preview::tests::rejects_stale_plan_parent_assignment_project_and_core_without_writes",
+      "team_context_preview::tests::replaced_routing_projection_is_rejected_in_preview_and_retrieval",
+      "team_context_preview::tests::restarted_core_reads_existing_evidence_without_restoring_execution_or_old_cursor",
+      "team_context_preview::tests::scoped_retrieval_rejects_wrong_queue_position_update_and_changed_recipient",
+      "team_context_preview::tests::sibling_payload_is_absent_from_preview_and_scoped_read_parent_gets_exact_source",
+      "team_inbox::tests::approved_production_plan_has_one_atomic_update_per_recipient_and_no_delivery",
+      "team_inbox::tests::commit_interruptions_leave_no_partial_fanout_and_recover_exact_ack_loss",
+      "team_inbox::tests::concurrent_duplicate_owners_return_one_original_route",
+      "team_inbox::tests::malformed_or_missing_original_source_and_projection_replacement_fail_closed",
+      "team_inbox::tests::pages_pin_recipient_snapshot_upper_and_reject_old_core_cursors",
+      "team_inbox::tests::production_event_ingestion_retries_route_before_cursor_and_catches_native_events",
+      "team_inbox::tests::reordered_native_events_preserve_source_order_and_restrict_peer_content",
+      "team_inbox::tests::stale_parent_plan_assignment_and_cross_team_cannot_route_or_gain_history_scope",
+      "team_inbox_pump::tests::approved_saved_teams_are_ingested_without_selected_project_or_dispatch",
+      "team_inbox_pump::tests::changed_binding_after_committed_trigger_omits_stale_status_but_preserves_history",
+      "team_inbox_pump::tests::changed_supervisor_at_commit_boundary_cannot_populate_old_recipient",
+      "team_inbox_pump::tests::committed_trigger_lost_reply_is_recovered_without_duplicate_membership",
+      "team_inbox_pump::tests::competing_background_and_manual_readers_keep_one_route_and_delivery_unchanged",
+      "team_inbox_pump::tests::concurrent_pump_requests_have_deterministic_identity_and_one_exact_trigger",
+      "team_inbox_pump::tests::each_poll_has_fixed_team_and_event_budgets_even_with_large_backlogs",
+      "team_inbox_pump::tests::failed_ingestion_checkpoint_is_retained_and_does_not_block_other_teams",
+      "team_inbox_pump::tests::fair_bounded_discovery_wraps_and_finds_new_keys_on_both_sides",
+      "team_inbox_pump::tests::idle_polls_create_no_checkpoints_or_events_and_stale_cores_stop",
+      "team_inbox_pump::tests::malformed_keys_and_records_never_starve_later_registered_teams",
+      "team_inbox_pump::tests::native_sources_flow_through_real_ingestion_to_ordered_exact_triggers_without_inference",
+      "team_inbox_pump::tests::real_encrypted_reopen_and_new_core_resume_original_trigger_cursor_without_replay",
+      "team_inbox_pump::tests::restart_resumes_durable_source_cursor_and_does_not_duplicate_routes",
+      "team_inbox_pump::tests::revoked_team_between_ingestion_and_trigger_derivation_creates_no_stale_trigger",
+      "team_inbox_pump::tests::trigger_scan_has_its_own_sixteen_entry_budget_and_retains_pending_classification",
+      "team_inbox_pump::tests::trigger_source_failure_is_separate_from_ingestion_and_does_not_starve_later_team",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::actual_source_payload_retrieval_keeps_edge_domain_hash_and_recipient_scope",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::bounded_continuous_pump_reports_dependency_backlog_without_relabeling_project_counts",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::changed_consumer_generation_never_inherits_old_edge_updates_or_cursor",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::committed_route_and_missing_cursor_recover_after_actual_store_reopen_without_duplicate_positions",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::exact_selection_and_supersession_are_ordered_only_to_supervisor_and_consumer",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::independent_team_has_no_dependency_cursor_or_native_effect",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidate_and_withdraw_are_distinct_and_retain_the_original_selected_pin",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidated_consumed_owner_stays_fenced_and_immutable_pin_does_not_change_when_routed",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::lost_cursor_ack_recovers_exact_committed_checkpoint",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::optional_new_publication_is_not_an_invalidation_or_selection",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::orphan_edge_event_and_missing_original_receipt_fail_without_inbox_write",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::same_artifact_reselection_records_new_exact_pin_without_calling_it_new_output",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::same_generation_new_plan_classifies_old_source_without_routing_to_new_plan",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::status_does_not_route_and_invalid_bounds_do_not_advance"
+    ],
+    "groups": [
+      {
+        "stage": "pump",
+        "passed": 17
+      },
+      {
+        "stage": "triggers",
+        "passed": 15
+      },
+      {
+        "stage": "inbox",
+        "passed": 8
+      },
+      {
+        "stage": "context-preview",
+        "passed": 11
+      },
+      {
+        "stage": "dependency-inbox",
+        "passed": 14
+      },
+      {
+        "stage": "desktop-owner",
+        "passed": 8
+      }
+    ]
+  },
+  "frontend": {
+    "passed": 11,
+    "skipped": 0,
+    "expectedAndObservedNames": [
+      "reads bounded scan coverage without starting ingestion or execution",
+      "never overlaps status reads and stops scheduling after unmount",
+      "discards a pending response from a replaced API",
+      "rejects impossible coverage and retries without displaying raw failures",
+      "does not describe an incomplete scan as synchronized",
+      "never invents a native owner in browser preview",
+      "distinguishes historical triggers from ingestion and classification backlog",
+      "keeps completed historical counts visible without showing pending reviews",
+      "shows trigger scan failure while preserving successful ingestion coverage",
+      "rejects malformed recipients, progress, aggregate counts and positive execution claims",
+      "accepts the unchanged status emitted by the compiled Rust owner fixture"
+    ],
+    "report": {
+      "path": "/tmp/codeswitchos-supervisor-trigger-pump-attempt2-20260917-frontend-results.json",
+      "sha256": "ad8a76cf7ae20bf0297f09412b38ad6c0dad6b1f2de121a0f138d7f1199df7fa"
+    },
+    "actualRustWire": {
+      "path": "/tmp/codeswitchos-supervisor-trigger-pump-attempt1-20260917-rust-wire.json",
+      "sha256": "d2139ff51bd0871931d084cb26c2996c8d73ed677a70616b4e34132e05dbc578"
+    },
+    "wireScope": "Actual serialization from retained native-owner typed synthetic fixture; no provider activity."
+  },
+  "checks": {
+    "strictAffectedAllTargetsAllFeaturesClippy": "passed",
+    "wholeCopyFmt": "passed",
+    "desktopTypeScript": "passed",
+    "fullAssembledBuildOrSuite": "not run"
+  },
+  "attempts": [
+    {
+      "path": "/tmp/codeswitchos-supervisor-trigger-pump-attempt1-20260917.json",
+      "sha256": "fa65f4ba3566d10b5988afe4621f48774982dc5947633d403f5180c5fc0b114e",
+      "originalExecSession": 82000,
+      "wrapperExit": 1,
+      "finalToolChunk": "af48c6",
+      "outcome": "73 Rust, strict and fmt passed; pnpm dependency repair aborted before frontend tests; no TypeScript step"
+    },
+    {
+      "path": "/tmp/codeswitchos-supervisor-trigger-pump-attempt2-20260917.json",
+      "sha256": "d9c7caa9e8189cf68246857342c28bee2fe49abca65ca3e10cca8befe121fc97",
+      "originalExecSession": 80190,
+      "wrapperExit": 0,
+      "finalToolChunk": "47491f",
+      "outcome": "Direct local node entrypoints: all11 frontend and TypeScript passed; original wire unchanged"
+    }
+  ],
+  "allHandlesTerminal": true,
+  "heavyLeaseReleasedToRoot": true,
+  "originalFailureRetained": {
+    "log": "/tmp/codeswitchos-supervisor-trigger-pump-attempt1-20260917-frontend.log",
+    "sha256": "6dff0183f5f51b22ac3d5d5f0aa003505ca8c9e89ef6143f211b484477e7e22a",
+    "category": "ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY",
+    "sourceCorrectionsAfterExecution": false
+  },
+  "docOnlyPostVerification": {
+    "path": "/tmp/codeswitchos-supervisor-trigger-pump-verified-doc-delta-20260917.patch",
+    "sha256": "0ae0fea5442b7cfc71e712508abdb7fd73fe5baa41918f6943e8e50416e4482c",
+    "testedSha256": "2c49412335daae6cb69c3a5a242e5bf9581b9682e129cf74d96c8cfe9cdc63b0",
+    "finalSha256": "635dcfa8e96c9e163081dce7e7424bf2ec7a54c03907a65ffdb474bb2f3dfe24"
+  },
+  "limits": [
+    "Coalesces existing authenticated structured trigger sources only; dependency/question/approved-check trigger producers remain incomplete.",
+    "Historical trigger totals are not unresolved reviews, model receipt, delivery, acceptance or dispatch.",
+    "No supervisor request/native owner, initial planning, provider launch, qualification, model decision, writer release or reconciliation/quiescence proof is added."
+  ],
+  "finalPatch": {
+    "path": "/tmp/codeswitchos-supervisor-trigger-pump-final-20260917.patch",
+    "sha256": "2abc545c21bc58101e9f1eb94903117f91bbd9e39423d69ae0c26c97c4c3d253"
+  },
+  "evidenceIndex": {
+    "path": "/tmp/codeswitchos-supervisor-trigger-pump-evidence-index-20260917.json",
+    "sha256": "c36ae124d4f46c3d183c016888e24c3c048511b5f028c442d09ed86ae4515d03",
+    "count": 38
+  }
+}

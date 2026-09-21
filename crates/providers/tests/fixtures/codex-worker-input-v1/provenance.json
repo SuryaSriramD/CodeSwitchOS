@@ -1,0 +1,24 @@
+{
+  "commit": "3d2ee51ca2d5db578f328aa75e20aa22c0197c9a",
+  "runtimeVersion": "0.153.4",
+  "acquisition": "Previously pinned static official source reads only; no runtime/schema generation",
+  "sources": [
+    {
+      "path": "codex-rs/app-server-protocol/src/protocol/common.rs",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server-protocol/src/protocol/common.rs",
+      "sha256": "c02f31c53226e4252de9a61019a6ddce545fe607bf85721304b0dee1171390ca",
+      "bytes": 169212
+    },
+    {
+      "path": "codex-rs/app-server-protocol/src/protocol/v2/item.rs",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server-protocol/src/protocol/v2/item.rs",
+      "sha256": "c8ac3734a6fc193c8f0c365f53f16f56f39294a7eaa216183f21ed148acc8873",
+      "bytes": 64113
+    }
+  ],
+  "fixtures": {
+    "upstream-declarations.json": "29884e21ffb602356c00934db5afa803045c4424fa72d64a29263c4efc1078d2",
+    "synthetic-session.jsonl": "54f6e2bcce33fbc7f0de322885aba94f487a3c3631491fde829fa268caf2d61e"
+  },
+  "synthetic": "Authored transcript through real session parser; no provider, qualification or positive eligibility evidence."
+}

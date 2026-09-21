@@ -1,0 +1,1924 @@
+{
+  "schemaVersion": 1,
+  "component": "Persistent project conversation selection and desktop controls",
+  "date": "2026-09-18",
+  "status": "verified component, integrated source; complete beta unfinished",
+  "scope": [
+    "Create, list, select and rename up to 64 project conversations with independent saved teams and plans",
+    "Authenticated current selection and original request recovery across navigation and restart",
+    "Legacy single-plan migration and explicit interrupted team registration",
+    "Candidate, required-check and supervisor readers authenticate conversation-backed selections",
+    "Retained native request ownership and frontend late-response handling with focus restoration"
+  ],
+  "verification": {
+    "distinctRustNativePassed": 115,
+    "distinctFrontendPassed": 64,
+    "rustNamedPasses": [
+      "conversations::tests::abandoned_reply_retains_application_lock_and_excludes_receipt_reads_until_worker_ends",
+      "conversations::tests::encrypted_conversation_journey_exports_original_native_wire",
+      "conversations::tests::oversized_success_is_uncertain_to_caller_and_releases_owned_resources",
+      "conversations::tests::valid_maximum_escaped_objective_and_title_fit_native_request_envelope",
+      "conversations::tests::wire_bounds_count_utf8_escapes_and_preserve_opaque_numeric_text",
+      "conversations::tests::worker_error_is_safe_and_releases_owned_lock_and_permit",
+      "conversations::tests::worker_unwind_releases_original_lock_and_permit",
+      "plan_desktop::conversations::tests::bounded_redacted_text_is_inert_and_unknown_request_fields_are_rejected",
+      "plan_desktop::conversations::tests::command_identity_is_project_scoped_and_different_payload_in_that_scope_is_refused",
+      "plan_desktop::conversations::tests::exact_create_receipt_after_later_navigation_is_read_only_and_does_not_finish",
+      "plan_desktop::conversations::tests::explicitly_selecting_current_conversation_advances_only_navigation_revisions",
+      "plan_desktop::conversations::tests::full_conversation_limit_is_explicit_and_never_truncates_saved_rows",
+      "plan_desktop::conversations::tests::independent_conversations_keep_distinct_saved_teams_and_drafts_across_switches",
+      "plan_desktop::conversations::tests::legacy_single_conversation_read_is_lazy_and_first_rename_explicitly_migrates",
+      "plan_desktop::conversations::tests::lost_create_reply_retains_one_reserved_team_and_requires_explicit_selected_finish",
+      "plan_desktop::conversations::tests::missing_selected_head_view_cannot_make_saved_catalog_empty_or_allow_legacy_create",
+      "plan_desktop::conversations::tests::new_revision_one_selection_authenticates_catalog_companion_not_legacy_event",
+      "plan_desktop::conversations::tests::old_selection_substitution_and_changed_creation_template_are_rejected",
+      "plan_desktop::conversations::tests::original_project_inventory_includes_new_catalog_template_selection_and_commands",
+      "plan_desktop::conversations::tests::original_receipt_survives_project_switch_but_fresh_cross_project_navigation_is_refused",
+      "plan_desktop::conversations::tests::pending_original_receipt_after_switch_never_reselects_or_registers_its_team",
+      "plan_desktop::conversations::tests::real_store_stale_guard_refuses_catalog_selection_template_event_and_inventory_atomically",
+      "plan_desktop::conversations::tests::rename_keeps_selection_and_independent_plan_content_and_has_exact_historical_ack",
+      "plan_desktop::conversations::tests::restart_preserves_selected_conversation_and_fences_old_core_without_reselection",
+      "plan_desktop::conversations::tests::secrets_are_redacted_before_conversation_and_plan_records_are_persisted",
+      "plan_desktop::conversations::tests::stale_project_catalog_selection_and_conversation_bindings_write_nothing",
+      "plan_desktop::conversations::tests::tampered_catalog_head_is_refused_but_exact_original_receipt_remains_historical",
+      "plan_desktop::conversations::tests::two_real_store_connections_compete_for_one_original_navigation_revision",
+      "plan_desktop::tests::production_plan_desktop_concurrent_duplicate_creation_converges_on_one_durable_team",
+      "plan_desktop::tests::production_plan_desktop_end_to_end_retains_ids_exact_approval_and_demo_evidence",
+      "plan_desktop::tests::production_plan_desktop_interrupted_registration_is_read_only_until_explicit_finish",
+      "plan_desktop::tests::production_plan_desktop_many_domain_events_do_not_hide_simulation_search_results",
+      "plan_desktop::tests::production_plan_desktop_never_deserializes_actor_or_worker_identity_from_ipc",
+      "plan_desktop::tests::production_plan_desktop_redacts_known_secrets_before_selection_and_plan_persistence",
+      "plan_desktop::tests::production_plan_desktop_rejects_cycles_worker_count_and_invalid_objective_before_reserving",
+      "plan_desktop::tests::production_plan_desktop_rejects_stale_hash_revision_project_and_reused_command",
+      "plan_desktop::tests::production_plan_desktop_reopens_same_approved_team_and_fences_old_core",
+      "plan_desktop::tests::production_plan_desktop_reversed_uuid_order_preserves_slot_identity_through_revision",
+      "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+      "service::projects::tests::canonical_duplicate_keeps_identity_and_does_not_rename_or_duplicate_project",
+      "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+      "service::projects::tests::concurrent_commands_with_one_revision_commit_only_one_selection",
+      "service::projects::tests::current_core_selection_and_catalog_revisions_fence_mutation",
+      "service::projects::tests::deletion_inventory_preserves_shared_catalog_and_excluded_repository_references",
+      "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+      "service::projects::tests::legacy_project_is_read_without_migration_and_roundtrip_preserves_its_history",
+      "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+      "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+      "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+      "service::projects::tests::scoped_search_rejects_old_project_and_old_revision_after_navigation",
+      "supervisor_review_selection::tests::altered_trigger_projection_cannot_replace_immutable_source_evidence",
+      "supervisor_review_selection::tests::changed_decision_revision_invalidates_previous_trigger_cursor",
+      "supervisor_review_selection::tests::cursor_rejects_changed_core_selection_team_trigger_decision_and_position_pins",
+      "supervisor_review_selection::tests::different_supervisor_identity_remains_outside_original_desktop_selection",
+      "supervisor_review_selection::tests::empty_current_selection_returns_no_default_trigger",
+      "supervisor_review_selection::tests::fresh_trigger_scan_invalidates_an_existing_page_cursor",
+      "supervisor_review_selection::tests::navigation_and_same_core_plan_stop_reject_old_selection",
+      "supervisor_review_selection::tests::original_project_proof_is_checked_before_trigger_discovery",
+      "supervisor_review_selection::tests::output_size_limit_counts_escaped_bytes_without_payload_buffer",
+      "supervisor_review_selection::tests::prior_attempt_reference_is_authenticated_history_without_a_new_turn",
+      "supervisor_review_selection::tests::restarted_core_rejects_old_session_and_old_cursor_with_new_session",
+      "supervisor_review_selection::tests::same_supervisor_identity_new_generation_requires_fresh_recipient_and_cursor",
+      "supervisor_review_selection::tests::selected_trigger_discovery_is_read_only_even_with_real_encrypted_evidence",
+      "supervisor_review_selection::tests::supervisor_reader_accepts_first_catalog_selection_and_rejects_switched_page",
+      "supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history",
+      "supervisor_review_selection::tests::trigger_paging_preserves_exact_current_bindings_and_all_rows",
+      "supervisor_review_selection::tests::unknown_authority_fields_and_out_of_domain_limits_are_rejected",
+      "supervisor_review_selection::tests::well_shaped_original_selection_requires_exact_reserved_source_event",
+      "supervisor_review_selection::tests::well_shaped_team_head_still_requires_its_latest_immutable_event",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::authentic_old_or_missing_head_is_rejected_with_later_immutable_receipts_retained",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::captured_absent_selection_guard_rejects_transaction_after_first_selection",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::current_head_relabel_and_forged_binding_cannot_authorize_batch",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::empty_duplicate_mixed_catalog_and_stale_lists_write_nothing",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::exact_ack_survives_catalog_revocation_and_plan_stop_but_fresh_selection_does_not",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::explicit_full_ordered_list_maps_original_project_without_execution_or_resources",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_and_inspection_reject_shape_valid_project_relabel_but_keep_old_ack",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_reauthenticates_original_selection_receipt_and_complete_event",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::inspection_distinguishes_saved_history_from_superseded_and_revoked_eligibility",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::legacy_none_preserves_original_serialization_digest_and_history_after_selection",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::lost_reservation_ack_is_historical_after_supersession_and_never_launches",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::newer_user_list_supersedes_head_but_exact_old_ack_and_bytes_remain",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::original_selected_owner_rechecks_disabled_catalog_after_reused_reservation",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::precommit_rejection_leaves_no_record_then_real_commit_lost_ack_reopens_exactly",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_first_catalog_selection_and_fence_switch_without_rewriting_receipt",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_reselected_migrated_legacy_and_preserve_original_receipt",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_cannot_survive_a_new_head_or_plan_stop_between_gates",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_preserves_exact_baseline_guards_with_fewer_original_reads",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_rejects_changed_candidate_binding_subset_and_order",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_owner_requires_exact_full_order_and_rejects_legacy_bypass",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_claim_prevents_original_launch",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_reservation_prevents_claim",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_before_reservation_creates_no_writer",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::supersession_during_original_process_preserves_result_but_cancels_current_eligibility",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::two_connection_duplicate_recovers_one_original_selection_and_event",
+      "worker_artifact::tests::integration_candidate::inventory_tests::actual_project_navigation_does_not_reassign_saved_or_pending_candidates",
+      "worker_artifact::tests::integration_candidate::inventory_tests::blob_missing_and_corruption_do_not_change_original_published_facts",
+      "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_first_catalog_selection_and_fences_switched_owner",
+      "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_reselected_migrated_legacy_and_keeps_original_history",
+      "worker_artifact::tests::integration_candidate::inventory_tests::changed_expected_stage_head_blocks_new_bytes_and_retained_final_publication",
+      "worker_artifact::tests::integration_candidate::inventory_tests::changed_original_capture_rejects_new_stage_before_any_blob_publication",
+      "worker_artifact::tests::integration_candidate::inventory_tests::clean_publication_maps_eight_rows_and_six_exact_blob_edges",
+      "worker_artifact::tests::integration_candidate::inventory_tests::conflict_candidate_keeps_expected_bytes_and_published_result_distinct",
+      "worker_artifact::tests::integration_candidate::inventory_tests::different_retained_result_cannot_replace_original_expected_stage",
+      "worker_artifact::tests::integration_candidate::inventory_tests::distinct_candidate_publishers_preserve_both_index_entries_and_atomic_mappings",
+      "worker_artifact::tests::integration_candidate::inventory_tests::durable_stage_precedes_blob_write_and_failure_retains_only_expected_bytes",
+      "worker_artifact::tests::integration_candidate::inventory_tests::exact_legacy_candidate_ack_stays_unmapped_without_creating_a_stage",
+      "worker_artifact::tests::integration_candidate::inventory_tests::final_ack_after_stop_ignores_later_stage_damage_without_backfill",
+      "worker_artifact::tests::integration_candidate::inventory_tests::inspector_rejects_missing_and_rolled_back_final_index_with_intact_candidate",
+      "worker_artifact::tests::integration_candidate::inventory_tests::lost_stage_ack_reuses_original_bytes_without_recomputing_or_duplicate_events",
+      "worker_artifact::tests::integration_candidate::inventory_tests::persisted_shape_valid_project_without_original_event_cannot_attribute_a_stage",
+      "worker_artifact::tests::integration_candidate::inventory_tests::real_stale_guard_refuses_expected_stage_atomically_before_blob_io",
+      "worker_artifact::tests::integration_candidate::inventory_tests::selection_original_evidence_corruption_views_cannot_attribute_a_stage",
+      "worker_artifact::tests::integration_candidate::inventory_tests::stop_after_blob_preserves_unpublished_expectation_and_does_not_resume_on_reopen",
+      "worker_artifact::tests::integration_candidate::inventory_tests::two_actual_candidate_ids_share_exact_blob_without_collapsing_reference_edges"
+    ],
+    "frontendNamedPasses": [
+      "ProjectConversations controls browser preview describes missing capability without reading or mutating",
+      "ProjectConversations controls creates an explicitly titled separate conversation and preserves objective/provider",
+      "ProjectConversations controls focuses the stable heading only after explicit successful recovery removal",
+      "ProjectConversations controls keeps focus on the persistent heading when a deferred switch removes its row",
+      "ProjectConversations controls keeps the original project recovery visible after navigation and remount",
+      "ProjectConversations controls keyboard form submission restores focus after the form is removed",
+      "ProjectConversations controls refresh and failed recovery do not steal keyboard focus",
+      "ProjectConversations controls renames an unselected conversation without issuing a switch",
+      "ProjectConversations controls shows unique keyboard-accessible row names even when titles are equal",
+      "ProjectConversations controls surfaces reserved team completion without calling it automatically",
+      "actual Rust conversation wire decodes every actual catalog, original receipt and absent lookup with exact request bindings",
+      "actual Rust conversation wire preserves actual historical second-create receipts while the final catalog selects first",
+      "actual Rust conversation wire renders actual saved titles and selected identity without preparing or executing a model",
+      "conversation IPC adapter propagates native rejection without a demo fallback",
+      "conversation IPC adapter reports all browser capabilities as unavailable",
+      "conversation IPC adapter wraps all three exact native commands with only request",
+      "conversation application placement keeps conversation capability absent in the browser Plan review",
+      "conversation application placement passes the current project revision into Plan review without creating a team",
+      "conversation strict decoding accepts 64 distinct rows and rejects 65 without silent truncation",
+      "conversation strict decoding accepts an authenticated empty or legacy unmaterialized catalog",
+      "conversation strict decoding accepts inert duplicate historical receipts with the same original counters",
+      "conversation strict decoding binds receipt to full operation, target, original selected identity and both revisions",
+      "conversation strict decoding checks UTF-8 title and objective limits without narrowing multiline objectives",
+      "conversation strict decoding rejects changed project, project revision and positive authority",
+      "conversation strict decoding rejects duplicate conversation or team identities",
+      "conversation strict decoding rejects impossible mutation counter arithmetic and changed operation payload keys",
+      "conversation strict decoding rejects selected identity absent from the complete bounded list",
+      "conversation strict decoding rename keeps original selection while changing an unselected conversation",
+      "conversation strict decoding requires exact fields and rejects unsafe counters and unknown plan states",
+      "production plan review creates a selected production team and authors a single worker without inference or demo approval",
+      "production plan review does not accept an old project's late read after project selection changes",
+      "production plan review edits two workers and serializes dependencies as indexes before the broker resolves IDs",
+      "production plan review embeds explicit supervisor controls without automatically preparing or confirming a turn",
+      "production plan review ignores an old plan reply after a catalog selects a different conversation",
+      "production plan review keeps native read failures visible without showing a demo or draft editor",
+      "production plan review keeps production unavailable in browser preview without reading or creating records",
+      "production plan review keeps the original approval reply when the initial same-selection catalog arrives late",
+      "production plan review preserves typed draft when the original empty catalog arrives after legacy create succeeded",
+      "production plan review preserves worker identity and dependency indexes when canonical UUID order reverses the saved slots",
+      "production plan review recovers interrupted registration only after an explicit action using saved IDs",
+      "production plan review refreshes a rejected stale approval and requires review of the new draft",
+      "production plan review reopens the persisted approved team without creating or approving another",
+      "production plan review retries an uncertain request with the same command identity and exact approval",
+      "production plan review reviews every saved assignment and approves the exact displayed revision and hash",
+      "retained conversation requests a failed receipt lane does not retire the other pending lookup",
+      "retained conversation requests accepts actual reserved-to-registered progress without changing catalog revision",
+      "retained conversation requests allows bounded independent receipt recovery while its first lookup is unresolved",
+      "retained conversation requests does not accept stale absence read during a newer same-ID retry",
+      "retained conversation requests historical recovery after navigation does not reselect the old project",
+      "retained conversation requests ignores late original failure after recovered receipt and a new request",
+      "retained conversation requests ignores late original success and finally after receipt recovery and a new request",
+      "retained conversation requests late receipt recovery cannot clear a new request's pending response",
+      "retained conversation requests malformed receipt values never become authenticated absence",
+      "retained conversation requests never lowers the plan selection floor when a delayed catalog is older",
+      "retained conversation requests null receipt cannot settle, retry or discard an unresolved original IPC",
+      "retained conversation requests recovers a never-settling original reply from its exact receipt without resending",
+      "retained conversation requests rejects late catalogs across an A-to-B-to-A navigation epoch",
+      "retained conversation requests rejects registration regression instead of rewriting current evidence",
+      "retained conversation requests rejects wrong target team receipts without settling the original request",
+      "retained conversation requests retains a healthy catalog recovery when the original read rejects",
+      "retained conversation requests retains pending identity across component owners and refuses retry in a different project",
+      "retained conversation requests retries only the original request after terminal failure and verified absence",
+      "retained conversation requests reuses only the free receipt slot while the other recovery read is still pending",
+      "retained conversation requests uses exact catalog and selection revisions for an explicit switch"
+    ],
+    "strictOrchestratorDesktopAllTargetsAllFeatures": true,
+    "workspaceFormatting": true,
+    "typescript": true,
+    "fullApplicationSuitesRerun": false,
+    "newPackagedBuild": false,
+    "nativeQualificationPassed": 2,
+    "nativeQualificationTotal": 17,
+    "actualProviderOrGuiJourney": false,
+    "rustInputsPerAttempt": 996,
+    "frontendInputs": 997,
+    "retainedFinalProductionPasses": 61,
+    "laterPasses": 54
+  },
+  "attempts": [
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-conversations-rust-attempt1-20260918.json",
+        "sha256": "c119851be289561c119080a495a6d527ea40b5305056e027bc629b8781c46ac1",
+        "bytes": 5590
+      },
+      "status": "failed",
+      "steps": [
+        {
+          "name": "clean-host",
+          "command": [
+            "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+            "clean",
+            "-p",
+            "codeswitch-storage",
+            "-p",
+            "codeswitch-workspace",
+            "-p",
+            "codeswitch-providers",
+            "-p",
+            "codeswitch-runner",
+            "-p",
+            "codeswitch-orchestrator",
+            "-p",
+            "codeswitch-desktop"
+          ],
+          "pid": 53907,
+          "exitCode": 0,
+          "seconds": 1.398833990097046,
+          "log": {
+            "path": "/tmp/codeswitchos-conversations-rust-attempt1-20260918-clean-host.log",
+            "sha256": "a3639f93709c4147a544135fd449271b981c329c3fe8ccdc0d6841c23d6d1bcc",
+            "bytes": 38
+          }
+        },
+        {
+          "name": "conversations",
+          "command": [
+            "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+            "test",
+            "--locked",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "plan_desktop::conversations::tests::",
+            "--",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "pid": 53912,
+          "exitCode": 101,
+          "seconds": 14.88266110420227,
+          "log": {
+            "path": "/tmp/codeswitchos-conversations-rust-attempt1-20260918-conversations.log",
+            "sha256": "61197d650d13d2fdd1f4d97e1b9738272732a7fb9b75d496e36ba1c125d485ee",
+            "bytes": 2245
+          },
+          "actualTests": [],
+          "expectedTests": [
+            "plan_desktop::conversations::tests::bounded_redacted_text_is_inert_and_unknown_request_fields_are_rejected",
+            "plan_desktop::conversations::tests::command_identity_is_project_scoped_and_different_payload_in_that_scope_is_refused",
+            "plan_desktop::conversations::tests::exact_create_receipt_after_later_navigation_is_read_only_and_does_not_finish",
+            "plan_desktop::conversations::tests::explicitly_selecting_current_conversation_advances_only_navigation_revisions",
+            "plan_desktop::conversations::tests::full_conversation_limit_is_explicit_and_never_truncates_saved_rows",
+            "plan_desktop::conversations::tests::independent_conversations_keep_distinct_saved_teams_and_drafts_across_switches",
+            "plan_desktop::conversations::tests::legacy_single_conversation_read_is_lazy_and_first_rename_explicitly_migrates",
+            "plan_desktop::conversations::tests::lost_create_reply_retains_one_reserved_team_and_requires_explicit_selected_finish",
+            "plan_desktop::conversations::tests::missing_selected_head_view_cannot_make_saved_catalog_empty_or_allow_legacy_create",
+            "plan_desktop::conversations::tests::new_revision_one_selection_authenticates_catalog_companion_not_legacy_event",
+            "plan_desktop::conversations::tests::old_selection_substitution_and_changed_creation_template_are_rejected",
+            "plan_desktop::conversations::tests::original_project_inventory_includes_new_catalog_template_selection_and_commands",
+            "plan_desktop::conversations::tests::original_receipt_survives_project_switch_but_fresh_cross_project_navigation_is_refused",
+            "plan_desktop::conversations::tests::pending_original_receipt_after_switch_never_reselects_or_registers_its_team",
+            "plan_desktop::conversations::tests::real_store_stale_guard_refuses_catalog_selection_template_event_and_inventory_atomically",
+            "plan_desktop::conversations::tests::rename_keeps_selection_and_independent_plan_content_and_has_exact_historical_ack",
+            "plan_desktop::conversations::tests::restart_preserves_selected_conversation_and_fences_old_core_without_reselection",
+            "plan_desktop::conversations::tests::secrets_are_redacted_before_conversation_and_plan_records_are_persisted",
+            "plan_desktop::conversations::tests::stale_project_catalog_selection_and_conversation_bindings_write_nothing",
+            "plan_desktop::conversations::tests::tampered_catalog_head_is_refused_but_exact_original_receipt_remains_historical",
+            "plan_desktop::conversations::tests::two_real_store_connections_compete_for_one_original_navigation_revision"
+          ],
+          "exactNamesPassed": false
+        }
+      ]
+    },
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-conversations-rust-attempt2-20260918.json",
+        "sha256": "fdc95580b036047a117abaf1a33dbe0ab1aea91f86b19107779e0f375acf937c",
+        "bytes": 8496
+      },
+      "status": "failed",
+      "steps": [
+        {
+          "name": "conversations",
+          "command": [
+            "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+            "test",
+            "--locked",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "plan_desktop::conversations::tests::",
+            "--",
+            "--test-threads=1",
+            "--nocapture"
+          ],
+          "pid": 54027,
+          "exitCode": 101,
+          "seconds": 23.976591110229492,
+          "log": {
+            "path": "/tmp/codeswitchos-conversations-rust-attempt2-20260918-conversations.log",
+            "sha256": "136b49e7b17c87f95e9374c050640aa2a0c0d2084c1ada28af2c54c80509a31f",
+            "bytes": 3693
+          },
+          "actualTests": [
+            {
+              "name": "plan_desktop::conversations::tests::bounded_redacted_text_is_inert_and_unknown_request_fields_are_rejected",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::exact_create_receipt_after_later_navigation_is_read_only_and_does_not_finish",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::explicitly_selecting_current_conversation_advances_only_navigation_revisions",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::full_conversation_limit_is_explicit_and_never_truncates_saved_rows",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::independent_conversations_keep_distinct_saved_teams_and_drafts_across_switches",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::legacy_single_conversation_read_is_lazy_and_first_rename_explicitly_migrates",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::lost_create_reply_retains_one_reserved_team_and_requires_explicit_selected_finish",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::missing_selected_head_view_cannot_make_saved_catalog_empty_or_allow_legacy_create",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::new_revision_one_selection_authenticates_catalog_companion_not_legacy_event",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::old_selection_substitution_and_changed_creation_template_are_rejected",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::original_project_inventory_includes_new_catalog_template_selection_and_commands",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::original_receipt_survives_project_switch_but_fresh_cross_project_navigation_is_refused",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::pending_original_receipt_after_switch_never_reselects_or_registers_its_team",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::real_store_stale_guard_refuses_catalog_selection_template_event_and_inventory_atomically",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::rename_keeps_selection_and_independent_plan_content_and_has_exact_historical_ack",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::restart_preserves_selected_conversation_and_fences_old_core_without_reselection",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::secrets_are_redacted_before_conversation_and_plan_records_are_persisted",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::stale_project_catalog_selection_and_conversation_bindings_write_nothing",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::tampered_catalog_head_is_refused_but_exact_original_receipt_remains_historical",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::two_real_store_connections_compete_for_one_original_navigation_revision",
+              "status": "ok"
+            }
+          ],
+          "expectedTests": [
+            "plan_desktop::conversations::tests::bounded_redacted_text_is_inert_and_unknown_request_fields_are_rejected",
+            "plan_desktop::conversations::tests::command_identity_is_project_scoped_and_different_payload_in_that_scope_is_refused",
+            "plan_desktop::conversations::tests::exact_create_receipt_after_later_navigation_is_read_only_and_does_not_finish",
+            "plan_desktop::conversations::tests::explicitly_selecting_current_conversation_advances_only_navigation_revisions",
+            "plan_desktop::conversations::tests::full_conversation_limit_is_explicit_and_never_truncates_saved_rows",
+            "plan_desktop::conversations::tests::independent_conversations_keep_distinct_saved_teams_and_drafts_across_switches",
+            "plan_desktop::conversations::tests::legacy_single_conversation_read_is_lazy_and_first_rename_explicitly_migrates",
+            "plan_desktop::conversations::tests::lost_create_reply_retains_one_reserved_team_and_requires_explicit_selected_finish",
+            "plan_desktop::conversations::tests::missing_selected_head_view_cannot_make_saved_catalog_empty_or_allow_legacy_create",
+            "plan_desktop::conversations::tests::new_revision_one_selection_authenticates_catalog_companion_not_legacy_event",
+            "plan_desktop::conversations::tests::old_selection_substitution_and_changed_creation_template_are_rejected",
+            "plan_desktop::conversations::tests::original_project_inventory_includes_new_catalog_template_selection_and_commands",
+            "plan_desktop::conversations::tests::original_receipt_survives_project_switch_but_fresh_cross_project_navigation_is_refused",
+            "plan_desktop::conversations::tests::pending_original_receipt_after_switch_never_reselects_or_registers_its_team",
+            "plan_desktop::conversations::tests::real_store_stale_guard_refuses_catalog_selection_template_event_and_inventory_atomically",
+            "plan_desktop::conversations::tests::rename_keeps_selection_and_independent_plan_content_and_has_exact_historical_ack",
+            "plan_desktop::conversations::tests::restart_preserves_selected_conversation_and_fences_old_core_without_reselection",
+            "plan_desktop::conversations::tests::secrets_are_redacted_before_conversation_and_plan_records_are_persisted",
+            "plan_desktop::conversations::tests::stale_project_catalog_selection_and_conversation_bindings_write_nothing",
+            "plan_desktop::conversations::tests::tampered_catalog_head_is_refused_but_exact_original_receipt_remains_historical",
+            "plan_desktop::conversations::tests::two_real_store_connections_compete_for_one_original_navigation_revision"
+          ],
+          "exactNamesPassed": false
+        }
+      ]
+    },
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-conversations-rust-attempt3-20260918.json",
+        "sha256": "fbfb2feaf61b6557a808546b2da2b93cb99330ae2d681522437243a55c741db4",
+        "bytes": 23956
+      },
+      "status": "failed",
+      "steps": [
+        {
+          "name": "conversations",
+          "command": [
+            "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+            "test",
+            "--locked",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "plan_desktop::conversations::tests::",
+            "--",
+            "--test-threads=1"
+          ],
+          "pid": 54400,
+          "exitCode": 0,
+          "seconds": 23.955711841583252,
+          "log": {
+            "path": "/tmp/codeswitchos-conversations-rust-attempt3-20260918-conversations.log",
+            "sha256": "7ddaf5f23595ec8d9f3cec58e10bb633d2d8aa80beac6071b726e769d861d056",
+            "bytes": 3077
+          },
+          "actualTests": [
+            {
+              "name": "plan_desktop::conversations::tests::bounded_redacted_text_is_inert_and_unknown_request_fields_are_rejected",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::command_identity_is_project_scoped_and_different_payload_in_that_scope_is_refused",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::exact_create_receipt_after_later_navigation_is_read_only_and_does_not_finish",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::explicitly_selecting_current_conversation_advances_only_navigation_revisions",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::full_conversation_limit_is_explicit_and_never_truncates_saved_rows",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::independent_conversations_keep_distinct_saved_teams_and_drafts_across_switches",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::legacy_single_conversation_read_is_lazy_and_first_rename_explicitly_migrates",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::lost_create_reply_retains_one_reserved_team_and_requires_explicit_selected_finish",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::missing_selected_head_view_cannot_make_saved_catalog_empty_or_allow_legacy_create",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::new_revision_one_selection_authenticates_catalog_companion_not_legacy_event",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::old_selection_substitution_and_changed_creation_template_are_rejected",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::original_project_inventory_includes_new_catalog_template_selection_and_commands",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::original_receipt_survives_project_switch_but_fresh_cross_project_navigation_is_refused",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::pending_original_receipt_after_switch_never_reselects_or_registers_its_team",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::real_store_stale_guard_refuses_catalog_selection_template_event_and_inventory_atomically",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::rename_keeps_selection_and_independent_plan_content_and_has_exact_historical_ack",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::restart_preserves_selected_conversation_and_fences_old_core_without_reselection",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::secrets_are_redacted_before_conversation_and_plan_records_are_persisted",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::stale_project_catalog_selection_and_conversation_bindings_write_nothing",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::tampered_catalog_head_is_refused_but_exact_original_receipt_remains_historical",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::conversations::tests::two_real_store_connections_compete_for_one_original_navigation_revision",
+              "status": "ok"
+            }
+          ],
+          "expectedTests": [
+            "plan_desktop::conversations::tests::bounded_redacted_text_is_inert_and_unknown_request_fields_are_rejected",
+            "plan_desktop::conversations::tests::command_identity_is_project_scoped_and_different_payload_in_that_scope_is_refused",
+            "plan_desktop::conversations::tests::exact_create_receipt_after_later_navigation_is_read_only_and_does_not_finish",
+            "plan_desktop::conversations::tests::explicitly_selecting_current_conversation_advances_only_navigation_revisions",
+            "plan_desktop::conversations::tests::full_conversation_limit_is_explicit_and_never_truncates_saved_rows",
+            "plan_desktop::conversations::tests::independent_conversations_keep_distinct_saved_teams_and_drafts_across_switches",
+            "plan_desktop::conversations::tests::legacy_single_conversation_read_is_lazy_and_first_rename_explicitly_migrates",
+            "plan_desktop::conversations::tests::lost_create_reply_retains_one_reserved_team_and_requires_explicit_selected_finish",
+            "plan_desktop::conversations::tests::missing_selected_head_view_cannot_make_saved_catalog_empty_or_allow_legacy_create",
+            "plan_desktop::conversations::tests::new_revision_one_selection_authenticates_catalog_companion_not_legacy_event",
+            "plan_desktop::conversations::tests::old_selection_substitution_and_changed_creation_template_are_rejected",
+            "plan_desktop::conversations::tests::original_project_inventory_includes_new_catalog_template_selection_and_commands",
+            "plan_desktop::conversations::tests::original_receipt_survives_project_switch_but_fresh_cross_project_navigation_is_refused",
+            "plan_desktop::conversations::tests::pending_original_receipt_after_switch_never_reselects_or_registers_its_team",
+            "plan_desktop::conversations::tests::real_store_stale_guard_refuses_catalog_selection_template_event_and_inventory_atomically",
+            "plan_desktop::conversations::tests::rename_keeps_selection_and_independent_plan_content_and_has_exact_historical_ack",
+            "plan_desktop::conversations::tests::restart_preserves_selected_conversation_and_fences_old_core_without_reselection",
+            "plan_desktop::conversations::tests::secrets_are_redacted_before_conversation_and_plan_records_are_persisted",
+            "plan_desktop::conversations::tests::stale_project_catalog_selection_and_conversation_bindings_write_nothing",
+            "plan_desktop::conversations::tests::tampered_catalog_head_is_refused_but_exact_original_receipt_remains_historical",
+            "plan_desktop::conversations::tests::two_real_store_connections_compete_for_one_original_navigation_revision"
+          ],
+          "exactNamesPassed": true
+        },
+        {
+          "name": "plans",
+          "command": [
+            "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+            "test",
+            "--locked",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "plan_desktop::tests::",
+            "--",
+            "--test-threads=1"
+          ],
+          "pid": 54431,
+          "exitCode": 0,
+          "seconds": 0.4836771488189697,
+          "log": {
+            "path": "/tmp/codeswitchos-conversations-rust-attempt3-20260918-plans.log",
+            "sha256": "56b90ada43e080c478ad219d0b024261058bfffdacc37a77a7f5358b6dccf3da",
+            "bytes": 1450
+          },
+          "actualTests": [
+            {
+              "name": "plan_desktop::tests::production_plan_desktop_concurrent_duplicate_creation_converges_on_one_durable_team",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::tests::production_plan_desktop_end_to_end_retains_ids_exact_approval_and_demo_evidence",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::tests::production_plan_desktop_interrupted_registration_is_read_only_until_explicit_finish",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::tests::production_plan_desktop_many_domain_events_do_not_hide_simulation_search_results",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::tests::production_plan_desktop_never_deserializes_actor_or_worker_identity_from_ipc",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::tests::production_plan_desktop_redacts_known_secrets_before_selection_and_plan_persistence",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::tests::production_plan_desktop_rejects_cycles_worker_count_and_invalid_objective_before_reserving",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::tests::production_plan_desktop_rejects_stale_hash_revision_project_and_reused_command",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::tests::production_plan_desktop_reopens_same_approved_team_and_fences_old_core",
+              "status": "ok"
+            },
+            {
+              "name": "plan_desktop::tests::production_plan_desktop_reversed_uuid_order_preserves_slot_identity_through_revision",
+              "status": "ok"
+            }
+          ],
+          "expectedTests": [
+            "plan_desktop::tests::production_plan_desktop_concurrent_duplicate_creation_converges_on_one_durable_team",
+            "plan_desktop::tests::production_plan_desktop_end_to_end_retains_ids_exact_approval_and_demo_evidence",
+            "plan_desktop::tests::production_plan_desktop_interrupted_registration_is_read_only_until_explicit_finish",
+            "plan_desktop::tests::production_plan_desktop_many_domain_events_do_not_hide_simulation_search_results",
+            "plan_desktop::tests::production_plan_desktop_never_deserializes_actor_or_worker_identity_from_ipc",
+            "plan_desktop::tests::production_plan_desktop_redacts_known_secrets_before_selection_and_plan_persistence",
+            "plan_desktop::tests::production_plan_desktop_rejects_cycles_worker_count_and_invalid_objective_before_reserving",
+            "plan_desktop::tests::production_plan_desktop_rejects_stale_hash_revision_project_and_reused_command",
+            "plan_desktop::tests::production_plan_desktop_reopens_same_approved_team_and_fences_old_core",
+            "plan_desktop::tests::production_plan_desktop_reversed_uuid_order_preserves_slot_identity_through_revision"
+          ],
+          "exactNamesPassed": true
+        },
+        {
+          "name": "projects",
+          "command": [
+            "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+            "test",
+            "--locked",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "service::projects::tests::",
+            "--",
+            "--test-threads=1"
+          ],
+          "pid": 54435,
+          "exitCode": 0,
+          "seconds": 1.100074052810669,
+          "log": {
+            "path": "/tmp/codeswitchos-conversations-rust-attempt3-20260918-projects.log",
+            "sha256": "bcf19f2623f48c0467eac7f69bf3e81d5d583099b91cd233fddf10c2ea118786",
+            "bytes": 1638
+          },
+          "actualTests": [
+            {
+              "name": "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+              "status": "ok"
+            },
+            {
+              "name": "service::projects::tests::canonical_duplicate_keeps_identity_and_does_not_rename_or_duplicate_project",
+              "status": "ok"
+            },
+            {
+              "name": "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+              "status": "ok"
+            },
+            {
+              "name": "service::projects::tests::concurrent_commands_with_one_revision_commit_only_one_selection",
+              "status": "ok"
+            },
+            {
+              "name": "service::projects::tests::current_core_selection_and_catalog_revisions_fence_mutation",
+              "status": "ok"
+            },
+            {
+              "name": "service::projects::tests::deletion_inventory_preserves_shared_catalog_and_excluded_repository_references",
+              "status": "ok"
+            },
+            {
+              "name": "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+              "status": "ok"
+            },
+            {
+              "name": "service::projects::tests::legacy_project_is_read_without_migration_and_roundtrip_preserves_its_history",
+              "status": "ok"
+            },
+            {
+              "name": "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+              "status": "ok"
+            },
+            {
+              "name": "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+              "status": "ok"
+            },
+            {
+              "name": "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+              "status": "ok"
+            },
+            {
+              "name": "service::projects::tests::scoped_search_rejects_old_project_and_old_revision_after_navigation",
+              "status": "ok"
+            }
+          ],
+          "expectedTests": [
+            "service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+            "service::projects::tests::canonical_duplicate_keeps_identity_and_does_not_rename_or_duplicate_project",
+            "service::projects::tests::changed_archived_metadata_is_not_restored_from_an_unauthenticated_projection",
+            "service::projects::tests::concurrent_commands_with_one_revision_commit_only_one_selection",
+            "service::projects::tests::current_core_selection_and_catalog_revisions_fence_mutation",
+            "service::projects::tests::deletion_inventory_preserves_shared_catalog_and_excluded_repository_references",
+            "service::projects::tests::encrypted_reopen_preserves_catalog_and_saved_project_without_replaying_selection",
+            "service::projects::tests::legacy_project_is_read_without_migration_and_roundtrip_preserves_its_history",
+            "service::projects::tests::pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_rows",
+            "service::projects::tests::registration_validates_directory_and_capacity_without_creating_files",
+            "service::projects::tests::saved_command_reconciliation_never_reselects_or_rereads_an_old_directory",
+            "service::projects::tests::scoped_search_rejects_old_project_and_old_revision_after_navigation"
+          ],
+          "exactNamesPassed": true
+        },
+        {
+          "name": "candidate-reader",
+          "command": [
+            "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+            "test",
+            "--locked",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "worker_artifact::tests::integration_candidate::inventory_tests::",
+            "--",
+            "--test-threads=1"
+          ],
+          "pid": 54439,
+          "exitCode": 101,
+          "seconds": 25.36264705657959,
+          "log": {
+            "path": "/tmp/codeswitchos-conversations-rust-attempt3-20260918-candidate-reader.log",
+            "sha256": "8552a2a219e7edcbb35df109352d769386fe2133dcceebb66aa819735842cf39",
+            "bytes": 4701
+          },
+          "actualTests": [
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::actual_project_navigation_does_not_reassign_saved_or_pending_candidates",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::blob_missing_and_corruption_do_not_change_original_published_facts",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_first_catalog_selection_and_fences_switched_owner",
+              "status": "FAILED"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_reselected_migrated_legacy_and_keeps_original_history",
+              "status": "FAILED"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::changed_expected_stage_head_blocks_new_bytes_and_retained_final_publication",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::changed_original_capture_rejects_new_stage_before_any_blob_publication",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::clean_publication_maps_eight_rows_and_six_exact_blob_edges",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::conflict_candidate_keeps_expected_bytes_and_published_result_distinct",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::different_retained_result_cannot_replace_original_expected_stage",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::distinct_candidate_publishers_preserve_both_index_entries_and_atomic_mappings",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::durable_stage_precedes_blob_write_and_failure_retains_only_expected_bytes",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::exact_legacy_candidate_ack_stays_unmapped_without_creating_a_stage",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::final_ack_after_stop_ignores_later_stage_damage_without_backfill",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::inspector_rejects_missing_and_rolled_back_final_index_with_intact_candidate",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::lost_stage_ack_reuses_original_bytes_without_recomputing_or_duplicate_events",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::persisted_shape_valid_project_without_original_event_cannot_attribute_a_stage",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::real_stale_guard_refuses_expected_stage_atomically_before_blob_io",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::selection_original_evidence_corruption_views_cannot_attribute_a_stage",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::stop_after_blob_preserves_unpublished_expectation_and_does_not_resume_on_reopen",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::two_actual_candidate_ids_share_exact_blob_without_collapsing_reference_edges",
+              "status": "ok"
+            }
+          ],
+          "expectedTests": [
+            "worker_artifact::tests::integration_candidate::inventory_tests::actual_project_navigation_does_not_reassign_saved_or_pending_candidates",
+            "worker_artifact::tests::integration_candidate::inventory_tests::blob_missing_and_corruption_do_not_change_original_published_facts",
+            "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_first_catalog_selection_and_fences_switched_owner",
+            "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_reselected_migrated_legacy_and_keeps_original_history",
+            "worker_artifact::tests::integration_candidate::inventory_tests::changed_expected_stage_head_blocks_new_bytes_and_retained_final_publication",
+            "worker_artifact::tests::integration_candidate::inventory_tests::changed_original_capture_rejects_new_stage_before_any_blob_publication",
+            "worker_artifact::tests::integration_candidate::inventory_tests::clean_publication_maps_eight_rows_and_six_exact_blob_edges",
+            "worker_artifact::tests::integration_candidate::inventory_tests::conflict_candidate_keeps_expected_bytes_and_published_result_distinct",
+            "worker_artifact::tests::integration_candidate::inventory_tests::different_retained_result_cannot_replace_original_expected_stage",
+            "worker_artifact::tests::integration_candidate::inventory_tests::distinct_candidate_publishers_preserve_both_index_entries_and_atomic_mappings",
+            "worker_artifact::tests::integration_candidate::inventory_tests::durable_stage_precedes_blob_write_and_failure_retains_only_expected_bytes",
+            "worker_artifact::tests::integration_candidate::inventory_tests::exact_legacy_candidate_ack_stays_unmapped_without_creating_a_stage",
+            "worker_artifact::tests::integration_candidate::inventory_tests::final_ack_after_stop_ignores_later_stage_damage_without_backfill",
+            "worker_artifact::tests::integration_candidate::inventory_tests::inspector_rejects_missing_and_rolled_back_final_index_with_intact_candidate",
+            "worker_artifact::tests::integration_candidate::inventory_tests::lost_stage_ack_reuses_original_bytes_without_recomputing_or_duplicate_events",
+            "worker_artifact::tests::integration_candidate::inventory_tests::persisted_shape_valid_project_without_original_event_cannot_attribute_a_stage",
+            "worker_artifact::tests::integration_candidate::inventory_tests::real_stale_guard_refuses_expected_stage_atomically_before_blob_io",
+            "worker_artifact::tests::integration_candidate::inventory_tests::selection_original_evidence_corruption_views_cannot_attribute_a_stage",
+            "worker_artifact::tests::integration_candidate::inventory_tests::stop_after_blob_preserves_unpublished_expectation_and_does_not_resume_on_reopen",
+            "worker_artifact::tests::integration_candidate::inventory_tests::two_actual_candidate_ids_share_exact_blob_without_collapsing_reference_edges"
+          ],
+          "exactNamesPassed": false
+        }
+      ]
+    },
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-conversations-rust-attempt4-20260918.json",
+        "sha256": "fbd7216cde328c469a1e8ef3dc08abc8dc0cc5efbfe78ae766f135e5b2402bd7",
+        "bytes": 23877
+      },
+      "status": "passed",
+      "steps": [
+        {
+          "name": "candidate-reader-correction",
+          "command": [
+            "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+            "test",
+            "--locked",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_",
+            "--",
+            "--test-threads=1"
+          ],
+          "pid": 54511,
+          "exitCode": 0,
+          "seconds": 24.81154704093933,
+          "log": {
+            "path": "/tmp/codeswitchos-conversations-rust-attempt4-20260918-candidate-reader-correction.log",
+            "sha256": "1a013309a7d70342422b144dff2abeffa7fc286d64dde6f7e5326949f54fdae3",
+            "bytes": 751
+          },
+          "actualTests": [
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_first_catalog_selection_and_fences_switched_owner",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_reselected_migrated_legacy_and_keeps_original_history",
+              "status": "ok"
+            }
+          ],
+          "expectedTests": [
+            "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_first_catalog_selection_and_fences_switched_owner",
+            "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_reselected_migrated_legacy_and_keeps_original_history"
+          ],
+          "exactNamesPassed": true
+        },
+        {
+          "name": "check-reader",
+          "command": [
+            "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+            "test",
+            "--locked",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::",
+            "--",
+            "--test-threads=1"
+          ],
+          "pid": 54535,
+          "exitCode": 0,
+          "seconds": 103.62884521484375,
+          "log": {
+            "path": "/tmp/codeswitchos-conversations-rust-attempt4-20260918-check-reader.log",
+            "sha256": "c259ed03da11cd33ec12d280172cbefb133ee2e40c326653373b966b715e3fe9",
+            "bytes": 4817
+          },
+          "actualTests": [
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::authentic_old_or_missing_head_is_rejected_with_later_immutable_receipts_retained",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::captured_absent_selection_guard_rejects_transaction_after_first_selection",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::current_head_relabel_and_forged_binding_cannot_authorize_batch",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::empty_duplicate_mixed_catalog_and_stale_lists_write_nothing",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::exact_ack_survives_catalog_revocation_and_plan_stop_but_fresh_selection_does_not",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::explicit_full_ordered_list_maps_original_project_without_execution_or_resources",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_and_inspection_reject_shape_valid_project_relabel_but_keep_old_ack",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_reauthenticates_original_selection_receipt_and_complete_event",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::inspection_distinguishes_saved_history_from_superseded_and_revoked_eligibility",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::legacy_none_preserves_original_serialization_digest_and_history_after_selection",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::lost_reservation_ack_is_historical_after_supersession_and_never_launches",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::newer_user_list_supersedes_head_but_exact_old_ack_and_bytes_remain",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::original_selected_owner_rechecks_disabled_catalog_after_reused_reservation",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::precommit_rejection_leaves_no_record_then_real_commit_lost_ack_reopens_exactly",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_first_catalog_selection_and_fence_switch_without_rewriting_receipt",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_reselected_migrated_legacy_and_preserve_original_receipt",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_cannot_survive_a_new_head_or_plan_stop_between_gates",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_preserves_exact_baseline_guards_with_fewer_original_reads",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_rejects_changed_candidate_binding_subset_and_order",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_owner_requires_exact_full_order_and_rejects_legacy_bypass",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_claim_prevents_original_launch",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_reservation_prevents_claim",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_before_reservation_creates_no_writer",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::supersession_during_original_process_preserves_result_but_cancels_current_eligibility",
+              "status": "ok"
+            },
+            {
+              "name": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::two_connection_duplicate_recovers_one_original_selection_and_event",
+              "status": "ok"
+            }
+          ],
+          "expectedTests": [
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::authentic_old_or_missing_head_is_rejected_with_later_immutable_receipts_retained",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::captured_absent_selection_guard_rejects_transaction_after_first_selection",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::current_head_relabel_and_forged_binding_cannot_authorize_batch",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::empty_duplicate_mixed_catalog_and_stale_lists_write_nothing",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::exact_ack_survives_catalog_revocation_and_plan_stop_but_fresh_selection_does_not",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::explicit_full_ordered_list_maps_original_project_without_execution_or_resources",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_and_inspection_reject_shape_valid_project_relabel_but_keep_old_ack",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_reauthenticates_original_selection_receipt_and_complete_event",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::inspection_distinguishes_saved_history_from_superseded_and_revoked_eligibility",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::legacy_none_preserves_original_serialization_digest_and_history_after_selection",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::lost_reservation_ack_is_historical_after_supersession_and_never_launches",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::newer_user_list_supersedes_head_but_exact_old_ack_and_bytes_remain",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::original_selected_owner_rechecks_disabled_catalog_after_reused_reservation",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::precommit_rejection_leaves_no_record_then_real_commit_lost_ack_reopens_exactly",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_first_catalog_selection_and_fence_switch_without_rewriting_receipt",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_reselected_migrated_legacy_and_preserve_original_receipt",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_cannot_survive_a_new_head_or_plan_stop_between_gates",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_preserves_exact_baseline_guards_with_fewer_original_reads",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_rejects_changed_candidate_binding_subset_and_order",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_owner_requires_exact_full_order_and_rejects_legacy_bypass",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_claim_prevents_original_launch",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_reservation_prevents_claim",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_before_reservation_creates_no_writer",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::supersession_during_original_process_preserves_result_but_cancels_current_eligibility",
+            "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::two_connection_duplicate_recovers_one_original_selection_and_event"
+          ],
+          "exactNamesPassed": true
+        },
+        {
+          "name": "supervisor-reader",
+          "command": [
+            "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+            "test",
+            "--locked",
+            "-p",
+            "codeswitch-orchestrator",
+            "--lib",
+            "supervisor_review_selection::tests::",
+            "--",
+            "--test-threads=1"
+          ],
+          "pid": 54611,
+          "exitCode": 0,
+          "seconds": 2.668450117111206,
+          "log": {
+            "path": "/tmp/codeswitchos-conversations-rust-attempt4-20260918-supervisor-reader.log",
+            "sha256": "bec1d58d320a02727640be0c1887c3cd5b773538d7420571fc43a485e664db9b",
+            "bytes": 2481
+          },
+          "actualTests": [
+            {
+              "name": "supervisor_review_selection::tests::altered_trigger_projection_cannot_replace_immutable_source_evidence",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::changed_decision_revision_invalidates_previous_trigger_cursor",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::cursor_rejects_changed_core_selection_team_trigger_decision_and_position_pins",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::different_supervisor_identity_remains_outside_original_desktop_selection",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::empty_current_selection_returns_no_default_trigger",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::fresh_trigger_scan_invalidates_an_existing_page_cursor",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::navigation_and_same_core_plan_stop_reject_old_selection",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::original_project_proof_is_checked_before_trigger_discovery",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::output_size_limit_counts_escaped_bytes_without_payload_buffer",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::prior_attempt_reference_is_authenticated_history_without_a_new_turn",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::restarted_core_rejects_old_session_and_old_cursor_with_new_session",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::same_supervisor_identity_new_generation_requires_fresh_recipient_and_cursor",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::selected_trigger_discovery_is_read_only_even_with_real_encrypted_evidence",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::supervisor_reader_accepts_first_catalog_selection_and_rejects_switched_page",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::trigger_paging_preserves_exact_current_bindings_and_all_rows",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::unknown_authority_fields_and_out_of_domain_limits_are_rejected",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::well_shaped_original_selection_requires_exact_reserved_source_event",
+              "status": "ok"
+            },
+            {
+              "name": "supervisor_review_selection::tests::well_shaped_team_head_still_requires_its_latest_immutable_event",
+              "status": "ok"
+            }
+          ],
+          "expectedTests": [
+            "supervisor_review_selection::tests::altered_trigger_projection_cannot_replace_immutable_source_evidence",
+            "supervisor_review_selection::tests::changed_decision_revision_invalidates_previous_trigger_cursor",
+            "supervisor_review_selection::tests::cursor_rejects_changed_core_selection_team_trigger_decision_and_position_pins",
+            "supervisor_review_selection::tests::different_supervisor_identity_remains_outside_original_desktop_selection",
+            "supervisor_review_selection::tests::empty_current_selection_returns_no_default_trigger",
+            "supervisor_review_selection::tests::fresh_trigger_scan_invalidates_an_existing_page_cursor",
+            "supervisor_review_selection::tests::navigation_and_same_core_plan_stop_reject_old_selection",
+            "supervisor_review_selection::tests::original_project_proof_is_checked_before_trigger_discovery",
+            "supervisor_review_selection::tests::output_size_limit_counts_escaped_bytes_without_payload_buffer",
+            "supervisor_review_selection::tests::prior_attempt_reference_is_authenticated_history_without_a_new_turn",
+            "supervisor_review_selection::tests::restarted_core_rejects_old_session_and_old_cursor_with_new_session",
+            "supervisor_review_selection::tests::same_supervisor_identity_new_generation_requires_fresh_recipient_and_cursor",
+            "supervisor_review_selection::tests::selected_trigger_discovery_is_read_only_even_with_real_encrypted_evidence",
+            "supervisor_review_selection::tests::supervisor_reader_accepts_first_catalog_selection_and_rejects_switched_page",
+            "supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history",
+            "supervisor_review_selection::tests::trigger_paging_preserves_exact_current_bindings_and_all_rows",
+            "supervisor_review_selection::tests::unknown_authority_fields_and_out_of_domain_limits_are_rejected",
+            "supervisor_review_selection::tests::well_shaped_original_selection_requires_exact_reserved_source_event",
+            "supervisor_review_selection::tests::well_shaped_team_head_still_requires_its_latest_immutable_event"
+          ],
+          "exactNamesPassed": true
+        },
+        {
+          "name": "native",
+          "command": [
+            "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+            "test",
+            "--locked",
+            "-p",
+            "codeswitch-desktop",
+            "--lib",
+            "conversations::tests::",
+            "--",
+            "--test-threads=1"
+          ],
+          "pid": 54616,
+          "exitCode": 0,
+          "seconds": 25.199548959732056,
+          "log": {
+            "path": "/tmp/codeswitchos-conversations-rust-attempt4-20260918-native.log",
+            "sha256": "8ba6a28e7d93e7ac60fd8111e8b6a9ffc13f0f180aededf95d05fa74de240164",
+            "bytes": 2311
+          },
+          "actualTests": [
+            {
+              "name": "conversations::tests::abandoned_reply_retains_application_lock_and_excludes_receipt_reads_until_worker_ends",
+              "status": "ok"
+            },
+            {
+              "name": "conversations::tests::encrypted_conversation_journey_exports_original_native_wire",
+              "status": "ok"
+            },
+            {
+              "name": "conversations::tests::oversized_success_is_uncertain_to_caller_and_releases_owned_resources",
+              "status": "ok"
+            },
+            {
+              "name": "conversations::tests::valid_maximum_escaped_objective_and_title_fit_native_request_envelope",
+              "status": "ok"
+            },
+            {
+              "name": "conversations::tests::wire_bounds_count_utf8_escapes_and_preserve_opaque_numeric_text",
+              "status": "ok"
+            },
+            {
+              "name": "conversations::tests::worker_error_is_safe_and_releases_owned_lock_and_permit",
+              "status": "ok"
+            },
+            {
+              "name": "conversations::tests::worker_unwind_releases_original_lock_and_permit",
+              "status": "ok"
+            }
+          ],
+          "expectedTests": [
+            "conversations::tests::abandoned_reply_retains_application_lock_and_excludes_receipt_reads_until_worker_ends",
+            "conversations::tests::encrypted_conversation_journey_exports_original_native_wire",
+            "conversations::tests::oversized_success_is_uncertain_to_caller_and_releases_owned_resources",
+            "conversations::tests::valid_maximum_escaped_objective_and_title_fit_native_request_envelope",
+            "conversations::tests::wire_bounds_count_utf8_escapes_and_preserve_opaque_numeric_text",
+            "conversations::tests::worker_error_is_safe_and_releases_owned_lock_and_permit",
+            "conversations::tests::worker_unwind_releases_original_lock_and_permit"
+          ],
+          "exactNamesPassed": true
+        },
+        {
+          "name": "strict",
+          "command": [
+            "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+            "clippy",
+            "--locked",
+            "-p",
+            "codeswitch-orchestrator",
+            "-p",
+            "codeswitch-desktop",
+            "--all-targets",
+            "--all-features",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "pid": 54783,
+          "exitCode": 0,
+          "seconds": 17.053874015808105,
+          "log": {
+            "path": "/tmp/codeswitchos-conversations-rust-attempt4-20260918-strict.log",
+            "sha256": "ef4b2638ee04cf04e47dd7cd5a4ce46af7a3d5f7d01be046e6d385bc9dd0ebe6",
+            "bytes": 1395
+          }
+        },
+        {
+          "name": "fmt",
+          "command": [
+            "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+            "fmt",
+            "--all",
+            "--",
+            "--check"
+          ],
+          "pid": 54975,
+          "exitCode": 0,
+          "seconds": 1.3573791980743408,
+          "log": {
+            "path": "/tmp/codeswitchos-conversations-rust-attempt4-20260918-fmt.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "bytes": 0
+          }
+        }
+      ]
+    },
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-conversations-frontend-attempt1-20260918.json",
+        "sha256": "658394b7e466a3d3622ff98e99bef68504e57a9a4e9dc7c217b3cbc1241d2b05",
+        "bytes": 14079
+      },
+      "status": "passed",
+      "steps": [
+        {
+          "name": "frontend",
+          "command": [
+            "/opt/homebrew/bin/node",
+            "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/node_modules/vitest/vitest.mjs",
+            "run",
+            "src/project-conversations-api.test.ts",
+            "src/project-conversations-validation.test.ts",
+            "src/ProjectConversations.test.tsx",
+            "src/ProjectConversations.wire.test.tsx",
+            "src/ProductionPlan.test.tsx",
+            "src/AppProjectConversations.test.tsx",
+            "--reporter=json",
+            "--outputFile=/tmp/codeswitchos-conversations-frontend-attempt1-20260918.vitest.json"
+          ],
+          "pid": 55003,
+          "exitCode": 0,
+          "seconds": 33.62622117996216,
+          "log": {
+            "path": "/tmp/codeswitchos-conversations-frontend-attempt1-20260918-frontend.log",
+            "sha256": "39ce59a121e21419cd8a63bf689882a6db7bfce98114b306423501894e2dd352",
+            "bytes": 94
+          },
+          "vitest": {
+            "path": "/tmp/codeswitchos-conversations-frontend-attempt1-20260918.vitest.json",
+            "sha256": "1cc7219470657312af2ca64510fae366b2952e1e69bd37127bbdf6b035f8f59c",
+            "bytes": 23688
+          },
+          "actualTests": [
+            {
+              "name": "conversation application placement passes the current project revision into Plan review without creating a team",
+              "status": "passed"
+            },
+            {
+              "name": "conversation application placement keeps conversation capability absent in the browser Plan review",
+              "status": "passed"
+            },
+            {
+              "name": "production plan review preserves typed draft when the original empty catalog arrives after legacy create succeeded",
+              "status": "passed"
+            },
+            {
+              "name": "production plan review keeps the original approval reply when the initial same-selection catalog arrives late",
+              "status": "passed"
+            },
+            {
+              "name": "production plan review ignores an old plan reply after a catalog selects a different conversation",
+              "status": "passed"
+            },
+            {
+              "name": "production plan review embeds explicit supervisor controls without automatically preparing or confirming a turn",
+              "status": "passed"
+            },
+            {
+              "name": "production plan review preserves worker identity and dependency indexes when canonical UUID order reverses the saved slots",
+              "status": "passed"
+            },
+            {
+              "name": "production plan review creates a selected production team and authors a single worker without inference or demo approval",
+              "status": "passed"
+            },
+            {
+              "name": "production plan review reviews every saved assignment and approves the exact displayed revision and hash",
+              "status": "passed"
+            },
+            {
+              "name": "production plan review refreshes a rejected stale approval and requires review of the new draft",
+              "status": "passed"
+            },
+            {
+              "name": "production plan review retries an uncertain request with the same command identity and exact approval",
+              "status": "passed"
+            },
+            {
+              "name": "production plan review reopens the persisted approved team without creating or approving another",
+              "status": "passed"
+            },
+            {
+              "name": "production plan review recovers interrupted registration only after an explicit action using saved IDs",
+              "status": "passed"
+            },
+            {
+              "name": "production plan review edits two workers and serializes dependencies as indexes before the broker resolves IDs",
+              "status": "passed"
+            },
+            {
+              "name": "production plan review does not accept an old project's late read after project selection changes",
+              "status": "passed"
+            },
+            {
+              "name": "production plan review keeps production unavailable in browser preview without reading or creating records",
+              "status": "passed"
+            },
+            {
+              "name": "production plan review keeps native read failures visible without showing a demo or draft editor",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests uses exact catalog and selection revisions for an explicit switch",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests recovers a never-settling original reply from its exact receipt without resending",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests null receipt cannot settle, retry or discard an unresolved original IPC",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests retries only the original request after terminal failure and verified absence",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests does not accept stale absence read during a newer same-ID retry",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests historical recovery after navigation does not reselect the old project",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests retains pending identity across component owners and refuses retry in a different project",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests ignores late original success and finally after receipt recovery and a new request",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests ignores late original failure after recovered receipt and a new request",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests allows bounded independent receipt recovery while its first lookup is unresolved",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests a failed receipt lane does not retire the other pending lookup",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests malformed receipt values never become authenticated absence",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests reuses only the free receipt slot while the other recovery read is still pending",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests late receipt recovery cannot clear a new request's pending response",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests rejects wrong target team receipts without settling the original request",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests rejects registration regression instead of rewriting current evidence",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests accepts actual reserved-to-registered progress without changing catalog revision",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests never lowers the plan selection floor when a delayed catalog is older",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests rejects late catalogs across an A-to-B-to-A navigation epoch",
+              "status": "passed"
+            },
+            {
+              "name": "retained conversation requests retains a healthy catalog recovery when the original read rejects",
+              "status": "passed"
+            },
+            {
+              "name": "ProjectConversations controls shows unique keyboard-accessible row names even when titles are equal",
+              "status": "passed"
+            },
+            {
+              "name": "ProjectConversations controls creates an explicitly titled separate conversation and preserves objective/provider",
+              "status": "passed"
+            },
+            {
+              "name": "ProjectConversations controls renames an unselected conversation without issuing a switch",
+              "status": "passed"
+            },
+            {
+              "name": "ProjectConversations controls keeps focus on the persistent heading when a deferred switch removes its row",
+              "status": "passed"
+            },
+            {
+              "name": "ProjectConversations controls focuses the stable heading only after explicit successful recovery removal",
+              "status": "passed"
+            },
+            {
+              "name": "ProjectConversations controls keeps the original project recovery visible after navigation and remount",
+              "status": "passed"
+            },
+            {
+              "name": "ProjectConversations controls browser preview describes missing capability without reading or mutating",
+              "status": "passed"
+            },
+            {
+              "name": "ProjectConversations controls refresh and failed recovery do not steal keyboard focus",
+              "status": "passed"
+            },
+            {
+              "name": "ProjectConversations controls keyboard form submission restores focus after the form is removed",
+              "status": "passed"
+            },
+            {
+              "name": "ProjectConversations controls surfaces reserved team completion without calling it automatically",
+              "status": "passed"
+            },
+            {
+              "name": "actual Rust conversation wire decodes every actual catalog, original receipt and absent lookup with exact request bindings",
+              "status": "passed"
+            },
+            {
+              "name": "actual Rust conversation wire preserves actual historical second-create receipts while the final catalog selects first",
+              "status": "passed"
+            },
+            {
+              "name": "actual Rust conversation wire renders actual saved titles and selected identity without preparing or executing a model",
+              "status": "passed"
+            },
+            {
+              "name": "conversation IPC adapter wraps all three exact native commands with only request",
+              "status": "passed"
+            },
+            {
+              "name": "conversation IPC adapter propagates native rejection without a demo fallback",
+              "status": "passed"
+            },
+            {
+              "name": "conversation IPC adapter reports all browser capabilities as unavailable",
+              "status": "passed"
+            },
+            {
+              "name": "conversation strict decoding accepts an authenticated empty or legacy unmaterialized catalog",
+              "status": "passed"
+            },
+            {
+              "name": "conversation strict decoding rejects changed project, project revision and positive authority",
+              "status": "passed"
+            },
+            {
+              "name": "conversation strict decoding rejects duplicate conversation or team identities",
+              "status": "passed"
+            },
+            {
+              "name": "conversation strict decoding rejects selected identity absent from the complete bounded list",
+              "status": "passed"
+            },
+            {
+              "name": "conversation strict decoding accepts 64 distinct rows and rejects 65 without silent truncation",
+              "status": "passed"
+            },
+            {
+              "name": "conversation strict decoding requires exact fields and rejects unsafe counters and unknown plan states",
+              "status": "passed"
+            },
+            {
+              "name": "conversation strict decoding checks UTF-8 title and objective limits without narrowing multiline objectives",
+              "status": "passed"
+            },
+            {
+              "name": "conversation strict decoding binds receipt to full operation, target, original selected identity and both revisions",
+              "status": "passed"
+            },
+            {
+              "name": "conversation strict decoding rename keeps original selection while changing an unselected conversation",
+              "status": "passed"
+            },
+            {
+              "name": "conversation strict decoding accepts inert duplicate historical receipts with the same original counters",
+              "status": "passed"
+            },
+            {
+              "name": "conversation strict decoding rejects impossible mutation counter arithmetic and changed operation payload keys",
+              "status": "passed"
+            }
+          ],
+          "exactNamesPassed": true
+        },
+        {
+          "name": "typescript",
+          "command": [
+            "/opt/homebrew/bin/node",
+            "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/node_modules/typescript/bin/tsc",
+            "--noEmit"
+          ],
+          "pid": 55062,
+          "exitCode": 0,
+          "seconds": 9.749407052993774,
+          "log": {
+            "path": "/tmp/codeswitchos-conversations-frontend-attempt1-20260918-typescript.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "bytes": 0
+          }
+        }
+      ]
+    }
+  ],
+  "corrections": [
+    {
+      "kind": "test compilation",
+      "details": "Correct original check-selection request type and mutable pending publisher; behavior assertions unchanged.",
+      "evidence": {
+        "path": "/tmp/codeswitchos-conversation-reader-tests-handoff-v2-20260918.json",
+        "sha256": "49a034c5dbb2292470ec927af84a4cd8fbfbcd2b6df462c2410fd7968fe84e6b",
+        "bytes": 10114
+      }
+    },
+    {
+      "kind": "production namespace fix",
+      "details": "Store IDs are globally unique. Prefix internal conversation IDs by project while retaining exact public request, origin and receipt identities; strengthen original failure regression.",
+      "evidence": {
+        "path": "/tmp/codeswitchos-project-conversations-checkpoint-v3-20260918.json",
+        "sha256": "246d4ee2cc87847c9c4747cb84ffd690509a7bd7c2fa01a21e5bff7a53a51fc6",
+        "bytes": 3935
+      }
+    },
+    {
+      "kind": "test proof lookup",
+      "details": "Retain actual stored catalog command and assert its public ID before comparing unchanged historical proofs; production unchanged.",
+      "evidence": {
+        "path": "/tmp/codeswitchos-conversations-reader-namespace-correction-20260918.json",
+        "sha256": "5d42b79e8589bd054d6e16fdb19850dd2abeeec4b8ceaf304c7aa2825c1978b3",
+        "bytes": 1671
+      }
+    }
+  ],
+  "actualRustProducer": {
+    "producer": {
+      "path": "/tmp/codeswitchos-conversations-native-wire-attempt4-20260918.json",
+      "sha256": "77d663f0f149abae061dfad7e81cf78ff70a988638e77b5933ca656b6517cecd"
+    },
+    "fixture": {
+      "path": "/tmp/codeswitchos-parallel-20260918-root/conversations-native/apps/desktop/src/__fixtures__/project-conversations-wire.json",
+      "sha256": "77d663f0f149abae061dfad7e81cf78ff70a988638e77b5933ca656b6517cecd"
+    },
+    "originalReport": {
+      "path": "/tmp/codeswitchos-conversations-rust-attempt4-20260918.json",
+      "sha256": "fbd7216cde328c469a1e8ef3dc08abc8dc0cc5efbfe78ae766f135e5b2402bd7"
+    },
+    "nativeTest": {
+      "name": "native",
+      "command": [
+        "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+        "test",
+        "--locked",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "conversations::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "pid": 54616,
+      "exitCode": 0,
+      "seconds": 25.199548959732056,
+      "log": {
+        "path": "/tmp/codeswitchos-conversations-rust-attempt4-20260918-native.log",
+        "sha256": "8ba6a28e7d93e7ac60fd8111e8b6a9ffc13f0f180aededf95d05fa74de240164",
+        "bytes": 2311
+      },
+      "actualTests": [
+        {
+          "name": "conversations::tests::abandoned_reply_retains_application_lock_and_excludes_receipt_reads_until_worker_ends",
+          "status": "ok"
+        },
+        {
+          "name": "conversations::tests::encrypted_conversation_journey_exports_original_native_wire",
+          "status": "ok"
+        },
+        {
+          "name": "conversations::tests::oversized_success_is_uncertain_to_caller_and_releases_owned_resources",
+          "status": "ok"
+        },
+        {
+          "name": "conversations::tests::valid_maximum_escaped_objective_and_title_fit_native_request_envelope",
+          "status": "ok"
+        },
+        {
+          "name": "conversations::tests::wire_bounds_count_utf8_escapes_and_preserve_opaque_numeric_text",
+          "status": "ok"
+        },
+        {
+          "name": "conversations::tests::worker_error_is_safe_and_releases_owned_lock_and_permit",
+          "status": "ok"
+        },
+        {
+          "name": "conversations::tests::worker_unwind_releases_original_lock_and_permit",
+          "status": "ok"
+        }
+      ],
+      "expectedTests": [
+        "conversations::tests::abandoned_reply_retains_application_lock_and_excludes_receipt_reads_until_worker_ends",
+        "conversations::tests::encrypted_conversation_journey_exports_original_native_wire",
+        "conversations::tests::oversized_success_is_uncertain_to_caller_and_releases_owned_resources",
+        "conversations::tests::valid_maximum_escaped_objective_and_title_fit_native_request_envelope",
+        "conversations::tests::wire_bounds_count_utf8_escapes_and_preserve_opaque_numeric_text",
+        "conversations::tests::worker_error_is_safe_and_releases_owned_lock_and_permit",
+        "conversations::tests::worker_unwind_releases_original_lock_and_permit"
+      ],
+      "exactNamesPassed": true
+    },
+    "testDelta": {
+      "path": "/tmp/codeswitchos-conversations-actual-producer-20260918.patch",
+      "sha256": "447645c9ba5d290683ad02f3758143ff4db7510cdf5936ac24aba7864a92b7a2"
+    },
+    "testBeforeSha256": "bf450f33c500afe753d75b4c5c59234f85a0b1dabc2b6e55245b7767a9506a95",
+    "testSha256": "3aa9eaa95a3e6f8e1a1b169729cfba176fce8b37b692312a030ad6228796dfc2",
+    "note": "Raw original Rust output copied byte-for-byte; only its hash replaces placeholder in wire test. No actual UI/provider execution."
+  },
+  "dependencyLinks": {
+    "path": "/tmp/codeswitchos-conversations-dependencies-20260918.json",
+    "sha256": "922916b2b74ed84d664f78c024de20ce893ab2e288507b347d05317cea5db970",
+    "bytes": 5007
+  },
+  "testedInputs": [
+    {
+      "path": "/tmp/codeswitchos-conversations-rust-inputs-v3-20260918.json",
+      "sha256": "9a5c0d9da9d678b4b9d910745d2e142cfd7926a377601a7f0ded46be4a9455e1",
+      "bytes": 123431
+    },
+    {
+      "path": "/tmp/codeswitchos-conversations-rust-inputs-v4-20260918.json",
+      "sha256": "16248ba6ba0c6e960e20378c4841c4b4618714399b2f9bc9c999289c94b25f40",
+      "bytes": 123431
+    },
+    {
+      "path": "/tmp/codeswitchos-conversations-frontend-inputs-v1-20260918.json",
+      "sha256": "c607f0fa414555506b9e651da19639e858a4513377b79e0d8bc7a8388a60c859",
+      "bytes": 123568
+    }
+  ],
+  "documentationOnlyAfterTesting": {
+    "path": "/tmp/codeswitchos-conversations-documentation-result-20260918.patch",
+    "sha256": "c6737769d9adf0cb387f8781ba7a2152803a27d7fdfc7bedb991210bf458e002",
+    "bytes": 1805
+  },
+  "files": {
+    "crates/orchestrator/src/conversations.rs": {
+      "baseSha256": null,
+      "testedSha256": "0e6dfc47593d8485e6d7f1d53e5968b5f47141307f4816c01ae9eb23cd2ede00",
+      "integratedSha256": "0e6dfc47593d8485e6d7f1d53e5968b5f47141307f4816c01ae9eb23cd2ede00"
+    },
+    "crates/orchestrator/src/conversations_tests.rs": {
+      "baseSha256": null,
+      "testedSha256": "d8d4e57cbfbf436a92f40071da3c56497f0b0e628629fabff32696e3f69d9fa6",
+      "integratedSha256": "d8d4e57cbfbf436a92f40071da3c56497f0b0e628629fabff32696e3f69d9fa6"
+    },
+    "crates/orchestrator/src/plan_desktop.rs": {
+      "baseSha256": "0768a0962deebd3e2a08c0d381b9ce5553ddd3287c244adc0ad98cc33b5a486e",
+      "testedSha256": "8f1a75f14dfcb49b8117624dbcec2785823d526e3b2939b47a6ea0b194ab6b57",
+      "integratedSha256": "8f1a75f14dfcb49b8117624dbcec2785823d526e3b2939b47a6ea0b194ab6b57"
+    },
+    "crates/orchestrator/src/lib.rs": {
+      "baseSha256": "77f01d1ab1f40760897c7c03be8966dd30421ddef2d398e98e3d33c437b440b0",
+      "testedSha256": "8e1e43d9d5e3348c58de599f0070723eeba5f7e187aa5a56471b5f0e9beddf21",
+      "integratedSha256": "8e1e43d9d5e3348c58de599f0070723eeba5f7e187aa5a56471b5f0e9beddf21"
+    },
+    "packages/shared/src/project-conversations.ts": {
+      "baseSha256": null,
+      "testedSha256": "363fc35883c4f057101a770dd3d0fa0b70adb789868b9e775bac09b25499993a",
+      "integratedSha256": "363fc35883c4f057101a770dd3d0fa0b70adb789868b9e775bac09b25499993a"
+    },
+    "packages/shared/src/index.ts": {
+      "baseSha256": "f75166d6dbf2d7bea9b7c64f743be40146fe68de7bf423bc3e5f365557532b6a",
+      "testedSha256": "61020f8ae762115320c8af1203895a297ddee80fb862d53a24fb3a05df993a79",
+      "integratedSha256": "61020f8ae762115320c8af1203895a297ddee80fb862d53a24fb3a05df993a79"
+    },
+    "apps/desktop/src/api.ts": {
+      "baseSha256": "e913d3c7ac17eb000a316e2de494c02f27058856cb5c8fe8b7fc19ab885c20d1",
+      "testedSha256": "61110b19ee393e84ab0939fec8069fde561e5cfa5f81e1739ace5539afa253c2",
+      "integratedSha256": "61110b19ee393e84ab0939fec8069fde561e5cfa5f81e1739ace5539afa253c2"
+    },
+    "apps/desktop/src/demo.ts": {
+      "baseSha256": "b311b60a7b96d2875817dc0da49bb53a66f9354a53401f14447aa1b1e6d75dbd",
+      "testedSha256": "83272592ee8eb1b21d005cfd3c1a33f0c5ddaff3cd8cba32ac75d4dcef2e1b20",
+      "integratedSha256": "83272592ee8eb1b21d005cfd3c1a33f0c5ddaff3cd8cba32ac75d4dcef2e1b20"
+    },
+    "apps/desktop/src/project-conversations-api.ts": {
+      "baseSha256": null,
+      "testedSha256": "4b4cbae382a46f981deb42fa12bcf575449e4978e1cbdd4d3f0c2c53d6a149db",
+      "integratedSha256": "4b4cbae382a46f981deb42fa12bcf575449e4978e1cbdd4d3f0c2c53d6a149db"
+    },
+    "apps/desktop/src/project-conversations-api.test.ts": {
+      "baseSha256": null,
+      "testedSha256": "87603b159d3b2decc9d67f9a5e1381ef14b031f825853e6040247892bb07c822",
+      "integratedSha256": "87603b159d3b2decc9d67f9a5e1381ef14b031f825853e6040247892bb07c822"
+    },
+    "apps/desktop/src/project-conversations-validation.ts": {
+      "baseSha256": null,
+      "testedSha256": "977ee2ca8e88231a59030232fd2db99a7af53acf1be40395e94b70c58ecf7fbc",
+      "integratedSha256": "977ee2ca8e88231a59030232fd2db99a7af53acf1be40395e94b70c58ecf7fbc"
+    },
+    "apps/desktop/src/project-conversations-validation.test.ts": {
+      "baseSha256": null,
+      "testedSha256": "f67207ffa82695a14238e5ac7300ceb0c58056c1e6f7f7fd0b48c7b62c1bf4f4",
+      "integratedSha256": "f67207ffa82695a14238e5ac7300ceb0c58056c1e6f7f7fd0b48c7b62c1bf4f4"
+    },
+    "apps/desktop/src/project-conversations-owner.ts": {
+      "baseSha256": null,
+      "testedSha256": "b46eb6062ca9e3c146a2ccaf0b9c1721dc5eef54f31b4d29c09c92f9f30c0815",
+      "integratedSha256": "b46eb6062ca9e3c146a2ccaf0b9c1721dc5eef54f31b4d29c09c92f9f30c0815"
+    },
+    "apps/desktop/src/ProjectConversations.tsx": {
+      "baseSha256": null,
+      "testedSha256": "1a113a46505ab66a2868c026a2ccad62117fa7fb38d03b0055f759d8dae9cc46",
+      "integratedSha256": "1a113a46505ab66a2868c026a2ccad62117fa7fb38d03b0055f759d8dae9cc46"
+    },
+    "apps/desktop/src/ProjectConversations.test.tsx": {
+      "baseSha256": null,
+      "testedSha256": "5c5e5f37935be3ebbb257e0bf3a2d56555d32bd722422a20978368b2a77b979e",
+      "integratedSha256": "5c5e5f37935be3ebbb257e0bf3a2d56555d32bd722422a20978368b2a77b979e"
+    },
+    "apps/desktop/src/ProjectConversations.wire.test.tsx": {
+      "baseSha256": null,
+      "testedSha256": "3aa9eaa95a3e6f8e1a1b169729cfba176fce8b37b692312a030ad6228796dfc2",
+      "integratedSha256": "3aa9eaa95a3e6f8e1a1b169729cfba176fce8b37b692312a030ad6228796dfc2"
+    },
+    "apps/desktop/src/project-conversations-test-fixtures.ts": {
+      "baseSha256": null,
+      "testedSha256": "b6707cc9a2948c9656b4008706f9bf1573e5538cd64f789f83eed4c70016aa51",
+      "integratedSha256": "b6707cc9a2948c9656b4008706f9bf1573e5538cd64f789f83eed4c70016aa51"
+    },
+    "apps/desktop/src/ProductionPlan.tsx": {
+      "baseSha256": "5f657534ddd2113bdad249ca437d2fa0012ff60ae9a971b3808d1f48bce312cf",
+      "testedSha256": "4a3b9321b4acbf052726e17bf2410ca1462a82712491e6d01b62abc5975a3021",
+      "integratedSha256": "4a3b9321b4acbf052726e17bf2410ca1462a82712491e6d01b62abc5975a3021"
+    },
+    "apps/desktop/src/ProductionPlan.test.tsx": {
+      "baseSha256": "098ab772f584d0f4af7b397e1c5a27e19eb6ddf47742718e42767602f5ea1eeb",
+      "testedSha256": "13274c0f63cf867b7c65bb4a79222b9d72897da215678138bbddbff4f1a8c819",
+      "integratedSha256": "13274c0f63cf867b7c65bb4a79222b9d72897da215678138bbddbff4f1a8c819"
+    },
+    "apps/desktop/src/App.tsx": {
+      "baseSha256": "898c8404e461d7719415d225f86d72a5c257471430967f084c1ce2f326793b12",
+      "testedSha256": "f43467d6421078cb05cf78c179bbad974ac56e31584ac48bdd3b32529bac8c39",
+      "integratedSha256": "f43467d6421078cb05cf78c179bbad974ac56e31584ac48bdd3b32529bac8c39"
+    },
+    "apps/desktop/src/AppProjectConversations.test.tsx": {
+      "baseSha256": null,
+      "testedSha256": "3ea8d895f67cd3a852b22f3e7706eed2d77c914bac0b0df07c7d652ade60c758",
+      "integratedSha256": "3ea8d895f67cd3a852b22f3e7706eed2d77c914bac0b0df07c7d652ade60c758"
+    },
+    "docs/project-conversations-desktop.md": {
+      "baseSha256": null,
+      "testedSha256": "c53c42b2c502fd909aaf27cac2a77d5239c70653ba7af21d31d021dada9235cc",
+      "integratedSha256": "74f579e6520efd807efe78230d546805baafe7d3d1f0e2de93b2590cf4687993"
+    },
+    "crates/orchestrator/src/integration_candidate_inventory_tests.rs": {
+      "baseSha256": "7d8e0052fdc9cd0df33e8e53c00efc0050de7279b05f8d197bfdfe403e15592f",
+      "testedSha256": "b33663532690d57e94e3578d92cea88d00635f7a75652b4fb6fa612cbc1ebbf4",
+      "integratedSha256": "b33663532690d57e94e3578d92cea88d00635f7a75652b4fb6fa612cbc1ebbf4"
+    },
+    "crates/orchestrator/src/integration_check_selection_tests.rs": {
+      "baseSha256": "f573afd9b99cbdd69ce5014d6ebb19c12d318616adef46f69d5ce56dbad4107d",
+      "testedSha256": "874d0e09f5103af6ea19b4ea7425fe2e3b79f5162d8226117d46963391f6cdac",
+      "integratedSha256": "874d0e09f5103af6ea19b4ea7425fe2e3b79f5162d8226117d46963391f6cdac"
+    },
+    "crates/orchestrator/src/supervisor_review_selection_tests.rs": {
+      "baseSha256": "bdbd35b325daa0e2db401045b675535e804063f8b0b404a07b079f18b078c277",
+      "testedSha256": "cfb8e1454008dc499aaa0aed338a1bcfde38c4da22402a9f0e91b5721b3a8d75",
+      "integratedSha256": "cfb8e1454008dc499aaa0aed338a1bcfde38c4da22402a9f0e91b5721b3a8d75"
+    },
+    "apps/desktop/src-tauri/src/conversations.rs": {
+      "baseSha256": null,
+      "testedSha256": "84ea7b28f171d27bb1de5c564ba6dc2aaebc4e60215a6a8a39c5f9689c23745b",
+      "integratedSha256": "84ea7b28f171d27bb1de5c564ba6dc2aaebc4e60215a6a8a39c5f9689c23745b"
+    },
+    "apps/desktop/src-tauri/src/conversations_tests.rs": {
+      "baseSha256": null,
+      "testedSha256": "8d8cd1060f5f6a39d2fd11afe1701d25cbeb42dbf05d09e0931063bb5fe4f69b",
+      "integratedSha256": "8d8cd1060f5f6a39d2fd11afe1701d25cbeb42dbf05d09e0931063bb5fe4f69b"
+    },
+    "apps/desktop/src-tauri/src/lib.rs": {
+      "baseSha256": "9c9e3d5f2135382d7997f876127c04ffc72cf6b457734d6c23d2fc02de32158a",
+      "testedSha256": "c0ab7d1e0fc8e242209f64c36efedae036ae853544210583d3a448050bb88724",
+      "integratedSha256": "c0ab7d1e0fc8e242209f64c36efedae036ae853544210583d3a448050bb88724"
+    },
+    "crates/orchestrator/src/integration_candidate_inventory.rs": {
+      "baseSha256": "c7abb5f22e9e3db66b61b4de9801d7b52841b46ef9a7316010d5df984773d0c1",
+      "testedSha256": "b7d895bbef145faaee75f555aadbb29c3efc70e309be5fe7455cd3172744dbe5",
+      "integratedSha256": "b7d895bbef145faaee75f555aadbb29c3efc70e309be5fe7455cd3172744dbe5"
+    },
+    "crates/orchestrator/src/integration_check_selection.rs": {
+      "baseSha256": "465c63b89ab3c1e470ac1b2a15136334535c3bd8adf6360f88237100bc8b21a4",
+      "testedSha256": "3d15b1f1d985d696144c71e41047725e1380163d1c4e5b24dc231c99bfe85944",
+      "integratedSha256": "3d15b1f1d985d696144c71e41047725e1380163d1c4e5b24dc231c99bfe85944"
+    },
+    "crates/orchestrator/src/supervisor_review_selection.rs": {
+      "baseSha256": "d42c43554dc9516d0ce3ba03ef9a3f6bcb4c72fe9ea4f2275a6af9c79633497e",
+      "testedSha256": "66475129e8f89dc6acba2c1aadec40da97884eaabc817d2b9c4e1098728e020a",
+      "integratedSha256": "66475129e8f89dc6acba2c1aadec40da97884eaabc817d2b9c4e1098728e020a"
+    },
+    "apps/desktop/src/__fixtures__/project-conversations-wire.json": {
+      "baseSha256": null,
+      "testedSha256": "77d663f0f149abae061dfad7e81cf78ff70a988638e77b5933ca656b6517cecd",
+      "integratedSha256": "77d663f0f149abae061dfad7e81cf78ff70a988638e77b5933ca656b6517cecd"
+    }
+  },
+  "limits": [
+    "No live Claude/Codex or packaged GUI qualification",
+    "No inference, new execution authority, complete check batch or Apply",
+    "Actual wire is exercised through mocked frontend transport",
+    "Full conversation/terminal milestone remains open",
+    "Current debug application predates this component"
+  ]
+}

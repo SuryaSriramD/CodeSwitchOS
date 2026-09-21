@@ -1,0 +1,3817 @@
+{
+  "schemaVersion": 1,
+  "provenance": {
+    "kind": "privateEncryptedTemporaryCheckout",
+    "productionApplyAvailable": false,
+    "restoresOwner": false,
+    "claimsChecksConsentOrQuiescence": false
+  },
+  "cases": [
+    {
+      "name": "readyNoRun",
+      "request": {
+        "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+        "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+        "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+        "expectedRevision": 1,
+        "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+      },
+      "receipt": {
+        "request": {
+          "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+          "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+          "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+        },
+        "revision": 3,
+        "phase": "ready",
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "changeCount": 2,
+        "beforeImageBytes": 24,
+        "beforeXattrBytes": 84,
+        "source": {
+          "commandId": "application-review:002b606f-cf57-494b-94ac-75f3177c79d4:3",
+          "eventId": "a1bd4ba9-8753-4b60-8923-510cf0d007cf",
+          "eventSequence": 98,
+          "revision": 3
+        },
+        "duplicate": true,
+        "applicationAvailable": false
+      },
+      "history": null,
+      "steps": null,
+      "inspection": null,
+      "classification": null
+    },
+    {
+      "name": "reservedNoClaims",
+      "request": {
+        "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+        "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+        "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+        "expectedRevision": 1,
+        "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+      },
+      "receipt": {
+        "request": {
+          "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+          "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+          "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+        },
+        "revision": 3,
+        "phase": "ready",
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "changeCount": 2,
+        "beforeImageBytes": 24,
+        "beforeXattrBytes": 84,
+        "source": {
+          "commandId": "application-review:002b606f-cf57-494b-94ac-75f3177c79d4:3",
+          "eventId": "a1bd4ba9-8753-4b60-8923-510cf0d007cf",
+          "eventSequence": 98,
+          "revision": 3
+        },
+        "duplicate": true,
+        "applicationAvailable": false
+      },
+      "history": {
+        "request": {
+          "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+          "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+          "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+        },
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "operationId": "9ad9cdaf-08db-4cd3-929e-8cb30a1c9026",
+        "revision": 1,
+        "claimCount": 0,
+        "observationCount": 0,
+        "source": {
+          "commandId": "application-journal:002b606f-cf57-494b-94ac-75f3177c79d4:000000001",
+          "eventId": "e0760287-acc3-4d95-b5c6-6b0033f6b112",
+          "eventSequence": 99,
+          "revision": 1
+        },
+        "outcome": null,
+        "writerReconciliationRequired": false,
+        "stopRequested": false,
+        "canResume": false,
+        "productionAuthorized": false
+      },
+      "steps": {
+        "runId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+        "headRevision": 1,
+        "after": 0,
+        "claimedSteps": 0,
+        "entries": [],
+        "nextAfter": null,
+        "canResume": false
+      },
+      "inspection": {
+        "receipt": {
+          "request": {
+            "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+            "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+            "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+            "expectedRevision": 1,
+            "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+          },
+          "revision": 3,
+          "phase": "ready",
+          "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+          "changeCount": 2,
+          "beforeImageBytes": 24,
+          "beforeXattrBytes": 84,
+          "source": {
+            "commandId": "application-review:002b606f-cf57-494b-94ac-75f3177c79d4:3",
+            "eventId": "a1bd4ba9-8753-4b60-8923-510cf0d007cf",
+            "eventSequence": 98,
+            "revision": 3
+          },
+          "duplicate": true,
+          "applicationAvailable": false
+        },
+        "blobs": [
+          {
+            "reference": {
+              "hash": "831ffbc8173b828e89da4a020c23fb776e2a441c0fdb725fb25a5c945c3ca305",
+              "size": 536
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "77532349cfaba09dbcd8faa13bb8fd60bd6aa0bad6d1e3538c0754e1d0bad833",
+              "size": 1304
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "391f796bc3ea649d854373ea203435cde4b813c7e740a947d030161bcb0660f9",
+              "size": 744
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+              "size": 84
+            },
+            "status": "verified"
+          }
+        ],
+        "plannedStreamsAuthenticated": true,
+        "ownerAvailable": false
+      },
+      "classification": {
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "gitUnchanged": true,
+        "entries": [
+          {
+            "path": "app.txt",
+            "kind": "before",
+            "target": {
+              "callerAccessibleXattrs": {
+                "version": 1,
+                "count": 1,
+                "nameBytes": 20,
+                "valueBytes": 11,
+                "encodedBytes": 84,
+                "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1"
+              },
+              "identity": {
+                "device": 16777231,
+                "inode": 60615183
+              },
+              "fingerprint": {
+                "gitObjectId": "ff427130018be108727db488eebc14de840222d0",
+                "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                "bytes": 24,
+                "executable": false
+              },
+              "mode": 420,
+              "uid": 501,
+              "gid": 20
+            },
+            "retained": null
+          },
+          {
+            "path": "new.bin",
+            "kind": "before",
+            "target": null,
+            "retained": null
+          }
+        ],
+        "canResume": false,
+        "provesEffectExecution": false
+      }
+    },
+    {
+      "name": "claimSavedBeforeTokenEntry",
+      "request": {
+        "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+        "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+        "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+        "expectedRevision": 1,
+        "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+      },
+      "receipt": {
+        "request": {
+          "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+          "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+          "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+        },
+        "revision": 3,
+        "phase": "ready",
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "changeCount": 2,
+        "beforeImageBytes": 24,
+        "beforeXattrBytes": 84,
+        "source": {
+          "commandId": "application-review:002b606f-cf57-494b-94ac-75f3177c79d4:3",
+          "eventId": "a1bd4ba9-8753-4b60-8923-510cf0d007cf",
+          "eventSequence": 98,
+          "revision": 3
+        },
+        "duplicate": true,
+        "applicationAvailable": false
+      },
+      "history": {
+        "request": {
+          "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+          "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+          "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+        },
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "operationId": "9ad9cdaf-08db-4cd3-929e-8cb30a1c9026",
+        "revision": 2,
+        "claimCount": 1,
+        "observationCount": 0,
+        "source": {
+          "commandId": "application-journal:002b606f-cf57-494b-94ac-75f3177c79d4:000000002",
+          "eventId": "3e41dae6-bbaa-4d78-8328-7d9577486a9a",
+          "eventSequence": 104,
+          "revision": 2
+        },
+        "outcome": null,
+        "writerReconciliationRequired": false,
+        "stopRequested": false,
+        "canResume": false,
+        "productionAuthorized": false
+      },
+      "steps": {
+        "runId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+        "headRevision": 2,
+        "after": 0,
+        "claimedSteps": 1,
+        "entries": [
+          {
+            "sequence": 0,
+            "claim": {
+              "after": {
+                "bytes": 25,
+                "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                "executable": false,
+                "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+              },
+              "changeIndex": 0,
+              "installedMode": 420,
+              "kind": "stageFile",
+              "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+              "operationId": "9ad9cdaf-08db-4cd3-929e-8cb30a1c9026",
+              "original": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615183
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "parent": {
+                "device": 16777231,
+                "inode": 60615157
+              },
+              "path": "app.txt",
+              "retainedName": ".codeswitch-application-9ad9cdaf08db4cd3929e8cb30a1c9026-000000",
+              "sequence": 0,
+              "staged": null
+            },
+            "observation": null,
+            "observationPending": true,
+            "issues": []
+          }
+        ],
+        "nextAfter": null,
+        "canResume": false
+      },
+      "inspection": null,
+      "classification": {
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "gitUnchanged": true,
+        "entries": [
+          {
+            "path": "app.txt",
+            "kind": "before",
+            "target": {
+              "callerAccessibleXattrs": {
+                "version": 1,
+                "count": 1,
+                "nameBytes": 20,
+                "valueBytes": 11,
+                "encodedBytes": 84,
+                "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1"
+              },
+              "identity": {
+                "device": 16777231,
+                "inode": 60615183
+              },
+              "fingerprint": {
+                "gitObjectId": "ff427130018be108727db488eebc14de840222d0",
+                "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                "bytes": 24,
+                "executable": false
+              },
+              "mode": 420,
+              "uid": 501,
+              "gid": 20
+            },
+            "retained": null
+          },
+          {
+            "path": "new.bin",
+            "kind": "before",
+            "target": null,
+            "retained": null
+          }
+        ],
+        "canResume": false,
+        "provesEffectExecution": false
+      }
+    },
+    {
+      "name": "actualStageObservationNotCommitted",
+      "request": {
+        "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+        "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+        "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+        "expectedRevision": 1,
+        "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+      },
+      "receipt": {
+        "request": {
+          "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+          "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+          "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+        },
+        "revision": 3,
+        "phase": "ready",
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "changeCount": 2,
+        "beforeImageBytes": 24,
+        "beforeXattrBytes": 84,
+        "source": {
+          "commandId": "application-review:002b606f-cf57-494b-94ac-75f3177c79d4:3",
+          "eventId": "a1bd4ba9-8753-4b60-8923-510cf0d007cf",
+          "eventSequence": 98,
+          "revision": 3
+        },
+        "duplicate": true,
+        "applicationAvailable": false
+      },
+      "history": {
+        "request": {
+          "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+          "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+          "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+        },
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "operationId": "9ad9cdaf-08db-4cd3-929e-8cb30a1c9026",
+        "revision": 2,
+        "claimCount": 1,
+        "observationCount": 0,
+        "source": {
+          "commandId": "application-journal:002b606f-cf57-494b-94ac-75f3177c79d4:000000002",
+          "eventId": "3e41dae6-bbaa-4d78-8328-7d9577486a9a",
+          "eventSequence": 104,
+          "revision": 2
+        },
+        "outcome": null,
+        "writerReconciliationRequired": false,
+        "stopRequested": false,
+        "canResume": false,
+        "productionAuthorized": false
+      },
+      "steps": {
+        "runId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+        "headRevision": 2,
+        "after": 0,
+        "claimedSteps": 1,
+        "entries": [
+          {
+            "sequence": 0,
+            "claim": {
+              "after": {
+                "bytes": 25,
+                "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                "executable": false,
+                "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+              },
+              "changeIndex": 0,
+              "installedMode": 420,
+              "kind": "stageFile",
+              "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+              "operationId": "9ad9cdaf-08db-4cd3-929e-8cb30a1c9026",
+              "original": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615183
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "parent": {
+                "device": 16777231,
+                "inode": 60615157
+              },
+              "path": "app.txt",
+              "retainedName": ".codeswitch-application-9ad9cdaf08db4cd3929e8cb30a1c9026-000000",
+              "sequence": 0,
+              "staged": null
+            },
+            "observation": null,
+            "observationPending": true,
+            "issues": []
+          }
+        ],
+        "nextAfter": null,
+        "canResume": false
+      },
+      "inspection": null,
+      "classification": {
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "gitUnchanged": true,
+        "entries": [
+          {
+            "path": "app.txt",
+            "kind": "staged",
+            "target": {
+              "callerAccessibleXattrs": {
+                "version": 1,
+                "count": 1,
+                "nameBytes": 20,
+                "valueBytes": 11,
+                "encodedBytes": 84,
+                "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1"
+              },
+              "identity": {
+                "device": 16777231,
+                "inode": 60615183
+              },
+              "fingerprint": {
+                "gitObjectId": "ff427130018be108727db488eebc14de840222d0",
+                "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                "bytes": 24,
+                "executable": false
+              },
+              "mode": 420,
+              "uid": 501,
+              "gid": 20
+            },
+            "retained": {
+              "callerAccessibleXattrs": {
+                "version": 1,
+                "count": 1,
+                "nameBytes": 20,
+                "valueBytes": 11,
+                "encodedBytes": 84,
+                "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1"
+              },
+              "identity": {
+                "device": 16777231,
+                "inode": 60615328
+              },
+              "fingerprint": {
+                "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534",
+                "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                "bytes": 25,
+                "executable": false
+              },
+              "mode": 420,
+              "uid": 501,
+              "gid": 20
+            }
+          },
+          {
+            "path": "new.bin",
+            "kind": "before",
+            "target": null,
+            "retained": null
+          }
+        ],
+        "canResume": false,
+        "provesEffectExecution": false
+      }
+    },
+    {
+      "name": "stoppedActualObservationPersisted",
+      "request": {
+        "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+        "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+        "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+        "expectedRevision": 1,
+        "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+      },
+      "receipt": {
+        "request": {
+          "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+          "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+          "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+        },
+        "revision": 3,
+        "phase": "ready",
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "changeCount": 2,
+        "beforeImageBytes": 24,
+        "beforeXattrBytes": 84,
+        "source": {
+          "commandId": "application-review:002b606f-cf57-494b-94ac-75f3177c79d4:3",
+          "eventId": "a1bd4ba9-8753-4b60-8923-510cf0d007cf",
+          "eventSequence": 98,
+          "revision": 3
+        },
+        "duplicate": true,
+        "applicationAvailable": false
+      },
+      "history": {
+        "request": {
+          "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+          "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+          "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+        },
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "operationId": "9ad9cdaf-08db-4cd3-929e-8cb30a1c9026",
+        "revision": 3,
+        "claimCount": 1,
+        "observationCount": 1,
+        "source": {
+          "commandId": "application-journal:002b606f-cf57-494b-94ac-75f3177c79d4:000000003",
+          "eventId": "06e6e48c-5ac5-48bd-b709-8bbdfee4a5b0",
+          "eventSequence": 111,
+          "revision": 3
+        },
+        "outcome": "stopped",
+        "writerReconciliationRequired": true,
+        "stopRequested": true,
+        "canResume": false,
+        "productionAuthorized": false
+      },
+      "steps": {
+        "runId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+        "headRevision": 3,
+        "after": 0,
+        "claimedSteps": 1,
+        "entries": [
+          {
+            "sequence": 0,
+            "claim": {
+              "after": {
+                "bytes": 25,
+                "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                "executable": false,
+                "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+              },
+              "changeIndex": 0,
+              "installedMode": 420,
+              "kind": "stageFile",
+              "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+              "operationId": "9ad9cdaf-08db-4cd3-929e-8cb30a1c9026",
+              "original": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615183
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "parent": {
+                "device": 16777231,
+                "inode": 60615157
+              },
+              "path": "app.txt",
+              "retainedName": ".codeswitch-application-9ad9cdaf08db4cd3929e8cb30a1c9026-000000",
+              "sequence": 0,
+              "staged": null
+            },
+            "observation": {
+              "callbackReturnedSuccess": true,
+              "claim": {
+                "after": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "changeIndex": 0,
+                "installedMode": 420,
+                "kind": "stageFile",
+                "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+                "operationId": "9ad9cdaf-08db-4cd3-929e-8cb30a1c9026",
+                "original": {
+                  "callerAccessibleXattrs": {
+                    "count": 1,
+                    "encodedBytes": 84,
+                    "nameBytes": 20,
+                    "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                    "valueBytes": 11,
+                    "version": 1
+                  },
+                  "fingerprint": {
+                    "bytes": 24,
+                    "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                    "executable": false,
+                    "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                  },
+                  "gid": 20,
+                  "identity": {
+                    "device": 16777231,
+                    "inode": 60615183
+                  },
+                  "mode": 420,
+                  "uid": 501
+                },
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615157
+                },
+                "path": "app.txt",
+                "retainedName": ".codeswitch-application-9ad9cdaf08db4cd3929e8cb30a1c9026-000000",
+                "sequence": 0,
+                "staged": null
+              },
+              "completed": true,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": null,
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": null,
+              "openedDirectoryMetadata": null,
+              "retained": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615328
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "retainedSampled": true,
+              "target": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615183
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "targetSampled": true
+            },
+            "observationPending": false,
+            "issues": []
+          }
+        ],
+        "nextAfter": null,
+        "canResume": false
+      },
+      "inspection": {
+        "receipt": {
+          "request": {
+            "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+            "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+            "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+            "expectedRevision": 1,
+            "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+          },
+          "revision": 3,
+          "phase": "ready",
+          "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+          "changeCount": 2,
+          "beforeImageBytes": 24,
+          "beforeXattrBytes": 84,
+          "source": {
+            "commandId": "application-review:002b606f-cf57-494b-94ac-75f3177c79d4:3",
+            "eventId": "a1bd4ba9-8753-4b60-8923-510cf0d007cf",
+            "eventSequence": 98,
+            "revision": 3
+          },
+          "duplicate": true,
+          "applicationAvailable": false
+        },
+        "blobs": [
+          {
+            "reference": {
+              "hash": "831ffbc8173b828e89da4a020c23fb776e2a441c0fdb725fb25a5c945c3ca305",
+              "size": 536
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "77532349cfaba09dbcd8faa13bb8fd60bd6aa0bad6d1e3538c0754e1d0bad833",
+              "size": 1304
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "391f796bc3ea649d854373ea203435cde4b813c7e740a947d030161bcb0660f9",
+              "size": 744
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+              "size": 84
+            },
+            "status": "verified"
+          }
+        ],
+        "plannedStreamsAuthenticated": true,
+        "ownerAvailable": false
+      },
+      "classification": {
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "gitUnchanged": true,
+        "entries": [
+          {
+            "path": "app.txt",
+            "kind": "staged",
+            "target": {
+              "callerAccessibleXattrs": {
+                "version": 1,
+                "count": 1,
+                "nameBytes": 20,
+                "valueBytes": 11,
+                "encodedBytes": 84,
+                "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1"
+              },
+              "identity": {
+                "device": 16777231,
+                "inode": 60615183
+              },
+              "fingerprint": {
+                "gitObjectId": "ff427130018be108727db488eebc14de840222d0",
+                "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                "bytes": 24,
+                "executable": false
+              },
+              "mode": 420,
+              "uid": 501,
+              "gid": 20
+            },
+            "retained": {
+              "callerAccessibleXattrs": {
+                "version": 1,
+                "count": 1,
+                "nameBytes": 20,
+                "valueBytes": 11,
+                "encodedBytes": 84,
+                "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1"
+              },
+              "identity": {
+                "device": 16777231,
+                "inode": 60615328
+              },
+              "fingerprint": {
+                "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534",
+                "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                "bytes": 25,
+                "executable": false
+              },
+              "mode": 420,
+              "uid": 501,
+              "gid": 20
+            }
+          },
+          {
+            "path": "new.bin",
+            "kind": "before",
+            "target": null,
+            "retained": null
+          }
+        ],
+        "canResume": false,
+        "provesEffectExecution": false
+      }
+    },
+    {
+      "name": "missingRetainedMetadataBlob",
+      "request": {
+        "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+        "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+        "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+        "expectedRevision": 1,
+        "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+      },
+      "receipt": {
+        "request": {
+          "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+          "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+          "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+        },
+        "revision": 3,
+        "phase": "ready",
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "changeCount": 2,
+        "beforeImageBytes": 24,
+        "beforeXattrBytes": 84,
+        "source": {
+          "commandId": "application-review:002b606f-cf57-494b-94ac-75f3177c79d4:3",
+          "eventId": "a1bd4ba9-8753-4b60-8923-510cf0d007cf",
+          "eventSequence": 98,
+          "revision": 3
+        },
+        "duplicate": true,
+        "applicationAvailable": false
+      },
+      "history": {
+        "request": {
+          "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+          "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+          "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+        },
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "operationId": "9ad9cdaf-08db-4cd3-929e-8cb30a1c9026",
+        "revision": 3,
+        "claimCount": 1,
+        "observationCount": 1,
+        "source": {
+          "commandId": "application-journal:002b606f-cf57-494b-94ac-75f3177c79d4:000000003",
+          "eventId": "06e6e48c-5ac5-48bd-b709-8bbdfee4a5b0",
+          "eventSequence": 111,
+          "revision": 3
+        },
+        "outcome": "stopped",
+        "writerReconciliationRequired": true,
+        "stopRequested": true,
+        "canResume": false,
+        "productionAuthorized": false
+      },
+      "steps": {
+        "runId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+        "headRevision": 3,
+        "after": 0,
+        "claimedSteps": 1,
+        "entries": [
+          {
+            "sequence": 0,
+            "claim": {
+              "after": {
+                "bytes": 25,
+                "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                "executable": false,
+                "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+              },
+              "changeIndex": 0,
+              "installedMode": 420,
+              "kind": "stageFile",
+              "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+              "operationId": "9ad9cdaf-08db-4cd3-929e-8cb30a1c9026",
+              "original": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615183
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "parent": {
+                "device": 16777231,
+                "inode": 60615157
+              },
+              "path": "app.txt",
+              "retainedName": ".codeswitch-application-9ad9cdaf08db4cd3929e8cb30a1c9026-000000",
+              "sequence": 0,
+              "staged": null
+            },
+            "observation": {
+              "callbackReturnedSuccess": true,
+              "claim": {
+                "after": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "changeIndex": 0,
+                "installedMode": 420,
+                "kind": "stageFile",
+                "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+                "operationId": "9ad9cdaf-08db-4cd3-929e-8cb30a1c9026",
+                "original": {
+                  "callerAccessibleXattrs": {
+                    "count": 1,
+                    "encodedBytes": 84,
+                    "nameBytes": 20,
+                    "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                    "valueBytes": 11,
+                    "version": 1
+                  },
+                  "fingerprint": {
+                    "bytes": 24,
+                    "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                    "executable": false,
+                    "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                  },
+                  "gid": 20,
+                  "identity": {
+                    "device": 16777231,
+                    "inode": 60615183
+                  },
+                  "mode": 420,
+                  "uid": 501
+                },
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615157
+                },
+                "path": "app.txt",
+                "retainedName": ".codeswitch-application-9ad9cdaf08db4cd3929e8cb30a1c9026-000000",
+                "sequence": 0,
+                "staged": null
+              },
+              "completed": true,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": null,
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": null,
+              "openedDirectoryMetadata": null,
+              "retained": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615328
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "retainedSampled": true,
+              "target": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615183
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "targetSampled": true
+            },
+            "observationPending": false,
+            "issues": []
+          }
+        ],
+        "nextAfter": null,
+        "canResume": false
+      },
+      "inspection": {
+        "receipt": {
+          "request": {
+            "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+            "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+            "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+            "expectedRevision": 1,
+            "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+          },
+          "revision": 3,
+          "phase": "ready",
+          "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+          "changeCount": 2,
+          "beforeImageBytes": 24,
+          "beforeXattrBytes": 84,
+          "source": {
+            "commandId": "application-review:002b606f-cf57-494b-94ac-75f3177c79d4:3",
+            "eventId": "a1bd4ba9-8753-4b60-8923-510cf0d007cf",
+            "eventSequence": 98,
+            "revision": 3
+          },
+          "duplicate": true,
+          "applicationAvailable": false
+        },
+        "blobs": [
+          {
+            "reference": {
+              "hash": "831ffbc8173b828e89da4a020c23fb776e2a441c0fdb725fb25a5c945c3ca305",
+              "size": 536
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "77532349cfaba09dbcd8faa13bb8fd60bd6aa0bad6d1e3538c0754e1d0bad833",
+              "size": 1304
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "391f796bc3ea649d854373ea203435cde4b813c7e740a947d030161bcb0660f9",
+              "size": 744
+            },
+            "status": "missing"
+          },
+          {
+            "reference": {
+              "hash": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+              "size": 84
+            },
+            "status": "verified"
+          }
+        ],
+        "plannedStreamsAuthenticated": false,
+        "ownerAvailable": false
+      },
+      "classification": null
+    },
+    {
+      "name": "restartedDataOnlyHistory",
+      "request": {
+        "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+        "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+        "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+        "expectedRevision": 1,
+        "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+      },
+      "receipt": {
+        "request": {
+          "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+          "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+          "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+        },
+        "revision": 3,
+        "phase": "ready",
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "changeCount": 2,
+        "beforeImageBytes": 24,
+        "beforeXattrBytes": 84,
+        "source": {
+          "commandId": "application-review:002b606f-cf57-494b-94ac-75f3177c79d4:3",
+          "eventId": "a1bd4ba9-8753-4b60-8923-510cf0d007cf",
+          "eventSequence": 98,
+          "revision": 3
+        },
+        "duplicate": true,
+        "applicationAvailable": false
+      },
+      "history": {
+        "request": {
+          "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+          "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+          "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+        },
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "operationId": "9ad9cdaf-08db-4cd3-929e-8cb30a1c9026",
+        "revision": 3,
+        "claimCount": 1,
+        "observationCount": 1,
+        "source": {
+          "commandId": "application-journal:002b606f-cf57-494b-94ac-75f3177c79d4:000000003",
+          "eventId": "06e6e48c-5ac5-48bd-b709-8bbdfee4a5b0",
+          "eventSequence": 111,
+          "revision": 3
+        },
+        "outcome": "stopped",
+        "writerReconciliationRequired": true,
+        "stopRequested": true,
+        "canResume": false,
+        "productionAuthorized": false
+      },
+      "steps": {
+        "runId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+        "headRevision": 3,
+        "after": 0,
+        "claimedSteps": 1,
+        "entries": [
+          {
+            "sequence": 0,
+            "claim": {
+              "after": {
+                "bytes": 25,
+                "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                "executable": false,
+                "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+              },
+              "changeIndex": 0,
+              "installedMode": 420,
+              "kind": "stageFile",
+              "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+              "operationId": "9ad9cdaf-08db-4cd3-929e-8cb30a1c9026",
+              "original": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615183
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "parent": {
+                "device": 16777231,
+                "inode": 60615157
+              },
+              "path": "app.txt",
+              "retainedName": ".codeswitch-application-9ad9cdaf08db4cd3929e8cb30a1c9026-000000",
+              "sequence": 0,
+              "staged": null
+            },
+            "observation": {
+              "callbackReturnedSuccess": true,
+              "claim": {
+                "after": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "changeIndex": 0,
+                "installedMode": 420,
+                "kind": "stageFile",
+                "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+                "operationId": "9ad9cdaf-08db-4cd3-929e-8cb30a1c9026",
+                "original": {
+                  "callerAccessibleXattrs": {
+                    "count": 1,
+                    "encodedBytes": 84,
+                    "nameBytes": 20,
+                    "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                    "valueBytes": 11,
+                    "version": 1
+                  },
+                  "fingerprint": {
+                    "bytes": 24,
+                    "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                    "executable": false,
+                    "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                  },
+                  "gid": 20,
+                  "identity": {
+                    "device": 16777231,
+                    "inode": 60615183
+                  },
+                  "mode": 420,
+                  "uid": 501
+                },
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615157
+                },
+                "path": "app.txt",
+                "retainedName": ".codeswitch-application-9ad9cdaf08db4cd3929e8cb30a1c9026-000000",
+                "sequence": 0,
+                "staged": null
+              },
+              "completed": true,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": null,
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": null,
+              "openedDirectoryMetadata": null,
+              "retained": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615328
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "retainedSampled": true,
+              "target": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615183
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "targetSampled": true
+            },
+            "observationPending": false,
+            "issues": []
+          }
+        ],
+        "nextAfter": null,
+        "canResume": false
+      },
+      "inspection": {
+        "receipt": {
+          "request": {
+            "commandId": "002b606f-cf57-494b-94ac-75f3177c79d4",
+            "projectId": "fd5cd1e2-bc26-4cd5-8585-d109e04d9daa",
+            "candidateId": "788404b6-8864-4b3e-800e-bf2ea1a08620",
+            "expectedRevision": 1,
+            "expectedMergeDigest": "451717352b6cf0a88637eacfb52b2e7de850b1b7daef7ada5d6dad15ba5f8ac1"
+          },
+          "revision": 3,
+          "phase": "ready",
+          "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+          "changeCount": 2,
+          "beforeImageBytes": 24,
+          "beforeXattrBytes": 84,
+          "source": {
+            "commandId": "application-review:002b606f-cf57-494b-94ac-75f3177c79d4:3",
+            "eventId": "a1bd4ba9-8753-4b60-8923-510cf0d007cf",
+            "eventSequence": 98,
+            "revision": 3
+          },
+          "duplicate": true,
+          "applicationAvailable": false
+        },
+        "blobs": [
+          {
+            "reference": {
+              "hash": "831ffbc8173b828e89da4a020c23fb776e2a441c0fdb725fb25a5c945c3ca305",
+              "size": 536
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "77532349cfaba09dbcd8faa13bb8fd60bd6aa0bad6d1e3538c0754e1d0bad833",
+              "size": 1304
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "391f796bc3ea649d854373ea203435cde4b813c7e740a947d030161bcb0660f9",
+              "size": 744
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+              "size": 84
+            },
+            "status": "verified"
+          }
+        ],
+        "plannedStreamsAuthenticated": true,
+        "ownerAvailable": false
+      },
+      "classification": {
+        "manifestDigest": "f6df499bab96c98935e991101b76e1bf9d84ac48c60eb5ec344c794abfc1baac",
+        "gitUnchanged": true,
+        "entries": [
+          {
+            "path": "app.txt",
+            "kind": "staged",
+            "target": {
+              "callerAccessibleXattrs": {
+                "version": 1,
+                "count": 1,
+                "nameBytes": 20,
+                "valueBytes": 11,
+                "encodedBytes": 84,
+                "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1"
+              },
+              "identity": {
+                "device": 16777231,
+                "inode": 60615183
+              },
+              "fingerprint": {
+                "gitObjectId": "ff427130018be108727db488eebc14de840222d0",
+                "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                "bytes": 24,
+                "executable": false
+              },
+              "mode": 420,
+              "uid": 501,
+              "gid": 20
+            },
+            "retained": {
+              "callerAccessibleXattrs": {
+                "version": 1,
+                "count": 1,
+                "nameBytes": 20,
+                "valueBytes": 11,
+                "encodedBytes": 84,
+                "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1"
+              },
+              "identity": {
+                "device": 16777231,
+                "inode": 60615328
+              },
+              "fingerprint": {
+                "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534",
+                "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                "bytes": 25,
+                "executable": false
+              },
+              "mode": 420,
+              "uid": 501,
+              "gid": 20
+            }
+          },
+          {
+            "path": "new.bin",
+            "kind": "before",
+            "target": null,
+            "retained": null
+          }
+        ],
+        "canResume": false,
+        "provesEffectExecution": false
+      }
+    },
+    {
+      "name": "completedExchangeAndAdd",
+      "request": {
+        "commandId": "ff79f69e-1dc9-4dd4-ad32-5c7eb8772c9c",
+        "projectId": "1db4873a-22f5-49df-ba59-4a6552d5aa0f",
+        "candidateId": "ec9b72cb-fa43-4ddd-bced-5df870f47439",
+        "expectedRevision": 1,
+        "expectedMergeDigest": "3cc350f2fa418127c4d4d7933ebace8dc867748efa4f84d209f40b145a2fe13a"
+      },
+      "receipt": {
+        "request": {
+          "commandId": "ff79f69e-1dc9-4dd4-ad32-5c7eb8772c9c",
+          "projectId": "1db4873a-22f5-49df-ba59-4a6552d5aa0f",
+          "candidateId": "ec9b72cb-fa43-4ddd-bced-5df870f47439",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "3cc350f2fa418127c4d4d7933ebace8dc867748efa4f84d209f40b145a2fe13a"
+        },
+        "revision": 3,
+        "phase": "ready",
+        "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+        "changeCount": 2,
+        "beforeImageBytes": 24,
+        "beforeXattrBytes": 84,
+        "source": {
+          "commandId": "application-review:ff79f69e-1dc9-4dd4-ad32-5c7eb8772c9c:3",
+          "eventId": "9b10cb76-ac95-4842-b3f4-105e49f4c7f9",
+          "eventSequence": 98,
+          "revision": 3
+        },
+        "duplicate": true,
+        "applicationAvailable": false
+      },
+      "history": {
+        "request": {
+          "commandId": "ff79f69e-1dc9-4dd4-ad32-5c7eb8772c9c",
+          "projectId": "1db4873a-22f5-49df-ba59-4a6552d5aa0f",
+          "candidateId": "ec9b72cb-fa43-4ddd-bced-5df870f47439",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "3cc350f2fa418127c4d4d7933ebace8dc867748efa4f84d209f40b145a2fe13a"
+        },
+        "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+        "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+        "revision": 9,
+        "claimCount": 4,
+        "observationCount": 4,
+        "source": {
+          "commandId": "application-journal:ff79f69e-1dc9-4dd4-ad32-5c7eb8772c9c:000000009",
+          "eventId": "2e87fa1a-d4e1-407f-bade-69237ee02c2b",
+          "eventSequence": 132,
+          "revision": 9
+        },
+        "outcome": "primitiveComplete",
+        "writerReconciliationRequired": false,
+        "stopRequested": false,
+        "canResume": false,
+        "productionAuthorized": false
+      },
+      "steps": {
+        "runId": "ff79f69e-1dc9-4dd4-ad32-5c7eb8772c9c",
+        "headRevision": 9,
+        "after": 0,
+        "claimedSteps": 4,
+        "entries": [
+          {
+            "sequence": 0,
+            "claim": {
+              "after": {
+                "bytes": 25,
+                "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                "executable": false,
+                "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+              },
+              "changeIndex": 0,
+              "installedMode": 420,
+              "kind": "stageFile",
+              "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+              "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+              "original": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615359
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "parent": {
+                "device": 16777231,
+                "inode": 60615333
+              },
+              "path": "app.txt",
+              "retainedName": ".codeswitch-application-fce285b7ffd34696be94077239182f3a-000000",
+              "sequence": 0,
+              "staged": null
+            },
+            "observation": {
+              "callbackReturnedSuccess": true,
+              "claim": {
+                "after": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "changeIndex": 0,
+                "installedMode": 420,
+                "kind": "stageFile",
+                "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+                "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+                "original": {
+                  "callerAccessibleXattrs": {
+                    "count": 1,
+                    "encodedBytes": 84,
+                    "nameBytes": 20,
+                    "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                    "valueBytes": 11,
+                    "version": 1
+                  },
+                  "fingerprint": {
+                    "bytes": 24,
+                    "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                    "executable": false,
+                    "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                  },
+                  "gid": 20,
+                  "identity": {
+                    "device": 16777231,
+                    "inode": 60615359
+                  },
+                  "mode": 420,
+                  "uid": 501
+                },
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615333
+                },
+                "path": "app.txt",
+                "retainedName": ".codeswitch-application-fce285b7ffd34696be94077239182f3a-000000",
+                "sequence": 0,
+                "staged": null
+              },
+              "completed": true,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": null,
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": null,
+              "openedDirectoryMetadata": null,
+              "retained": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615503
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "retainedSampled": true,
+              "target": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615359
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "targetSampled": true
+            },
+            "observationPending": false,
+            "issues": []
+          },
+          {
+            "sequence": 1,
+            "claim": {
+              "after": {
+                "bytes": 25,
+                "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                "executable": false,
+                "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+              },
+              "changeIndex": 0,
+              "installedMode": 420,
+              "kind": "exchange",
+              "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+              "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+              "original": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615359
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "parent": {
+                "device": 16777231,
+                "inode": 60615333
+              },
+              "path": "app.txt",
+              "retainedName": ".codeswitch-application-fce285b7ffd34696be94077239182f3a-000000",
+              "sequence": 1,
+              "staged": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615503
+                },
+                "mode": 420,
+                "uid": 501
+              }
+            },
+            "observation": {
+              "callbackReturnedSuccess": true,
+              "claim": {
+                "after": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "changeIndex": 0,
+                "installedMode": 420,
+                "kind": "exchange",
+                "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+                "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+                "original": {
+                  "callerAccessibleXattrs": {
+                    "count": 1,
+                    "encodedBytes": 84,
+                    "nameBytes": 20,
+                    "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                    "valueBytes": 11,
+                    "version": 1
+                  },
+                  "fingerprint": {
+                    "bytes": 24,
+                    "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                    "executable": false,
+                    "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                  },
+                  "gid": 20,
+                  "identity": {
+                    "device": 16777231,
+                    "inode": 60615359
+                  },
+                  "mode": 420,
+                  "uid": 501
+                },
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615333
+                },
+                "path": "app.txt",
+                "retainedName": ".codeswitch-application-fce285b7ffd34696be94077239182f3a-000000",
+                "sequence": 1,
+                "staged": {
+                  "callerAccessibleXattrs": {
+                    "count": 1,
+                    "encodedBytes": 84,
+                    "nameBytes": 20,
+                    "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                    "valueBytes": 11,
+                    "version": 1
+                  },
+                  "fingerprint": {
+                    "bytes": 25,
+                    "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                    "executable": false,
+                    "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                  },
+                  "gid": 20,
+                  "identity": {
+                    "device": 16777231,
+                    "inode": 60615503
+                  },
+                  "mode": 420,
+                  "uid": 501
+                }
+              },
+              "completed": true,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": null,
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": null,
+              "openedDirectoryMetadata": null,
+              "retained": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615359
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "retainedSampled": true,
+              "target": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615503
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "targetSampled": true
+            },
+            "observationPending": false,
+            "issues": []
+          },
+          {
+            "sequence": 2,
+            "claim": {
+              "after": {
+                "bytes": 3,
+                "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                "executable": false,
+                "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+              },
+              "changeIndex": 1,
+              "installedMode": 420,
+              "kind": "stageFile",
+              "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+              "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+              "original": null,
+              "parent": {
+                "device": 16777231,
+                "inode": 60615333
+              },
+              "path": "new.bin",
+              "retainedName": ".codeswitch-application-fce285b7ffd34696be94077239182f3a-000001",
+              "sequence": 2,
+              "staged": null
+            },
+            "observation": {
+              "callbackReturnedSuccess": true,
+              "claim": {
+                "after": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "changeIndex": 1,
+                "installedMode": 420,
+                "kind": "stageFile",
+                "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+                "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+                "original": null,
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615333
+                },
+                "path": "new.bin",
+                "retainedName": ".codeswitch-application-fce285b7ffd34696be94077239182f3a-000001",
+                "sequence": 2,
+                "staged": null
+              },
+              "completed": true,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": null,
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": null,
+              "openedDirectoryMetadata": null,
+              "retained": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615506
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "retainedSampled": true,
+              "target": null,
+              "targetSampled": true
+            },
+            "observationPending": false,
+            "issues": []
+          },
+          {
+            "sequence": 3,
+            "claim": {
+              "after": {
+                "bytes": 3,
+                "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                "executable": false,
+                "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+              },
+              "changeIndex": 1,
+              "installedMode": 420,
+              "kind": "add",
+              "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+              "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+              "original": null,
+              "parent": {
+                "device": 16777231,
+                "inode": 60615333
+              },
+              "path": "new.bin",
+              "retainedName": ".codeswitch-application-fce285b7ffd34696be94077239182f3a-000001",
+              "sequence": 3,
+              "staged": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615506
+                },
+                "mode": 420,
+                "uid": 501
+              }
+            },
+            "observation": {
+              "callbackReturnedSuccess": true,
+              "claim": {
+                "after": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "changeIndex": 1,
+                "installedMode": 420,
+                "kind": "add",
+                "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+                "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+                "original": null,
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615333
+                },
+                "path": "new.bin",
+                "retainedName": ".codeswitch-application-fce285b7ffd34696be94077239182f3a-000001",
+                "sequence": 3,
+                "staged": {
+                  "callerAccessibleXattrs": {
+                    "count": 1,
+                    "encodedBytes": 84,
+                    "nameBytes": 20,
+                    "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                    "valueBytes": 11,
+                    "version": 1
+                  },
+                  "fingerprint": {
+                    "bytes": 3,
+                    "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                    "executable": false,
+                    "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                  },
+                  "gid": 20,
+                  "identity": {
+                    "device": 16777231,
+                    "inode": 60615506
+                  },
+                  "mode": 420,
+                  "uid": 501
+                }
+              },
+              "completed": true,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": null,
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": null,
+              "openedDirectoryMetadata": null,
+              "retained": null,
+              "retainedSampled": true,
+              "target": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615506
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "targetSampled": true
+            },
+            "observationPending": false,
+            "issues": []
+          }
+        ],
+        "nextAfter": null,
+        "canResume": false
+      },
+      "inspection": {
+        "receipt": {
+          "request": {
+            "commandId": "ff79f69e-1dc9-4dd4-ad32-5c7eb8772c9c",
+            "projectId": "1db4873a-22f5-49df-ba59-4a6552d5aa0f",
+            "candidateId": "ec9b72cb-fa43-4ddd-bced-5df870f47439",
+            "expectedRevision": 1,
+            "expectedMergeDigest": "3cc350f2fa418127c4d4d7933ebace8dc867748efa4f84d209f40b145a2fe13a"
+          },
+          "revision": 3,
+          "phase": "ready",
+          "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+          "changeCount": 2,
+          "beforeImageBytes": 24,
+          "beforeXattrBytes": 84,
+          "source": {
+            "commandId": "application-review:ff79f69e-1dc9-4dd4-ad32-5c7eb8772c9c:3",
+            "eventId": "9b10cb76-ac95-4842-b3f4-105e49f4c7f9",
+            "eventSequence": 98,
+            "revision": 3
+          },
+          "duplicate": true,
+          "applicationAvailable": false
+        },
+        "blobs": [
+          {
+            "reference": {
+              "hash": "df45fe1893a162c13ff1e91c20a942bec5e87e9393cd64274aa48010f6d558f2",
+              "size": 536
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "c45b5f706f3c218653259ab59ca190a403e321dd2504a50394991df61cb25fd2",
+              "size": 1304
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "0da87b4f77c3e37b6f1e5ba3d63fda619467dc7ad57e98de2e839ab9bc42c13b",
+              "size": 744
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+              "size": 84
+            },
+            "status": "verified"
+          }
+        ],
+        "plannedStreamsAuthenticated": true,
+        "ownerAvailable": false
+      },
+      "classification": {
+        "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+        "gitUnchanged": true,
+        "entries": [
+          {
+            "path": "app.txt",
+            "kind": "after",
+            "target": {
+              "callerAccessibleXattrs": {
+                "version": 1,
+                "count": 1,
+                "nameBytes": 20,
+                "valueBytes": 11,
+                "encodedBytes": 84,
+                "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1"
+              },
+              "identity": {
+                "device": 16777231,
+                "inode": 60615503
+              },
+              "fingerprint": {
+                "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534",
+                "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                "bytes": 25,
+                "executable": false
+              },
+              "mode": 420,
+              "uid": 501,
+              "gid": 20
+            },
+            "retained": {
+              "callerAccessibleXattrs": {
+                "version": 1,
+                "count": 1,
+                "nameBytes": 20,
+                "valueBytes": 11,
+                "encodedBytes": 84,
+                "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1"
+              },
+              "identity": {
+                "device": 16777231,
+                "inode": 60615359
+              },
+              "fingerprint": {
+                "gitObjectId": "ff427130018be108727db488eebc14de840222d0",
+                "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                "bytes": 24,
+                "executable": false
+              },
+              "mode": 420,
+              "uid": 501,
+              "gid": 20
+            }
+          },
+          {
+            "path": "new.bin",
+            "kind": "unknown",
+            "target": {
+              "callerAccessibleXattrs": {
+                "version": 1,
+                "count": 1,
+                "nameBytes": 20,
+                "valueBytes": 11,
+                "encodedBytes": 84,
+                "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1"
+              },
+              "identity": {
+                "device": 16777231,
+                "inode": 60615506
+              },
+              "fingerprint": {
+                "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92",
+                "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                "bytes": 3,
+                "executable": false
+              },
+              "mode": 420,
+              "uid": 501,
+              "gid": 20
+            },
+            "retained": null
+          }
+        ],
+        "canResume": false,
+        "provesEffectExecution": false
+      }
+    },
+    {
+      "name": "olderUnverifiableSlot",
+      "request": {
+        "commandId": "ff79f69e-1dc9-4dd4-ad32-5c7eb8772c9c",
+        "projectId": "1db4873a-22f5-49df-ba59-4a6552d5aa0f",
+        "candidateId": "ec9b72cb-fa43-4ddd-bced-5df870f47439",
+        "expectedRevision": 1,
+        "expectedMergeDigest": "3cc350f2fa418127c4d4d7933ebace8dc867748efa4f84d209f40b145a2fe13a"
+      },
+      "receipt": {
+        "request": {
+          "commandId": "ff79f69e-1dc9-4dd4-ad32-5c7eb8772c9c",
+          "projectId": "1db4873a-22f5-49df-ba59-4a6552d5aa0f",
+          "candidateId": "ec9b72cb-fa43-4ddd-bced-5df870f47439",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "3cc350f2fa418127c4d4d7933ebace8dc867748efa4f84d209f40b145a2fe13a"
+        },
+        "revision": 3,
+        "phase": "ready",
+        "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+        "changeCount": 2,
+        "beforeImageBytes": 24,
+        "beforeXattrBytes": 84,
+        "source": {
+          "commandId": "application-review:ff79f69e-1dc9-4dd4-ad32-5c7eb8772c9c:3",
+          "eventId": "9b10cb76-ac95-4842-b3f4-105e49f4c7f9",
+          "eventSequence": 98,
+          "revision": 3
+        },
+        "duplicate": true,
+        "applicationAvailable": false
+      },
+      "history": {
+        "request": {
+          "commandId": "ff79f69e-1dc9-4dd4-ad32-5c7eb8772c9c",
+          "projectId": "1db4873a-22f5-49df-ba59-4a6552d5aa0f",
+          "candidateId": "ec9b72cb-fa43-4ddd-bced-5df870f47439",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "3cc350f2fa418127c4d4d7933ebace8dc867748efa4f84d209f40b145a2fe13a"
+        },
+        "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+        "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+        "revision": 9,
+        "claimCount": 4,
+        "observationCount": 4,
+        "source": {
+          "commandId": "application-journal:ff79f69e-1dc9-4dd4-ad32-5c7eb8772c9c:000000009",
+          "eventId": "2e87fa1a-d4e1-407f-bade-69237ee02c2b",
+          "eventSequence": 132,
+          "revision": 9
+        },
+        "outcome": "primitiveComplete",
+        "writerReconciliationRequired": false,
+        "stopRequested": false,
+        "canResume": false,
+        "productionAuthorized": false
+      },
+      "steps": {
+        "runId": "ff79f69e-1dc9-4dd4-ad32-5c7eb8772c9c",
+        "headRevision": 9,
+        "after": 0,
+        "claimedSteps": 4,
+        "entries": [
+          {
+            "sequence": 0,
+            "claim": null,
+            "observation": null,
+            "observationPending": false,
+            "issues": [
+              "unverifiableClaim",
+              "unverifiableObservation"
+            ]
+          },
+          {
+            "sequence": 1,
+            "claim": {
+              "after": {
+                "bytes": 25,
+                "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                "executable": false,
+                "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+              },
+              "changeIndex": 0,
+              "installedMode": 420,
+              "kind": "exchange",
+              "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+              "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+              "original": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615359
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "parent": {
+                "device": 16777231,
+                "inode": 60615333
+              },
+              "path": "app.txt",
+              "retainedName": ".codeswitch-application-fce285b7ffd34696be94077239182f3a-000000",
+              "sequence": 1,
+              "staged": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615503
+                },
+                "mode": 420,
+                "uid": 501
+              }
+            },
+            "observation": {
+              "callbackReturnedSuccess": true,
+              "claim": {
+                "after": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "changeIndex": 0,
+                "installedMode": 420,
+                "kind": "exchange",
+                "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+                "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+                "original": {
+                  "callerAccessibleXattrs": {
+                    "count": 1,
+                    "encodedBytes": 84,
+                    "nameBytes": 20,
+                    "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                    "valueBytes": 11,
+                    "version": 1
+                  },
+                  "fingerprint": {
+                    "bytes": 24,
+                    "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                    "executable": false,
+                    "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                  },
+                  "gid": 20,
+                  "identity": {
+                    "device": 16777231,
+                    "inode": 60615359
+                  },
+                  "mode": 420,
+                  "uid": 501
+                },
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615333
+                },
+                "path": "app.txt",
+                "retainedName": ".codeswitch-application-fce285b7ffd34696be94077239182f3a-000000",
+                "sequence": 1,
+                "staged": {
+                  "callerAccessibleXattrs": {
+                    "count": 1,
+                    "encodedBytes": 84,
+                    "nameBytes": 20,
+                    "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                    "valueBytes": 11,
+                    "version": 1
+                  },
+                  "fingerprint": {
+                    "bytes": 25,
+                    "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                    "executable": false,
+                    "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                  },
+                  "gid": 20,
+                  "identity": {
+                    "device": 16777231,
+                    "inode": 60615503
+                  },
+                  "mode": 420,
+                  "uid": 501
+                }
+              },
+              "completed": true,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": null,
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": null,
+              "openedDirectoryMetadata": null,
+              "retained": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615359
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "retainedSampled": true,
+              "target": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615503
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "targetSampled": true
+            },
+            "observationPending": false,
+            "issues": []
+          },
+          {
+            "sequence": 2,
+            "claim": {
+              "after": {
+                "bytes": 3,
+                "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                "executable": false,
+                "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+              },
+              "changeIndex": 1,
+              "installedMode": 420,
+              "kind": "stageFile",
+              "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+              "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+              "original": null,
+              "parent": {
+                "device": 16777231,
+                "inode": 60615333
+              },
+              "path": "new.bin",
+              "retainedName": ".codeswitch-application-fce285b7ffd34696be94077239182f3a-000001",
+              "sequence": 2,
+              "staged": null
+            },
+            "observation": {
+              "callbackReturnedSuccess": true,
+              "claim": {
+                "after": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "changeIndex": 1,
+                "installedMode": 420,
+                "kind": "stageFile",
+                "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+                "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+                "original": null,
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615333
+                },
+                "path": "new.bin",
+                "retainedName": ".codeswitch-application-fce285b7ffd34696be94077239182f3a-000001",
+                "sequence": 2,
+                "staged": null
+              },
+              "completed": true,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": null,
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": null,
+              "openedDirectoryMetadata": null,
+              "retained": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615506
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "retainedSampled": true,
+              "target": null,
+              "targetSampled": true
+            },
+            "observationPending": false,
+            "issues": []
+          },
+          {
+            "sequence": 3,
+            "claim": {
+              "after": {
+                "bytes": 3,
+                "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                "executable": false,
+                "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+              },
+              "changeIndex": 1,
+              "installedMode": 420,
+              "kind": "add",
+              "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+              "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+              "original": null,
+              "parent": {
+                "device": 16777231,
+                "inode": 60615333
+              },
+              "path": "new.bin",
+              "retainedName": ".codeswitch-application-fce285b7ffd34696be94077239182f3a-000001",
+              "sequence": 3,
+              "staged": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615506
+                },
+                "mode": 420,
+                "uid": 501
+              }
+            },
+            "observation": {
+              "callbackReturnedSuccess": true,
+              "claim": {
+                "after": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "changeIndex": 1,
+                "installedMode": 420,
+                "kind": "add",
+                "manifestDigest": "746dac36fc0a3d7133e5d6f4d1f88d0900db0ff698577943b3f7accfcc5f38bf",
+                "operationId": "fce285b7-ffd3-4696-be94-077239182f3a",
+                "original": null,
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615333
+                },
+                "path": "new.bin",
+                "retainedName": ".codeswitch-application-fce285b7ffd34696be94077239182f3a-000001",
+                "sequence": 3,
+                "staged": {
+                  "callerAccessibleXattrs": {
+                    "count": 1,
+                    "encodedBytes": 84,
+                    "nameBytes": 20,
+                    "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                    "valueBytes": 11,
+                    "version": 1
+                  },
+                  "fingerprint": {
+                    "bytes": 3,
+                    "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                    "executable": false,
+                    "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                  },
+                  "gid": 20,
+                  "identity": {
+                    "device": 16777231,
+                    "inode": 60615506
+                  },
+                  "mode": 420,
+                  "uid": 501
+                }
+              },
+              "completed": true,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": null,
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": null,
+              "openedDirectoryMetadata": null,
+              "retained": null,
+              "retainedSampled": true,
+              "target": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615506
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "targetSampled": true
+            },
+            "observationPending": false,
+            "issues": []
+          }
+        ],
+        "nextAfter": null,
+        "canResume": false
+      },
+      "inspection": null,
+      "classification": null
+    },
+    {
+      "name": "completedDisplaceAndParents",
+      "request": {
+        "commandId": "ac2a420e-a85d-4284-be9d-b4a7395a229b",
+        "projectId": "a19d954b-a977-41df-a5e7-9a53cd961a76",
+        "candidateId": "60fbe566-28f1-4494-a9e6-1f4915e4ec4b",
+        "expectedRevision": 1,
+        "expectedMergeDigest": "73fe87967c68598870624c27ec88892445ee6413f723c14d49e89a9e5f156839"
+      },
+      "receipt": {
+        "request": {
+          "commandId": "ac2a420e-a85d-4284-be9d-b4a7395a229b",
+          "projectId": "a19d954b-a977-41df-a5e7-9a53cd961a76",
+          "candidateId": "60fbe566-28f1-4494-a9e6-1f4915e4ec4b",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "73fe87967c68598870624c27ec88892445ee6413f723c14d49e89a9e5f156839"
+        },
+        "revision": 3,
+        "phase": "ready",
+        "manifestDigest": "c6925dc42edc40d113079d214b7cc697be441acdbccf33c4c0f0ad318d7ea1db",
+        "changeCount": 2,
+        "beforeImageBytes": 24,
+        "beforeXattrBytes": 84,
+        "source": {
+          "commandId": "application-review:ac2a420e-a85d-4284-be9d-b4a7395a229b:3",
+          "eventId": "daa2320e-b334-49f7-92f3-2f0c77de85cf",
+          "eventSequence": 98,
+          "revision": 3
+        },
+        "duplicate": true,
+        "applicationAvailable": false
+      },
+      "history": {
+        "request": {
+          "commandId": "ac2a420e-a85d-4284-be9d-b4a7395a229b",
+          "projectId": "a19d954b-a977-41df-a5e7-9a53cd961a76",
+          "candidateId": "60fbe566-28f1-4494-a9e6-1f4915e4ec4b",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "73fe87967c68598870624c27ec88892445ee6413f723c14d49e89a9e5f156839"
+        },
+        "manifestDigest": "c6925dc42edc40d113079d214b7cc697be441acdbccf33c4c0f0ad318d7ea1db",
+        "operationId": "c2634f3e-1e3c-487e-90eb-c78f4c59117e",
+        "revision": 11,
+        "claimCount": 5,
+        "observationCount": 5,
+        "source": {
+          "commandId": "application-journal:ac2a420e-a85d-4284-be9d-b4a7395a229b:000000011",
+          "eventId": "adfba0d9-7035-4d29-a30c-42f2cb595928",
+          "eventSequence": 140,
+          "revision": 11
+        },
+        "outcome": "primitiveComplete",
+        "writerReconciliationRequired": false,
+        "stopRequested": false,
+        "canResume": false,
+        "productionAuthorized": false
+      },
+      "steps": {
+        "runId": "ac2a420e-a85d-4284-be9d-b4a7395a229b",
+        "headRevision": 11,
+        "after": 0,
+        "claimedSteps": 5,
+        "entries": [
+          {
+            "sequence": 0,
+            "claim": {
+              "after": null,
+              "changeIndex": 0,
+              "installedMode": null,
+              "kind": "displace",
+              "manifestDigest": "c6925dc42edc40d113079d214b7cc697be441acdbccf33c4c0f0ad318d7ea1db",
+              "operationId": "c2634f3e-1e3c-487e-90eb-c78f4c59117e",
+              "original": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615536
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "parent": {
+                "device": 16777231,
+                "inode": 60615510
+              },
+              "path": "app.txt",
+              "retainedName": ".codeswitch-application-c2634f3e1e3c487e90ebc78f4c59117e-000000",
+              "sequence": 0,
+              "staged": null
+            },
+            "observation": {
+              "callbackReturnedSuccess": true,
+              "claim": {
+                "after": null,
+                "changeIndex": 0,
+                "installedMode": null,
+                "kind": "displace",
+                "manifestDigest": "c6925dc42edc40d113079d214b7cc697be441acdbccf33c4c0f0ad318d7ea1db",
+                "operationId": "c2634f3e-1e3c-487e-90eb-c78f4c59117e",
+                "original": {
+                  "callerAccessibleXattrs": {
+                    "count": 1,
+                    "encodedBytes": 84,
+                    "nameBytes": 20,
+                    "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                    "valueBytes": 11,
+                    "version": 1
+                  },
+                  "fingerprint": {
+                    "bytes": 24,
+                    "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                    "executable": false,
+                    "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                  },
+                  "gid": 20,
+                  "identity": {
+                    "device": 16777231,
+                    "inode": 60615536
+                  },
+                  "mode": 420,
+                  "uid": 501
+                },
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615510
+                },
+                "path": "app.txt",
+                "retainedName": ".codeswitch-application-c2634f3e1e3c487e90ebc78f4c59117e-000000",
+                "sequence": 0,
+                "staged": null
+              },
+              "completed": true,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": null,
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": null,
+              "openedDirectoryMetadata": null,
+              "retained": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615536
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "retainedSampled": true,
+              "target": null,
+              "targetSampled": true
+            },
+            "observationPending": false,
+            "issues": []
+          },
+          {
+            "sequence": 1,
+            "claim": {
+              "after": {
+                "bytes": 3,
+                "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                "executable": false,
+                "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+              },
+              "changeIndex": 1,
+              "installedMode": 420,
+              "kind": "createParent",
+              "manifestDigest": "c6925dc42edc40d113079d214b7cc697be441acdbccf33c4c0f0ad318d7ea1db",
+              "operationId": "c2634f3e-1e3c-487e-90eb-c78f4c59117e",
+              "original": null,
+              "parent": {
+                "device": 16777231,
+                "inode": 60615510
+              },
+              "path": "nested",
+              "retainedName": null,
+              "sequence": 1,
+              "staged": null
+            },
+            "observation": {
+              "callbackReturnedSuccess": true,
+              "claim": {
+                "after": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "changeIndex": 1,
+                "installedMode": 420,
+                "kind": "createParent",
+                "manifestDigest": "c6925dc42edc40d113079d214b7cc697be441acdbccf33c4c0f0ad318d7ea1db",
+                "operationId": "c2634f3e-1e3c-487e-90eb-c78f4c59117e",
+                "original": null,
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615510
+                },
+                "path": "nested",
+                "retainedName": null,
+                "sequence": 1,
+                "staged": null
+              },
+              "completed": true,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": null,
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": {
+                "device": 16777231,
+                "inode": 60615684
+              },
+              "openedDirectoryMetadata": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615684
+                },
+                "mode": 493,
+                "uid": 501
+              },
+              "retained": null,
+              "retainedSampled": false,
+              "target": null,
+              "targetSampled": false
+            },
+            "observationPending": false,
+            "issues": []
+          },
+          {
+            "sequence": 2,
+            "claim": {
+              "after": {
+                "bytes": 3,
+                "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                "executable": false,
+                "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+              },
+              "changeIndex": 1,
+              "installedMode": 420,
+              "kind": "createParent",
+              "manifestDigest": "c6925dc42edc40d113079d214b7cc697be441acdbccf33c4c0f0ad318d7ea1db",
+              "operationId": "c2634f3e-1e3c-487e-90eb-c78f4c59117e",
+              "original": null,
+              "parent": {
+                "device": 16777231,
+                "inode": 60615684
+              },
+              "path": "nested/deeper",
+              "retainedName": null,
+              "sequence": 2,
+              "staged": null
+            },
+            "observation": {
+              "callbackReturnedSuccess": true,
+              "claim": {
+                "after": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "changeIndex": 1,
+                "installedMode": 420,
+                "kind": "createParent",
+                "manifestDigest": "c6925dc42edc40d113079d214b7cc697be441acdbccf33c4c0f0ad318d7ea1db",
+                "operationId": "c2634f3e-1e3c-487e-90eb-c78f4c59117e",
+                "original": null,
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615684
+                },
+                "path": "nested/deeper",
+                "retainedName": null,
+                "sequence": 2,
+                "staged": null
+              },
+              "completed": true,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": null,
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": {
+                "device": 16777231,
+                "inode": 60615685
+              },
+              "openedDirectoryMetadata": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615685
+                },
+                "mode": 493,
+                "uid": 501
+              },
+              "retained": null,
+              "retainedSampled": false,
+              "target": null,
+              "targetSampled": false
+            },
+            "observationPending": false,
+            "issues": []
+          },
+          {
+            "sequence": 3,
+            "claim": {
+              "after": {
+                "bytes": 3,
+                "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                "executable": false,
+                "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+              },
+              "changeIndex": 1,
+              "installedMode": 420,
+              "kind": "stageFile",
+              "manifestDigest": "c6925dc42edc40d113079d214b7cc697be441acdbccf33c4c0f0ad318d7ea1db",
+              "operationId": "c2634f3e-1e3c-487e-90eb-c78f4c59117e",
+              "original": null,
+              "parent": {
+                "device": 16777231,
+                "inode": 60615685
+              },
+              "path": "nested/deeper/new.bin",
+              "retainedName": ".codeswitch-application-c2634f3e1e3c487e90ebc78f4c59117e-000001",
+              "sequence": 3,
+              "staged": null
+            },
+            "observation": {
+              "callbackReturnedSuccess": true,
+              "claim": {
+                "after": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "changeIndex": 1,
+                "installedMode": 420,
+                "kind": "stageFile",
+                "manifestDigest": "c6925dc42edc40d113079d214b7cc697be441acdbccf33c4c0f0ad318d7ea1db",
+                "operationId": "c2634f3e-1e3c-487e-90eb-c78f4c59117e",
+                "original": null,
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615685
+                },
+                "path": "nested/deeper/new.bin",
+                "retainedName": ".codeswitch-application-c2634f3e1e3c487e90ebc78f4c59117e-000001",
+                "sequence": 3,
+                "staged": null
+              },
+              "completed": true,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": null,
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": null,
+              "openedDirectoryMetadata": null,
+              "retained": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615686
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "retainedSampled": true,
+              "target": null,
+              "targetSampled": true
+            },
+            "observationPending": false,
+            "issues": []
+          },
+          {
+            "sequence": 4,
+            "claim": {
+              "after": {
+                "bytes": 3,
+                "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                "executable": false,
+                "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+              },
+              "changeIndex": 1,
+              "installedMode": 420,
+              "kind": "add",
+              "manifestDigest": "c6925dc42edc40d113079d214b7cc697be441acdbccf33c4c0f0ad318d7ea1db",
+              "operationId": "c2634f3e-1e3c-487e-90eb-c78f4c59117e",
+              "original": null,
+              "parent": {
+                "device": 16777231,
+                "inode": 60615685
+              },
+              "path": "nested/deeper/new.bin",
+              "retainedName": ".codeswitch-application-c2634f3e1e3c487e90ebc78f4c59117e-000001",
+              "sequence": 4,
+              "staged": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615686
+                },
+                "mode": 420,
+                "uid": 501
+              }
+            },
+            "observation": {
+              "callbackReturnedSuccess": true,
+              "claim": {
+                "after": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "changeIndex": 1,
+                "installedMode": 420,
+                "kind": "add",
+                "manifestDigest": "c6925dc42edc40d113079d214b7cc697be441acdbccf33c4c0f0ad318d7ea1db",
+                "operationId": "c2634f3e-1e3c-487e-90eb-c78f4c59117e",
+                "original": null,
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615685
+                },
+                "path": "nested/deeper/new.bin",
+                "retainedName": ".codeswitch-application-c2634f3e1e3c487e90ebc78f4c59117e-000001",
+                "sequence": 4,
+                "staged": {
+                  "callerAccessibleXattrs": {
+                    "count": 1,
+                    "encodedBytes": 84,
+                    "nameBytes": 20,
+                    "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                    "valueBytes": 11,
+                    "version": 1
+                  },
+                  "fingerprint": {
+                    "bytes": 3,
+                    "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                    "executable": false,
+                    "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                  },
+                  "gid": 20,
+                  "identity": {
+                    "device": 16777231,
+                    "inode": 60615686
+                  },
+                  "mode": 420,
+                  "uid": 501
+                }
+              },
+              "completed": true,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": null,
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": null,
+              "openedDirectoryMetadata": null,
+              "retained": null,
+              "retainedSampled": true,
+              "target": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 3,
+                  "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                  "executable": false,
+                  "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615686
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "targetSampled": true
+            },
+            "observationPending": false,
+            "issues": []
+          }
+        ],
+        "nextAfter": null,
+        "canResume": false
+      },
+      "inspection": {
+        "receipt": {
+          "request": {
+            "commandId": "ac2a420e-a85d-4284-be9d-b4a7395a229b",
+            "projectId": "a19d954b-a977-41df-a5e7-9a53cd961a76",
+            "candidateId": "60fbe566-28f1-4494-a9e6-1f4915e4ec4b",
+            "expectedRevision": 1,
+            "expectedMergeDigest": "73fe87967c68598870624c27ec88892445ee6413f723c14d49e89a9e5f156839"
+          },
+          "revision": 3,
+          "phase": "ready",
+          "manifestDigest": "c6925dc42edc40d113079d214b7cc697be441acdbccf33c4c0f0ad318d7ea1db",
+          "changeCount": 2,
+          "beforeImageBytes": 24,
+          "beforeXattrBytes": 84,
+          "source": {
+            "commandId": "application-review:ac2a420e-a85d-4284-be9d-b4a7395a229b:3",
+            "eventId": "daa2320e-b334-49f7-92f3-2f0c77de85cf",
+            "eventSequence": 98,
+            "revision": 3
+          },
+          "duplicate": true,
+          "applicationAvailable": false
+        },
+        "blobs": [
+          {
+            "reference": {
+              "hash": "64a26705f48fc04b058ff60e2465a257ecffa4f5d63e7ffdc44cd61d738b6c04",
+              "size": 536
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "c6410c2d536fc15a8f9a03d5e8b0a8bff03be18b99f266570ba0a06ff3042660",
+              "size": 1302
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "82842bc5461f41d852b38691f3c8eca2599c6ccfa8f9536030a66588fd220ca4",
+              "size": 693
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+              "size": 84
+            },
+            "status": "verified"
+          }
+        ],
+        "plannedStreamsAuthenticated": true,
+        "ownerAvailable": false
+      },
+      "classification": {
+        "manifestDigest": "c6925dc42edc40d113079d214b7cc697be441acdbccf33c4c0f0ad318d7ea1db",
+        "gitUnchanged": true,
+        "entries": [
+          {
+            "path": "app.txt",
+            "kind": "displaced",
+            "target": null,
+            "retained": {
+              "callerAccessibleXattrs": {
+                "version": 1,
+                "count": 1,
+                "nameBytes": 20,
+                "valueBytes": 11,
+                "encodedBytes": 84,
+                "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1"
+              },
+              "identity": {
+                "device": 16777231,
+                "inode": 60615536
+              },
+              "fingerprint": {
+                "gitObjectId": "ff427130018be108727db488eebc14de840222d0",
+                "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                "bytes": 24,
+                "executable": false
+              },
+              "mode": 420,
+              "uid": 501,
+              "gid": 20
+            }
+          },
+          {
+            "path": "nested/deeper/new.bin",
+            "kind": "unknown",
+            "target": {
+              "callerAccessibleXattrs": {
+                "version": 1,
+                "count": 1,
+                "nameBytes": 20,
+                "valueBytes": 11,
+                "encodedBytes": 84,
+                "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1"
+              },
+              "identity": {
+                "device": 16777231,
+                "inode": 60615686
+              },
+              "fingerprint": {
+                "gitObjectId": "506cd141ad4a679eee22d6a21dd267cca5734b92",
+                "contentHash": "712450d3c4a79eea9509e75dc1dacdeff58034df538536cfae2da882bd8a0c50",
+                "bytes": 3,
+                "executable": false
+              },
+              "mode": 420,
+              "uid": 501,
+              "gid": 20
+            },
+            "retained": null
+          }
+        ],
+        "canResume": false,
+        "provesEffectExecution": false
+      }
+    },
+    {
+      "name": "enteredCallbackUncertainty",
+      "request": {
+        "commandId": "7a0e9c86-cdfe-4d3b-9f46-fe01e13fed7a",
+        "projectId": "adc6f7f2-2795-4062-850b-67e731280220",
+        "candidateId": "865da950-2cb8-453d-8264-80687332bee1",
+        "expectedRevision": 1,
+        "expectedMergeDigest": "8e9f44ab0369dea2df113f6682a30d842b3ecf402e6a684706490a8117addf89"
+      },
+      "receipt": {
+        "request": {
+          "commandId": "7a0e9c86-cdfe-4d3b-9f46-fe01e13fed7a",
+          "projectId": "adc6f7f2-2795-4062-850b-67e731280220",
+          "candidateId": "865da950-2cb8-453d-8264-80687332bee1",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "8e9f44ab0369dea2df113f6682a30d842b3ecf402e6a684706490a8117addf89"
+        },
+        "revision": 3,
+        "phase": "ready",
+        "manifestDigest": "34391df1e8bcf193680c00e14e265cccc3ac9aca2fd0b1a7811c31e7afc1d3ab",
+        "changeCount": 2,
+        "beforeImageBytes": 24,
+        "beforeXattrBytes": 84,
+        "source": {
+          "commandId": "application-review:7a0e9c86-cdfe-4d3b-9f46-fe01e13fed7a:3",
+          "eventId": "1c37d7ce-6831-43ed-8bb1-5e7dff27c387",
+          "eventSequence": 98,
+          "revision": 3
+        },
+        "duplicate": true,
+        "applicationAvailable": false
+      },
+      "history": {
+        "request": {
+          "commandId": "7a0e9c86-cdfe-4d3b-9f46-fe01e13fed7a",
+          "projectId": "adc6f7f2-2795-4062-850b-67e731280220",
+          "candidateId": "865da950-2cb8-453d-8264-80687332bee1",
+          "expectedRevision": 1,
+          "expectedMergeDigest": "8e9f44ab0369dea2df113f6682a30d842b3ecf402e6a684706490a8117addf89"
+        },
+        "manifestDigest": "34391df1e8bcf193680c00e14e265cccc3ac9aca2fd0b1a7811c31e7afc1d3ab",
+        "operationId": "43bbe6f3-4c1a-472e-a617-7b88d3de10db",
+        "revision": 3,
+        "claimCount": 1,
+        "observationCount": 1,
+        "source": {
+          "commandId": "application-journal:7a0e9c86-cdfe-4d3b-9f46-fe01e13fed7a:000000003",
+          "eventId": "ae2673f9-5f8e-4691-8382-49d8dd415d1c",
+          "eventSequence": 108,
+          "revision": 3
+        },
+        "outcome": "reconciliationRequired",
+        "writerReconciliationRequired": true,
+        "stopRequested": false,
+        "canResume": false,
+        "productionAuthorized": false
+      },
+      "steps": {
+        "runId": "7a0e9c86-cdfe-4d3b-9f46-fe01e13fed7a",
+        "headRevision": 3,
+        "after": 0,
+        "claimedSteps": 1,
+        "entries": [
+          {
+            "sequence": 0,
+            "claim": {
+              "after": {
+                "bytes": 25,
+                "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                "executable": false,
+                "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+              },
+              "changeIndex": 0,
+              "installedMode": 420,
+              "kind": "stageFile",
+              "manifestDigest": "34391df1e8bcf193680c00e14e265cccc3ac9aca2fd0b1a7811c31e7afc1d3ab",
+              "operationId": "43bbe6f3-4c1a-472e-a617-7b88d3de10db",
+              "original": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615714
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "parent": {
+                "device": 16777231,
+                "inode": 60615688
+              },
+              "path": "app.txt",
+              "retainedName": ".codeswitch-application-43bbe6f34c1a472ea6177b88d3de10db-000000",
+              "sequence": 0,
+              "staged": null
+            },
+            "observation": {
+              "callbackReturnedSuccess": false,
+              "claim": {
+                "after": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "changeIndex": 0,
+                "installedMode": 420,
+                "kind": "stageFile",
+                "manifestDigest": "34391df1e8bcf193680c00e14e265cccc3ac9aca2fd0b1a7811c31e7afc1d3ab",
+                "operationId": "43bbe6f3-4c1a-472e-a617-7b88d3de10db",
+                "original": {
+                  "callerAccessibleXattrs": {
+                    "count": 1,
+                    "encodedBytes": 84,
+                    "nameBytes": 20,
+                    "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                    "valueBytes": 11,
+                    "version": 1
+                  },
+                  "fingerprint": {
+                    "bytes": 24,
+                    "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                    "executable": false,
+                    "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                  },
+                  "gid": 20,
+                  "identity": {
+                    "device": 16777231,
+                    "inode": 60615714
+                  },
+                  "mode": 420,
+                  "uid": 501
+                },
+                "parent": {
+                  "device": 16777231,
+                  "inode": 60615688
+                },
+                "path": "app.txt",
+                "retainedName": ".codeswitch-application-43bbe6f34c1a472ea6177b88d3de10db-000000",
+                "sequence": 0,
+                "staged": null
+              },
+              "completed": false,
+              "directoryCreationIdentityProven": false,
+              "duplicateTokenAttempt": false,
+              "entered": true,
+              "failure": "integrityOrReconciliation",
+              "namespaceReturnedSuccess": true,
+              "openedDirectory": null,
+              "openedDirectoryMetadata": null,
+              "retained": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 25,
+                  "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                  "executable": false,
+                  "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615858
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "retainedSampled": true,
+              "target": {
+                "callerAccessibleXattrs": {
+                  "count": 1,
+                  "encodedBytes": 84,
+                  "nameBytes": 20,
+                  "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+                  "valueBytes": 11,
+                  "version": 1
+                },
+                "fingerprint": {
+                  "bytes": 24,
+                  "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                  "executable": false,
+                  "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+                },
+                "gid": 20,
+                "identity": {
+                  "device": 16777231,
+                  "inode": 60615714
+                },
+                "mode": 420,
+                "uid": 501
+              },
+              "targetSampled": true
+            },
+            "observationPending": false,
+            "issues": []
+          }
+        ],
+        "nextAfter": null,
+        "canResume": false
+      },
+      "inspection": {
+        "receipt": {
+          "request": {
+            "commandId": "7a0e9c86-cdfe-4d3b-9f46-fe01e13fed7a",
+            "projectId": "adc6f7f2-2795-4062-850b-67e731280220",
+            "candidateId": "865da950-2cb8-453d-8264-80687332bee1",
+            "expectedRevision": 1,
+            "expectedMergeDigest": "8e9f44ab0369dea2df113f6682a30d842b3ecf402e6a684706490a8117addf89"
+          },
+          "revision": 3,
+          "phase": "ready",
+          "manifestDigest": "34391df1e8bcf193680c00e14e265cccc3ac9aca2fd0b1a7811c31e7afc1d3ab",
+          "changeCount": 2,
+          "beforeImageBytes": 24,
+          "beforeXattrBytes": 84,
+          "source": {
+            "commandId": "application-review:7a0e9c86-cdfe-4d3b-9f46-fe01e13fed7a:3",
+            "eventId": "1c37d7ce-6831-43ed-8bb1-5e7dff27c387",
+            "eventSequence": 98,
+            "revision": 3
+          },
+          "duplicate": true,
+          "applicationAvailable": false
+        },
+        "blobs": [
+          {
+            "reference": {
+              "hash": "05fa41195e90b9c9f4ae2f3826df5ed4ba4aa2c68c0e9af109fd021b74138b5c",
+              "size": 536
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "c14539197be4ae0baa0615b1f13ccee959ec6f8632a1015655439107bf0f372b",
+              "size": 1304
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "35d8c4c80b20a8e33bc00f22569aaafb7fbbb11180b8bb185863e80513f8e1be",
+              "size": 744
+            },
+            "status": "verified"
+          },
+          {
+            "reference": {
+              "hash": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1",
+              "size": 84
+            },
+            "status": "verified"
+          }
+        ],
+        "plannedStreamsAuthenticated": true,
+        "ownerAvailable": false
+      },
+      "classification": {
+        "manifestDigest": "34391df1e8bcf193680c00e14e265cccc3ac9aca2fd0b1a7811c31e7afc1d3ab",
+        "gitUnchanged": true,
+        "entries": [
+          {
+            "path": "app.txt",
+            "kind": "staged",
+            "target": {
+              "callerAccessibleXattrs": {
+                "version": 1,
+                "count": 1,
+                "nameBytes": 20,
+                "valueBytes": 11,
+                "encodedBytes": 84,
+                "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1"
+              },
+              "identity": {
+                "device": 16777231,
+                "inode": 60615714
+              },
+              "fingerprint": {
+                "gitObjectId": "ff427130018be108727db488eebc14de840222d0",
+                "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+                "bytes": 24,
+                "executable": false
+              },
+              "mode": 420,
+              "uid": 501,
+              "gid": 20
+            },
+            "retained": {
+              "callerAccessibleXattrs": {
+                "version": 1,
+                "count": 1,
+                "nameBytes": 20,
+                "valueBytes": 11,
+                "encodedBytes": 84,
+                "sha256": "98a3e502c161cd9ab6b76c92588ed447ea701b360a33e580ab87d0ffa4f892a1"
+              },
+              "identity": {
+                "device": 16777231,
+                "inode": 60615858
+              },
+              "fingerprint": {
+                "gitObjectId": "ecd350691d195201b5ffef3e9bb9af836fd64534",
+                "contentHash": "7c2cc50bac877f3227f8fd2d6301fe5f5c0f63d02ed846a7c763dda8f3f59553",
+                "bytes": 25,
+                "executable": false
+              },
+              "mode": 420,
+              "uid": 501,
+              "gid": 20
+            }
+          },
+          {
+            "path": "new.bin",
+            "kind": "before",
+            "target": null,
+            "retained": null
+          }
+        ],
+        "canResume": false,
+        "provesEffectExecution": false
+      }
+    }
+  ]
+}

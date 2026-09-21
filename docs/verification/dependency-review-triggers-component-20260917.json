@@ -1,0 +1,946 @@
+{
+  "component": "Authenticated dependency-change supervisor review triggers with bounded legacy backfill",
+  "copy": "/tmp/codeswitchos-parallel-20260916-preview/dependency-review-triggers",
+  "status": "All component checks passed; main integration reserved for root.",
+  "summary": {
+    "rustDistinctPassed": 89,
+    "newRustPassed": 15,
+    "frontendDistinctPassed": 77,
+    "newFrontendPassed": 14,
+    "distinctAcrossLanguages": 166,
+    "strictClippy": true,
+    "fmt": true,
+    "typescript": true,
+    "firstVerificationAttemptPassed": true,
+    "skips": 0,
+    "failures": []
+  },
+  "sourcePhases": {
+    "rustTested": {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-checkpoint-v3-20260917.json",
+      "sha256": "191521b7619d56ba2248731aa849e118aa278aaf4c227944932a891f68cdf7f5",
+      "bytes": 17721
+    },
+    "rustInputs": 885,
+    "frontendTested": {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-checkpoint-v4-20260917.json",
+      "sha256": "29e9bed846c348cf16d9277119cb12e5fcccaf7ce336e95b1738dc5e06816d49",
+      "bytes": 20275
+    },
+    "frontendInputs": 886,
+    "onlyWireAdded": {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-v3-to-v4-wire-only-20260917.json",
+      "sha256": "45fc962ad4a40328f9f45416dc7c94fd7dcb57e510eda083ca0818e24dda8deb",
+      "bytes": 1307
+    },
+    "finalInputs": {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-final-inputs-20260917.json",
+      "sha256": "762dc207c542b1709f3feb7e67ba9812b5b6fb58f1daf017baab8aea0f106d66",
+      "bytes": 109259
+    },
+    "postcheckDocOnly": {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-postcheck-doc-only-20260917.patch",
+      "sha256": "45dfbc70bb9be59ad85fb6b487f5d12386958e7b403f8805c7a7854536f48f72",
+      "bytes": 5048
+    }
+  },
+  "scope": "Observed original dependency commands only; exact source pins, original receipts, legacy upgrade fairness, no new runtime/policy/admission authority.",
+  "ownedToMerge": [
+    {
+      "path": "crates/orchestrator/src/team_dependency_inbox.rs",
+      "baseSha256": "e062957d58bb68092d016842015fa548453d18cc31c256371da10b7d4b65dd5f",
+      "sha256": "4f47fecaa3b9e1e5c6b9ea479a81a2ad41ab76448ca6ada97845126380439d3b",
+      "testedSha256": "4f47fecaa3b9e1e5c6b9ea479a81a2ad41ab76448ca6ada97845126380439d3b",
+      "bytes": 26000,
+      "snapshot": "/tmp/codeswitchos-dependency-review-triggers-final-source-20260917/crates/orchestrator/src/team_dependency_inbox.rs",
+      "docOnlyDelta": false
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_triggers.rs",
+      "baseSha256": "fc4d8b9536e32e09c8fca9bf5e86cd03609e463b99f3feca0927d5f9c5bc6b28",
+      "sha256": "708a013307e0bbe676e69e2b2d916bd2e6efed8e268075dbdceb689f23404bbc",
+      "testedSha256": "708a013307e0bbe676e69e2b2d916bd2e6efed8e268075dbdceb689f23404bbc",
+      "bytes": 49139,
+      "snapshot": "/tmp/codeswitchos-dependency-review-triggers-final-source-20260917/crates/orchestrator/src/supervisor_triggers.rs",
+      "docOnlyDelta": false
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_triggers_tests.rs",
+      "baseSha256": "5101745f80b1254a48675be2b9cec6ae33b0eeb2f83e882989e9021802262571",
+      "sha256": "28c307e91a6e670efa453720e68e22ad6118f990017f8f0d76a6cd44f6beffa1",
+      "testedSha256": "28c307e91a6e670efa453720e68e22ad6118f990017f8f0d76a6cd44f6beffa1",
+      "bytes": 37733,
+      "snapshot": "/tmp/codeswitchos-dependency-review-triggers-final-source-20260917/crates/orchestrator/src/supervisor_triggers_tests.rs",
+      "docOnlyDelta": false
+    },
+    {
+      "path": "crates/orchestrator/src/team_dependency_inbox_tests.rs",
+      "baseSha256": "e761447be215bf938c628e6291f035275848c84ded2fa8bdced26c084c257fec",
+      "sha256": "c7d8bb5356fa13c8a2c4f9d9855cc139bf5bd1dd712d2e0f73968c0832a3c6e3",
+      "testedSha256": "c7d8bb5356fa13c8a2c4f9d9855cc139bf5bd1dd712d2e0f73968c0832a3c6e3",
+      "bytes": 20347,
+      "snapshot": "/tmp/codeswitchos-dependency-review-triggers-final-source-20260917/crates/orchestrator/src/team_dependency_inbox_tests.rs",
+      "docOnlyDelta": false
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_dependency_triggers_tests.rs",
+      "baseSha256": null,
+      "sha256": "f17cab3d984e10d85f57638cef571e9b6a83f3b64b2a958a6c4b25a09d57650a",
+      "testedSha256": "f17cab3d984e10d85f57638cef571e9b6a83f3b64b2a958a6c4b25a09d57650a",
+      "bytes": 22758,
+      "snapshot": "/tmp/codeswitchos-dependency-review-triggers-final-source-20260917/crates/orchestrator/src/supervisor_dependency_triggers_tests.rs",
+      "docOnlyDelta": false
+    },
+    {
+      "path": "packages/shared/src/supervisor-dispatch.ts",
+      "baseSha256": "b83cc1a9ec3aea761d149487fa6d7b4a015467e7b6748b37a84648e30c7b2122",
+      "sha256": "07ff4f231a9e4330b809fb8ad1f51a6c941f84bc9c4081e2c34cafd4a13be30d",
+      "testedSha256": "07ff4f231a9e4330b809fb8ad1f51a6c941f84bc9c4081e2c34cafd4a13be30d",
+      "bytes": 4216,
+      "snapshot": "/tmp/codeswitchos-dependency-review-triggers-final-source-20260917/packages/shared/src/supervisor-dispatch.ts",
+      "docOnlyDelta": false
+    },
+    {
+      "path": "apps/desktop/src/supervisor-dispatch-validation.ts",
+      "baseSha256": "5996c48a72075a84e3dc07bf9b54f508cf5ed49dc5aea79daab59ebaaeb054ab",
+      "sha256": "62b3a9112a66fd6e6fdf4555372827206f46cd66c738f6a78d47a72199ef349a",
+      "testedSha256": "62b3a9112a66fd6e6fdf4555372827206f46cd66c738f6a78d47a72199ef349a",
+      "bytes": 14520,
+      "snapshot": "/tmp/codeswitchos-dependency-review-triggers-final-source-20260917/apps/desktop/src/supervisor-dispatch-validation.ts",
+      "docOnlyDelta": false
+    },
+    {
+      "path": "apps/desktop/src/supervisor-dispatch-validation.test.ts",
+      "baseSha256": "cdfdb1564fac52f225c239f5efe18b06e2333ed55718195839b88e6c471a9928",
+      "sha256": "38ae64f91e82290e972811f3d248b5b69cc5704013cce71bd48ed4a96c689d00",
+      "testedSha256": "38ae64f91e82290e972811f3d248b5b69cc5704013cce71bd48ed4a96c689d00",
+      "bytes": 7084,
+      "snapshot": "/tmp/codeswitchos-dependency-review-triggers-final-source-20260917/apps/desktop/src/supervisor-dispatch-validation.test.ts",
+      "docOnlyDelta": false
+    },
+    {
+      "path": "apps/desktop/src/SupervisorDispatch.test.tsx",
+      "baseSha256": "cdc7d510627dac01fbccb123c84ed45cfba17cd8978224e39152bb3f5012f44e",
+      "sha256": "c0c1e520693e6c8c8465b2abda6908d56432413b396dfaa692e214bfeaf52467",
+      "testedSha256": "c0c1e520693e6c8c8465b2abda6908d56432413b396dfaa692e214bfeaf52467",
+      "bytes": 37574,
+      "snapshot": "/tmp/codeswitchos-dependency-review-triggers-final-source-20260917/apps/desktop/src/SupervisorDispatch.test.tsx",
+      "docOnlyDelta": false
+    },
+    {
+      "path": "apps/desktop/src/supervisor-dispatch-wire.test.ts",
+      "baseSha256": "7f51c327681ffa350accccb1cc0c504434978e946bdc398b012ea111b27df67f",
+      "sha256": "332748a50233ee253de1acb5f541fff2bd6eb0b5d53aadc1d70339559128a49f",
+      "testedSha256": "332748a50233ee253de1acb5f541fff2bd6eb0b5d53aadc1d70339559128a49f",
+      "bytes": 8458,
+      "snapshot": "/tmp/codeswitchos-dependency-review-triggers-final-source-20260917/apps/desktop/src/supervisor-dispatch-wire.test.ts",
+      "docOnlyDelta": false
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/supervisor-dependency-triggers.json",
+      "baseSha256": null,
+      "sha256": "7b2bbc931c92346a0540f4467e664dae18ec4d75d399261027c0d8a412befe99",
+      "testedSha256": "7b2bbc931c92346a0540f4467e664dae18ec4d75d399261027c0d8a412befe99",
+      "bytes": 42061,
+      "snapshot": "/tmp/codeswitchos-dependency-review-triggers-final-source-20260917/apps/desktop/src/__fixtures__/supervisor-dependency-triggers.json",
+      "docOnlyDelta": false
+    },
+    {
+      "path": "docs/supervisor-triggers.md",
+      "baseSha256": "e810016ba0823dc147cd1b8f2af7f8a1638c9a38799a763e45acde9b0ec56fc2",
+      "sha256": "e915985487813be0011f99b5f0b1dcb1a17e37002ee29502161cbba9461bd23a",
+      "testedSha256": "2ed7625fa2134aeb2c9ff8798b27a132e69135ed39464af1c351d1e571caf9f2",
+      "bytes": 12037,
+      "snapshot": "/tmp/codeswitchos-dependency-review-triggers-final-source-20260917/docs/supervisor-triggers.md",
+      "docOnlyDelta": true
+    },
+    {
+      "path": "docs/supervisor-trigger-pump.md",
+      "baseSha256": "635dcfa8e96c9e163081dce7e7424bf2ec7a54c03907a65ffdb474bb2f3dfe24",
+      "sha256": "55272956b53023a537ce8befc8541b3ee09599c02c0777803fc1345262e8ff94",
+      "testedSha256": "2047f6882777624ed92eabd91da58ec0b5f2cbe10fca320c7af2b2c899052e77",
+      "bytes": 7962,
+      "snapshot": "/tmp/codeswitchos-dependency-review-triggers-final-source-20260917/docs/supervisor-trigger-pump.md",
+      "docOnlyDelta": true
+    }
+  ],
+  "finalSnapshot": "/tmp/codeswitchos-dependency-review-triggers-final-source-20260917",
+  "patch": {
+    "path": "/tmp/codeswitchos-dependency-review-triggers-final-20260917.patch",
+    "sha256": "0d60f2c956d78dbcd5581219975dbd7698d3e58df336241e3eca2028993f631e",
+    "bytes": 116824
+  },
+  "checks": [
+    {
+      "step": "clean",
+      "report": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-clean-attempt1-20260917.json",
+        "sha256": "14bd3329b6b0b385dc56b29808a62a107c4362ccff53936b89d46e45412e22d1",
+        "bytes": 219188
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-clean-attempt1-20260917.log",
+        "sha256": "0148cff6f3c51253dcd9e6e3ae30a6757194ca1212be517b754a58c31b57773f",
+        "bytes": 39
+      },
+      "passedNames": [],
+      "exitCode": 0
+    },
+    {
+      "step": "dependencies",
+      "report": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-dependencies-attempt1-20260917.json",
+        "sha256": "5471b23f77defbb4cbccc0856b17b97803fbdbb4b0cc9cf028ff648514bb32e4",
+        "bytes": 224287
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-dependencies-attempt1-20260917.log",
+        "sha256": "8a053bcf42424ad84b205672b6045fd5a8a58c9d7e5b7b377d880d9664126853",
+        "bytes": 3327
+      },
+      "passedNames": [
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::all_five_dependency_changes_reach_exact_review_selection_without_execution_authority",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::competing_encrypted_connections_backfill_one_original_scan_and_one_trigger",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::core_restart_preserves_dependency_history_but_refuses_original_fresh_scan_owner",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::dependency_backfill_before_commit_rolls_back_head_positions_and_membership_together",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::dependency_backfill_lost_commit_ack_and_reopened_original_command_preserve_one_membership",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::dependency_trigger_does_not_restore_invalidated_original_consumer_or_change_its_pin",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::legacy_skipped_dependency_is_backfilled_by_real_pump_without_a_new_edge_command",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::max_one_scan_alternates_legacy_and_fresh_positions_and_never_starves_new_arrivals",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::missing_original_or_previous_dependency_receipt_blocks_fresh_and_saved_trigger_reads",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::new_plan_generation_refuses_old_dependency_scan_and_keeps_original_trigger_as_history",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::shaped_or_foreign_dependency_entry_cannot_bypass_original_typed_route_authentication",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::shared_evidence_cap_bounds_both_lanes_and_sorts_new_before_old_visits",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::unselected_publications_and_declared_user_plan_do_not_fabricate_dependency_triggers"
+      ],
+      "exitCode": 0
+    },
+    {
+      "step": "triggers",
+      "report": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-triggers-attempt1-20260917.json",
+        "sha256": "cdf9e907fb4c592da9e35423d8370037ba07d9c69ba10028cff3e47b5359e8ae",
+        "bytes": 223340
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-triggers-attempt1-20260917.log",
+        "sha256": "2631f6817c77e9c762fa1dbd308a94d9fe710c2c11e129cc37112473ee4c82b9",
+        "bytes": 2251
+      },
+      "passedNames": [
+        "supervisor_triggers::tests::admission_and_trigger_companions_commit_atomically_and_lost_reply_never_remints_permit",
+        "supervisor_triggers::tests::authenticated_decision_prefix_revision_change_fences_unsent_transport",
+        "supervisor_triggers::tests::authenticated_scan_rejects_malformed_backfill_shape_bounds_and_false_completion",
+        "supervisor_triggers::tests::bounded_batches_and_concurrent_duplicate_pollers_have_one_membership_per_source",
+        "supervisor_triggers::tests::coalescing_uses_structured_sources_only_and_never_consumes_decisions_or_admission",
+        "supervisor_triggers::tests::companion_collision_rolls_back_admission_execution_and_head",
+        "supervisor_triggers::tests::competing_trigger_selections_cannot_create_two_active_team_reviews",
+        "supervisor_triggers::tests::current_core_change_at_atomic_commit_blocks_both_reservations",
+        "supervisor_triggers::tests::encrypted_reopen_preserves_attempt_history_without_resending_or_restoring_selection",
+        "supervisor_triggers::tests::failed_accepted_attempt_retains_evidence_and_retry_requires_new_run_and_directed_ack",
+        "supervisor_triggers::tests::legacy_native_trigger_and_original_scan_receipt_survive_dependency_classifier_upgrade",
+        "supervisor_triggers::tests::manual_admission_keeps_legacy_serialization_and_does_not_claim_a_trigger",
+        "supervisor_triggers::tests::omitted_or_foreign_subset_cannot_become_a_trigger_selection",
+        "supervisor_triggers::tests::partial_decision_leaves_other_members_pending_for_explicit_fresh_attempt",
+        "supervisor_triggers::tests::plan_account_policy_profile_core_and_store_changes_block_admission_without_trigger_claim",
+        "supervisor_triggers::tests::scan_bound_advances_past_ineligible_events_without_inference",
+        "supervisor_triggers::tests::tampered_trigger_companion_or_removed_binding_cannot_claim_transport"
+      ],
+      "exitCode": 0
+    },
+    {
+      "step": "inbox",
+      "report": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-inbox-attempt1-20260917.json",
+        "sha256": "0db090f95ff2690d9738aec843f47a92c98d817ee4b9a0f26f5fbf5e35bd9f58",
+        "bytes": 223636
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-inbox-attempt1-20260917.log",
+        "sha256": "4aa12f91d861bf0ba7301ce30180d0a638123090ac6d86b9815b72502c82babd",
+        "bytes": 2385
+      },
+      "passedNames": [
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::actual_source_payload_retrieval_keeps_edge_domain_hash_and_recipient_scope",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::bounded_continuous_pump_reports_dependency_backlog_without_relabeling_project_counts",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::changed_consumer_generation_never_inherits_old_edge_updates_or_cursor",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::committed_route_and_missing_cursor_recover_after_actual_store_reopen_without_duplicate_positions",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::exact_selection_and_supersession_are_ordered_only_to_supervisor_and_consumer",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::independent_team_has_no_dependency_cursor_or_native_effect",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidate_and_withdraw_are_distinct_and_retain_the_original_selected_pin",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidated_consumed_owner_stays_fenced_and_immutable_pin_does_not_change_when_routed",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::lost_cursor_ack_recovers_exact_committed_checkpoint",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::optional_new_publication_is_not_an_invalidation_or_selection",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::orphan_edge_event_and_missing_original_receipt_fail_without_inbox_write",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::same_artifact_reselection_records_new_exact_pin_without_calling_it_new_output",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::same_generation_new_plan_classifies_old_source_without_routing_to_new_plan",
+        "worker_artifact::tests::artifact_consumption::dependency_inbox::status_does_not_route_and_invalid_bounds_do_not_advance"
+      ],
+      "exitCode": 0
+    },
+    {
+      "step": "pump",
+      "report": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-pump-attempt1-20260917.json",
+        "sha256": "9632739d4e3624c87d8a9d73817aa7d46d40f4e67876eb0b6fe721b36ff8a57e",
+        "bytes": 223157
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-pump-attempt1-20260917.log",
+        "sha256": "70ff54390f156a7000a7fa87bce3af2c5e7038901b3e97e7a3e0a0b1c62946cf",
+        "bytes": 2164
+      },
+      "passedNames": [
+        "team_inbox_pump::tests::approved_saved_teams_are_ingested_without_selected_project_or_dispatch",
+        "team_inbox_pump::tests::changed_binding_after_committed_trigger_omits_stale_status_but_preserves_history",
+        "team_inbox_pump::tests::changed_supervisor_at_commit_boundary_cannot_populate_old_recipient",
+        "team_inbox_pump::tests::committed_trigger_lost_reply_is_recovered_without_duplicate_membership",
+        "team_inbox_pump::tests::competing_background_and_manual_readers_keep_one_route_and_delivery_unchanged",
+        "team_inbox_pump::tests::concurrent_pump_requests_have_deterministic_identity_and_one_exact_trigger",
+        "team_inbox_pump::tests::each_poll_has_fixed_team_and_event_budgets_even_with_large_backlogs",
+        "team_inbox_pump::tests::failed_ingestion_checkpoint_is_retained_and_does_not_block_other_teams",
+        "team_inbox_pump::tests::fair_bounded_discovery_wraps_and_finds_new_keys_on_both_sides",
+        "team_inbox_pump::tests::idle_polls_create_no_checkpoints_or_events_and_stale_cores_stop",
+        "team_inbox_pump::tests::malformed_keys_and_records_never_starve_later_registered_teams",
+        "team_inbox_pump::tests::native_sources_flow_through_real_ingestion_to_ordered_exact_triggers_without_inference",
+        "team_inbox_pump::tests::real_encrypted_reopen_and_new_core_resume_original_trigger_cursor_without_replay",
+        "team_inbox_pump::tests::restart_resumes_durable_source_cursor_and_does_not_duplicate_routes",
+        "team_inbox_pump::tests::revoked_team_between_ingestion_and_trigger_derivation_creates_no_stale_trigger",
+        "team_inbox_pump::tests::trigger_scan_has_its_own_sixteen_entry_budget_and_retains_pending_classification",
+        "team_inbox_pump::tests::trigger_source_failure_is_separate_from_ingestion_and_does_not_starve_later_team"
+      ],
+      "exitCode": 0
+    },
+    {
+      "step": "selection",
+      "report": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-selection-attempt1-20260917.json",
+        "sha256": "325d4bef62fd1df9e8a2acdb0f280fc32543a08490156bfe059f20c22e2c669a",
+        "bytes": 223294
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-selection-attempt1-20260917.log",
+        "sha256": "cae6e81296100ea8289608df827a20c11b2520d94053b70d2a225631f672f0fc",
+        "bytes": 2224
+      },
+      "passedNames": [
+        "supervisor_review_selection::tests::altered_trigger_projection_cannot_replace_immutable_source_evidence",
+        "supervisor_review_selection::tests::changed_decision_revision_invalidates_previous_trigger_cursor",
+        "supervisor_review_selection::tests::cursor_rejects_changed_core_selection_team_trigger_decision_and_position_pins",
+        "supervisor_review_selection::tests::different_supervisor_identity_remains_outside_original_desktop_selection",
+        "supervisor_review_selection::tests::empty_current_selection_returns_no_default_trigger",
+        "supervisor_review_selection::tests::fresh_trigger_scan_invalidates_an_existing_page_cursor",
+        "supervisor_review_selection::tests::navigation_and_same_core_plan_stop_reject_old_selection",
+        "supervisor_review_selection::tests::original_project_proof_is_checked_before_trigger_discovery",
+        "supervisor_review_selection::tests::output_size_limit_counts_escaped_bytes_without_payload_buffer",
+        "supervisor_review_selection::tests::prior_attempt_reference_is_authenticated_history_without_a_new_turn",
+        "supervisor_review_selection::tests::restarted_core_rejects_old_session_and_old_cursor_with_new_session",
+        "supervisor_review_selection::tests::same_supervisor_identity_new_generation_requires_fresh_recipient_and_cursor",
+        "supervisor_review_selection::tests::selected_trigger_discovery_is_read_only_even_with_real_encrypted_evidence",
+        "supervisor_review_selection::tests::trigger_paging_preserves_exact_current_bindings_and_all_rows",
+        "supervisor_review_selection::tests::unknown_authority_fields_and_out_of_domain_limits_are_rejected",
+        "supervisor_review_selection::tests::well_shaped_original_selection_requires_exact_reserved_source_event",
+        "supervisor_review_selection::tests::well_shaped_team_head_still_requires_its_latest_immutable_event"
+      ],
+      "exitCode": 0
+    },
+    {
+      "step": "preview",
+      "report": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-preview-attempt1-20260917.json",
+        "sha256": "058911c00bfd2570f428d6614ae20c0dac8c4a69846dae8669476b70f44c4f04",
+        "bytes": 221792
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-preview-attempt1-20260917.log",
+        "sha256": "70d1b8caef332799b3d10caedcf90a15f8897d53020ca865a0d9133e0295fde7",
+        "bytes": 1525
+      },
+      "passedNames": [
+        "team_context_preview::tests::absent_ingestion_checkpoint_reports_committed_backlog_and_does_not_route",
+        "team_context_preview::tests::approved_supervisor_and_workers_preview_real_roster_without_any_writes",
+        "team_context_preview::tests::authorized_source_detail_is_utf8_bounded_and_explicitly_truncated",
+        "team_context_preview::tests::exclusions_and_size_bounds_keep_required_roster_and_bindings",
+        "team_context_preview::tests::post_read_team_and_core_rechecks_reject_raced_authority",
+        "team_context_preview::tests::preview_partial_execution_binding_is_rejected_by_normal_compile_and_queue",
+        "team_context_preview::tests::rejects_stale_plan_parent_assignment_project_and_core_without_writes",
+        "team_context_preview::tests::replaced_routing_projection_is_rejected_in_preview_and_retrieval",
+        "team_context_preview::tests::restarted_core_reads_existing_evidence_without_restoring_execution_or_old_cursor",
+        "team_context_preview::tests::scoped_retrieval_rejects_wrong_queue_position_update_and_changed_recipient",
+        "team_context_preview::tests::sibling_payload_is_absent_from_preview_and_scoped_read_parent_gets_exact_source"
+      ],
+      "exitCode": 0
+    },
+    {
+      "step": "clippy",
+      "report": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-clippy-attempt1-20260917.json",
+        "sha256": "ff2d0c0b07a69f47eb79eacbd9147d745a420c31b98939af9efc4bb080a8d575",
+        "bytes": 219122
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-clippy-attempt1-20260917.log",
+        "sha256": "810afba5406da63f29a43a36640da0f807963b20ea37950dc638e5444872dee0",
+        "bytes": 764
+      },
+      "passedNames": [],
+      "exitCode": 0
+    },
+    {
+      "step": "fmt",
+      "report": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-fmt-attempt1-20260917.json",
+        "sha256": "66f2283e80cd42a5960fc0b10fc8c9f913a45f9ed528edc3672ee1c607e8c797",
+        "bytes": 219034
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-fmt-attempt1-20260917.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "passedNames": [],
+      "exitCode": 0
+    },
+    {
+      "step": "vitest",
+      "report": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-frontend-vitest-attempt1-20260917.json",
+        "sha256": "201294a7d676cff7d2a79297c142d8a003e7b20ad80a307324c281f6a3455898",
+        "bytes": 240938
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-frontend-vitest-attempt1-20260917.log",
+        "sha256": "e9fd94291c0322c11fdffe180a32cd62d89b188dd9a0ae5fcb0df630cfc4800b",
+        "bytes": 12700
+      },
+      "passedNames": [
+        "explicit supervisor request controller does no automatic model or metadata calls on mount",
+        "explicit supervisor request controller browser preview exposes no executable controls or fabricated statuses",
+        "explicit supervisor request controller freezes current planning revisions and keeps blocked eligibility truthful",
+        "explicit supervisor request controller retries an unavailable prepare with the same complete request",
+        "explicit supervisor request controller recovers a never-settling prepare without waiting for the original IPC",
+        "explicit supervisor request controller late earlier prepare cannot regress recovered phase or sticky Stop",
+        "explicit supervisor request controller absence from status never settles or discards an unresolved original",
+        "explicit supervisor request controller Stop remains independent and can retry after an unavailable reply",
+        "explicit supervisor request controller keeps the original command and Stop target across navigation and remount",
+        "explicit supervisor request controller retains Stop intent without retrying preparation after an unavailable Stop",
+        "explicit supervisor request controller late Stop failure cannot replace a separately recovered Stop acknowledgment",
+        "explicit supervisor request controller retries the same original Stop while its first reply never settles",
+        "explicit supervisor request controller bounds concurrent Stop retries and status acknowledgment retires both waiting slots",
+        "explicit supervisor request controller approved plans offer explicit review selection instead of a planning request",
+        "explicit supervisor request controller labels a redacted native preview while retaining the original digest facts",
+        "explicit supervisor request controller requires exact input review and separate unknown-charge acknowledgment",
+        "explicit supervisor request controller recovers unresolved confirmation and rejects late error/finally regression",
+        "explicit supervisor request controller retries only the original confirmation after unavailable reply",
+        "explicit supervisor request controller does not enable confirmation for an unmatched turn returned without its original request",
+        "explicit supervisor request controller renders redaction and unrepresentable timestamp without reconstructing omitted input",
+        "explicit supervisor request controller a separate bounded status retry can recover while the first status read never returns",
+        "explicit supervisor request controller accepts request status immediately while turn status never settles",
+        "explicit supervisor request controller accepts turn status immediately while request status never settles",
+        "explicit supervisor request controller refreshes changed healthy requests status even while the other endpoint stays unresolved",
+        "explicit supervisor request controller refreshes changed healthy turns status even while the other endpoint stays unresolved",
+        "explicit supervisor request controller loads exact authenticated triggers with no default choice or automatic prepare",
+        "explicit supervisor request controller requires an explicit choice and prepare for exact observed dependency trigger pins",
+        "explicit supervisor request controller late trigger list after project navigation cannot retarget review preparation",
+        "explicit supervisor request controller recovers a never-settling trigger read with its exact original selection and cursor",
+        "explicit supervisor request controller rejected trigger recovery cannot release an unresolved original read",
+        "explicit supervisor request controller the valid original trigger reply retires both lanes and late failure cannot clear a newer read",
+        "explicit supervisor request controller the valid recovery trigger reply retires both lanes and late failure cannot clear a newer read",
+        "explicit supervisor request controller does not offer already-decided evidence as a new review selection",
+        "explicit supervisor request controller strict trigger pages reject wrong recipient, decision pin and forged unresolved evidence",
+        "explicit supervisor request controller renders unchanged actual empty-registration broker history as blocked across project navigation",
+        "explicit supervisor request controller renders the actual encrypted selection page and sends only its explicitly chosen trigger pins",
+        "supervisor strict response validation accepts the actual blocked broker response and explicit Stop without claiming readiness",
+        "supervisor strict response validation accepts separately labelled synthetic registry confirmation facts",
+        "supervisor strict response validation rejects renderer actor authority fields",
+        "supervisor strict response validation rejects renderer profileId authority fields",
+        "supervisor strict response validation rejects renderer input authority fields",
+        "supervisor strict response validation rejects renderer recipient authority fields",
+        "supervisor strict response validation rejects request revision and purpose substitution",
+        "supervisor strict response validation rejects malformed turn requestId identity",
+        "supervisor strict response validation rejects malformed turn projectId identity",
+        "supervisor strict response validation rejects malformed turn teamId identity",
+        "supervisor strict response validation rejects malformed turn runnerInstance identity",
+        "supervisor strict response validation accepts full safe timestamp range but refuses unsafe integers",
+        "supervisor strict response validation rejects impossible or extra turn flags {\"quiescenceVerified\":true}",
+        "supervisor strict response validation rejects impossible or extra turn flags {\"confirmAvailable\":true,\"stopRequested\":true}",
+        "supervisor strict response validation rejects impossible or extra turn flags {\"confirmAvailable\":true,\"chargeExposure\":\"metered\"}",
+        "supervisor strict response validation rejects impossible or extra turn flags {\"confirmationAcknowledged\":true}",
+        "supervisor strict response validation rejects impossible or extra turn flags {\"inputBytes\":65537}",
+        "supervisor strict response validation rejects impossible or extra turn flags {\"executionAvailable\":true}",
+        "supervisor strict response validation supports truthful setup failure without inventing input digests",
+        "supervisor strict response validation rejects changed confirmation and duplicate or oversized histories",
+        "supervisor strict response validation preserves phase, Stop and acknowledgment across late earlier replies",
+        "supervisor strict response validation rejects altered immutable input even in a later status",
+        "dependency review reason structure accepts requiredInputSelectedObserved only as observed original dependency evidence",
+        "dependency review reason structure accepts selectedProducerSupersededObserved only as observed original dependency evidence",
+        "dependency review reason structure accepts dependencySelectionReaffirmedObserved only as observed original dependency evidence",
+        "dependency review reason structure accepts requiredInputWithdrawnObserved only as observed original dependency evidence",
+        "dependency review reason structure accepts requiredInputInvalidatedObserved only as observed original dependency evidence",
+        "dependency review reason structure keeps legacy backfill backlog independent of the monotonic fresh cursor",
+        "dependency review reason structure rejects invented dependencyValidated outcome authority",
+        "dependency review reason structure rejects invented dependencyRefreshed outcome authority",
+        "dependency review reason structure rejects invented dependencyReady outcome authority",
+        "dependency review reason structure rejects invented requiredInputSelected outcome authority",
+        "actual supervisor Rust serialization preserves exact broker producer bytes",
+        "actual supervisor Rust serialization preserves exact registry producer bytes",
+        "actual supervisor Rust serialization reads actual empty-registration blocked history and same-command Stop recovery",
+        "actual supervisor Rust serialization keeps registry confirmation wire explicitly synthetic without native qualification",
+        "actual supervisor Rust serialization consumes the actual encrypted selection reader output against its independent current plan",
+        "actual supervisor Rust serialization rejects source-shaped recipient and evidence substitutions in the real selection page",
+        "actual dependency-trigger Rust serialization reads all five original dependency command reasons without creating execution claims",
+        "actual dependency-trigger Rust serialization retains exact original typed inbox sources and unresolved sequence membership",
+        "actual dependency-trigger Rust serialization rejects synthetic validation or execution substitutions in the real dependency page"
+      ],
+      "exitCode": 0,
+      "rawJson": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-frontend-vitest-attempt1-20260917.raw.json",
+        "sha256": "d2b23550d3eca996417f6b997488e708d0509c97873aa8ecc1699aa029349dec",
+        "bytes": 28455
+      }
+    },
+    {
+      "step": "typescript",
+      "report": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-frontend-typescript-attempt1-20260917.json",
+        "sha256": "8278cb21f025cefabf8ad4c3e1a48196e0a62735905df0dea715d57d625d7dd1",
+        "bytes": 219160
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-frontend-typescript-attempt1-20260917.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "passedNames": [],
+      "exitCode": 0
+    }
+  ],
+  "rustNamedPasses": [
+    "supervisor_review_selection::tests::altered_trigger_projection_cannot_replace_immutable_source_evidence",
+    "supervisor_review_selection::tests::changed_decision_revision_invalidates_previous_trigger_cursor",
+    "supervisor_review_selection::tests::cursor_rejects_changed_core_selection_team_trigger_decision_and_position_pins",
+    "supervisor_review_selection::tests::different_supervisor_identity_remains_outside_original_desktop_selection",
+    "supervisor_review_selection::tests::empty_current_selection_returns_no_default_trigger",
+    "supervisor_review_selection::tests::fresh_trigger_scan_invalidates_an_existing_page_cursor",
+    "supervisor_review_selection::tests::navigation_and_same_core_plan_stop_reject_old_selection",
+    "supervisor_review_selection::tests::original_project_proof_is_checked_before_trigger_discovery",
+    "supervisor_review_selection::tests::output_size_limit_counts_escaped_bytes_without_payload_buffer",
+    "supervisor_review_selection::tests::prior_attempt_reference_is_authenticated_history_without_a_new_turn",
+    "supervisor_review_selection::tests::restarted_core_rejects_old_session_and_old_cursor_with_new_session",
+    "supervisor_review_selection::tests::same_supervisor_identity_new_generation_requires_fresh_recipient_and_cursor",
+    "supervisor_review_selection::tests::selected_trigger_discovery_is_read_only_even_with_real_encrypted_evidence",
+    "supervisor_review_selection::tests::trigger_paging_preserves_exact_current_bindings_and_all_rows",
+    "supervisor_review_selection::tests::unknown_authority_fields_and_out_of_domain_limits_are_rejected",
+    "supervisor_review_selection::tests::well_shaped_original_selection_requires_exact_reserved_source_event",
+    "supervisor_review_selection::tests::well_shaped_team_head_still_requires_its_latest_immutable_event",
+    "supervisor_triggers::tests::admission_and_trigger_companions_commit_atomically_and_lost_reply_never_remints_permit",
+    "supervisor_triggers::tests::authenticated_decision_prefix_revision_change_fences_unsent_transport",
+    "supervisor_triggers::tests::authenticated_scan_rejects_malformed_backfill_shape_bounds_and_false_completion",
+    "supervisor_triggers::tests::bounded_batches_and_concurrent_duplicate_pollers_have_one_membership_per_source",
+    "supervisor_triggers::tests::coalescing_uses_structured_sources_only_and_never_consumes_decisions_or_admission",
+    "supervisor_triggers::tests::companion_collision_rolls_back_admission_execution_and_head",
+    "supervisor_triggers::tests::competing_trigger_selections_cannot_create_two_active_team_reviews",
+    "supervisor_triggers::tests::current_core_change_at_atomic_commit_blocks_both_reservations",
+    "supervisor_triggers::tests::encrypted_reopen_preserves_attempt_history_without_resending_or_restoring_selection",
+    "supervisor_triggers::tests::failed_accepted_attempt_retains_evidence_and_retry_requires_new_run_and_directed_ack",
+    "supervisor_triggers::tests::legacy_native_trigger_and_original_scan_receipt_survive_dependency_classifier_upgrade",
+    "supervisor_triggers::tests::manual_admission_keeps_legacy_serialization_and_does_not_claim_a_trigger",
+    "supervisor_triggers::tests::omitted_or_foreign_subset_cannot_become_a_trigger_selection",
+    "supervisor_triggers::tests::partial_decision_leaves_other_members_pending_for_explicit_fresh_attempt",
+    "supervisor_triggers::tests::plan_account_policy_profile_core_and_store_changes_block_admission_without_trigger_claim",
+    "supervisor_triggers::tests::scan_bound_advances_past_ineligible_events_without_inference",
+    "supervisor_triggers::tests::tampered_trigger_companion_or_removed_binding_cannot_claim_transport",
+    "team_context_preview::tests::absent_ingestion_checkpoint_reports_committed_backlog_and_does_not_route",
+    "team_context_preview::tests::approved_supervisor_and_workers_preview_real_roster_without_any_writes",
+    "team_context_preview::tests::authorized_source_detail_is_utf8_bounded_and_explicitly_truncated",
+    "team_context_preview::tests::exclusions_and_size_bounds_keep_required_roster_and_bindings",
+    "team_context_preview::tests::post_read_team_and_core_rechecks_reject_raced_authority",
+    "team_context_preview::tests::preview_partial_execution_binding_is_rejected_by_normal_compile_and_queue",
+    "team_context_preview::tests::rejects_stale_plan_parent_assignment_project_and_core_without_writes",
+    "team_context_preview::tests::replaced_routing_projection_is_rejected_in_preview_and_retrieval",
+    "team_context_preview::tests::restarted_core_reads_existing_evidence_without_restoring_execution_or_old_cursor",
+    "team_context_preview::tests::scoped_retrieval_rejects_wrong_queue_position_update_and_changed_recipient",
+    "team_context_preview::tests::sibling_payload_is_absent_from_preview_and_scoped_read_parent_gets_exact_source",
+    "team_inbox_pump::tests::approved_saved_teams_are_ingested_without_selected_project_or_dispatch",
+    "team_inbox_pump::tests::changed_binding_after_committed_trigger_omits_stale_status_but_preserves_history",
+    "team_inbox_pump::tests::changed_supervisor_at_commit_boundary_cannot_populate_old_recipient",
+    "team_inbox_pump::tests::committed_trigger_lost_reply_is_recovered_without_duplicate_membership",
+    "team_inbox_pump::tests::competing_background_and_manual_readers_keep_one_route_and_delivery_unchanged",
+    "team_inbox_pump::tests::concurrent_pump_requests_have_deterministic_identity_and_one_exact_trigger",
+    "team_inbox_pump::tests::each_poll_has_fixed_team_and_event_budgets_even_with_large_backlogs",
+    "team_inbox_pump::tests::failed_ingestion_checkpoint_is_retained_and_does_not_block_other_teams",
+    "team_inbox_pump::tests::fair_bounded_discovery_wraps_and_finds_new_keys_on_both_sides",
+    "team_inbox_pump::tests::idle_polls_create_no_checkpoints_or_events_and_stale_cores_stop",
+    "team_inbox_pump::tests::malformed_keys_and_records_never_starve_later_registered_teams",
+    "team_inbox_pump::tests::native_sources_flow_through_real_ingestion_to_ordered_exact_triggers_without_inference",
+    "team_inbox_pump::tests::real_encrypted_reopen_and_new_core_resume_original_trigger_cursor_without_replay",
+    "team_inbox_pump::tests::restart_resumes_durable_source_cursor_and_does_not_duplicate_routes",
+    "team_inbox_pump::tests::revoked_team_between_ingestion_and_trigger_derivation_creates_no_stale_trigger",
+    "team_inbox_pump::tests::trigger_scan_has_its_own_sixteen_entry_budget_and_retains_pending_classification",
+    "team_inbox_pump::tests::trigger_source_failure_is_separate_from_ingestion_and_does_not_starve_later_team",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::actual_source_payload_retrieval_keeps_edge_domain_hash_and_recipient_scope",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::bounded_continuous_pump_reports_dependency_backlog_without_relabeling_project_counts",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::changed_consumer_generation_never_inherits_old_edge_updates_or_cursor",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::committed_route_and_missing_cursor_recover_after_actual_store_reopen_without_duplicate_positions",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::exact_selection_and_supersession_are_ordered_only_to_supervisor_and_consumer",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::independent_team_has_no_dependency_cursor_or_native_effect",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidate_and_withdraw_are_distinct_and_retain_the_original_selected_pin",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidated_consumed_owner_stays_fenced_and_immutable_pin_does_not_change_when_routed",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::lost_cursor_ack_recovers_exact_committed_checkpoint",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::optional_new_publication_is_not_an_invalidation_or_selection",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::orphan_edge_event_and_missing_original_receipt_fail_without_inbox_write",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::same_artifact_reselection_records_new_exact_pin_without_calling_it_new_output",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::same_generation_new_plan_classifies_old_source_without_routing_to_new_plan",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::status_does_not_route_and_invalid_bounds_do_not_advance",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::all_five_dependency_changes_reach_exact_review_selection_without_execution_authority",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::competing_encrypted_connections_backfill_one_original_scan_and_one_trigger",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::core_restart_preserves_dependency_history_but_refuses_original_fresh_scan_owner",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::dependency_backfill_before_commit_rolls_back_head_positions_and_membership_together",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::dependency_backfill_lost_commit_ack_and_reopened_original_command_preserve_one_membership",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::dependency_trigger_does_not_restore_invalidated_original_consumer_or_change_its_pin",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::legacy_skipped_dependency_is_backfilled_by_real_pump_without_a_new_edge_command",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::max_one_scan_alternates_legacy_and_fresh_positions_and_never_starves_new_arrivals",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::missing_original_or_previous_dependency_receipt_blocks_fresh_and_saved_trigger_reads",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::new_plan_generation_refuses_old_dependency_scan_and_keeps_original_trigger_as_history",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::shaped_or_foreign_dependency_entry_cannot_bypass_original_typed_route_authentication",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::shared_evidence_cap_bounds_both_lanes_and_sorts_new_before_old_visits",
+    "worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::unselected_publications_and_declared_user_plan_do_not_fabricate_dependency_triggers"
+  ],
+  "frontendNamedPasses": [
+    "actual dependency-trigger Rust serialization reads all five original dependency command reasons without creating execution claims",
+    "actual dependency-trigger Rust serialization rejects synthetic validation or execution substitutions in the real dependency page",
+    "actual dependency-trigger Rust serialization retains exact original typed inbox sources and unresolved sequence membership",
+    "actual supervisor Rust serialization consumes the actual encrypted selection reader output against its independent current plan",
+    "actual supervisor Rust serialization keeps registry confirmation wire explicitly synthetic without native qualification",
+    "actual supervisor Rust serialization preserves exact broker producer bytes",
+    "actual supervisor Rust serialization preserves exact registry producer bytes",
+    "actual supervisor Rust serialization reads actual empty-registration blocked history and same-command Stop recovery",
+    "actual supervisor Rust serialization rejects source-shaped recipient and evidence substitutions in the real selection page",
+    "dependency review reason structure accepts dependencySelectionReaffirmedObserved only as observed original dependency evidence",
+    "dependency review reason structure accepts requiredInputInvalidatedObserved only as observed original dependency evidence",
+    "dependency review reason structure accepts requiredInputSelectedObserved only as observed original dependency evidence",
+    "dependency review reason structure accepts requiredInputWithdrawnObserved only as observed original dependency evidence",
+    "dependency review reason structure accepts selectedProducerSupersededObserved only as observed original dependency evidence",
+    "dependency review reason structure keeps legacy backfill backlog independent of the monotonic fresh cursor",
+    "dependency review reason structure rejects invented dependencyReady outcome authority",
+    "dependency review reason structure rejects invented dependencyRefreshed outcome authority",
+    "dependency review reason structure rejects invented dependencyValidated outcome authority",
+    "dependency review reason structure rejects invented requiredInputSelected outcome authority",
+    "explicit supervisor request controller Stop remains independent and can retry after an unavailable reply",
+    "explicit supervisor request controller a separate bounded status retry can recover while the first status read never returns",
+    "explicit supervisor request controller absence from status never settles or discards an unresolved original",
+    "explicit supervisor request controller accepts request status immediately while turn status never settles",
+    "explicit supervisor request controller accepts turn status immediately while request status never settles",
+    "explicit supervisor request controller approved plans offer explicit review selection instead of a planning request",
+    "explicit supervisor request controller bounds concurrent Stop retries and status acknowledgment retires both waiting slots",
+    "explicit supervisor request controller browser preview exposes no executable controls or fabricated statuses",
+    "explicit supervisor request controller does no automatic model or metadata calls on mount",
+    "explicit supervisor request controller does not enable confirmation for an unmatched turn returned without its original request",
+    "explicit supervisor request controller does not offer already-decided evidence as a new review selection",
+    "explicit supervisor request controller freezes current planning revisions and keeps blocked eligibility truthful",
+    "explicit supervisor request controller keeps the original command and Stop target across navigation and remount",
+    "explicit supervisor request controller labels a redacted native preview while retaining the original digest facts",
+    "explicit supervisor request controller late Stop failure cannot replace a separately recovered Stop acknowledgment",
+    "explicit supervisor request controller late earlier prepare cannot regress recovered phase or sticky Stop",
+    "explicit supervisor request controller late trigger list after project navigation cannot retarget review preparation",
+    "explicit supervisor request controller loads exact authenticated triggers with no default choice or automatic prepare",
+    "explicit supervisor request controller recovers a never-settling prepare without waiting for the original IPC",
+    "explicit supervisor request controller recovers a never-settling trigger read with its exact original selection and cursor",
+    "explicit supervisor request controller recovers unresolved confirmation and rejects late error/finally regression",
+    "explicit supervisor request controller refreshes changed healthy requests status even while the other endpoint stays unresolved",
+    "explicit supervisor request controller refreshes changed healthy turns status even while the other endpoint stays unresolved",
+    "explicit supervisor request controller rejected trigger recovery cannot release an unresolved original read",
+    "explicit supervisor request controller renders redaction and unrepresentable timestamp without reconstructing omitted input",
+    "explicit supervisor request controller renders the actual encrypted selection page and sends only its explicitly chosen trigger pins",
+    "explicit supervisor request controller renders unchanged actual empty-registration broker history as blocked across project navigation",
+    "explicit supervisor request controller requires an explicit choice and prepare for exact observed dependency trigger pins",
+    "explicit supervisor request controller requires exact input review and separate unknown-charge acknowledgment",
+    "explicit supervisor request controller retains Stop intent without retrying preparation after an unavailable Stop",
+    "explicit supervisor request controller retries an unavailable prepare with the same complete request",
+    "explicit supervisor request controller retries only the original confirmation after unavailable reply",
+    "explicit supervisor request controller retries the same original Stop while its first reply never settles",
+    "explicit supervisor request controller strict trigger pages reject wrong recipient, decision pin and forged unresolved evidence",
+    "explicit supervisor request controller the valid original trigger reply retires both lanes and late failure cannot clear a newer read",
+    "explicit supervisor request controller the valid recovery trigger reply retires both lanes and late failure cannot clear a newer read",
+    "supervisor strict response validation accepts full safe timestamp range but refuses unsafe integers",
+    "supervisor strict response validation accepts separately labelled synthetic registry confirmation facts",
+    "supervisor strict response validation accepts the actual blocked broker response and explicit Stop without claiming readiness",
+    "supervisor strict response validation preserves phase, Stop and acknowledgment across late earlier replies",
+    "supervisor strict response validation rejects altered immutable input even in a later status",
+    "supervisor strict response validation rejects changed confirmation and duplicate or oversized histories",
+    "supervisor strict response validation rejects impossible or extra turn flags {\"confirmAvailable\":true,\"chargeExposure\":\"metered\"}",
+    "supervisor strict response validation rejects impossible or extra turn flags {\"confirmAvailable\":true,\"stopRequested\":true}",
+    "supervisor strict response validation rejects impossible or extra turn flags {\"confirmationAcknowledged\":true}",
+    "supervisor strict response validation rejects impossible or extra turn flags {\"executionAvailable\":true}",
+    "supervisor strict response validation rejects impossible or extra turn flags {\"inputBytes\":65537}",
+    "supervisor strict response validation rejects impossible or extra turn flags {\"quiescenceVerified\":true}",
+    "supervisor strict response validation rejects malformed turn projectId identity",
+    "supervisor strict response validation rejects malformed turn requestId identity",
+    "supervisor strict response validation rejects malformed turn runnerInstance identity",
+    "supervisor strict response validation rejects malformed turn teamId identity",
+    "supervisor strict response validation rejects renderer actor authority fields",
+    "supervisor strict response validation rejects renderer input authority fields",
+    "supervisor strict response validation rejects renderer profileId authority fields",
+    "supervisor strict response validation rejects renderer recipient authority fields",
+    "supervisor strict response validation rejects request revision and purpose substitution",
+    "supervisor strict response validation supports truthful setup failure without inventing input digests"
+  ],
+  "sourceOnlyCorrections": [
+    {
+      "phase": "unrun v1 to v2",
+      "detail": "Two exact source command expectations corrected from bare UUID to authenticated prefixed receipt command_id; original assertions retained.",
+      "receipt": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-test-oracle-correction-20260917.json",
+        "sha256": "de2946252006f1a6365cbd8e147b24519a09649811f51f6a4fc3037c4530aa50",
+        "bytes": 984
+      }
+    },
+    {
+      "phase": "unrun v2 to v3",
+      "detail": "Erased expected-recipient type assertion in malformed-reason frontend fixture; no runtime or assertion change.",
+      "receipt": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-v3-receipt-20260917.json",
+        "sha256": "5d91a4a39c0ca50602c4b7b3a175a592e1ac037f38ec79bfbf88e1836d0ebd31",
+        "bytes": 1295
+      }
+    },
+    {
+      "phase": "driver-only before tests",
+      "detail": "Inherited CARGO_BUILD_TARGET cleared; subsequent driver changes pin checkpoints only.",
+      "receipt": {
+        "path": "/tmp/codeswitchos-dependency-review-triggers-driver-v2-receipt-20260917.json",
+        "sha256": "0f2a13ea08aac07ef5a01b26f90275eecb61839943e77e5e86f764e3ae087a78",
+        "bytes": 733
+      }
+    }
+  ],
+  "wire": {
+    "path": "/tmp/codeswitchos-supervisor-dependency-triggers-wire-20260917.json",
+    "sha256": "7b2bbc931c92346a0540f4467e664dae18ec4d75d399261027c0d8a412befe99",
+    "bytes": 42061
+  },
+  "wireProvenance": {
+    "path": "/tmp/codeswitchos-dependency-review-triggers-wire-copy-20260917.json",
+    "sha256": "9fd80405704b3798c9345f50178f015549efc65c7207aa2dc19516a966261132",
+    "bytes": 1116
+  },
+  "evidence": [
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-baseline-20260917.json",
+      "sha256": "c036af6a682ed933a8edec57367d190d0eb1011d25fffbf575465907411e870e",
+      "bytes": 109215
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-production-v1-20260917.json",
+      "sha256": "589597339208bc0f145f9d2bcabcaff62303ce05b0164581e338dfeee98bd1f2",
+      "bytes": 1975
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-checkpoint-v1-20260917.json",
+      "sha256": "db984259ce1ed63134a38322ca2a36c65d9ac7f16e39054530f892725c839288",
+      "bytes": 17721
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-checkpoint-v2-20260917.json",
+      "sha256": "efe3b790929aca85c81b1a25d3afea49634ecf4a5af1015ad622fd4631bbddc4",
+      "bytes": 17721
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-checkpoint-v3-20260917.json",
+      "sha256": "191521b7619d56ba2248731aa849e118aa278aaf4c227944932a891f68cdf7f5",
+      "bytes": 17721
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-checkpoint-v4-20260917.json",
+      "sha256": "29e9bed846c348cf16d9277119cb12e5fcccaf7ce336e95b1738dc5e06816d49",
+      "bytes": 20275
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-inputs-v1-20260917.json",
+      "sha256": "ef9dd38c28d21caecbf9a36ef8a79a186485c202adc6f5a787c8bc1896093bb4",
+      "bytes": 148587
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-inputs-v2-20260917.json",
+      "sha256": "132eaaacad684e7803dbe30b67edcb3f3f497ab4ce0a37753a20a228e7999f6e",
+      "bytes": 148587
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-inputs-v3-20260917.json",
+      "sha256": "a17931a5c6b687121768879baf431e3778dbbd8e994c821fe37e9f2232a9b828",
+      "bytes": 148587
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-inputs-v4-20260917.json",
+      "sha256": "4360d4390d44bb3e9e6c88857f5bffa9e0eee5683d142282fc847cecf8235a56",
+      "bytes": 148728
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-core-overlay-20260917.json",
+      "sha256": "8fdec8283c319d74e8b3712ded10293627f016d02d4ba8526cb2c8e5dd63e5ef",
+      "bytes": 5695
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-test-oracle-correction-20260917.json",
+      "sha256": "de2946252006f1a6365cbd8e147b24519a09649811f51f6a4fc3037c4530aa50",
+      "bytes": 984
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-test-oracle-v1-to-v2-20260917.patch",
+      "sha256": "0babd73a9f70c4b82d71115e20bb6fc1ee6c5acdaecfa67018453b5a553d6f3f",
+      "bytes": 781
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-v3-receipt-20260917.json",
+      "sha256": "5d91a4a39c0ca50602c4b7b3a175a592e1ac037f38ec79bfbf88e1836d0ebd31",
+      "bytes": 1295
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-v2-to-v3-test-only-20260917.patch",
+      "sha256": "e4e70b5a964d717ec3d2df74e22b07011c047eb9d36a3ba7e2a672ed7b55be01",
+      "bytes": 659
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-driver-v1-20260917.py",
+      "sha256": "4e945656a808f58450e10bafecd0b543f87995603c11abd36c73e0130047cc80",
+      "bytes": 6763
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-driver-v2-20260917.py",
+      "sha256": "3d0b32c84baeba04cafee04943fd7a66c97c6db989cf806f2121be8220855bb7",
+      "bytes": 6798
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-driver-v3-20260917.py",
+      "sha256": "4175468a68f1f3efcc287788fbd6787a2a31a3818f1b3132ddbad614aef46a78",
+      "bytes": 6798
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-driver-v2-receipt-20260917.json",
+      "sha256": "0f2a13ea08aac07ef5a01b26f90275eecb61839943e77e5e86f764e3ae087a78",
+      "bytes": 733
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-verification-plan-v1-20260917.md",
+      "sha256": "bbd7c9375ede938ac0691191f5469ec925bc9a3813574a2f0fe8144858fb0eca",
+      "bytes": 14322
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-verification-plan-v2-20260917.md",
+      "sha256": "cd850847da0ab7212deaff658328d5ac0e79e43094b13a63eab36377784525ca",
+      "bytes": 14498
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-wire-copy-20260917.json",
+      "sha256": "9fd80405704b3798c9345f50178f015549efc65c7207aa2dc19516a966261132",
+      "bytes": 1116
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-v3-to-v4-wire-only-20260917.json",
+      "sha256": "45fc962ad4a40328f9f45416dc7c94fd7dcb57e510eda083ca0818e24dda8deb",
+      "bytes": 1307
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-frontend-plan-20260917.json",
+      "sha256": "6d914d2a9ba2e17e8656c7bb7dc4494e35e558267d8f8fdb7901726d4f92f2bd",
+      "bytes": 9662
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-frontend-dependencies-20260917.json",
+      "sha256": "19649e860e6657bc6e7601b5a8327512d36eae0a3e2efc567ac904330c41683c",
+      "bytes": 3315
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-frontend-driver-v1-20260917.py",
+      "sha256": "7bca135e31b4e883003f869decddd973e0cbd3935f0a0fb3504d80981e037ca7",
+      "bytes": 6539
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-trigger-frontend-peer-review-v1-20260917.json",
+      "sha256": "2b08edc8c4d67fad0c7494ed22bf302ba19d40cdc62afe7567f7eaca545f0619",
+      "bytes": 2047
+    },
+    {
+      "path": "/tmp/codeswitchos-dependency-review-triggers-core-peer-review-v1-20260917.json",
+      "sha256": "7030ed248be072478a336f6a65d65a23cae9df294168917ee83d478685ffae90",
+      "bytes": 5060
+    }
+  ],
+  "terminalSessions": [
+    {
+      "step": "clean",
+      "pid": 6915,
+      "exitCode": 0
+    },
+    {
+      "step": "dependencies",
+      "session": 77552,
+      "pid": 6930,
+      "exitCode": 0
+    },
+    {
+      "step": "triggers",
+      "session": 93303,
+      "pid": 6985,
+      "exitCode": 0
+    },
+    {
+      "step": "inbox",
+      "session": 63916,
+      "pid": 6996,
+      "exitCode": 0
+    },
+    {
+      "step": "pump",
+      "session": 48768,
+      "pid": 7027,
+      "exitCode": 0
+    },
+    {
+      "step": "selection",
+      "session": 45608,
+      "pid": 7068,
+      "exitCode": 0
+    },
+    {
+      "step": "preview",
+      "session": 1516,
+      "pid": 7079,
+      "exitCode": 0
+    },
+    {
+      "step": "clippy",
+      "session": 10287,
+      "pid": 7093,
+      "exitCode": 0
+    },
+    {
+      "step": "fmt",
+      "session": 84728,
+      "pid": 7394,
+      "exitCode": 0
+    },
+    {
+      "step": "vitest",
+      "session": 42260,
+      "pid": 7722,
+      "exitCode": 0
+    },
+    {
+      "step": "typescript",
+      "session": 16959,
+      "pid": 7799,
+      "exitCode": 0
+    }
+  ],
+  "allHandlesTerminal": true,
+  "heavyLeaseReleasedTo": "root",
+  "limitations": [
+    "No GUI, provider/model, native runtime, billing, Keychain or APFS qualification actions were performed. Synthetic fixtures do not establish eligibility.",
+    "Dependency change is observed source evidence, not consumer refresh, validated output/checks, quiescence or permission to execute.",
+    "No automatic inference, changed writer/consumption authority or restoration of an old owner.",
+    "Question and approved-check result trigger producers remain unavailable.",
+    "Source reviews are not test evidence. The two final documentation edits were made after tests; runtime and test bytes remain exactly tested.",
+    "This is component verification, not an assembled application build or full product completion."
+  ]
+}

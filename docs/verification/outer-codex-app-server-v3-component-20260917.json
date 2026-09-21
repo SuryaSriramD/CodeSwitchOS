@@ -1,0 +1,430 @@
+{
+  "scope": "V3 official App Server startup compatibility experiment; component source integration and one retained negative native run",
+  "recordedAt": "2026-09-16T20:17:02.975628+00:00",
+  "handoff": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v3-handoff-20260917.json",
+    "sha256": "0aff456bbc5252dac7ac11c7e492c14ff35661ddbe0c725f64417615041ecc6c",
+    "bytes": 16292
+  },
+  "mergeReceipt": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v3-merged-20260917.json",
+    "sha256": "b3f74b46027150e8e90b5e0b0e3ef753670c8ccc55b2e5b540e54112ccd5f343",
+    "bytes": 7133
+  },
+  "sourceFiles": [
+    {
+      "path": "crates/orchestrator/Cargo.toml",
+      "sha256": "4e408c2c6702e5572c41a595534e6114995801da8e0aef6e2bee775b88db1285",
+      "bytes": 1478,
+      "baseSha256": "ac757465d499d9a65d71546bf7099a7a68b4d77ed7754d9074d72426bcf05196",
+      "preNativeSha256": "4e408c2c6702e5572c41a595534e6114995801da8e0aef6e2bee775b88db1285"
+    },
+    {
+      "path": "crates/orchestrator/examples/outer_codex_app_server_v3.rs",
+      "sha256": "5dca0796dcd5d508518e0e5c98611522f1f80ef142114008f4e764587d0a4cbd",
+      "bytes": 1011,
+      "baseSha256": null,
+      "preNativeSha256": "5dca0796dcd5d508518e0e5c98611522f1f80ef142114008f4e764587d0a4cbd"
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v3.rs",
+      "sha256": "5dae8932a5c2417026775a129faf5f6c9dcbe4f27c8ca7e6344c5513051eae33",
+      "bytes": 63023,
+      "baseSha256": null,
+      "preNativeSha256": "5dae8932a5c2417026775a129faf5f6c9dcbe4f27c8ca7e6344c5513051eae33"
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v3_protocol.rs",
+      "sha256": "969de6e152cdb5745a56b3f718ca6c40df27ca14bdf8889b83f31dc28dfcd434",
+      "bytes": 20102,
+      "baseSha256": null,
+      "preNativeSha256": "969de6e152cdb5745a56b3f718ca6c40df27ca14bdf8889b83f31dc28dfcd434"
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v3_tests.rs",
+      "sha256": "03e34d0e0387ed8be249d08b9232a9d50f288196542097f080248cf266889195",
+      "bytes": 7919,
+      "baseSha256": null,
+      "preNativeSha256": "03e34d0e0387ed8be249d08b9232a9d50f288196542097f080248cf266889195"
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v3.sources.json",
+      "sha256": "3538183aeed677e7860720e331d837a71caf94781f870795e01cf0625713b336",
+      "bytes": 3646,
+      "baseSha256": null,
+      "preNativeSha256": "3538183aeed677e7860720e331d837a71caf94781f870795e01cf0625713b336"
+    },
+    {
+      "path": "docs/outer-codex-app-server-v3.md",
+      "sha256": "7b79bf6920c78ea4e607630376c78a2a42fb82e7f634979e1e57c4102afa37b5",
+      "bytes": 9310,
+      "baseSha256": null,
+      "preNativeSha256": "1bae6d3a08ee381c0e5bd37c8528b60f2e63f0d0063fdf006d9306613967cc72"
+    }
+  ],
+  "checks": [
+    {
+      "stage": "tests",
+      "attempt": 1,
+      "session": 44132,
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--example",
+        "outer_codex_app_server_v3",
+        "--features",
+        "outer-sandbox-fixture",
+        "--",
+        "--test-threads=1"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/outer-codex-app-server-v3",
+      "environment": {
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": "/tmp/codeswitchos-target"
+      },
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-outer-codex-app-server-v3-tests-attempt1-20260917.log",
+        "sha256": "f942b32544a735a71df4ba9d0b5a0cdd61f0fb3e7aa7e04db98fa1717c7f30b0",
+        "bytes": 6044
+      },
+      "passed": 42
+    },
+    {
+      "stage": "tests",
+      "attempt": 2,
+      "session": 49952,
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--example",
+        "outer_codex_app_server_v3",
+        "--features",
+        "outer-sandbox-fixture",
+        "--",
+        "--test-threads=1"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/outer-codex-app-server-v3",
+      "environment": {
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": "/tmp/codeswitchos-target"
+      },
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-outer-codex-app-server-v3-tests-attempt2-20260917.log",
+        "sha256": "61a62d1318ffea6915f8a3ebdb07f185c010fc20e75c6b1332bd6ff14e6ba7ea",
+        "bytes": 4530
+      },
+      "passed": 42
+    },
+    {
+      "stage": "clippy",
+      "attempt": 1,
+      "session": 97095,
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "-p",
+        "codeswitch-orchestrator",
+        "--example",
+        "outer_codex_app_server_v3",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/outer-codex-app-server-v3",
+      "environment": {
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": "/tmp/codeswitchos-target"
+      },
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-outer-codex-app-server-v3-clippy-attempt1-20260917.log",
+        "sha256": "e93a2152c01648e059dc2477293bcea2406baf47969d816d86839146930fde4e",
+        "bytes": 758
+      }
+    },
+    {
+      "stage": "fmt",
+      "attempt": 1,
+      "session": null,
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/outer-codex-app-server-v3",
+      "environment": {
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": "/tmp/codeswitchos-target"
+      },
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-outer-codex-app-server-v3-fmt-attempt1-20260917.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "stage": "build",
+      "attempt": 1,
+      "session": 90368,
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "build",
+        "-p",
+        "codeswitch-orchestrator",
+        "--example",
+        "outer_codex_app_server_v3",
+        "--features",
+        "outer-sandbox-fixture"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/outer-codex-app-server-v3",
+      "environment": {
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": "/tmp/codeswitchos-target"
+      },
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-outer-codex-app-server-v3-build-attempt1-20260917.log",
+        "sha256": "d5fda0f42b1630ac2867d5ae1945ef93c26b0142d95fb9b34d538e068eef0918",
+        "bytes": 216
+      }
+    }
+  ],
+  "uniqueSyntheticTests": 42,
+  "exampleHarnessTestsSeparateFromWorkspaceTotals": true,
+  "native": {
+    "version": 1,
+    "nativeAttemptCount": 1,
+    "sessionId": 1500,
+    "harnessExitCode": 1,
+    "runRoot": "/private/tmp/codeswitch-outer-app-server-v3-mVoWaG",
+    "result": {
+      "path": "/private/tmp/codeswitch-outer-app-server-v3-mVoWaG/result.json",
+      "bytes": 50475,
+      "sha256": "498c67e1e3d69871ba13a8f3e62dad0126d33a057d14f610cec37882de5819c4"
+    },
+    "evidence": [
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v3-mVoWaG/intent.json",
+        "bytes": 2670,
+        "sha256": "80ed7d618d7efc8bc9bd6b990e0b66ccc908708a42c7b33b1e3304636e092bec"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v3-mVoWaG/setup.json",
+        "bytes": 19860,
+        "sha256": "95ce31cd18b5046c2cb5053331b0e04c0cab81bb752b8520d2486fa9334c1c1b"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v3-mVoWaG/policy.sb",
+        "bytes": 1781,
+        "sha256": "43fdbe5e7b864d3e60d07fa1a971f1ea674c4fc2ebbb84eabc31f9588e003dce"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v3-mVoWaG/positive.json",
+        "bytes": 7508,
+        "sha256": "a96899d420b6cc1f7c586793b2e76c01c6b795d360cd812380e2f78682e7de20"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v3-mVoWaG/positive.stdout",
+        "bytes": 616,
+        "sha256": "8ffba1eea1b9bcf02621ce472e6783c572fef021b33d14e6415cb5affe9b4c03"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v3-mVoWaG/positive.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v3-mVoWaG/restricted.json",
+        "bytes": 16344,
+        "sha256": "24f587f9e309d7f0d695e0f33d87b0c5ae24ee5ee7e55a4b5e9164d93b402b37"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v3-mVoWaG/restricted.stdout",
+        "bytes": 10622,
+        "sha256": "af3493aad277c6c5cbac1428e96ecdba18050b2de797a9dd16b00b38072a816b"
+      },
+      {
+        "path": "/private/tmp/codeswitch-outer-app-server-v3-mVoWaG/restricted.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "nativeLog": {
+      "path": "/tmp/codeswitchos-outer-codex-app-server-v3-native-20260917.log",
+      "bytes": 236,
+      "sha256": "d3afce986fb16bfcae8ae7481ae4b96f7feeadff442d07664ac839c59cf1a84c"
+    },
+    "nativeInvocation": {
+      "path": "/tmp/codeswitchos-outer-codex-app-server-v3-native-20260917.json",
+      "bytes": 347,
+      "sha256": "fe59ae45d8d4d9157a170bd645825abd4d91092aa9d08fcc235ab1fe7d2d0962"
+    },
+    "positiveControl": {
+      "processId": 90578,
+      "elapsedMs": 13,
+      "terminal": {
+        "exitCode": 0,
+        "signal": null,
+        "stdoutEof": true,
+        "stderrEof": true,
+        "timedOut": false,
+        "stopped": false,
+        "outputTruncated": false
+      },
+      "stdout": {
+        "observedBytes": 616,
+        "retainedBytes": 616,
+        "retainedSha256": "8ffba1eea1b9bcf02621ce472e6783c572fef021b33d14e6415cb5affe9b4c03",
+        "observedSha256": "8ffba1eea1b9bcf02621ce472e6783c572fef021b33d14e6415cb5affe9b4c03",
+        "truncated": false,
+        "eof": true
+      },
+      "stderr": {
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "retainedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false,
+        "eof": true
+      },
+      "leaderReaped": true,
+      "killRequested": false,
+      "issue": null
+    },
+    "positiveChecksMatched": 10,
+    "restricted": {
+      "processId": 90581,
+      "elapsedMs": 126,
+      "actualOuterTerminal": {
+        "exitCode": null,
+        "outputTruncated": false,
+        "signal": 9,
+        "stderrEof": true,
+        "stdoutEof": true,
+        "stopped": false,
+        "timedOut": false
+      },
+      "stdout": {
+        "eof": true,
+        "observedBytes": 10622,
+        "observedSha256": "af3493aad277c6c5cbac1428e96ecdba18050b2de797a9dd16b00b38072a816b",
+        "retainedBytes": 10622,
+        "retainedSha256": "af3493aad277c6c5cbac1428e96ecdba18050b2de797a9dd16b00b38072a816b",
+        "truncated": false
+      },
+      "stderr": {
+        "eof": true,
+        "observedBytes": 0,
+        "observedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "retainedBytes": 0,
+        "retainedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "writes": [
+        {
+          "bytes": 210,
+          "frameIndex": 0,
+          "observation": "pipeWriteCompleted",
+          "offset": 0,
+          "sha256": "2b9fa4f7acd993c9fd9eac640e62e0378d92bc090a8a7c10c73abf335711ba35"
+        },
+        {
+          "bytes": 25,
+          "frameIndex": 1,
+          "observation": "pipeWriteCompleted",
+          "offset": 0,
+          "sha256": "a7a46480650892067559ec67217b69dce68c1eef6b65ec48662dddf6ccef0893"
+        },
+        {
+          "bytes": 142,
+          "frameIndex": 2,
+          "observation": "pipeWriteCompleted",
+          "offset": 0,
+          "sha256": "d6836209ca36d2a015960541cb18e0b68b8ac165e8dc314fda3c3d3f77854122"
+        }
+      ],
+      "actualInputBytes": 377,
+      "actualInputSha256": "69a84d8416d2d578c38138db497dbf188c84157a77954e44921b7de0dff7ad01",
+      "issue": "protocolRejected",
+      "killRequested": true,
+      "killErrno": null,
+      "leaderReaped": true,
+      "ownership": "reaped",
+      "guardBeforeCommandPassed": false,
+      "orderedCloseAttempted": false,
+      "childInputClosedAcknowledged": false
+    },
+    "receivedReplyIds": [
+      1,
+      2
+    ],
+    "receivedNotificationCount": 0,
+    "initializeAcceptedByFrozenProtocol": true,
+    "configurationResponseRejectedByFrozenGuard": true,
+    "requirementsRpcSent": false,
+    "commandRpcSent": false,
+    "accountModelRpcSent": false,
+    "matrixAccepted": false,
+    "productionQualification": false,
+    "capturedProxyDirectlyObserved": false,
+    "postAttemptAudit": {
+      "path": "/tmp/codeswitchos-outer-codex-app-server-v3-post-attempt-audit-20260917.json",
+      "bytes": 8029,
+      "sha256": "eebaf1b3be8f0e7ceea42ccb893d39b778d9c561059ba0631c0f5e0e602e3975"
+    }
+  },
+  "nativeResult": {
+    "path": "/private/tmp/codeswitch-outer-app-server-v3-mVoWaG/result.json",
+    "sha256": "498c67e1e3d69871ba13a8f3e62dad0126d33a057d14f610cec37882de5819c4",
+    "bytes": 50475
+  },
+  "artifactEvidence": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v3-final-artifacts-20260917.json",
+    "sha256": "e3fc15225bc18cab8e055ed13feb9a052400e99413b822a7151e157f1b42c9a7",
+    "bytes": 6426
+  },
+  "failureHistory": {
+    "testCompileStrictFailures": [],
+    "initialArtifactScriptFailure": {
+      "path": "/tmp/codeswitchos-outer-codex-app-server-v3-artifact-attempt1-failure-20260917.json",
+      "sha256": "9e8dc8a2f64e7dbef6c84cd7674cd294ef568910fd976cab1958ee0ce950f933",
+      "bytes": 352
+    },
+    "native": [
+      "One attempt: config/read response rejected; only initialize/initialized/config-read written; cancellation and actual signal9/fullEOF/reap retained"
+    ]
+  },
+  "nativeQualification": {
+    "passed": 2,
+    "total": 17
+  },
+  "productionExecutionAvailable": false,
+  "limits": [
+    "Initialization succeeded with the fixed singleton notification opt-out and named-client user-agent validation; the unchanged configuration guard rejected config/read.",
+    "Only initialize, initialized and config/read were written; no requirements, restricted command, account or model RPC was sent.",
+    "Outer signal9/fullEOF/reap are observed; independent descendant quiescence and nested native output are not established.",
+    "Unchanged post-attempt fixture/configuration path observations do not recreate original owner authority or establish runtime scratch invariance.",
+    "The ordinary product initializer correction remains isolated and is not included here.",
+    "All six supervisor/worker topologies and complete beta requirements remain open."
+  ]
+}

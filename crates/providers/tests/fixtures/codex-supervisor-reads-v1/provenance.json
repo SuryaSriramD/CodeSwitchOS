@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "officialRepository": "https://github.com/openai/codex",
+  "commit": "3d2ee51ca2d5db578f328aa75e20aa22c0197c9a",
+  "runtimeVersion": "0.153.4",
+  "versionEvidence": "codex-rs/Cargo.toml:150",
+  "acquisition": "Static HTTPS file reads only; no runtime/schema generator invoked",
+  "sources": [
+    {
+      "path": "codex-rs/Cargo.toml",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/Cargo.toml",
+      "sha256": "673bd2b14aad8194d5db7f86c99a6a06f214542c3a51d1551ee958cc228805db",
+      "bytes": 18786
+    },
+    {
+      "path": "codex-rs/app-server-protocol/src/protocol/common.rs",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server-protocol/src/protocol/common.rs",
+      "sha256": "c02f31c53226e4252de9a61019a6ddce545fe607bf85721304b0dee1171390ca",
+      "bytes": 169212
+    },
+    {
+      "path": "codex-rs/app-server-protocol/src/protocol/mod.rs",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server-protocol/src/protocol/mod.rs",
+      "sha256": "42f66558c2656808cd59e8aa58c5979314bf5897f349cf15f92811cdacdb47fd",
+      "bytes": 320
+    },
+    {
+      "path": "codex-rs/app-server/src/dynamic_tools.rs",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server/src/dynamic_tools.rs",
+      "sha256": "b93d2e6adb139da47f1e0479f5c0099b5c2b612ed1080e12917a4b590eb286c0",
+      "bytes": 3863
+    },
+    {
+      "path": "codex-rs/app-server-protocol/src/protocol/v2/thread.rs",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server-protocol/src/protocol/v2/thread.rs",
+      "sha256": "09af5f213e01a4507b1f33162dc97744ecc2b1d87d2826efbe56f973bff0dcbb",
+      "bytes": 75906
+    },
+    {
+      "path": "codex-rs/app-server-protocol/src/protocol/v2/mod.rs",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server-protocol/src/protocol/v2/mod.rs",
+      "sha256": "b91dd2ab11627a9c60ae8deedc8f476a64c32e88cba443f81cdd4d367cca8634",
+      "bytes": 1313
+    },
+    {
+      "path": "codex-rs/protocol/src/dynamic_tools.rs",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/protocol/src/dynamic_tools.rs",
+      "sha256": "d73d51aa0cd0e6318d6fc1faa890a3524301af0c3ba2b2dc0d071728b2caa402",
+      "bytes": 5992
+    },
+    {
+      "path": "codex-rs/app-server-protocol/src/protocol/v2/item.rs",
+      "url": "https://raw.githubusercontent.com/openai/codex/3d2ee51ca2d5db578f328aa75e20aa22c0197c9a/codex-rs/app-server-protocol/src/protocol/v2/item.rs",
+      "sha256": "c8ac3734a6fc193c8f0c365f53f16f56f39294a7eaa216183f21ed148acc8873",
+      "bytes": 64113
+    }
+  ],
+  "fixtureFiles": [
+    {
+      "path": "DynamicToolCallParams.json",
+      "sha256": "401bba20cfbd95762bef0467d840430c46be53369093ad9f26425ba757e34efc"
+    },
+    {
+      "path": "DynamicToolCallResponse.json",
+      "sha256": "abb082cad67f11fcc98ba75f2eff75d7d1723af0c657655329b83ff160451a02"
+    },
+    {
+      "path": "upstream-declarations.json",
+      "sha256": "1d11f136139d09646974a88d1c849fe60b6ae33b957d14522a79dc9102c41550"
+    }
+  ],
+  "syntheticTranscript": {
+    "path": "synthetic-session.jsonl",
+    "sha256": "9f489cb132c304e8ee2055593e11ccf511ad245a66ecb97aada4f44a7121dc12",
+    "provenance": "Authored synthetic transcript conforming to pinned declarations; not runtime output, native qualification or provider acceptance evidence."
+  },
+  "syntheticParallelTranscript": {
+    "path": "synthetic-two-requests.jsonl",
+    "sha256": "02f8f48334356335ff80595ab23362be43b80ae7b0e9f148f0e7f80839c6440e",
+    "provenance": "Authored synthetic overlapping requests with delayed reversed completions; both replies must be provided before completions. Not runtime evidence."
+  }
+}

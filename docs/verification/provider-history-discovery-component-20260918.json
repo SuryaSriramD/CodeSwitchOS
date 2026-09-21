@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "component": "Explicit Codex history discovery, selected native preview and encrypted import",
+  "status": "integrated; component checks passed",
+  "date": "2026-09-18",
+  "sourcePaths": {
+    "crates/providers/Cargo.toml": "442858df945587188118616d8352ed5d76a34850cb088094ab4b4ac27fb4baf7",
+    "crates/providers/src/lib.rs": "060f856ac56102948c7deda78db10d1100388e227d32701268aabe10b981efe8",
+    "crates/providers/src/history.rs": "13b024b074acc57e99b6943643274a97f10a129fd1620f6e99f0371cf33429d1",
+    "crates/providers/src/history_protocol.rs": "d45a6374d16723f7b04864d67f3e96acc36b37745607d31e4f14127aba8a38c3",
+    "crates/providers/src/history_transport.rs": "1b359650aa7ea2f495957813aa33cf1c8d4d451a8f57621a9e1b80edff1d7822",
+    "crates/providers/src/history_tests.rs": "22fe87482e7bda172d9a835a359841d221e14d2abb582937060f83b170dd69f7",
+    "crates/orchestrator/src/project_history.rs": "612b71c016c2d633aee7579a7434914923fa2261a45d7b5c61c59e7dcec9fd82",
+    "crates/orchestrator/src/project_history_types.rs": "b310fb2f9b949fef42eae0e32eb45afb9f65282cea792d40a447fad74b0b1342",
+    "crates/orchestrator/src/project_history_codec.rs": "3357fc3888749bf4f4f10471edcb64a73f5632425dececdb4e194e3c6c2ad7e8",
+    "crates/orchestrator/src/project_history_discovery.rs": "375acd7970276a47a39aaa966697b46cc8730588a783abf253e917da7a5dd1b2",
+    "crates/orchestrator/src/project_history_discovery_tests.rs": "927fc79a60e215a8fb7660764ab55d5b2a339672c60fd91f942ea73c4541f5fa",
+    "crates/orchestrator/src/project_history_tests.rs": "d4c97df3da173dd1b0ca7ca5912d46b3fe29d58f6f1bddba292d5a619fa8aeac",
+    "crates/orchestrator/Cargo.toml": "e0ceb7a166516cd74b65c4b086d4ac9c786cc61834a9dd0b9c48c6a04e5344b5",
+    "docs/project-history.md": "223541170d07485f8ae5c9a5630db4cd34d92ee3ff0758f4f252069bcf9ce7f4",
+    "apps/desktop/src-tauri/src/provider_history.rs": "1cd7757fbd66a842c4c642ad46deb4f1700534a57e48bd29e605fbc66acb708d",
+    "apps/desktop/src-tauri/src/provider_history_tests.rs": "7b7aab9f8e8c0f9c1d01c054d18d73373cdeae4bbfc6252794ce79c0182bd84d",
+    "apps/desktop/src-tauri/src/project_history.rs": "85154df8be2191f4c019571ad3247a071632fe3772e5f065dff538a82470ae37",
+    "apps/desktop/src-tauri/src/lib.rs": "d33d6be27f0f938b45be68f08b2b8e70107d7b11f145988183d16d3b9c0f9a08",
+    "apps/desktop/src-tauri/Cargo.toml": "5700d11458b4d918a27a6f683afe915f67aeb3e1b608996a030605223aea9fd6",
+    "docs/provider-history-discovery.md": "6c30548a55786b366d7dff9b9235f7afac7bada7ab84b21deb16103d27ca26cf",
+    "apps/desktop/src-tauri/src/recovery.rs": "46fb3e012cdbb60d0e757d611cdc56095beb3fd41e5bd33ab9ef67464ed4a6c0",
+    "apps/desktop/src/ProjectHistory.tsx": "4ebc87e348289d4aa4bba9b358c59cfd25bdcbb5b152dc159e02cedbd4ee13e5",
+    "apps/desktop/src/ProjectHistory.test.tsx": "10c3278021d7eedf85ec628d847ee8749d2c73d35d59bb3d4354dc9aac550e8b",
+    "apps/desktop/src/project-history-api.ts": "a4620a5faf4ee72eecc096a5dcbeae3bd375fb399ed39bd854ec5d537577fcb7",
+    "apps/desktop/src/project-history-api.test.ts": "b232a3cb2341ddc3fe846a293cfdca1bde44395717e4d365bb33b8e2a650e476",
+    "apps/desktop/src/project-history-owner.ts": "bd1216e515246f75048792f9505e5c81e769404e8c1b62b696bec01a6e2ea9a0",
+    "apps/desktop/src/project-history-owner.test.ts": "c4ff813b8b148cd502848d918a85a3928cd56bfefed0fe26e7472f3468c5bf4d",
+    "apps/desktop/src/project-history-validation.ts": "eab9c406b73a52c87e7c2ae248794a5ae8034b9e8e68a941bc10b00b9ae572d1",
+    "apps/desktop/src/project-history-validation.test.ts": "784a6b32f151618a9861646a46127edad082da1fbc8b51fb75ed19635c363079",
+    "apps/desktop/src/ProviderHistoryDiscovery.tsx": "4a7d7b2f8a799a0f91b5c89b4be86baf6637111be50526bd5f2debf643f62446",
+    "apps/desktop/src/ProviderHistoryDiscovery.test.tsx": "105d8661036bc638a4135cddbe7880b9becb63dab69564a902d2d65a3ea5e55c",
+    "apps/desktop/src/provider-history-validation.ts": "e01d0f4f137907d5e584cbcaeb2b28ee895e4300800435012ec1f43f50fd44b0",
+    "apps/desktop/src/provider-history-validation.test.ts": "84d355c1eab0da6fa35592e538a3cdd3438188071594b8657ce105b9b2bdc69c",
+    "apps/desktop/src/provider-history-test-fixtures.ts": "3ecd796169aed4bae1985cf751ee02799015b9dce0c00234cb8cca62adb02222",
+    "packages/shared/src/project-history.ts": "ba8c58da5e4aa2f4407cd5c473548196294c7fd395d2b3128a6636d1de89411b",
+    "packages/shared/src/provider-history.ts": "de7937f6f6260470c48143bfbf8e8f12b22b6b3e087e3b2993fef59850d3b626",
+    "packages/shared/src/index.ts": "ff52d83f919300ed4bab75f9ada4e03a87e7aecfba326b918f9b01710d73635c",
+    "apps/desktop/src/provider-history-wire.test.ts": "e1cdd7ea78f2579c13fef537e043147d7471aabd12bbaf76d1433700d23f015e",
+    "apps/desktop/src/__fixtures__/provider-history-desktop-wire.json": "703b5572344f934aea90b5819a3f325ffbe5f851b8e6d9d3bdc101a659ebe512"
+  },
+  "uniqueRustCases": 85,
+  "rustCaseNames": [
+    "orchestrator::project_history::tests::bom_crlf_and_multibyte_bytes_survive_export_import_exactly",
+    "orchestrator::project_history::tests::bounded_pages_pin_head_and_sections_preserve_utf8_boundaries",
+    "orchestrator::project_history::tests::concurrent_exact_import_commits_once",
+    "orchestrator::project_history::tests::corrupt_raw_blob_rejects_read_context_and_export_without_fallback",
+    "orchestrator::project_history::tests::deduplicated_import_receipt_retains_actual_new_container_provenance",
+    "orchestrator::project_history::tests::deletion_inventory_tracks_actual_shared_history_blobs_without_removing_evidence",
+    "orchestrator::project_history::tests::discovery_tests::discovered_commit_failure_requires_original_preview_and_preserves_original_bytes",
+    "orchestrator::project_history::tests::discovery_tests::discovered_import_reopens_reads_searches_and_exports_exact_original_projection",
+    "orchestrator::project_history::tests::discovery_tests::discovered_lost_ack_recovers_after_source_and_preview_loss_without_recapture",
+    "orchestrator::project_history::tests::discovery_tests::discovered_portable_metadata_is_strict_bounded_and_bound_to_projected_bytes",
+    "orchestrator::project_history::tests::discovery_tests::discovered_portable_roundtrip_preserves_claims_and_new_container_without_auto_selection",
+    "orchestrator::project_history::tests::discovery_tests::discovered_preview_preserves_projection_and_coverage_without_persistence_or_context",
+    "orchestrator::project_history::tests::discovery_tests::discovered_preview_refuses_wrong_original_query_stale_selection_and_old_core",
+    "orchestrator::project_history::tests::discovery_tests::discovered_root_is_a_scoped_saved_path_read_without_filesystem_access",
+    "orchestrator::project_history::tests::discovery_tests::discovered_sensitive_projected_text_is_rejected_before_preview_or_storage",
+    "orchestrator::project_history::tests::discovery_tests::legacy_origin_serialization_and_receipt_hashes_keep_discovery_omitted",
+    "orchestrator::project_history::tests::exact_lost_ack_retry_and_off_selected_receipt_do_not_reimport",
+    "orchestrator::project_history::tests::forged_pins_and_wrong_raw_identity_fail",
+    "orchestrator::project_history::tests::import_reopen_read_search_and_explicit_selection_are_connected",
+    "orchestrator::project_history::tests::imported_text_is_not_automatically_in_context_and_real_compiler_reports_omissions",
+    "orchestrator::project_history::tests::lost_preview_and_old_core_cannot_reconstruct_fresh_import",
+    "orchestrator::project_history::tests::malformed_saved_maximum_revision_returns_error_without_arithmetic_panic",
+    "orchestrator::project_history::tests::maximum_document_batch_commits_without_dependent_projection_overflow",
+    "orchestrator::project_history::tests::multi_document_export_roundtrips_exact_bytes_and_provenance_in_other_project",
+    "orchestrator::project_history::tests::old_authenticated_head_and_missing_head_reject_preserved_receipts",
+    "orchestrator::project_history::tests::orphan_immutable_command_without_projection_is_not_empty_history",
+    "orchestrator::project_history::tests::portable_digests_and_claimed_provider_authority_are_not_trusted",
+    "orchestrator::project_history::tests::portable_selection_imports_only_chosen_documents_and_deduplicates_bytes",
+    "orchestrator::project_history::tests::pre_inventory_history_ack_uses_legacy_receipt_and_leaves_coverage_unmapped",
+    "orchestrator::project_history::tests::preview_cancel_is_nondurable_and_preserves_literal_utf8",
+    "orchestrator::project_history::tests::read_search_context_and_export_do_not_mutate_any_saved_fact",
+    "orchestrator::project_history::tests::repeated_context_changes_never_prevent_deselection",
+    "orchestrator::project_history::tests::same_command_changed_payload_or_cross_project_receipt_fails",
+    "orchestrator::project_history::tests::saved_metadata_tamper_does_not_match_original_receipt",
+    "orchestrator::project_history::tests::selection_lost_ack_is_idempotent_and_old_pins_do_not_mutate_new_selection",
+    "orchestrator::project_history::tests::sensitive_malformed_oversized_and_unknown_portable_fields_are_rejected_before_writes",
+    "orchestrator::project_history::tests::staged_blob_failure_retains_original_preview_and_has_no_import_until_commit",
+    "orchestrator::project_history::tests::stale_scope_and_project_isolation_cover_all_read_mutation_surfaces",
+    "orchestrator::project_history::tests::trusted_retrieval_returns_current_selection_guard_and_refuses_other_project",
+    "orchestrator::project_history::tests::wrong_projection_receipt_namespace_cannot_be_acknowledged",
+    "orchestrator::service::projects::tests::an_intact_older_archive_cannot_replace_newer_authenticated_project_history",
+    "native-history::project_history::save::tests::cancelled_save_preserves_original_hash_and_scope_without_write_claim",
+    "native-history::project_history::save::tests::directory_alias_is_rejected_before_any_file_is_created",
+    "native-history::project_history::save::tests::equal_length_content_drift_fails_original_fd_readback",
+    "native-history::project_history::save::tests::existing_files_and_symlinks_are_never_overwritten",
+    "native-history::project_history::save::tests::invalid_export_hash_is_rejected_before_creation",
+    "native-history::project_history::save::tests::partial_write_reports_exact_observed_count_without_claiming_rollback",
+    "native-history::project_history::save::tests::renamed_chosen_output_is_returned_and_contains_exact_export_bytes",
+    "native-history::project_history::save::tests::renderer_incompatible_basename_is_rejected_before_creation",
+    "native-history::project_history::tests::authenticated_absence_only_makes_original_preview_evictable_and_retry_keeps_bytes",
+    "native-history::project_history::tests::completed_exact_import_can_be_acknowledged_without_reconstructed_preview",
+    "native-history::project_history::tests::foreign_scope_or_digest_cannot_pin_an_original_preview",
+    "native-history::project_history::tests::one_lane_keeps_absence_checks_out_until_original_mutation_is_terminal",
+    "native-history::project_history::tests::original_preview_raw_budget_is_four_mib_with_no_unbounded_history",
+    "native-history::project_history::tests::preview_cache_keeps_at_most_four_original_previews",
+    "native-history::project_history::tests::save_dialog_has_independent_single_flight_and_does_not_lock_history_reads",
+    "native-history::project_history::tests::unresolved_imports_are_not_evicted_or_rebound",
+    "providers::history::tests::history_canonical_response_digest_ignores_object_key_insertion_order_only",
+    "providers::history::tests::history_capture_rejects_incomplete_summary_duplicate_items_and_empty_projection",
+    "providers::history::tests::history_changed_executable_identity_refuses_capture_without_new_process",
+    "providers::history::tests::history_changed_selected_metadata_rejects_capture",
+    "providers::history::tests::history_fixture_deadline_refusal_does_not_create_an_owner",
+    "providers::history::tests::history_frame_stream_message_and_original_deadline_limits_fail_closed",
+    "providers::history::tests::history_invalid_query_and_cursor_are_rejected_before_child_creation",
+    "providers::history::tests::history_known_passive_startup_notices_are_discarded_without_authority",
+    "providers::history::tests::history_legacy_fake_process_captures_exact_projection_without_mutation_methods",
+    "providers::history::tests::history_listing_refuses_nonprogressing_original_cursor",
+    "providers::history::tests::history_listing_rejects_wrong_project_duplicate_ids_and_output_bounds",
+    "providers::history::tests::history_omissions_are_explicit_and_never_execute_or_open_payload_paths",
+    "providers::history::tests::history_paginated_capture_rejects_cursor_loops_duplicates_and_foreign_turns",
+    "providers::history::tests::history_paginated_fake_process_exhausts_full_items_and_binds_response_digest",
+    "providers::history::tests::history_projection_cap_is_checked_before_appending_and_preserves_prior_text",
+    "providers::history::tests::history_protocol_failures_never_echo_raw_errors_or_answer_provider_requests",
+    "providers::history::tests::history_query_binding_changes_for_explicit_archived_filter_and_runtime",
+    "providers::history::tests::history_runtime_version_accepts_only_the_existing_stable_numeric_grammar",
+    "providers::history::tests::history_source_identity_cannot_be_substituted_even_inside_trusted_module",
+    "providers::history::tests::history_strict_json_rejects_duplicate_nested_keys_deep_and_nonobject_frames",
+    "providers::history::tests::history_success_requires_eof_without_late_request_response_or_nonzero_exit",
+    "native-discovery::provider_history::tests::actual_discovery_capture_preview_import_reads_exact_text_without_auto_context",
+    "native-discovery::provider_history::tests::bounded_discovery_evicts_old_handles_without_touching_saved_import_previews",
+    "native-discovery::provider_history::tests::cursor_is_opaque_query_bound_and_repeated_provider_cursor_is_rejected",
+    "native-discovery::provider_history::tests::native_read_permit_is_held_until_original_operation_finishes",
+    "native-discovery::provider_history::tests::opaque_sources_reject_other_project_revision_core_and_source_handles",
+    "native-discovery::provider_history::tests::pagination_refuses_changed_runtime_binding_before_retaining_another_page",
+    "native-discovery::provider_history::tests::sensitive_list_metadata_never_reaches_renderer_or_retained_cache"
+  ],
+  "frontendCases": 85,
+  "verificationPhases": {
+    "rust1": {
+      "path": "/tmp/codeswitchos-history-discovery-rust-attempt1-20260918.json",
+      "sha256": "f517487ba60a52023a021e44907b48d436dd56cd5ddda654b8c67bf1d6df1148",
+      "status": "failed",
+      "sourceCount": 1071,
+      "steps": [
+        {
+          "name": "providers",
+          "exitCode": 0,
+          "caseCount": 21,
+          "log": "/tmp/codeswitchos-history-discovery-rust-attempt1-20260918-providers.log",
+          "logSha256": "b585a817e8cccb851a902244ddb7cfeb4b4d988624c8acd5b80cce2fc042d0e5",
+          "sourcesUnchanged": true
+        },
+        {
+          "name": "orchestrator",
+          "exitCode": 0,
+          "caseCount": 41,
+          "log": "/tmp/codeswitchos-history-discovery-rust-attempt1-20260918-orchestrator.log",
+          "logSha256": "0b9b73d07e43c19b4caef30a66b140d873d3773cb84abd70d1895a52798c5720",
+          "sourcesUnchanged": true
+        },
+        {
+          "name": "native-discovery",
+          "exitCode": 101,
+          "caseCount": 0,
+          "log": "/tmp/codeswitchos-history-discovery-rust-attempt1-20260918-native-discovery.log",
+          "logSha256": "04db73c5333cd14797faa24b51a3e1dc77177e799137585bc17dde223d7f204b",
+          "sourcesUnchanged": true
+        }
+      ]
+    },
+    "rust2": {
+      "path": "/tmp/codeswitchos-history-discovery-rust-attempt2-20260918.json",
+      "sha256": "013aa33e4b8f66b3fbd0ed576b6caeac778d98be0088f36b168fc62468dc9ef7",
+      "status": "passed",
+      "sourceCount": 1071,
+      "steps": [
+        {
+          "name": "native-discovery",
+          "exitCode": 0,
+          "caseCount": 7,
+          "log": "/tmp/codeswitchos-history-discovery-rust-attempt2-20260918-native-discovery.log",
+          "logSha256": "aef0cec9670c202cf303d4b7549c1d5659882f94f08a47d59fd64c622674a932",
+          "sourcesUnchanged": true
+        },
+        {
+          "name": "native-history",
+          "exitCode": 0,
+          "caseCount": 16,
+          "log": "/tmp/codeswitchos-history-discovery-rust-attempt2-20260918-native-history.log",
+          "logSha256": "98dcae5705f2c75ebe91b39d7c8d0f20ee3449bbed4891eb17c614e371c50625",
+          "sourcesUnchanged": true
+        },
+        {
+          "name": "strict",
+          "exitCode": 0,
+          "caseCount": 0,
+          "log": "/tmp/codeswitchos-history-discovery-rust-attempt2-20260918-strict.log",
+          "logSha256": "dd1e0b3ae78a0854a0cb12ab2baa06f4c7287330aea44ec29f65840d9da25fdd",
+          "sourcesUnchanged": true
+        },
+        {
+          "name": "format",
+          "exitCode": 0,
+          "caseCount": 0,
+          "log": "/tmp/codeswitchos-history-discovery-rust-attempt2-20260918-format.log",
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sourcesUnchanged": true
+        }
+      ]
+    },
+    "rust3": {
+      "path": "/tmp/codeswitchos-history-discovery-rust-attempt3-20260918.json",
+      "sha256": "e177718951c780f65c6acffb6cc88c468d5077a0c661dbc5b265a6b483bbb737",
+      "status": "passed",
+      "sourceCount": 1071,
+      "steps": [
+        {
+          "name": "providers",
+          "exitCode": 0,
+          "caseCount": 21,
+          "log": "/tmp/codeswitchos-history-discovery-rust-attempt3-20260918-providers.log",
+          "logSha256": "64bb892e98143840584e991421e13c188ce8d596990c2cf0c54ca4b74b261393",
+          "sourcesUnchanged": true
+        },
+        {
+          "name": "native-discovery",
+          "exitCode": 0,
+          "caseCount": 7,
+          "log": "/tmp/codeswitchos-history-discovery-rust-attempt3-20260918-native-discovery.log",
+          "logSha256": "f33979b75a23610185918c35ec04fb8de0ec2adaa152ec322fb7dd473b0ba43b",
+          "sourcesUnchanged": true
+        },
+        {
+          "name": "strict",
+          "exitCode": 0,
+          "caseCount": 0,
+          "log": "/tmp/codeswitchos-history-discovery-rust-attempt3-20260918-strict.log",
+          "logSha256": "e96d6a5d05c3783db195cc1e16bc34f21c8c0fd0699e3186f54336ff0094809f",
+          "sourcesUnchanged": true
+        },
+        {
+          "name": "format",
+          "exitCode": 0,
+          "caseCount": 0,
+          "log": "/tmp/codeswitchos-history-discovery-rust-attempt3-20260918-format.log",
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sourcesUnchanged": true
+        }
+      ]
+    },
+    "ui": {
+      "path": "/tmp/codeswitchos-history-discovery-ui-attempt1-20260918.json",
+      "sha256": "35944b21181587b98bbbb5c30ac4b9c47373f9c502519cffa23770d2f323f4a5",
+      "status": "passed",
+      "sourceCount": 1080,
+      "steps": [
+        {
+          "name": "frontend",
+          "exitCode": 0,
+          "caseCount": 0,
+          "log": "/tmp/codeswitchos-history-discovery-ui-attempt1-20260918-frontend.log",
+          "logSha256": "54364774c895ad6a91cd9021976a1ce4c3c657ac703af3376a2df9436c8035ad",
+          "sourcesUnchanged": true
+        },
+        {
+          "name": "typescript",
+          "exitCode": 0,
+          "caseCount": 0,
+          "log": "/tmp/codeswitchos-history-discovery-ui-attempt1-20260918-typescript.log",
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sourcesUnchanged": true
+        }
+      ]
+    }
+  },
+  "actualNativeWire": {
+    "path": "/tmp/codeswitchos-history-discovery-native-wire-attempt3-20260918.json",
+    "sha256": "703b5572344f934aea90b5819a3f325ffbe5f851b8e6d9d3bdc101a659ebe512",
+    "frontendFixture": "apps/desktop/src/__fixtures__/provider-history-desktop-wire.json",
+    "exactBytes": true
+  },
+  "corrections": [
+    "Initial desktop test compilation rejected missing provider_history field in an existing recovery fixture; corrected before any desktop functional run.",
+    "Independent retained-schema review found present malformed itemsView values could be accepted as omitted legacy default; raw-value validation and fake-process cases corrected it. All provider cases and native discovery cases reran after this change."
+  ],
+  "checks": [
+    "85 distinct Rust cases across preserved phases",
+    "strict affected Rust all targets and features",
+    "workspace formatting",
+    "frontend behavior and actual native wire validation",
+    "TypeScript"
+  ],
+  "scope": "Synthetic App Server processes through actual fixed transport plus real encrypted stores. No real provider, user history, account, credential store, GUI or protected native experiment accessed.",
+  "nativeQualification": "2/17",
+  "fullGoalComplete": false,
+  "packaging": "Pending subsequent assembled build; this record describes component integration.",
+  "limitations": [
+    "State-database-only discovery is incomplete coverage.",
+    "History is a non-atomic text projection with explicit omissions, not native resume or execution authority.",
+    "Provider startup/cache effects and installed-provider compatibility remain unverified.",
+    "Stable numeric Codex runtime versions only; unsupported dialects refuse rather than falling back."
+  ]
+}

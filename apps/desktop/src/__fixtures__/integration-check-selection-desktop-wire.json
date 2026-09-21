@@ -1,0 +1,2493 @@
+{
+  "journey": {
+    "candidate": {
+      "duplicate": false,
+      "record": {
+        "candidate": {
+          "contentDigest": "35e992620a8d77daeb966fbea5c126e8acf9a7c3955c8ba91fda4f0f333bb8ed",
+          "fileCount": 2,
+          "rawBytes": 28,
+          "workingTreeDigest": "a9fc718a8ea168b9d9f5602c5489659e302088ac6cd931ea1eaaa889f04bc88d"
+        },
+        "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+        "conflictCount": 0,
+        "executionAvailable": false,
+        "frozenRecord": {
+          "hash": "7b368deee2f5f794d9c8922c3df5f4b0d1d3b53ce17ab0092c747b9bd650829d",
+          "size": 1304
+        },
+        "inputs": {
+          "artifacts": [
+            {
+              "jobId": "1ae25e38-aaa7-b951-2373-11408d11e669",
+              "publication": {
+                "commandId": "artifact:2324fccf-84df-7ae0-3844-08b4ba481e45:4",
+                "eventId": "bf58ee0a-56c1-4fb8-87c4-d3dfa505be28",
+                "eventSequence": 45,
+                "revision": 4
+              },
+              "recordDigest": "dc9f4c9b1504799b9187b923f9810409a316a0947040c1072d2c718b6b219e3f",
+              "workspaceId": "e2a2eb73-9ae8-4315-ae97-dec9e4edf905"
+            },
+            {
+              "jobId": "1bd2c265-311a-3d77-38b7-1bfa38a889a7",
+              "publication": {
+                "commandId": "artifact:40d51664-bcf9-65bc-012e-579740153101:4",
+                "eventId": "beec1881-539a-49e5-90ef-37dd30f93ca6",
+                "eventSequence": 88,
+                "revision": 4
+              },
+              "recordDigest": "7dc5364eef8097991561d6f077ad16d0f8dff62374b4701979dedd757cefa79c",
+              "workspaceId": "695f3125-5b0e-4a6a-859f-8462dfc4ee5c"
+            }
+          ],
+          "baseline": {
+            "archiveDigest": "353070a3cdce07fd183befd467b7a2308a93ed51a17ebf8918e666b2e2dd8115",
+            "captureDigest": "accc65d3db0a6c93b7670057293bc4051270a4aeef443337e7ecde1d9bfd3350",
+            "captureId": "5e941bf7-8933-5e3a-85d1-3a7f61e69c70",
+            "publication": {
+              "commandId": "capture",
+              "eventId": "f17b04fb-6696-4b7b-9f7f-74ebb3c6f497",
+              "eventSequence": 7,
+              "revision": 1
+            },
+            "recordDigest": "1e0143a95a1a863168cf0c3c758cfaa36aad22a9ee2ba789272ac56d04412eff",
+            "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a"
+          },
+          "teamBaselineDigest": "45730e0aa18470c920232721865bf8de96ec39010614500691a94b2d806b96cc"
+        },
+        "mergeDigest": "e8cbeeb934c40fbb9eb9efcfc906a721b7b3b87f1c67ba57171521c50ec33c3e",
+        "outcome": "clean",
+        "request": {
+          "approvedPlanHash": "dfedd26e4716a9a91667516be1ac5172be19f9037d8e5db635b46a221552d52c",
+          "approvedPlanRevision": 1,
+          "artifacts": [
+            {
+              "artifact": {
+                "archiveDigest": "c6af3f6d995a73ea48a2ec8ebed12d19ed33a031ebd4c8be0c97ca248540eef3",
+                "artifactId": "2324fccf-84df-7ae0-3844-08b4ba481e45",
+                "captureDigest": "395361d9453b349df8a50eae877fe54be2b638569052642b5f29fd25eb0f628d",
+                "revision": 1,
+                "snapshotId": "8e295d750f73afd565c858e45b1388f56c1874684c893d374fd20d0951a048fd",
+                "workingTreeDigest": "52c74529a1bf70b94326deeebe4bfcbf1c262687bffb42fd6cdde4fec0aaeae7"
+              },
+              "assignmentGeneration": 1,
+              "assignmentId": "9ab4c045-610f-489a-9fec-f0c644e66544"
+            },
+            {
+              "artifact": {
+                "archiveDigest": "6271c7d8ea641704072e97fe8beced2498d9a8d85f912076632101ad3f6526b5",
+                "artifactId": "40d51664-bcf9-65bc-012e-579740153101",
+                "captureDigest": "c89c63ba0fd5e5b6fe687a59b4e7a611c9a27752a1b1c55271a308553f69c088",
+                "revision": 1,
+                "snapshotId": "4192b508dc50a9d9446e27b6e573fabc439bf6a2d8a436462ec7ec3153bf1f39",
+                "workingTreeDigest": "6c04b983fb47fddfbfe35010ad384d75cba74b4576f12c865b0bcf02bab220df"
+              },
+              "assignmentGeneration": 1,
+              "assignmentId": "dcba6fe4-3c04-463d-acfb-eee4e794a103"
+            }
+          ],
+          "commandId": "23023a25-24f2-4540-a658-61f068f86f33",
+          "expectedProjectRevision": 1,
+          "expectedTeamRevision": 3,
+          "selection": {
+            "expectedProjectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+            "expectedSelectionRevision": 1,
+            "expectedTeamId": "39ae807c-fbbf-4af3-a9e2-34176f0755d5"
+          }
+        },
+        "requestDigest": "8e57b9202dda8d79b08f24f44fe52330d8df474d526a31319d3c3cc709f634a6",
+        "requestedBy": {
+          "actor": "user",
+          "coreGeneration": 1,
+          "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+        },
+        "revision": 1
+      },
+      "source": {
+        "commandId": "integration-candidate:c36d9e21-6df9-4755-b85a-38dee832dd87:23023a25-24f2-4540-a658-61f068f86f33",
+        "eventId": "376779fa-f5ef-45d0-ad0a-7a661118274f",
+        "eventSequence": 94,
+        "revision": 1
+      }
+    },
+    "context": {
+      "executionAvailable": false,
+      "inFlight": false,
+      "phase": "complete",
+      "request": {
+        "kind": "context",
+        "request": {
+          "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+          "candidateRequest": {
+            "approvedPlanHash": "dfedd26e4716a9a91667516be1ac5172be19f9037d8e5db635b46a221552d52c",
+            "approvedPlanRevision": 1,
+            "artifacts": [
+              {
+                "artifact": {
+                  "archiveDigest": "c6af3f6d995a73ea48a2ec8ebed12d19ed33a031ebd4c8be0c97ca248540eef3",
+                  "artifactId": "2324fccf-84df-7ae0-3844-08b4ba481e45",
+                  "captureDigest": "395361d9453b349df8a50eae877fe54be2b638569052642b5f29fd25eb0f628d",
+                  "revision": 1,
+                  "snapshotId": "8e295d750f73afd565c858e45b1388f56c1874684c893d374fd20d0951a048fd",
+                  "workingTreeDigest": "52c74529a1bf70b94326deeebe4bfcbf1c262687bffb42fd6cdde4fec0aaeae7"
+                },
+                "assignmentGeneration": 1,
+                "assignmentId": "9ab4c045-610f-489a-9fec-f0c644e66544"
+              },
+              {
+                "artifact": {
+                  "archiveDigest": "6271c7d8ea641704072e97fe8beced2498d9a8d85f912076632101ad3f6526b5",
+                  "artifactId": "40d51664-bcf9-65bc-012e-579740153101",
+                  "captureDigest": "c89c63ba0fd5e5b6fe687a59b4e7a611c9a27752a1b1c55271a308553f69c088",
+                  "revision": 1,
+                  "snapshotId": "4192b508dc50a9d9446e27b6e573fabc439bf6a2d8a436462ec7ec3153bf1f39",
+                  "workingTreeDigest": "6c04b983fb47fddfbfe35010ad384d75cba74b4576f12c865b0bcf02bab220df"
+                },
+                "assignmentGeneration": 1,
+                "assignmentId": "dcba6fe4-3c04-463d-acfb-eee4e794a103"
+              }
+            ],
+            "commandId": "23023a25-24f2-4540-a658-61f068f86f33",
+            "expectedProjectRevision": 1,
+            "expectedTeamRevision": 3,
+            "selection": {
+              "expectedProjectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+              "expectedSelectionRevision": 1,
+              "expectedTeamId": "39ae807c-fbbf-4af3-a9e2-34176f0755d5"
+            }
+          },
+          "expectedCandidateRevision": 1,
+          "expectedMergeDigest": "e8cbeeb934c40fbb9eb9efcfc906a721b7b3b87f1c67ba57171521c50ec33c3e",
+          "expectedProjectRevision": 1,
+          "readId": "a5d646d5-b5ab-4dfe-86b5-62379f753477"
+        }
+      },
+      "result": {
+        "context": {
+          "candidate": {
+            "duplicate": true,
+            "record": {
+              "candidate": {
+                "contentDigest": "35e992620a8d77daeb966fbea5c126e8acf9a7c3955c8ba91fda4f0f333bb8ed",
+                "fileCount": 2,
+                "rawBytes": 28,
+                "workingTreeDigest": "a9fc718a8ea168b9d9f5602c5489659e302088ac6cd931ea1eaaa889f04bc88d"
+              },
+              "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+              "conflictCount": 0,
+              "executionAvailable": false,
+              "frozenRecord": {
+                "hash": "7b368deee2f5f794d9c8922c3df5f4b0d1d3b53ce17ab0092c747b9bd650829d",
+                "size": 1304
+              },
+              "inputs": {
+                "artifacts": [
+                  {
+                    "jobId": "1ae25e38-aaa7-b951-2373-11408d11e669",
+                    "publication": {
+                      "commandId": "artifact:2324fccf-84df-7ae0-3844-08b4ba481e45:4",
+                      "eventId": "bf58ee0a-56c1-4fb8-87c4-d3dfa505be28",
+                      "eventSequence": 45,
+                      "revision": 4
+                    },
+                    "recordDigest": "dc9f4c9b1504799b9187b923f9810409a316a0947040c1072d2c718b6b219e3f",
+                    "workspaceId": "e2a2eb73-9ae8-4315-ae97-dec9e4edf905"
+                  },
+                  {
+                    "jobId": "1bd2c265-311a-3d77-38b7-1bfa38a889a7",
+                    "publication": {
+                      "commandId": "artifact:40d51664-bcf9-65bc-012e-579740153101:4",
+                      "eventId": "beec1881-539a-49e5-90ef-37dd30f93ca6",
+                      "eventSequence": 88,
+                      "revision": 4
+                    },
+                    "recordDigest": "7dc5364eef8097991561d6f077ad16d0f8dff62374b4701979dedd757cefa79c",
+                    "workspaceId": "695f3125-5b0e-4a6a-859f-8462dfc4ee5c"
+                  }
+                ],
+                "baseline": {
+                  "archiveDigest": "353070a3cdce07fd183befd467b7a2308a93ed51a17ebf8918e666b2e2dd8115",
+                  "captureDigest": "accc65d3db0a6c93b7670057293bc4051270a4aeef443337e7ecde1d9bfd3350",
+                  "captureId": "5e941bf7-8933-5e3a-85d1-3a7f61e69c70",
+                  "publication": {
+                    "commandId": "capture",
+                    "eventId": "f17b04fb-6696-4b7b-9f7f-74ebb3c6f497",
+                    "eventSequence": 7,
+                    "revision": 1
+                  },
+                  "recordDigest": "1e0143a95a1a863168cf0c3c758cfaa36aad22a9ee2ba789272ac56d04412eff",
+                  "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a"
+                },
+                "teamBaselineDigest": "45730e0aa18470c920232721865bf8de96ec39010614500691a94b2d806b96cc"
+              },
+              "mergeDigest": "e8cbeeb934c40fbb9eb9efcfc906a721b7b3b87f1c67ba57171521c50ec33c3e",
+              "outcome": "clean",
+              "request": {
+                "approvedPlanHash": "dfedd26e4716a9a91667516be1ac5172be19f9037d8e5db635b46a221552d52c",
+                "approvedPlanRevision": 1,
+                "artifacts": [
+                  {
+                    "artifact": {
+                      "archiveDigest": "c6af3f6d995a73ea48a2ec8ebed12d19ed33a031ebd4c8be0c97ca248540eef3",
+                      "artifactId": "2324fccf-84df-7ae0-3844-08b4ba481e45",
+                      "captureDigest": "395361d9453b349df8a50eae877fe54be2b638569052642b5f29fd25eb0f628d",
+                      "revision": 1,
+                      "snapshotId": "8e295d750f73afd565c858e45b1388f56c1874684c893d374fd20d0951a048fd",
+                      "workingTreeDigest": "52c74529a1bf70b94326deeebe4bfcbf1c262687bffb42fd6cdde4fec0aaeae7"
+                    },
+                    "assignmentGeneration": 1,
+                    "assignmentId": "9ab4c045-610f-489a-9fec-f0c644e66544"
+                  },
+                  {
+                    "artifact": {
+                      "archiveDigest": "6271c7d8ea641704072e97fe8beced2498d9a8d85f912076632101ad3f6526b5",
+                      "artifactId": "40d51664-bcf9-65bc-012e-579740153101",
+                      "captureDigest": "c89c63ba0fd5e5b6fe687a59b4e7a611c9a27752a1b1c55271a308553f69c088",
+                      "revision": 1,
+                      "snapshotId": "4192b508dc50a9d9446e27b6e573fabc439bf6a2d8a436462ec7ec3153bf1f39",
+                      "workingTreeDigest": "6c04b983fb47fddfbfe35010ad384d75cba74b4576f12c865b0bcf02bab220df"
+                    },
+                    "assignmentGeneration": 1,
+                    "assignmentId": "dcba6fe4-3c04-463d-acfb-eee4e794a103"
+                  }
+                ],
+                "commandId": "23023a25-24f2-4540-a658-61f068f86f33",
+                "expectedProjectRevision": 1,
+                "expectedTeamRevision": 3,
+                "selection": {
+                  "expectedProjectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+                  "expectedSelectionRevision": 1,
+                  "expectedTeamId": "39ae807c-fbbf-4af3-a9e2-34176f0755d5"
+                }
+              },
+              "requestDigest": "8e57b9202dda8d79b08f24f44fe52330d8df474d526a31319d3c3cc709f634a6",
+              "requestedBy": {
+                "actor": "user",
+                "coreGeneration": 1,
+                "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+              },
+              "revision": 1
+            },
+            "source": {
+              "commandId": "integration-candidate:c36d9e21-6df9-4755-b85a-38dee832dd87:23023a25-24f2-4540-a658-61f068f86f33",
+              "eventId": "376779fa-f5ef-45d0-ad0a-7a661118274f",
+              "eventSequence": 94,
+              "revision": 1
+            }
+          },
+          "catalog": {
+            "catalogRevision": 4,
+            "checks": [
+              {
+                "approval": {
+                  "approvedBy": {
+                    "actor": "user",
+                    "coreGeneration": 1,
+                    "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+                  },
+                  "authorizationGeneration": 2,
+                  "definitionHash": "7bb38b1d7994ab5144c67a9604e80b65e5aa2cfb482cc9363fe0b7165b6cf5db",
+                  "definitionRevision": 1,
+                  "source": {
+                    "commandId": "project-check:0eee28c1-0299-40c3-a62a-1b90d695bd2f",
+                    "eventId": "c6649101-e6f0-45e0-9530-8764b47ced84",
+                    "eventSequence": 97,
+                    "revision": 2
+                  }
+                },
+                "authorizationGeneration": 2,
+                "checkId": "82ca1cee-59f2-4479-a89f-afc32b8ac639",
+                "status": "approved",
+                "version": {
+                  "definition": {
+                    "args": [],
+                    "kind": "test",
+                    "network": "denied",
+                    "program": "/usr/bin/true",
+                    "purpose": "Explicit inert catalog selection",
+                    "relativeCwd": ".",
+                    "requiredEnvironmentNames": [],
+                    "target": "integration",
+                    "timeoutMs": 1000,
+                    "title": "First required test"
+                  },
+                  "hash": "7bb38b1d7994ab5144c67a9604e80b65e5aa2cfb482cc9363fe0b7165b6cf5db",
+                  "proposedBy": {
+                    "actor": "user",
+                    "coreGeneration": 1,
+                    "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+                  },
+                  "revision": 1,
+                  "source": {
+                    "commandId": "project-check:8c7553d3-e682-42fa-aa42-b990cc2495d1",
+                    "eventId": "a5adc772-1e4c-4734-8498-55a5895c8552",
+                    "eventSequence": 96,
+                    "revision": 1
+                  }
+                }
+              },
+              {
+                "approval": {
+                  "approvedBy": {
+                    "actor": "user",
+                    "coreGeneration": 1,
+                    "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+                  },
+                  "authorizationGeneration": 2,
+                  "definitionHash": "d2b4f4a947089b82cc0e20649ab10bbbea578dda397ec5849a0daefe4b92c4d1",
+                  "definitionRevision": 1,
+                  "source": {
+                    "commandId": "project-check:859dcc8d-7baa-42c6-a202-4252e44e3413",
+                    "eventId": "052ad25a-469e-4137-8d5d-9e6de7fec1d2",
+                    "eventSequence": 99,
+                    "revision": 4
+                  }
+                },
+                "authorizationGeneration": 2,
+                "checkId": "f9aa39d0-608e-4f99-9b86-22653502243c",
+                "status": "approved",
+                "version": {
+                  "definition": {
+                    "args": [],
+                    "kind": "test",
+                    "network": "denied",
+                    "program": "/usr/bin/true",
+                    "purpose": "Explicit inert catalog selection",
+                    "relativeCwd": ".",
+                    "requiredEnvironmentNames": [],
+                    "target": "integration",
+                    "timeoutMs": 1000,
+                    "title": "Second required lint"
+                  },
+                  "hash": "d2b4f4a947089b82cc0e20649ab10bbbea578dda397ec5849a0daefe4b92c4d1",
+                  "proposedBy": {
+                    "actor": "user",
+                    "coreGeneration": 1,
+                    "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+                  },
+                  "revision": 1,
+                  "source": {
+                    "commandId": "project-check:7f12f9a8-d60d-4294-a150-ea7f28d00e59",
+                    "eventId": "f7de80e3-04b2-4b1b-96c6-fa66c22168cb",
+                    "eventSequence": 98,
+                    "revision": 3
+                  }
+                }
+              }
+            ],
+            "executionAvailable": false,
+            "limits": {
+              "checks": 32,
+              "definitionBytes": 8192,
+              "historyPage": 16,
+              "versionsPerCheck": 64
+            },
+            "projectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+            "projectRevision": 1
+          },
+          "current": null,
+          "executionAvailable": false,
+          "nonAtomic": true,
+          "scope": {
+            "approvedPlanHash": "dfedd26e4716a9a91667516be1ac5172be19f9037d8e5db635b46a221552d52c",
+            "approvedPlanRevision": 1,
+            "expectedProjectRevision": 1,
+            "expectedTeamRevision": 3,
+            "selection": {
+              "expectedProjectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+              "expectedSelectionRevision": 1,
+              "expectedTeamId": "39ae807c-fbbf-4af3-a9e2-34176f0755d5"
+            }
+          }
+        },
+        "kind": "context"
+      },
+      "revision": 2
+    },
+    "contextRequest": {
+      "kind": "context",
+      "request": {
+        "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+        "candidateRequest": {
+          "approvedPlanHash": "dfedd26e4716a9a91667516be1ac5172be19f9037d8e5db635b46a221552d52c",
+          "approvedPlanRevision": 1,
+          "artifacts": [
+            {
+              "artifact": {
+                "archiveDigest": "c6af3f6d995a73ea48a2ec8ebed12d19ed33a031ebd4c8be0c97ca248540eef3",
+                "artifactId": "2324fccf-84df-7ae0-3844-08b4ba481e45",
+                "captureDigest": "395361d9453b349df8a50eae877fe54be2b638569052642b5f29fd25eb0f628d",
+                "revision": 1,
+                "snapshotId": "8e295d750f73afd565c858e45b1388f56c1874684c893d374fd20d0951a048fd",
+                "workingTreeDigest": "52c74529a1bf70b94326deeebe4bfcbf1c262687bffb42fd6cdde4fec0aaeae7"
+              },
+              "assignmentGeneration": 1,
+              "assignmentId": "9ab4c045-610f-489a-9fec-f0c644e66544"
+            },
+            {
+              "artifact": {
+                "archiveDigest": "6271c7d8ea641704072e97fe8beced2498d9a8d85f912076632101ad3f6526b5",
+                "artifactId": "40d51664-bcf9-65bc-012e-579740153101",
+                "captureDigest": "c89c63ba0fd5e5b6fe687a59b4e7a611c9a27752a1b1c55271a308553f69c088",
+                "revision": 1,
+                "snapshotId": "4192b508dc50a9d9446e27b6e573fabc439bf6a2d8a436462ec7ec3153bf1f39",
+                "workingTreeDigest": "6c04b983fb47fddfbfe35010ad384d75cba74b4576f12c865b0bcf02bab220df"
+              },
+              "assignmentGeneration": 1,
+              "assignmentId": "dcba6fe4-3c04-463d-acfb-eee4e794a103"
+            }
+          ],
+          "commandId": "23023a25-24f2-4540-a658-61f068f86f33",
+          "expectedProjectRevision": 1,
+          "expectedTeamRevision": 3,
+          "selection": {
+            "expectedProjectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+            "expectedSelectionRevision": 1,
+            "expectedTeamId": "39ae807c-fbbf-4af3-a9e2-34176f0755d5"
+          }
+        },
+        "expectedCandidateRevision": 1,
+        "expectedMergeDigest": "e8cbeeb934c40fbb9eb9efcfc906a721b7b3b87f1c67ba57171521c50ec33c3e",
+        "expectedProjectRevision": 1,
+        "readId": "a5d646d5-b5ab-4dfe-86b5-62379f753477"
+      }
+    },
+    "inspectRequest": {
+      "kind": "eligibility",
+      "request": {
+        "binding": {
+          "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+          "commandId": "4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+          "digest": "c5687d181f8abc1058b19325f3cd9998fb2bce843b7a6d5dab59acbe5fb54e19",
+          "projectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+          "revision": 1,
+          "source": {
+            "commandId": "integration-required-checks:4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+            "eventId": "7ee39b78-d593-4d88-b16e-df6b39017357",
+            "eventSequence": 100,
+            "revision": 1
+          }
+        },
+        "readId": "97aaaaea-4903-4fce-a0df-d2034accddaf"
+      }
+    },
+    "inspection": {
+      "executionAvailable": false,
+      "inFlight": false,
+      "phase": "complete",
+      "request": {
+        "kind": "eligibility",
+        "request": {
+          "binding": {
+            "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+            "commandId": "4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+            "digest": "c5687d181f8abc1058b19325f3cd9998fb2bce843b7a6d5dab59acbe5fb54e19",
+            "projectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+            "revision": 1,
+            "source": {
+              "commandId": "integration-required-checks:4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+              "eventId": "7ee39b78-d593-4d88-b16e-df6b39017357",
+              "eventSequence": 100,
+              "revision": 1
+            }
+          },
+          "readId": "97aaaaea-4903-4fce-a0df-d2034accddaf"
+        }
+      },
+      "result": {
+        "kind": "eligibility",
+        "receipt": {
+          "binding": {
+            "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+            "commandId": "4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+            "digest": "c5687d181f8abc1058b19325f3cd9998fb2bce843b7a6d5dab59acbe5fb54e19",
+            "projectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+            "revision": 1,
+            "source": {
+              "commandId": "integration-required-checks:4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+              "eventId": "7ee39b78-d593-4d88-b16e-df6b39017357",
+              "eventSequence": 100,
+              "revision": 1
+            }
+          },
+          "duplicate": false,
+          "record": {
+            "candidateDigest": "23cab1943c99034c9c7fe5ef1d16a5e47e18d1d57b1d84a2fe6d27928e0d89ca",
+            "candidateSource": {
+              "commandId": "integration-candidate:c36d9e21-6df9-4755-b85a-38dee832dd87:23023a25-24f2-4540-a658-61f068f86f33",
+              "eventId": "376779fa-f5ef-45d0-ad0a-7a661118274f",
+              "eventSequence": 94,
+              "revision": 1
+            },
+            "definitions": [
+              {
+                "approvalSource": {
+                  "commandId": "project-check:0eee28c1-0299-40c3-a62a-1b90d695bd2f",
+                  "eventId": "c6649101-e6f0-45e0-9530-8764b47ced84",
+                  "eventSequence": 97,
+                  "revision": 2
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/usr/bin/true",
+                  "purpose": "Explicit inert catalog selection",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 1000,
+                  "title": "First required test"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:8c7553d3-e682-42fa-aa42-b990cc2495d1",
+                  "eventId": "a5adc772-1e4c-4734-8498-55a5895c8552",
+                  "eventSequence": 96,
+                  "revision": 1
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+                }
+              },
+              {
+                "approvalSource": {
+                  "commandId": "project-check:859dcc8d-7baa-42c6-a202-4252e44e3413",
+                  "eventId": "052ad25a-469e-4137-8d5d-9e6de7fec1d2",
+                  "eventSequence": 99,
+                  "revision": 4
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/usr/bin/true",
+                  "purpose": "Explicit inert catalog selection",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 1000,
+                  "title": "Second required lint"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:7f12f9a8-d60d-4294-a150-ea7f28d00e59",
+                  "eventId": "f7de80e3-04b2-4b1b-96c6-fa66c22168cb",
+                  "eventSequence": 98,
+                  "revision": 3
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+                }
+              }
+            ],
+            "executionAvailable": false,
+            "request": {
+              "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+              "checks": [
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 4,
+                  "checkId": "82ca1cee-59f2-4479-a89f-afc32b8ac639",
+                  "definitionHash": "7bb38b1d7994ab5144c67a9604e80b65e5aa2cfb482cc9363fe0b7165b6cf5db",
+                  "definitionRevision": 1
+                },
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 4,
+                  "checkId": "f9aa39d0-608e-4f99-9b86-22653502243c",
+                  "definitionHash": "d2b4f4a947089b82cc0e20649ab10bbbea578dda397ec5849a0daefe4b92c4d1",
+                  "definitionRevision": 1
+                }
+              ],
+              "commandId": "4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+              "expectedCandidateRevision": 1,
+              "expectedMergeDigest": "e8cbeeb934c40fbb9eb9efcfc906a721b7b3b87f1c67ba57171521c50ec33c3e",
+              "expectedProjectRevision": 1,
+              "expectedSelectionRevision": 0,
+              "expectedTeamRevision": 3,
+              "selection": {
+                "expectedProjectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+                "expectedSelectionRevision": 1,
+                "expectedTeamId": "39ae807c-fbbf-4af3-a9e2-34176f0755d5"
+              }
+            },
+            "requestedBy": {
+              "actor": "user",
+              "coreGeneration": 1,
+              "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+            },
+            "revision": 1
+          }
+        }
+      },
+      "revision": 2
+    },
+    "lookup": {
+      "attempt": "terminal",
+      "executionAvailable": false,
+      "operation": {
+        "inFlight": false,
+        "phase": "saved",
+        "retryAvailable": false,
+        "revision": 2
+      },
+      "receipt": {
+        "binding": {
+          "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+          "commandId": "4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+          "digest": "c5687d181f8abc1058b19325f3cd9998fb2bce843b7a6d5dab59acbe5fb54e19",
+          "projectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+          "revision": 1,
+          "source": {
+            "commandId": "integration-required-checks:4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+            "eventId": "7ee39b78-d593-4d88-b16e-df6b39017357",
+            "eventSequence": 100,
+            "revision": 1
+          }
+        },
+        "duplicate": true,
+        "record": {
+          "candidateDigest": "23cab1943c99034c9c7fe5ef1d16a5e47e18d1d57b1d84a2fe6d27928e0d89ca",
+          "candidateSource": {
+            "commandId": "integration-candidate:c36d9e21-6df9-4755-b85a-38dee832dd87:23023a25-24f2-4540-a658-61f068f86f33",
+            "eventId": "376779fa-f5ef-45d0-ad0a-7a661118274f",
+            "eventSequence": 94,
+            "revision": 1
+          },
+          "definitions": [
+            {
+              "approvalSource": {
+                "commandId": "project-check:0eee28c1-0299-40c3-a62a-1b90d695bd2f",
+                "eventId": "c6649101-e6f0-45e0-9530-8764b47ced84",
+                "eventSequence": 97,
+                "revision": 2
+              },
+              "approvedBy": {
+                "actor": "user",
+                "coreGeneration": 1,
+                "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+              },
+              "definition": {
+                "args": [],
+                "kind": "test",
+                "network": "denied",
+                "program": "/usr/bin/true",
+                "purpose": "Explicit inert catalog selection",
+                "relativeCwd": ".",
+                "requiredEnvironmentNames": [],
+                "target": "integration",
+                "timeoutMs": 1000,
+                "title": "First required test"
+              },
+              "proposalSource": {
+                "commandId": "project-check:8c7553d3-e682-42fa-aa42-b990cc2495d1",
+                "eventId": "a5adc772-1e4c-4734-8498-55a5895c8552",
+                "eventSequence": 96,
+                "revision": 1
+              },
+              "proposedBy": {
+                "actor": "user",
+                "coreGeneration": 1,
+                "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+              }
+            },
+            {
+              "approvalSource": {
+                "commandId": "project-check:859dcc8d-7baa-42c6-a202-4252e44e3413",
+                "eventId": "052ad25a-469e-4137-8d5d-9e6de7fec1d2",
+                "eventSequence": 99,
+                "revision": 4
+              },
+              "approvedBy": {
+                "actor": "user",
+                "coreGeneration": 1,
+                "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+              },
+              "definition": {
+                "args": [],
+                "kind": "test",
+                "network": "denied",
+                "program": "/usr/bin/true",
+                "purpose": "Explicit inert catalog selection",
+                "relativeCwd": ".",
+                "requiredEnvironmentNames": [],
+                "target": "integration",
+                "timeoutMs": 1000,
+                "title": "Second required lint"
+              },
+              "proposalSource": {
+                "commandId": "project-check:7f12f9a8-d60d-4294-a150-ea7f28d00e59",
+                "eventId": "f7de80e3-04b2-4b1b-96c6-fa66c22168cb",
+                "eventSequence": 98,
+                "revision": 3
+              },
+              "proposedBy": {
+                "actor": "user",
+                "coreGeneration": 1,
+                "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+              }
+            }
+          ],
+          "executionAvailable": false,
+          "request": {
+            "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+            "checks": [
+              {
+                "authorizationGeneration": 2,
+                "catalogRevision": 4,
+                "checkId": "82ca1cee-59f2-4479-a89f-afc32b8ac639",
+                "definitionHash": "7bb38b1d7994ab5144c67a9604e80b65e5aa2cfb482cc9363fe0b7165b6cf5db",
+                "definitionRevision": 1
+              },
+              {
+                "authorizationGeneration": 2,
+                "catalogRevision": 4,
+                "checkId": "f9aa39d0-608e-4f99-9b86-22653502243c",
+                "definitionHash": "d2b4f4a947089b82cc0e20649ab10bbbea578dda397ec5849a0daefe4b92c4d1",
+                "definitionRevision": 1
+              }
+            ],
+            "commandId": "4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+            "expectedCandidateRevision": 1,
+            "expectedMergeDigest": "e8cbeeb934c40fbb9eb9efcfc906a721b7b3b87f1c67ba57171521c50ec33c3e",
+            "expectedProjectRevision": 1,
+            "expectedSelectionRevision": 0,
+            "expectedTeamRevision": 3,
+            "selection": {
+              "expectedProjectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+              "expectedSelectionRevision": 1,
+              "expectedTeamId": "39ae807c-fbbf-4af3-a9e2-34176f0755d5"
+            }
+          },
+          "requestedBy": {
+            "actor": "user",
+            "coreGeneration": 1,
+            "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+          },
+          "revision": 1
+        }
+      },
+      "request": {
+        "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+        "checks": [
+          {
+            "authorizationGeneration": 2,
+            "catalogRevision": 4,
+            "checkId": "82ca1cee-59f2-4479-a89f-afc32b8ac639",
+            "definitionHash": "7bb38b1d7994ab5144c67a9604e80b65e5aa2cfb482cc9363fe0b7165b6cf5db",
+            "definitionRevision": 1
+          },
+          {
+            "authorizationGeneration": 2,
+            "catalogRevision": 4,
+            "checkId": "f9aa39d0-608e-4f99-9b86-22653502243c",
+            "definitionHash": "d2b4f4a947089b82cc0e20649ab10bbbea578dda397ec5849a0daefe4b92c4d1",
+            "definitionRevision": 1
+          }
+        ],
+        "commandId": "4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+        "expectedCandidateRevision": 1,
+        "expectedMergeDigest": "e8cbeeb934c40fbb9eb9efcfc906a721b7b3b87f1c67ba57171521c50ec33c3e",
+        "expectedProjectRevision": 1,
+        "expectedSelectionRevision": 0,
+        "expectedTeamRevision": 3,
+        "selection": {
+          "expectedProjectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+          "expectedSelectionRevision": 1,
+          "expectedTeamId": "39ae807c-fbbf-4af3-a9e2-34176f0755d5"
+        }
+      }
+    },
+    "request": {
+      "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+      "checks": [
+        {
+          "authorizationGeneration": 2,
+          "catalogRevision": 4,
+          "checkId": "82ca1cee-59f2-4479-a89f-afc32b8ac639",
+          "definitionHash": "7bb38b1d7994ab5144c67a9604e80b65e5aa2cfb482cc9363fe0b7165b6cf5db",
+          "definitionRevision": 1
+        },
+        {
+          "authorizationGeneration": 2,
+          "catalogRevision": 4,
+          "checkId": "f9aa39d0-608e-4f99-9b86-22653502243c",
+          "definitionHash": "d2b4f4a947089b82cc0e20649ab10bbbea578dda397ec5849a0daefe4b92c4d1",
+          "definitionRevision": 1
+        }
+      ],
+      "commandId": "4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+      "expectedCandidateRevision": 1,
+      "expectedMergeDigest": "e8cbeeb934c40fbb9eb9efcfc906a721b7b3b87f1c67ba57171521c50ec33c3e",
+      "expectedProjectRevision": 1,
+      "expectedSelectionRevision": 0,
+      "expectedTeamRevision": 3,
+      "selection": {
+        "expectedProjectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+        "expectedSelectionRevision": 1,
+        "expectedTeamId": "39ae807c-fbbf-4af3-a9e2-34176f0755d5"
+      }
+    },
+    "retired": {
+      "executionAvailable": false,
+      "inFlight": false,
+      "phase": "retired",
+      "request": {
+        "kind": "context",
+        "request": {
+          "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+          "candidateRequest": {
+            "approvedPlanHash": "dfedd26e4716a9a91667516be1ac5172be19f9037d8e5db635b46a221552d52c",
+            "approvedPlanRevision": 1,
+            "artifacts": [
+              {
+                "artifact": {
+                  "archiveDigest": "c6af3f6d995a73ea48a2ec8ebed12d19ed33a031ebd4c8be0c97ca248540eef3",
+                  "artifactId": "2324fccf-84df-7ae0-3844-08b4ba481e45",
+                  "captureDigest": "395361d9453b349df8a50eae877fe54be2b638569052642b5f29fd25eb0f628d",
+                  "revision": 1,
+                  "snapshotId": "8e295d750f73afd565c858e45b1388f56c1874684c893d374fd20d0951a048fd",
+                  "workingTreeDigest": "52c74529a1bf70b94326deeebe4bfcbf1c262687bffb42fd6cdde4fec0aaeae7"
+                },
+                "assignmentGeneration": 1,
+                "assignmentId": "9ab4c045-610f-489a-9fec-f0c644e66544"
+              },
+              {
+                "artifact": {
+                  "archiveDigest": "6271c7d8ea641704072e97fe8beced2498d9a8d85f912076632101ad3f6526b5",
+                  "artifactId": "40d51664-bcf9-65bc-012e-579740153101",
+                  "captureDigest": "c89c63ba0fd5e5b6fe687a59b4e7a611c9a27752a1b1c55271a308553f69c088",
+                  "revision": 1,
+                  "snapshotId": "4192b508dc50a9d9446e27b6e573fabc439bf6a2d8a436462ec7ec3153bf1f39",
+                  "workingTreeDigest": "6c04b983fb47fddfbfe35010ad384d75cba74b4576f12c865b0bcf02bab220df"
+                },
+                "assignmentGeneration": 1,
+                "assignmentId": "dcba6fe4-3c04-463d-acfb-eee4e794a103"
+              }
+            ],
+            "commandId": "23023a25-24f2-4540-a658-61f068f86f33",
+            "expectedProjectRevision": 1,
+            "expectedTeamRevision": 3,
+            "selection": {
+              "expectedProjectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+              "expectedSelectionRevision": 1,
+              "expectedTeamId": "39ae807c-fbbf-4af3-a9e2-34176f0755d5"
+            }
+          },
+          "expectedCandidateRevision": 1,
+          "expectedMergeDigest": "e8cbeeb934c40fbb9eb9efcfc906a721b7b3b87f1c67ba57171521c50ec33c3e",
+          "expectedProjectRevision": 1,
+          "readId": "a5d646d5-b5ab-4dfe-86b5-62379f753477"
+        }
+      },
+      "result": null,
+      "revision": 3
+    },
+    "saved": {
+      "executionAvailable": false,
+      "inFlight": false,
+      "phase": "saved",
+      "receipt": {
+        "binding": {
+          "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+          "commandId": "4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+          "digest": "c5687d181f8abc1058b19325f3cd9998fb2bce843b7a6d5dab59acbe5fb54e19",
+          "projectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+          "revision": 1,
+          "source": {
+            "commandId": "integration-required-checks:4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+            "eventId": "7ee39b78-d593-4d88-b16e-df6b39017357",
+            "eventSequence": 100,
+            "revision": 1
+          }
+        },
+        "duplicate": false,
+        "record": {
+          "candidateDigest": "23cab1943c99034c9c7fe5ef1d16a5e47e18d1d57b1d84a2fe6d27928e0d89ca",
+          "candidateSource": {
+            "commandId": "integration-candidate:c36d9e21-6df9-4755-b85a-38dee832dd87:23023a25-24f2-4540-a658-61f068f86f33",
+            "eventId": "376779fa-f5ef-45d0-ad0a-7a661118274f",
+            "eventSequence": 94,
+            "revision": 1
+          },
+          "definitions": [
+            {
+              "approvalSource": {
+                "commandId": "project-check:0eee28c1-0299-40c3-a62a-1b90d695bd2f",
+                "eventId": "c6649101-e6f0-45e0-9530-8764b47ced84",
+                "eventSequence": 97,
+                "revision": 2
+              },
+              "approvedBy": {
+                "actor": "user",
+                "coreGeneration": 1,
+                "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+              },
+              "definition": {
+                "args": [],
+                "kind": "test",
+                "network": "denied",
+                "program": "/usr/bin/true",
+                "purpose": "Explicit inert catalog selection",
+                "relativeCwd": ".",
+                "requiredEnvironmentNames": [],
+                "target": "integration",
+                "timeoutMs": 1000,
+                "title": "First required test"
+              },
+              "proposalSource": {
+                "commandId": "project-check:8c7553d3-e682-42fa-aa42-b990cc2495d1",
+                "eventId": "a5adc772-1e4c-4734-8498-55a5895c8552",
+                "eventSequence": 96,
+                "revision": 1
+              },
+              "proposedBy": {
+                "actor": "user",
+                "coreGeneration": 1,
+                "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+              }
+            },
+            {
+              "approvalSource": {
+                "commandId": "project-check:859dcc8d-7baa-42c6-a202-4252e44e3413",
+                "eventId": "052ad25a-469e-4137-8d5d-9e6de7fec1d2",
+                "eventSequence": 99,
+                "revision": 4
+              },
+              "approvedBy": {
+                "actor": "user",
+                "coreGeneration": 1,
+                "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+              },
+              "definition": {
+                "args": [],
+                "kind": "test",
+                "network": "denied",
+                "program": "/usr/bin/true",
+                "purpose": "Explicit inert catalog selection",
+                "relativeCwd": ".",
+                "requiredEnvironmentNames": [],
+                "target": "integration",
+                "timeoutMs": 1000,
+                "title": "Second required lint"
+              },
+              "proposalSource": {
+                "commandId": "project-check:7f12f9a8-d60d-4294-a150-ea7f28d00e59",
+                "eventId": "f7de80e3-04b2-4b1b-96c6-fa66c22168cb",
+                "eventSequence": 98,
+                "revision": 3
+              },
+              "proposedBy": {
+                "actor": "user",
+                "coreGeneration": 1,
+                "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+              }
+            }
+          ],
+          "executionAvailable": false,
+          "request": {
+            "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+            "checks": [
+              {
+                "authorizationGeneration": 2,
+                "catalogRevision": 4,
+                "checkId": "82ca1cee-59f2-4479-a89f-afc32b8ac639",
+                "definitionHash": "7bb38b1d7994ab5144c67a9604e80b65e5aa2cfb482cc9363fe0b7165b6cf5db",
+                "definitionRevision": 1
+              },
+              {
+                "authorizationGeneration": 2,
+                "catalogRevision": 4,
+                "checkId": "f9aa39d0-608e-4f99-9b86-22653502243c",
+                "definitionHash": "d2b4f4a947089b82cc0e20649ab10bbbea578dda397ec5849a0daefe4b92c4d1",
+                "definitionRevision": 1
+              }
+            ],
+            "commandId": "4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+            "expectedCandidateRevision": 1,
+            "expectedMergeDigest": "e8cbeeb934c40fbb9eb9efcfc906a721b7b3b87f1c67ba57171521c50ec33c3e",
+            "expectedProjectRevision": 1,
+            "expectedSelectionRevision": 0,
+            "expectedTeamRevision": 3,
+            "selection": {
+              "expectedProjectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+              "expectedSelectionRevision": 1,
+              "expectedTeamId": "39ae807c-fbbf-4af3-a9e2-34176f0755d5"
+            }
+          },
+          "requestedBy": {
+            "actor": "user",
+            "coreGeneration": 1,
+            "coreInstance": "ebce819f-ccd0-4f8f-ba50-96a785d6f431"
+          },
+          "revision": 1
+        }
+      },
+      "request": {
+        "candidateId": "23023a25-24f2-4540-a658-61f068f86f33",
+        "checks": [
+          {
+            "authorizationGeneration": 2,
+            "catalogRevision": 4,
+            "checkId": "82ca1cee-59f2-4479-a89f-afc32b8ac639",
+            "definitionHash": "7bb38b1d7994ab5144c67a9604e80b65e5aa2cfb482cc9363fe0b7165b6cf5db",
+            "definitionRevision": 1
+          },
+          {
+            "authorizationGeneration": 2,
+            "catalogRevision": 4,
+            "checkId": "f9aa39d0-608e-4f99-9b86-22653502243c",
+            "definitionHash": "d2b4f4a947089b82cc0e20649ab10bbbea578dda397ec5849a0daefe4b92c4d1",
+            "definitionRevision": 1
+          }
+        ],
+        "commandId": "4f9b2018-f9c5-4e85-aa45-93ad619d3a1c",
+        "expectedCandidateRevision": 1,
+        "expectedMergeDigest": "e8cbeeb934c40fbb9eb9efcfc906a721b7b3b87f1c67ba57171521c50ec33c3e",
+        "expectedProjectRevision": 1,
+        "expectedSelectionRevision": 0,
+        "expectedTeamRevision": 3,
+        "selection": {
+          "expectedProjectId": "c36d9e21-6df9-4755-b85a-38dee832dd87",
+          "expectedSelectionRevision": 1,
+          "expectedTeamId": "39ae807c-fbbf-4af3-a9e2-34176f0755d5"
+        }
+      },
+      "retryAvailable": false,
+      "revision": 2
+    }
+  },
+  "mapped": {
+    "revocation": {
+      "historicalAckAfterDisableAndStop": {
+        "executionAvailable": false,
+        "inFlight": false,
+        "phase": "saved",
+        "receipt": {
+          "binding": {
+            "candidateId": "d844c554-1cfe-4161-b008-87d795df4a8d",
+            "commandId": "d430cc72-ed1a-4496-ac6a-00c726ebeb3b",
+            "digest": "a431cebbd6be714dfa5b9c74231f2fad3fc45b35892efab53f99a45f902095a3",
+            "projectId": "56c066c4-0d4c-4190-8f42-0ce8de95c9ed",
+            "revision": 1,
+            "source": {
+              "commandId": "integration-required-checks:d430cc72-ed1a-4496-ac6a-00c726ebeb3b",
+              "eventId": "67fbc01b-c79d-4a83-a721-199f79eb6501",
+              "eventSequence": 98,
+              "revision": 1
+            }
+          },
+          "duplicate": true,
+          "record": {
+            "candidateDigest": "a722d7c7d3267b2a4ce5cbc1171201db6953fb80ca3eebb877b867b12e23b9df",
+            "candidateSource": {
+              "commandId": "integration-candidate:56c066c4-0d4c-4190-8f42-0ce8de95c9ed:d844c554-1cfe-4161-b008-87d795df4a8d",
+              "eventId": "c74760a7-75ac-43d9-a716-cbf8b5451f20",
+              "eventSequence": 94,
+              "revision": 1
+            },
+            "definitions": [
+              {
+                "approvalSource": {
+                  "commandId": "project-check:b5070cac-9ac7-4dc2-9fd8-13a9b4280c09",
+                  "eventId": "2be8d313-3a29-4260-9c8a-d09d83b50d06",
+                  "eventSequence": 97,
+                  "revision": 2
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "73727096-b3a5-430d-9a58-7cda2a7e367c"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmpkBRJfO/check-8b416506-008c-433a-8c2a-c1ef89858b23",
+                  "purpose": "Read both exact candidate files",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 10000,
+                  "title": "Actual merged input check"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:ca1ae42b-9051-4050-a15f-a93c9eb9032a",
+                  "eventId": "e5eaa857-5d2a-4c94-9edd-f41963f5ee31",
+                  "eventSequence": 96,
+                  "revision": 1
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "73727096-b3a5-430d-9a58-7cda2a7e367c"
+                }
+              }
+            ],
+            "executionAvailable": false,
+            "request": {
+              "candidateId": "d844c554-1cfe-4161-b008-87d795df4a8d",
+              "checks": [
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 2,
+                  "checkId": "72cfdfc1-0394-474c-806f-bec99d6cb656",
+                  "definitionHash": "4862f2f505d51613b4ccd08e4cbf8000a805eca199b6ef3dd6c6feb3ae7b5999",
+                  "definitionRevision": 1
+                }
+              ],
+              "commandId": "d430cc72-ed1a-4496-ac6a-00c726ebeb3b",
+              "expectedCandidateRevision": 1,
+              "expectedMergeDigest": "19afcdc5a0d18f8e1e3d4c060c4589e37329587cce826aba752ad58745992657",
+              "expectedProjectRevision": 1,
+              "expectedSelectionRevision": 0,
+              "expectedTeamRevision": 3,
+              "selection": {
+                "expectedProjectId": "56c066c4-0d4c-4190-8f42-0ce8de95c9ed",
+                "expectedSelectionRevision": 1,
+                "expectedTeamId": "b5d6ae8f-c581-4b97-802b-b8eee5f07cb8"
+              }
+            },
+            "requestedBy": {
+              "actor": "user",
+              "coreGeneration": 1,
+              "coreInstance": "73727096-b3a5-430d-9a58-7cda2a7e367c"
+            },
+            "revision": 1
+          }
+        },
+        "request": {
+          "candidateId": "d844c554-1cfe-4161-b008-87d795df4a8d",
+          "checks": [
+            {
+              "authorizationGeneration": 2,
+              "catalogRevision": 2,
+              "checkId": "72cfdfc1-0394-474c-806f-bec99d6cb656",
+              "definitionHash": "4862f2f505d51613b4ccd08e4cbf8000a805eca199b6ef3dd6c6feb3ae7b5999",
+              "definitionRevision": 1
+            }
+          ],
+          "commandId": "d430cc72-ed1a-4496-ac6a-00c726ebeb3b",
+          "expectedCandidateRevision": 1,
+          "expectedMergeDigest": "19afcdc5a0d18f8e1e3d4c060c4589e37329587cce826aba752ad58745992657",
+          "expectedProjectRevision": 1,
+          "expectedSelectionRevision": 0,
+          "expectedTeamRevision": 3,
+          "selection": {
+            "expectedProjectId": "56c066c4-0d4c-4190-8f42-0ce8de95c9ed",
+            "expectedSelectionRevision": 1,
+            "expectedTeamId": "b5d6ae8f-c581-4b97-802b-b8eee5f07cb8"
+          }
+        },
+        "retryAvailable": false,
+        "revision": 2
+      },
+      "originalReceipt": {
+        "executionAvailable": false,
+        "inFlight": false,
+        "phase": "saved",
+        "receipt": {
+          "binding": {
+            "candidateId": "d844c554-1cfe-4161-b008-87d795df4a8d",
+            "commandId": "d430cc72-ed1a-4496-ac6a-00c726ebeb3b",
+            "digest": "a431cebbd6be714dfa5b9c74231f2fad3fc45b35892efab53f99a45f902095a3",
+            "projectId": "56c066c4-0d4c-4190-8f42-0ce8de95c9ed",
+            "revision": 1,
+            "source": {
+              "commandId": "integration-required-checks:d430cc72-ed1a-4496-ac6a-00c726ebeb3b",
+              "eventId": "67fbc01b-c79d-4a83-a721-199f79eb6501",
+              "eventSequence": 98,
+              "revision": 1
+            }
+          },
+          "duplicate": false,
+          "record": {
+            "candidateDigest": "a722d7c7d3267b2a4ce5cbc1171201db6953fb80ca3eebb877b867b12e23b9df",
+            "candidateSource": {
+              "commandId": "integration-candidate:56c066c4-0d4c-4190-8f42-0ce8de95c9ed:d844c554-1cfe-4161-b008-87d795df4a8d",
+              "eventId": "c74760a7-75ac-43d9-a716-cbf8b5451f20",
+              "eventSequence": 94,
+              "revision": 1
+            },
+            "definitions": [
+              {
+                "approvalSource": {
+                  "commandId": "project-check:b5070cac-9ac7-4dc2-9fd8-13a9b4280c09",
+                  "eventId": "2be8d313-3a29-4260-9c8a-d09d83b50d06",
+                  "eventSequence": 97,
+                  "revision": 2
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "73727096-b3a5-430d-9a58-7cda2a7e367c"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmpkBRJfO/check-8b416506-008c-433a-8c2a-c1ef89858b23",
+                  "purpose": "Read both exact candidate files",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 10000,
+                  "title": "Actual merged input check"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:ca1ae42b-9051-4050-a15f-a93c9eb9032a",
+                  "eventId": "e5eaa857-5d2a-4c94-9edd-f41963f5ee31",
+                  "eventSequence": 96,
+                  "revision": 1
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "73727096-b3a5-430d-9a58-7cda2a7e367c"
+                }
+              }
+            ],
+            "executionAvailable": false,
+            "request": {
+              "candidateId": "d844c554-1cfe-4161-b008-87d795df4a8d",
+              "checks": [
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 2,
+                  "checkId": "72cfdfc1-0394-474c-806f-bec99d6cb656",
+                  "definitionHash": "4862f2f505d51613b4ccd08e4cbf8000a805eca199b6ef3dd6c6feb3ae7b5999",
+                  "definitionRevision": 1
+                }
+              ],
+              "commandId": "d430cc72-ed1a-4496-ac6a-00c726ebeb3b",
+              "expectedCandidateRevision": 1,
+              "expectedMergeDigest": "19afcdc5a0d18f8e1e3d4c060c4589e37329587cce826aba752ad58745992657",
+              "expectedProjectRevision": 1,
+              "expectedSelectionRevision": 0,
+              "expectedTeamRevision": 3,
+              "selection": {
+                "expectedProjectId": "56c066c4-0d4c-4190-8f42-0ce8de95c9ed",
+                "expectedSelectionRevision": 1,
+                "expectedTeamId": "b5d6ae8f-c581-4b97-802b-b8eee5f07cb8"
+              }
+            },
+            "requestedBy": {
+              "actor": "user",
+              "coreGeneration": 1,
+              "coreInstance": "73727096-b3a5-430d-9a58-7cda2a7e367c"
+            },
+            "revision": 1
+          }
+        },
+        "request": {
+          "candidateId": "d844c554-1cfe-4161-b008-87d795df4a8d",
+          "checks": [
+            {
+              "authorizationGeneration": 2,
+              "catalogRevision": 2,
+              "checkId": "72cfdfc1-0394-474c-806f-bec99d6cb656",
+              "definitionHash": "4862f2f505d51613b4ccd08e4cbf8000a805eca199b6ef3dd6c6feb3ae7b5999",
+              "definitionRevision": 1
+            }
+          ],
+          "commandId": "d430cc72-ed1a-4496-ac6a-00c726ebeb3b",
+          "expectedCandidateRevision": 1,
+          "expectedMergeDigest": "19afcdc5a0d18f8e1e3d4c060c4589e37329587cce826aba752ad58745992657",
+          "expectedProjectRevision": 1,
+          "expectedSelectionRevision": 0,
+          "expectedTeamRevision": 3,
+          "selection": {
+            "expectedProjectId": "56c066c4-0d4c-4190-8f42-0ce8de95c9ed",
+            "expectedSelectionRevision": 1,
+            "expectedTeamId": "b5d6ae8f-c581-4b97-802b-b8eee5f07cb8"
+          }
+        },
+        "retryAvailable": false,
+        "revision": 2
+      },
+      "savedHeadAfterDisableAndStop": {
+        "executionAvailable": false,
+        "inFlight": false,
+        "phase": "saved",
+        "receipt": {
+          "binding": {
+            "candidateId": "d844c554-1cfe-4161-b008-87d795df4a8d",
+            "commandId": "d430cc72-ed1a-4496-ac6a-00c726ebeb3b",
+            "digest": "a431cebbd6be714dfa5b9c74231f2fad3fc45b35892efab53f99a45f902095a3",
+            "projectId": "56c066c4-0d4c-4190-8f42-0ce8de95c9ed",
+            "revision": 1,
+            "source": {
+              "commandId": "integration-required-checks:d430cc72-ed1a-4496-ac6a-00c726ebeb3b",
+              "eventId": "67fbc01b-c79d-4a83-a721-199f79eb6501",
+              "eventSequence": 98,
+              "revision": 1
+            }
+          },
+          "duplicate": false,
+          "record": {
+            "candidateDigest": "a722d7c7d3267b2a4ce5cbc1171201db6953fb80ca3eebb877b867b12e23b9df",
+            "candidateSource": {
+              "commandId": "integration-candidate:56c066c4-0d4c-4190-8f42-0ce8de95c9ed:d844c554-1cfe-4161-b008-87d795df4a8d",
+              "eventId": "c74760a7-75ac-43d9-a716-cbf8b5451f20",
+              "eventSequence": 94,
+              "revision": 1
+            },
+            "definitions": [
+              {
+                "approvalSource": {
+                  "commandId": "project-check:b5070cac-9ac7-4dc2-9fd8-13a9b4280c09",
+                  "eventId": "2be8d313-3a29-4260-9c8a-d09d83b50d06",
+                  "eventSequence": 97,
+                  "revision": 2
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "73727096-b3a5-430d-9a58-7cda2a7e367c"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmpkBRJfO/check-8b416506-008c-433a-8c2a-c1ef89858b23",
+                  "purpose": "Read both exact candidate files",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 10000,
+                  "title": "Actual merged input check"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:ca1ae42b-9051-4050-a15f-a93c9eb9032a",
+                  "eventId": "e5eaa857-5d2a-4c94-9edd-f41963f5ee31",
+                  "eventSequence": 96,
+                  "revision": 1
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "73727096-b3a5-430d-9a58-7cda2a7e367c"
+                }
+              }
+            ],
+            "executionAvailable": false,
+            "request": {
+              "candidateId": "d844c554-1cfe-4161-b008-87d795df4a8d",
+              "checks": [
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 2,
+                  "checkId": "72cfdfc1-0394-474c-806f-bec99d6cb656",
+                  "definitionHash": "4862f2f505d51613b4ccd08e4cbf8000a805eca199b6ef3dd6c6feb3ae7b5999",
+                  "definitionRevision": 1
+                }
+              ],
+              "commandId": "d430cc72-ed1a-4496-ac6a-00c726ebeb3b",
+              "expectedCandidateRevision": 1,
+              "expectedMergeDigest": "19afcdc5a0d18f8e1e3d4c060c4589e37329587cce826aba752ad58745992657",
+              "expectedProjectRevision": 1,
+              "expectedSelectionRevision": 0,
+              "expectedTeamRevision": 3,
+              "selection": {
+                "expectedProjectId": "56c066c4-0d4c-4190-8f42-0ce8de95c9ed",
+                "expectedSelectionRevision": 1,
+                "expectedTeamId": "b5d6ae8f-c581-4b97-802b-b8eee5f07cb8"
+              }
+            },
+            "requestedBy": {
+              "actor": "user",
+              "coreGeneration": 1,
+              "coreInstance": "73727096-b3a5-430d-9a58-7cda2a7e367c"
+            },
+            "revision": 1
+          }
+        },
+        "request": {
+          "candidateId": "d844c554-1cfe-4161-b008-87d795df4a8d",
+          "checks": [
+            {
+              "authorizationGeneration": 2,
+              "catalogRevision": 2,
+              "checkId": "72cfdfc1-0394-474c-806f-bec99d6cb656",
+              "definitionHash": "4862f2f505d51613b4ccd08e4cbf8000a805eca199b6ef3dd6c6feb3ae7b5999",
+              "definitionRevision": 1
+            }
+          ],
+          "commandId": "d430cc72-ed1a-4496-ac6a-00c726ebeb3b",
+          "expectedCandidateRevision": 1,
+          "expectedMergeDigest": "19afcdc5a0d18f8e1e3d4c060c4589e37329587cce826aba752ad58745992657",
+          "expectedProjectRevision": 1,
+          "expectedSelectionRevision": 0,
+          "expectedTeamRevision": 3,
+          "selection": {
+            "expectedProjectId": "56c066c4-0d4c-4190-8f42-0ce8de95c9ed",
+            "expectedSelectionRevision": 1,
+            "expectedTeamId": "b5d6ae8f-c581-4b97-802b-b8eee5f07cb8"
+          }
+        },
+        "retryAvailable": false,
+        "revision": 2
+      }
+    },
+    "supersession": {
+      "currentHead": {
+        "executionAvailable": false,
+        "inFlight": false,
+        "phase": "saved",
+        "receipt": {
+          "binding": {
+            "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+            "commandId": "2b696ced-2a5f-40d0-ad05-c7292966783e",
+            "digest": "7477bac51ea7296c1d0b421be65135fc7b903b4120c092c7b3d1da1bd84d96c8",
+            "projectId": "d5882a02-a061-47e1-a726-ea0758948171",
+            "revision": 2,
+            "source": {
+              "commandId": "integration-required-checks:2b696ced-2a5f-40d0-ad05-c7292966783e",
+              "eventId": "53d7cf5d-9612-4d6a-84f1-c3e713df02e4",
+              "eventSequence": 101,
+              "revision": 2
+            }
+          },
+          "duplicate": false,
+          "record": {
+            "candidateDigest": "ffdd0cb87a3986667bb738ba43322aedd3c4ae00c87ed17064bda49695ac8591",
+            "candidateSource": {
+              "commandId": "integration-candidate:d5882a02-a061-47e1-a726-ea0758948171:88e6d476-f0e6-4564-99b7-6f55994dc886",
+              "eventId": "79b4f3d9-7814-4144-a0c3-9ce7f1b69b56",
+              "eventSequence": 94,
+              "revision": 1
+            },
+            "definitions": [
+              {
+                "approvalSource": {
+                  "commandId": "project-check:c06918ac-14ba-49dd-b729-650330f05122",
+                  "eventId": "53a55602-5eec-4b68-a587-f23cc9f5425f",
+                  "eventSequence": 99,
+                  "revision": 4
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmp1fGHfg/check-aaee6aaf-2d2a-4ea9-9c9e-a33cf0d6a3d8",
+                  "purpose": "Read both exact candidate files",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 10000,
+                  "title": "Actual merged input check"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:5fdc25bb-a265-4f1a-87d5-303cb0367f98",
+                  "eventId": "e4f2ed25-76e7-4750-9efc-5afc2acfef01",
+                  "eventSequence": 98,
+                  "revision": 3
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                }
+              },
+              {
+                "approvalSource": {
+                  "commandId": "project-check:10c9b8c5-df2d-4b7a-a627-346cf03d5bf1",
+                  "eventId": "bcf340da-e4c7-4539-b28b-df14e2451909",
+                  "eventSequence": 97,
+                  "revision": 2
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmp1fGHfg/check-aaee6aaf-2d2a-4ea9-9c9e-a33cf0d6a3d8",
+                  "purpose": "Read both exact candidate files",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 10000,
+                  "title": "Actual merged input check"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:23acfc15-5cad-46a1-b2c3-86ebc2f640c5",
+                  "eventId": "3ede0331-4743-4b9e-abf6-06ee12e57f6c",
+                  "eventSequence": 96,
+                  "revision": 1
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                }
+              }
+            ],
+            "executionAvailable": false,
+            "request": {
+              "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+              "checks": [
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 4,
+                  "checkId": "f87d36d9-04eb-4c4a-92ba-4cda4641a8aa",
+                  "definitionHash": "cb2c1f9cb342826c7292205bb56bd87283af3657cc8abbbc20471c747f042612",
+                  "definitionRevision": 1
+                },
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 4,
+                  "checkId": "8965a151-b9ab-483e-a65a-1dfc025ea6dd",
+                  "definitionHash": "8c4340fcfda3fb069eb37c53d84e5fa49826ef33cafecdb538c9247a760f4f25",
+                  "definitionRevision": 1
+                }
+              ],
+              "commandId": "2b696ced-2a5f-40d0-ad05-c7292966783e",
+              "expectedCandidateRevision": 1,
+              "expectedMergeDigest": "f546df88261dad945dc7b806e65f859895032d279d23c20dc1ecb3ceb9db144a",
+              "expectedProjectRevision": 1,
+              "expectedSelectionRevision": 1,
+              "expectedTeamRevision": 3,
+              "selection": {
+                "expectedProjectId": "d5882a02-a061-47e1-a726-ea0758948171",
+                "expectedSelectionRevision": 1,
+                "expectedTeamId": "2fe532f0-4b27-47b4-99bc-71074b244ee2"
+              }
+            },
+            "requestedBy": {
+              "actor": "user",
+              "coreGeneration": 1,
+              "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+            },
+            "revision": 2
+          }
+        },
+        "request": {
+          "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+          "checks": [
+            {
+              "authorizationGeneration": 2,
+              "catalogRevision": 4,
+              "checkId": "f87d36d9-04eb-4c4a-92ba-4cda4641a8aa",
+              "definitionHash": "cb2c1f9cb342826c7292205bb56bd87283af3657cc8abbbc20471c747f042612",
+              "definitionRevision": 1
+            },
+            {
+              "authorizationGeneration": 2,
+              "catalogRevision": 4,
+              "checkId": "8965a151-b9ab-483e-a65a-1dfc025ea6dd",
+              "definitionHash": "8c4340fcfda3fb069eb37c53d84e5fa49826ef33cafecdb538c9247a760f4f25",
+              "definitionRevision": 1
+            }
+          ],
+          "commandId": "2b696ced-2a5f-40d0-ad05-c7292966783e",
+          "expectedCandidateRevision": 1,
+          "expectedMergeDigest": "f546df88261dad945dc7b806e65f859895032d279d23c20dc1ecb3ceb9db144a",
+          "expectedProjectRevision": 1,
+          "expectedSelectionRevision": 1,
+          "expectedTeamRevision": 3,
+          "selection": {
+            "expectedProjectId": "d5882a02-a061-47e1-a726-ea0758948171",
+            "expectedSelectionRevision": 1,
+            "expectedTeamId": "2fe532f0-4b27-47b4-99bc-71074b244ee2"
+          }
+        },
+        "retryAvailable": false,
+        "revision": 2
+      },
+      "currentInspection": {
+        "executionAvailable": false,
+        "inFlight": false,
+        "phase": "saved",
+        "receipt": {
+          "binding": {
+            "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+            "commandId": "2b696ced-2a5f-40d0-ad05-c7292966783e",
+            "digest": "7477bac51ea7296c1d0b421be65135fc7b903b4120c092c7b3d1da1bd84d96c8",
+            "projectId": "d5882a02-a061-47e1-a726-ea0758948171",
+            "revision": 2,
+            "source": {
+              "commandId": "integration-required-checks:2b696ced-2a5f-40d0-ad05-c7292966783e",
+              "eventId": "53d7cf5d-9612-4d6a-84f1-c3e713df02e4",
+              "eventSequence": 101,
+              "revision": 2
+            }
+          },
+          "duplicate": false,
+          "record": {
+            "candidateDigest": "ffdd0cb87a3986667bb738ba43322aedd3c4ae00c87ed17064bda49695ac8591",
+            "candidateSource": {
+              "commandId": "integration-candidate:d5882a02-a061-47e1-a726-ea0758948171:88e6d476-f0e6-4564-99b7-6f55994dc886",
+              "eventId": "79b4f3d9-7814-4144-a0c3-9ce7f1b69b56",
+              "eventSequence": 94,
+              "revision": 1
+            },
+            "definitions": [
+              {
+                "approvalSource": {
+                  "commandId": "project-check:c06918ac-14ba-49dd-b729-650330f05122",
+                  "eventId": "53a55602-5eec-4b68-a587-f23cc9f5425f",
+                  "eventSequence": 99,
+                  "revision": 4
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmp1fGHfg/check-aaee6aaf-2d2a-4ea9-9c9e-a33cf0d6a3d8",
+                  "purpose": "Read both exact candidate files",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 10000,
+                  "title": "Actual merged input check"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:5fdc25bb-a265-4f1a-87d5-303cb0367f98",
+                  "eventId": "e4f2ed25-76e7-4750-9efc-5afc2acfef01",
+                  "eventSequence": 98,
+                  "revision": 3
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                }
+              },
+              {
+                "approvalSource": {
+                  "commandId": "project-check:10c9b8c5-df2d-4b7a-a627-346cf03d5bf1",
+                  "eventId": "bcf340da-e4c7-4539-b28b-df14e2451909",
+                  "eventSequence": 97,
+                  "revision": 2
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmp1fGHfg/check-aaee6aaf-2d2a-4ea9-9c9e-a33cf0d6a3d8",
+                  "purpose": "Read both exact candidate files",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 10000,
+                  "title": "Actual merged input check"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:23acfc15-5cad-46a1-b2c3-86ebc2f640c5",
+                  "eventId": "3ede0331-4743-4b9e-abf6-06ee12e57f6c",
+                  "eventSequence": 96,
+                  "revision": 1
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                }
+              }
+            ],
+            "executionAvailable": false,
+            "request": {
+              "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+              "checks": [
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 4,
+                  "checkId": "f87d36d9-04eb-4c4a-92ba-4cda4641a8aa",
+                  "definitionHash": "cb2c1f9cb342826c7292205bb56bd87283af3657cc8abbbc20471c747f042612",
+                  "definitionRevision": 1
+                },
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 4,
+                  "checkId": "8965a151-b9ab-483e-a65a-1dfc025ea6dd",
+                  "definitionHash": "8c4340fcfda3fb069eb37c53d84e5fa49826ef33cafecdb538c9247a760f4f25",
+                  "definitionRevision": 1
+                }
+              ],
+              "commandId": "2b696ced-2a5f-40d0-ad05-c7292966783e",
+              "expectedCandidateRevision": 1,
+              "expectedMergeDigest": "f546df88261dad945dc7b806e65f859895032d279d23c20dc1ecb3ceb9db144a",
+              "expectedProjectRevision": 1,
+              "expectedSelectionRevision": 1,
+              "expectedTeamRevision": 3,
+              "selection": {
+                "expectedProjectId": "d5882a02-a061-47e1-a726-ea0758948171",
+                "expectedSelectionRevision": 1,
+                "expectedTeamId": "2fe532f0-4b27-47b4-99bc-71074b244ee2"
+              }
+            },
+            "requestedBy": {
+              "actor": "user",
+              "coreGeneration": 1,
+              "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+            },
+            "revision": 2
+          }
+        },
+        "request": {
+          "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+          "checks": [
+            {
+              "authorizationGeneration": 2,
+              "catalogRevision": 4,
+              "checkId": "f87d36d9-04eb-4c4a-92ba-4cda4641a8aa",
+              "definitionHash": "cb2c1f9cb342826c7292205bb56bd87283af3657cc8abbbc20471c747f042612",
+              "definitionRevision": 1
+            },
+            {
+              "authorizationGeneration": 2,
+              "catalogRevision": 4,
+              "checkId": "8965a151-b9ab-483e-a65a-1dfc025ea6dd",
+              "definitionHash": "8c4340fcfda3fb069eb37c53d84e5fa49826ef33cafecdb538c9247a760f4f25",
+              "definitionRevision": 1
+            }
+          ],
+          "commandId": "2b696ced-2a5f-40d0-ad05-c7292966783e",
+          "expectedCandidateRevision": 1,
+          "expectedMergeDigest": "f546df88261dad945dc7b806e65f859895032d279d23c20dc1ecb3ceb9db144a",
+          "expectedProjectRevision": 1,
+          "expectedSelectionRevision": 1,
+          "expectedTeamRevision": 3,
+          "selection": {
+            "expectedProjectId": "d5882a02-a061-47e1-a726-ea0758948171",
+            "expectedSelectionRevision": 1,
+            "expectedTeamId": "2fe532f0-4b27-47b4-99bc-71074b244ee2"
+          }
+        },
+        "retryAvailable": false,
+        "revision": 2
+      },
+      "exactDuplicateAck": {
+        "executionAvailable": false,
+        "inFlight": false,
+        "phase": "saved",
+        "receipt": {
+          "binding": {
+            "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+            "commandId": "4b33d9ef-de47-4714-a838-dd54b5e35a21",
+            "digest": "84169f74cbde6ed6d34ff5127e63caa9efc0e53a3af037867cc4f64a5f95a256",
+            "projectId": "d5882a02-a061-47e1-a726-ea0758948171",
+            "revision": 1,
+            "source": {
+              "commandId": "integration-required-checks:4b33d9ef-de47-4714-a838-dd54b5e35a21",
+              "eventId": "d5e799e9-5322-4341-bfb9-a580012f14bc",
+              "eventSequence": 100,
+              "revision": 1
+            }
+          },
+          "duplicate": true,
+          "record": {
+            "candidateDigest": "ffdd0cb87a3986667bb738ba43322aedd3c4ae00c87ed17064bda49695ac8591",
+            "candidateSource": {
+              "commandId": "integration-candidate:d5882a02-a061-47e1-a726-ea0758948171:88e6d476-f0e6-4564-99b7-6f55994dc886",
+              "eventId": "79b4f3d9-7814-4144-a0c3-9ce7f1b69b56",
+              "eventSequence": 94,
+              "revision": 1
+            },
+            "definitions": [
+              {
+                "approvalSource": {
+                  "commandId": "project-check:10c9b8c5-df2d-4b7a-a627-346cf03d5bf1",
+                  "eventId": "bcf340da-e4c7-4539-b28b-df14e2451909",
+                  "eventSequence": 97,
+                  "revision": 2
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmp1fGHfg/check-aaee6aaf-2d2a-4ea9-9c9e-a33cf0d6a3d8",
+                  "purpose": "Read both exact candidate files",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 10000,
+                  "title": "Actual merged input check"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:23acfc15-5cad-46a1-b2c3-86ebc2f640c5",
+                  "eventId": "3ede0331-4743-4b9e-abf6-06ee12e57f6c",
+                  "eventSequence": 96,
+                  "revision": 1
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                }
+              },
+              {
+                "approvalSource": {
+                  "commandId": "project-check:c06918ac-14ba-49dd-b729-650330f05122",
+                  "eventId": "53a55602-5eec-4b68-a587-f23cc9f5425f",
+                  "eventSequence": 99,
+                  "revision": 4
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmp1fGHfg/check-aaee6aaf-2d2a-4ea9-9c9e-a33cf0d6a3d8",
+                  "purpose": "Read both exact candidate files",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 10000,
+                  "title": "Actual merged input check"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:5fdc25bb-a265-4f1a-87d5-303cb0367f98",
+                  "eventId": "e4f2ed25-76e7-4750-9efc-5afc2acfef01",
+                  "eventSequence": 98,
+                  "revision": 3
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                }
+              }
+            ],
+            "executionAvailable": false,
+            "request": {
+              "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+              "checks": [
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 4,
+                  "checkId": "8965a151-b9ab-483e-a65a-1dfc025ea6dd",
+                  "definitionHash": "8c4340fcfda3fb069eb37c53d84e5fa49826ef33cafecdb538c9247a760f4f25",
+                  "definitionRevision": 1
+                },
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 4,
+                  "checkId": "f87d36d9-04eb-4c4a-92ba-4cda4641a8aa",
+                  "definitionHash": "cb2c1f9cb342826c7292205bb56bd87283af3657cc8abbbc20471c747f042612",
+                  "definitionRevision": 1
+                }
+              ],
+              "commandId": "4b33d9ef-de47-4714-a838-dd54b5e35a21",
+              "expectedCandidateRevision": 1,
+              "expectedMergeDigest": "f546df88261dad945dc7b806e65f859895032d279d23c20dc1ecb3ceb9db144a",
+              "expectedProjectRevision": 1,
+              "expectedSelectionRevision": 0,
+              "expectedTeamRevision": 3,
+              "selection": {
+                "expectedProjectId": "d5882a02-a061-47e1-a726-ea0758948171",
+                "expectedSelectionRevision": 1,
+                "expectedTeamId": "2fe532f0-4b27-47b4-99bc-71074b244ee2"
+              }
+            },
+            "requestedBy": {
+              "actor": "user",
+              "coreGeneration": 1,
+              "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+            },
+            "revision": 1
+          }
+        },
+        "request": {
+          "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+          "checks": [
+            {
+              "authorizationGeneration": 2,
+              "catalogRevision": 4,
+              "checkId": "8965a151-b9ab-483e-a65a-1dfc025ea6dd",
+              "definitionHash": "8c4340fcfda3fb069eb37c53d84e5fa49826ef33cafecdb538c9247a760f4f25",
+              "definitionRevision": 1
+            },
+            {
+              "authorizationGeneration": 2,
+              "catalogRevision": 4,
+              "checkId": "f87d36d9-04eb-4c4a-92ba-4cda4641a8aa",
+              "definitionHash": "cb2c1f9cb342826c7292205bb56bd87283af3657cc8abbbc20471c747f042612",
+              "definitionRevision": 1
+            }
+          ],
+          "commandId": "4b33d9ef-de47-4714-a838-dd54b5e35a21",
+          "expectedCandidateRevision": 1,
+          "expectedMergeDigest": "f546df88261dad945dc7b806e65f859895032d279d23c20dc1ecb3ceb9db144a",
+          "expectedProjectRevision": 1,
+          "expectedSelectionRevision": 0,
+          "expectedTeamRevision": 3,
+          "selection": {
+            "expectedProjectId": "d5882a02-a061-47e1-a726-ea0758948171",
+            "expectedSelectionRevision": 1,
+            "expectedTeamId": "2fe532f0-4b27-47b4-99bc-71074b244ee2"
+          }
+        },
+        "retryAvailable": false,
+        "revision": 2
+      },
+      "firstReceipt": {
+        "executionAvailable": false,
+        "inFlight": false,
+        "phase": "saved",
+        "receipt": {
+          "binding": {
+            "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+            "commandId": "4b33d9ef-de47-4714-a838-dd54b5e35a21",
+            "digest": "84169f74cbde6ed6d34ff5127e63caa9efc0e53a3af037867cc4f64a5f95a256",
+            "projectId": "d5882a02-a061-47e1-a726-ea0758948171",
+            "revision": 1,
+            "source": {
+              "commandId": "integration-required-checks:4b33d9ef-de47-4714-a838-dd54b5e35a21",
+              "eventId": "d5e799e9-5322-4341-bfb9-a580012f14bc",
+              "eventSequence": 100,
+              "revision": 1
+            }
+          },
+          "duplicate": false,
+          "record": {
+            "candidateDigest": "ffdd0cb87a3986667bb738ba43322aedd3c4ae00c87ed17064bda49695ac8591",
+            "candidateSource": {
+              "commandId": "integration-candidate:d5882a02-a061-47e1-a726-ea0758948171:88e6d476-f0e6-4564-99b7-6f55994dc886",
+              "eventId": "79b4f3d9-7814-4144-a0c3-9ce7f1b69b56",
+              "eventSequence": 94,
+              "revision": 1
+            },
+            "definitions": [
+              {
+                "approvalSource": {
+                  "commandId": "project-check:10c9b8c5-df2d-4b7a-a627-346cf03d5bf1",
+                  "eventId": "bcf340da-e4c7-4539-b28b-df14e2451909",
+                  "eventSequence": 97,
+                  "revision": 2
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmp1fGHfg/check-aaee6aaf-2d2a-4ea9-9c9e-a33cf0d6a3d8",
+                  "purpose": "Read both exact candidate files",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 10000,
+                  "title": "Actual merged input check"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:23acfc15-5cad-46a1-b2c3-86ebc2f640c5",
+                  "eventId": "3ede0331-4743-4b9e-abf6-06ee12e57f6c",
+                  "eventSequence": 96,
+                  "revision": 1
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                }
+              },
+              {
+                "approvalSource": {
+                  "commandId": "project-check:c06918ac-14ba-49dd-b729-650330f05122",
+                  "eventId": "53a55602-5eec-4b68-a587-f23cc9f5425f",
+                  "eventSequence": 99,
+                  "revision": 4
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmp1fGHfg/check-aaee6aaf-2d2a-4ea9-9c9e-a33cf0d6a3d8",
+                  "purpose": "Read both exact candidate files",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 10000,
+                  "title": "Actual merged input check"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:5fdc25bb-a265-4f1a-87d5-303cb0367f98",
+                  "eventId": "e4f2ed25-76e7-4750-9efc-5afc2acfef01",
+                  "eventSequence": 98,
+                  "revision": 3
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                }
+              }
+            ],
+            "executionAvailable": false,
+            "request": {
+              "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+              "checks": [
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 4,
+                  "checkId": "8965a151-b9ab-483e-a65a-1dfc025ea6dd",
+                  "definitionHash": "8c4340fcfda3fb069eb37c53d84e5fa49826ef33cafecdb538c9247a760f4f25",
+                  "definitionRevision": 1
+                },
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 4,
+                  "checkId": "f87d36d9-04eb-4c4a-92ba-4cda4641a8aa",
+                  "definitionHash": "cb2c1f9cb342826c7292205bb56bd87283af3657cc8abbbc20471c747f042612",
+                  "definitionRevision": 1
+                }
+              ],
+              "commandId": "4b33d9ef-de47-4714-a838-dd54b5e35a21",
+              "expectedCandidateRevision": 1,
+              "expectedMergeDigest": "f546df88261dad945dc7b806e65f859895032d279d23c20dc1ecb3ceb9db144a",
+              "expectedProjectRevision": 1,
+              "expectedSelectionRevision": 0,
+              "expectedTeamRevision": 3,
+              "selection": {
+                "expectedProjectId": "d5882a02-a061-47e1-a726-ea0758948171",
+                "expectedSelectionRevision": 1,
+                "expectedTeamId": "2fe532f0-4b27-47b4-99bc-71074b244ee2"
+              }
+            },
+            "requestedBy": {
+              "actor": "user",
+              "coreGeneration": 1,
+              "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+            },
+            "revision": 1
+          }
+        },
+        "request": {
+          "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+          "checks": [
+            {
+              "authorizationGeneration": 2,
+              "catalogRevision": 4,
+              "checkId": "8965a151-b9ab-483e-a65a-1dfc025ea6dd",
+              "definitionHash": "8c4340fcfda3fb069eb37c53d84e5fa49826ef33cafecdb538c9247a760f4f25",
+              "definitionRevision": 1
+            },
+            {
+              "authorizationGeneration": 2,
+              "catalogRevision": 4,
+              "checkId": "f87d36d9-04eb-4c4a-92ba-4cda4641a8aa",
+              "definitionHash": "cb2c1f9cb342826c7292205bb56bd87283af3657cc8abbbc20471c747f042612",
+              "definitionRevision": 1
+            }
+          ],
+          "commandId": "4b33d9ef-de47-4714-a838-dd54b5e35a21",
+          "expectedCandidateRevision": 1,
+          "expectedMergeDigest": "f546df88261dad945dc7b806e65f859895032d279d23c20dc1ecb3ceb9db144a",
+          "expectedProjectRevision": 1,
+          "expectedSelectionRevision": 0,
+          "expectedTeamRevision": 3,
+          "selection": {
+            "expectedProjectId": "d5882a02-a061-47e1-a726-ea0758948171",
+            "expectedSelectionRevision": 1,
+            "expectedTeamId": "2fe532f0-4b27-47b4-99bc-71074b244ee2"
+          }
+        },
+        "retryAvailable": false,
+        "revision": 2
+      },
+      "reopenedOldReceipt": {
+        "executionAvailable": false,
+        "inFlight": false,
+        "phase": "saved",
+        "receipt": {
+          "binding": {
+            "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+            "commandId": "4b33d9ef-de47-4714-a838-dd54b5e35a21",
+            "digest": "84169f74cbde6ed6d34ff5127e63caa9efc0e53a3af037867cc4f64a5f95a256",
+            "projectId": "d5882a02-a061-47e1-a726-ea0758948171",
+            "revision": 1,
+            "source": {
+              "commandId": "integration-required-checks:4b33d9ef-de47-4714-a838-dd54b5e35a21",
+              "eventId": "d5e799e9-5322-4341-bfb9-a580012f14bc",
+              "eventSequence": 100,
+              "revision": 1
+            }
+          },
+          "duplicate": true,
+          "record": {
+            "candidateDigest": "ffdd0cb87a3986667bb738ba43322aedd3c4ae00c87ed17064bda49695ac8591",
+            "candidateSource": {
+              "commandId": "integration-candidate:d5882a02-a061-47e1-a726-ea0758948171:88e6d476-f0e6-4564-99b7-6f55994dc886",
+              "eventId": "79b4f3d9-7814-4144-a0c3-9ce7f1b69b56",
+              "eventSequence": 94,
+              "revision": 1
+            },
+            "definitions": [
+              {
+                "approvalSource": {
+                  "commandId": "project-check:10c9b8c5-df2d-4b7a-a627-346cf03d5bf1",
+                  "eventId": "bcf340da-e4c7-4539-b28b-df14e2451909",
+                  "eventSequence": 97,
+                  "revision": 2
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmp1fGHfg/check-aaee6aaf-2d2a-4ea9-9c9e-a33cf0d6a3d8",
+                  "purpose": "Read both exact candidate files",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 10000,
+                  "title": "Actual merged input check"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:23acfc15-5cad-46a1-b2c3-86ebc2f640c5",
+                  "eventId": "3ede0331-4743-4b9e-abf6-06ee12e57f6c",
+                  "eventSequence": 96,
+                  "revision": 1
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                }
+              },
+              {
+                "approvalSource": {
+                  "commandId": "project-check:c06918ac-14ba-49dd-b729-650330f05122",
+                  "eventId": "53a55602-5eec-4b68-a587-f23cc9f5425f",
+                  "eventSequence": 99,
+                  "revision": 4
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmp1fGHfg/check-aaee6aaf-2d2a-4ea9-9c9e-a33cf0d6a3d8",
+                  "purpose": "Read both exact candidate files",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 10000,
+                  "title": "Actual merged input check"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:5fdc25bb-a265-4f1a-87d5-303cb0367f98",
+                  "eventId": "e4f2ed25-76e7-4750-9efc-5afc2acfef01",
+                  "eventSequence": 98,
+                  "revision": 3
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                }
+              }
+            ],
+            "executionAvailable": false,
+            "request": {
+              "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+              "checks": [
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 4,
+                  "checkId": "8965a151-b9ab-483e-a65a-1dfc025ea6dd",
+                  "definitionHash": "8c4340fcfda3fb069eb37c53d84e5fa49826ef33cafecdb538c9247a760f4f25",
+                  "definitionRevision": 1
+                },
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 4,
+                  "checkId": "f87d36d9-04eb-4c4a-92ba-4cda4641a8aa",
+                  "definitionHash": "cb2c1f9cb342826c7292205bb56bd87283af3657cc8abbbc20471c747f042612",
+                  "definitionRevision": 1
+                }
+              ],
+              "commandId": "4b33d9ef-de47-4714-a838-dd54b5e35a21",
+              "expectedCandidateRevision": 1,
+              "expectedMergeDigest": "f546df88261dad945dc7b806e65f859895032d279d23c20dc1ecb3ceb9db144a",
+              "expectedProjectRevision": 1,
+              "expectedSelectionRevision": 0,
+              "expectedTeamRevision": 3,
+              "selection": {
+                "expectedProjectId": "d5882a02-a061-47e1-a726-ea0758948171",
+                "expectedSelectionRevision": 1,
+                "expectedTeamId": "2fe532f0-4b27-47b4-99bc-71074b244ee2"
+              }
+            },
+            "requestedBy": {
+              "actor": "user",
+              "coreGeneration": 1,
+              "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+            },
+            "revision": 1
+          }
+        },
+        "request": {
+          "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+          "checks": [
+            {
+              "authorizationGeneration": 2,
+              "catalogRevision": 4,
+              "checkId": "8965a151-b9ab-483e-a65a-1dfc025ea6dd",
+              "definitionHash": "8c4340fcfda3fb069eb37c53d84e5fa49826ef33cafecdb538c9247a760f4f25",
+              "definitionRevision": 1
+            },
+            {
+              "authorizationGeneration": 2,
+              "catalogRevision": 4,
+              "checkId": "f87d36d9-04eb-4c4a-92ba-4cda4641a8aa",
+              "definitionHash": "cb2c1f9cb342826c7292205bb56bd87283af3657cc8abbbc20471c747f042612",
+              "definitionRevision": 1
+            }
+          ],
+          "commandId": "4b33d9ef-de47-4714-a838-dd54b5e35a21",
+          "expectedCandidateRevision": 1,
+          "expectedMergeDigest": "f546df88261dad945dc7b806e65f859895032d279d23c20dc1ecb3ceb9db144a",
+          "expectedProjectRevision": 1,
+          "expectedSelectionRevision": 0,
+          "expectedTeamRevision": 3,
+          "selection": {
+            "expectedProjectId": "d5882a02-a061-47e1-a726-ea0758948171",
+            "expectedSelectionRevision": 1,
+            "expectedTeamId": "2fe532f0-4b27-47b4-99bc-71074b244ee2"
+          }
+        },
+        "retryAvailable": false,
+        "revision": 2
+      },
+      "secondReceipt": {
+        "executionAvailable": false,
+        "inFlight": false,
+        "phase": "saved",
+        "receipt": {
+          "binding": {
+            "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+            "commandId": "2b696ced-2a5f-40d0-ad05-c7292966783e",
+            "digest": "7477bac51ea7296c1d0b421be65135fc7b903b4120c092c7b3d1da1bd84d96c8",
+            "projectId": "d5882a02-a061-47e1-a726-ea0758948171",
+            "revision": 2,
+            "source": {
+              "commandId": "integration-required-checks:2b696ced-2a5f-40d0-ad05-c7292966783e",
+              "eventId": "53d7cf5d-9612-4d6a-84f1-c3e713df02e4",
+              "eventSequence": 101,
+              "revision": 2
+            }
+          },
+          "duplicate": false,
+          "record": {
+            "candidateDigest": "ffdd0cb87a3986667bb738ba43322aedd3c4ae00c87ed17064bda49695ac8591",
+            "candidateSource": {
+              "commandId": "integration-candidate:d5882a02-a061-47e1-a726-ea0758948171:88e6d476-f0e6-4564-99b7-6f55994dc886",
+              "eventId": "79b4f3d9-7814-4144-a0c3-9ce7f1b69b56",
+              "eventSequence": 94,
+              "revision": 1
+            },
+            "definitions": [
+              {
+                "approvalSource": {
+                  "commandId": "project-check:c06918ac-14ba-49dd-b729-650330f05122",
+                  "eventId": "53a55602-5eec-4b68-a587-f23cc9f5425f",
+                  "eventSequence": 99,
+                  "revision": 4
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmp1fGHfg/check-aaee6aaf-2d2a-4ea9-9c9e-a33cf0d6a3d8",
+                  "purpose": "Read both exact candidate files",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 10000,
+                  "title": "Actual merged input check"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:5fdc25bb-a265-4f1a-87d5-303cb0367f98",
+                  "eventId": "e4f2ed25-76e7-4750-9efc-5afc2acfef01",
+                  "eventSequence": 98,
+                  "revision": 3
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                }
+              },
+              {
+                "approvalSource": {
+                  "commandId": "project-check:10c9b8c5-df2d-4b7a-a627-346cf03d5bf1",
+                  "eventId": "bcf340da-e4c7-4539-b28b-df14e2451909",
+                  "eventSequence": 97,
+                  "revision": 2
+                },
+                "approvedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                },
+                "definition": {
+                  "args": [],
+                  "kind": "test",
+                  "network": "denied",
+                  "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmp1fGHfg/check-aaee6aaf-2d2a-4ea9-9c9e-a33cf0d6a3d8",
+                  "purpose": "Read both exact candidate files",
+                  "relativeCwd": ".",
+                  "requiredEnvironmentNames": [],
+                  "target": "integration",
+                  "timeoutMs": 10000,
+                  "title": "Actual merged input check"
+                },
+                "proposalSource": {
+                  "commandId": "project-check:23acfc15-5cad-46a1-b2c3-86ebc2f640c5",
+                  "eventId": "3ede0331-4743-4b9e-abf6-06ee12e57f6c",
+                  "eventSequence": 96,
+                  "revision": 1
+                },
+                "proposedBy": {
+                  "actor": "user",
+                  "coreGeneration": 1,
+                  "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+                }
+              }
+            ],
+            "executionAvailable": false,
+            "request": {
+              "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+              "checks": [
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 4,
+                  "checkId": "f87d36d9-04eb-4c4a-92ba-4cda4641a8aa",
+                  "definitionHash": "cb2c1f9cb342826c7292205bb56bd87283af3657cc8abbbc20471c747f042612",
+                  "definitionRevision": 1
+                },
+                {
+                  "authorizationGeneration": 2,
+                  "catalogRevision": 4,
+                  "checkId": "8965a151-b9ab-483e-a65a-1dfc025ea6dd",
+                  "definitionHash": "8c4340fcfda3fb069eb37c53d84e5fa49826ef33cafecdb538c9247a760f4f25",
+                  "definitionRevision": 1
+                }
+              ],
+              "commandId": "2b696ced-2a5f-40d0-ad05-c7292966783e",
+              "expectedCandidateRevision": 1,
+              "expectedMergeDigest": "f546df88261dad945dc7b806e65f859895032d279d23c20dc1ecb3ceb9db144a",
+              "expectedProjectRevision": 1,
+              "expectedSelectionRevision": 1,
+              "expectedTeamRevision": 3,
+              "selection": {
+                "expectedProjectId": "d5882a02-a061-47e1-a726-ea0758948171",
+                "expectedSelectionRevision": 1,
+                "expectedTeamId": "2fe532f0-4b27-47b4-99bc-71074b244ee2"
+              }
+            },
+            "requestedBy": {
+              "actor": "user",
+              "coreGeneration": 1,
+              "coreInstance": "0970f4d4-1613-4af4-935c-919d531b06d8"
+            },
+            "revision": 2
+          }
+        },
+        "request": {
+          "candidateId": "88e6d476-f0e6-4564-99b7-6f55994dc886",
+          "checks": [
+            {
+              "authorizationGeneration": 2,
+              "catalogRevision": 4,
+              "checkId": "f87d36d9-04eb-4c4a-92ba-4cda4641a8aa",
+              "definitionHash": "cb2c1f9cb342826c7292205bb56bd87283af3657cc8abbbc20471c747f042612",
+              "definitionRevision": 1
+            },
+            {
+              "authorizationGeneration": 2,
+              "catalogRevision": 4,
+              "checkId": "8965a151-b9ab-483e-a65a-1dfc025ea6dd",
+              "definitionHash": "8c4340fcfda3fb069eb37c53d84e5fa49826ef33cafecdb538c9247a760f4f25",
+              "definitionRevision": 1
+            }
+          ],
+          "commandId": "2b696ced-2a5f-40d0-ad05-c7292966783e",
+          "expectedCandidateRevision": 1,
+          "expectedMergeDigest": "f546df88261dad945dc7b806e65f859895032d279d23c20dc1ecb3ceb9db144a",
+          "expectedProjectRevision": 1,
+          "expectedSelectionRevision": 1,
+          "expectedTeamRevision": 3,
+          "selection": {
+            "expectedProjectId": "d5882a02-a061-47e1-a726-ea0758948171",
+            "expectedSelectionRevision": 1,
+            "expectedTeamId": "2fe532f0-4b27-47b4-99bc-71074b244ee2"
+          }
+        },
+        "retryAvailable": false,
+        "revision": 2
+      }
+    }
+  },
+  "provenance": {
+    "executionAvailable": false,
+    "journey": "actualEncryptedServiceAndNativeBrokerWithSyntheticVolumeBackend",
+    "mapping": "actualCoreProducerReceiptsNativeDtoSerialization"
+  },
+  "schemaVersion": 1
+}

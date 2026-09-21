@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "purpose": "V5 failure-boundary observability; no permission or protocol delta",
+  "parentV4ResultSha256": "fb5e5addd11f50ffc6ecaba3176b2f8b6dbfb22d6c0c2b7b1f25ff10daec6777",
+  "v4RestrictedProcessState": "unknown",
+  "harnessBuild": "existing Cargo release profile; no deadline expansion",
+  "preservedSources": [
+    {
+      "path": "outer_codex_app_server_v4_guard.rs",
+      "sha256": "c0450a61dffee4a542edd4d17d7648399eb791090fd58bb66d206fd7b88fda5e"
+    },
+    {
+      "path": "outer_codex_app_server_v4_protocol.rs",
+      "sha256": "8df3cbcf49a0caae93d906dd6cc9e472bf9b422be70c4c5f6f298a9e10c60b2a"
+    },
+    {
+      "path": "outer_codex_app_server_v1_guard.rs",
+      "sha256": "e61cf13581f4eef3b33ac69b2f6a39aa48e1e8e1767e8b71e8be508e72d82581"
+    },
+    {
+      "path": "outer_codex_app_server_v2.sb",
+      "sha256": "43fdbe5e7b864d3e60d07fa1a971f1ea674c4fc2ebbb84eabc31f9588e003dce"
+    },
+    {
+      "path": "outer_codex_app_server_v1.synthetic.toml",
+      "sha256": "9ac60f70ec1c49ff8fdc5fdc7cd07518782d06bed25f21529a7b520ff56b497f"
+    },
+    {
+      "path": "outer_codex_app_server_v4.rs",
+      "sha256": "eb1122ae4a6217ebb4c26cee113a4f4899b8a69330be7bffe3367b5051b31548"
+    },
+    {
+      "path": "outer_codex_app_server_v4.sources.json",
+      "sha256": "d41f92815e713043367611296379bab40917411017d78512cb37a624609db9f7"
+    }
+  ]
+}

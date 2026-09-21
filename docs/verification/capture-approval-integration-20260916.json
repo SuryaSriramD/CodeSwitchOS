@@ -1,0 +1,362 @@
+{
+  "scope": "encrypted_project_capture_desktop_jobs_and_approval_reply_transport",
+  "recorded_at": "2026-09-16T05:01:32.193385+00:00",
+  "observed_local_date": "2026-09-16",
+  "timezone": "Asia/Kolkata",
+  "checks": [
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target node scripts/native.mjs cargo test --workspace --all-features",
+      "session_id": 56495,
+      "exit_code": 0,
+      "passed": 376,
+      "failed": 0,
+      "ignored": 5,
+      "suites": [
+        {
+          "suite": "Running unittests src/lib.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_desktop-cc3bdcff5fa0385d)",
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running unittests src/main.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_desktop-2efa64a094e6c444)",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running unittests src/lib.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_orchestrator-ecd0b98cd7fa1b06)",
+          "passed": 30,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/admission.rs (/tmp/codeswitchos-target/debug/deps/admission-356d3b0e91f3baf2)",
+          "passed": 38,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/capture_archive.rs (/tmp/codeswitchos-target/debug/deps/capture_archive-a1f574877433665e)",
+          "passed": 12,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/capture_desktop.rs (/tmp/codeswitchos-target/debug/deps/capture_desktop-83553967ab48ca86)",
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/connections.rs (/tmp/codeswitchos-target/debug/deps/connections-20e1d4de07bc1a0a)",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/context.rs (/tmp/codeswitchos-target/debug/deps/context-09959d9577ab06ed)",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/context_delivery.rs (/tmp/codeswitchos-target/debug/deps/context_delivery-7790b853d01e26ee)",
+          "passed": 15,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/coordination.rs (/tmp/codeswitchos-target/debug/deps/coordination-15350b429a253db5)",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/execution.rs (/tmp/codeswitchos-target/debug/deps/execution-3c50e9b27d34cb45)",
+          "passed": 10,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/managed_workspace.rs (/tmp/codeswitchos-target/debug/deps/managed_workspace-aee1e1f259ccfe7f)",
+          "passed": 10,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "suite": "Running tests/native_transport.rs (/tmp/codeswitchos-target/debug/deps/native_transport-4a53af96e940525c)",
+          "passed": 12,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/persistence.rs (/tmp/codeswitchos-target/debug/deps/persistence-a969f0cfdcee7e9d)",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/plans.rs (/tmp/codeswitchos-target/debug/deps/plans-a5e8829c54de800d)",
+          "passed": 19,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/supervisor_context_delivery.rs (/tmp/codeswitchos-target/debug/deps/supervisor_context_delivery-c74ce4e7f0aad32a)",
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/supervisor_execution.rs (/tmp/codeswitchos-target/debug/deps/supervisor_execution-a125266d4061095d)",
+          "passed": 11,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/workspace_storage.rs (/tmp/codeswitchos-target/debug/deps/workspace_storage-b27754818562f6d3)",
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running unittests src/lib.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_providers-627a8eac2a7531b1)",
+          "passed": 38,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/sessions.rs (/tmp/codeswitchos-target/debug/deps/sessions-7a8637f59cd21c55)",
+          "passed": 24,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running unittests src/lib.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_runner-42ddda21bdcca9de)",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running unittests src/main.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_runner-e5a22d2204784cc1)",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/anchored.rs (/tmp/codeswitchos-target/debug/deps/anchored-db782acffdfe972e)",
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/client.rs (/tmp/codeswitchos-target/debug/deps/client-6f75a83a6a0e9fe9)",
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/duplex.rs (/tmp/codeswitchos-target/debug/deps/duplex-5d4e5e8e1ad3abfd)",
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Running tests/watchdog.rs (/tmp/codeswitchos-target/debug/deps/watchdog-73a2aca3284813dd)",
+          "passed": 13,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "suite": "Running unittests src/lib.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_storage-a02cba6c2c2dc196)",
+          "passed": 38,
+          "failed": 0,
+          "ignored": 1
+        },
+        {
+          "suite": "Running unittests src/lib.rs (/tmp/codeswitchos-target/debug/deps/codeswitch_workspace-3c14ff285e02d2f3)",
+          "passed": 19,
+          "failed": 0,
+          "ignored": 2
+        },
+        {
+          "suite": "Doc-tests codeswitch_desktop",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests codeswitch_orchestrator",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests codeswitch_providers",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests codeswitch_runner",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests codeswitch_storage",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests codeswitch_workspace",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "log": {
+        "path": "/tmp/codeswitchos-capture-approval-workspace-tests-20260916.log",
+        "size": 41923,
+        "sha256": "dd80c6b55bc6b82d555e11651e98e4e3e1588a6641524006f01ad6c9247ae4e8"
+      }
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target node scripts/native.mjs cargo test -p codeswitch-desktop --all-features --lib",
+      "session_id": 95056,
+      "exit_code": 0,
+      "passed": 9,
+      "log": {
+        "path": "/tmp/codeswitchos-capture-desktop-tests-20260916.log",
+        "size": 1825,
+        "sha256": "1b209a5ef7b8ffb1337b4fe760b71108e908b7330eb6fc92f86ef93aa7855f60"
+      }
+    },
+    {
+      "command": "pnpm check",
+      "session_id": 39405,
+      "exit_code": 0,
+      "passed": 72,
+      "typescript": "passed",
+      "vite": "passed",
+      "evidence": "Completed tool output from durable_plans; no standalone log retained. Frontend source unchanged afterward; native build emitted the same index-Dg7H_-bO.js asset."
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target node scripts/native.mjs cargo clippy --workspace --all-features --all-targets -- -D warnings",
+      "session_id": 56737,
+      "exit_code": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-capture-approval-clippy-20260916.log",
+        "size": 672,
+        "sha256": "4d19f527e02cfb188a6913b63476c18840170c32181bf1780be2b60283bcc720"
+      }
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target node scripts/native.mjs cargo fmt --all --check",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target pnpm desktop build --debug",
+      "session_id": 54551,
+      "exit_code": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-capture-approval-native-build-20260916.log",
+        "size": 1166,
+        "sha256": "1d40de0fed328f6c88c19b4c2833b2b09328dcf92edf44f1e15ed370c5f502e2"
+      }
+    }
+  ],
+  "coverage": {
+    "capture_archive_integration_tests": 12,
+    "capture_broker_integration_tests": 4,
+    "capture_broker_unit_tests": 2,
+    "desktop_capture_job_tests": 6,
+    "desktop_startup_tests": 3,
+    "provider_session_tests": 24,
+    "native_transport_tests": 12,
+    "managed_admission_suite": 38,
+    "capture": "Exact text/binary archives, whole-entry known-pattern screening, authenticated chunks and manifest bounds, independent source/selection guards, concurrent Store races, historical duplicate receipts without recapture/reselection.",
+    "desktop": "Real synthetic-key SQLCipher/blob/temp-Git fixtures. Failure before commit, lost acknowledgment after commit, caught post-commit panic, dropped prepared retry, runtime/app-lock retention, responsive metadata/status, terminal project fence, and prevention of key replacement when database/blob paths survive.",
+    "approval_transport": "Actual helper/child pipes with synthetic native provider frames. Capacity before claim, independent write authority, request invalidation, cross-instance rejection, exact once response bytes and late correlated receipts. Managed bridge still stops approval requests."
+  },
+  "native_journey": {
+    "current_status": "blocked_by_locked_mac",
+    "observation": "cua.getApp for the existing debug app returned: The Mac is locked and automatic unlock could not unlock it.",
+    "user_input_requested": "Manual Mac unlock; no answer observed during verification.",
+    "new_bundle_ui_verified": false,
+    "prior_keychain_wait": "Historical only; prior SecurityAgent denial was not retried or bypassed.",
+    "live_provider_inference_started": false,
+    "live_keychain_apfs_capture_journey_verified": false
+  },
+  "limits": [
+    "Full product goal remains active; C1.2, B2.2, D2.2 and every live provider/beta gate are incomplete.",
+    "Uncommitted capture publications and retry descriptors are retained within the live desktop runtime only, not persisted for app/core restart recovery.",
+    "Archive bytes must authenticate again before consumption; saved metadata/status is not integrity or execution authority.",
+    "Known-pattern screening is not general detection of secrets in binary formats. Source bytes are preserved, never silently redacted.",
+    "Interrupted publication may leave encrypted orphan chunks; garbage collection and coordinated database/blob/workspace backup remain pending.",
+    "Desktop capture is implemented and automated-tested; native plan/capture/reopen verification awaits Mac/store unlock.",
+    "Project-rebind tests mutate a synthetic trusted projection. The application does not yet expose project switching.",
+    "Approval transport provides correlation and requires caller authority. Durable user decisions/outbox, managed waiting, tool policy integration and UI are not enabled.",
+    "No real provider, full application 1000-crash, complete native containment, performance, signing/notarization or beta qualification is established by these checks."
+  ],
+  "source_sha256": {
+    "Cargo.lock": "5be7b8b095d9897748a5e754ca07a18718d08251ef7520c7b62ef0ed4f6e195f",
+    "apps/desktop/src-tauri/Cargo.toml": "574d50ef8538824c27fa05662acf6e0e6cd91f9abb6c31b44622df44045452ad",
+    "apps/desktop/src-tauri/src/lib.rs": "8e4af0048b1bd4f641104dcb983d11d64f59d920d839988589e487724d2e0b91",
+    "apps/desktop/src-tauri/src/startup.rs": "8ce05e211569d5bc537495ed4db81f90d1cb4bd813c49deb22a59c43abf043d0",
+    "apps/desktop/src-tauri/src/project_capture.rs": "f2f546d216a01981d9c043122e829740e30f83bfa00797ac6882f0057fbab86a",
+    "apps/desktop/src/ProjectBaseline.tsx": "4331268ff8cfe280c6c91f3214b9929e6c2e7f0b50402953f9be986ddc6aa880",
+    "apps/desktop/src/ProjectBaseline.test.tsx": "a58b78e1f0644b68eeceee8cfaae47bcbfa7220842948a1323bd60278c99e639",
+    "apps/desktop/src/App.tsx": "ffa085193968ace99ca6f7016bae38df6aeebb5cde6aea3f459ac8c26de07ef7",
+    "apps/desktop/src/App.test.tsx": "2ccf12593ad90d81de79f1e0f669aecee1836ea740aa23b9f3dbc3d5f4a5b56d",
+    "apps/desktop/src/api.ts": "0fb6046f72b4e66ea1f95c739d962291244496c3c2fddcd0c25f19f15cd40f2f",
+    "apps/desktop/src/api.test.ts": "69a59a38acfd71489245438db47a146176be1c803235fb1f56da9a7366654b33",
+    "apps/desktop/src/demo.ts": "70fe41022b9ce391213e74e5f21686c1e5742dd02e87cd52db59665936f480f4",
+    "apps/desktop/src/styles.css": "b60fc6adab4fdc5fabc2118290cd788a5050e92247b7e56457371bcb83f53744",
+    "packages/shared/src/index.ts": "ee5583ac2ff8f097bd62f4df99aec7bc0690fedf3bc943940f7441ceebd3fb66",
+    "crates/orchestrator/src/lib.rs": "0b7fedeae867e3199b1799b7555314d2808bf10a756629b19358a2c316e3924b",
+    "crates/orchestrator/src/capture_archive.rs": "4003c01e2a14c86a1839b480c02a465c0bf41268f35098c9d8a589717f12ec1d",
+    "crates/orchestrator/src/capture_desktop.rs": "63b6a0fefe4117673f0c3193c01ef289df43acef1cc74723ec0eee3e7199fbae",
+    "crates/orchestrator/tests/capture_archive.rs": "0869505e7992d845f3f95500c7a3e945c0055fa42e1845a7db210f85fecf6d1d",
+    "crates/orchestrator/tests/capture_desktop.rs": "30c7ff75944751aeb4c7377b745502d3add9d5816d441aeb90e31641ab5e69db",
+    "crates/orchestrator/src/native_transport.rs": "52e2ea06a75f7ba28cfd7d9967c42e9d0a3e08b7aea5310791c4711e54ae4028",
+    "crates/orchestrator/src/native_dispatch.rs": "2f27ebcc987370ae34f21030d149e9beabb8240de85314f17cde462b2e8b5a44",
+    "crates/orchestrator/tests/native_transport.rs": "1489b2a834c0f8e0f4adb4f1f74f709f424cf192c11f6b34319ffb500ef46cb5",
+    "crates/orchestrator/tests/fixtures/native_transport_helper.py": "430a442899886e941b948da6268d7c79f7222f65aada27399a8a515f31e3e4bb",
+    "crates/providers/src/session/mod.rs": "db93cf29e5329a2e05ae6d3238342f96dce64c474ad656c99604120cf0230231",
+    "crates/providers/src/session/codex.rs": "c3111aea551dc0ff8400e45e256c16adc52f69d0d63d3847080d6096f8c083c7",
+    "crates/providers/tests/sessions.rs": "e83562401b00fc665e9cca00fa6e40c59bae7a4cc604de583afd9bca59006346",
+    "crates/storage/src/redaction.rs": "e9c156c15cb62018d5516a3e3ad0e32451ead3e461906822f529521d0157c14c",
+    "crates/storage/src/blobs.rs": "da81b7e9c2f5bbf30079e1ab25b6fadff3f6e0092a697edfbb750d5cb9b72efe",
+    "crates/storage/src/lib.rs": "0531f2a2a6624e6ebf72ce563d20edd5a51251cbdc902a0263fb6857d82ac4a5",
+    "crates/storage/src/tests.rs": "6b8d3dfd24c5ae9e962b70452f1b7bc9e51f12ba3d38e56587ba4217bc9900df",
+    "crates/workspace/src/lib.rs": "f5124681e4a7b1b7da87f5a2cd6f3d8ce798cbc0d8911faff047a2628050df60",
+    "crates/workspace/src/snapshot.rs": "ec27332e6f1d0f7c1bf2d9788e179efcf6e775c7effde4ed40c560369d94cc55",
+    "crates/workspace/src/snapshot_archive.rs": "97ae56f398a60df92efc50e5db6276b99fe46473dc380f187cbace6f15a7e1bf",
+    "crates/workspace/src/snapshot_tests.rs": "a35dc8464dd4fe2ff431a57e192e93a13158820e830ae4f96e31bdea5c57f771",
+    "scripts/native.mjs": "3daa8e7b0963f48318341a1e2ffa6e19e5d8269ea07cbbe89a406c0cfbd9d58a"
+  },
+  "artifacts": [
+    {
+      "path": "/tmp/codeswitchos-target/debug/codeswitch-runner",
+      "size": 2619152,
+      "sha256": "6b3a8b732657788616521feebb141410542e2e2184e95685f916a3be333c0a27"
+    },
+    {
+      "path": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+      "size": 51114624,
+      "sha256": "7db3d11c878f89700e3ff786aee29c546803c309f0ffcd4050e3efa55ddc0f50"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/dist/assets/index-Dg7H_-bO.js",
+      "size": 311825,
+      "sha256": "8e7041724983741dd7ee772efad1cc69ad30be9720d88bbf71e3dd35ab93aed2"
+    }
+  ]
+}

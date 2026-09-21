@@ -1,0 +1,69 @@
+[package]
+name = "codeswitch-orchestrator"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+fixture-dispatch = []
+outer-sandbox-fixture = []
+
+[[example]]
+name = "outer_sandbox_canary_v1"
+required-features = ["outer-sandbox-fixture"]
+
+[[example]]
+name = "outer_sandbox_canary_v2"
+required-features = ["outer-sandbox-fixture"]
+
+[[example]]
+name = "outer_codex_app_server_v1"
+required-features = ["outer-sandbox-fixture"]
+
+[[example]]
+name = "outer_codex_app_server_v2"
+required-features = ["outer-sandbox-fixture"]
+
+[[example]]
+name = "outer_codex_app_server_v3"
+required-features = ["outer-sandbox-fixture"]
+
+[[example]]
+name = "outer_codex_app_server_v4"
+required-features = ["outer-sandbox-fixture"]
+
+[[example]]
+name = "outer_codex_app_server_v5"
+required-features = ["outer-sandbox-fixture"]
+
+[[example]]
+name = "dispatch_fixture"
+required-features = ["fixture-dispatch"]
+
+[[example]]
+name = "supervisor_dispatch_fixture"
+required-features = ["fixture-dispatch"]
+
+[dependencies]
+base64 = "0.22"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+codeswitch-storage = { path = "../storage" }
+codeswitch-providers = { path = "../providers" }
+codeswitch-runner = { path = "../runner" }
+codeswitch-workspace = { path = "../workspace" }
+zeroize = "1"
+libc = "0.2"
+
+[dev-dependencies]
+codeswitch-providers = { path = "../providers", features = ["fixture-history"] }
+codeswitch-storage = { path = "../storage", features = ["fault-injection"] }
+tempfile = "3"
+git2 = { version = "0.20", default-features = false, features = ["vendored-libgit2"] }
+
+# Existing locked parser is used only to verify the deterministic fixed TOML.
+toml = "=0.8.2"

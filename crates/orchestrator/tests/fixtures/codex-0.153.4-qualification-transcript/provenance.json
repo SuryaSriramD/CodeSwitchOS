@@ -1,0 +1,23 @@
+{
+  "scope": "Retained local generated schema bytes; not a new runtime or qualification observation",
+  "schemaDirectory": "/tmp/codeswitchos-permissions-01534-experimental-schema",
+  "historicalReport": "docs/verification/codex-permission-profile-20260916-final.json",
+  "historicalReportPinnedTheseTwoFiles": false,
+  "siblingMatches": {
+    "v1/InitializeParams.json": "6f0094be9a65242ec779a40794cbd4fdfa32fca1e45084a16adfb50501d33ea2",
+    "v2/CommandExecResponse.json": "dec52d187121e8dd48124b47a4a8d8428ef3717b98b9200345bb404f73b62c9d"
+  },
+  "files": [
+    {
+      "retainedSource": "/tmp/codeswitchos-permissions-01534-experimental-schema/v1/InitializeResponse.json",
+      "fixture": "InitializeResponse.json",
+      "sha256": "62ad689c2cb6379913c1d72749cfd8de5089d35760214123518eb92eef11acc9"
+    },
+    {
+      "retainedSource": "/tmp/codeswitchos-permissions-01534-experimental-schema/JSONRPCResponse.json",
+      "fixture": "JSONRPCResponse.json",
+      "sha256": "4796738c04c74288213a08fb8d820c7b4df19e0977cdcd35b65ffcb43cfc93ab"
+    }
+  ],
+  "acceptance": "Parser accepts a deliberately narrower fixed field set than upstream; upstream schemas permit additional properties."
+}

@@ -1,0 +1,296 @@
+{
+  "inspection": {
+    "blockers": [
+      "authenticatedMcpUnverified",
+      "nativeInvocationUnverified",
+      "nativeMaterializationUnverified",
+      "pathPortabilityUnverified",
+      "providerMetadataUninterpreted",
+      "scriptPrerequisitesUnverified"
+    ],
+    "compatibility": "unverified",
+    "effectiveEnabled": false,
+    "executionAvailable": false,
+    "facts": [
+      {
+        "basis": "inspected",
+        "bundleHash": "c264ac654fc19caef0cbc21995025709578b01ad17849b62f9a5a344ad6cb403",
+        "code": "authenticatedImportManifest",
+        "detail": "Original quarantined import inspected 6 files and 19 decoded bytes; no current filesystem observation"
+      },
+      {
+        "basis": "declared",
+        "bundleHash": "c264ac654fc19caef0cbc21995025709578b01ad17849b62f9a5a344ad6cb403",
+        "code": "originAndLicense",
+        "detail": "Origin: Synthetic local fixture; license: MIT"
+      },
+      {
+        "basis": "unverified",
+        "bundleHash": "c264ac654fc19caef0cbc21995025709578b01ad17849b62f9a5a344ad6cb403",
+        "code": "pathPortabilityUnverified",
+        "detail": "Exact path bytes are preserved; target filesystem normalization, case aliases and component spelling rules are unverified"
+      },
+      {
+        "basis": "unverified",
+        "bundleHash": "c264ac654fc19caef0cbc21995025709578b01ad17849b62f9a5a344ad6cb403",
+        "code": "nativeMaterializationUnverified",
+        "detail": "No target filesystem reader or materialization evidence is supplied"
+      },
+      {
+        "basis": "unverified",
+        "bundleHash": "c264ac654fc19caef0cbc21995025709578b01ad17849b62f9a5a344ad6cb403",
+        "code": "providerMetadataUninterpreted",
+        "detail": "Opaque provider metadata or unclassified file bytes are retained without compatibility interpretation"
+      },
+      {
+        "basis": "unverified",
+        "bundleHash": "c264ac654fc19caef0cbc21995025709578b01ad17849b62f9a5a344ad6cb403",
+        "code": "scriptPrerequisitesUnverified",
+        "detail": "Scripts were retained and never executed or adapted"
+      },
+      {
+        "basis": "declared",
+        "bundleHash": "c264ac654fc19caef0cbc21995025709578b01ad17849b62f9a5a344ad6cb403",
+        "code": "authenticatedMcpDependency",
+        "detail": "fixture-server: read"
+      },
+      {
+        "basis": "unverified",
+        "bundleHash": "c264ac654fc19caef0cbc21995025709578b01ad17849b62f9a5a344ad6cb403",
+        "code": "authenticatedMcpUnverified",
+        "detail": "No MCP server, authentication or capability handshake was accessed"
+      },
+      {
+        "basis": "unverified",
+        "bundleHash": "c264ac654fc19caef0cbc21995025709578b01ad17849b62f9a5a344ad6cb403",
+        "code": "nativeInvocationUnverified",
+        "detail": "No native invocation, authenticated execution or tested adaptation evidence exists"
+      }
+    ],
+    "graphEdges": 0,
+    "graphNodes": 1,
+    "inspectionDigest": "c11600d15c8b255e02c78c782d478051e72f9dbf83a28dac2a65fbdd2fec9e9d",
+    "reference": {
+      "bundleHash": "c264ac654fc19caef0cbc21995025709578b01ad17849b62f9a5a344ad6cb403",
+      "name": "complete",
+      "namespace": "fixture",
+      "version": "1"
+    },
+    "registryRevision": 1,
+    "resolvedDependencies": [],
+    "target": {
+      "provider": "codex",
+      "role": "worker"
+    }
+  },
+  "inspectionRequest": {
+    "expectedRegistryRevision": 1,
+    "reference": {
+      "bundleHash": "c264ac654fc19caef0cbc21995025709578b01ad17849b62f9a5a344ad6cb403",
+      "name": "complete",
+      "namespace": "fixture",
+      "version": "1"
+    },
+    "scope": {
+      "expectedProjectId": "aaa170d0-7f66-44f6-a9d4-b77d93e18404",
+      "expectedProjectRevision": 1
+    },
+    "target": {
+      "provider": "codex",
+      "role": "worker"
+    }
+  },
+  "mutation": {
+    "kind": "import",
+    "request": {
+      "commandId": "ef334c98-2d4f-4409-aa12-63b3b23e4fa6",
+      "expectedRegistryRevision": 0,
+      "inputHash": "d69990c4cf36e147f10e167e1cd0b377270ad418f382fa16f1aa2dc20d423499",
+      "previewId": "e4387e78-c863-40d6-ac10-a3611c3489b0",
+      "reference": {
+        "bundleHash": "c264ac654fc19caef0cbc21995025709578b01ad17849b62f9a5a344ad6cb403",
+        "name": "complete",
+        "namespace": "fixture",
+        "version": "1"
+      },
+      "scope": {
+        "expectedProjectId": "aaa170d0-7f66-44f6-a9d4-b77d93e18404",
+        "expectedProjectRevision": 1
+      }
+    }
+  },
+  "page": {
+    "approvals": [],
+    "effectiveEnabled": false,
+    "executionAvailable": false,
+    "items": [
+      {
+        "effectiveEnabled": false,
+        "executionAvailable": false,
+        "fileCount": 6,
+        "importSource": {
+          "commandId": "skill-registry:aaa170d0-7f66-44f6-a9d4-b77d93e18404:ef334c98-2d4f-4409-aa12-63b3b23e4fa6",
+          "eventId": "d733ce3a-5b89-4290-8ca7-507c57e2ef54",
+          "eventSequence": 3,
+          "revision": 1
+        },
+        "quarantine": true,
+        "rawBytes": 19,
+        "reference": {
+          "bundleHash": "c264ac654fc19caef0cbc21995025709578b01ad17849b62f9a5a344ad6cb403",
+          "name": "complete",
+          "namespace": "fixture",
+          "version": "1"
+        },
+        "sidecar": {
+          "declaredPermissions": [],
+          "dependencies": [
+            {
+              "capabilities": [
+                "read"
+              ],
+              "kind": "authenticatedMcp",
+              "server": "fixture-server"
+            }
+          ],
+          "entrypoints": [
+            "café/雪.md"
+          ],
+          "license": "MIT",
+          "name": "complete",
+          "namespace": "fixture",
+          "nativeOnly": null,
+          "origin": "Synthetic local fixture",
+          "overlayBase": null,
+          "version": "1"
+        }
+      }
+    ],
+    "nextAfter": null,
+    "projectId": "aaa170d0-7f66-44f6-a9d4-b77d93e18404",
+    "registryRevision": 1,
+    "total": 1
+  },
+  "portable": "{\"files\":[{\"class\":\"instruction\",\"dataBase64\":\"aGVsbG8=\",\"mode\":420,\"path\":\"café/雪.md\"},{\"class\":\"asset\",\"dataBase64\":\"AAE=\",\"mode\":384,\"path\":\"asset.bin\"},{\"class\":\"script\",\"dataBase64\":\"ZXhpdCAw\",\"mode\":493,\"path\":\"run.sh\"},{\"class\":\"providerMetadata\",\"dataBase64\":\"e30=\",\"mode\":420,\"path\":\"provider.json\"},{\"class\":\"reference\",\"dataBase64\":\"cmVm\",\"mode\":420,\"path\":\"reference.md\"},{\"class\":\"other\",\"dataBase64\":\"AA==\",\"mode\":420,\"path\":\"other.bin\"}],\"format\":\"codeswitchos.skill.v1\",\"sidecar\":{\"declaredPermissions\":[],\"dependencies\":[{\"capabilities\":[\"read\"],\"kind\":\"authenticatedMcp\",\"server\":\"fixture-server\"}],\"entrypoints\":[\"café/雪.md\"],\"license\":\"MIT\",\"name\":\"complete\",\"namespace\":\"fixture\",\"nativeOnly\":null,\"origin\":\"Synthetic local fixture\",\"overlayBase\":null,\"version\":\"1\"}}",
+  "preview": {
+    "effectiveEnabled": false,
+    "executionAvailable": false,
+    "files": [
+      {
+        "bytes": 2,
+        "class": "asset",
+        "mode": 384,
+        "path": "asset.bin",
+        "sha256": "b413f47d13ee2fe6c845b2ee141af81de858df4ec549a58b7970bb96645bc8d2"
+      },
+      {
+        "bytes": 5,
+        "class": "instruction",
+        "mode": 420,
+        "path": "café/雪.md",
+        "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+      },
+      {
+        "bytes": 1,
+        "class": "other",
+        "mode": 420,
+        "path": "other.bin",
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+      },
+      {
+        "bytes": 2,
+        "class": "providerMetadata",
+        "mode": 420,
+        "path": "provider.json",
+        "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "bytes": 3,
+        "class": "reference",
+        "mode": 420,
+        "path": "reference.md",
+        "sha256": "3ff6c05723bb069d19953340320fa9512f0be584742703e60226ded28bb43861"
+      },
+      {
+        "bytes": 6,
+        "class": "script",
+        "mode": 493,
+        "path": "run.sh",
+        "sha256": "c22995adc29757a99bc9242926a5d5b5a8007ecc78f30943161cf072af42d9d2"
+      }
+    ],
+    "inputHash": "d69990c4cf36e147f10e167e1cd0b377270ad418f382fa16f1aa2dc20d423499",
+    "previewId": "e4387e78-c863-40d6-ac10-a3611c3489b0",
+    "projectId": "aaa170d0-7f66-44f6-a9d4-b77d93e18404",
+    "projectRevision": 1,
+    "quarantine": true,
+    "rawBytes": 19,
+    "reference": {
+      "bundleHash": "c264ac654fc19caef0cbc21995025709578b01ad17849b62f9a5a344ad6cb403",
+      "name": "complete",
+      "namespace": "fixture",
+      "version": "1"
+    },
+    "sidecar": {
+      "declaredPermissions": [],
+      "dependencies": [
+        {
+          "capabilities": [
+            "read"
+          ],
+          "kind": "authenticatedMcp",
+          "server": "fixture-server"
+        }
+      ],
+      "entrypoints": [
+        "café/雪.md"
+      ],
+      "license": "MIT",
+      "name": "complete",
+      "namespace": "fixture",
+      "nativeOnly": null,
+      "origin": "Synthetic local fixture",
+      "overlayBase": null,
+      "version": "1"
+    }
+  },
+  "receipt": {
+    "commandId": "ef334c98-2d4f-4409-aa12-63b3b23e4fa6",
+    "coreGeneration": 1,
+    "coreInstance": "816be72b-ce99-44e9-b7d2-ba998b773312",
+    "duplicate": false,
+    "effectiveEnabled": false,
+    "executionAvailable": false,
+    "mutation": {
+      "kind": "import",
+      "request": {
+        "commandId": "ef334c98-2d4f-4409-aa12-63b3b23e4fa6",
+        "expectedRegistryRevision": 0,
+        "inputHash": "d69990c4cf36e147f10e167e1cd0b377270ad418f382fa16f1aa2dc20d423499",
+        "previewId": "e4387e78-c863-40d6-ac10-a3611c3489b0",
+        "reference": {
+          "bundleHash": "c264ac654fc19caef0cbc21995025709578b01ad17849b62f9a5a344ad6cb403",
+          "name": "complete",
+          "namespace": "fixture",
+          "version": "1"
+        },
+        "scope": {
+          "expectedProjectId": "aaa170d0-7f66-44f6-a9d4-b77d93e18404",
+          "expectedProjectRevision": 1
+        }
+      }
+    },
+    "projectId": "aaa170d0-7f66-44f6-a9d4-b77d93e18404",
+    "registryRevision": 1,
+    "source": {
+      "commandId": "skill-registry:aaa170d0-7f66-44f6-a9d4-b77d93e18404:ef334c98-2d4f-4409-aa12-63b3b23e4fa6",
+      "eventId": "d733ce3a-5b89-4290-8ca7-507c57e2ef54",
+      "eventSequence": 3,
+      "revision": 1
+    }
+  },
+  "scope": {
+    "expectedProjectId": "aaa170d0-7f66-44f6-a9d4-b77d93e18404",
+    "expectedProjectRevision": 1
+  }
+}

@@ -1,0 +1,7 @@
+.application-reviews { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--border, #ccd2d9); }
+.application-reviews label { display: grid; gap: .35rem; margin: .5rem 0; }
+.application-reviews select { max-width: 100%; }
+.application-reviews article { margin-top: 1rem; padding: .75rem; border: 1px solid var(--border, #ccd2d9); border-radius: .5rem; }
+.application-reviews details { margin: .75rem 0; }
+.application-reviews summary { cursor: pointer; overflow-wrap: anywhere; }
+.application-reviews code { overflow-wrap: anywhere; }

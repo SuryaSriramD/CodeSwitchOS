@@ -1,0 +1,36 @@
+# Desktop staged learning proposals
+
+The Learning section in Skills Hub authors User-submitted memory additions and complete skill create/patch proposals. Every source load, bundle preview, preparation, stage, history page and inspection is explicit. No navigation or mount starts a data read. The browser adapter reports unavailability.
+
+This slice keeps proposed data out of active Skills and memory. It has no provider, evaluation, approval, activation or promotion control. Confidence/risk are User declarations. Imported history retains its original import provenance; it is not presented as authenticated model or check execution. A later evaluator/approval flow must bind the same immutable candidate/version and full source references.
+
+## User flow
+
+1. Choose a proposal type and write the title, rationale, declared confidence/risk and proposed memory or complete procedure.
+2. Explicitly load original history sections or saved Skills and select 1–16 exact evidence references. Skill patches select the exact imported baseline version. Nothing is preselected for a new proposal.
+3. For skills, choose a complete portable bundle (up to 24 MiB, 1,024 files, 8 MiB per file and 16 MiB of decoded payload), preview it, and review the file inventory. This never imports the proposed bundle.
+4. Prepare validates the actual current project and immutable sources. Review the exact proposed candidate; explicitly Stage preserves it as Staged · Unevaluated.
+5. Recover the original save status/receipt after a missing reply. An entered atomic commit has no cancellation promise. A retry uses the exact original command and only becomes available after the worker ends and actual absence is verified.
+6. Explicitly load staged proposals, page versions, inspect original candidate/evidence availability, or draft a new version linked to the exact prior reference. Missing candidate bytes and missing source evidence remain distinct observations. Historical receipt lookup cannot recreate a preparation.
+
+## Ownership and recovery
+
+A child broker of SkillsBroker has separate permits and caches. Each actual blocking worker owns its permit, original service/session/BlobStore and cloned application lock, including after its awaiting IPC future is abandoned. Broker/status locks are not held across core calls. Public core readers manage their own Store gate; the adapter does not wrap a recursive gate.
+
+Shutdown prevents work that has not claimed entry. An already entered synchronous save can finish. Navigation leaves its original preparation and command intact. Lookup samples the complete optional save state plus monotone internal epoch before reading storage, then requires that same sample before reconciling. Old absence and ABA replacement cannot settle later work. Replacing a preparation after resolved absence updates the old command's retained-preview/retry facts and native revision.
+
+Explicit new reads first reserve a native ticket. Tokens bind broker instance, core instance/generation, monotone safe-integer ticket and read UUID. Their exact bounded query/draft identity is SHA-256 over recursively key-sorted JSON; bundle identity includes its exact input hash, checked against original bytes before parsing. Status never reserves or replays a read. One cached result and 16 recent exact tombstones are retained; older tickets are unavailable and cannot begin again. Re-reserving an expired UUID is a new explicit read identity, never recovery. Unknown reservation ACK remains unavailable; only an explicit new action may replace an unstarted reservation. There is no finite mutation/read-count cap apart from safe-integer exhaustion, which rejects without wrap.
+
+Renderer state is API-scoped across remount and labels original projects. Independent reservation/read/status/receipt lanes can recover while initial promises remain unresolved. Accepted terminal native evidence retires original local waits; late success/error/finally cannot change newer work. Absence does not imply that a pending worker finished. Fresh preparation/staging is disabled across project revision changes; explicit historical inspection/paging remains labeled with the original project.
+
+## Bounds and compatibility
+
+Raw bundle requests preserve the existing 24 MiB exact UTF-8 bound. Draft metadata remains within the core 256 KiB domain; source pages are at most 16 rows. Native outputs use a counted 2 MiB serializer that rejects non-safe JSON integers without allocating a second output buffer. Skill file paths are at most 512 UTF-8 bytes and exclude controls/backslash: even 1,024 maximally quote-escaped paths plus fixed metadata and a 16 KiB sidecar fit below 1.3 MiB. History section pages have at most 16 × 16 KiB raw text; worst six-byte JSON escaping remains below 1.6 MiB plus bounded conversation metadata. Candidate metadata is at most 256 KiB; inspection repeats only 17 bounded evidence summaries. The 8 KiB envelope reserve exceeds the small read identity. Skill source list pages include at most 16 versions and four approvals per version.
+
+Core enum evidence field spellings are preserved (including import_source and section_event_id); no generic value rewriting invents provenance. Renderer validators check exact keys, false authority flags, ordered full candidate data, original command/version correspondence, and the canonical candidate metadata/domain digest.
+
+## Verification
+
+Desktop verification passed all 121 distinct cases on the first attempt: 35 native cases (21 new learning cases and 14 existing Skills cases), plus 86 frontend cases (61 new learning cases and 25 Skills/API/placement regressions). Strict desktop Clippy with all targets/features, whole-copy formatting, and full desktop TypeScript also passed. All 487 native inputs and all 953 frontend inputs remained unchanged during their respective runs.
+
+The actual encrypted-service/native producer emitted original Rust serde bytes. Frontend tests consumed the byte-identical fixture and checked its SHA-256, including complete skill create/patch proposals, immutable source references, original save recovery, and distinct missing candidate/evidence/bundle observations. The [component report](verification/learning-desktop-component-20260918.json) records the exact names, source checkpoints, raw logs, fixture provenance and terminal process handles. No live provider, GUI, credential or native qualification evidence is claimed; evaluation, approval and promotion remain unavailable.

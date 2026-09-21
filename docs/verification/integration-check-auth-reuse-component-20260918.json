@@ -1,0 +1,1345 @@
+{
+  "schemaVersion": 1,
+  "component": "Integration-check same-gate authenticated history reuse",
+  "status": "passed; original interruption unresolved",
+  "root": "/tmp/codeswitchos-parallel-20260916-preview/integration-check-auth-reuse",
+  "frozenCheckpoint": {
+    "path": "/tmp/codeswitchos-integration-check-auth-reuse-checkpoint-v2-20260917.json",
+    "sha256": "0a08b7b55afed507ff8d114ff7b1341d51ccd58817aa919fce98ff8f3da4a557",
+    "bytes": 3203
+  },
+  "owned": [
+    {
+      "path": "crates/orchestrator/src/integration_check_selection.rs",
+      "baseSha256": "a79dd6a1d63287f5b69ee39a26281aabba7fea44f2a74e6cb19f7bb756ac969e",
+      "sha256": "465c63b89ab3c1e470ac1b2a15136334535c3bd8adf6360f88237100bc8b21a4",
+      "testedSha256": "465c63b89ab3c1e470ac1b2a15136334535c3bd8adf6360f88237100bc8b21a4",
+      "bytes": 25046,
+      "snapshot": "/tmp/codeswitchos-integration-check-auth-reuse-final-source-20260918/crates/orchestrator/src/integration_check_selection.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_checks.rs",
+      "baseSha256": "335188ae4ea4b6c733c4a50a1d35586ce878b30c64c0a09e59fae52b782881dd",
+      "sha256": "b8fee93e35dd7e613ddc513f30bcaeaade19b555364610174971141c8dfddc67",
+      "testedSha256": "b8fee93e35dd7e613ddc513f30bcaeaade19b555364610174971141c8dfddc67",
+      "bytes": 50332,
+      "snapshot": "/tmp/codeswitchos-integration-check-auth-reuse-final-source-20260918/crates/orchestrator/src/integration_checks.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_check_selection_tests.rs",
+      "baseSha256": "fa98d857601ff91ad58131ee588384f8fb742a4f17911ccfaca8f75c632f9b82",
+      "sha256": "f573afd9b99cbdd69ce5014d6ebb19c12d318616adef46f69d5ce56dbad4107d",
+      "testedSha256": "f573afd9b99cbdd69ce5014d6ebb19c12d318616adef46f69d5ce56dbad4107d",
+      "bytes": 45675,
+      "snapshot": "/tmp/codeswitchos-integration-check-auth-reuse-final-source-20260918/crates/orchestrator/src/integration_check_selection_tests.rs"
+    },
+    {
+      "path": "docs/integration-check-auth-reuse.md",
+      "baseSha256": null,
+      "sha256": "75e89f7686060a17385c68bc6eb2865972ca26ca01f52faa8879f80daef24840",
+      "testedSha256": "e76a06d1f88b5e33ee4cea4bcc2d0eb3535cfa732f351f451dc7da7996ef3294",
+      "bytes": 7465,
+      "snapshot": "/tmp/codeswitchos-integration-check-auth-reuse-final-source-20260918/docs/integration-check-auth-reuse.md"
+    }
+  ],
+  "finalSourceSnapshot": "/tmp/codeswitchos-integration-check-auth-reuse-final-source-20260918",
+  "patch": {
+    "path": "/tmp/codeswitchos-integration-check-auth-reuse-final-20260918.patch",
+    "sha256": "eb788ec8730280fc6636ca1bb5c70ce89bfa40bed8711b5d71fdceac7dc4dad2",
+    "bytes": 44815
+  },
+  "postVerificationDocOnly": {
+    "path": "/tmp/codeswitchos-parallel-20260916-preview/integration-check-auth-reuse/docs/integration-check-auth-reuse.md",
+    "patch": {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-v2-to-final-doc-20260918.patch",
+      "sha256": "1cb27ca45b8168153213c1bcefbb59e593caa41032b56cb31093a4fffab01264",
+      "bytes": 4419
+    },
+    "testedSha256": "e76a06d1f88b5e33ee4cea4bcc2d0eb3535cfa732f351f451dc7da7996ef3294",
+    "finalSha256": "75e89f7686060a17385c68bc6eb2865972ca26ca01f52faa8879f80daef24840"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "report": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917.json",
+        "sha256": "e3f79c5aacf2cdba7b17894a4cbf3bcdeaf376882ab22f1c02590117ca98ea95",
+        "bytes": 9312
+      },
+      "originalExecSession": 20696,
+      "originalExecExitCode": 0,
+      "allHandlesTerminal": true,
+      "inputCount": 902
+    },
+    {
+      "attempt": 2,
+      "report": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917.json",
+        "sha256": "8217efba100d154ba8d06de60a4626a7938c901cc4fbe3ce8191fb3a0bd75db4",
+        "bytes": 38690
+      },
+      "originalExecSession": 27841,
+      "originalExecExitCode": 0,
+      "allHandlesTerminal": true,
+      "inputCount": 902
+    }
+  ],
+  "executedStages": [
+    {
+      "step": "clean-host",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/integration-check-auth-reuse/scripts/native.mjs",
+        "cargo",
+        "clean",
+        "-p",
+        "codeswitch-storage",
+        "-p",
+        "codeswitch-workspace",
+        "-p",
+        "codeswitch-providers",
+        "-p",
+        "codeswitch-runner",
+        "-p",
+        "codeswitch-orchestrator"
+      ],
+      "pid": 13926,
+      "exitCode": 0,
+      "elapsedSeconds": 0.880049167,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-clean-host.log",
+        "sha256": "65ceefb8ff9102f698d865af3ccc01d920b150a4b2686ca4e6ecdd43176766b5",
+        "bytes": 39
+      },
+      "expectedTests": null,
+      "actualNamedResults": [],
+      "passed": [],
+      "failed": [],
+      "exactNames": true,
+      "inputsUnchanged": true,
+      "attempt": 1
+    },
+    {
+      "step": "clean-arm64-helper",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/integration-check-auth-reuse/scripts/native.mjs",
+        "cargo",
+        "clean",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-providers",
+        "-p",
+        "codeswitch-runner"
+      ],
+      "pid": 13932,
+      "exitCode": 0,
+      "elapsedSeconds": 0.279230541,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-clean-arm64-helper.log",
+        "sha256": "8b47c4041d19bc67082470c7f1990e097d5fac725ac6cea58acc54d12b502708",
+        "bytes": 37
+      },
+      "expectedTests": null,
+      "actualNamedResults": [],
+      "passed": [],
+      "failed": [],
+      "exactNames": true,
+      "inputsUnchanged": true,
+      "attempt": 1
+    },
+    {
+      "step": "fresh-arm64-helper",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/integration-check-auth-reuse/scripts/native.mjs",
+        "cargo",
+        "build",
+        "-p",
+        "codeswitch-runner",
+        "--bin",
+        "codeswitch-runner",
+        "--target",
+        "aarch64-apple-darwin"
+      ],
+      "pid": 13937,
+      "exitCode": 0,
+      "elapsedSeconds": 3.5382982909999994,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-fresh-arm64-helper.log",
+        "sha256": "2874ed7382afa98a502154ba3ede6ec71566247aa612123719c51aacf469f475",
+        "bytes": 348
+      },
+      "expectedTests": null,
+      "actualNamedResults": [],
+      "passed": [],
+      "failed": [],
+      "exactNames": true,
+      "inputsUnchanged": true,
+      "attempt": 1
+    },
+    {
+      "step": "two-check-timing-baseline",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/integration-check-auth-reuse/scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "pid": 13948,
+      "exitCode": 0,
+      "elapsedSeconds": 68.00357670800001,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-two-check-timing-baseline.log",
+        "sha256": "0a8dedb1e2c4cf0b4e130f51120dc22c4cffec728403c34277399506d21c22ae",
+        "bytes": 1191
+      },
+      "expectedTests": [
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation"
+      ],
+      "actualNamedResults": [
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+          "ok"
+        ]
+      ],
+      "passed": [
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation"
+      ],
+      "failed": [],
+      "exactNames": true,
+      "inputsUnchanged": true,
+      "attempt": 1
+    },
+    {
+      "step": "clean-host",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/integration-check-auth-reuse/scripts/native.mjs",
+        "cargo",
+        "clean",
+        "-p",
+        "codeswitch-storage",
+        "-p",
+        "codeswitch-workspace",
+        "-p",
+        "codeswitch-providers",
+        "-p",
+        "codeswitch-runner",
+        "-p",
+        "codeswitch-orchestrator"
+      ],
+      "pid": 44793,
+      "exitCode": 0,
+      "elapsedSeconds": 0.9220097079999999,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-clean-host.log",
+        "sha256": "d2b44d5e068ea77c8ac849e435628d42b3454b8aee4093ee86bae3e4c140545f",
+        "bytes": 38
+      },
+      "expectedTests": null,
+      "actualNamedResults": [],
+      "passed": [],
+      "failed": [],
+      "exactNames": true,
+      "inputsUnchanged": true,
+      "attempt": 2
+    },
+    {
+      "step": "two-check-reuse-comparison",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/integration-check-auth-reuse/scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+        "--",
+        "--exact",
+        "--test-threads=1"
+      ],
+      "pid": 44799,
+      "exitCode": 0,
+      "elapsedSeconds": 68.31389975,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-two-check-reuse-comparison.log",
+        "sha256": "f037af7ffcfe533d5f33807788d5cadc2875a4688dc72041622434b11f686344",
+        "bytes": 1191
+      },
+      "expectedTests": [
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation"
+      ],
+      "actualNamedResults": [
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+          "ok"
+        ]
+      ],
+      "passed": [
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation"
+      ],
+      "failed": [],
+      "exactNames": true,
+      "inputsUnchanged": true,
+      "attempt": 2
+    },
+    {
+      "step": "selection-regressions",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/integration-check-auth-reuse/scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::",
+        "--",
+        "--test-threads=1",
+        "--skip",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation"
+      ],
+      "pid": 44867,
+      "exitCode": 0,
+      "elapsedSeconds": 160.337639542,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-selection-regressions.log",
+        "sha256": "cd7e3a7c71620f7cb0167b8a8e7882521a50714374a4a7d00edb1a79a01c6c23",
+        "bytes": 4257
+      },
+      "expectedTests": [
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::explicit_full_ordered_list_maps_original_project_without_execution_or_resources",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::newer_user_list_supersedes_head_but_exact_old_ack_and_bytes_remain",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::empty_duplicate_mixed_catalog_and_stale_lists_write_nothing",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::exact_ack_survives_catalog_revocation_and_plan_stop_but_fresh_selection_does_not",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::precommit_rejection_leaves_no_record_then_real_commit_lost_ack_reopens_exactly",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::two_connection_duplicate_recovers_one_original_selection_and_event",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::authentic_old_or_missing_head_is_rejected_with_later_immutable_receipts_retained",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::current_head_relabel_and_forged_binding_cannot_authorize_batch",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_owner_requires_exact_full_order_and_rejects_legacy_bypass",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_before_reservation_creates_no_writer",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_reservation_prevents_claim",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_claim_prevents_original_launch",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::lost_reservation_ack_is_historical_after_supersession_and_never_launches",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::legacy_none_preserves_original_serialization_digest_and_history_after_selection",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::supersession_during_original_process_preserves_result_but_cancels_current_eligibility",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::captured_absent_selection_guard_rejects_transaction_after_first_selection",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::inspection_distinguishes_saved_history_from_superseded_and_revoked_eligibility",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_and_inspection_reject_shape_valid_project_relabel_but_keep_old_ack",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_reauthenticates_original_selection_receipt_and_complete_event",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_preserves_exact_baseline_guards_with_fewer_original_reads",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_rejects_changed_candidate_binding_subset_and_order",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_cannot_survive_a_new_head_or_plan_stop_between_gates",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::original_selected_owner_rechecks_disabled_catalog_after_reused_reservation"
+      ],
+      "actualNamedResults": [
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::authentic_old_or_missing_head_is_rejected_with_later_immutable_receipts_retained",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::captured_absent_selection_guard_rejects_transaction_after_first_selection",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::current_head_relabel_and_forged_binding_cannot_authorize_batch",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::empty_duplicate_mixed_catalog_and_stale_lists_write_nothing",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::exact_ack_survives_catalog_revocation_and_plan_stop_but_fresh_selection_does_not",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::explicit_full_ordered_list_maps_original_project_without_execution_or_resources",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_and_inspection_reject_shape_valid_project_relabel_but_keep_old_ack",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_reauthenticates_original_selection_receipt_and_complete_event",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::inspection_distinguishes_saved_history_from_superseded_and_revoked_eligibility",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::legacy_none_preserves_original_serialization_digest_and_history_after_selection",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::lost_reservation_ack_is_historical_after_supersession_and_never_launches",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::newer_user_list_supersedes_head_but_exact_old_ack_and_bytes_remain",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::original_selected_owner_rechecks_disabled_catalog_after_reused_reservation",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::precommit_rejection_leaves_no_record_then_real_commit_lost_ack_reopens_exactly",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_cannot_survive_a_new_head_or_plan_stop_between_gates",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_preserves_exact_baseline_guards_with_fewer_original_reads",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_rejects_changed_candidate_binding_subset_and_order",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_owner_requires_exact_full_order_and_rejects_legacy_bypass",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_claim_prevents_original_launch",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_reservation_prevents_claim",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_before_reservation_creates_no_writer",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::supersession_during_original_process_preserves_result_but_cancels_current_eligibility",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::two_connection_duplicate_recovers_one_original_selection_and_event",
+          "ok"
+        ]
+      ],
+      "passed": [
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::authentic_old_or_missing_head_is_rejected_with_later_immutable_receipts_retained",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::captured_absent_selection_guard_rejects_transaction_after_first_selection",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::current_head_relabel_and_forged_binding_cannot_authorize_batch",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::empty_duplicate_mixed_catalog_and_stale_lists_write_nothing",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::exact_ack_survives_catalog_revocation_and_plan_stop_but_fresh_selection_does_not",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::explicit_full_ordered_list_maps_original_project_without_execution_or_resources",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_and_inspection_reject_shape_valid_project_relabel_but_keep_old_ack",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_reauthenticates_original_selection_receipt_and_complete_event",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::inspection_distinguishes_saved_history_from_superseded_and_revoked_eligibility",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::legacy_none_preserves_original_serialization_digest_and_history_after_selection",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::lost_reservation_ack_is_historical_after_supersession_and_never_launches",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::newer_user_list_supersedes_head_but_exact_old_ack_and_bytes_remain",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::original_selected_owner_rechecks_disabled_catalog_after_reused_reservation",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::precommit_rejection_leaves_no_record_then_real_commit_lost_ack_reopens_exactly",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_cannot_survive_a_new_head_or_plan_stop_between_gates",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_preserves_exact_baseline_guards_with_fewer_original_reads",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_rejects_changed_candidate_binding_subset_and_order",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_owner_requires_exact_full_order_and_rejects_legacy_bypass",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_claim_prevents_original_launch",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_reservation_prevents_claim",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_before_reservation_creates_no_writer",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::supersession_during_original_process_preserves_result_but_cancels_current_eligibility",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::two_connection_duplicate_recovers_one_original_selection_and_event"
+      ],
+      "failed": [],
+      "exactNames": true,
+      "inputsUnchanged": true,
+      "attempt": 2
+    },
+    {
+      "step": "existing-checks",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/integration-check-auth-reuse/scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::",
+        "--",
+        "--test-threads=1",
+        "--skip",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::"
+      ],
+      "pid": 45078,
+      "exitCode": 0,
+      "elapsedSeconds": 369.03874629200004,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-existing-checks.log",
+        "sha256": "171c32fa836e558aa51deedfcfb9de333a9fb0d736c4c90902cca46d09094812",
+        "bytes": 4347
+      },
+      "expectedTests": [
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::final_launch_guard_excludes_second_connection_revocation_until_child_is_retained",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::lost_claim_ack_then_result_ack_retries_launch_exactly_one_actual_child",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_check_reads_exact_merged_tree_and_persists_output_without_validation_or_release",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_nonzero_command_does_not_run_next_approved_check",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::old_preparation_deadline_does_not_cancel_separate_one_hour_check_budget",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::original_stop_before_handoff_cannot_be_cleared_with_new_request",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::catalog_withdrawal_after_reservation_blocks_launch_but_preserves_receipt",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_recovers_after_stop_without_launch",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::committed_result_ack_retry_preserves_exact_bytes_after_stop",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::source_mutation_by_real_child_is_not_eligible_check_evidence",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_child_gets_literal_arguments_and_only_explicit_environment",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::missing_environment_or_runtime_revocation_never_hands_off",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::silent_child_is_stopped_on_approval_revocation_and_writer_stays_reserved",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::restarted_core_fences_check_reservation_without_recreating_owner",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_duplicate_request_and_wrong_project_cannot_read_receipt",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::reserved_check_excludes_real_lifecycle_and_overlapping_legacy_writer",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::removing_check_family_from_current_execution_cannot_erase_durable_exclusion",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::immutable_claim_history_rejects_rolled_back_batch_projection",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::admission_expiry_prevents_any_command_spawn",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_after_admission_expiry_does_not_rearm_or_launch",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_output_over_cap_keeps_discard_counts_and_no_validation",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_control_byte_capture_roundtrips_at_json_expansion_bound",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_executable_seal_before_claim_prevents_real_launch",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::equal_length_executable_edit_with_restored_mtime_rejects_old_byte_evidence",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::oversized_or_mismatched_request_is_rejected_before_phase_handoff"
+      ],
+      "actualNamedResults": [
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_check_reads_exact_merged_tree_and_persists_output_without_validation_or_release",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_child_gets_literal_arguments_and_only_explicit_environment",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_control_byte_capture_roundtrips_at_json_expansion_bound",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_nonzero_command_does_not_run_next_approved_check",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_output_over_cap_keeps_discard_counts_and_no_validation",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::admission_expiry_prevents_any_command_spawn",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::catalog_withdrawal_after_reservation_blocks_launch_but_preserves_receipt",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_duplicate_request_and_wrong_project_cannot_read_receipt",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_executable_seal_before_claim_prevents_real_launch",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::committed_result_ack_retry_preserves_exact_bytes_after_stop",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::equal_length_executable_edit_with_restored_mtime_rejects_old_byte_evidence",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_after_admission_expiry_does_not_rearm_or_launch",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_recovers_after_stop_without_launch",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::final_launch_guard_excludes_second_connection_revocation_until_child_is_retained",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::immutable_claim_history_rejects_rolled_back_batch_projection",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::lost_claim_ack_then_result_ack_retries_launch_exactly_one_actual_child",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::missing_environment_or_runtime_revocation_never_hands_off",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::old_preparation_deadline_does_not_cancel_separate_one_hour_check_budget",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::original_stop_before_handoff_cannot_be_cleared_with_new_request",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::oversized_or_mismatched_request_is_rejected_before_phase_handoff",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::removing_check_family_from_current_execution_cannot_erase_durable_exclusion",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::reserved_check_excludes_real_lifecycle_and_overlapping_legacy_writer",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::restarted_core_fences_check_reservation_without_recreating_owner",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::silent_child_is_stopped_on_approval_revocation_and_writer_stays_reserved",
+          "ok"
+        ],
+        [
+          "worker_artifact::tests::integration_candidate::integration_workspace::checks::source_mutation_by_real_child_is_not_eligible_check_evidence",
+          "ok"
+        ]
+      ],
+      "passed": [
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_check_reads_exact_merged_tree_and_persists_output_without_validation_or_release",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_child_gets_literal_arguments_and_only_explicit_environment",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_control_byte_capture_roundtrips_at_json_expansion_bound",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_nonzero_command_does_not_run_next_approved_check",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_output_over_cap_keeps_discard_counts_and_no_validation",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::admission_expiry_prevents_any_command_spawn",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::catalog_withdrawal_after_reservation_blocks_launch_but_preserves_receipt",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_duplicate_request_and_wrong_project_cannot_read_receipt",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_executable_seal_before_claim_prevents_real_launch",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::committed_result_ack_retry_preserves_exact_bytes_after_stop",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::equal_length_executable_edit_with_restored_mtime_rejects_old_byte_evidence",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_after_admission_expiry_does_not_rearm_or_launch",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_recovers_after_stop_without_launch",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::final_launch_guard_excludes_second_connection_revocation_until_child_is_retained",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::immutable_claim_history_rejects_rolled_back_batch_projection",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::lost_claim_ack_then_result_ack_retries_launch_exactly_one_actual_child",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::missing_environment_or_runtime_revocation_never_hands_off",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::old_preparation_deadline_does_not_cancel_separate_one_hour_check_budget",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::original_stop_before_handoff_cannot_be_cleared_with_new_request",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::oversized_or_mismatched_request_is_rejected_before_phase_handoff",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::removing_check_family_from_current_execution_cannot_erase_durable_exclusion",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::reserved_check_excludes_real_lifecycle_and_overlapping_legacy_writer",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::restarted_core_fences_check_reservation_without_recreating_owner",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::silent_child_is_stopped_on_approval_revocation_and_writer_stays_reserved",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::source_mutation_by_real_child_is_not_eligible_check_evidence"
+      ],
+      "failed": [],
+      "exactNames": true,
+      "inputsUnchanged": true,
+      "attempt": 2
+    },
+    {
+      "step": "strict",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/integration-check-auth-reuse/scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "pid": 45681,
+      "exitCode": 0,
+      "elapsedSeconds": 26.536058000000025,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-strict.log",
+        "sha256": "4d8b319ddd1fce36cb14f7e79d545e4897ab474d3557ff100c1ad478436bbec3",
+        "bytes": 774
+      },
+      "expectedTests": null,
+      "actualNamedResults": [],
+      "passed": [],
+      "failed": [],
+      "exactNames": true,
+      "inputsUnchanged": true,
+      "attempt": 2
+    },
+    {
+      "step": "fmt",
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/integration-check-auth-reuse/scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "pid": 45757,
+      "exitCode": 0,
+      "elapsedSeconds": 2.5659697499999083,
+      "log": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-fmt.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "expectedTests": null,
+      "actualNamedResults": [],
+      "passed": [],
+      "failed": [],
+      "exactNames": true,
+      "inputsUnchanged": true,
+      "attempt": 2
+    }
+  ],
+  "verification": {
+    "uniquePassingTests": 50,
+    "passingExecutions": 51,
+    "failedExecutions": 0,
+    "finalSourcePassingNames": [
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_check_reads_exact_merged_tree_and_persists_output_without_validation_or_release",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_child_gets_literal_arguments_and_only_explicit_environment",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_control_byte_capture_roundtrips_at_json_expansion_bound",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_nonzero_command_does_not_run_next_approved_check",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_output_over_cap_keeps_discard_counts_and_no_validation",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::admission_expiry_prevents_any_command_spawn",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::catalog_withdrawal_after_reservation_blocks_launch_but_preserves_receipt",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_duplicate_request_and_wrong_project_cannot_read_receipt",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_executable_seal_before_claim_prevents_real_launch",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::committed_result_ack_retry_preserves_exact_bytes_after_stop",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::equal_length_executable_edit_with_restored_mtime_rejects_old_byte_evidence",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_after_admission_expiry_does_not_rearm_or_launch",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_recovers_after_stop_without_launch",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::final_launch_guard_excludes_second_connection_revocation_until_child_is_retained",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::immutable_claim_history_rejects_rolled_back_batch_projection",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::lost_claim_ack_then_result_ack_retries_launch_exactly_one_actual_child",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::missing_environment_or_runtime_revocation_never_hands_off",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::old_preparation_deadline_does_not_cancel_separate_one_hour_check_budget",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::original_stop_before_handoff_cannot_be_cleared_with_new_request",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::oversized_or_mismatched_request_is_rejected_before_phase_handoff",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::removing_check_family_from_current_execution_cannot_erase_durable_exclusion",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::reserved_check_excludes_real_lifecycle_and_overlapping_legacy_writer",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::restarted_core_fences_check_reservation_without_recreating_owner",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::authentic_old_or_missing_head_is_rejected_with_later_immutable_receipts_retained",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::captured_absent_selection_guard_rejects_transaction_after_first_selection",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::current_head_relabel_and_forged_binding_cannot_authorize_batch",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::empty_duplicate_mixed_catalog_and_stale_lists_write_nothing",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::exact_ack_survives_catalog_revocation_and_plan_stop_but_fresh_selection_does_not",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::explicit_full_ordered_list_maps_original_project_without_execution_or_resources",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_and_inspection_reject_shape_valid_project_relabel_but_keep_old_ack",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_reauthenticates_original_selection_receipt_and_complete_event",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::inspection_distinguishes_saved_history_from_superseded_and_revoked_eligibility",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::legacy_none_preserves_original_serialization_digest_and_history_after_selection",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::lost_reservation_ack_is_historical_after_supersession_and_never_launches",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::newer_user_list_supersedes_head_but_exact_old_ack_and_bytes_remain",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::original_selected_owner_rechecks_disabled_catalog_after_reused_reservation",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::precommit_rejection_leaves_no_record_then_real_commit_lost_ack_reopens_exactly",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_cannot_survive_a_new_head_or_plan_stop_between_gates",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_preserves_exact_baseline_guards_with_fewer_original_reads",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_rejects_changed_candidate_binding_subset_and_order",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_owner_requires_exact_full_order_and_rejects_legacy_bypass",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_claim_prevents_original_launch",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_reservation_prevents_claim",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_before_reservation_creates_no_writer",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::supersession_during_original_process_preserves_result_but_cancels_current_eligibility",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::two_connection_duplicate_recovers_one_original_selection_and_event",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::silent_child_is_stopped_on_approval_revocation_and_writer_stays_reserved",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::source_mutation_by_real_child_is_not_eligible_check_evidence"
+    ],
+    "strictOrchestratorAllTargetsAllFeatures": true,
+    "wholeCopyFmt": true,
+    "allHandlesTerminal": true,
+    "inputsUnchangedEachAttempt": true,
+    "inputCountEachAttempt": 902,
+    "sameRetainedHelper": {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-baseline-helper-20260917/codeswitch-runner",
+      "sha256": "1966c9771b469c9f3def3c1a0d3e3a76a0e15b924232af9a04cdf2df37a2c756",
+      "bytes": 2975904,
+      "device": 16777231,
+      "inode": 60685415,
+      "mode": "0o100500",
+      "newBuildSource": {
+        "path": "/tmp/codeswitchos-target/aarch64-apple-darwin/debug/codeswitch-runner",
+        "sha256": "1966c9771b469c9f3def3c1a0d3e3a76a0e15b924232af9a04cdf2df37a2c756",
+        "bytes": 2975904
+      },
+      "target": "aarch64-apple-darwin",
+      "profile": "debug",
+      "historical655cc73fBinary": false,
+      "comparisonRule": "Use these exact retained bytes/path for any later optimization comparison."
+    }
+  },
+  "comparison": {
+    "path": "/tmp/codeswitchos-integration-check-auth-reuse-comparison-measurements-20260918.json",
+    "sha256": "0cf213aaf373e6d722bd4278a6838487e2ba264d3f647497a80b29028ad0bd0b",
+    "bytes": 8264
+  },
+  "originalFailureCause": "Unknown; neither passing sample establishes or fixes the earlier Interrupted result.",
+  "historicalSelectionComponent": {
+    "path": "/tmp/codeswitchos-integration-check-selection-component-20260917.json",
+    "sha256": "3fa0d0f880950a43d4a20c1eb8dccc9e7840b8c3d84c254932e9a6def29a3993",
+    "bytes": 140237
+  },
+  "historicalSelectionAttempts": [
+    {
+      "attempt": 1,
+      "report": {
+        "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt1-20260917.json",
+        "sha256": "33e087b0db309ab7a33137c443238f2c460db8efc07761f44ede7817a96abc88",
+        "bytes": 18544
+      },
+      "originalExecSession": 3702,
+      "originalExecExitCode": 1,
+      "passed": 19,
+      "failed": 1,
+      "allHandlesTerminal": true,
+      "inputCount": 898,
+      "inputKeysAndBytesUnchanged": true,
+      "driver": {
+        "path": "/tmp/codeswitchos-integration-check-selection-driver-v2-20260917.py",
+        "sha256": "03a54b8fb634cf01984e6ef3a81e2cb3c48cf62bd799556b579527e24341fd62",
+        "bytes": 10032
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-selection-checkpoint-v3-20260917.json",
+        "sha256": "fefe87ef3aa8af3fc800fbc0d160ee1274e504c6547ea89be0863fdb772df457",
+        "bytes": 4847
+      },
+      "plan": {
+        "path": "/tmp/codeswitchos-integration-check-selection-plan-v3-20260917.json",
+        "sha256": "bf8ae8bc16a81624ec96cf82fecf9187f75a25a0a7eb1f375637fb519b10dc1a",
+        "bytes": 26003
+      },
+      "before": {
+        "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt1-20260917-before.json",
+        "sha256": "0a4f1f352078f6e32234323e7d46df2181a4d7a93170617af77837663abefa60",
+        "bytes": 108836
+      },
+      "after": {
+        "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt1-20260917-after.json",
+        "sha256": "0a4f1f352078f6e32234323e7d46df2181a4d7a93170617af77837663abefa60",
+        "bytes": 108836
+      }
+    },
+    {
+      "attempt": 2,
+      "report": {
+        "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt2-20260917.json",
+        "sha256": "98a81c776410378426cd67580e96a2c3aadfc4cc262f0eafa79d81d0c0753244",
+        "bytes": 9026
+      },
+      "originalExecSession": 10773,
+      "originalExecExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "allHandlesTerminal": true,
+      "inputCount": 898,
+      "inputKeysAndBytesUnchanged": true,
+      "driver": {
+        "path": "/tmp/codeswitchos-integration-check-selection-driver-v3-20260917.py",
+        "sha256": "252bdbaedbd6395e95779419aade1529e9f2f8f90f4a3e7837b76dbf244a9097",
+        "bytes": 10614
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-selection-checkpoint-v4-20260917.json",
+        "sha256": "164e12d768445dca748ed1d70356bc815b12ad784ab27b211deddb0544fa86a3",
+        "bytes": 4864
+      },
+      "plan": {
+        "path": "/tmp/codeswitchos-integration-check-selection-plan-v4-20260917.json",
+        "sha256": "2e07953fc22c84fed0d904dfce5fcfdf1c77d4bfe9d7d6a8165466efd120c65a",
+        "bytes": 6455
+      },
+      "before": {
+        "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt2-20260917-before.json",
+        "sha256": "612801932510ec4d49f3fa5f7cbef87ba0c5dc1297f0a83824aade66683a7e34",
+        "bytes": 108836
+      },
+      "after": {
+        "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt2-20260917-after.json",
+        "sha256": "612801932510ec4d49f3fa5f7cbef87ba0c5dc1297f0a83824aade66683a7e34",
+        "bytes": 108836
+      }
+    },
+    {
+      "attempt": 3,
+      "report": {
+        "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt3-20260917.json",
+        "sha256": "bb80a856f9a7c3dae0500efdc6e0cde6e574890093646984b1adf13bb0b2ef9c",
+        "bytes": 60175
+      },
+      "originalExecSession": 80635,
+      "originalExecExitCode": 0,
+      "passed": 99,
+      "failed": 0,
+      "allHandlesTerminal": true,
+      "inputCount": 898,
+      "inputKeysAndBytesUnchanged": true,
+      "driver": {
+        "path": "/tmp/codeswitchos-integration-check-selection-driver-v4-20260917.py",
+        "sha256": "8209bfd39fa676f622e194c830fe610c08e0bff0236b8a971135dc82fddaa32d",
+        "bytes": 11179
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-integration-check-selection-checkpoint-v4-20260917.json",
+        "sha256": "164e12d768445dca748ed1d70356bc815b12ad784ab27b211deddb0544fa86a3",
+        "bytes": 4864
+      },
+      "plan": {
+        "path": "/tmp/codeswitchos-integration-check-selection-plan-v5-20260917.json",
+        "sha256": "aaeccfb900c0cc6e5961ea213fc09b750741f38fede68d70c116f77d79deeb9e",
+        "bytes": 25035
+      },
+      "before": {
+        "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt3-20260917-before.json",
+        "sha256": "612801932510ec4d49f3fa5f7cbef87ba0c5dc1297f0a83824aade66683a7e34",
+        "bytes": 108836
+      },
+      "after": {
+        "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt3-20260917-after.json",
+        "sha256": "612801932510ec4d49f3fa5f7cbef87ba0c5dc1297f0a83824aade66683a7e34",
+        "bytes": 108836
+      }
+    }
+  ],
+  "historicalUnresolvedExecutionStability": {
+    "originalReport": {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt1-20260917.json",
+      "sha256": "33e087b0db309ab7a33137c443238f2c460db8efc07761f44ede7817a96abc88"
+    },
+    "originalLog": {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt1-20260917-required-selection.log",
+      "sha256": "58a686669cd762a7ab051849682f32ee63481bb971e3008c30f41ce2a2e226fe"
+    },
+    "case": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+    "observation": "Original result was Interrupted instead of ExitZero. The diagnostic-only rerun passed with ProcessExited/exit0, current inputs and unchanged tree, Stop false. Original terminal reason was not retained; cause remains unknown. No production, deadline or policy fix was made.",
+    "diagnosticReport": {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt2-20260917.json",
+      "sha256": "98a81c776410378426cd67580e96a2c3aadfc4cc262f0eafa79d81d0c0753244",
+      "bytes": 9026
+    },
+    "diagnosticArtifact": {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt2-20260917-wire.case-diagnostic.json",
+      "sha256": "4ef2c0ea07aaf1b649ba727fcb6a08babfacfc41acd664e21528f02a791bca13",
+      "bytes": 55671,
+      "sourceTest": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+      "producerStep": "required-selection-diagnostic",
+      "producerLog": "/tmp/codeswitchos-integration-check-selection-verify-attempt2-20260917-required-selection-diagnostic.log",
+      "producerLogSha256": "6d2f59349b58f0069995fc73bc9e1be09dab2e53568dd042760fcc8824b1e2c3",
+      "producerPassed": true
+    },
+    "fixed": false,
+    "originalCauseEstablished": false,
+    "productionOrPolicyChangedForRerun": false,
+    "followOn": "Separately authorized source-only within-gate authentication reuse and test-only timing design; no optimization or new measurements in this component."
+  },
+  "rawWireArtifacts": [
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-wire.auth-timing.json",
+      "sha256": "c266a1e95d11fc04aada93bfc80787dc5068d4f843872b2d8dc72207617da06b",
+      "bytes": 71748,
+      "sourceTest": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+      "producerLog": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-two-check-timing-baseline.log",
+        "sha256": "0a8dedb1e2c4cf0b4e130f51120dc22c4cffec728403c34277399506d21c22ae",
+        "bytes": 1191
+      },
+      "producerPassed": true,
+      "sampleKind": "terminalOwnerRecord"
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-wire.case-diagnostic.json",
+      "sha256": "fa1c7340efd7211d4d8f83b66b869f83157ef297196c3aa7931d0c131dc8db51",
+      "bytes": 55671,
+      "sourceTest": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+      "producerLog": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-two-check-timing-baseline.log",
+        "sha256": "0a8dedb1e2c4cf0b4e130f51120dc22c4cffec728403c34277399506d21c22ae",
+        "bytes": 1191
+      },
+      "producerPassed": true,
+      "sampleKind": "actualRecordAndReceipt"
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-wire.auth-timing.json",
+      "sha256": "26166ba78555cba545b93fa9aa30e47026b25c615049f723981396b845c761aa",
+      "bytes": 71685,
+      "sourceTest": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+      "producerLog": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-two-check-reuse-comparison.log",
+        "sha256": "f037af7ffcfe533d5f33807788d5cadc2875a4688dc72041622434b11f686344",
+        "bytes": 1191
+      },
+      "producerPassed": true,
+      "sampleKind": "terminalOwnerRecord"
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-wire.case-diagnostic.json",
+      "sha256": "f3456ac956148662e37873f3a9b2c518e04ad9f703774ba587f0e207d6afb67e",
+      "bytes": 55671,
+      "sourceTest": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+      "producerLog": {
+        "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-two-check-reuse-comparison.log",
+        "sha256": "f037af7ffcfe533d5f33807788d5cadc2875a4688dc72041622434b11f686344",
+        "bytes": 1191
+      },
+      "producerPassed": true,
+      "sampleKind": "actualRecordAndReceipt"
+    }
+  ],
+  "rootPreparedUntestedComposition": {
+    "path": "/tmp/codeswitchos-auth-reuse-main-composition-20260918/composition.json",
+    "sha256": "ef855fc8ec33dfd01625b0a26820bb07346c2b6a6019cc42e5347d8da92f114b",
+    "bytes": 1099
+  },
+  "mergeInstruction": "Merge only4owned paths and component report; compose integration_checks.rs over main original-observation accessor using root prepared separate receipt. That composed main source has not run in this isolated verification. Do not copy nonowned docs or dependencies.",
+  "limits": [
+    "No provider, account, GUI, policy or qualification experiment.",
+    "No heartbeat/deadline/budget change.",
+    "No cross-gate/cross-poll cache; original live checks and independently authenticated historical ledger remain.",
+    "No complete-check validation, writer release, Apply consent, reconciliation or quiescence proof.",
+    "Three final Rust files exactly match the tested checkpoint; only owned markdown verification wording changed afterward."
+  ],
+  "artifactInventory": [
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-baseline-20260917.json",
+      "sha256": "8f959fe03168a0e9e52bff4f8e65e12e5f73053d7fbd6299d65738bcd3aeab48",
+      "bytes": 111966
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-checkpoint-v1-20260917.json",
+      "sha256": "1fe0ba100e192a3d89950b47a8f26898992250310d361972be20f0acb98cd36e",
+      "bytes": 2984
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-inputs-v2-20260917.json",
+      "sha256": "d6d2ad9a83cfb47ad6adeebc788806f2cde9c874f2650f1fa6da2b2f21979aef",
+      "bytes": 158643
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-plan-v2-20260917.json",
+      "sha256": "7dc1cbca5e4586fab818ef428984629c4b4ae2c979a12db45f84166815e80308",
+      "bytes": 14111
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-v2-20260917.patch",
+      "sha256": "c0a479fd25a5ea4bbd06d9dbc6005b55185d7f9430ca19b0ba88af56594a73b4",
+      "bytes": 43193
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-v1-to-v2-20260917.patch",
+      "sha256": "ff1166793903bdec817ca8d65bad6538b9bd86f45a0b69038b17da1568adf99f",
+      "bytes": 26968
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-baseline-measurements-20260917.json",
+      "sha256": "41e1b66b3c33c904133a0f6d714329aa931b9455931537b9fed28b04a6b3986e",
+      "bytes": 6517
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-checkpoint-v2-20260917.json",
+      "sha256": "0a08b7b55afed507ff8d114ff7b1341d51ccd58817aa919fce98ff8f3da4a557",
+      "bytes": 3203
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-final-20260918.patch",
+      "sha256": "eb788ec8730280fc6636ca1bb5c70ce89bfa40bed8711b5d71fdceac7dc4dad2",
+      "bytes": 44815
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-v2-to-final-doc-20260918.patch",
+      "sha256": "1cb27ca45b8168153213c1bcefbb59e593caa41032b56cb31093a4fffab01264",
+      "bytes": 4419
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917.json",
+      "sha256": "e3f79c5aacf2cdba7b17894a4cbf3bcdeaf376882ab22f1c02590117ca98ea95",
+      "bytes": 9312
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917.json",
+      "sha256": "8217efba100d154ba8d06de60a4626a7938c901cc4fbe3ce8191fb3a0bd75db4",
+      "bytes": 38690
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-clean-host.log",
+      "sha256": "65ceefb8ff9102f698d865af3ccc01d920b150a4b2686ca4e6ecdd43176766b5",
+      "bytes": 39
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-clean-arm64-helper.log",
+      "sha256": "8b47c4041d19bc67082470c7f1990e097d5fac725ac6cea58acc54d12b502708",
+      "bytes": 37
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-fresh-arm64-helper.log",
+      "sha256": "2874ed7382afa98a502154ba3ede6ec71566247aa612123719c51aacf469f475",
+      "bytes": 348
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-two-check-timing-baseline.log",
+      "sha256": "0a8dedb1e2c4cf0b4e130f51120dc22c4cffec728403c34277399506d21c22ae",
+      "bytes": 1191
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-clean-host.log",
+      "sha256": "d2b44d5e068ea77c8ac849e435628d42b3454b8aee4093ee86bae3e4c140545f",
+      "bytes": 38
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-two-check-reuse-comparison.log",
+      "sha256": "f037af7ffcfe533d5f33807788d5cadc2875a4688dc72041622434b11f686344",
+      "bytes": 1191
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-selection-regressions.log",
+      "sha256": "cd7e3a7c71620f7cb0167b8a8e7882521a50714374a4a7d00edb1a79a01c6c23",
+      "bytes": 4257
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-existing-checks.log",
+      "sha256": "171c32fa836e558aa51deedfcfb9de333a9fb0d736c4c90902cca46d09094812",
+      "bytes": 4347
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-strict.log",
+      "sha256": "4d8b319ddd1fce36cb14f7e79d545e4897ab474d3557ff100c1ad478436bbec3",
+      "bytes": 774
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-baseline-helper-20260917/codeswitch-runner",
+      "sha256": "1966c9771b469c9f3def3c1a0d3e3a76a0e15b924232af9a04cdf2df37a2c756",
+      "bytes": 2975904
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-comparison-measurements-20260918.json",
+      "sha256": "0cf213aaf373e6d722bd4278a6838487e2ba264d3f647497a80b29028ad0bd0b",
+      "bytes": 8264
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-component-20260917.json",
+      "sha256": "3fa0d0f880950a43d4a20c1eb8dccc9e7840b8c3d84c254932e9a6def29a3993",
+      "bytes": 140237
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt1-20260917.json",
+      "sha256": "33e087b0db309ab7a33137c443238f2c460db8efc07761f44ede7817a96abc88",
+      "bytes": 18544
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-driver-v2-20260917.py",
+      "sha256": "03a54b8fb634cf01984e6ef3a81e2cb3c48cf62bd799556b579527e24341fd62",
+      "bytes": 10032
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-checkpoint-v3-20260917.json",
+      "sha256": "fefe87ef3aa8af3fc800fbc0d160ee1274e504c6547ea89be0863fdb772df457",
+      "bytes": 4847
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-plan-v3-20260917.json",
+      "sha256": "bf8ae8bc16a81624ec96cf82fecf9187f75a25a0a7eb1f375637fb519b10dc1a",
+      "bytes": 26003
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt1-20260917-before.json",
+      "sha256": "0a4f1f352078f6e32234323e7d46df2181a4d7a93170617af77837663abefa60",
+      "bytes": 108836
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt1-20260917-after.json",
+      "sha256": "0a4f1f352078f6e32234323e7d46df2181a4d7a93170617af77837663abefa60",
+      "bytes": 108836
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt2-20260917.json",
+      "sha256": "98a81c776410378426cd67580e96a2c3aadfc4cc262f0eafa79d81d0c0753244",
+      "bytes": 9026
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-driver-v3-20260917.py",
+      "sha256": "252bdbaedbd6395e95779419aade1529e9f2f8f90f4a3e7837b76dbf244a9097",
+      "bytes": 10614
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-checkpoint-v4-20260917.json",
+      "sha256": "164e12d768445dca748ed1d70356bc815b12ad784ab27b211deddb0544fa86a3",
+      "bytes": 4864
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-plan-v4-20260917.json",
+      "sha256": "2e07953fc22c84fed0d904dfce5fcfdf1c77d4bfe9d7d6a8165466efd120c65a",
+      "bytes": 6455
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt2-20260917-before.json",
+      "sha256": "612801932510ec4d49f3fa5f7cbef87ba0c5dc1297f0a83824aade66683a7e34",
+      "bytes": 108836
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt2-20260917-after.json",
+      "sha256": "612801932510ec4d49f3fa5f7cbef87ba0c5dc1297f0a83824aade66683a7e34",
+      "bytes": 108836
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt3-20260917.json",
+      "sha256": "bb80a856f9a7c3dae0500efdc6e0cde6e574890093646984b1adf13bb0b2ef9c",
+      "bytes": 60175
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-driver-v4-20260917.py",
+      "sha256": "8209bfd39fa676f622e194c830fe610c08e0bff0236b8a971135dc82fddaa32d",
+      "bytes": 11179
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-plan-v5-20260917.json",
+      "sha256": "aaeccfb900c0cc6e5961ea213fc09b750741f38fede68d70c116f77d79deeb9e",
+      "bytes": 25035
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt3-20260917-before.json",
+      "sha256": "612801932510ec4d49f3fa5f7cbef87ba0c5dc1297f0a83824aade66683a7e34",
+      "bytes": 108836
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt3-20260917-after.json",
+      "sha256": "612801932510ec4d49f3fa5f7cbef87ba0c5dc1297f0a83824aade66683a7e34",
+      "bytes": 108836
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt1-20260917-required-selection.log",
+      "sha256": "58a686669cd762a7ab051849682f32ee63481bb971e3008c30f41ce2a2e226fe",
+      "bytes": 4681
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt2-20260917-wire.case-diagnostic.json",
+      "sha256": "4ef2c0ea07aaf1b649ba727fcb6a08babfacfc41acd664e21528f02a791bca13",
+      "bytes": 55671
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-wire.auth-timing.json",
+      "sha256": "c266a1e95d11fc04aada93bfc80787dc5068d4f843872b2d8dc72207617da06b",
+      "bytes": 71748
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-wire.case-diagnostic.json",
+      "sha256": "fa1c7340efd7211d4d8f83b66b869f83157ef297196c3aa7931d0c131dc8db51",
+      "bytes": 55671
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-wire.auth-timing.json",
+      "sha256": "26166ba78555cba545b93fa9aa30e47026b25c615049f723981396b845c761aa",
+      "bytes": 71685
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-wire.case-diagnostic.json",
+      "sha256": "f3456ac956148662e37873f3a9b2c518e04ad9f703774ba587f0e207d6afb67e",
+      "bytes": 55671
+    },
+    {
+      "path": "/tmp/codeswitchos-auth-reuse-main-composition-20260918/composition.json",
+      "sha256": "ef855fc8ec33dfd01625b0a26820bb07346c2b6a6019cc42e5347d8da92f114b",
+      "bytes": 1099
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-driver-v1-20260917.py",
+      "sha256": "2bc6c25e39117c5ab04ef319e679659d166ee113ac4d6a3ec4a36654f910fa53",
+      "bytes": 11956
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-plan-v1-20260917.json",
+      "sha256": "2277a0c03200872ca7cc50d992529c7fc838dc4921563bc2c66ea70b691832d7",
+      "bytes": 2925
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-inputs-v1-20260917.json",
+      "sha256": "c558e79907b87e859e56157ed66e72201cb7d215fd30821c8922422515fbfcaf",
+      "bytes": 158672
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-before.json",
+      "sha256": "3803fe0707ebb7d4c937889703d2adf481334adb045c049f580c8ddfecc012f9",
+      "bytes": 109358
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-helper-source-v1-20260917.json",
+      "sha256": "cb12f4aee9878da442a389a9bf4b0a05d90eeae18080fe476acbdde945f650b3",
+      "bytes": 6634
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt1-20260917-after.json",
+      "sha256": "3803fe0707ebb7d4c937889703d2adf481334adb045c049f580c8ddfecc012f9",
+      "bytes": 109358
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-driver-v2-20260917.py",
+      "sha256": "12a8805bc979baa615b114d312940abfc9c2f8f930c6aeac0116798824025d90",
+      "bytes": 12712
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-before.json",
+      "sha256": "defa826e39aa6e8cc8e0bb0f2b7d2d815e90f73cc9545b454b1d3430a7e70d40",
+      "bytes": 109358
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-verify-attempt2-20260917-after.json",
+      "sha256": "defa826e39aa6e8cc8e0bb0f2b7d2d815e90f73cc9545b454b1d3430a7e70d40",
+      "bytes": 109358
+    }
+  ],
+  "historicalMutableBuildPointers": [
+    {
+      "historicalClaim": {
+        "path": "/tmp/codeswitchos-target/aarch64-apple-darwin/debug/codeswitch-runner",
+        "sha256": "1966c9771b469c9f3def3c1a0d3e3a76a0e15b924232af9a04cdf2df37a2c756",
+        "bytes": 2975904
+      },
+      "currentObservation": {
+        "path": "/tmp/codeswitchos-target/aarch64-apple-darwin/debug/codeswitch-runner",
+        "sha256": "17f44fb5cee45f615373ba5199502c274c135ed900c912563a70c5a0e026b14f",
+        "bytes": 2975936
+      },
+      "retainedExecutable": false,
+      "meaning": "Historical build-source pointer only; actual baseline/comparison used separate retained immutable helper."
+    }
+  ],
+  "packagingDiagnostic": {
+    "firstScript": {
+      "path": "/tmp/codeswitchos-integration-check-auth-reuse-package-20260918.py",
+      "sha256": "04c997524cb4776408936aaab371bd7e6ed591c2cdb4c2803b68ecdb8b906919",
+      "bytes": 11884
+    },
+    "firstAttempt": "KeyError checks instead of actual definitions before any output/source write; corrected packager only, no check rerun."
+  }
+}

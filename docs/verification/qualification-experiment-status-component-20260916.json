@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "recordedAt": "2026-09-16T13:39:07.107564+00:00",
+  "scope": "Merged exact UI sources from independently verified isolated copy; backend read API is separately checked in qualification-experiment-ledger-component-20260916.json. No new full-suite/native bundle/GUI claim.",
+  "sourceFiles": [
+    {
+      "path": "packages/shared/src/index.ts",
+      "kind": "narrowHook",
+      "bytes": 26992,
+      "sha256": "c890698026f50a2443158ac31a6d898ddca188dc14cf16ab3f8f10a8749cde09",
+      "baseSha256": "66454f07b0494a750f93822103bf3153d9922d5b2e5db7a10b955dc58207c5f9"
+    },
+    {
+      "path": "apps/desktop/src/api.ts",
+      "kind": "narrowHook",
+      "bytes": 7541,
+      "sha256": "de100df56669a8dbef9953cb6a4f130ad433641edbcf793ea05bbdcd7b176f5e",
+      "baseSha256": "78b722c698fd67fdfaca76e583d993fcfe5842ac3225355dcb25ba423ed9af59"
+    },
+    {
+      "path": "apps/desktop/src/demo.ts",
+      "kind": "narrowHook",
+      "bytes": 24247,
+      "sha256": "b0dee62043f043b0ceefdf06dac8f7304a7b65331ed10c86b68f6f2708502836",
+      "baseSha256": "bc239550b494807971e339a6a23ef3cd50d040176728ba1de3e2cc3c762ec451"
+    },
+    {
+      "path": "apps/desktop/src/Connections.tsx",
+      "kind": "narrowHook",
+      "bytes": 17902,
+      "sha256": "22bc9f0b35d2ea353535afb92f1897e06523126029a0250ce217170df7fe7b78",
+      "baseSha256": "88be3fb22325180b134892472a631016e12e3e1a47a3b3f2cd426df52a6a6e43"
+    },
+    {
+      "path": "packages/shared/src/qualification-experiments.ts",
+      "kind": "new",
+      "bytes": 788,
+      "sha256": "9ecf68a9b1c43ad5b803712247d5af407c54ad7893fe7e878110cac47783455f",
+      "baseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/QualificationExperiments.tsx",
+      "kind": "new",
+      "bytes": 7843,
+      "sha256": "71ea1c256833f1e5df6a46a0763ff4b1c4048aea82cf66647faedd7106e60374",
+      "baseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/QualificationExperiments.test.tsx",
+      "kind": "new",
+      "bytes": 9842,
+      "sha256": "8f49c6a6d7725a6310e9be448a16c505afb5a8f7b6db7ac358cd4381f5441bcb",
+      "baseSha256": null
+    },
+    {
+      "path": "apps/desktop/src/qualification-experiments-api.test.ts",
+      "kind": "new",
+      "bytes": 1022,
+      "sha256": "12bc6145ab6cc3127e5a736c9bb16c31b1a6da96438a479fb9530bbd68b97046",
+      "baseSha256": null
+    },
+    {
+      "path": "docs/qualification-experiment-status.md",
+      "kind": "new",
+      "bytes": 2206,
+      "sha256": "30907a3f64221b8e9f2f6f721f2a28565bd773e7ab6fdc02067c687f4a1d8c7d",
+      "baseSha256": null
+    }
+  ],
+  "checks": {
+    "focusedCommand": "node node_modules/vitest/vitest.mjs run src/QualificationExperiments.test.tsx src/qualification-experiments-api.test.ts src/Connections.test.tsx --maxWorkers=2",
+    "focusedSession": 82952,
+    "focusedFiles": 3,
+    "typecheckCommand": "node node_modules/typescript/bin/tsc --noEmit",
+    "typecheckSession": 44373,
+    "typecheckExit": 0,
+    "noCargo": true,
+    "noNativeProviderCalls": true,
+    "note": "Initial tsc invocation from repository root could not find root-level TypeScript; corrected to existing desktop node_modules binary. No dependency installation occurred.",
+    "patchCheckAgainstMainExit": 0,
+    "focusedStatus": "passed",
+    "reviewCorrection": "Enforce exactly revision0/null or revision1/reserved; later workspace progress is separate. Initial malformed-empty and reserved revision2 regressions added.",
+    "focusedPassed": 38,
+    "focusedExit": 0
+  },
+  "allHandlesTerminal": true,
+  "reviewCorrection": "Enforce exactly revision0/null or revision1/reserved; later workspace progress is separate. Initial malformed-empty and reserved revision2 regressions added.",
+  "handoff": {
+    "path": "/tmp/codeswitchos-qualification-experiment-ui-handoff-20260916.json",
+    "sha256": "04a8df2df859ad7a3311acd04d8d943d3c77c79bcfbb43db0a7b50f3947d4b13"
+  },
+  "limitations": [
+    "Mocked reads only; no runtime/provider/credential/model/native effects.",
+    "Capacity ledger status is original immutable reservation history; separate workspace progress is not represented here.",
+    "Physical allocation and native qualification remain open."
+  ],
+  "preReviewArtifacts": [
+    "/tmp/codeswitchos-qualification-experiment-ui-integration-20260916-pre-review.patch",
+    "/tmp/codeswitchos-qualification-experiment-ui-handoff-20260916-pre-review.json",
+    "/tmp/codeswitchos-qualification-experiment-ui-validation-20260916-pre-review.json"
+  ]
+}

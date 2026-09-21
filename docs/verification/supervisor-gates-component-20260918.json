@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-09-18",
+  "status": "passed",
+  "component": "supervisor qualification applicability",
+  "verification": {
+    "path": "/tmp/codeswitchos-supervisor-gates-rust-attempt1-20260918.json",
+    "sha256": "8253a9cbdd89a2192b57a69ac68b049064a43250d669c1012f6d8aac2be938c0"
+  },
+  "steps": [
+    {
+      "name": "qualification",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-features",
+        "--lib",
+        "qualification::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "seconds": 23.298,
+      "log": "/tmp/codeswitchos-supervisor-gates-rust-attempt1-20260918-qualification.log",
+      "logSha256": "6e4881a397f52ffa58812a80ca9e1e1a4e2ebc0ea9ebeabd1acc8e9896f9a9c3",
+      "rustCases": [
+        {
+          "name": "qualification::supervisor_tests::complete_synthetic_supervisor_coverage_cannot_enroll_or_register",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::supervisor_tests::disabled_surface_declarations_do_not_reduce_supervisor_gate_requirements",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::supervisor_tests::fake_registration_from_file_only_record_still_fails_validation",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::supervisor_tests::historical_supervisor_build_observations_remain_readable_and_synthetic",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::supervisor_tests::restricted_supervisor_requires_every_gate_except_native_build_tools",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::supervisor_tests::supervisor_file_measurement_cannot_enroll_or_register_an_active_run",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::supervisor_tests::supervisor_legacy_job_is_inert_measurement_metadata",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::supervisor_tests::supervisor_measurement_retry_and_reopen_preserve_original_evidence",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::supervisor_tests::worker_and_writable_supervisor_keep_native_build_requirement",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::tests::complete_synthetic_coverage_cannot_enroll_or_record_a_production_profile",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::tests::concurrent_exact_measurement_commits_one_authenticated_record",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::tests::exact_launch_rejects_changed_environment_protocol_helper_or_policy",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::tests::expired_observation_and_unbounded_lifetime_are_refused_before_writes",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::tests::immutable_measurement_identity_rejects_changed_target_under_the_same_id",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::tests::incomplete_qualification_reference_is_rejected_at_the_profile_write_gate",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::tests::legacy_rust_fixture_profile_cannot_create_a_sealed_desktop_registration",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::tests::original_command_receipts_reject_projection_substitution_even_with_recomputed_digest",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::tests::restart_preserves_evidence_but_never_reconstructs_registration_or_measurement_owner",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::tests::revocation_is_authenticated_idempotent_and_measurement_retry_cannot_revive_it",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::tests::runtime_helper_scope_account_and_policy_changes_invalidate_readiness",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::tests::sealed_native_file_measurement_is_durable_bounded_and_never_qualifies_execution",
+          "status": "ok"
+        },
+        {
+          "name": "qualification::tests::synthetic_passes_cannot_be_relabelled_as_native_file_observations",
+          "status": "ok"
+        }
+      ],
+      "sourcesUnchanged": true
+    },
+    {
+      "name": "qualification-desktop",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-features",
+        "--lib",
+        "qualification_desktop::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "seconds": 1.235,
+      "log": "/tmp/codeswitchos-supervisor-gates-rust-attempt1-20260918-qualification-desktop.log",
+      "logSha256": "78705b74c9baeba6eb3c54008d9a0ef45cbcf0ec0448f24ee897e194c46d0148",
+      "rustCases": [
+        {
+          "name": "qualification_desktop::tests::empty_partial_scan_retains_a_cursor_and_finds_later_worker_evidence",
+          "status": "ok"
+        },
+        {
+          "name": "qualification_desktop::tests::forged_projection_does_not_become_history",
+          "status": "ok"
+        },
+        {
+          "name": "qualification_desktop::tests::history_filters_worker_job_and_authenticates_cursor_bounds_scope_and_core",
+          "status": "ok"
+        },
+        {
+          "name": "qualification_desktop::tests::measured_and_revoked_history_is_authenticated_sanitized_and_non_enrolling",
+          "status": "ok"
+        },
+        {
+          "name": "qualification_desktop::tests::no_evidence_read_is_bounded_current_and_has_no_writes",
+          "status": "ok"
+        },
+        {
+          "name": "qualification_desktop::tests::renderer_request_rejects_measurement_or_enrollment_fields",
+          "status": "ok"
+        },
+        {
+          "name": "qualification_desktop::tests::stopped_team_cannot_be_read_as_the_current_worker_selection",
+          "status": "ok"
+        }
+      ],
+      "sourcesUnchanged": true
+    },
+    {
+      "name": "supervisor-request",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-features",
+        "--lib",
+        "supervisor_request::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "seconds": 0.495,
+      "log": "/tmp/codeswitchos-supervisor-gates-rust-attempt1-20260918-supervisor-request.log",
+      "logSha256": "3c2ea8d2fa804405499777dc93dacd586e3839812c7b2b3fcc48d5c2f9f00ae6",
+      "rustCases": [
+        {
+          "name": "supervisor_request::tests::actual_planning_producer_seals_context_without_writer_or_model_dispatch",
+          "status": "ok"
+        },
+        {
+          "name": "supervisor_request::tests::context_declares_reads_only_for_explicit_profile_and_preserves_legacy_input_bytes",
+          "status": "ok"
+        },
+        {
+          "name": "supervisor_request::tests::deterministic_children_bind_parent_and_distinct_purpose",
+          "status": "ok"
+        },
+        {
+          "name": "supervisor_request::tests::exact_prepared_retry_keeps_original_ids_and_changed_duplicate_cannot_rebind",
+          "status": "ok"
+        },
+        {
+          "name": "supervisor_request::tests::exact_qualification_reference_is_pinned_even_when_launch_and_profile_are_identical",
+          "status": "ok"
+        },
+        {
+          "name": "supervisor_request::tests::real_preparer_rejects_file_measurement_before_any_request_or_active_run",
+          "status": "ok"
+        },
+        {
+          "name": "supervisor_request::tests::renderer_cannot_supply_actor_profile_or_run",
+          "status": "ok"
+        },
+        {
+          "name": "supervisor_request::tests::review_recipient_fence_rejects_prior_approved_plan_before_any_run_registration",
+          "status": "ok"
+        },
+        {
+          "name": "supervisor_request::tests::review_recipient_fence_rejects_prior_generation_even_for_same_supervisor_id",
+          "status": "ok"
+        },
+        {
+          "name": "supervisor_request::tests::saved_request_cannot_cross_a_core_restart_or_start_a_second_team_run",
+          "status": "ok"
+        },
+        {
+          "name": "supervisor_request::tests::stopped_request_is_permanent_and_creates_no_intent",
+          "status": "ok"
+        }
+      ],
+      "sourcesUnchanged": true
+    },
+    {
+      "name": "supervisor-desktop",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-features",
+        "--lib",
+        "supervisor_turn_desktop::",
+        "--",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "seconds": 0.125,
+      "log": "/tmp/codeswitchos-supervisor-gates-rust-attempt1-20260918-supervisor-desktop.log",
+      "logSha256": "3e2cf9f9b8de3eed6373608129cc227997095795b7a80a1fd48429eb5d497037",
+      "rustCases": [
+        {
+          "name": "supervisor_turn_desktop::tests::exact_confirmation_is_deduplicated_and_changed_duplicate_is_rejected",
+          "status": "ok"
+        },
+        {
+          "name": "supervisor_turn_desktop::tests::shutdown_reaches_original_token_and_history_does_not_restore_owner",
+          "status": "ok"
+        },
+        {
+          "name": "supervisor_turn_desktop::tests::unknown_charge_and_expired_reviews_never_queue",
+          "status": "ok"
+        },
+        {
+          "name": "supervisor_turn_desktop::tests::unresolved_registry_entries_are_not_evicted",
+          "status": "ok"
+        },
+        {
+          "name": "supervisor_turn_desktop::tests::user_stop_before_queued_confirmation_is_permanent",
+          "status": "ok"
+        }
+      ],
+      "sourcesUnchanged": true
+    },
+    {
+      "name": "strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exitCode": 0,
+      "seconds": 14.343,
+      "log": "/tmp/codeswitchos-supervisor-gates-rust-attempt1-20260918-strict.log",
+      "logSha256": "a11c4a6d6d1491541fd9603e4f874f9a459fd4b4b07a3ae6074b637c9e6531f0",
+      "rustCases": [],
+      "sourcesUnchanged": true
+    },
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exitCode": 0,
+      "seconds": 1.483,
+      "log": "/tmp/codeswitchos-supervisor-gates-rust-attempt1-20260918-format.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rustCases": [],
+      "sourcesUnchanged": true
+    }
+  ],
+  "distinctRustCases": 45,
+  "newCases": [
+    "qualification::supervisor_tests::restricted_supervisor_requires_every_gate_except_native_build_tools",
+    "qualification::supervisor_tests::worker_and_writable_supervisor_keep_native_build_requirement",
+    "qualification::supervisor_tests::supervisor_measurement_retry_and_reopen_preserve_original_evidence",
+    "qualification::supervisor_tests::complete_synthetic_supervisor_coverage_cannot_enroll_or_register",
+    "qualification::supervisor_tests::historical_supervisor_build_observations_remain_readable_and_synthetic",
+    "qualification::supervisor_tests::disabled_surface_declarations_do_not_reduce_supervisor_gate_requirements"
+  ],
+  "source": {
+    "integratedPaths": {
+      "crates/orchestrator/src/qualification.rs": "5fd09fd3b0f0306ec3b804ef98a2feb29d13e70d359bea4fdcdf5b68a60f0f60",
+      "crates/orchestrator/src/qualification_supervisor_tests.rs": "220eea517700b107686b533bbfa2af69e46cd806bb15ef5fb2b39b023a333476"
+    },
+    "verificationSourceCount": 1117,
+    "sourceUnchangedDuringChecks": true
+  },
+  "review": {
+    "result": "Independent source review clear",
+    "sourceSha256": "5fd09fd3b0f0306ec3b804ef98a2feb29d13e70d359bea4fdcdf5b68a60f0f60"
+  },
+  "qualification": {
+    "workerRequired": 17,
+    "readonlySupervisorRequired": 16,
+    "nativeGatesProduced": 2,
+    "newNativeEvidence": false
+  },
+  "fullGoalComplete": false,
+  "limits": [
+    "Synthetic account/configuration fixtures and measured temporary files; no provider executed.",
+    "All sixteen supervisor execution boundaries still require authentic evidence.",
+    "Surface declarations never prove enforcement; synthetic provenance always blocks eligibility.",
+    "No serialized schema, digest, historical-gate catalog or worker IPC contract changed.",
+    "No frontend change or frontend functional rerun.",
+    "Native-build qualification remains a complete-product requirement; no product-global automated evidence aggregator is introduced."
+  ]
+}

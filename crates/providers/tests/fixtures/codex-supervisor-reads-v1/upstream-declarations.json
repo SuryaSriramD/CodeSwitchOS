@@ -1,0 +1,50 @@
+[
+  {
+    "source": "codex-rs/Cargo.toml",
+    "startLine": 148,
+    "endLine": 151,
+    "text": "\n[workspace.package]\nversion = \"0.153.4\"\n# Track the edition for all workspace crates in one place. Individual\n"
+  },
+  {
+    "source": "codex-rs/app-server-protocol/src/protocol/v2/thread.rs",
+    "startLine": 55,
+    "endLine": 64,
+    "text": "// === Threads, Turns, and Items ===\n// Thread APIs\n#[derive(\n    Serialize, Deserialize, Debug, Clone, PartialEq, Default, JsonSchema, TS, ExperimentalApi,\n)]\n#[serde(rename_all = \"camelCase\")]\n#[ts(export_to = \"v2/\")]\npub struct ThreadStartParams {\n    #[ts(optional = nullable)]\n    pub model: Option<String>,\n"
+  },
+  {
+    "source": "codex-rs/app-server-protocol/src/protocol/v2/thread.rs",
+    "startLine": 138,
+    "endLine": 144,
+    "text": "    #[experimental(\"thread/start.dynamicTools\")]\n    #[serde(\n        default,\n        deserialize_with = \"codex_protocol::dynamic_tools::deserialize_dynamic_tool_specs\"\n    )]\n    #[ts(optional = nullable)]\n    pub dynamic_tools: Option<Vec<DynamicToolSpec>>,\n"
+  },
+  {
+    "source": "codex-rs/protocol/src/dynamic_tools.rs",
+    "startLine": 10,
+    "endLine": 40,
+    "text": "#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema, TS)]\n#[serde(tag = \"type\", rename_all = \"camelCase\")]\n#[ts(tag = \"type\", export_to = \"v2/\")]\npub enum DynamicToolSpec {\n    Function(DynamicToolFunctionSpec),\n    Namespace(DynamicToolNamespaceSpec),\n}\n\n#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema, TS)]\n#[serde(rename_all = \"camelCase\")]\n#[ts(export_to = \"v2/\")]\npub struct DynamicToolFunctionSpec {\n    pub name: String,\n    pub description: String,\n    pub input_schema: JsonValue,\n    #[serde(default, skip_serializing_if = \"std::ops::Not::not\")]\n    pub defer_loading: bool,\n}\n\n#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema, TS)]\n#[serde(rename_all = \"camelCase\")]\n#[ts(export_to = \"v2/\")]\npub struct DynamicToolNamespaceSpec {\n    pub name: String,\n    pub description: String,\n    pub tools: Vec<DynamicToolNamespaceTool>,\n}\n\n#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema, TS)]\n#[serde(tag = \"type\", rename_all = \"camelCase\")]\n#[ts(tag = \"type\", export_to = \"v2/\")]\n"
+  },
+  {
+    "source": "codex-rs/app-server-protocol/src/protocol/v2/item.rs",
+    "startLine": 346,
+    "endLine": 358,
+    "text": "    #[serde(rename_all = \"camelCase\")]\n    #[ts(rename_all = \"camelCase\")]\n    DynamicToolCall {\n        id: String,\n        namespace: Option<String>,\n        tool: String,\n        arguments: JsonValue,\n        status: DynamicToolCallStatus,\n        content_items: Option<Vec<DynamicToolCallOutputContentItem>>,\n        success: Option<bool>,\n        /// The duration of the dynamic tool call in milliseconds.\n        #[ts(type = \"number | null\")]\n        duration_ms: Option<i64>,\n"
+  },
+  {
+    "source": "codex-rs/app-server-protocol/src/protocol/v2/item.rs",
+    "startLine": 1195,
+    "endLine": 1202,
+    "text": "#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, JsonSchema, TS)]\n#[serde(rename_all = \"camelCase\")]\n#[ts(export_to = \"v2/\")]\npub enum DynamicToolCallStatus {\n    InProgress,\n    Completed,\n    Failed,\n}\n"
+  },
+  {
+    "source": "codex-rs/app-server-protocol/src/protocol/v2/item.rs",
+    "startLine": 1637,
+    "endLine": 1669,
+    "text": "\n#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, JsonSchema, TS)]\n#[serde(rename_all = \"camelCase\")]\n#[ts(export_to = \"v2/\")]\npub struct DynamicToolCallParams {\n    pub thread_id: String,\n    pub turn_id: String,\n    pub call_id: String,\n    pub namespace: Option<String>,\n    pub tool: String,\n    pub arguments: JsonValue,\n}\n\n#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, JsonSchema, TS)]\n#[serde(rename_all = \"camelCase\")]\n#[ts(export_to = \"v2/\")]\npub struct DynamicToolCallResponse {\n    pub content_items: Vec<DynamicToolCallOutputContentItem>,\n    pub success: bool,\n}\n\n#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, JsonSchema, TS)]\n#[serde(tag = \"type\", rename_all = \"camelCase\")]\n#[ts(tag = \"type\")]\n#[ts(export_to = \"v2/\")]\npub enum DynamicToolCallOutputContentItem {\n    #[serde(rename_all = \"camelCase\")]\n    InputText { text: String },\n    #[serde(rename_all = \"camelCase\")]\n    InputImage { image_url: String },\n    #[serde(rename_all = \"camelCase\")]\n    InputAudio { audio_url: String },\n}\n"
+  },
+  {
+    "source": "codex-rs/app-server-protocol/src/protocol/common.rs",
+    "startLine": 1721,
+    "endLine": 1724,
+    "text": "    DynamicToolCall => \"item/tool/call\" {\n        params: v2::DynamicToolCallParams,\n        response: v2::DynamicToolCallResponse,\n    },\n"
+  }
+]

@@ -1,0 +1,1335 @@
+{
+  "schemaVersion": 1,
+  "scope": "Visible explicit required integration-check selection; inert saved order/current logical eligibility and exact original request recovery. No execution/Apply/consent/qualification capability.",
+  "copy": "/tmp/codeswitchos-parallel-20260916-preview/integration-check-selection-desktop",
+  "owned": [
+    {
+      "path": "apps/desktop/src-tauri/src/integration_check_selection.rs",
+      "baseSha256": null,
+      "sha256": "2a00192cd50a49928bfedc2911576a06178442509cbfaa80dc000157429d05d9",
+      "bytes": 30495,
+      "testedSha256": "2a00192cd50a49928bfedc2911576a06178442509cbfaa80dc000157429d05d9",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src-tauri/src/integration_check_selection.rs"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_check_selection_tests.rs",
+      "baseSha256": null,
+      "sha256": "e8cd7fe4009699f64b6c6c2f15aea1d36613da0bdc572c2e901c2fc03e8854c9",
+      "bytes": 44769,
+      "testedSha256": "e8cd7fe4009699f64b6c6c2f15aea1d36613da0bdc572c2e901c2fc03e8854c9",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src-tauri/src/integration_check_selection_tests.rs"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_candidates.rs",
+      "baseSha256": "56f287a70731d0a97d8e2e719881642ea3c59646ed6bc65ae76015762b73dadc",
+      "sha256": "d183ecaae773543ed5f0bb849de1075ac6ae8e77cb2afac7a64cfbca1905e590",
+      "bytes": 36375,
+      "testedSha256": "d183ecaae773543ed5f0bb849de1075ac6ae8e77cb2afac7a64cfbca1905e590",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src-tauri/src/integration_candidates.rs"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "baseSha256": "d97a8a5f777ba6e4ba2ce08bab831d81275a0644c8165e102f438ec685bb9295",
+      "sha256": "70c18474d8bda5ceaa623d18a2b914c4a24efb31d2fe2d50af4fa1b02532ddcc",
+      "bytes": 44184,
+      "testedSha256": "70c18474d8bda5ceaa623d18a2b914c4a24efb31d2fe2d50af4fa1b02532ddcc",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src-tauri/src/lib.rs"
+    },
+    {
+      "path": "apps/desktop/src-tauri/fixtures/integration-check-selection-core-supersession.json",
+      "baseSha256": null,
+      "sha256": "96e567460b821561016fa9841a982d93d400e13394a1f82d63da13cca3581d12",
+      "bytes": 38625,
+      "testedSha256": "96e567460b821561016fa9841a982d93d400e13394a1f82d63da13cca3581d12",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src-tauri/fixtures/integration-check-selection-core-supersession.json"
+    },
+    {
+      "path": "apps/desktop/src-tauri/fixtures/integration-check-selection-core-revocation.json",
+      "baseSha256": null,
+      "sha256": "09c8b703e3d49e9374815211720448cb01ba208d4ce484a40eee3ab3a4461af3",
+      "bytes": 17026,
+      "testedSha256": "09c8b703e3d49e9374815211720448cb01ba208d4ce484a40eee3ab3a4461af3",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src-tauri/fixtures/integration-check-selection-core-revocation.json"
+    },
+    {
+      "path": "packages/shared/src/integration-check-selection.ts",
+      "baseSha256": null,
+      "sha256": "7106e091e1ad7e52850e3ba84ca6bd7899df875db97a5c02aff86d6b5aae12ae",
+      "bytes": 4148,
+      "testedSha256": "7106e091e1ad7e52850e3ba84ca6bd7899df875db97a5c02aff86d6b5aae12ae",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/packages/shared/src/integration-check-selection.ts"
+    },
+    {
+      "path": "packages/shared/src/integration-candidates.ts",
+      "baseSha256": "da5fd7f3873bd2ef063fc45e20875ee35b96123c59412d3443632abece851176",
+      "sha256": "7b97196c3860a444a56142f50edf325b6126611446282ca17e7e4096cbefeb2a",
+      "bytes": 9931,
+      "testedSha256": "7b97196c3860a444a56142f50edf325b6126611446282ca17e7e4096cbefeb2a",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/packages/shared/src/integration-candidates.ts"
+    },
+    {
+      "path": "apps/desktop/src/integration-check-selection-api.ts",
+      "baseSha256": null,
+      "sha256": "80e73aa2ba831989e7877c466b7e940e736367e1c214a92dd418cb4b61cb295d",
+      "bytes": 1010,
+      "testedSha256": "80e73aa2ba831989e7877c466b7e940e736367e1c214a92dd418cb4b61cb295d",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/integration-check-selection-api.ts"
+    },
+    {
+      "path": "apps/desktop/src/integration-check-selection-api.test.ts",
+      "baseSha256": null,
+      "sha256": "7d4efdf27566cd330fa10f316d3f49d1cf9fb79bdea33629c019d145aed0ffc5",
+      "bytes": 3617,
+      "testedSha256": "7d4efdf27566cd330fa10f316d3f49d1cf9fb79bdea33629c019d145aed0ffc5",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/integration-check-selection-api.test.ts"
+    },
+    {
+      "path": "apps/desktop/src/integration-candidates-api.ts",
+      "baseSha256": "13d65631c25fc3fc4533b3990a8136375ce22de65eab56b850a61ff8b6689f71",
+      "sha256": "b59b5b477654cad47ba5752c9b31e168a52edb9ebaf3c21f3d99e025662089e5",
+      "bytes": 1953,
+      "testedSha256": "b59b5b477654cad47ba5752c9b31e168a52edb9ebaf3c21f3d99e025662089e5",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/integration-candidates-api.ts"
+    },
+    {
+      "path": "apps/desktop/src/integration-candidates-api.test.ts",
+      "baseSha256": "85c09ff6f7ec826fb8db1883d5e62128eba83a2c447cf42af42c6f525f1106bf",
+      "sha256": "fe87ba8b3dc5c9231d91790ea0509824f978d5e64cbbc3a4bf64431562398b80",
+      "bytes": 4179,
+      "testedSha256": "fe87ba8b3dc5c9231d91790ea0509824f978d5e64cbbc3a4bf64431562398b80",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/integration-candidates-api.test.ts"
+    },
+    {
+      "path": "apps/desktop/src/IntegrationCheckSelection.tsx",
+      "baseSha256": null,
+      "sha256": "347e77a0690be644ae0d90b0f652a59111eeffaf3c1317e4c9a80734a35cd261",
+      "bytes": 21223,
+      "testedSha256": "347e77a0690be644ae0d90b0f652a59111eeffaf3c1317e4c9a80734a35cd261",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/IntegrationCheckSelection.tsx"
+    },
+    {
+      "path": "apps/desktop/src/IntegrationCheckSelection.test.tsx",
+      "baseSha256": null,
+      "sha256": "f31df183bf799470ca93c5e8079379286c4d1d85376c7b19215f3c103d45ba9b",
+      "bytes": 27860,
+      "testedSha256": "f31df183bf799470ca93c5e8079379286c4d1d85376c7b19215f3c103d45ba9b",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/IntegrationCheckSelection.test.tsx"
+    },
+    {
+      "path": "apps/desktop/src/integration-check-selection-validation.ts",
+      "baseSha256": null,
+      "sha256": "8c93f2f7ca5479684ff74b342e0568a3e2cb127068ab8aaf1bd00ff93cdd9968",
+      "bytes": 14904,
+      "testedSha256": "8c93f2f7ca5479684ff74b342e0568a3e2cb127068ab8aaf1bd00ff93cdd9968",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/integration-check-selection-validation.ts"
+    },
+    {
+      "path": "apps/desktop/src/integration-check-selection-validation.test.ts",
+      "baseSha256": null,
+      "sha256": "57c91fa182babd4cfa37f108202570c2a5ad36e108c071993a26b26f73478942",
+      "bytes": 8470,
+      "testedSha256": "57c91fa182babd4cfa37f108202570c2a5ad36e108c071993a26b26f73478942",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/integration-check-selection-validation.test.ts"
+    },
+    {
+      "path": "apps/desktop/src/integration-check-selection-wire.test.ts",
+      "baseSha256": null,
+      "sha256": "db2001bc41d1e17bf3247b750112420a5045e7350a6d22e31b0bf2c8225e1a8a",
+      "bytes": 3726,
+      "testedSha256": "db2001bc41d1e17bf3247b750112420a5045e7350a6d22e31b0bf2c8225e1a8a",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/integration-check-selection-wire.test.ts"
+    },
+    {
+      "path": "apps/desktop/src/IntegrationCandidates.tsx",
+      "baseSha256": "fbd7027cbd3423011e422235b8005f89c20ce93a9e943423f06251d3408a2475",
+      "sha256": "1b6e9ae0af021e0ab538993a2a284c86c3e7c9e8284f6269754bc389a442c548",
+      "bytes": 21935,
+      "testedSha256": "1b6e9ae0af021e0ab538993a2a284c86c3e7c9e8284f6269754bc389a442c548",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/IntegrationCandidates.tsx"
+    },
+    {
+      "path": "apps/desktop/src/IntegrationCandidates.test.tsx",
+      "baseSha256": "ce3b083d2369e3fd690cbdc965e248c215b78651982e1e0837b7b98a554bbd91",
+      "sha256": "3cefb32fd7e317b0fc5ec8881acab445b917c267f30455b5685d86e8a847ca40",
+      "bytes": 12382,
+      "testedSha256": "3cefb32fd7e317b0fc5ec8881acab445b917c267f30455b5685d86e8a847ca40",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/IntegrationCandidates.test.tsx"
+    },
+    {
+      "path": "docs/integration-check-selection-desktop.md",
+      "baseSha256": null,
+      "sha256": "6468a91949ea3462977f8dbbc66ab5dd5e1de69fffaceecab170116384930326",
+      "bytes": 6889,
+      "testedSha256": "b5fa3e4f7f8c3ee5a6a20513031a4b2399743b900a12c934fec19832a83611f4",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/docs/integration-check-selection-desktop.md"
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/integration-check-selection-desktop-wire.json",
+      "baseSha256": null,
+      "sha256": "0bd62b1f527768159cb21c4a9ce8bcd8d3621769aa8e24331e6a667dd1f8c49e",
+      "bytes": 106851,
+      "testedSha256": "0bd62b1f527768159cb21c4a9ce8bcd8d3621769aa8e24331e6a667dd1f8c49e",
+      "snapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/__fixtures__/integration-check-selection-desktop-wire.json"
+    }
+  ],
+  "finalSourceSnapshot": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917",
+  "nativeFinalCheckpoint": {
+    "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-checkpoint-v3-20260917.json",
+    "sha256": "1f3242dc4ae5bcc2a6890fbd6e6fdce04e6d136ea662fa38c1637fb5acad3650",
+    "bytes": 4553
+  },
+  "frontendFinalCheckpoint": {
+    "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-checkpoint-v2-20260917.json",
+    "sha256": "0dfc1474eee4945d490996811404bb38979bd0c8a31d65a139724316f09ea61b",
+    "bytes": 8624
+  },
+  "nativeAttempts": [
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-attempt1-20260917.json",
+      "sha256": "79ecaaac5a926fc1d84e98844c75f923f8205cd680068ee620f70d1b2d55d8c6",
+      "bytes": 140248
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-attempt2-20260917.json",
+      "sha256": "d1148b77bc19693240eae76ce79eb50b4cfcd6f9121a4374c97943c4302b68fc",
+      "bytes": 130658
+    }
+  ],
+  "frontendAttempts": [
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-attempt1-20260917-result.json",
+      "sha256": "bf6d3752c7ae535d7291fcb9155e765dcb285c2e3e4d618ab2fb2f8d9689f04e",
+      "bytes": 245749
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-attempt2-20260917-result.json",
+      "sha256": "3e28eed1f4e811e5fde1b31d631070f960aab9de53a73499dfdd102fb4441bc8",
+      "bytes": 235785
+    }
+  ],
+  "results": {
+    "nativeUniquePasses": 38,
+    "newNativeFinalSourcePasses": 15,
+    "carriedExistingCandidatePasses": 23,
+    "nativePassingExecutions": 53,
+    "frontendUniquePasses": 68,
+    "totalDistinctNativeAndFrontend": 106,
+    "strictDesktopAllTargetsAllFeatures": true,
+    "wholeCopyFmt": true,
+    "typescript": true,
+    "allHandlesTerminal": true,
+    "nativeInputCount": 474,
+    "frontendInputCount": 914,
+    "inputsUnchangedWithinEachAttempt": true,
+    "nativePassedNames": [
+      "integration_candidates::check_selection::tests::check_selection_desktop_abandoned_await_keeps_permit_app_lock_through_panic",
+      "integration_candidates::check_selection::tests::check_selection_desktop_absent_lookup_cannot_settle_new_same_command",
+      "integration_candidates::check_selection::tests::check_selection_desktop_active_lookup_is_local_and_rejects_changed_request",
+      "integration_candidates::check_selection::tests::check_selection_desktop_actual_core_wire_and_native_journey_export",
+      "integration_candidates::check_selection::tests::check_selection_desktop_actual_save_ack_recovery_order_and_supersession",
+      "integration_candidates::check_selection::tests::check_selection_desktop_bounds_reject_unsafe_numbers_and_preserve_opaque_strings",
+      "integration_candidates::check_selection::tests::check_selection_desktop_context_authenticates_original_candidate_even_without_selection",
+      "integration_candidates::check_selection::tests::check_selection_desktop_context_changes_detect_catalog_and_saved_head_drift",
+      "integration_candidates::check_selection::tests::check_selection_desktop_exact_old_receipt_survives_disabled_catalog",
+      "integration_candidates::check_selection::tests::check_selection_desktop_retired_read_identity_budget_refuses_without_eviction",
+      "integration_candidates::check_selection::tests::check_selection_desktop_retired_read_recovers_only_finished_original_identity",
+      "integration_candidates::check_selection::tests::check_selection_desktop_shutdown_after_entry_allows_original_atomic_ack",
+      "integration_candidates::check_selection::tests::check_selection_desktop_shutdown_before_entry_keeps_authenticated_absence",
+      "integration_candidates::check_selection::tests::check_selection_desktop_strict_request_identity_and_pin_bounds",
+      "integration_candidates::check_selection::tests::check_selection_desktop_terminal_lookup_cannot_settle_completed_retry",
+      "integration_candidates::tests::abandoned_destination_await_keeps_actual_worker_reservations_until_exit",
+      "integration_candidates::tests::actual_core_request_roundtrips_through_native_ipc_without_relabeling",
+      "integration_candidates::tests::actual_destination_wire_requests_bind_native_pages_to_the_original_candidate",
+      "integration_candidates::tests::completed_owner_can_never_be_restarted_by_retry",
+      "integration_candidates::tests::destination_cannot_displace_original_creation_or_another_in_progress_read",
+      "integration_candidates::tests::destination_ipc_never_accepts_a_renderer_path_or_duplicate_identity",
+      "integration_candidates::tests::destination_page_requires_candidate_merge_and_observation_identity",
+      "integration_candidates::tests::destination_shutdown_reaches_the_original_in_progress_observation",
+      "integration_candidates::tests::destination_stop_after_terminal_read_does_not_create_a_sample",
+      "integration_candidates::tests::destination_stop_bypasses_read_and_sample_locks_and_uses_exact_original_token",
+      "integration_candidates::tests::destination_stop_is_registered_before_background_work_can_begin",
+      "integration_candidates::tests::duplicate_inspection_identity_fields_are_rejected",
+      "integration_candidates::tests::flat_inspection_request_accepts_only_exact_identity_and_page_fields",
+      "integration_candidates::tests::inspection_cannot_displace_an_unresolved_creation",
+      "integration_candidates::tests::inspection_is_single_flight_and_shutdown_cancels_construction_token",
+      "integration_candidates::tests::metadata_counting_rejects_oversized_and_escaped_input_without_payload_buffer",
+      "integration_candidates::tests::native_saved_summary_keeps_actual_core_receipt_and_remains_inert",
+      "integration_candidates::tests::original_request_is_retained_under_originating_project",
+      "integration_candidates::tests::read_lane_releases_after_error_without_buffering_requests",
+      "integration_candidates::tests::retry_requires_the_exact_retained_request_and_one_pending_ack",
+      "integration_candidates::tests::shutdown_stops_all_original_tokens_and_does_not_clear_retained_summaries",
+      "integration_candidates::tests::stop_reaches_original_token_even_when_retry_mailbox_is_full",
+      "integration_candidates::tests::stop_then_finish_is_terminal_without_claiming_saved_result"
+    ],
+    "frontendPassedNames": [
+      "actual Rust required-check selection wire consumes actual native context save lookup eligibility and terminal retired read output",
+      "actual Rust required-check selection wire keeps superseded and revoked historical order distinct from current eligibility",
+      "actual Rust required-check selection wire preserves both original raw producer files byte-for-byte with separate provenance",
+      "candidate IPC adapter browser preview rejects without inventing candidate history",
+      "candidate IPC adapter includes explicit required-check routes without issuing calls at factory creation",
+      "candidate IPC adapter keeps destination observation, frozen recovery, paging and Stop explicit",
+      "candidate IPC adapter keeps read requests separate from creation and provider effects",
+      "candidate IPC adapter maps explicit requests unchanged and never creates an implicit command",
+      "explicit immutable candidate journey Stop remains available while receipt lookup is in flight",
+      "explicit immutable candidate journey announces a background completion without moving keyboard focus",
+      "explicit immutable candidate journey cannot retire an absent receipt while the original operation remains retained",
+      "explicit immutable candidate journey discards a read completed after project navigation",
+      "explicit immutable candidate journey does no automatic read, creation or native fallback in browser preview",
+      "explicit immutable candidate journey embeds required checks with no default candidate or automatic selection request",
+      "explicit immutable candidate journey reads saved history and exact clean file sides without creating a new candidate",
+      "explicit immutable candidate journey requires two explicit saved versions and submits the older exact pins",
+      "explicit immutable candidate journey retains uncertain creation across navigation and recovers only the originating command",
+      "explicit immutable candidate journey returns keyboard focus only when the user retires a completed request",
+      "explicit immutable candidate journey same-command pending save retries preserve both selected versions",
+      "explicit immutable candidate journey shows conflicts without a partial merged tree or automatic approval",
+      "required-check IPC adapter browser preview rejects every operation without synthetic selection history",
+      "required-check IPC adapter factory extension composes selection with existing candidate and review routes",
+      "required-check IPC adapter forwards all five exact endpoint requests without new IDs or implicit work",
+      "required-check IPC adapter keeps both tagged status identities exact and exposes no cancellation or execution method",
+      "required-check selection controller a changed same-ID response is rejected without losing the original read",
+      "required-check selection controller a failed primary read status leaves its pending retry independent",
+      "required-check selection controller a failed read-status retry leaves the original pending status independent",
+      "required-check selection controller a rejected lookup retry cannot discard the unresolved primary",
+      "required-check selection controller a rejected primary lookup does not settle the unresolved recovery slot",
+      "required-check selection controller browser preview offers no fake readiness or provider fallback",
+      "required-check selection controller creation ownership blocks new context work without clearing retained historical details",
+      "required-check selection controller displays full approved definitions and keeps execution and Apply unavailable",
+      "required-check selection controller does no initial read or automatic save and starts without a default candidate",
+      "required-check selection controller does not settle a never-ending original save from an unseen or running lookup",
+      "required-check selection controller ignores an old terminal absence sampled during retry even when the retry reply rejects",
+      "required-check selection controller late original context success cannot overwrite a newer explicit read",
+      "required-check selection controller late original failure and finally cannot alter a new pending read",
+      "required-check selection controller late original success cannot regress recovered completion or the next read",
+      "required-check selection controller late status failure and finally cannot release a newer explicit read",
+      "required-check selection controller missing read status never retires an unresolved original call",
+      "required-check selection controller navigation and remount retain original save identity without starting another request",
+      "required-check selection controller permits one independent receipt retry when the first lookup never settles",
+      "required-check selection controller recovers a never-settling context call through terminal expired-cache status",
+      "required-check selection controller recovers a terminal save while the original promise never settles",
+      "required-check selection controller recovers the original read identity after navigation and remount",
+      "required-check selection controller rejects first recovered receipt with reordered definitions and exact request pins",
+      "required-check selection controller rejects first saved receipt with changed full definitions despite matching request pins",
+      "required-check selection controller requires a fresh explicit context load after project revision changes",
+      "required-check selection controller requires at least one check and permits explicit remove before saving",
+      "required-check selection controller retains the exact command and ordered definitions after a rejected save reply",
+      "required-check selection controller retired status retains already received history and never invents eligibility",
+      "required-check selection controller same-read status retry is independent and bounded to two pending calls",
+      "required-check selection controller saves the explicit reordered full list with distinct selection and team revisions",
+      "required-check selection controller unavailable eligibility leaves the saved historical order intact",
+      "strict required-check metadata validation accepts terminal retired identity only at revision three with no result",
+      "strict required-check metadata validation accepts the actual native request, saved receipt, context and eligibility shapes",
+      "strict required-check metadata validation authenticates candidate payload and original request in a context response",
+      "strict required-check metadata validation distinguishes required-list revision from the nested original team selection revision",
+      "strict required-check metadata validation local monotonic revisions ignore older status and reject equal-revision mutations",
+      "strict required-check metadata validation rejects Worker definitions or missing exact User approval provenance",
+      "strict required-check metadata validation rejects context catalog, project and scope revision mismatches",
+      "strict required-check metadata validation rejects invented execution availability at every authority-neutral level",
+      "strict required-check metadata validation rejects mismatched immutable request, project, candidate and command bindings",
+      "strict required-check metadata validation rejects saved-with-null, running-with-receipt and unseen-with-operation states",
+      "strict required-check metadata validation rejects unsafe integers and an unrepresentable next selection revision",
+      "strict required-check metadata validation requires exact tagged read identity and exact eligibility binding",
+      "strict required-check metadata validation requires nullable fields explicitly and rejects unknown output fields",
+      "strict required-check metadata validation requires one to thirty-two unique ordered checks from one catalog revision"
+    ]
+  },
+  "preservedFailures": [
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-attempt1-20260917.json",
+        "sha256": "79ecaaac5a926fc1d84e98844c75f923f8205cd680068ee620f70d1b2d55d8c6",
+        "bytes": 140248
+      },
+      "stage": "strict",
+      "result": "Only large_enum_variant at context request; first38 functionals passed; Box variant+two constructors corrected without lint suppression; affected15 rerun."
+    },
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-attempt1-20260917-result.json",
+        "sha256": "bf6d3752c7ae535d7291fcb9155e765dcb285c2e3e4d618ab2fb2f8d9689f04e",
+        "bytes": 245749
+      },
+      "stage": "typescript",
+      "result": "Two test-fixture type errors;68 Vitest cases passed. Exactly two erased type assertions; TypeScript-only retry passed with runtime/assertions/wire unchanged."
+    }
+  ],
+  "wireProvenance": {
+    "path": "/tmp/codeswitchos-integration-check-selection-desktop-wire-provenance-final-20260917.json",
+    "sha256": "3203f0d4034ee06e1499b8c66e143c0449bc120deeb6ef35371a34c850e6c115",
+    "bytes": 1923
+  },
+  "sourcePhaseNotes": [
+    "Original native15+candidate23 passed before Box indirection. Final new15 and strict/fmt passed after it. Full original-core mapping/provenance equality asserted across actual Rust outputs; each fresh encrypted journey has new IDs.",
+    "Frontend68 passed before two erased test-only assertions; final tsc passed after them. JSON bytes, runtime source and assertions unchanged.",
+    "Final paragraph in owned doc records completed frontend evidence; its tested hash and exact final delta are retained. CORE119 verification is borrowed provenance and not counted in this desktop component."
+  ],
+  "postVerificationDocOnly": {
+    "path": "docs/integration-check-selection-desktop.md",
+    "patch": {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-doc-20260917.patch",
+      "sha256": "ecfdb20b3b93b321f9ffbd788c14d32560c5a28a446ea4be468624fdeb2282f6",
+      "bytes": 2747
+    },
+    "testedSha256": "b5fa3e4f7f8c3ee5a6a20513031a4b2399743b900a12c934fec19832a83611f4",
+    "finalSha256": "6468a91949ea3462977f8dbbc66ab5dd5e1de69fffaceecab170116384930326"
+  },
+  "terminalToolSessions": [
+    {
+      "session": 32575,
+      "exitCode": 101,
+      "phase": "native attempt1"
+    },
+    {
+      "session": 57190,
+      "exitCode": 0,
+      "phase": "native attempt2"
+    },
+    {
+      "session": 38624,
+      "exitCode": 2,
+      "phase": "frontend attempt1"
+    },
+    {
+      "session": 47300,
+      "exitCode": 0,
+      "phase": "frontend TypeScript-only attempt2"
+    }
+  ],
+  "historicalReviewDeltaRetention": {
+    "path": "/tmp/codeswitchos-integration-check-selection-desktop-review-delta-retention-20260917.json",
+    "sha256": "3233d846092e5d03230d5cdf2c9bf979ea07ee5a435eb6713b42d259178b6281",
+    "bytes": 1394
+  },
+  "evidenceArtifacts": [
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-review-delta-retention-20260917.json",
+      "sha256": "3233d846092e5d03230d5cdf2c9bf979ea07ee5a435eb6713b42d259178b6281",
+      "bytes": 1394
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-production-v2-v3-retained-20260917.patch",
+      "sha256": "dd2e6502bc48c8a34c815e4b943b8310fde82a285700e2bdf3840995efddcd55",
+      "bytes": 5559
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v1-v2-retained-20260917.patch",
+      "sha256": "e63489246d28f90261702429f67f6ceb8931b1b416de9eeaf3c4618512dddd7a",
+      "bytes": 14519
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-checkpoint-v2-20260917.json",
+      "sha256": "0dfc1474eee4945d490996811404bb38979bd0c8a31d65a139724316f09ea61b",
+      "bytes": 8624
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src-tauri/src/integration_check_selection.rs",
+      "sha256": "2a00192cd50a49928bfedc2911576a06178442509cbfaa80dc000157429d05d9",
+      "bytes": 30495
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src-tauri/src/integration_check_selection_tests.rs",
+      "sha256": "e8cd7fe4009699f64b6c6c2f15aea1d36613da0bdc572c2e901c2fc03e8854c9",
+      "bytes": 44769
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src-tauri/src/integration_candidates.rs",
+      "sha256": "d183ecaae773543ed5f0bb849de1075ac6ae8e77cb2afac7a64cfbca1905e590",
+      "bytes": 36375
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "70c18474d8bda5ceaa623d18a2b914c4a24efb31d2fe2d50af4fa1b02532ddcc",
+      "bytes": 44184
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src-tauri/fixtures/integration-check-selection-core-supersession.json",
+      "sha256": "96e567460b821561016fa9841a982d93d400e13394a1f82d63da13cca3581d12",
+      "bytes": 38625
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src-tauri/fixtures/integration-check-selection-core-revocation.json",
+      "sha256": "09c8b703e3d49e9374815211720448cb01ba208d4ce484a40eee3ab3a4461af3",
+      "bytes": 17026
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/packages/shared/src/integration-check-selection.ts",
+      "sha256": "7106e091e1ad7e52850e3ba84ca6bd7899df875db97a5c02aff86d6b5aae12ae",
+      "bytes": 4148
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/packages/shared/src/integration-candidates.ts",
+      "sha256": "7b97196c3860a444a56142f50edf325b6126611446282ca17e7e4096cbefeb2a",
+      "bytes": 9931
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src/integration-check-selection-api.ts",
+      "sha256": "80e73aa2ba831989e7877c466b7e940e736367e1c214a92dd418cb4b61cb295d",
+      "bytes": 1010
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src/integration-check-selection-api.test.ts",
+      "sha256": "7d4efdf27566cd330fa10f316d3f49d1cf9fb79bdea33629c019d145aed0ffc5",
+      "bytes": 3617
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src/integration-candidates-api.ts",
+      "sha256": "b59b5b477654cad47ba5752c9b31e168a52edb9ebaf3c21f3d99e025662089e5",
+      "bytes": 1953
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src/integration-candidates-api.test.ts",
+      "sha256": "fe87ba8b3dc5c9231d91790ea0509824f978d5e64cbbc3a4bf64431562398b80",
+      "bytes": 4179
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src/IntegrationCheckSelection.tsx",
+      "sha256": "347e77a0690be644ae0d90b0f652a59111eeffaf3c1317e4c9a80734a35cd261",
+      "bytes": 21223
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src/IntegrationCheckSelection.test.tsx",
+      "sha256": "f31df183bf799470ca93c5e8079379286c4d1d85376c7b19215f3c103d45ba9b",
+      "bytes": 27860
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src/integration-check-selection-validation.ts",
+      "sha256": "8c93f2f7ca5479684ff74b342e0568a3e2cb127068ab8aaf1bd00ff93cdd9968",
+      "bytes": 14904
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src/integration-check-selection-validation.test.ts",
+      "sha256": "57c91fa182babd4cfa37f108202570c2a5ad36e108c071993a26b26f73478942",
+      "bytes": 8470
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src/integration-check-selection-wire.test.ts",
+      "sha256": "db2001bc41d1e17bf3247b750112420a5045e7350a6d22e31b0bf2c8225e1a8a",
+      "bytes": 3726
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src/IntegrationCandidates.tsx",
+      "sha256": "1b6e9ae0af021e0ab538993a2a284c86c3e7c9e8284f6269754bc389a442c548",
+      "bytes": 21935
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src/IntegrationCandidates.test.tsx",
+      "sha256": "3cefb32fd7e317b0fc5ec8881acab445b917c267f30455b5685d86e8a847ca40",
+      "bytes": 12382
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/docs/integration-check-selection-desktop.md",
+      "sha256": "b5fa3e4f7f8c3ee5a6a20513031a4b2399743b900a12c934fec19832a83611f4",
+      "bytes": 6424
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v2-source-20260917/apps/desktop/src/__fixtures__/integration-check-selection-desktop-wire.json",
+      "sha256": "0bd62b1f527768159cb21c4a9ce8bcd8d3621769aa8e24331e6a667dd1f8c49e",
+      "bytes": 106851
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-inputs-v2-20260917.json",
+      "sha256": "0c91d9f150913f68b0732cc0685e83e8f2fed390078a0b86c6006ad51143dd21",
+      "bytes": 113365
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-plan-v1-20260917.json",
+      "sha256": "34114a1ee33a8b7b6cdeadf2cde038cfc02c2483038d6801fd0f1a26089d5bcb",
+      "bytes": 8593
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-driver-v2-20260917.py",
+      "sha256": "eec554876035a274c4d03147cfcc21d9641604f99e79f064a9e82e43ab5b007a",
+      "bytes": 5047
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-dependencies-20260917.json",
+      "sha256": "92a03b92b97f0be0636b990c5605fdd448c5af2569a88f7878283c9933cfc97d",
+      "bytes": 5670
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-wire-provenance-final-20260917.json",
+      "sha256": "3203f0d4034ee06e1499b8c66e143c0449bc120deeb6ef35371a34c850e6c115",
+      "bytes": 1923
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-attempt2-20260917.json",
+      "sha256": "d1148b77bc19693240eae76ce79eb50b4cfcd6f9121a4374c97943c4302b68fc",
+      "bytes": 130658
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-attempt2-20260917-check-selection.log",
+      "sha256": "93fd96cbc671fd471a0ce986d3c74585c14bf99a3e2b3771792488f5d9b225ad",
+      "bytes": 2677
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-attempt2-20260917-strict.log",
+      "sha256": "d698f6ea814e959e9a7a027d39cd5ccccd672bd534b69492ca351c83a46c4a13",
+      "bytes": 442
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-attempt2-20260917-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-checkpoint-v3-20260917.json",
+      "sha256": "1f3242dc4ae5bcc2a6890fbd6e6fdce04e6d136ea662fa38c1637fb5acad3650",
+      "bytes": 4553
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v3-source-20260917/apps/desktop/src-tauri/src/integration_check_selection.rs",
+      "sha256": "2a00192cd50a49928bfedc2911576a06178442509cbfaa80dc000157429d05d9",
+      "bytes": 30495
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v3-source-20260917/apps/desktop/src-tauri/src/integration_check_selection_tests.rs",
+      "sha256": "e8cd7fe4009699f64b6c6c2f15aea1d36613da0bdc572c2e901c2fc03e8854c9",
+      "bytes": 44769
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v3-source-20260917/apps/desktop/src-tauri/src/integration_candidates.rs",
+      "sha256": "d183ecaae773543ed5f0bb849de1075ac6ae8e77cb2afac7a64cfbca1905e590",
+      "bytes": 36375
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v3-source-20260917/apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "70c18474d8bda5ceaa623d18a2b914c4a24efb31d2fe2d50af4fa1b02532ddcc",
+      "bytes": 44184
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v3-source-20260917/apps/desktop/src-tauri/fixtures/integration-check-selection-core-supersession.json",
+      "sha256": "96e567460b821561016fa9841a982d93d400e13394a1f82d63da13cca3581d12",
+      "bytes": 38625
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v3-source-20260917/apps/desktop/src-tauri/fixtures/integration-check-selection-core-revocation.json",
+      "sha256": "09c8b703e3d49e9374815211720448cb01ba208d4ce484a40eee3ab3a4461af3",
+      "bytes": 17026
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-driver-v2-20260917.py",
+      "sha256": "ce021cbb1eb9ce041945a5fb60bc538d83bf73444fac8a0f30d678930677fb6f",
+      "bytes": 6031
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-inputs-v3-20260917.json",
+      "sha256": "bedb5265b468faa2e0e2635cbb485dd559c56e7571ba6a55ad94a5f8987aeb05",
+      "bytes": 113039
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-plan-v3-20260917.json",
+      "sha256": "54aaaa948a34828bfb0827d2f23b709073a58ac6d258c648a1b601823ed9cc00",
+      "bytes": 3404
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-attempt1-20260917.json",
+      "sha256": "79ecaaac5a926fc1d84e98844c75f923f8205cd680068ee620f70d1b2d55d8c6",
+      "bytes": 140248
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-attempt1-20260917-clean-host.log",
+      "sha256": "33c9a965a61c879f32ee8aa8cf7ec28880475a26d77f66b4462cbddce6cfcc19",
+      "bytes": 37
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-attempt1-20260917-clean-arm64-helper.log",
+      "sha256": "8b47c4041d19bc67082470c7f1990e097d5fac725ac6cea58acc54d12b502708",
+      "bytes": 37
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-attempt1-20260917-check-selection.log",
+      "sha256": "7f8f81fc73bed386a7b5c996194edc809d271a8064d9bb9b6c89f4d4a64e30cd",
+      "bytes": 3703
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-attempt1-20260917-candidates.log",
+      "sha256": "9c8c9073384cb96e580d3ce2a953a6bf6813099f1cdc33b824d171e581e18e9d",
+      "bytes": 3147
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-attempt1-20260917-strict.log",
+      "sha256": "f3a8d8d68f55a0c20c5aa22cc80f6a3c3fc2547f106a848a1a08c40e2a9915a9",
+      "bytes": 2385
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-checkpoint-v2-20260917.json",
+      "sha256": "be9ebc079335315af27fcbdf192452c3ed1c6a2b56d5bfba70756e442a42be84",
+      "bytes": 4055
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v2-source-20260917/apps/desktop/src-tauri/src/integration_check_selection.rs",
+      "sha256": "6689d7b40eb8484487a85f3a245c963ef3d3c7320a6bf349971356244b772cec",
+      "bytes": 30480
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v2-source-20260917/apps/desktop/src-tauri/src/integration_check_selection_tests.rs",
+      "sha256": "0419d6857ce1b1a615b2a11eb0c6594fa8f1e22dcbead48a0fbd2c18987d39a1",
+      "bytes": 44759
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v2-source-20260917/apps/desktop/src-tauri/src/integration_candidates.rs",
+      "sha256": "d183ecaae773543ed5f0bb849de1075ac6ae8e77cb2afac7a64cfbca1905e590",
+      "bytes": 36375
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v2-source-20260917/apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "70c18474d8bda5ceaa623d18a2b914c4a24efb31d2fe2d50af4fa1b02532ddcc",
+      "bytes": 44184
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v2-source-20260917/apps/desktop/src-tauri/fixtures/integration-check-selection-core-supersession.json",
+      "sha256": "96e567460b821561016fa9841a982d93d400e13394a1f82d63da13cca3581d12",
+      "bytes": 38625
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v2-source-20260917/apps/desktop/src-tauri/fixtures/integration-check-selection-core-revocation.json",
+      "sha256": "09c8b703e3d49e9374815211720448cb01ba208d4ce484a40eee3ab3a4461af3",
+      "bytes": 17026
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-driver-v1-20260917.py",
+      "sha256": "d75e99a0172e581dc0e3e47d6a8ed6fe473f4b768eb4b3e75033fabac84c88a3",
+      "bytes": 5419
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-inputs-v2-20260917.json",
+      "sha256": "0897fbe9d1714852a769c09fa2a25fd108825964abb420ce7ab5b8567fe469c9",
+      "bytes": 113039
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-plan-v1-20260917.json",
+      "sha256": "875cd61859ff68a9cb5a316b98406e291defa5f81a9458cebdb86c7a11e9088f",
+      "bytes": 6463
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-core-overlay-v1-20260917.json",
+      "sha256": "a5080eef52020bedaf9740616ea219d40988ed190a6ce3f831dd40ba49e0783b",
+      "bytes": 1518
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-production-v2-20260917.json",
+      "sha256": "4867b27d80df5b19261955b44deebee085baf47f471dc775b87324141e811aa0",
+      "bytes": 1939
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-core-overlay-final-20260917.json",
+      "sha256": "c52671b5ad899188b946b71a6a0c4e960e94da9ee96872d7ba99b529d20f44d5",
+      "bytes": 2576
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-handoff-20260917.json",
+      "sha256": "65a34a58ff0396c9001c0e83e9e90a5b13c4209117a93beaef56a7cb070c037c",
+      "bytes": 49603
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-main-integration-20260917.json",
+      "sha256": "ecce17216b71be8d221148cdd8b4d35944d488fb59e4d701cad7bf9369cb8650",
+      "bytes": 4738
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-core-wire-provenance-v1-20260917.json",
+      "sha256": "bb8678c5d0525d4865af7028c8b30dbba823436fc25b17d7a7fcb34482dcfc9a",
+      "bytes": 1652
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt1-20260917.json",
+      "sha256": "33e087b0db309ab7a33137c443238f2c460db8efc07761f44ede7817a96abc88",
+      "bytes": 18544
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-verify-attempt1-20260917-required-selection.log",
+      "sha256": "58a686669cd762a7ab051849682f32ee63481bb971e3008c30f41ce2a2e226fe",
+      "bytes": 4681
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-checkpoint-v3-20260917.json",
+      "sha256": "fefe87ef3aa8af3fc800fbc0d160ee1274e504c6547ea89be0863fdb772df457",
+      "bytes": 4847
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-public-import-20260917.patch",
+      "sha256": "bc76ff16797cd3239ce3fdcdb601a4d30ec9a4332003d130b3569f6b8a797e0b",
+      "bytes": 638
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-checkpoint-v1-20260917.json",
+      "sha256": "3fef289b1879c9e652164507dd9d1b820390d0b85d74b3a359e1372d78f6e5ba",
+      "bytes": 3409
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v1-source-20260917/apps/desktop/src-tauri/src/integration_check_selection.rs",
+      "sha256": "6689d7b40eb8484487a85f3a245c963ef3d3c7320a6bf349971356244b772cec",
+      "bytes": 30480
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v1-source-20260917/apps/desktop/src-tauri/src/integration_check_selection_tests.rs",
+      "sha256": "20be231f1d013dda7b480bcfb4050037bf24bc5fb0cfcd21b8253bdc6923e35c",
+      "bytes": 44418
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v1-source-20260917/apps/desktop/src-tauri/src/integration_candidates.rs",
+      "sha256": "d183ecaae773543ed5f0bb849de1075ac6ae8e77cb2afac7a64cfbca1905e590",
+      "bytes": 36375
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v1-source-20260917/apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "70c18474d8bda5ceaa623d18a2b914c4a24efb31d2fe2d50af4fa1b02532ddcc",
+      "bytes": 44184
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v1-source-20260917/apps/desktop/src-tauri/fixtures/integration-check-selection-core-supersession.json",
+      "sha256": "96e567460b821561016fa9841a982d93d400e13394a1f82d63da13cca3581d12",
+      "bytes": 38625
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v1-source-20260917/apps/desktop/src-tauri/fixtures/integration-check-selection-core-revocation.json",
+      "sha256": "09c8b703e3d49e9374815211720448cb01ba208d4ce484a40eee3ab3a4461af3",
+      "bytes": 17026
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-inputs-v1-20260917.json",
+      "sha256": "9cfc41916dc2300e80e0de46ac95051992574cb92012fcdd9d5804c56741c557",
+      "bytes": 112903
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-saved-absence-test-20260917.patch",
+      "sha256": "408324790e3a3f9c927e208cde3f25793912eda3d096212ec44b677bd7fff331",
+      "bytes": 596
+    },
+    {
+      "path": "/tmp/codeswitchos-parallel-20260916-preview/integration-check-selection-desktop/apps/desktop/src-tauri/binaries/codeswitch-runner-sidecar-aarch64-apple-darwin",
+      "sha256": "d4b042101ea8ef95a06abb3db40ff89deebb0d9aaa5ae9217c3ded6cf31887c6",
+      "bytes": 2976112
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-attempt1-20260917.wire.json",
+      "sha256": "193ee6be5b258d31258b63457575bd28fa74cdcdeca19aafa69fdcc9a1fb3af2",
+      "bytes": 106851
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v2-v3-20260917.patch",
+      "sha256": "75fea466c5c216fda0a0b00b301c1d0379e5994cbfd76ecf3c874e532a3145e1",
+      "bytes": 1627
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-attempt2-20260917.wire.json",
+      "sha256": "0bd62b1f527768159cb21c4a9ce8bcd8d3621769aa8e24331e6a667dd1f8c49e",
+      "bytes": 106851
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-authored-v1-20260917.json",
+      "sha256": "4f546664b961b84ffe9b651b9fbe43d16f2a6f8aed89c615b9ddacda60926b9e",
+      "bytes": 10370
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-authored-v1-source-20260917/packages/shared/src/integration-check-selection.ts",
+      "sha256": "7106e091e1ad7e52850e3ba84ca6bd7899df875db97a5c02aff86d6b5aae12ae",
+      "bytes": 4148
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-authored-v1-source-20260917/packages/shared/src/integration-candidates.ts",
+      "sha256": "7b97196c3860a444a56142f50edf325b6126611446282ca17e7e4096cbefeb2a",
+      "bytes": 9931
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-authored-v1-source-20260917/apps/desktop/src/integration-check-selection-api.ts",
+      "sha256": "80e73aa2ba831989e7877c466b7e940e736367e1c214a92dd418cb4b61cb295d",
+      "bytes": 1010
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-authored-v1-source-20260917/apps/desktop/src/integration-check-selection-api.test.ts",
+      "sha256": "7d4efdf27566cd330fa10f316d3f49d1cf9fb79bdea33629c019d145aed0ffc5",
+      "bytes": 3617
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-authored-v1-source-20260917/apps/desktop/src/integration-candidates-api.ts",
+      "sha256": "b59b5b477654cad47ba5752c9b31e168a52edb9ebaf3c21f3d99e025662089e5",
+      "bytes": 1953
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-authored-v1-source-20260917/apps/desktop/src/integration-candidates-api.test.ts",
+      "sha256": "fe87ba8b3dc5c9231d91790ea0509824f978d5e64cbbc3a4bf64431562398b80",
+      "bytes": 4179
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-authored-v1-source-20260917/apps/desktop/src/IntegrationCheckSelection.tsx",
+      "sha256": "347e77a0690be644ae0d90b0f652a59111eeffaf3c1317e4c9a80734a35cd261",
+      "bytes": 21223
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-authored-v1-source-20260917/apps/desktop/src/IntegrationCheckSelection.test.tsx",
+      "sha256": "dbb717ff541be8306b777f7f0f412807c3497df21bdf0dbcee7177e1cb286d3b",
+      "bytes": 27822
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-authored-v1-source-20260917/apps/desktop/src/integration-check-selection-validation.ts",
+      "sha256": "8c93f2f7ca5479684ff74b342e0568a3e2cb127068ab8aaf1bd00ff93cdd9968",
+      "bytes": 14904
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-authored-v1-source-20260917/apps/desktop/src/integration-check-selection-validation.test.ts",
+      "sha256": "57c91fa182babd4cfa37f108202570c2a5ad36e108c071993a26b26f73478942",
+      "bytes": 8470
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-authored-v1-source-20260917/apps/desktop/src/integration-check-selection-wire.test.ts",
+      "sha256": "db2001bc41d1e17bf3247b750112420a5045e7350a6d22e31b0bf2c8225e1a8a",
+      "bytes": 3726
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-authored-v1-source-20260917/apps/desktop/src/IntegrationCandidates.tsx",
+      "sha256": "1b6e9ae0af021e0ab538993a2a284c86c3e7c9e8284f6269754bc389a442c548",
+      "bytes": 21935
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-authored-v1-source-20260917/apps/desktop/src/IntegrationCandidates.test.tsx",
+      "sha256": "3cefb32fd7e317b0fc5ec8881acab445b917c267f30455b5685d86e8a847ca40",
+      "bytes": 12382
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-authored-v1-source-20260917/docs/integration-check-selection-desktop.md",
+      "sha256": "e652558554e539af85d879b6bdc961884a5872d3ccf54747851db9db0d6b4d3b",
+      "bytes": 5878
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v2-20260917.json",
+      "sha256": "aba054ce41a9fafe29dfa3be150c344ac5cc789f48a99cc11ddaa5b4ddeb071b",
+      "bytes": 2307
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v2-source-20260917/packages/shared/src/integration-check-selection.ts",
+      "sha256": "7106e091e1ad7e52850e3ba84ca6bd7899df875db97a5c02aff86d6b5aae12ae",
+      "bytes": 4148
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v2-source-20260917/packages/shared/src/integration-candidates.ts",
+      "sha256": "7b97196c3860a444a56142f50edf325b6126611446282ca17e7e4096cbefeb2a",
+      "bytes": 9931
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v2-source-20260917/apps/desktop/src/integration-check-selection-api.ts",
+      "sha256": "80e73aa2ba831989e7877c466b7e940e736367e1c214a92dd418cb4b61cb295d",
+      "bytes": 1010
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v2-source-20260917/apps/desktop/src/integration-candidates-api.ts",
+      "sha256": "b59b5b477654cad47ba5752c9b31e168a52edb9ebaf3c21f3d99e025662089e5",
+      "bytes": 1953
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v2-source-20260917/apps/desktop/src/integration-check-selection-validation.ts",
+      "sha256": "8c93f2f7ca5479684ff74b342e0568a3e2cb127068ab8aaf1bd00ff93cdd9968",
+      "bytes": 14904
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v2-source-20260917/apps/desktop/src/IntegrationCheckSelection.tsx",
+      "sha256": "347e77a0690be644ae0d90b0f652a59111eeffaf3c1317e4c9a80734a35cd261",
+      "bytes": 21223
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v2-source-20260917/apps/desktop/src/IntegrationCandidates.tsx",
+      "sha256": "1b6e9ae0af021e0ab538993a2a284c86c3e7c9e8284f6269754bc389a442c548",
+      "bytes": 21935
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-production-v3-20260917.json",
+      "sha256": "062224cf8bfce0d9e4b1f33654e31ed28f00f5838310e74f4e37d1cca5d575f0",
+      "bytes": 2419
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-production-v3-source-20260917/apps/desktop/src-tauri/src/integration_check_selection.rs",
+      "sha256": "bce1ee2243032ed8ecf0312132a7543600cf295086ffab856efb4b6cc37e4942",
+      "bytes": 30399
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-production-v3-source-20260917/apps/desktop/src-tauri/src/integration_candidates.rs",
+      "sha256": "d183ecaae773543ed5f0bb849de1075ac6ae8e77cb2afac7a64cfbca1905e590",
+      "bytes": 36375
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-production-v3-source-20260917/apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "70c18474d8bda5ceaa623d18a2b914c4a24efb31d2fe2d50af4fa1b02532ddcc",
+      "bytes": 44184
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-base-20260917.json",
+      "sha256": "96b0a21846b41c9a931df3cd1f74c63c87a0cf6bb3fd7e12c983086996bace07",
+      "bytes": 110822
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-production-v1-20260917.patch",
+      "sha256": "36556873ee3a44c5dc59fdb616354800cbe36e7a7c830e7b5a67f69bdd571556",
+      "bytes": 31065
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-production-v2-20260917.json",
+      "sha256": "6d9d463eb0d7f36cabf8cdad81d640c40645c3eebd6ce24667ee0c432cad8ed5",
+      "bytes": 2386
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-production-v2-source-20260917/apps/desktop/src-tauri/src/integration_check_selection.rs",
+      "sha256": "da5cd81f3bc793d525c8a730a3f68eb8c3d0008fc13bce01cc93e912625573fa",
+      "bytes": 29785
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-production-v2-source-20260917/apps/desktop/src-tauri/src/integration_candidates.rs",
+      "sha256": "d183ecaae773543ed5f0bb849de1075ac6ae8e77cb2afac7a64cfbca1905e590",
+      "bytes": 36375
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-production-v2-source-20260917/apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "70c18474d8bda5ceaa623d18a2b914c4a24efb31d2fe2d50af4fa1b02532ddcc",
+      "bytes": 44184
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-production-v1-20260917.json",
+      "sha256": "7906bd7a2e9b5d22cecdfe17b4d0a3e50adec0dfef8bfc59108f9661b9d56151",
+      "bytes": 1957
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-production-v1-source-20260917/apps/desktop/src-tauri/src/integration_check_selection.rs",
+      "sha256": "0bb8dcbc799e6868fb2b8590643a49a3c08b88d5114f9a080ba1ed0b7f18d8a7",
+      "bytes": 28250
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-production-v1-source-20260917/apps/desktop/src-tauri/src/integration_candidates.rs",
+      "sha256": "d183ecaae773543ed5f0bb849de1075ac6ae8e77cb2afac7a64cfbca1905e590",
+      "bytes": 36375
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-production-v1-source-20260917/apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "70c18474d8bda5ceaa623d18a2b914c4a24efb31d2fe2d50af4fa1b02532ddcc",
+      "bytes": 44184
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-native-v1-v2-20260917.patch",
+      "sha256": "d22a7447bb718a3fb3f5df8a0ec2198e77b1d19b9961048e31454395c4d64050",
+      "bytes": 4815
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v1-20260917.json",
+      "sha256": "64c38878341136a32d3b2d1f89d5a579d52dcd5eb67ebe3102f99dab758ca59f",
+      "bytes": 1721
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v1-source-20260917/packages/shared/src/integration-check-selection.ts",
+      "sha256": "7106e091e1ad7e52850e3ba84ca6bd7899df875db97a5c02aff86d6b5aae12ae",
+      "bytes": 4148
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v1-source-20260917/packages/shared/src/integration-candidates.ts",
+      "sha256": "7b97196c3860a444a56142f50edf325b6126611446282ca17e7e4096cbefeb2a",
+      "bytes": 9931
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v1-source-20260917/apps/desktop/src/integration-check-selection-api.ts",
+      "sha256": "80e73aa2ba831989e7877c466b7e940e736367e1c214a92dd418cb4b61cb295d",
+      "bytes": 1010
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v1-source-20260917/apps/desktop/src/integration-candidates-api.ts",
+      "sha256": "b59b5b477654cad47ba5752c9b31e168a52edb9ebaf3c21f3d99e025662089e5",
+      "bytes": 1953
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v1-source-20260917/apps/desktop/src/integration-check-selection-validation.ts",
+      "sha256": "8c93f2f7ca5479684ff74b342e0568a3e2cb127068ab8aaf1bd00ff93cdd9968",
+      "bytes": 14904
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v1-source-20260917/apps/desktop/src/IntegrationCheckSelection.tsx",
+      "sha256": "b3950f2f34990591f5d07478a77c9fccaad5f027c026426029e6523e1b5a329c",
+      "bytes": 20705
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-production-v1-source-20260917/apps/desktop/src/IntegrationCandidates.tsx",
+      "sha256": "1b6e9ae0af021e0ab538993a2a284c86c3e7c9e8284f6269754bc389a442c548",
+      "bytes": 21935
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-sync-status-overlay-20260917.json",
+      "sha256": "b3357e0e2ab4652fb8db298c997bbbf0680e0106db0a9305e1e30248ab341f0a",
+      "bytes": 801
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-doc-native-evidence-20260917.patch",
+      "sha256": "ce2951f4b4579865cb0085cafa1e3e409a8ca27088f144e9c6d3ee8a6d3ad8a9",
+      "bytes": 2489
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-checkpoint-v1-20260917.json",
+      "sha256": "087e60bc834cac751b53d0671530071195c1fdd24ea7fb64cba8d7f31fc6429f",
+      "bytes": 7943
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src-tauri/src/integration_check_selection.rs",
+      "sha256": "2a00192cd50a49928bfedc2911576a06178442509cbfaa80dc000157429d05d9",
+      "bytes": 30495
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src-tauri/src/integration_check_selection_tests.rs",
+      "sha256": "e8cd7fe4009699f64b6c6c2f15aea1d36613da0bdc572c2e901c2fc03e8854c9",
+      "bytes": 44769
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src-tauri/src/integration_candidates.rs",
+      "sha256": "d183ecaae773543ed5f0bb849de1075ac6ae8e77cb2afac7a64cfbca1905e590",
+      "bytes": 36375
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "70c18474d8bda5ceaa623d18a2b914c4a24efb31d2fe2d50af4fa1b02532ddcc",
+      "bytes": 44184
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src-tauri/fixtures/integration-check-selection-core-supersession.json",
+      "sha256": "96e567460b821561016fa9841a982d93d400e13394a1f82d63da13cca3581d12",
+      "bytes": 38625
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src-tauri/fixtures/integration-check-selection-core-revocation.json",
+      "sha256": "09c8b703e3d49e9374815211720448cb01ba208d4ce484a40eee3ab3a4461af3",
+      "bytes": 17026
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/packages/shared/src/integration-check-selection.ts",
+      "sha256": "7106e091e1ad7e52850e3ba84ca6bd7899df875db97a5c02aff86d6b5aae12ae",
+      "bytes": 4148
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/packages/shared/src/integration-candidates.ts",
+      "sha256": "7b97196c3860a444a56142f50edf325b6126611446282ca17e7e4096cbefeb2a",
+      "bytes": 9931
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src/integration-check-selection-api.ts",
+      "sha256": "80e73aa2ba831989e7877c466b7e940e736367e1c214a92dd418cb4b61cb295d",
+      "bytes": 1010
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src/integration-check-selection-api.test.ts",
+      "sha256": "7d4efdf27566cd330fa10f316d3f49d1cf9fb79bdea33629c019d145aed0ffc5",
+      "bytes": 3617
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src/integration-candidates-api.ts",
+      "sha256": "b59b5b477654cad47ba5752c9b31e168a52edb9ebaf3c21f3d99e025662089e5",
+      "bytes": 1953
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src/integration-candidates-api.test.ts",
+      "sha256": "fe87ba8b3dc5c9231d91790ea0509824f978d5e64cbbc3a4bf64431562398b80",
+      "bytes": 4179
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src/IntegrationCheckSelection.tsx",
+      "sha256": "347e77a0690be644ae0d90b0f652a59111eeffaf3c1317e4c9a80734a35cd261",
+      "bytes": 21223
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src/IntegrationCheckSelection.test.tsx",
+      "sha256": "dbb717ff541be8306b777f7f0f412807c3497df21bdf0dbcee7177e1cb286d3b",
+      "bytes": 27822
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src/integration-check-selection-validation.ts",
+      "sha256": "8c93f2f7ca5479684ff74b342e0568a3e2cb127068ab8aaf1bd00ff93cdd9968",
+      "bytes": 14904
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src/integration-check-selection-validation.test.ts",
+      "sha256": "57c91fa182babd4cfa37f108202570c2a5ad36e108c071993a26b26f73478942",
+      "bytes": 8470
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src/integration-check-selection-wire.test.ts",
+      "sha256": "db2001bc41d1e17bf3247b750112420a5045e7350a6d22e31b0bf2c8225e1a8a",
+      "bytes": 3726
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src/IntegrationCandidates.tsx",
+      "sha256": "1b6e9ae0af021e0ab538993a2a284c86c3e7c9e8284f6269754bc389a442c548",
+      "bytes": 21935
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src/IntegrationCandidates.test.tsx",
+      "sha256": "3cefb32fd7e317b0fc5ec8881acab445b917c267f30455b5685d86e8a847ca40",
+      "bytes": 12382
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/docs/integration-check-selection-desktop.md",
+      "sha256": "b5fa3e4f7f8c3ee5a6a20513031a4b2399743b900a12c934fec19832a83611f4",
+      "bytes": 6424
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-source-20260917/apps/desktop/src/__fixtures__/integration-check-selection-desktop-wire.json",
+      "sha256": "0bd62b1f527768159cb21c4a9ce8bcd8d3621769aa8e24331e6a667dd1f8c49e",
+      "bytes": 106851
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-inputs-v1-20260917.json",
+      "sha256": "a67c4b2fe3b9f59ee2c177a32d956f788a3af902b62faafd6308dcfc1418f91c",
+      "bytes": 113365
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-driver-v1-20260917.py",
+      "sha256": "e32f41e7db383b960956512417d2dc718f21d672240910d6fbf6404ea70441a4",
+      "bytes": 5165
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-v1-v2-20260917.patch",
+      "sha256": "b99e0c8b910b44602c7fe107dfff329055c9ea01a3039bbbe978e5ffff1da017",
+      "bytes": 2146
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-attempt1-20260917-result.json",
+      "sha256": "bf6d3752c7ae535d7291fcb9155e765dcb285c2e3e4d618ab2fb2f8d9689f04e",
+      "bytes": 245749
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-attempt1-20260917-vitest.log",
+      "sha256": "53eede9432e41b122531fca584c044aa56b66905bf5465feb23f67ef99071d00",
+      "bytes": 11640
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-attempt1-20260917-vitest.json",
+      "sha256": "fa485c5e3f0fdcf8de7338d7e30c32fd57869fe8ef4f22c962ee2a0c4717a136",
+      "bytes": 26125
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-attempt1-20260917-typescript.log",
+      "sha256": "464e74c9ef311b4696d1b61c5056d66709640595a6dfe58564b259b270306310",
+      "bytes": 2902
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-attempt2-20260917-result.json",
+      "sha256": "3e28eed1f4e811e5fde1b31d631070f960aab9de53a73499dfdd102fb4441bc8",
+      "bytes": 235785
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-frontend-attempt2-20260917-typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-doc-20260917.patch",
+      "sha256": "ecfdb20b3b93b321f9ffbd788c14d32560c5a28a446ea4be468624fdeb2282f6",
+      "bytes": 2747
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-design-v1-20260917.md",
+      "sha256": "b44ddab3947a129807d62f5f951c59e864325d4cd23da123c30abe76a46d09d9",
+      "bytes": 20195
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src-tauri/src/integration_check_selection.rs",
+      "sha256": "2a00192cd50a49928bfedc2911576a06178442509cbfaa80dc000157429d05d9",
+      "bytes": 30495
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src-tauri/src/integration_check_selection_tests.rs",
+      "sha256": "e8cd7fe4009699f64b6c6c2f15aea1d36613da0bdc572c2e901c2fc03e8854c9",
+      "bytes": 44769
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src-tauri/src/integration_candidates.rs",
+      "sha256": "d183ecaae773543ed5f0bb849de1075ac6ae8e77cb2afac7a64cfbca1905e590",
+      "bytes": 36375
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "70c18474d8bda5ceaa623d18a2b914c4a24efb31d2fe2d50af4fa1b02532ddcc",
+      "bytes": 44184
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src-tauri/fixtures/integration-check-selection-core-supersession.json",
+      "sha256": "96e567460b821561016fa9841a982d93d400e13394a1f82d63da13cca3581d12",
+      "bytes": 38625
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src-tauri/fixtures/integration-check-selection-core-revocation.json",
+      "sha256": "09c8b703e3d49e9374815211720448cb01ba208d4ce484a40eee3ab3a4461af3",
+      "bytes": 17026
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/packages/shared/src/integration-check-selection.ts",
+      "sha256": "7106e091e1ad7e52850e3ba84ca6bd7899df875db97a5c02aff86d6b5aae12ae",
+      "bytes": 4148
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/packages/shared/src/integration-candidates.ts",
+      "sha256": "7b97196c3860a444a56142f50edf325b6126611446282ca17e7e4096cbefeb2a",
+      "bytes": 9931
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/integration-check-selection-api.ts",
+      "sha256": "80e73aa2ba831989e7877c466b7e940e736367e1c214a92dd418cb4b61cb295d",
+      "bytes": 1010
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/integration-check-selection-api.test.ts",
+      "sha256": "7d4efdf27566cd330fa10f316d3f49d1cf9fb79bdea33629c019d145aed0ffc5",
+      "bytes": 3617
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/integration-candidates-api.ts",
+      "sha256": "b59b5b477654cad47ba5752c9b31e168a52edb9ebaf3c21f3d99e025662089e5",
+      "bytes": 1953
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/integration-candidates-api.test.ts",
+      "sha256": "fe87ba8b3dc5c9231d91790ea0509824f978d5e64cbbc3a4bf64431562398b80",
+      "bytes": 4179
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/IntegrationCheckSelection.tsx",
+      "sha256": "347e77a0690be644ae0d90b0f652a59111eeffaf3c1317e4c9a80734a35cd261",
+      "bytes": 21223
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/IntegrationCheckSelection.test.tsx",
+      "sha256": "f31df183bf799470ca93c5e8079379286c4d1d85376c7b19215f3c103d45ba9b",
+      "bytes": 27860
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/integration-check-selection-validation.ts",
+      "sha256": "8c93f2f7ca5479684ff74b342e0568a3e2cb127068ab8aaf1bd00ff93cdd9968",
+      "bytes": 14904
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/integration-check-selection-validation.test.ts",
+      "sha256": "57c91fa182babd4cfa37f108202570c2a5ad36e108c071993a26b26f73478942",
+      "bytes": 8470
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/integration-check-selection-wire.test.ts",
+      "sha256": "db2001bc41d1e17bf3247b750112420a5045e7350a6d22e31b0bf2c8225e1a8a",
+      "bytes": 3726
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/IntegrationCandidates.tsx",
+      "sha256": "1b6e9ae0af021e0ab538993a2a284c86c3e7c9e8284f6269754bc389a442c548",
+      "bytes": 21935
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/IntegrationCandidates.test.tsx",
+      "sha256": "3cefb32fd7e317b0fc5ec8881acab445b917c267f30455b5685d86e8a847ca40",
+      "bytes": 12382
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/docs/integration-check-selection-desktop.md",
+      "sha256": "6468a91949ea3462977f8dbbc66ab5dd5e1de69fffaceecab170116384930326",
+      "bytes": 6889
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-selection-desktop-final-source-20260917/apps/desktop/src/__fixtures__/integration-check-selection-desktop-wire.json",
+      "sha256": "0bd62b1f527768159cb21c4a9ce8bcd8d3621769aa8e24331e6a667dd1f8c49e",
+      "bytes": 106851
+    }
+  ],
+  "limitations": [
+    "Saved selection remains data only; current production check execution/Apply authority is not supplied by this caller.",
+    "Store operations are synchronous and not cancellable; no Stop or rollback claim. Unknown outcomes retain exact identities.",
+    "No app restart restoration of a live owner. Current saved head is discoverable by explicit read; older receipt needs its original command.",
+    "No GUI/provider/native qualification or user-checkout action performed by this component verification."
+  ]
+}

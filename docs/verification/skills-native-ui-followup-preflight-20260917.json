@@ -1,0 +1,36 @@
+{
+  "recordedAt": "2026-09-17T12:09:56.159672+00:00",
+  "scope": "Read-only preflight of the original already-running application; no new app launch or startup retry",
+  "priorAttempt": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/skills-native-ui-attempt1-20260917.json",
+    "sha256": "4cd57f8fb132f3ae9f80fce1e57154600e2b8842cdc070060dc854d070b8fc41"
+  },
+  "originalApp": "/private/tmp/codeswitchos-post-components-relocated-mnaydd5p/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+  "originalAppSha256": "8b93100552ee58fb369364187647dbadd3798039f47fe1ae7744c86a40d630fa",
+  "process": {
+    "command": [
+      "ps",
+      "-p",
+      "66719",
+      "-o",
+      "pid=,comm=,etime="
+    ],
+    "exitCode": 0,
+    "stdout": "66719 /private/tmp/cod 52:40\n"
+  },
+  "computerUse": {
+    "action": "cua.getApp existing relocated bundle",
+    "result": "The Mac is locked and automatic unlock could not unlock it. Ask the user to unlock the Mac manually before continuing."
+  },
+  "observedAppContent": false,
+  "nativeStartupNowComplete": "unknown",
+  "appRestartPerformed": false,
+  "skillsActionsAttempted": false,
+  "providerLaunchPerformed": false,
+  "protectedAppAccessAttempted": false,
+  "limits": [
+    "No retry or bypass of the protected SecurityAgent restriction.",
+    "Current native UI is unavailable; the old startup observation is not evidence of current app contents.",
+    "No successful Skills journey or additional native qualification gate is established."
+  ]
+}

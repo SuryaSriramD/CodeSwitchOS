@@ -1,0 +1,83 @@
+{
+  "scope": "durable_plan_native_protocol_and_atomic_admission_components",
+  "recorded_at": "2026-09-15T19:50:27.054019+00:00",
+  "checks": [
+    {
+      "command": "cargo test --workspace --all-features",
+      "result": "passed",
+      "passed": 278,
+      "ignored": 5,
+      "by_crate": {
+        "orchestrator": 140,
+        "providers": 53,
+        "runner": 33,
+        "storage": 36,
+        "workspace": 16
+      },
+      "note": "Followed by the focused admission rerun after final post-commit deadline revalidation."
+    },
+    {
+      "command": "cargo test -p codeswitch-orchestrator --test admission",
+      "result": "passed",
+      "passed": 20,
+      "note": "After final post-commit deadline revalidation."
+    },
+    {
+      "command": "cargo clippy --workspace --all-features --all-targets -- -D warnings",
+      "result": "passed"
+    },
+    {
+      "command": "cargo fmt --all -- --check",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm check",
+      "result": "passed",
+      "frontend_tests_passed": 43
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target pnpm desktop build --debug",
+      "result": "passed",
+      "artifact": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app"
+    },
+    {
+      "command": "crash_harness --trials 1000 --seed 20260916",
+      "result": "passed",
+      "trials": 1000,
+      "received_acknowledgments_preserved": 6256,
+      "events_recovered": 6399,
+      "report": "storage-crash-admission-1000.json",
+      "scope": "storage_only"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    }
+  ],
+  "native_provider_inference_performed": false,
+  "limitations": [
+    "Admission fixtures use real encrypted stores, plans, contexts and sealed frames with synthetic qualification and transport callbacks.",
+    "Held directory identity does not establish APFS provenance, containment, or atomic path lookup in a future child process.",
+    "Actual native runner dispatch, durable approval UI, borrowed mounted-workspace integration and live profile qualification remain required.",
+    "Core hierarchy budgets, dependency/artifact readiness, supervisor recovery and full product journeys are not established by these component tests.",
+    "The current runner has one immutable action binding; persistent native session IDs need explicit fresh-run resume until a transport-lifetime protocol exists.",
+    "Native UI evidence predates this backend increment; no packaged live-provider journey or full application crash gate is claimed."
+  ],
+  "source_sha256": {
+    "crates/orchestrator/src/admission.rs": "b269a7aef639e3faa3894a178c529d2ec0da6354e10526ff47f7a847361e9c15",
+    "crates/orchestrator/src/admission_workspace.rs": "3c3fdaff3909389eb606250861638ef7efc9ec237e827e43d341f1b01bfd4e36",
+    "crates/orchestrator/src/plans.rs": "bfe7a380c7c3c53948be6dc68af34165e503fb3d07808a52cb6c3aa5eecdaceb",
+    "crates/orchestrator/src/execution.rs": "dd02d29dfd34c2140acefcac63114a3e1980275184153f2b478c3174250778e4",
+    "crates/orchestrator/src/connections.rs": "0e1df52bc82677002ffac80e8be7f815cbe527d789df73380ea13d086dd6fbb8",
+    "crates/orchestrator/tests/admission.rs": "3ace1501579a31e2d7472f2a0f61cac2ffab10897bac69a81fc896c9ce82ef9b",
+    "crates/orchestrator/tests/plans.rs": "99c1dd4ff8bcb3c35277a03a96e125d65fb6b26524423ee35c8a2bdb0b226b7b",
+    "crates/providers/src/session/mod.rs": "c6de4ec8f384b5d9488a91c50ed46bfee4fdfdf3327d55a2fa847488edbdf9c0",
+    "crates/providers/src/session/claude.rs": "ef8489fd766d1872837cb8eff9b79d408f59b99f181d82038e0eaf6fb7885a17",
+    "crates/providers/src/session/codex.rs": "1f1f8ff0baec67ee6a5d8876f5bdce47cc070a86a0ee5b0a4aebdb45e2ca30ef",
+    "crates/providers/tests/sessions.rs": "1490ec59b4fe1e20ed1220132744a683b390ba82775b9862305d9a9818df573f",
+    "crates/storage/src/lib.rs": "0a45215993d1ec493e457fe56b6f479859a20022eed0f03d2dc106d9e2a126be",
+    "crates/storage/src/dispatch_gate.rs": "01443f41b654558eebc2ef1a4330e9c9b460fbb6b43cfbd436b51ac83084fa88",
+    "crates/storage/src/dispatch_gate_tests.rs": "f62d70882bab2efacf7970d33a8d56f4d497cbb946e4a0bb38637f271853d64c",
+    "crates/storage/src/tests.rs": "a8cf6001db84829301fc9556658e11c4a517346963206c1695dafdfef556c6a3"
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "component": "actual private application-run core wire audit exporter",
+  "status": "passed; audit-only source/output, no production authority",
+  "source": {
+    "path": "/tmp/codeswitchos-application-journal-wire-checkpoint-v1-20260917.json",
+    "sha256": "76bbe0a9239f103a7eb7b9f3189cecf4a8137b1f9963ef1b89edd250c50c161f"
+  },
+  "inputs": {
+    "path": "/tmp/codeswitchos-application-journal-wire-inputs-v1-20260917.json",
+    "sha256": "56c76ae801c4bafa6afec7c3c91d2a0faf4595625a38822029e43231b5fafaf5"
+  },
+  "driver": {
+    "path": "/tmp/codeswitchos-application-journal-wire-driver-v1-20260917.py",
+    "sha256": "8a5c6692526dc9061764bb418870f98390b95888819e49219caeba30c6cdcfcb"
+  },
+  "baseline": {
+    "path": "/tmp/codeswitchos-application-journal-wire-baseline-20260917.json",
+    "sha256": "674749155353e17ac58ec4e0047e399bdc0619dce81e0530f7a5219ccfbcd06e"
+  },
+  "files": [
+    {
+      "path": "crates/orchestrator/src/integration_application_tests.rs",
+      "base_sha256": "67b61dbf5d6ed25621d737d2a0b7aa586ec1a200b19eb4948f4228e05a4d62e7",
+      "sha256": "853e377c1c1b15beb7d363184c41c4ab4dbd231a6a2afe55db8c4514eea06977",
+      "snapshot": "/tmp/codeswitchos-application-journal-wire-source-v1-20260917/crates/orchestrator/src/integration_application_tests.rs",
+      "snapshot_sha256": "853e377c1c1b15beb7d363184c41c4ab4dbd231a6a2afe55db8c4514eea06977"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_application_wire_tests.rs",
+      "base_sha256": null,
+      "sha256": "08271e3c537be00bfe020d3691c8949183b0ffd533f85f511193ac2ceea9ccee",
+      "snapshot": "/tmp/codeswitchos-application-journal-wire-source-v1-20260917/crates/orchestrator/src/integration_application_wire_tests.rs",
+      "snapshot_sha256": "08271e3c537be00bfe020d3691c8949183b0ffd533f85f511193ac2ceea9ccee"
+    }
+  ],
+  "patch": {
+    "path": "/tmp/codeswitchos-application-journal-wire-v1-20260917.patch",
+    "sha256": "299da6e3cc5086c1429eb417ab6700bfcfc5ad29129f0ca6171a4101c1093f81"
+  },
+  "steps": [
+    {
+      "path": "/tmp/codeswitchos-application-journal-wire-clean-attempt1-20260917.json",
+      "sha256": "5f19aff1833e14c2d0e2ed8c3eab1136637d9c0d14f975dbe314a4cd14738b08"
+    },
+    {
+      "path": "/tmp/codeswitchos-application-journal-wire-export-attempt1-20260917.json",
+      "sha256": "c05d32a5ffb50f9cb4d3590aa731967da5c14ae72d7edde373f8b94ee199afc0"
+    },
+    {
+      "path": "/tmp/codeswitchos-application-journal-wire-fmt-attempt1-20260917.json",
+      "sha256": "bb41415658eee12832fa53fedc914be940bb697cefc8f50495a863a19eaa1b9c"
+    }
+  ],
+  "logs": [
+    {
+      "path": "/tmp/codeswitchos-application-journal-wire-clean-attempt1-20260917.log",
+      "sha256": "03eef4c5470b89a961aae09c5eb085f985735e7ad3f57b5ed933cd6a299b56d3"
+    },
+    {
+      "path": "/tmp/codeswitchos-application-journal-wire-export-attempt1-20260917.log",
+      "sha256": "090b2af11c17db2f6b43ae546fc4d4f625b22ce61464e9a1dc01a472b67f5599"
+    },
+    {
+      "path": "/tmp/codeswitchos-application-journal-wire-fmt-attempt1-20260917.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "original_handles": {
+    "clean": {
+      "session": 14759,
+      "exit_code": 0
+    },
+    "export": {
+      "session": 75593,
+      "exit_code": 0
+    },
+    "fmt": {
+      "immediate_command_pid": 3344,
+      "exit_code": 0
+    }
+  },
+  "functional": {
+    "distinct_named_tests": [
+      "integration_candidate::application_review::tests::application_tests::wire_tests::export_actual_private_application_run_core_wire_opt_in"
+    ],
+    "count": 1,
+    "cases": [
+      "readyNoRun",
+      "reservedNoClaims",
+      "claimSavedBeforeTokenEntry",
+      "actualStageObservationNotCommitted",
+      "stoppedActualObservationPersisted",
+      "missingRetainedMetadataBlob",
+      "restartedDataOnlyHistory",
+      "completedExchangeAndAdd",
+      "olderUnverifiableSlot",
+      "completedDisplaceAndParents",
+      "enteredCallbackUncertainty"
+    ],
+    "scenario_count": 4,
+    "original_component_102_not_rerun": true
+  },
+  "raw_wire": {
+    "path": "/tmp/codeswitchos-application-run-core-wire-20260917.json",
+    "sha256": "8291eb42c7c4aa77615cd73f684ba7c758db6e2304648dbdadef29216ff28dc6",
+    "bytes": 143924,
+    "cases": 11,
+    "producer": "actual successful Rust serde output from private encrypted-store temporary-checkout tests; byte-exact, no consumer transform"
+  },
+  "provenance_flags": {
+    "kind": "privateEncryptedTemporaryCheckout",
+    "productionApplyAvailable": false,
+    "restoresOwner": false,
+    "claimsChecksConsentOrQuiescence": false
+  },
+  "failures": [],
+  "source_corrections": [],
+  "full_inputs_count": 871,
+  "literal_include_uses": 151,
+  "checks": [
+    "orchestrator narrow clean after exact current-main dependency comparison",
+    "one exact opt-in exporter test; actual encrypted public service reads and private temporary-checkout effects",
+    "owned two-file rustfmt check"
+  ],
+  "limits": [
+    "No production Apply/check/consent/quiescence proof or native/provider/GUI/Keychain/APFS operation.",
+    "No history restores a filesystem owner; restarted sample remains data-only.",
+    "Fixture deliberately exercises missing metadata blob and older unverifiable step while retaining actual public failure classifications.",
+    "Raw identities/paths are fixture evidence; UI mapping must be a separately labeled artifact.",
+    "Two test-only paths/patch are audit harness source, excluded from production component."
+  ],
+  "references": [
+    {
+      "path": "/tmp/codeswitchos-application-journal-main-merge-20260917.json",
+      "sha256": "749fabf67b04423c638c51a9080b42ab23fe6b9c3cb35016c7afd03a20342431"
+    },
+    {
+      "path": "/tmp/codeswitchos-application-run-desktop-design-v1-20260917.md",
+      "sha256": "c38c0ae5837f2ce9efa044bc684ecaa14813c0463eb309fa5918ee8c8a609e8d"
+    }
+  ],
+  "all_handles_terminal": true,
+  "lease_released_to": "root"
+}

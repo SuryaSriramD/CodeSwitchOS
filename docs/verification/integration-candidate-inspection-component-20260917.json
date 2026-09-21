@@ -1,0 +1,921 @@
+{
+  "version": 1,
+  "component": "integration-candidate-inspection",
+  "status": "component verified and exact files integrated; later complete assembled verification pending",
+  "completedAtUtc": "2026-09-17T10:17:44.001957+00:00",
+  "source": {
+    "copyRoot": "/tmp/codeswitchos-parallel-20260916-preview/integration-inspection",
+    "files": [
+      {
+        "path": "crates/workspace/src/snapshot_archive.rs",
+        "baseSha256": "e4925272b3d7ae1e8170a0a53088f5cebcea0dc3f8b85af26cb6172c014990f2",
+        "testedV2Sha256": "76f413e2ed1395698f11b462ad5ef664ce188c07f010d9163155d6c144a75308",
+        "formattedV3Sha256": "bc2d7b05e265e0dca782d55c9f377b66db5594b13d0a79690ed36ba07d8979de",
+        "sha256": "bc2d7b05e265e0dca782d55c9f377b66db5594b13d0a79690ed36ba07d8979de",
+        "bytes": 18592
+      },
+      {
+        "path": "crates/workspace/src/edited_tree.rs",
+        "baseSha256": "6b004ba70aeab2d90993db34026f01c3d39361e521a19f36b89e772f5d2e481d",
+        "testedV2Sha256": "f9574f0e76e95fa5bff0cf72aaf06c5fdc01c50f794a98f2b97586aedc92d24a",
+        "formattedV3Sha256": "f9574f0e76e95fa5bff0cf72aaf06c5fdc01c50f794a98f2b97586aedc92d24a",
+        "sha256": "f9574f0e76e95fa5bff0cf72aaf06c5fdc01c50f794a98f2b97586aedc92d24a",
+        "bytes": 16629
+      },
+      {
+        "path": "crates/orchestrator/src/integration_candidate.rs",
+        "baseSha256": "911e35a40f311084298c47f2ada1f80ed4e77c077d8f0f52bb09023e7bbf6f68",
+        "testedV2Sha256": "46927c53e3d48fc822992709a6668615a9afef959009d77e9d320c1a18e21f69",
+        "formattedV3Sha256": "00d15e0ec318c22f787e84184a70b7b57560fb95dbe9497c27912c52d7e4aa51",
+        "sha256": "00d15e0ec318c22f787e84184a70b7b57560fb95dbe9497c27912c52d7e4aa51",
+        "bytes": 25380
+      },
+      {
+        "path": "crates/orchestrator/src/integration_candidate_inspection.rs",
+        "baseSha256": null,
+        "testedV2Sha256": "f3ee89dcb7a3dbdae0de9a5918ba34b20abab8e4c46a131ede65eb68acad4f63",
+        "formattedV3Sha256": "f3ee89dcb7a3dbdae0de9a5918ba34b20abab8e4c46a131ede65eb68acad4f63",
+        "sha256": "f3ee89dcb7a3dbdae0de9a5918ba34b20abab8e4c46a131ede65eb68acad4f63",
+        "bytes": 15327
+      },
+      {
+        "path": "crates/orchestrator/src/integration_candidate_inspection_types.rs",
+        "baseSha256": null,
+        "testedV2Sha256": "55879c8401f5561723f82ce8f1fb2753bc62eb502d9c88a2aa5fd260fead4bd0",
+        "formattedV3Sha256": "55879c8401f5561723f82ce8f1fb2753bc62eb502d9c88a2aa5fd260fead4bd0",
+        "sha256": "55879c8401f5561723f82ce8f1fb2753bc62eb502d9c88a2aa5fd260fead4bd0",
+        "bytes": 2753
+      },
+      {
+        "path": "crates/orchestrator/src/integration_candidate_tests.rs",
+        "baseSha256": "f445ff6d50e3d0044b59526ccc83d4e184166598f713197c2faf7a9550828275",
+        "testedV2Sha256": "e0e83787ee901d3fe1fedb502ee7fae8b8d36a7b3fd70e18a699a3a11575470a",
+        "formattedV3Sha256": "48f56815aabbf71652f3a8834d08f21f67244fb34fca2016ea220a8c9c843f2c",
+        "sha256": "48f56815aabbf71652f3a8834d08f21f67244fb34fca2016ea220a8c9c843f2c",
+        "bytes": 28521
+      },
+      {
+        "path": "crates/orchestrator/src/integration_candidate_inspection_tests.rs",
+        "baseSha256": null,
+        "testedV2Sha256": "885bf8fd2de1ccb998938c3ba548b88b7187ff416bd0b8bfa5eac0e3e6a7b3e4",
+        "formattedV3Sha256": "fa237b212196f1e180818fbcf2e7d720c42f6db85a323a9dcf0dbfb93366250c",
+        "sha256": "fa237b212196f1e180818fbcf2e7d720c42f6db85a323a9dcf0dbfb93366250c",
+        "bytes": 13995
+      },
+      {
+        "path": "docs/integration-candidate-inspection.md",
+        "baseSha256": null,
+        "testedV2Sha256": "1736102dc81e60fe736bc9c251b864e225688dcb9e8a3b46ec74282b9c9d3163",
+        "formattedV3Sha256": "1736102dc81e60fe736bc9c251b864e225688dcb9e8a3b46ec74282b9c9d3163",
+        "sha256": "53701577f7afb0caba7a23233b96ef38b7c27f3ee291ed4869bb8e325e5c2767",
+        "bytes": 4883
+      }
+    ],
+    "testedCheckpoint": "/tmp/codeswitchos-integration-inspection-checkpoint-v2-20260917.json",
+    "testedCheckpointSha256": "55c45ec7a3f5b3010f184d8224f282c9d41fe8334f05c64fbcdf1ef06cf96833",
+    "formattedCheckpoint": "/tmp/codeswitchos-integration-inspection-checkpoint-v3-20260917.json",
+    "formattedCheckpointSha256": "bd4fd4010f2895daf6af611ec4efa9669960e3628651a8da0aabd1c486ebed8f",
+    "verificationInputCount": 376,
+    "formatOnlyCorrection": {
+      "kind": "rustfmt edition 2021 only",
+      "changedFiles": [
+        "crates/workspace/src/snapshot_archive.rs",
+        "crates/orchestrator/src/integration_candidate.rs",
+        "crates/orchestrator/src/integration_candidate_tests.rs",
+        "crates/orchestrator/src/integration_candidate_inspection_tests.rs"
+      ],
+      "patch": "/tmp/codeswitchos-integration-inspection-v2-v3-format-20260917.patch",
+      "patchSha256": "19328e061d91534987ac308bf2c6b68ee1eb0015494b03c4313334f087475d44"
+    },
+    "docOnlyAfterChecks": [
+      "docs/integration-candidate-inspection.md"
+    ]
+  },
+  "verification": {
+    "uniqueRustPasses": 92,
+    "newRustTests": 10,
+    "rustFailures": 0,
+    "checks": [
+      {
+        "step": "clean",
+        "startedAtUtc": "2026-09-17T10:05:41.161506+00:00",
+        "seconds": 0.41727187499999996,
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "clean",
+          "-p",
+          "codeswitch-storage",
+          "-p",
+          "codeswitch-workspace",
+          "-p",
+          "codeswitch-orchestrator",
+          "-p",
+          "codeswitch-runner"
+        ],
+        "exitCode": 0,
+        "expectedNames": null,
+        "results": [],
+        "exactNamedPasses": true,
+        "sourceStable": true,
+        "log": "/tmp/codeswitchos-integration-inspection-clean-first1-20260917.log",
+        "logSha256": "7a10a03319aa16e40000c152bbf44576241b4c42c6a93357fe45e8f0097887a2",
+        "driverSha256": "09589c7bb4254481b8e4056b934fdd2554f862b61c4fa8a8babac41ab206a28e",
+        "checkpoint": "/tmp/codeswitchos-integration-inspection-checkpoint-v2-20260917.json",
+        "checkpointSha256": "55c45ec7a3f5b3010f184d8224f282c9d41fe8334f05c64fbcdf1ef06cf96833",
+        "inputs": "/tmp/codeswitchos-integration-inspection-inputs-v2-20260917.json",
+        "inputsSha256": "6e7fc8e19861352776a2f8294bd35b26003ed021c8c9ec063e0550b1be2ceeb3",
+        "wireFixtures": {},
+        "receipt": "/tmp/codeswitchos-integration-inspection-clean-first1-20260917.json",
+        "receiptSha256": "21e626dfc521a5b768fdb496c7d4b642f56cdaf60242965cc302e88fc4fccdb4",
+        "verifiedInputCount": 376
+      },
+      {
+        "step": "helper",
+        "startedAtUtc": "2026-09-17T10:05:43.949483+00:00",
+        "seconds": 2.681523875,
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "build",
+          "-p",
+          "codeswitch-runner",
+          "--bin",
+          "codeswitch-runner"
+        ],
+        "exitCode": 0,
+        "expectedNames": null,
+        "results": [],
+        "exactNamedPasses": true,
+        "sourceStable": true,
+        "log": "/tmp/codeswitchos-integration-inspection-helper-first1-20260917.log",
+        "logSha256": "b93f146d7dcf44c849259eea555d0457caf313e573a88731a850d828f30c9fa6",
+        "driverSha256": "09589c7bb4254481b8e4056b934fdd2554f862b61c4fa8a8babac41ab206a28e",
+        "checkpoint": "/tmp/codeswitchos-integration-inspection-checkpoint-v2-20260917.json",
+        "checkpointSha256": "55c45ec7a3f5b3010f184d8224f282c9d41fe8334f05c64fbcdf1ef06cf96833",
+        "inputs": "/tmp/codeswitchos-integration-inspection-inputs-v2-20260917.json",
+        "inputsSha256": "6e7fc8e19861352776a2f8294bd35b26003ed021c8c9ec063e0550b1be2ceeb3",
+        "wireFixtures": {},
+        "receipt": "/tmp/codeswitchos-integration-inspection-helper-first1-20260917.json",
+        "receiptSha256": "6ddaf1649870e9aa36759a1309a0a315ebb3c2efbac74e17474652356f80303d",
+        "verifiedInputCount": 376
+      },
+      {
+        "step": "inspection",
+        "startedAtUtc": "2026-09-17T10:05:53.541656+00:00",
+        "seconds": 62.906541666,
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-features",
+          "--lib",
+          "worker_artifact::tests::integration_candidate::inspection_tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "expectedNames": [
+          "worker_artifact::tests::integration_candidate::inspection_tests::clean_inspection_preserves_exact_bom_crlf_unicode_modes_and_binary_identity",
+          "worker_artifact::tests::integration_candidate::inspection_tests::conflicted_inspection_retains_all_three_sides_and_never_shows_partial_merge",
+          "worker_artifact::tests::integration_candidate::inspection_tests::deletion_and_mode_only_changes_are_visible_without_inventing_text_edits",
+          "worker_artifact::tests::integration_candidate::inspection_tests::oversized_text_is_explicit_without_truncation_and_exact_limit_is_preserved",
+          "worker_artifact::tests::integration_candidate::inspection_tests::paged_manifest_covers_every_sorted_change_and_rejects_unbound_reads",
+          "worker_artifact::tests::integration_candidate::inspection_tests::empty_candidate_has_an_explicit_complete_empty_manifest",
+          "worker_artifact::tests::integration_candidate::inspection_tests::original_stop_revokes_all_retained_inspection_reads",
+          "worker_artifact::tests::integration_candidate::inspection_tests::fresh_reader_can_inspect_history_after_plan_stop_but_stale_core_cannot",
+          "worker_artifact::tests::integration_candidate::inspection_tests::wrong_project_pins_and_tampered_saved_projection_never_produce_inspection",
+          "worker_artifact::tests::integration_candidate::inspection_tests::frozen_inspection_never_rereads_live_sources_or_switches_to_newer_artifact"
+        ],
+        "results": [
+          [
+            "worker_artifact::tests::integration_candidate::inspection_tests::clean_inspection_preserves_exact_bom_crlf_unicode_modes_and_binary_identity",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::inspection_tests::conflicted_inspection_retains_all_three_sides_and_never_shows_partial_merge",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::inspection_tests::deletion_and_mode_only_changes_are_visible_without_inventing_text_edits",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::inspection_tests::empty_candidate_has_an_explicit_complete_empty_manifest",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::inspection_tests::fresh_reader_can_inspect_history_after_plan_stop_but_stale_core_cannot",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::inspection_tests::frozen_inspection_never_rereads_live_sources_or_switches_to_newer_artifact",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::inspection_tests::original_stop_revokes_all_retained_inspection_reads",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::inspection_tests::oversized_text_is_explicit_without_truncation_and_exact_limit_is_preserved",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::inspection_tests::paged_manifest_covers_every_sorted_change_and_rejects_unbound_reads",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::inspection_tests::wrong_project_pins_and_tampered_saved_projection_never_produce_inspection",
+            "ok"
+          ]
+        ],
+        "exactNamedPasses": true,
+        "sourceStable": true,
+        "log": "/tmp/codeswitchos-integration-inspection-inspection-first1-20260917.log",
+        "logSha256": "fe6186cb1760134477d2716a031b56ba51b27cf2ddf20eba92c443f7addaca14",
+        "driverSha256": "09589c7bb4254481b8e4056b934fdd2554f862b61c4fa8a8babac41ab206a28e",
+        "checkpoint": "/tmp/codeswitchos-integration-inspection-checkpoint-v2-20260917.json",
+        "checkpointSha256": "55c45ec7a3f5b3010f184d8224f282c9d41fe8334f05c64fbcdf1ef06cf96833",
+        "inputs": "/tmp/codeswitchos-integration-inspection-inputs-v2-20260917.json",
+        "inputsSha256": "6e7fc8e19861352776a2f8294bd35b26003ed021c8c9ec063e0550b1be2ceeb3",
+        "wireFixtures": {
+          "/tmp/codeswitchos-integration-inspection-inspection-first1-20260917.wire.conflict.json": "5f1ad13ed4f5ab3bbed637358b130025f40928a09e9d09efd32f6f8a616634fb",
+          "/tmp/codeswitchos-integration-inspection-inspection-first1-20260917.wire.limits.json": "57dfc075b176c46133e583b6b414f0c9c564599190d5ca3547f6b079a09ae903",
+          "/tmp/codeswitchos-integration-inspection-inspection-first1-20260917.wire.clean.json": "43caa945af33d4c470d8d973ddb672c7faf4a1b4f51cfdf9e60d2584fafed7cb",
+          "/tmp/codeswitchos-integration-inspection-inspection-first1-20260917.wire.pages.json": "2dded168da176b6088b26d058e4094f1ab992b4477bd6db7409b70d4cdfa440a"
+        },
+        "receipt": "/tmp/codeswitchos-integration-inspection-inspection-first1-20260917.json",
+        "receiptSha256": "6f3f287e6e9af9bfb91cc16913c5735f86475b996fad3aceecded260b7106008",
+        "verifiedInputCount": 376
+      },
+      {
+        "step": "candidate",
+        "startedAtUtc": "2026-09-17T10:07:13.516197+00:00",
+        "seconds": 69.857074,
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-features",
+          "--lib",
+          "worker_artifact::tests::integration_candidate::",
+          "--",
+          "--test-threads=1",
+          "--skip",
+          "worker_artifact::tests::integration_candidate::inspection_tests::",
+          "--skip",
+          "worker_artifact::tests::integration_candidate::integration_workspace::"
+        ],
+        "exitCode": 0,
+        "expectedNames": [
+          "worker_artifact::tests::integration_candidate::freezes_exact_clean_two_assignment_tree_without_execution_or_baseline_mutation",
+          "worker_artifact::tests::integration_candidate::freezes_complete_conflicts_and_never_exposes_partial_candidate",
+          "worker_artifact::tests::integration_candidate::deletion_untracked_binary_and_executable_bytes_survive_publication_reopen",
+          "worker_artifact::tests::integration_candidate::ordered_inputs_change_provenance_without_changing_clean_content",
+          "worker_artifact::tests::integration_candidate::pinned_older_artifact_is_preserved_after_an_optional_new_version",
+          "worker_artifact::tests::integration_candidate::changed_live_trees_are_never_read_by_prepare_publish_or_open",
+          "worker_artifact::tests::integration_candidate::exact_lost_ack_retry_returns_same_receipt_without_recomputation",
+          "worker_artifact::tests::integration_candidate::original_stop_cannot_be_rearmed_by_an_unrelated_new_token",
+          "worker_artifact::tests::integration_candidate::prestart_cancellation_returns_no_preparation_or_persistence",
+          "worker_artifact::tests::integration_candidate::stop_after_encrypted_staging_never_commits_on_retained_retry",
+          "worker_artifact::tests::integration_candidate::concurrent_same_command_produces_one_immutable_receipt",
+          "worker_artifact::tests::integration_candidate::same_command_changed_payload_is_rejected_after_commit",
+          "worker_artifact::tests::integration_candidate::competing_retained_preparations_commit_one_exact_result",
+          "worker_artifact::tests::integration_candidate::plan_stop_between_prepare_and_publication_blocks_fresh_commit",
+          "worker_artifact::tests::integration_candidate::changed_core_fences_original_preparation_but_fresh_core_reads_history",
+          "worker_artifact::tests::integration_candidate::reopen_store_authenticates_exact_historical_inputs_without_execution_revival",
+          "worker_artifact::tests::integration_candidate::malformed_foreign_duplicate_or_stale_pins_fail_before_preparation",
+          "worker_artifact::tests::integration_candidate::exact_team_baseline_pin_and_original_capture_receipt_are_required",
+          "worker_artifact::tests::integration_candidate::preserved_receipt_detects_missing_or_tampered_candidate_projection",
+          "worker_artifact::tests::integration_candidate::preserved_later_receipt_rejects_intact_older_index_and_absent_index",
+          "worker_artifact::tests::integration_candidate::frozen_blob_corruption_is_not_replaced_by_a_new_merge_claim",
+          "worker_artifact::tests::integration_candidate::original_prepared_result_retries_blob_failure_with_exact_inputs",
+          "worker_artifact::tests::integration_candidate::approved_dependency_dag_cannot_create_ordinary_workspace_without_consumption",
+          "worker_artifact::tests::integration_candidate::candidate_history_capacity_and_paging_are_explicit_and_bounded"
+        ],
+        "results": [
+          [
+            "worker_artifact::tests::integration_candidate::approved_dependency_dag_cannot_create_ordinary_workspace_without_consumption",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::candidate_history_capacity_and_paging_are_explicit_and_bounded",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::changed_core_fences_original_preparation_but_fresh_core_reads_history",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::changed_live_trees_are_never_read_by_prepare_publish_or_open",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::competing_retained_preparations_commit_one_exact_result",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::concurrent_same_command_produces_one_immutable_receipt",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::deletion_untracked_binary_and_executable_bytes_survive_publication_reopen",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::exact_lost_ack_retry_returns_same_receipt_without_recomputation",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::exact_team_baseline_pin_and_original_capture_receipt_are_required",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::freezes_complete_conflicts_and_never_exposes_partial_candidate",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::freezes_exact_clean_two_assignment_tree_without_execution_or_baseline_mutation",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::frozen_blob_corruption_is_not_replaced_by_a_new_merge_claim",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::malformed_foreign_duplicate_or_stale_pins_fail_before_preparation",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::ordered_inputs_change_provenance_without_changing_clean_content",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::original_prepared_result_retries_blob_failure_with_exact_inputs",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::original_stop_cannot_be_rearmed_by_an_unrelated_new_token",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::pinned_older_artifact_is_preserved_after_an_optional_new_version",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::plan_stop_between_prepare_and_publication_blocks_fresh_commit",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::preserved_later_receipt_rejects_intact_older_index_and_absent_index",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::preserved_receipt_detects_missing_or_tampered_candidate_projection",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::prestart_cancellation_returns_no_preparation_or_persistence",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::reopen_store_authenticates_exact_historical_inputs_without_execution_revival",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::same_command_changed_payload_is_rejected_after_commit",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::stop_after_encrypted_staging_never_commits_on_retained_retry",
+            "ok"
+          ]
+        ],
+        "exactNamedPasses": true,
+        "sourceStable": true,
+        "log": "/tmp/codeswitchos-integration-inspection-candidate-first1-20260917.log",
+        "logSha256": "2cd96130f930238c412c7a2117b5b03fc797a613c5a91c339cc06ce562eee1da",
+        "driverSha256": "09589c7bb4254481b8e4056b934fdd2554f862b61c4fa8a8babac41ab206a28e",
+        "checkpoint": "/tmp/codeswitchos-integration-inspection-checkpoint-v2-20260917.json",
+        "checkpointSha256": "55c45ec7a3f5b3010f184d8224f282c9d41fe8334f05c64fbcdf1ef06cf96833",
+        "inputs": "/tmp/codeswitchos-integration-inspection-inputs-v2-20260917.json",
+        "inputsSha256": "6e7fc8e19861352776a2f8294bd35b26003ed021c8c9ec063e0550b1be2ceeb3",
+        "wireFixtures": {},
+        "receipt": "/tmp/codeswitchos-integration-inspection-candidate-first1-20260917.json",
+        "receiptSha256": "327a7480540f1811ba7999e404cb60b47d7b8b29f4dae8dd2de04faee9c8d325",
+        "verifiedInputCount": 376
+      },
+      {
+        "step": "preparation",
+        "startedAtUtc": "2026-09-17T10:08:23.453795+00:00",
+        "seconds": 232.592427042,
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-features",
+          "--lib",
+          "worker_artifact::tests::integration_candidate::integration_workspace::",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "expectedNames": [
+          "worker_artifact::tests::integration_candidate::integration_workspace::complete_original_journey_writes_exact_merge_without_execution_or_baseline_change",
+          "worker_artifact::tests::integration_candidate::integration_workspace::no_live_source_reads_and_no_new_capture_provenance",
+          "worker_artifact::tests::integration_candidate::integration_workspace::preeffect_pending_sql_and_ack_retries_keep_original_bytes_and_one_binding",
+          "worker_artifact::tests::integration_candidate::integration_workspace::final_ack_can_be_recovered_but_new_owner_is_history_only",
+          "worker_artifact::tests::integration_candidate::integration_workspace::stop_after_final_commit_acknowledges_history_without_prepared_availability",
+          "worker_artifact::tests::integration_candidate::integration_workspace::evidence_ack_unknown_retains_output_and_started_fence_without_repeat",
+          "worker_artifact::tests::integration_candidate::integration_workspace::started_ack_uncertainty_never_enters_or_replays_materializer",
+          "worker_artifact::tests::integration_candidate::integration_workspace::stop_after_physical_response_retains_tree_and_never_publishes_success",
+          "worker_artifact::tests::integration_candidate::integration_workspace::original_deadline_cannot_be_rearmed_by_retained_retry",
+          "worker_artifact::tests::integration_candidate::integration_workspace::existing_child_fails_without_cleanup",
+          "worker_artifact::tests::integration_candidate::integration_workspace::output_drift_revokes_borrowed_prepared_evidence",
+          "worker_artifact::tests::integration_candidate::integration_workspace::projection_rollback_missing_binding_and_later_receipts_fail_closed",
+          "worker_artifact::tests::integration_candidate::integration_workspace::current_plan_stop_before_effects_keeps_history_but_blocks_preparation",
+          "worker_artifact::tests::integration_candidate::integration_workspace::plan_change_after_response_blocks_evidence_and_keeps_original_lifecycle_fence",
+          "worker_artifact::tests::integration_candidate::integration_workspace::new_core_reads_history_but_cannot_restore_original_owner",
+          "worker_artifact::tests::integration_candidate::integration_workspace::mismatched_current_inputs_and_foreign_store_fail_before_intent",
+          "worker_artifact::tests::integration_candidate::integration_workspace::source_receipt_drift_before_reopen_fails_without_destination_or_substitution",
+          "worker_artifact::tests::integration_candidate::integration_workspace::original_root_replacement_prevents_effect",
+          "worker_artifact::tests::integration_candidate::integration_workspace::original_app_lock_and_mount_are_retained_after_partial_failure_without_cleanup",
+          "worker_artifact::tests::integration_candidate::integration_workspace::complete_conflicts_never_reserve_destination",
+          "worker_artifact::tests::integration_candidate::integration_workspace::unrelated_unreleased_writer_blocks_unknown_scope_before_any_repository_effect",
+          "worker_artifact::tests::integration_candidate::integration_workspace::lost_original_lifecycle_intent_ack_cannot_obtain_another_permit",
+          "worker_artifact::tests::integration_candidate::integration_workspace::concurrent_same_candidate_has_one_original_owner_and_one_history_view",
+          "worker_artifact::tests::integration_candidate::integration_workspace::same_volume_disjoint_sibling_is_supported_through_existing_verified_mount_boundary",
+          "worker_artifact::tests::integration_candidate::integration_workspace::exact_delete_binary_and_executable_merge_is_preserved_on_disk",
+          "worker_artifact::tests::integration_candidate::integration_workspace::authenticated_mount_aliasing_a_source_root_is_rejected_before_intent_or_writes",
+          "worker_artifact::tests::integration_candidate::integration_workspace::store_reopen_authenticates_history_without_original_handles",
+          "worker_artifact::tests::integration_candidate::integration_workspace::own_journal_missing_rollback_or_binding_loss_at_effect_entry_prevents_filesystem_mutation",
+          "worker_artifact::tests::integration_candidate::integration_workspace::stop_after_reopen_is_sticky_and_never_starts_a_lifecycle_effect",
+          "worker_artifact::tests::integration_candidate::integration_workspace::missing_archive_does_not_replace_pinned_input_or_redecode_on_retry",
+          "worker_artifact::tests::integration_candidate::integration_workspace::newer_optional_artifact_does_not_replace_the_exact_older_candidate_pin"
+        ],
+        "results": [
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::authenticated_mount_aliasing_a_source_root_is_rejected_before_intent_or_writes",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::complete_conflicts_never_reserve_destination",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::complete_original_journey_writes_exact_merge_without_execution_or_baseline_change",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::concurrent_same_candidate_has_one_original_owner_and_one_history_view",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::current_plan_stop_before_effects_keeps_history_but_blocks_preparation",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::evidence_ack_unknown_retains_output_and_started_fence_without_repeat",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::exact_delete_binary_and_executable_merge_is_preserved_on_disk",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::existing_child_fails_without_cleanup",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::final_ack_can_be_recovered_but_new_owner_is_history_only",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::lost_original_lifecycle_intent_ack_cannot_obtain_another_permit",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::mismatched_current_inputs_and_foreign_store_fail_before_intent",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::missing_archive_does_not_replace_pinned_input_or_redecode_on_retry",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::new_core_reads_history_but_cannot_restore_original_owner",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::newer_optional_artifact_does_not_replace_the_exact_older_candidate_pin",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::no_live_source_reads_and_no_new_capture_provenance",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::original_app_lock_and_mount_are_retained_after_partial_failure_without_cleanup",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::original_deadline_cannot_be_rearmed_by_retained_retry",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::original_root_replacement_prevents_effect",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::output_drift_revokes_borrowed_prepared_evidence",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::own_journal_missing_rollback_or_binding_loss_at_effect_entry_prevents_filesystem_mutation",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::plan_change_after_response_blocks_evidence_and_keeps_original_lifecycle_fence",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::preeffect_pending_sql_and_ack_retries_keep_original_bytes_and_one_binding",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::projection_rollback_missing_binding_and_later_receipts_fail_closed",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::same_volume_disjoint_sibling_is_supported_through_existing_verified_mount_boundary",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::source_receipt_drift_before_reopen_fails_without_destination_or_substitution",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::started_ack_uncertainty_never_enters_or_replays_materializer",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::stop_after_final_commit_acknowledges_history_without_prepared_availability",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::stop_after_physical_response_retains_tree_and_never_publishes_success",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::stop_after_reopen_is_sticky_and_never_starts_a_lifecycle_effect",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::store_reopen_authenticates_history_without_original_handles",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::integration_candidate::integration_workspace::unrelated_unreleased_writer_blocks_unknown_scope_before_any_repository_effect",
+            "ok"
+          ]
+        ],
+        "exactNamedPasses": true,
+        "sourceStable": true,
+        "log": "/tmp/codeswitchos-integration-inspection-preparation-first1-20260917.log",
+        "logSha256": "37aa305e54d971fb3cd27e08b696d199b6405083f8f04babb1249731f19df2b4",
+        "driverSha256": "09589c7bb4254481b8e4056b934fdd2554f862b61c4fa8a8babac41ab206a28e",
+        "checkpoint": "/tmp/codeswitchos-integration-inspection-checkpoint-v2-20260917.json",
+        "checkpointSha256": "55c45ec7a3f5b3010f184d8224f282c9d41fe8334f05c64fbcdf1ef06cf96833",
+        "inputs": "/tmp/codeswitchos-integration-inspection-inputs-v2-20260917.json",
+        "inputsSha256": "6e7fc8e19861352776a2f8294bd35b26003ed021c8c9ec063e0550b1be2ceeb3",
+        "wireFixtures": {},
+        "receipt": "/tmp/codeswitchos-integration-inspection-preparation-first1-20260917.json",
+        "receiptSha256": "772e0ccdd267ab25e3471ff2ff5b9121861c1c8cb57f167c0fd2f464e72584d2",
+        "verifiedInputCount": 376
+      },
+      {
+        "step": "archive",
+        "startedAtUtc": "2026-09-17T10:12:16.130808+00:00",
+        "seconds": 7.7036365,
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-workspace",
+          "--all-features",
+          "--lib",
+          "snapshot::archive::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "expectedNames": [
+          "snapshot::archive::tests::archive_roundtrip_preserves_binary_permissions_and_historical_serialization",
+          "snapshot::archive::tests::cancellable_archive_decode_preserves_bytes_and_stops_between_entry_chunks",
+          "snapshot::archive::tests::archive_rejects_prefix_size_count_and_per_file_bounds_before_reading_contents",
+          "snapshot::archive::tests::archive_rejects_trailing_truncated_altered_and_unsupported_metadata"
+        ],
+        "results": [
+          [
+            "snapshot::archive::tests::archive_rejects_prefix_size_count_and_per_file_bounds_before_reading_contents",
+            "ok"
+          ],
+          [
+            "snapshot::archive::tests::archive_rejects_trailing_truncated_altered_and_unsupported_metadata",
+            "ok"
+          ],
+          [
+            "snapshot::archive::tests::archive_roundtrip_preserves_binary_permissions_and_historical_serialization",
+            "ok"
+          ],
+          [
+            "snapshot::archive::tests::cancellable_archive_decode_preserves_bytes_and_stops_between_entry_chunks",
+            "ok"
+          ]
+        ],
+        "exactNamedPasses": true,
+        "sourceStable": true,
+        "log": "/tmp/codeswitchos-integration-inspection-archive-first1-20260917.log",
+        "logSha256": "47030b2f138d4993720ba27cda1baaa664367cc29256bb6b5028dc090bda0e40",
+        "driverSha256": "09589c7bb4254481b8e4056b934fdd2554f862b61c4fa8a8babac41ab206a28e",
+        "checkpoint": "/tmp/codeswitchos-integration-inspection-checkpoint-v2-20260917.json",
+        "checkpointSha256": "55c45ec7a3f5b3010f184d8224f282c9d41fe8334f05c64fbcdf1ef06cf96833",
+        "inputs": "/tmp/codeswitchos-integration-inspection-inputs-v2-20260917.json",
+        "inputsSha256": "6e7fc8e19861352776a2f8294bd35b26003ed021c8c9ec063e0550b1be2ceeb3",
+        "wireFixtures": {},
+        "receipt": "/tmp/codeswitchos-integration-inspection-archive-first1-20260917.json",
+        "receiptSha256": "7ebd20eacf4584900407cd3281568588696c0aacb6734734dfc428502a2aacf2",
+        "verifiedInputCount": 376
+      },
+      {
+        "step": "merge",
+        "startedAtUtc": "2026-09-17T10:12:23.923548+00:00",
+        "seconds": 2.4488179580000002,
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-workspace",
+          "--all-features",
+          "--lib",
+          "snapshot::merge::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "expectedNames": [
+          "snapshot::merge::tests::empty_and_unchanged_file_sets_are_complete_clean_candidates",
+          "snapshot::merge::tests::one_sided_add_edit_delete_and_mode_changes_compose_across_paths",
+          "snapshot::merge::tests::equal_edits_equal_additions_and_shared_deletions_merge_once",
+          "snapshot::merge::tests::independent_content_and_executable_changes_merge_in_both_directions",
+          "snapshot::merge::tests::divergent_content_edits_are_explicit_without_conflict_markers",
+          "snapshot::merge::tests::binary_bytes_and_nuls_remain_exact_without_text_decoding",
+          "snapshot::merge::tests::additions_report_content_and_mode_conflicts_independently",
+          "snapshot::merge::tests::deletion_conflicts_with_either_content_or_executable_modification",
+          "snapshot::merge::tests::every_resolved_directory_file_collision_participant_is_reported",
+          "snapshot::merge::tests::one_sided_file_directory_replacement_is_not_an_automatic_conflict",
+          "snapshot::merge::tests::sibling_names_and_case_distinct_paths_are_literal_data_not_destination_claims",
+          "snapshot::merge::tests::candidate_hashes_match_existing_snapshot_and_observer_conventions",
+          "snapshot::merge::tests::candidate_iterator_matches_the_actual_held_repository_observer",
+          "snapshot::merge::tests::source_metadata_changes_bind_exact_inputs_but_never_fabricate_candidate_provenance",
+          "snapshot::merge::tests::archive_roundtrip_inputs_yield_identical_merge_and_leave_all_inputs_unchanged",
+          "snapshot::merge::tests::malformed_snapshot_identity_paths_duplicates_and_internal_collisions_fail_closed",
+          "snapshot::merge::tests::oversized_entry_selected_and_observed_paths_are_rejected_before_path_errors",
+          "snapshot::merge::tests::input_and_candidate_raw_file_count_and_union_limits_are_independent",
+          "snapshot::merge::tests::hard_limits_reject_oversized_policies_even_for_empty_inputs",
+          "snapshot::merge::tests::conflict_metadata_budget_never_returns_a_truncated_success_or_partial_candidate",
+          "snapshot::merge::tests::cancellation_before_validation_and_between_inputs_returns_no_result",
+          "snapshot::merge::tests::cancellation_during_comparison_copy_conflict_and_final_seal_preserves_inputs",
+          "snapshot::merge::tests::git_attributes_and_hooks_are_only_uninterpreted_file_bytes"
+        ],
+        "results": [
+          [
+            "snapshot::merge::tests::additions_report_content_and_mode_conflicts_independently",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::archive_roundtrip_inputs_yield_identical_merge_and_leave_all_inputs_unchanged",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::binary_bytes_and_nuls_remain_exact_without_text_decoding",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::cancellation_before_validation_and_between_inputs_returns_no_result",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::cancellation_during_comparison_copy_conflict_and_final_seal_preserves_inputs",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::candidate_hashes_match_existing_snapshot_and_observer_conventions",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::candidate_iterator_matches_the_actual_held_repository_observer",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::conflict_metadata_budget_never_returns_a_truncated_success_or_partial_candidate",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::deletion_conflicts_with_either_content_or_executable_modification",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::divergent_content_edits_are_explicit_without_conflict_markers",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::empty_and_unchanged_file_sets_are_complete_clean_candidates",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::equal_edits_equal_additions_and_shared_deletions_merge_once",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::every_resolved_directory_file_collision_participant_is_reported",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::git_attributes_and_hooks_are_only_uninterpreted_file_bytes",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::hard_limits_reject_oversized_policies_even_for_empty_inputs",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::independent_content_and_executable_changes_merge_in_both_directions",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::input_and_candidate_raw_file_count_and_union_limits_are_independent",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::malformed_snapshot_identity_paths_duplicates_and_internal_collisions_fail_closed",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::one_sided_add_edit_delete_and_mode_changes_compose_across_paths",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::one_sided_file_directory_replacement_is_not_an_automatic_conflict",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::oversized_entry_selected_and_observed_paths_are_rejected_before_path_errors",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::sibling_names_and_case_distinct_paths_are_literal_data_not_destination_claims",
+            "ok"
+          ],
+          [
+            "snapshot::merge::tests::source_metadata_changes_bind_exact_inputs_but_never_fabricate_candidate_provenance",
+            "ok"
+          ]
+        ],
+        "exactNamedPasses": true,
+        "sourceStable": true,
+        "log": "/tmp/codeswitchos-integration-inspection-merge-first1-20260917.log",
+        "logSha256": "abd39b68a77ec526edb3ece322c2650b8064b6712ffdc157aa81d94c9c7ce9ca",
+        "driverSha256": "09589c7bb4254481b8e4056b934fdd2554f862b61c4fa8a8babac41ab206a28e",
+        "checkpoint": "/tmp/codeswitchos-integration-inspection-checkpoint-v2-20260917.json",
+        "checkpointSha256": "55c45ec7a3f5b3010f184d8224f282c9d41fe8334f05c64fbcdf1ef06cf96833",
+        "inputs": "/tmp/codeswitchos-integration-inspection-inputs-v2-20260917.json",
+        "inputsSha256": "6e7fc8e19861352776a2f8294bd35b26003ed021c8c9ec063e0550b1be2ceeb3",
+        "wireFixtures": {},
+        "receipt": "/tmp/codeswitchos-integration-inspection-merge-first1-20260917.json",
+        "receiptSha256": "4c156e8812b6920f11113fe7450bb140439387bd30cfcd3c87c71dfb7d108a93",
+        "verifiedInputCount": 376
+      },
+      {
+        "step": "clippy",
+        "startedAtUtc": "2026-09-17T10:12:26.460645+00:00",
+        "seconds": 18.986139458,
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "clippy",
+          "-p",
+          "codeswitch-workspace",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-targets",
+          "--all-features",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exitCode": 0,
+        "expectedNames": null,
+        "results": [],
+        "exactNamedPasses": true,
+        "sourceStable": true,
+        "log": "/tmp/codeswitchos-integration-inspection-clippy-first1-20260917.log",
+        "logSha256": "18ef1453cb8129ce4a2674bf6449f3d4b91bd8293181559cc2254a3fad8bb8fb",
+        "driverSha256": "09589c7bb4254481b8e4056b934fdd2554f862b61c4fa8a8babac41ab206a28e",
+        "checkpoint": "/tmp/codeswitchos-integration-inspection-checkpoint-v2-20260917.json",
+        "checkpointSha256": "55c45ec7a3f5b3010f184d8224f282c9d41fe8334f05c64fbcdf1ef06cf96833",
+        "inputs": "/tmp/codeswitchos-integration-inspection-inputs-v2-20260917.json",
+        "inputsSha256": "6e7fc8e19861352776a2f8294bd35b26003ed021c8c9ec063e0550b1be2ceeb3",
+        "wireFixtures": {},
+        "receipt": "/tmp/codeswitchos-integration-inspection-clippy-first1-20260917.json",
+        "receiptSha256": "4f978e30d43c4289a2d2c54b6583bcd3f1a054d19c17477b187257fc86efb79f",
+        "verifiedInputCount": 376
+      },
+      {
+        "step": "fmt",
+        "startedAtUtc": "2026-09-17T10:12:45.533693+00:00",
+        "seconds": 2.160478042,
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "fmt",
+          "--all",
+          "--",
+          "--check"
+        ],
+        "exitCode": 1,
+        "expectedNames": null,
+        "results": [],
+        "exactNamedPasses": true,
+        "sourceStable": true,
+        "log": "/tmp/codeswitchos-integration-inspection-fmt-first1-20260917.log",
+        "logSha256": "f2ceebfb321328e8b42b12f2709edb9f9133084183ea55bdd198cda8c123d317",
+        "driverSha256": "09589c7bb4254481b8e4056b934fdd2554f862b61c4fa8a8babac41ab206a28e",
+        "checkpoint": "/tmp/codeswitchos-integration-inspection-checkpoint-v2-20260917.json",
+        "checkpointSha256": "55c45ec7a3f5b3010f184d8224f282c9d41fe8334f05c64fbcdf1ef06cf96833",
+        "inputs": "/tmp/codeswitchos-integration-inspection-inputs-v2-20260917.json",
+        "inputsSha256": "6e7fc8e19861352776a2f8294bd35b26003ed021c8c9ec063e0550b1be2ceeb3",
+        "wireFixtures": {},
+        "receipt": "/tmp/codeswitchos-integration-inspection-fmt-first1-20260917.json",
+        "receiptSha256": "85aefe8bc432b55af8dce84a3d005d86da32fe80b5faa8d994900e21f1c29c68",
+        "verifiedInputCount": 376
+      },
+      {
+        "step": "fmt",
+        "startedAtUtc": "2026-09-17T10:16:28.629406+00:00",
+        "seconds": 2.3050325409999997,
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "fmt",
+          "--all",
+          "--",
+          "--check"
+        ],
+        "exitCode": 0,
+        "expectedNames": null,
+        "results": [],
+        "exactNamedPasses": true,
+        "sourceStable": true,
+        "log": "/tmp/codeswitchos-integration-inspection-fmt-formatfix1-20260917.log",
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "driverSha256": "80d46b0551539bca2ee2419bdd21298d3010173a1227fa7542c54ec29bff4540",
+        "checkpoint": "/tmp/codeswitchos-integration-inspection-checkpoint-v3-20260917.json",
+        "checkpointSha256": "bd4fd4010f2895daf6af611ec4efa9669960e3628651a8da0aabd1c486ebed8f",
+        "inputs": "/tmp/codeswitchos-integration-inspection-inputs-v3-20260917.json",
+        "inputsSha256": "2117afdd03f5a79e01b44dda3143085da8dca7ff2650f70f591f15976d103063",
+        "wireFixtures": {},
+        "receipt": "/tmp/codeswitchos-integration-inspection-fmt-formatfix1-20260917.json",
+        "receiptSha256": "c5c2c5df36b8a660af073b48557d52a8287839ab1784357364adc661f943d1b2",
+        "verifiedInputCount": 376
+      }
+    ],
+    "allHandlesTerminal": true,
+    "note": "Focused component counts overlap earlier complete-suite coverage; do not add them to complete-suite totals."
+  },
+  "limitations": [
+    "Desktop integration and actual packaged inspection journey are separate.",
+    "No real provider or native runtime qualification is established.",
+    "No combined-check pass, user approval or original working-tree application is available through inspection.",
+    "Final sources have a reviewed rustfmt-only correction after behavioral tests; formatting passed on that final code.",
+    "The 1 GiB bound covers raw retained file bytes, not total process memory."
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "pages": [
+    {
+      "after": 0,
+      "candidateId": "3b64a211-bf99-4ceb-bb1c-2500c0898fdd",
+      "entries": [],
+      "mergeDigest": "1f238515ec0c86096f56b51e24168c9e14b493908ba1ee0ac7dbd8fd712e5b5e",
+      "nextAfter": null,
+      "observationDigest": "ba2b76f8ade14121342e0337af080f7b4fea715240c2c12f5394ab11a393667d",
+      "projectId": "6aca01f5-2f52-4df3-ae5c-a7d32389ead0",
+      "totalPaths": 0
+    }
+  ],
+  "receipt": {
+    "duplicate": false,
+    "record": {
+      "candidate": {
+        "contentDigest": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+        "fileCount": 1,
+        "rawBytes": 24,
+        "workingTreeDigest": "f5083520b1c4d52df95dbd023140f150baa23aa8c49d19b8dedcefc3b449129a"
+      },
+      "candidateId": "3b64a211-bf99-4ceb-bb1c-2500c0898fdd",
+      "conflictCount": 0,
+      "executionAvailable": false,
+      "frozenRecord": {
+        "hash": "7031bf7b634a75d28d9d80fdba1bcf063b408ba895ce1b616ea5f3ed23738505",
+        "size": 1304
+      },
+      "inputs": {
+        "artifacts": [
+          {
+            "jobId": "4c81390b-6a00-1203-257e-11f602c0010c",
+            "publication": {
+              "commandId": "artifact:a3ced75c-6aea-9828-1ed4-d924919a02d6:4",
+              "eventId": "394ca3dc-03e4-41ef-a6ef-b2dfdd89dd3f",
+              "eventSequence": 44,
+              "revision": 4
+            },
+            "recordDigest": "09beca107c5549d8bfa610460284a2a7f3dfa21be90c12ddae1647ebb64c59a8",
+            "workspaceId": "7c2217a1-82c3-4c74-b061-9720a50af537"
+          },
+          {
+            "jobId": "5f46f64a-be37-5a0f-6791-043e66f250d0",
+            "publication": {
+              "commandId": "artifact:4211da46-f5dd-bf53-c3d4-20ec4ac7286d:4",
+              "eventId": "692ccfc4-5b8f-439f-865f-aaff722ce4f9",
+              "eventSequence": 86,
+              "revision": 4
+            },
+            "recordDigest": "231cf9d8a882fd78771d319cc56f5d030a4dde3c19899a872e860ecaba9b5f04",
+            "workspaceId": "d10d31ae-268b-4c00-a6ed-7aa1d6ba8b2b"
+          }
+        ],
+        "baseline": {
+          "archiveDigest": "6387e2d4ee340f6b0ba7627aff68accff3d0548765f45b028e8a2f731ab9a247",
+          "captureDigest": "ea2297454a139de660908838ab6096e58bb05ff0ec72e97ead1a7443ab46a133",
+          "captureId": "c2751691-6e1a-3668-4b18-5f95b0c92aae",
+          "publication": {
+            "commandId": "capture",
+            "eventId": "b7c8a529-84fc-4fe5-a23b-8d9f7dcc39a6",
+            "eventSequence": 7,
+            "revision": 1
+          },
+          "recordDigest": "60710fd7172c8e581e034597edfa0eafb0f57ce2907028abcbcdf629f503bdc6",
+          "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a"
+        },
+        "teamBaselineDigest": "a65490d33eaa366781735264b1ef1398cfc42bf77d86da563f0fcc962d0a445b"
+      },
+      "mergeDigest": "1f238515ec0c86096f56b51e24168c9e14b493908ba1ee0ac7dbd8fd712e5b5e",
+      "outcome": "clean",
+      "request": {
+        "approvedPlanHash": "3a8759270adc97888e231181390f326de2209bde78fb22d19da741724e64553a",
+        "approvedPlanRevision": 1,
+        "artifacts": [
+          {
+            "artifact": {
+              "archiveDigest": "dec7644e862a65ec3d736d34622fd435e713ea370fa50ea1115cf5ee0158c1f8",
+              "artifactId": "a3ced75c-6aea-9828-1ed4-d924919a02d6",
+              "captureDigest": "8e441173a00779e436a1d3192381eb07b020892c6e743c783bd0bc7eac24e075",
+              "revision": 1,
+              "snapshotId": "c1a681ae67f0a6bdfeb9fb725f5bf00aff7f459a87a96a0dd6b37aab9cb6a8db",
+              "workingTreeDigest": "f5083520b1c4d52df95dbd023140f150baa23aa8c49d19b8dedcefc3b449129a"
+            },
+            "assignmentGeneration": 1,
+            "assignmentId": "48dadb2b-d298-492b-ac67-d71902ae33eb"
+          },
+          {
+            "artifact": {
+              "archiveDigest": "d04b92f67fcb23fba4d7efdd156e323b50106d417496833bcd93d98823a9ec1e",
+              "artifactId": "4211da46-f5dd-bf53-c3d4-20ec4ac7286d",
+              "captureDigest": "b0d51fb671480d9c3a8dbbd22e7486db5d98d9505f54f0d2ef55c5b0be74552b",
+              "revision": 1,
+              "snapshotId": "c1a681ae67f0a6bdfeb9fb725f5bf00aff7f459a87a96a0dd6b37aab9cb6a8db",
+              "workingTreeDigest": "f5083520b1c4d52df95dbd023140f150baa23aa8c49d19b8dedcefc3b449129a"
+            },
+            "assignmentGeneration": 1,
+            "assignmentId": "7b7f1668-9d25-4518-8c94-802ec6898bd2"
+          }
+        ],
+        "commandId": "3b64a211-bf99-4ceb-bb1c-2500c0898fdd",
+        "expectedProjectRevision": 1,
+        "expectedTeamRevision": 3,
+        "selection": {
+          "expectedProjectId": "6aca01f5-2f52-4df3-ae5c-a7d32389ead0",
+          "expectedSelectionRevision": 1,
+          "expectedTeamId": "82b3e48a-649e-4f63-9aef-123ac83c40af"
+        }
+      },
+      "requestDigest": "d67ebd0a0dd9291fc969e999c09e983d2dea12a1a9438df7cf6500143bfaedbd",
+      "requestedBy": {
+        "actor": "user",
+        "coreGeneration": 1,
+        "coreInstance": "639db880-20bf-4f9c-b3e8-71a4dff35c6d"
+      },
+      "revision": 1
+    },
+    "source": {
+      "commandId": "integration-candidate:6aca01f5-2f52-4df3-ae5c-a7d32389ead0:3b64a211-bf99-4ceb-bb1c-2500c0898fdd",
+      "eventId": "8442e56e-21fc-454f-b4c6-e3af57116327",
+      "eventSequence": 92,
+      "revision": 1
+    }
+  },
+  "summary": {
+    "applicationAvailable": false,
+    "atomic": false,
+    "blockers": [
+      "completeChecksUnavailable"
+    ],
+    "candidateContentDigest": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a",
+    "candidateSource": {
+      "commandId": "integration-candidate:6aca01f5-2f52-4df3-ae5c-a7d32389ead0:3b64a211-bf99-4ceb-bb1c-2500c0898fdd",
+      "eventId": "8442e56e-21fc-454f-b4c6-e3af57116327",
+      "eventSequence": 92,
+      "revision": 1
+    },
+    "coverage": "affectedPathsAndIndex",
+    "currentInputsAtObservation": true,
+    "executionAvailable": false,
+    "headChanged": false,
+    "indexComparedToCapture": false,
+    "indexConflictPathCount": 0,
+    "indexEntryCount": 0,
+    "indexHash": null,
+    "issuePaths": 0,
+    "limits": {
+      "maxFileBytes": 33554432,
+      "maxIndexBytes": 16777216,
+      "maxPathBytes": 16777216,
+      "maxPaths": 50000,
+      "maxTotalBytes": 268435456,
+      "pageSize": 64
+    },
+    "observationDigest": "ba2b76f8ade14121342e0337af080f7b4fea715240c2c12f5394ab11a393667d",
+    "observedHead": null,
+    "previewOnly": true,
+    "request": {
+      "candidateId": "3b64a211-bf99-4ceb-bb1c-2500c0898fdd",
+      "expectedMergeDigest": "1f238515ec0c86096f56b51e24168c9e14b493908ba1ee0ac7dbd8fd712e5b5e",
+      "expectedRevision": 1,
+      "projectId": "6aca01f5-2f52-4df3-ae5c-a7d32389ead0"
+    },
+    "sourceHead": null,
+    "totalPaths": 0,
+    "version": 1
+  }
+}

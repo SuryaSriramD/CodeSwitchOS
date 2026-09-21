@@ -1,0 +1,201 @@
+{
+  "scope": "Assembled main strict workspace checks and debug desktop build including original worker answers, saved conversations, check ownership and offline database/blob recovery; no GUI or live provider qualification",
+  "recordedAt": "2026-09-18T07:32:30.004924+00:00",
+  "buildReport": {
+    "path": "/tmp/codeswitchos-worker-answers-conversations-main-build-attempt1-20260918.json",
+    "sha256": "24f60702121f541c3a58b97f1de055acd6301038451b87b2ce05650e4c1b1d39"
+  },
+  "driver": {
+    "path": "/tmp/codeswitchos-worker-answers-conversations-main-build-20260918.py",
+    "sha256": "d8fbe00f190071178ce7a638f80f80ef3a02d6876fc3c075911506e6b044340d"
+  },
+  "packageInspectionDriver": {
+    "path": "/tmp/codeswitchos-worker-answers-conversations-package-inspection-20260918.py",
+    "sha256": "0836b3e8a4b5e05fc0e48c767b6db13313fd4eb5081833f455e7ae974e1aa60c"
+  },
+  "inputManifest": {
+    "path": "/tmp/codeswitchos-worker-answers-conversations-main-build-attempt1-20260918-inputs.json",
+    "sha256": "1c228a89c5cffb020d8520ae7ca40cd8860e6afd6a77ce3211829233559e3d88"
+  },
+  "sourceInputCount": 1021,
+  "sourceInputsUnchanged": true,
+  "strictWorkspaceAllTargetsAllFeaturesPassed": true,
+  "formattingPassed": true,
+  "typeScriptAndVitePassed": true,
+  "bundle": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app",
+  "bundleFiles": {
+    "Contents/Info.plist": {
+      "sha256": "6c5e65b2de5f3e1aad9f549f06e8153b49b4d44c9a3846a3224358802b712bea",
+      "bytes": 1079
+    },
+    "Contents/MacOS/codeswitch-desktop": {
+      "sha256": "ced16fccb0e45d8b885ebafe3837389f27d90142dd16ce7beb657dd87adbb8d9",
+      "bytes": 136402272
+    },
+    "Contents/MacOS/codeswitch-runner-sidecar": {
+      "sha256": "f135ba46216ee504fb782c4abd83515f8a860c038db6d4c6c17911219ebaef41",
+      "bytes": 2975616
+    },
+    "Contents/Resources/icon.icns": {
+      "sha256": "ac43335de4bf99506502888b586df9ac24d14a0def312504fb12eab04988f01c",
+      "bytes": 45261
+    },
+    "Contents/_CodeSignature/CodeResources": {
+      "sha256": "3d6b1dcb6a73c600a47641f3031951584da68e9d19f75d7d540c837c0d9ebce4",
+      "bytes": 2675
+    }
+  },
+  "frontendAssets": {
+    "._assets": {
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "bytes": 4096
+    },
+    "._index.html": {
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "bytes": 4096
+    },
+    "assets/._index-C_OAku0U.css": {
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "bytes": 4096
+    },
+    "assets/._index-XQLJG6k6.js": {
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "bytes": 4096
+    },
+    "assets/index-C_OAku0U.css": {
+      "sha256": "f1eb48b4fa9260e1990f9173a1c194c979e415a79324bb57f26b5172cf8f9349",
+      "bytes": 43819
+    },
+    "assets/index-XQLJG6k6.js": {
+      "sha256": "3de14f57f04de9255ffd1520bf16c09a520e989afa612d8ba7e34dd00b88a897",
+      "bytes": 886677
+    },
+    "index.html": {
+      "sha256": "9d46c3531b0d7d5b3845f1c2d18f89f75925844e4dcbaa09ab96f300b73093b5",
+      "bytes": 854
+    }
+  },
+  "relocatedBundle": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitchos-worker-answers-conversations-relocated-n5jsn_2s/CodeSwitchOS.app",
+  "relocatedHashesMatch": true,
+  "packageChecks": [
+    {
+      "command": [
+        "/usr/bin/lipo",
+        "-archs",
+        "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop"
+      ],
+      "exit_code": 0,
+      "stdout": "arm64\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/codesign",
+        "--verify",
+        "--strict",
+        "--verbose=2",
+        "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "--prepared:/private/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar\n--validated:/private/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar\n/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop: valid on disk\n/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop: satisfies its Designated Requirement\n"
+    },
+    {
+      "command": [
+        "/usr/bin/lipo",
+        "-archs",
+        "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar"
+      ],
+      "exit_code": 0,
+      "stdout": "arm64\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/codesign",
+        "--verify",
+        "--strict",
+        "--verbose=2",
+        "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar: valid on disk\n/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar: satisfies its Designated Requirement\n"
+    },
+    {
+      "command": [
+        "/usr/bin/codesign",
+        "--verify",
+        "--deep",
+        "--strict",
+        "--verbose=2",
+        "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "--prepared:/private/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar\n--validated:/private/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar\n/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app: valid on disk\n/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app: satisfies its Designated Requirement\n"
+    },
+    {
+      "command": [
+        "/usr/bin/codesign",
+        "--display",
+        "--verbose=4",
+        "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "Executable=/private/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop\nIdentifier=dev.codeswitchos.desktop\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20500 size=266073 flags=0x10002(adhoc,runtime) hashes=8308+3 location=embedded\nVersionPlatform=1\nVersionMin=917504\nVersionSDK=1705216\nHash type=sha256 size=32\nCandidateCDHash sha256=911288517aae349e381c76813182808063400272\nCandidateCDHashFull sha256=911288517aae349e381c7681318280806340027257e21eb4cc9e7ed17e502034\nHash choices=sha256\nCMSDigest=911288517aae349e381c7681318280806340027257e21eb4cc9e7ed17e502034\nCMSDigestType=2\nExecutable Segment base=0\nExecutable Segment limit=56459264\nExecutable Segment flags=0x1\nPage size=16384\nCDHash=911288517aae349e381c76813182808063400272\nSignature=adhoc\nInfo.plist entries=15\nTeamIdentifier=not set\nRuntime Version=26.5.0\nSealed Resources version=2 rules=13 files=2\nInternal requirements count=0 size=12\n"
+    },
+    {
+      "command": [
+        "/usr/bin/codesign",
+        "--verify",
+        "--deep",
+        "--strict",
+        "--verbose=2",
+        "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitchos-worker-answers-conversations-relocated-n5jsn_2s/CodeSwitchOS.app"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "--prepared:/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitchos-worker-answers-conversations-relocated-n5jsn_2s/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar\n--validated:/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitchos-worker-answers-conversations-relocated-n5jsn_2s/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar\n/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitchos-worker-answers-conversations-relocated-n5jsn_2s/CodeSwitchOS.app: valid on disk\n/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitchos-worker-answers-conversations-relocated-n5jsn_2s/CodeSwitchOS.app: satisfies its Designated Requirement\n"
+    }
+  ],
+  "minimumMacOSVersion": "14.0",
+  "bundleIdentifier": "dev.codeswitchos.desktop",
+  "developmentSignature": "adhoc",
+  "unsignedStagedHelper": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/binaries/codeswitch-runner-sidecar-aarch64-apple-darwin",
+    "sha256": "2e8163dab83b756c943fdc2045e4999313e8667e1f486743e52cddb756dc40ff"
+  },
+  "helperCacheHandling": "Cleaned both host packages and explicit aarch64-apple-darwin providers/runner before any compilation.",
+  "carriedComponents": [
+    {
+      "path": "docs/verification/worker-input-answers-component-20260918.json",
+      "sha256": "059c9db66b9e6d16d58b547d0a42109d1d773041c274aca025cd240b86818c18"
+    },
+    {
+      "path": "docs/verification/project-conversations-component-20260918.json",
+      "sha256": "395c6b230f0cb714f396d09cc8d885796d10d3ae6d878aa263b7cd6f6bc6b038"
+    },
+    {
+      "path": "docs/verification/integration-check-inventory-component-20260918.json",
+      "sha256": "f9c4539b82c50f0613bba529cd1ac34e7e3a08ee08119772f0885b7abf2b333a"
+    },
+    {
+      "path": "docs/verification/offline-backup-component-20260918.json",
+      "sha256": "1308f61ed70ebbd7e0aeaba77a9d8f7726c27bce1a286c7e0f25648c4e0fb3c9"
+    }
+  ],
+  "nativeQualification": {
+    "passed": 2,
+    "total": 17
+  },
+  "limits": [
+    "No functional test suite rerun; integrated component evidence remains separate and counts overlap.",
+    "Package inspection launched no GUI, provider or runner helper.",
+    "Ad-hoc development build; signed/notarized distribution remains pending.",
+    "First real worker/supervisor/two-worker journey and production Apply remain unavailable or unverified.",
+    "Learning evaluation, approval, active-version promotion and rollback remain pending.",
+    "Vite chunk-size warning retained in raw build log; product performance is unverified."
+  ]
+}

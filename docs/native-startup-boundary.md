@@ -1,0 +1,49 @@
+# Smallest native startup boundary — read-only assessment
+
+2026-09-16. Repository inspected at `/Volumes/HD-B1/HD-Projects/CodeSwitchOS`. No source edits, builds, signing, Keychain/APFS operations, sandboxed commands, providers or model calls were performed. The only new artifact is this note.
+
+## Recommendation
+
+For the **existing zero-inference experiment**, the smallest mechanically compatible increment is an opt-in, fixed outer `/usr/bin/sandbox-exec` launch around the exact measured runtime, driven by the existing original owner and runner. Treat it as an **unsupported experimental implementation**, pinned to the tested OS/build and immutable policy bytes; it is not a supported long-term macOS sandbox API and must not enable workers. If a supported Apple boundary is required from the outset, use a separately signed App Sandbox helper; the first useful implementation is a fixed-canary helper, because runtime executable placement and workspace grants are unresolved prerequisites for launching the existing installed Codex binary.
+
+Do not silently change V2 or loosen inner Codex permissions. A new recipe/binding must identify the outer mechanism and its policy. Do not fall back to an unwrapped launch if activation or compatibility fails.
+
+## What Apple actually supports
+
+- The installed `/usr/share/man/man1/sandbox-exec.1` declares deprecation. The SDK header `/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sandbox.h` marks `sandbox_init` unsupported; its public flags contract permits named profiles only, which cannot express this project's exact dynamic workspace. Moving custom SBPL from a command wrapper into Rust FFI does not make it a supported interface. Apple DTS also states custom SBPL is undocumented for third-party use. [Apple DTS: replacement for sandbox-exec](https://developer.apple.com/forums/thread/661939)
+- A **nonsandboxed parent can start a child in its own App Sandbox** by giving that child `com.apple.security.app-sandbox` without `com.apple.security.inherit`. Adding inherit to our current nonsandboxed desktop gives it nothing to inherit. Conversely, a child of an already sandboxed parent inherits that sandbox and cannot establish a different one this way. This is explicitly described by Apple DTS; a new XPC layer is not inherently required for our current parent. [Apple DTS: inheritance problems](https://developer.apple.com/forums/thread/706390)
+- For a sandboxed parent needing differently privileged components, Apple documents XPC services, login items or separately launched helper apps. XPC is the supported isolation option if we later sandbox the desktop, but adopting it now changes transport/launch management and is larger than this experiment. [Apple: diagnosing sandbox violations](https://developer.apple.com/documentation/security/discovering-and-diagnosing-app-sandbox-violations), [Apple: XPC](https://developer.apple.com/documentation/XPC)
+
+## Concrete comparison
+
+| | Fixed outer wrapper | Separately signed App Sandbox helper |
+|---|---|---|
+| Starts restriction before provider code | Wrapper enters policy before exec; acceptance must be observed on the actual OS | Helper's signature establishes App Sandbox at startup; its children inherit |
+| Current transport | Existing runner can launch fixed wrapper argv and retain its pipes/watchdog | Existing pipe transport can launch a new dedicated signed helper; keep the old runner/canary artifact unchanged |
+| Per-experiment filesystem shape | Fixed reviewed SBPL with exact original-owner path parameters; unsupported language | Static entitlements/container plus supported resource grants; not arbitrary per-launch deny rules |
+| Runtime obstacle | Loader/IPC requirements and compatibility with provider's own sandbox must be tested | Current installed Codex lies outside app/helper container; an executable staging/bundling strategy is required |
+| Product limitation | OS-version-specific unsupported mechanism; no fallback | Helper container is normally reusable across launches; it is not itself an encrypted, per-worker workspace |
+
+The current helper is deliberately entitlement-free (`scripts/sign-experiment-development.mjs:208,228`). A new independently sandboxed helper needs a separate identity/artifact/signing path; changing the existing helper would also affect positive controls and other runner users. Do not sign the canary executable with an independent-sandbox entitlement and then exec it inside another App Sandbox: it may try to establish a second sandbox. Retain an entitlement-free/inheriting child artifact as appropriate. [Apple: embedding a command-line tool](https://developer.apple.com/documentation/xcode/embedding-a-helper-tool-in-a-sandboxed-app)
+
+## Exact next component if testing the wrapper
+
+1. Add a separately versioned fixed recipe, not renderer-supplied SBPL/argv. Bind exact wrapper path/identity, OS build, profile bytes/hash, canonical owner-derived paths, existing runtime/helper measurements, original fixture and distinct request IDs. `experiment_execution_recipe.rs:189,399` currently requires the restricted program/arguments to equal staged Codex configuration; preserve that rule for old records and explicitly version a new outer launch description.
+2. Keep the watchdog outside the restrictive child. `runner/watchdog.rs:364` already turns `RunnerLaunch.command` into a shell-free `NativeRunner` invocation. `providers/runner.rs:122` clears env, starts a process group and uses held-FD `fchdir`; it presently applies no sandbox. A sealed recipe can choose `/usr/bin/sandbox-exec` and a fixed argument structure without adding an arbitrary shell endpoint or changing old protocol behavior.
+3. First run the existing fixed helper canary directly through that exact outer policy, paired with its genuine unsandboxed control. All-denied, activation errors, extra stderr, missing output or nonzero termination are failures. Only after explicit successful observation should the same original owner be allowed to request the bounded initialize + one command/exec sequence. Existing control/restricted collectors, private claim-before-spawn latch and sticky Stop remain applicable; history cannot re-create this owner.
+4. Outer permissions must cover the **union of required accesses for that process tree**. A later RPC cannot grant access denied by the outer policy. If repository writes are allowed for commands, startup may also write there; if home/temp are allowed for App Server, this is not proof its descendants cannot access them. The outer layer should narrowly protect host credentials/other workspaces and deny network in this experiment. Keep inner tool policy and report the two boundaries separately.
+5. A custom sandbox can interact with the provider's own sandbox. The installed public header says `sandbox_init` fails when already sandboxed; this does not establish how this exact provider's internal implementation composes. A nested activation failure must stop the experiment, not remove either boundary. Exact compatibility is an acceptance test, not an assumption.
+
+No native gate producer should accept these requested rules as successful observations. `qualification.rs:34` lists startup, command/file, credentials, network and descendant lifecycle as separate gates; this small slice cannot satisfy them all.
+
+## Supported-helper prerequisites and credentials/tools
+
+Apple permits execution inside an app bundle or its sandbox/app-group containers; user-selected-file access does not itself allow executing arbitrary external programs. The current filesystem-discovered Codex location therefore cannot simply be passed to the new sandboxed helper. A supported helper needs a deliberately staged, remeasured executable in an allowed location, preserving signature/distribution requirements, and an explicit resource grant for the original APFS repository. Apple documents cross-process URL bookmarks; an inherited directory FD is identity/cwd anchoring, not a documented general recursive path grant. Do not grant the whole mount merely to reach the repository or siblings. [Apple: accessing sandbox files](https://developer.apple.com/documentation/security/accessing-files-from-the-macos-app-sandbox)
+
+Keep encrypted-volume enrollment and Keychain access in the existing desktop/core owner. Give the new helper no application private Keychain access group. Fresh HOME/CODEX_HOME plus cleared env do not prove all credential lookup paths are disabled; this zero-inference experiment should remain credential-free. Future account-backed workers need independently qualified credential routing. Network-client entitlement is broad connectivity, not endpoint allowlisting. Native build tools add compiler/SDK/service/cache requirements and remain outside the first canary; do not add blanket home/system write exceptions to make them work.
+
+## Honest observable result
+
+A fixed canary can establish that its exact read and write-open attempts were allowed/denied for held fixture identities under one launch. Exact outer bytes, runtime/helper measurements, full bounded streams, real terminal/EOF and before/after original resources support that limited result. The App Server's nested command stdout remains provider-reported, as documented at `docs/experiment-restricted-canary.md:40`. No result proves arbitrary write denial, all absolute paths, loaded-image identity, every credential API, all network operations or descendant quiescence.
+
+`providers/runner.rs:345` kills the original process group and reaps its leader; escaped process groups are outside that observation. `runner/client.rs` Drop/desktop Exit also provide no guaranteed final journal. Neither App Sandbox nor an outer wrapper turns those facts into complete cleanup. Keep uncertainty/reservation retention and `executionAvailable=false`.

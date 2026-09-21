@@ -1,0 +1,43 @@
+.skills-hub {
+  display: grid;
+  gap: 1rem;
+  max-width: 1050px;
+}
+.skills-hub section,
+.skills-retained {
+  border: 1px solid var(--border, #d6d8de);
+  border-radius: 8px;
+  padding: 1rem;
+}
+.skills-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.skills-hub label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.5rem;
+}
+.skills-hub code,
+.skills-hub pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+.skills-hub li {
+  margin: 0.65rem 0;
+  overflow-wrap: anywhere;
+}
+.skills-hub li > code,
+.skills-hub li > span {
+  display: block;
+}
+.skills-hub button {
+  margin: 0.35rem;
+}
+.skills-hub details {
+  margin: 0.7rem 0;
+}

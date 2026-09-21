@@ -1,0 +1,1454 @@
+{
+  "version": 1,
+  "component": "required-dependency-inbox-routing",
+  "status": "verified isolated component; awaiting exact main integration",
+  "completedAtUtc": "2026-09-17T10:25:26.586427+00:00",
+  "source": {
+    "copyRoot": "/tmp/codeswitchos-parallel-20260916-preview/dependency-inbox",
+    "baseRoot": "/tmp/codeswitchos-dependency-inbox-base-20260917",
+    "baseManifest": {
+      "path": "/tmp/codeswitchos-dependency-inbox-base-20260917.json",
+      "sha256": "6d5438c278cdad49689df5c1411bad1eecff15b767109f02326e8329823199a0"
+    },
+    "checkpoint": {
+      "path": "/tmp/codeswitchos-dependency-inbox-checkpoint-v2-20260917.json",
+      "sha256": "8e3f970e43472dafbade28c947dbebf5b6d254f7eef941d40ab4f7c27155592c"
+    },
+    "files": [
+      {
+        "path": "crates/orchestrator/src/team_inbox.rs",
+        "baseSha256": "201e1befe7e4915210685ebf928f01c8bfa556162961648b09465ec67f565333",
+        "sha256": "185347abc214dd3ee4dd0c3dec1033cdaf1f70c72aabfbbe970e5b6dad5fb4c7",
+        "testedSha256": "185347abc214dd3ee4dd0c3dec1033cdaf1f70c72aabfbbe970e5b6dad5fb4c7",
+        "bytes": 51427
+      },
+      {
+        "path": "crates/orchestrator/src/team_context.rs",
+        "baseSha256": "7d13740f52d2e064b3fd315dc600d1486f2d7a08972004092b735c4fd72c13c6",
+        "sha256": "6cff1d7b753b4841737850a75073aa8b4ddc8a594bc1353a257d54cb2813f9b8",
+        "testedSha256": "6cff1d7b753b4841737850a75073aa8b4ddc8a594bc1353a257d54cb2813f9b8",
+        "bytes": 40647
+      },
+      {
+        "path": "crates/orchestrator/src/team_context_preview.rs",
+        "baseSha256": "dc58ba6e5a2d6b469f2fa3062b8ba7e5bbb9689b1fdf0735542e355c26fc8a63",
+        "sha256": "fdfcc9a24855a58e819b577dcfcf63712845873c6ccdeb580020678444bc5c43",
+        "testedSha256": "fdfcc9a24855a58e819b577dcfcf63712845873c6ccdeb580020678444bc5c43",
+        "bytes": 16278
+      },
+      {
+        "path": "crates/orchestrator/src/artifact_dependencies.rs",
+        "baseSha256": "c0ad0fbec119eeec9d3e867e92e01e3a4020a822b1b85270ef913544f6464d72",
+        "sha256": "73459cab2fb08fc9d45ca62f1452204e21580ce6ed0ff616a27acb90a65d0ced",
+        "testedSha256": "73459cab2fb08fc9d45ca62f1452204e21580ce6ed0ff616a27acb90a65d0ced",
+        "bytes": 22642
+      },
+      {
+        "path": "crates/orchestrator/src/artifact_dependencies_ledger.rs",
+        "baseSha256": "016142dd194afbcc922bc0be57fb638d99d100b7a624ce80a4e9f78eaaac2708",
+        "sha256": "5e8b186a83757078d73d83537dea180f82192e8b14112bd8acfb10c3d28f2b4c",
+        "testedSha256": "5e8b186a83757078d73d83537dea180f82192e8b14112bd8acfb10c3d28f2b4c",
+        "bytes": 7448
+      },
+      {
+        "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+        "baseSha256": "3ba10cba80034e5f6c21792473e7ddd1420907e9f9840c9ea9395863e1e24928",
+        "sha256": "7d978b908628adfa9937b25cc83d30998a98780f18f1e3991c7698b579873589",
+        "testedSha256": "7d978b908628adfa9937b25cc83d30998a98780f18f1e3991c7698b579873589",
+        "bytes": 57347
+      },
+      {
+        "path": "crates/orchestrator/src/team_dependency_inbox.rs",
+        "baseSha256": null,
+        "sha256": "e062957d58bb68092d016842015fa548453d18cc31c256371da10b7d4b65dd5f",
+        "testedSha256": "e062957d58bb68092d016842015fa548453d18cc31c256371da10b7d4b65dd5f",
+        "bytes": 25010
+      },
+      {
+        "path": "crates/orchestrator/src/team_dependency_inbox_tests.rs",
+        "baseSha256": null,
+        "sha256": "e761447be215bf938c628e6291f035275848c84ded2fa8bdced26c084c257fec",
+        "testedSha256": "e761447be215bf938c628e6291f035275848c84ded2fa8bdced26c084c257fec",
+        "bytes": 20269
+      },
+      {
+        "path": "docs/dependency-inbox.md",
+        "baseSha256": null,
+        "sha256": "f0a5fc3a0d11dcdeb9d51965b63b1b27ea2912ef7e60319fff64a204f22a7041",
+        "testedSha256": "4562226fa97422a25c48906f5bc9b495d44f7907b0fc86ddceddd796c6db3fce",
+        "bytes": 5690
+      },
+      {
+        "path": "packages/shared/src/team-inbox.ts",
+        "baseSha256": "2dfb1b7a17fbbc36009088d075fb5911341efed6d8f83e5ce3d266722b7a30ce",
+        "sha256": "ba2e852c4ca53030cb528e16f4886452208b115ae2c017ddc21f079633f88cd7",
+        "testedSha256": "ba2e852c4ca53030cb528e16f4886452208b115ae2c017ddc21f079633f88cd7",
+        "bytes": 2523
+      },
+      {
+        "path": "apps/desktop/src/TeamInbox.tsx",
+        "baseSha256": "59c367a290c099e105195a7f481c9c39162af59df55e99635e5c87c4567c1728",
+        "sha256": "bcefb0771fc4717f37894b9e20e6950607a99cc32399d3ff9d77061a40a4c68e",
+        "testedSha256": "bcefb0771fc4717f37894b9e20e6950607a99cc32399d3ff9d77061a40a4c68e",
+        "bytes": 14296
+      },
+      {
+        "path": "apps/desktop/src/TeamInbox.test.tsx",
+        "baseSha256": "13778fdf47c175b2da061ba512752c3ca252caa7f88660d083e10347ca07bc19",
+        "sha256": "87e4baa4adb0cf1545169e113c4f631fcae051a878e3b7ab9f79c7c13c7d8914",
+        "testedSha256": "87e4baa4adb0cf1545169e113c4f631fcae051a878e3b7ab9f79c7c13c7d8914",
+        "bytes": 24288
+      },
+      {
+        "path": "apps/desktop/src/TeamContextPreview.tsx",
+        "baseSha256": "1e3daf54944acfb538a5a3d4d7f0958985bc18480ff97eda97d422ed221a1723",
+        "sha256": "e681946a000265a11dbeedcec5e04e46dcc9e5b35b32a0bcd2f776c43677bce5",
+        "testedSha256": "e681946a000265a11dbeedcec5e04e46dcc9e5b35b32a0bcd2f776c43677bce5",
+        "bytes": 20508
+      },
+      {
+        "path": "apps/desktop/src/TeamContextPreview.test.tsx",
+        "baseSha256": "05e2e0364596561c2069501df0b8883b101f1828b99cffccb72f834b4e7d3ad5",
+        "sha256": "67ad41a314b4a58d36ae9d9242f013b12f2a59a1dfe08a9c62854f892d2bed42",
+        "testedSha256": "67ad41a314b4a58d36ae9d9242f013b12f2a59a1dfe08a9c62854f892d2bed42",
+        "bytes": 23260
+      }
+    ],
+    "patch": {
+      "path": "/tmp/codeswitchos-dependency-inbox-final-20260917.patch",
+      "sha256": "3c352e4c49ae85830ea2594947b8c43a3f5e5e7bc854f4364422a3889c6aa7c5"
+    },
+    "CargoLockSha256": "da49b49988ba7ce5e4b5eb22dfa9511867ef401243604a900319271961bfa998",
+    "CargoLockUnchanged": true,
+    "afterTestChanges": [
+      {
+        "path": "docs/dependency-inbox.md",
+        "testedSha256": "4562226fa97422a25c48906f5bc9b495d44f7907b0fc86ddceddd796c6db3fce",
+        "finalSha256": "f0a5fc3a0d11dcdeb9d51965b63b1b27ea2912ef7e60319fff64a204f22a7041",
+        "change": "Verification paragraph only; no code/test change after checks."
+      }
+    ]
+  },
+  "verification": {
+    "reports": [
+      {
+        "path": "/tmp/codeswitchos-dependency-inbox-attempt1-20260917.json",
+        "sha256": "37b9b8cd476ee085e42e274654ed76d1592a240f76ed2bdf79e818b7fd6b02e3"
+      },
+      {
+        "path": "/tmp/codeswitchos-dependency-inbox-attempt2-20260917.json",
+        "sha256": "1aa7a904babfbd6063396bba5d10d1edaae6397a22e2bb0964629a86a450d74d"
+      }
+    ],
+    "executedDrivers": [
+      {
+        "path": "/tmp/codeswitchos-dependency-inbox-verify-driver-attempt1-20260917.py",
+        "sha256": "0a1363b90679ea05bb8a32876a0040e0ece82ecfe64fe2347500eb254a0d34e6"
+      },
+      {
+        "path": "/tmp/codeswitchos-dependency-inbox-verify-driver-attempt2-20260917.py",
+        "sha256": "804e7211696040fa24faafa2e338b1ed47b04a39359924b49023854bbee063e7"
+      }
+    ],
+    "inputs": {
+      "path": "/tmp/codeswitchos-dependency-inbox-verification-inputs-20260917.json",
+      "sha256": "d60172668445d98afafc76f00a3a2e9263b0fc557aa66f647d613296edd77794"
+    },
+    "inputCount": 528,
+    "literalIncludeReferences": 142,
+    "inputsUnchangedDuringChecks": true,
+    "uniqueRustPassed": 109,
+    "newRustTests": 14,
+    "passedTestNames": [
+      "admission::supervisor_read_tools::tests::a_foreign_action_frame_cannot_claim_the_original_supervisor_permit",
+      "admission::supervisor_read_tools::tests::another_routed_but_unsealed_handle_and_forged_update_are_unavailable",
+      "admission::supervisor_read_tools::tests::exact_review_reads_preserve_source_and_redaction_without_state_movement",
+      "admission::supervisor_read_tools::tests::failed_submission_returns_no_owner_and_cannot_mint_one_from_duplicate_admission",
+      "admission::supervisor_read_tools::tests::model_arguments_cannot_choose_authority_paths_or_other_tools",
+      "admission::supervisor_read_tools::tests::overwritten_seal_is_not_replaced_by_current_projection_data",
+      "admission::supervisor_read_tools::tests::planning_owner_has_metadata_only_and_no_approved_evidence_authority",
+      "admission::supervisor_read_tools::tests::previous_action_owner_cannot_read_after_result_or_authorize_a_new_action",
+      "admission::supervisor_read_tools::tests::source_detail_is_bounded_without_claiming_complete_or_trusted_content",
+      "admission::supervisor_read_tools::tests::stop_core_restart_replacement_and_policy_or_profile_changes_fence_reads",
+      "admission::supervisor_read_tools::tests::stop_or_restart_between_read_and_reply_discards_the_response",
+      "admission::supervisor_read_tools::tests::worker_admission_cannot_issue_a_supervisor_read_owner_or_call_transport",
+      "team_context::supervisor::tests::continuation_preflight_revision_cannot_be_replaced_before_sealing",
+      "team_context::supervisor::tests::excluded_review_evidence_is_revisited_by_a_new_supervisor_run",
+      "team_context::supervisor::tests::followup_cannot_skip_a_released_intervening_attempt_on_the_same_workspace",
+      "team_context::supervisor::tests::followup_rejects_reuse_and_unreleased_or_wrong_predecessor_without_new_seals",
+      "team_context::supervisor::tests::initial_planning_seals_real_objective_without_assignments_writer_or_inference",
+      "team_context::supervisor::tests::intervening_writer_reservation_without_model_action_fences_continuity",
+      "team_context::supervisor::tests::later_worker_input_uses_new_run_action_and_generation_after_exact_release",
+      "team_context::supervisor::tests::planning_draft_metadata_is_unapproved_and_changed_objective_fences_exact_retry",
+      "team_context::supervisor::tests::review_input_contains_worker_roster_and_routed_sources_without_supervisor_writer",
+      "team_context::supervisor::tests::review_receipts_ack_before_acceptance_survive_two_restarts_without_authority",
+      "team_context::supervisor::tests::sealed_supervisor_retry_keeps_original_input_when_more_evidence_arrives",
+      "team_context::supervisor::tests::stale_or_worker_shaped_supervisor_inputs_are_rejected_before_sealing",
+      "team_context::supervisor::tests::tampered_supervisor_receipts_cannot_advance_review_inbox",
+      "team_context::tests::bounded_ingestion_retains_partial_coverage_without_fabricating_updates",
+      "team_context::tests::concurrent_reconciliation_returns_one_logical_receipt_without_duplicate_delivery",
+      "team_context::tests::cross_projection_command_evidence_is_invalid_instead_of_retryable_storage_failure",
+      "team_context::tests::excluded_gap_does_not_starve_later_updates_in_a_bounded_fair_scan",
+      "team_context::tests::independently_acknowledged_and_accepted_receipts_advance_only_exact_prefixes",
+      "team_context::tests::later_input_receipt_preserves_gap_until_excluded_earlier_update_is_delivered",
+      "team_context::tests::lost_post_seal_commit_retry_reuses_identical_package_after_new_arrival",
+      "team_context::tests::restart_preserves_receipts_but_never_requeues_saved_input",
+      "team_context::tests::seals_actual_assignment_roster_sources_and_queue_has_no_delivery_effect",
+      "team_context::tests::stale_recipient_oversized_required_context_and_corrupt_receipts_are_rejected",
+      "team_context_preview::tests::absent_ingestion_checkpoint_reports_committed_backlog_and_does_not_route",
+      "team_context_preview::tests::approved_supervisor_and_workers_preview_real_roster_without_any_writes",
+      "team_context_preview::tests::authorized_source_detail_is_utf8_bounded_and_explicitly_truncated",
+      "team_context_preview::tests::exclusions_and_size_bounds_keep_required_roster_and_bindings",
+      "team_context_preview::tests::post_read_team_and_core_rechecks_reject_raced_authority",
+      "team_context_preview::tests::preview_partial_execution_binding_is_rejected_by_normal_compile_and_queue",
+      "team_context_preview::tests::rejects_stale_plan_parent_assignment_project_and_core_without_writes",
+      "team_context_preview::tests::replaced_routing_projection_is_rejected_in_preview_and_retrieval",
+      "team_context_preview::tests::restarted_core_reads_existing_evidence_without_restoring_execution_or_old_cursor",
+      "team_context_preview::tests::scoped_retrieval_rejects_wrong_queue_position_update_and_changed_recipient",
+      "team_context_preview::tests::sibling_payload_is_absent_from_preview_and_scoped_read_parent_gets_exact_source",
+      "team_inbox::tests::approved_production_plan_has_one_atomic_update_per_recipient_and_no_delivery",
+      "team_inbox::tests::commit_interruptions_leave_no_partial_fanout_and_recover_exact_ack_loss",
+      "team_inbox::tests::concurrent_duplicate_owners_return_one_original_route",
+      "team_inbox::tests::malformed_or_missing_original_source_and_projection_replacement_fail_closed",
+      "team_inbox::tests::pages_pin_recipient_snapshot_upper_and_reject_old_core_cursors",
+      "team_inbox::tests::production_event_ingestion_retries_route_before_cursor_and_catches_native_events",
+      "team_inbox::tests::reordered_native_events_preserve_source_order_and_restrict_peer_content",
+      "team_inbox::tests::stale_parent_plan_assignment_and_cross_team_cannot_route_or_gain_history_scope",
+      "team_inbox_pump::tests::approved_saved_teams_are_ingested_without_selected_project_or_dispatch",
+      "team_inbox_pump::tests::competing_background_and_manual_readers_keep_one_route_and_delivery_unchanged",
+      "team_inbox_pump::tests::each_poll_has_fixed_team_and_event_budgets_even_with_large_backlogs",
+      "team_inbox_pump::tests::failed_ingestion_checkpoint_is_retained_and_does_not_block_other_teams",
+      "team_inbox_pump::tests::fair_bounded_discovery_wraps_and_finds_new_keys_on_both_sides",
+      "team_inbox_pump::tests::idle_polls_create_no_checkpoints_or_events_and_stale_cores_stop",
+      "team_inbox_pump::tests::malformed_keys_and_records_never_starve_later_registered_teams",
+      "team_inbox_pump::tests::restart_resumes_durable_source_cursor_and_does_not_duplicate_routes",
+      "worker_artifact::tests::artifact_consumption::active_turn_input_and_tool_guard_detects_invalidation_even_without_new_input",
+      "worker_artifact::tests::artifact_consumption::callback_return_is_history_and_original_job_cannot_be_relaunched",
+      "worker_artifact::tests::artifact_consumption::candidate_pending_commit_rechecks_withdrawal_but_prior_history_keeps_exact_proof",
+      "worker_artifact::tests::artifact_consumption::candidate_prepare_and_reopen_reject_missing_original_consumption_receipt",
+      "worker_artifact::tests::artifact_consumption::candidate_rejects_newer_producer_version_that_dependent_did_not_consume",
+      "worker_artifact::tests::artifact_consumption::completed_receipt_ack_after_stop_does_not_restore_execution",
+      "worker_artifact::tests::artifact_consumption::consumption_history_authenticates_original_selection_and_publication_after_withdrawal",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::actual_source_payload_retrieval_keeps_edge_domain_hash_and_recipient_scope",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::bounded_continuous_pump_reports_dependency_backlog_without_relabeling_project_counts",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::changed_consumer_generation_never_inherits_old_edge_updates_or_cursor",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::committed_route_and_missing_cursor_recover_after_actual_store_reopen_without_duplicate_positions",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::exact_selection_and_supersession_are_ordered_only_to_supervisor_and_consumer",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::independent_team_has_no_dependency_cursor_or_native_effect",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidate_and_withdraw_are_distinct_and_retain_the_original_selected_pin",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidated_consumed_owner_stays_fenced_and_immutable_pin_does_not_change_when_routed",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::lost_cursor_ack_recovers_exact_committed_checkpoint",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::optional_new_publication_is_not_an_invalidation_or_selection",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::orphan_edge_event_and_missing_original_receipt_fail_without_inbox_write",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::same_artifact_reselection_records_new_exact_pin_without_calling_it_new_output",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::same_generation_new_plan_classifies_old_source_without_routing_to_new_plan",
+      "worker_artifact::tests::artifact_consumption::dependency_inbox::status_does_not_route_and_invalid_bounds_do_not_advance",
+      "worker_artifact::tests::artifact_consumption::dependent_output_and_exact_candidate_keep_both_lineages",
+      "worker_artifact::tests::artifact_consumption::encrypted_first_use_preserves_common_capture_and_actual_independent_input",
+      "worker_artifact::tests::artifact_consumption::exact_consumption_ack_retries_do_not_repeat_materialization",
+      "worker_artifact::tests::artifact_consumption::initialization_completion_after_expired_guard_cannot_publish_ready",
+      "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_fresh_guard_prevents_write",
+      "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_observation_prevents_new_guard_or_write",
+      "worker_artifact::tests::artifact_consumption::initialization_observation_stop_prevents_first_write_without_poll_lease",
+      "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+      "worker_artifact::tests::artifact_consumption::initialization_stop_during_fresh_guard_prevents_write",
+      "worker_artifact::tests::artifact_consumption::invalidation_after_reservation_prevents_the_exact_transport_claim",
+      "worker_artifact::tests::artifact_consumption::invalidation_after_setup_denies_new_admission_and_keeps_writer_unreleased",
+      "worker_artifact::tests::artifact_consumption::lost_selection_ack_retains_exact_command_and_changed_payload_is_rejected",
+      "worker_artifact::tests::artifact_consumption::mismatched_plan_generation_and_fabricated_artifact_pin_fail_closed",
+      "worker_artifact::tests::artifact_consumption::missing_and_rolled_back_edge_heads_cannot_hide_original_receipts",
+      "worker_artifact::tests::artifact_consumption::missing_consumption_projection_does_not_fall_back_to_common_capture",
+      "worker_artifact::tests::artifact_consumption::missing_pre_effect_journal_rejects_before_any_filesystem_mutation",
+      "worker_artifact::tests::artifact_consumption::no_live_source_tree_is_reopened_for_consumption",
+      "worker_artifact::tests::artifact_consumption::old_core_cannot_mutate_but_new_core_can_read_original_receipt_history",
+      "worker_artifact::tests::artifact_consumption::optional_new_publication_preserves_old_selection_and_exact_consumed_bytes",
+      "worker_artifact::tests::artifact_consumption::original_deadline_is_not_restarted_on_an_explicit_retry",
+      "worker_artifact::tests::artifact_consumption::plain_create_and_ordinary_callback_never_implicitly_pick_dependency",
+      "worker_artifact::tests::artifact_consumption::real_worker_setup_pins_consumption_context_without_inference",
+      "worker_artifact::tests::artifact_consumption::replacement_withdrawal_and_invalidation_block_original_pin",
+      "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+      "worker_artifact::tests::artifact_consumption::stop_before_preparation_is_sticky_and_retains_owner_for_error_inspection",
+      "worker_artifact::tests::artifact_consumption::withdrawal_after_earlier_current_check_blocks_execution_and_fresh_admission"
+    ],
+    "frontend": {
+      "path": "/tmp/codeswitchos-dependency-inbox-attempt2-20260917-frontend-results.json",
+      "sha256": "0c11a0bc32a2f3cfb0480f593df0c404af2d2651c4bfbe52972f317c085137fe",
+      "passed": 76,
+      "total": 76,
+      "newCases": 8,
+      "names": [
+        "production context preview only compiles after an explicit click and labels freshness, omissions, and missing authority",
+        "production context preview disables inspection in browser demo mode",
+        "production context preview invalidates the displayed package on exclusion or budget changes and recompiles exact options",
+        "production context preview paginates explicitly with exact cursor and clears exclusions for the next page",
+        "production context preview rejects a nonadvancing page and preserves no foreign page content",
+        "production context preview rejects recipient parent before rendering evidence",
+        "production context preview rejects plan hash before rendering evidence",
+        "production context preview rejects team revision before rendering evidence",
+        "production context preview rejects historical page before rendering evidence",
+        "production context preview rejects manifest generation before rendering evidence",
+        "production context preview rejects claimed execution authority before rendering evidence",
+        "production context preview rejects source digest before rendering evidence",
+        "production context preview rejects duplicate source before rendering evidence",
+        "production context preview rejects unlisted content before rendering evidence",
+        "production context preview rejects oversized content before rendering evidence",
+        "production context preview rejects wrong byte limit before rendering evidence",
+        "production context preview rejects wrong omission reason before rendering evidence",
+        "production context preview does not render arbitrary provider error strings",
+        "production context preview discards late preview responses after recipient changes",
+        "production context preview discards late preview responses after revision changes",
+        "production context preview discards late preview responses after api changes",
+        "production context preview prevents duplicate in-flight requests",
+        "scoped production evidence retrieval explicitly retrieves exact source identity and labels bounded original detail",
+        "scoped production evidence retrieval rejects mismatching source detail without rendering its text",
+        "scoped production evidence retrieval rejects mismatching generation detail without rendering its text",
+        "scoped production evidence retrieval rejects mismatching update detail without rendering its text",
+        "scoped production evidence retrieval rejects mismatching scope detail without rendering its text",
+        "scoped production evidence retrieval rejects mismatching size detail without rendering its text",
+        "scoped production evidence retrieval shows a sibling's normalized activity while rejecting raw sibling detail even when called full",
+        "scoped production evidence retrieval rejects raw sibling text accidentally included in the page",
+        "scoped production evidence retrieval rejects raw sibling text accidentally included in the package",
+        "scoped production evidence retrieval discards a late detail response after the selected recipient changes",
+        "required dependency context evidence retrieves unchanged source digests for the routed 'supervisor'",
+        "required dependency context evidence retrieves unchanged source digests for the routed 'worker'",
+        "required dependency context evidence rejects dependency evidence with worker",
+        "required dependency context evidence rejects dependency evidence with wrongEvent",
+        "required dependency context evidence rejects dependency evidence with changedDigest",
+        "shared work inboxes keeps saved worker names when recipient UUID order is reversed",
+        "shared work inboxes routes only on explicit refresh and labels queued facts separately from inclusion",
+        "shared work inboxes pagination reads the exact recipient cursor without rerouting or accumulating entries",
+        "shared work inboxes discards a previous team response and performs no further calls for it",
+        "shared work inboxes rejects foreign recipient bindings without displaying their content",
+        "shared work inboxes continues bounded ingestion only after another explicit refresh",
+        "inbox receipt ranges and exact evidence shows nonzero receipt ranges without treating the backlog as exact undelivered count",
+        "inbox receipt ranges and exact evidence keeps provider acceptance and acknowledgment independent: {\"providerAcceptedThrough\":3,\"acknowledgedThrough\":0}",
+        "inbox receipt ranges and exact evidence keeps provider acceptance and acknowledgment independent: {\"providerAcceptedThrough\":0,\"acknowledgedThrough\":3}",
+        "inbox receipt ranges and exact evidence does not infer absent individual receipts from a gap or unsupported acknowledgment",
+        "inbox receipt ranges and exact evidence accepts receipt progress when the routing revision stays unchanged",
+        "inbox receipt ranges and exact evidence rejects regressing receipt ranges while preserving the last verified page",
+        "inbox receipt ranges and exact evidence labels historical receipts without restoring agents or execution",
+        "inbox receipt ranges and exact evidence rejects inconsistent receipt summaries {\"includedThrough\":6,\"pendingCount\":0}",
+        "inbox receipt ranges and exact evidence rejects inconsistent receipt summaries {\"providerAcceptedThrough\":4}",
+        "inbox receipt ranges and exact evidence rejects inconsistent receipt summaries {\"acknowledgedThrough\":4}",
+        "inbox receipt ranges and exact evidence rejects inconsistent receipt summaries {\"pendingCount\":1}",
+        "inbox receipt ranges and exact evidence rejects inconsistent receipt summaries {\"includedThrough\":-1}",
+        "inbox receipt ranges and exact evidence rejects inconsistent receipt summaries {\"queuedThrough\":null}",
+        "inbox receipt ranges and exact evidence rejects update scope mismatches {\"conversationId\":\"other-conversation\"}",
+        "inbox receipt ranges and exact evidence rejects update scope mismatches {\"approvedPlanRevision\":99}",
+        "inbox receipt ranges and exact evidence rejects update scope mismatches {\"approvedPlanHash\":\"other-hash\"}",
+        "inbox receipt ranges and exact evidence rejects update scope mismatches {\"teamId\":\"other-team\"}",
+        "inbox receipt ranges and exact evidence rejects update scope mismatches {\"projectId\":\"other-project\"}",
+        "inbox receipt ranges and exact evidence rejects update scope mismatches {\"simulation\":true}",
+        "inbox receipt ranges and exact evidence rejects private worker evidence addressed to a different parent",
+        "inbox receipt ranges and exact evidence shows sibling activity from the exact roster without exposing author-only source details",
+        "inbox receipt ranges and exact evidence rejects malformed worker parent bindings before reading their inbox",
+        "inbox receipt ranges and exact evidence keeps queue order independent from reordered source event sequences",
+        "inbox receipt ranges and exact evidence rejects oversized, duplicate or unordered pages",
+        "inbox receipt ranges and exact evidence rejects a nonadvancing cursor without changing the saved receipt range",
+        "inbox receipt ranges and exact evidence discards a stale inbox result after changing API even when its identity matches",
+        "inbox receipt ranges and exact evidence ignores late receipt changes after a plan revision or unmount",
+        "inbox receipt ranges and exact evidence never renders raw or inherited source issue details (private-path-secret)",
+        "inbox receipt ranges and exact evidence never renders raw or inherited source issue details (__proto__)",
+        "inbox receipt ranges and exact evidence never renders raw or inherited source issue details (constructor)",
+        "required dependency inbox evidence accepts the user-recorded dependency scope and keeps refresh separate",
+        "required dependency inbox evidence rejects dependency scope with worker provenance",
+        "required dependency inbox evidence rejects dependency scope with wrongEvent provenance"
+      ]
+    },
+    "checks": [
+      {
+        "attempt": 1,
+        "name": "clean",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "clean",
+          "-p",
+          "codeswitch-storage",
+          "-p",
+          "codeswitch-workspace",
+          "-p",
+          "codeswitch-providers",
+          "-p",
+          "codeswitch-orchestrator",
+          "-p",
+          "codeswitch-runner"
+        ],
+        "exitCode": 0,
+        "seconds": 0.8512875,
+        "log": "/tmp/codeswitchos-dependency-inbox-attempt1-20260917-clean.log",
+        "logSha256": "f8708c2f259d15c841f56065403a311d06a852fe6be172f11e4d272680765a67",
+        "results": [],
+        "passed": 0,
+        "expectedNames": null,
+        "exactNamedPasses": true
+      },
+      {
+        "attempt": 1,
+        "name": "runner-build",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "build",
+          "-p",
+          "codeswitch-runner"
+        ],
+        "exitCode": 0,
+        "seconds": 3.172490334,
+        "log": "/tmp/codeswitchos-dependency-inbox-attempt1-20260917-runner-build.log",
+        "logSha256": "441eb7e5b329dd3dd68401c414d4d2637c4bdd4c01062e93b58f1fc7de119f2a",
+        "results": [],
+        "passed": 0,
+        "expectedNames": null,
+        "exactNamedPasses": true
+      },
+      {
+        "attempt": 1,
+        "name": "dependency-inbox",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-features",
+          "--lib",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "seconds": 52.303100375,
+        "log": "/tmp/codeswitchos-dependency-inbox-attempt1-20260917-dependency-inbox.log",
+        "logSha256": "54934d050756504159d7c7b00045fe575f6cf473794cfc6f6c64e831c321d742",
+        "results": [
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::actual_source_payload_retrieval_keeps_edge_domain_hash_and_recipient_scope",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::bounded_continuous_pump_reports_dependency_backlog_without_relabeling_project_counts",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::changed_consumer_generation_never_inherits_old_edge_updates_or_cursor",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::committed_route_and_missing_cursor_recover_after_actual_store_reopen_without_duplicate_positions",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::exact_selection_and_supersession_are_ordered_only_to_supervisor_and_consumer",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::independent_team_has_no_dependency_cursor_or_native_effect",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidate_and_withdraw_are_distinct_and_retain_the_original_selected_pin",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidated_consumed_owner_stays_fenced_and_immutable_pin_does_not_change_when_routed",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::lost_cursor_ack_recovers_exact_committed_checkpoint",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::optional_new_publication_is_not_an_invalidation_or_selection",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::orphan_edge_event_and_missing_original_receipt_fail_without_inbox_write",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::same_artifact_reselection_records_new_exact_pin_without_calling_it_new_output",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::same_generation_new_plan_classifies_old_source_without_routing_to_new_plan",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::status_does_not_route_and_invalid_bounds_do_not_advance",
+            "ok"
+          ]
+        ],
+        "passed": 14,
+        "expectedNames": [
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::exact_selection_and_supersession_are_ordered_only_to_supervisor_and_consumer",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::optional_new_publication_is_not_an_invalidation_or_selection",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidate_and_withdraw_are_distinct_and_retain_the_original_selected_pin",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::same_artifact_reselection_records_new_exact_pin_without_calling_it_new_output",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::committed_route_and_missing_cursor_recover_after_actual_store_reopen_without_duplicate_positions",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::lost_cursor_ack_recovers_exact_committed_checkpoint",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::actual_source_payload_retrieval_keeps_edge_domain_hash_and_recipient_scope",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::same_generation_new_plan_classifies_old_source_without_routing_to_new_plan",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::changed_consumer_generation_never_inherits_old_edge_updates_or_cursor",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::bounded_continuous_pump_reports_dependency_backlog_without_relabeling_project_counts",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::orphan_edge_event_and_missing_original_receipt_fail_without_inbox_write",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidated_consumed_owner_stays_fenced_and_immutable_pin_does_not_change_when_routed",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::status_does_not_route_and_invalid_bounds_do_not_advance",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::independent_team_has_no_dependency_cursor_or_native_effect"
+        ],
+        "exactNamedPasses": true
+      },
+      {
+        "attempt": 1,
+        "name": "consumption",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-features",
+          "--lib",
+          "worker_artifact::tests::artifact_consumption::",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "seconds": 252.26976812500004,
+        "log": "/tmp/codeswitchos-dependency-inbox-attempt1-20260917-consumption.log",
+        "logSha256": "460d75addda7a79b56380dd8709bf17476f76b7949165166ad878c9cda8f97d8",
+        "results": [
+          [
+            "worker_artifact::tests::artifact_consumption::active_turn_input_and_tool_guard_detects_invalidation_even_without_new_input",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::callback_return_is_history_and_original_job_cannot_be_relaunched",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::candidate_pending_commit_rechecks_withdrawal_but_prior_history_keeps_exact_proof",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::candidate_prepare_and_reopen_reject_missing_original_consumption_receipt",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::candidate_rejects_newer_producer_version_that_dependent_did_not_consume",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::completed_receipt_ack_after_stop_does_not_restore_execution",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::consumption_history_authenticates_original_selection_and_publication_after_withdrawal",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::actual_source_payload_retrieval_keeps_edge_domain_hash_and_recipient_scope",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::bounded_continuous_pump_reports_dependency_backlog_without_relabeling_project_counts",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::changed_consumer_generation_never_inherits_old_edge_updates_or_cursor",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::committed_route_and_missing_cursor_recover_after_actual_store_reopen_without_duplicate_positions",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::exact_selection_and_supersession_are_ordered_only_to_supervisor_and_consumer",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::independent_team_has_no_dependency_cursor_or_native_effect",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidate_and_withdraw_are_distinct_and_retain_the_original_selected_pin",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidated_consumed_owner_stays_fenced_and_immutable_pin_does_not_change_when_routed",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::lost_cursor_ack_recovers_exact_committed_checkpoint",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::optional_new_publication_is_not_an_invalidation_or_selection",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::orphan_edge_event_and_missing_original_receipt_fail_without_inbox_write",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::same_artifact_reselection_records_new_exact_pin_without_calling_it_new_output",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::same_generation_new_plan_classifies_old_source_without_routing_to_new_plan",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependency_inbox::status_does_not_route_and_invalid_bounds_do_not_advance",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::dependent_output_and_exact_candidate_keep_both_lineages",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::encrypted_first_use_preserves_common_capture_and_actual_independent_input",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::exact_consumption_ack_retries_do_not_repeat_materialization",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::initialization_completion_after_expired_guard_cannot_publish_ready",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_fresh_guard_prevents_write",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_observation_prevents_new_guard_or_write",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::initialization_observation_stop_prevents_first_write_without_poll_lease",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::initialization_stop_during_fresh_guard_prevents_write",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::invalidation_after_reservation_prevents_the_exact_transport_claim",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::invalidation_after_setup_denies_new_admission_and_keeps_writer_unreleased",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::lost_selection_ack_retains_exact_command_and_changed_payload_is_rejected",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::mismatched_plan_generation_and_fabricated_artifact_pin_fail_closed",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::missing_and_rolled_back_edge_heads_cannot_hide_original_receipts",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::missing_consumption_projection_does_not_fall_back_to_common_capture",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::missing_pre_effect_journal_rejects_before_any_filesystem_mutation",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::no_live_source_tree_is_reopened_for_consumption",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::old_core_cannot_mutate_but_new_core_can_read_original_receipt_history",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::optional_new_publication_preserves_old_selection_and_exact_consumed_bytes",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::original_deadline_is_not_restarted_on_an_explicit_retry",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::plain_create_and_ordinary_callback_never_implicitly_pick_dependency",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::real_worker_setup_pins_consumption_context_without_inference",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::replacement_withdrawal_and_invalidation_block_original_pin",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::stop_before_preparation_is_sticky_and_retains_owner_for_error_inspection",
+            "ok"
+          ],
+          [
+            "worker_artifact::tests::artifact_consumption::withdrawal_after_earlier_current_check_blocks_execution_and_fresh_admission",
+            "ok"
+          ]
+        ],
+        "passed": 47,
+        "expectedNames": [
+          "worker_artifact::tests::artifact_consumption::encrypted_first_use_preserves_common_capture_and_actual_independent_input",
+          "worker_artifact::tests::artifact_consumption::dependent_output_and_exact_candidate_keep_both_lineages",
+          "worker_artifact::tests::artifact_consumption::no_live_source_tree_is_reopened_for_consumption",
+          "worker_artifact::tests::artifact_consumption::plain_create_and_ordinary_callback_never_implicitly_pick_dependency",
+          "worker_artifact::tests::artifact_consumption::lost_selection_ack_retains_exact_command_and_changed_payload_is_rejected",
+          "worker_artifact::tests::artifact_consumption::optional_new_publication_preserves_old_selection_and_exact_consumed_bytes",
+          "worker_artifact::tests::artifact_consumption::replacement_withdrawal_and_invalidation_block_original_pin",
+          "worker_artifact::tests::artifact_consumption::missing_and_rolled_back_edge_heads_cannot_hide_original_receipts",
+          "worker_artifact::tests::artifact_consumption::mismatched_plan_generation_and_fabricated_artifact_pin_fail_closed",
+          "worker_artifact::tests::artifact_consumption::old_core_cannot_mutate_but_new_core_can_read_original_receipt_history",
+          "worker_artifact::tests::artifact_consumption::exact_consumption_ack_retries_do_not_repeat_materialization",
+          "worker_artifact::tests::artifact_consumption::stop_before_preparation_is_sticky_and_retains_owner_for_error_inspection",
+          "worker_artifact::tests::artifact_consumption::completed_receipt_ack_after_stop_does_not_restore_execution",
+          "worker_artifact::tests::artifact_consumption::original_deadline_is_not_restarted_on_an_explicit_retry",
+          "worker_artifact::tests::artifact_consumption::missing_pre_effect_journal_rejects_before_any_filesystem_mutation",
+          "worker_artifact::tests::artifact_consumption::callback_return_is_history_and_original_job_cannot_be_relaunched",
+          "worker_artifact::tests::artifact_consumption::real_worker_setup_pins_consumption_context_without_inference",
+          "worker_artifact::tests::artifact_consumption::invalidation_after_setup_denies_new_admission_and_keeps_writer_unreleased",
+          "worker_artifact::tests::artifact_consumption::invalidation_after_reservation_prevents_the_exact_transport_claim",
+          "worker_artifact::tests::artifact_consumption::active_turn_input_and_tool_guard_detects_invalidation_even_without_new_input",
+          "worker_artifact::tests::artifact_consumption::missing_consumption_projection_does_not_fall_back_to_common_capture",
+          "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+          "worker_artifact::tests::artifact_consumption::consumption_history_authenticates_original_selection_and_publication_after_withdrawal",
+          "worker_artifact::tests::artifact_consumption::withdrawal_after_earlier_current_check_blocks_execution_and_fresh_admission",
+          "worker_artifact::tests::artifact_consumption::initialization_observation_stop_prevents_first_write_without_poll_lease",
+          "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+          "worker_artifact::tests::artifact_consumption::initialization_stop_during_fresh_guard_prevents_write",
+          "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_fresh_guard_prevents_write",
+          "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_observation_prevents_new_guard_or_write",
+          "worker_artifact::tests::artifact_consumption::initialization_completion_after_expired_guard_cannot_publish_ready",
+          "worker_artifact::tests::artifact_consumption::candidate_prepare_and_reopen_reject_missing_original_consumption_receipt",
+          "worker_artifact::tests::artifact_consumption::candidate_pending_commit_rechecks_withdrawal_but_prior_history_keeps_exact_proof",
+          "worker_artifact::tests::artifact_consumption::candidate_rejects_newer_producer_version_that_dependent_did_not_consume",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::exact_selection_and_supersession_are_ordered_only_to_supervisor_and_consumer",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::optional_new_publication_is_not_an_invalidation_or_selection",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidate_and_withdraw_are_distinct_and_retain_the_original_selected_pin",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::same_artifact_reselection_records_new_exact_pin_without_calling_it_new_output",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::committed_route_and_missing_cursor_recover_after_actual_store_reopen_without_duplicate_positions",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::lost_cursor_ack_recovers_exact_committed_checkpoint",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::actual_source_payload_retrieval_keeps_edge_domain_hash_and_recipient_scope",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::same_generation_new_plan_classifies_old_source_without_routing_to_new_plan",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::changed_consumer_generation_never_inherits_old_edge_updates_or_cursor",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::bounded_continuous_pump_reports_dependency_backlog_without_relabeling_project_counts",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::orphan_edge_event_and_missing_original_receipt_fail_without_inbox_write",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::invalidated_consumed_owner_stays_fenced_and_immutable_pin_does_not_change_when_routed",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::status_does_not_route_and_invalid_bounds_do_not_advance",
+          "worker_artifact::tests::artifact_consumption::dependency_inbox::independent_team_has_no_dependency_cursor_or_native_effect"
+        ],
+        "exactNamedPasses": true
+      },
+      {
+        "attempt": 1,
+        "name": "inbox-pump",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-features",
+          "--lib",
+          "team_inbox",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "seconds": 2.1770738330000086,
+        "log": "/tmp/codeswitchos-dependency-inbox-attempt1-20260917-inbox-pump.log",
+        "logSha256": "c4332223eb08c0e4b1e4485cb45cae0318ed02c8b0ed7b41da0131cb45de089f",
+        "results": [
+          [
+            "team_inbox::tests::approved_production_plan_has_one_atomic_update_per_recipient_and_no_delivery",
+            "ok"
+          ],
+          [
+            "team_inbox::tests::commit_interruptions_leave_no_partial_fanout_and_recover_exact_ack_loss",
+            "ok"
+          ],
+          [
+            "team_inbox::tests::concurrent_duplicate_owners_return_one_original_route",
+            "ok"
+          ],
+          [
+            "team_inbox::tests::malformed_or_missing_original_source_and_projection_replacement_fail_closed",
+            "ok"
+          ],
+          [
+            "team_inbox::tests::pages_pin_recipient_snapshot_upper_and_reject_old_core_cursors",
+            "ok"
+          ],
+          [
+            "team_inbox::tests::production_event_ingestion_retries_route_before_cursor_and_catches_native_events",
+            "ok"
+          ],
+          [
+            "team_inbox::tests::reordered_native_events_preserve_source_order_and_restrict_peer_content",
+            "ok"
+          ],
+          [
+            "team_inbox::tests::stale_parent_plan_assignment_and_cross_team_cannot_route_or_gain_history_scope",
+            "ok"
+          ],
+          [
+            "team_inbox_pump::tests::approved_saved_teams_are_ingested_without_selected_project_or_dispatch",
+            "ok"
+          ],
+          [
+            "team_inbox_pump::tests::competing_background_and_manual_readers_keep_one_route_and_delivery_unchanged",
+            "ok"
+          ],
+          [
+            "team_inbox_pump::tests::each_poll_has_fixed_team_and_event_budgets_even_with_large_backlogs",
+            "ok"
+          ],
+          [
+            "team_inbox_pump::tests::failed_ingestion_checkpoint_is_retained_and_does_not_block_other_teams",
+            "ok"
+          ],
+          [
+            "team_inbox_pump::tests::fair_bounded_discovery_wraps_and_finds_new_keys_on_both_sides",
+            "ok"
+          ],
+          [
+            "team_inbox_pump::tests::idle_polls_create_no_checkpoints_or_events_and_stale_cores_stop",
+            "ok"
+          ],
+          [
+            "team_inbox_pump::tests::malformed_keys_and_records_never_starve_later_registered_teams",
+            "ok"
+          ],
+          [
+            "team_inbox_pump::tests::restart_resumes_durable_source_cursor_and_does_not_duplicate_routes",
+            "ok"
+          ]
+        ],
+        "passed": 16,
+        "expectedNames": [
+          "team_inbox::tests::approved_production_plan_has_one_atomic_update_per_recipient_and_no_delivery",
+          "team_inbox::tests::reordered_native_events_preserve_source_order_and_restrict_peer_content",
+          "team_inbox::tests::concurrent_duplicate_owners_return_one_original_route",
+          "team_inbox::tests::commit_interruptions_leave_no_partial_fanout_and_recover_exact_ack_loss",
+          "team_inbox::tests::stale_parent_plan_assignment_and_cross_team_cannot_route_or_gain_history_scope",
+          "team_inbox::tests::pages_pin_recipient_snapshot_upper_and_reject_old_core_cursors",
+          "team_inbox::tests::malformed_or_missing_original_source_and_projection_replacement_fail_closed",
+          "team_inbox::tests::production_event_ingestion_retries_route_before_cursor_and_catches_native_events",
+          "team_inbox_pump::tests::approved_saved_teams_are_ingested_without_selected_project_or_dispatch",
+          "team_inbox_pump::tests::fair_bounded_discovery_wraps_and_finds_new_keys_on_both_sides",
+          "team_inbox_pump::tests::each_poll_has_fixed_team_and_event_budgets_even_with_large_backlogs",
+          "team_inbox_pump::tests::malformed_keys_and_records_never_starve_later_registered_teams",
+          "team_inbox_pump::tests::restart_resumes_durable_source_cursor_and_does_not_duplicate_routes",
+          "team_inbox_pump::tests::idle_polls_create_no_checkpoints_or_events_and_stale_cores_stop",
+          "team_inbox_pump::tests::competing_background_and_manual_readers_keep_one_route_and_delivery_unchanged",
+          "team_inbox_pump::tests::failed_ingestion_checkpoint_is_retained_and_does_not_block_other_teams"
+        ],
+        "exactNamedPasses": true
+      },
+      {
+        "attempt": 1,
+        "name": "context",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-features",
+          "--lib",
+          "team_context::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "seconds": 4.205774667000014,
+        "log": "/tmp/codeswitchos-dependency-inbox-attempt1-20260917-context.log",
+        "logSha256": "b5b9712cf607a5e4ce239f2969fb23243b920e7d3958caa465634379731d41c0",
+        "results": [
+          [
+            "team_context::tests::bounded_ingestion_retains_partial_coverage_without_fabricating_updates",
+            "ok"
+          ],
+          [
+            "team_context::tests::concurrent_reconciliation_returns_one_logical_receipt_without_duplicate_delivery",
+            "ok"
+          ],
+          [
+            "team_context::tests::cross_projection_command_evidence_is_invalid_instead_of_retryable_storage_failure",
+            "ok"
+          ],
+          [
+            "team_context::tests::excluded_gap_does_not_starve_later_updates_in_a_bounded_fair_scan",
+            "ok"
+          ],
+          [
+            "team_context::tests::independently_acknowledged_and_accepted_receipts_advance_only_exact_prefixes",
+            "ok"
+          ],
+          [
+            "team_context::tests::later_input_receipt_preserves_gap_until_excluded_earlier_update_is_delivered",
+            "ok"
+          ],
+          [
+            "team_context::tests::lost_post_seal_commit_retry_reuses_identical_package_after_new_arrival",
+            "ok"
+          ],
+          [
+            "team_context::tests::restart_preserves_receipts_but_never_requeues_saved_input",
+            "ok"
+          ],
+          [
+            "team_context::tests::seals_actual_assignment_roster_sources_and_queue_has_no_delivery_effect",
+            "ok"
+          ],
+          [
+            "team_context::tests::stale_recipient_oversized_required_context_and_corrupt_receipts_are_rejected",
+            "ok"
+          ]
+        ],
+        "passed": 10,
+        "expectedNames": [
+          "team_context::tests::seals_actual_assignment_roster_sources_and_queue_has_no_delivery_effect",
+          "team_context::tests::lost_post_seal_commit_retry_reuses_identical_package_after_new_arrival",
+          "team_context::tests::independently_acknowledged_and_accepted_receipts_advance_only_exact_prefixes",
+          "team_context::tests::later_input_receipt_preserves_gap_until_excluded_earlier_update_is_delivered",
+          "team_context::tests::stale_recipient_oversized_required_context_and_corrupt_receipts_are_rejected",
+          "team_context::tests::restart_preserves_receipts_but_never_requeues_saved_input",
+          "team_context::tests::bounded_ingestion_retains_partial_coverage_without_fabricating_updates",
+          "team_context::tests::concurrent_reconciliation_returns_one_logical_receipt_without_duplicate_delivery",
+          "team_context::tests::excluded_gap_does_not_starve_later_updates_in_a_bounded_fair_scan",
+          "team_context::tests::cross_projection_command_evidence_is_invalid_instead_of_retryable_storage_failure",
+          "supervisor_team_context::tests::initial_planning_seals_real_objective_without_assignments_writer_or_inference",
+          "supervisor_team_context::tests::planning_draft_metadata_is_unapproved_and_changed_objective_fences_exact_retry",
+          "supervisor_team_context::tests::review_input_contains_worker_roster_and_routed_sources_without_supervisor_writer",
+          "supervisor_team_context::tests::review_receipts_ack_before_acceptance_survive_two_restarts_without_authority",
+          "supervisor_team_context::tests::sealed_supervisor_retry_keeps_original_input_when_more_evidence_arrives",
+          "supervisor_team_context::tests::stale_or_worker_shaped_supervisor_inputs_are_rejected_before_sealing",
+          "supervisor_team_context::tests::excluded_review_evidence_is_revisited_by_a_new_supervisor_run",
+          "supervisor_team_context::tests::tampered_supervisor_receipts_cannot_advance_review_inbox",
+          "supervisor_team_context::tests::later_worker_input_uses_new_run_action_and_generation_after_exact_release",
+          "supervisor_team_context::tests::followup_rejects_reuse_and_unreleased_or_wrong_predecessor_without_new_seals",
+          "supervisor_team_context::tests::followup_cannot_skip_a_released_intervening_attempt_on_the_same_workspace",
+          "supervisor_team_context::tests::intervening_writer_reservation_without_model_action_fences_continuity",
+          "supervisor_team_context::tests::continuation_preflight_revision_cannot_be_replaced_before_sealing"
+        ],
+        "exactNamedPasses": false
+      },
+      {
+        "attempt": 2,
+        "name": "supervisor-context",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-features",
+          "--lib",
+          "team_context::supervisor::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "seconds": 2.8788645,
+        "log": "/tmp/codeswitchos-dependency-inbox-attempt2-20260917-supervisor-context.log",
+        "logSha256": "ae738c117ea29f2f2fbd0ad0843de58efcc8a1bc22711dc69d12a5f4ad513bdb",
+        "results": [
+          [
+            "team_context::supervisor::tests::continuation_preflight_revision_cannot_be_replaced_before_sealing",
+            "ok"
+          ],
+          [
+            "team_context::supervisor::tests::excluded_review_evidence_is_revisited_by_a_new_supervisor_run",
+            "ok"
+          ],
+          [
+            "team_context::supervisor::tests::followup_cannot_skip_a_released_intervening_attempt_on_the_same_workspace",
+            "ok"
+          ],
+          [
+            "team_context::supervisor::tests::followup_rejects_reuse_and_unreleased_or_wrong_predecessor_without_new_seals",
+            "ok"
+          ],
+          [
+            "team_context::supervisor::tests::initial_planning_seals_real_objective_without_assignments_writer_or_inference",
+            "ok"
+          ],
+          [
+            "team_context::supervisor::tests::intervening_writer_reservation_without_model_action_fences_continuity",
+            "ok"
+          ],
+          [
+            "team_context::supervisor::tests::later_worker_input_uses_new_run_action_and_generation_after_exact_release",
+            "ok"
+          ],
+          [
+            "team_context::supervisor::tests::planning_draft_metadata_is_unapproved_and_changed_objective_fences_exact_retry",
+            "ok"
+          ],
+          [
+            "team_context::supervisor::tests::review_input_contains_worker_roster_and_routed_sources_without_supervisor_writer",
+            "ok"
+          ],
+          [
+            "team_context::supervisor::tests::review_receipts_ack_before_acceptance_survive_two_restarts_without_authority",
+            "ok"
+          ],
+          [
+            "team_context::supervisor::tests::sealed_supervisor_retry_keeps_original_input_when_more_evidence_arrives",
+            "ok"
+          ],
+          [
+            "team_context::supervisor::tests::stale_or_worker_shaped_supervisor_inputs_are_rejected_before_sealing",
+            "ok"
+          ],
+          [
+            "team_context::supervisor::tests::tampered_supervisor_receipts_cannot_advance_review_inbox",
+            "ok"
+          ]
+        ],
+        "passed": 13,
+        "expectedNames": [
+          "team_context::supervisor::tests::initial_planning_seals_real_objective_without_assignments_writer_or_inference",
+          "team_context::supervisor::tests::planning_draft_metadata_is_unapproved_and_changed_objective_fences_exact_retry",
+          "team_context::supervisor::tests::review_input_contains_worker_roster_and_routed_sources_without_supervisor_writer",
+          "team_context::supervisor::tests::review_receipts_ack_before_acceptance_survive_two_restarts_without_authority",
+          "team_context::supervisor::tests::sealed_supervisor_retry_keeps_original_input_when_more_evidence_arrives",
+          "team_context::supervisor::tests::stale_or_worker_shaped_supervisor_inputs_are_rejected_before_sealing",
+          "team_context::supervisor::tests::excluded_review_evidence_is_revisited_by_a_new_supervisor_run",
+          "team_context::supervisor::tests::tampered_supervisor_receipts_cannot_advance_review_inbox",
+          "team_context::supervisor::tests::later_worker_input_uses_new_run_action_and_generation_after_exact_release",
+          "team_context::supervisor::tests::followup_rejects_reuse_and_unreleased_or_wrong_predecessor_without_new_seals",
+          "team_context::supervisor::tests::followup_cannot_skip_a_released_intervening_attempt_on_the_same_workspace",
+          "team_context::supervisor::tests::intervening_writer_reservation_without_model_action_fences_continuity",
+          "team_context::supervisor::tests::continuation_preflight_revision_cannot_be_replaced_before_sealing"
+        ],
+        "exactNamedPasses": true
+      },
+      {
+        "attempt": 2,
+        "name": "preview",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-features",
+          "--lib",
+          "team_context_preview::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "seconds": 1.3365454579999998,
+        "log": "/tmp/codeswitchos-dependency-inbox-attempt2-20260917-preview.log",
+        "logSha256": "0dec8ee4228bdea45c68e2518f7e03b0d7d89f095b69d8c116243ef574c879da",
+        "results": [
+          [
+            "team_context_preview::tests::absent_ingestion_checkpoint_reports_committed_backlog_and_does_not_route",
+            "ok"
+          ],
+          [
+            "team_context_preview::tests::approved_supervisor_and_workers_preview_real_roster_without_any_writes",
+            "ok"
+          ],
+          [
+            "team_context_preview::tests::authorized_source_detail_is_utf8_bounded_and_explicitly_truncated",
+            "ok"
+          ],
+          [
+            "team_context_preview::tests::exclusions_and_size_bounds_keep_required_roster_and_bindings",
+            "ok"
+          ],
+          [
+            "team_context_preview::tests::post_read_team_and_core_rechecks_reject_raced_authority",
+            "ok"
+          ],
+          [
+            "team_context_preview::tests::preview_partial_execution_binding_is_rejected_by_normal_compile_and_queue",
+            "ok"
+          ],
+          [
+            "team_context_preview::tests::rejects_stale_plan_parent_assignment_project_and_core_without_writes",
+            "ok"
+          ],
+          [
+            "team_context_preview::tests::replaced_routing_projection_is_rejected_in_preview_and_retrieval",
+            "ok"
+          ],
+          [
+            "team_context_preview::tests::restarted_core_reads_existing_evidence_without_restoring_execution_or_old_cursor",
+            "ok"
+          ],
+          [
+            "team_context_preview::tests::scoped_retrieval_rejects_wrong_queue_position_update_and_changed_recipient",
+            "ok"
+          ],
+          [
+            "team_context_preview::tests::sibling_payload_is_absent_from_preview_and_scoped_read_parent_gets_exact_source",
+            "ok"
+          ]
+        ],
+        "passed": 11,
+        "expectedNames": [
+          "team_context_preview::tests::approved_supervisor_and_workers_preview_real_roster_without_any_writes",
+          "team_context_preview::tests::absent_ingestion_checkpoint_reports_committed_backlog_and_does_not_route",
+          "team_context_preview::tests::rejects_stale_plan_parent_assignment_project_and_core_without_writes",
+          "team_context_preview::tests::exclusions_and_size_bounds_keep_required_roster_and_bindings",
+          "team_context_preview::tests::sibling_payload_is_absent_from_preview_and_scoped_read_parent_gets_exact_source",
+          "team_context_preview::tests::authorized_source_detail_is_utf8_bounded_and_explicitly_truncated",
+          "team_context_preview::tests::preview_partial_execution_binding_is_rejected_by_normal_compile_and_queue",
+          "team_context_preview::tests::scoped_retrieval_rejects_wrong_queue_position_update_and_changed_recipient",
+          "team_context_preview::tests::replaced_routing_projection_is_rejected_in_preview_and_retrieval",
+          "team_context_preview::tests::restarted_core_reads_existing_evidence_without_restoring_execution_or_old_cursor",
+          "team_context_preview::tests::post_read_team_and_core_rechecks_reject_raced_authority"
+        ],
+        "exactNamedPasses": true
+      },
+      {
+        "attempt": 2,
+        "name": "read-tools",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "test",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-features",
+          "--lib",
+          "supervisor_read_tools::tests::",
+          "--",
+          "--test-threads=1"
+        ],
+        "exitCode": 0,
+        "seconds": 3.6862829159999997,
+        "log": "/tmp/codeswitchos-dependency-inbox-attempt2-20260917-read-tools.log",
+        "logSha256": "a56db7a044da039001101055dacb092836591a1d17f1a154685477114c1076dc",
+        "results": [
+          [
+            "admission::supervisor_read_tools::tests::a_foreign_action_frame_cannot_claim_the_original_supervisor_permit",
+            "ok"
+          ],
+          [
+            "admission::supervisor_read_tools::tests::another_routed_but_unsealed_handle_and_forged_update_are_unavailable",
+            "ok"
+          ],
+          [
+            "admission::supervisor_read_tools::tests::exact_review_reads_preserve_source_and_redaction_without_state_movement",
+            "ok"
+          ],
+          [
+            "admission::supervisor_read_tools::tests::failed_submission_returns_no_owner_and_cannot_mint_one_from_duplicate_admission",
+            "ok"
+          ],
+          [
+            "admission::supervisor_read_tools::tests::model_arguments_cannot_choose_authority_paths_or_other_tools",
+            "ok"
+          ],
+          [
+            "admission::supervisor_read_tools::tests::overwritten_seal_is_not_replaced_by_current_projection_data",
+            "ok"
+          ],
+          [
+            "admission::supervisor_read_tools::tests::planning_owner_has_metadata_only_and_no_approved_evidence_authority",
+            "ok"
+          ],
+          [
+            "admission::supervisor_read_tools::tests::previous_action_owner_cannot_read_after_result_or_authorize_a_new_action",
+            "ok"
+          ],
+          [
+            "admission::supervisor_read_tools::tests::source_detail_is_bounded_without_claiming_complete_or_trusted_content",
+            "ok"
+          ],
+          [
+            "admission::supervisor_read_tools::tests::stop_core_restart_replacement_and_policy_or_profile_changes_fence_reads",
+            "ok"
+          ],
+          [
+            "admission::supervisor_read_tools::tests::stop_or_restart_between_read_and_reply_discards_the_response",
+            "ok"
+          ],
+          [
+            "admission::supervisor_read_tools::tests::worker_admission_cannot_issue_a_supervisor_read_owner_or_call_transport",
+            "ok"
+          ]
+        ],
+        "passed": 12,
+        "expectedNames": [
+          "admission::supervisor_read_tools::tests::planning_owner_has_metadata_only_and_no_approved_evidence_authority",
+          "admission::supervisor_read_tools::tests::exact_review_reads_preserve_source_and_redaction_without_state_movement",
+          "admission::supervisor_read_tools::tests::another_routed_but_unsealed_handle_and_forged_update_are_unavailable",
+          "admission::supervisor_read_tools::tests::previous_action_owner_cannot_read_after_result_or_authorize_a_new_action",
+          "admission::supervisor_read_tools::tests::failed_submission_returns_no_owner_and_cannot_mint_one_from_duplicate_admission",
+          "admission::supervisor_read_tools::tests::a_foreign_action_frame_cannot_claim_the_original_supervisor_permit",
+          "admission::supervisor_read_tools::tests::worker_admission_cannot_issue_a_supervisor_read_owner_or_call_transport",
+          "admission::supervisor_read_tools::tests::stop_core_restart_replacement_and_policy_or_profile_changes_fence_reads",
+          "admission::supervisor_read_tools::tests::stop_or_restart_between_read_and_reply_discards_the_response",
+          "admission::supervisor_read_tools::tests::model_arguments_cannot_choose_authority_paths_or_other_tools",
+          "admission::supervisor_read_tools::tests::source_detail_is_bounded_without_claiming_complete_or_trusted_content",
+          "admission::supervisor_read_tools::tests::overwritten_seal_is_not_replaced_by_current_projection_data"
+        ],
+        "exactNamedPasses": true
+      },
+      {
+        "attempt": 2,
+        "name": "clippy",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "clippy",
+          "-p",
+          "codeswitch-orchestrator",
+          "--all-targets",
+          "--all-features",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exitCode": 0,
+        "seconds": 19.344580459,
+        "log": "/tmp/codeswitchos-dependency-inbox-attempt2-20260917-clippy.log",
+        "logSha256": "539b22cc720f0ad4f5390fd72695d19c90b9977bfb9b392cdadde691fed419f3",
+        "results": [],
+        "passed": 0,
+        "expectedNames": null,
+        "exactNamedPasses": true
+      },
+      {
+        "attempt": 2,
+        "name": "fmt",
+        "command": [
+          "node",
+          "scripts/native.mjs",
+          "cargo",
+          "fmt",
+          "--all",
+          "--",
+          "--check"
+        ],
+        "exitCode": 0,
+        "seconds": 2.1092014170000013,
+        "log": "/tmp/codeswitchos-dependency-inbox-attempt2-20260917-fmt.log",
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "results": [],
+        "passed": 0,
+        "expectedNames": null,
+        "exactNamedPasses": true
+      },
+      {
+        "attempt": 2,
+        "name": "frontend",
+        "command": [
+          "pnpm",
+          "--filter",
+          "@codeswitchos/desktop",
+          "exec",
+          "vitest",
+          "run",
+          "src/TeamInbox.test.tsx",
+          "src/TeamContextPreview.test.tsx",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=/tmp/codeswitchos-dependency-inbox-attempt2-20260917-frontend-results.json"
+        ],
+        "exitCode": 0,
+        "seconds": 25.084947790999998,
+        "log": "/tmp/codeswitchos-dependency-inbox-attempt2-20260917-frontend.log",
+        "logSha256": "28a81a13722201647bc334c735288b4fcee23e261071c3a738ed08bb1e481f11",
+        "results": [],
+        "passed": 0,
+        "expectedNames": null,
+        "exactNamedPasses": true,
+        "frontendReport": {
+          "path": "/tmp/codeswitchos-dependency-inbox-attempt2-20260917-frontend-results.json",
+          "sha256": "0c11a0bc32a2f3cfb0480f593df0c404af2d2651c4bfbe52972f317c085137fe",
+          "passed": 76,
+          "total": 76,
+          "newCases": 8,
+          "names": [
+            "production context preview only compiles after an explicit click and labels freshness, omissions, and missing authority",
+            "production context preview disables inspection in browser demo mode",
+            "production context preview invalidates the displayed package on exclusion or budget changes and recompiles exact options",
+            "production context preview paginates explicitly with exact cursor and clears exclusions for the next page",
+            "production context preview rejects a nonadvancing page and preserves no foreign page content",
+            "production context preview rejects recipient parent before rendering evidence",
+            "production context preview rejects plan hash before rendering evidence",
+            "production context preview rejects team revision before rendering evidence",
+            "production context preview rejects historical page before rendering evidence",
+            "production context preview rejects manifest generation before rendering evidence",
+            "production context preview rejects claimed execution authority before rendering evidence",
+            "production context preview rejects source digest before rendering evidence",
+            "production context preview rejects duplicate source before rendering evidence",
+            "production context preview rejects unlisted content before rendering evidence",
+            "production context preview rejects oversized content before rendering evidence",
+            "production context preview rejects wrong byte limit before rendering evidence",
+            "production context preview rejects wrong omission reason before rendering evidence",
+            "production context preview does not render arbitrary provider error strings",
+            "production context preview discards late preview responses after recipient changes",
+            "production context preview discards late preview responses after revision changes",
+            "production context preview discards late preview responses after api changes",
+            "production context preview prevents duplicate in-flight requests",
+            "scoped production evidence retrieval explicitly retrieves exact source identity and labels bounded original detail",
+            "scoped production evidence retrieval rejects mismatching source detail without rendering its text",
+            "scoped production evidence retrieval rejects mismatching generation detail without rendering its text",
+            "scoped production evidence retrieval rejects mismatching update detail without rendering its text",
+            "scoped production evidence retrieval rejects mismatching scope detail without rendering its text",
+            "scoped production evidence retrieval rejects mismatching size detail without rendering its text",
+            "scoped production evidence retrieval shows a sibling's normalized activity while rejecting raw sibling detail even when called full",
+            "scoped production evidence retrieval rejects raw sibling text accidentally included in the page",
+            "scoped production evidence retrieval rejects raw sibling text accidentally included in the package",
+            "scoped production evidence retrieval discards a late detail response after the selected recipient changes",
+            "required dependency context evidence retrieves unchanged source digests for the routed 'supervisor'",
+            "required dependency context evidence retrieves unchanged source digests for the routed 'worker'",
+            "required dependency context evidence rejects dependency evidence with worker",
+            "required dependency context evidence rejects dependency evidence with wrongEvent",
+            "required dependency context evidence rejects dependency evidence with changedDigest",
+            "shared work inboxes keeps saved worker names when recipient UUID order is reversed",
+            "shared work inboxes routes only on explicit refresh and labels queued facts separately from inclusion",
+            "shared work inboxes pagination reads the exact recipient cursor without rerouting or accumulating entries",
+            "shared work inboxes discards a previous team response and performs no further calls for it",
+            "shared work inboxes rejects foreign recipient bindings without displaying their content",
+            "shared work inboxes continues bounded ingestion only after another explicit refresh",
+            "inbox receipt ranges and exact evidence shows nonzero receipt ranges without treating the backlog as exact undelivered count",
+            "inbox receipt ranges and exact evidence keeps provider acceptance and acknowledgment independent: {\"providerAcceptedThrough\":3,\"acknowledgedThrough\":0}",
+            "inbox receipt ranges and exact evidence keeps provider acceptance and acknowledgment independent: {\"providerAcceptedThrough\":0,\"acknowledgedThrough\":3}",
+            "inbox receipt ranges and exact evidence does not infer absent individual receipts from a gap or unsupported acknowledgment",
+            "inbox receipt ranges and exact evidence accepts receipt progress when the routing revision stays unchanged",
+            "inbox receipt ranges and exact evidence rejects regressing receipt ranges while preserving the last verified page",
+            "inbox receipt ranges and exact evidence labels historical receipts without restoring agents or execution",
+            "inbox receipt ranges and exact evidence rejects inconsistent receipt summaries {\"includedThrough\":6,\"pendingCount\":0}",
+            "inbox receipt ranges and exact evidence rejects inconsistent receipt summaries {\"providerAcceptedThrough\":4}",
+            "inbox receipt ranges and exact evidence rejects inconsistent receipt summaries {\"acknowledgedThrough\":4}",
+            "inbox receipt ranges and exact evidence rejects inconsistent receipt summaries {\"pendingCount\":1}",
+            "inbox receipt ranges and exact evidence rejects inconsistent receipt summaries {\"includedThrough\":-1}",
+            "inbox receipt ranges and exact evidence rejects inconsistent receipt summaries {\"queuedThrough\":null}",
+            "inbox receipt ranges and exact evidence rejects update scope mismatches {\"conversationId\":\"other-conversation\"}",
+            "inbox receipt ranges and exact evidence rejects update scope mismatches {\"approvedPlanRevision\":99}",
+            "inbox receipt ranges and exact evidence rejects update scope mismatches {\"approvedPlanHash\":\"other-hash\"}",
+            "inbox receipt ranges and exact evidence rejects update scope mismatches {\"teamId\":\"other-team\"}",
+            "inbox receipt ranges and exact evidence rejects update scope mismatches {\"projectId\":\"other-project\"}",
+            "inbox receipt ranges and exact evidence rejects update scope mismatches {\"simulation\":true}",
+            "inbox receipt ranges and exact evidence rejects private worker evidence addressed to a different parent",
+            "inbox receipt ranges and exact evidence shows sibling activity from the exact roster without exposing author-only source details",
+            "inbox receipt ranges and exact evidence rejects malformed worker parent bindings before reading their inbox",
+            "inbox receipt ranges and exact evidence keeps queue order independent from reordered source event sequences",
+            "inbox receipt ranges and exact evidence rejects oversized, duplicate or unordered pages",
+            "inbox receipt ranges and exact evidence rejects a nonadvancing cursor without changing the saved receipt range",
+            "inbox receipt ranges and exact evidence discards a stale inbox result after changing API even when its identity matches",
+            "inbox receipt ranges and exact evidence ignores late receipt changes after a plan revision or unmount",
+            "inbox receipt ranges and exact evidence never renders raw or inherited source issue details (private-path-secret)",
+            "inbox receipt ranges and exact evidence never renders raw or inherited source issue details (__proto__)",
+            "inbox receipt ranges and exact evidence never renders raw or inherited source issue details (constructor)",
+            "required dependency inbox evidence accepts the user-recorded dependency scope and keeps refresh separate",
+            "required dependency inbox evidence rejects dependency scope with worker provenance",
+            "required dependency inbox evidence rejects dependency scope with wrongEvent provenance"
+          ]
+        }
+      },
+      {
+        "attempt": 2,
+        "name": "typecheck",
+        "command": [
+          "pnpm",
+          "--filter",
+          "@codeswitchos/desktop",
+          "typecheck"
+        ],
+        "exitCode": 0,
+        "seconds": 11.029388417,
+        "log": "/tmp/codeswitchos-dependency-inbox-attempt2-20260917-typecheck.log",
+        "logSha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92",
+        "results": [],
+        "passed": 0,
+        "expectedNames": null,
+        "exactNamedPasses": true
+      }
+    ],
+    "initialFailures": [
+      {
+        "kind": "verification-driver-accounting",
+        "attempt": 1,
+        "session": 2019,
+        "driverExitCode": 2,
+        "cargoExitCode": 0,
+        "passedContextTests": 10,
+        "cause": "Expected supervisor tests under an incorrect module prefix; real namespace is team_context::supervisor::tests. Corrected the separately scoped remaining group and admission::supervisor_read_tools::tests expectation. No product failure/source change.",
+        "report": {
+          "path": "/tmp/codeswitchos-dependency-inbox-attempt1-20260917.json",
+          "sha256": "37b9b8cd476ee085e42e274654ed76d1592a240f76ed2bdf79e818b7fd6b02e3"
+        },
+        "driver": {
+          "path": "/tmp/codeswitchos-dependency-inbox-verify-driver-attempt1-20260917.py",
+          "sha256": "0a1363b90679ea05bb8a32876a0040e0ece82ecfe64fe2347500eb254a0d34e6"
+        }
+      }
+    ],
+    "sessions": [
+      {
+        "id": 2019,
+        "exitCode": 2,
+        "reason": "accounting mismatch after Cargo success"
+      },
+      {
+        "id": 28749,
+        "exitCode": 0
+      }
+    ],
+    "allHandlesTerminal": true,
+    "heavyLeaseReleased": true,
+    "noInstalledProviderOrNativeStorageOperations": true
+  },
+  "implemented": [
+    "Original immutable edge-event ingestion through continuous pump and explicit/context reconciliation.",
+    "Separate authenticated consecutive edge cursor; at most16 edge plus16 project events per reconciliation. Existing project counters retain meaning; transient hasMore includes both streams.",
+    "Exact supervisor plus affected-consumer fanout through existing atomic route writer; route-before-cursor retries deduplicate across reopened Store/core.",
+    "Source-scoped original-event retrieval, unchanged event/projection digests and bounded normalized detail distinguishing selected producer supersession, withdrawal and required-input invalidation.",
+    "Additive requiredDependency wire enum and focused shared/inbox/preview compatibility; no new mutation IPC."
+  ],
+  "observedCases": [
+    "Ordered two-event selection/supersession; publication alone causes no invalidation.",
+    "Different-generation recipient/cursor isolation and same-edge historical-plan disposition.",
+    "Route committed before cursor failure; exact saved cursor ACK recovery and original Store reopen.",
+    "Authenticated supervisor/consumer context preview and full source retrieval, rejected producer access.",
+    "Orphan/missing sources rejected; read-only status and invalid limits do not route.",
+    "Invalidated original consumed owner stays fenced with unchanged input bytes/record/pin."
+  ],
+  "limitations": [
+    "Routing is durable knowledge only; no consumed-input mutation, model turn, permission, inference, quiescence or qualification.",
+    "Physical mid-work dependency refresh/reconciliation and actual live two-worker journey remain unimplemented.",
+    "Old generation queues are historical and never adopted; only the current approved required edge is scanned.",
+    "Existing source-detail byte bounds/redaction remain; routed/queued does not mean included, provider-accepted or acknowledged."
+  ]
+}

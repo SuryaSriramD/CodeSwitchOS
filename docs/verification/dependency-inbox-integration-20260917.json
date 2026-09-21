@@ -1,0 +1,120 @@
+{
+  "completedAtUtc": "2026-09-17T10:27:48.015840+00:00",
+  "handoffSha256": "e91ae40c5e18f8fea2ee297d895eff97f51bfae90e8ba3c42f5e4a52b824a8b6",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/team_inbox.rs",
+      "baseSha256": "201e1befe7e4915210685ebf928f01c8bfa556162961648b09465ec67f565333",
+      "sha256": "185347abc214dd3ee4dd0c3dec1033cdaf1f70c72aabfbbe970e5b6dad5fb4c7",
+      "testedSha256": "185347abc214dd3ee4dd0c3dec1033cdaf1f70c72aabfbbe970e5b6dad5fb4c7",
+      "bytes": 51427
+    },
+    {
+      "path": "crates/orchestrator/src/team_context.rs",
+      "baseSha256": "7d13740f52d2e064b3fd315dc600d1486f2d7a08972004092b735c4fd72c13c6",
+      "sha256": "6cff1d7b753b4841737850a75073aa8b4ddc8a594bc1353a257d54cb2813f9b8",
+      "testedSha256": "6cff1d7b753b4841737850a75073aa8b4ddc8a594bc1353a257d54cb2813f9b8",
+      "bytes": 40647
+    },
+    {
+      "path": "crates/orchestrator/src/team_context_preview.rs",
+      "baseSha256": "dc58ba6e5a2d6b469f2fa3062b8ba7e5bbb9689b1fdf0735542e355c26fc8a63",
+      "sha256": "fdfcc9a24855a58e819b577dcfcf63712845873c6ccdeb580020678444bc5c43",
+      "testedSha256": "fdfcc9a24855a58e819b577dcfcf63712845873c6ccdeb580020678444bc5c43",
+      "bytes": 16278
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_dependencies.rs",
+      "baseSha256": "c0ad0fbec119eeec9d3e867e92e01e3a4020a822b1b85270ef913544f6464d72",
+      "sha256": "73459cab2fb08fc9d45ca62f1452204e21580ce6ed0ff616a27acb90a65d0ced",
+      "testedSha256": "73459cab2fb08fc9d45ca62f1452204e21580ce6ed0ff616a27acb90a65d0ced",
+      "bytes": 22642
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_dependencies_ledger.rs",
+      "baseSha256": "016142dd194afbcc922bc0be57fb638d99d100b7a624ce80a4e9f78eaaac2708",
+      "sha256": "5e8b186a83757078d73d83537dea180f82192e8b14112bd8acfb10c3d28f2b4c",
+      "testedSha256": "5e8b186a83757078d73d83537dea180f82192e8b14112bd8acfb10c3d28f2b4c",
+      "bytes": 7448
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+      "baseSha256": "3ba10cba80034e5f6c21792473e7ddd1420907e9f9840c9ea9395863e1e24928",
+      "sha256": "7d978b908628adfa9937b25cc83d30998a98780f18f1e3991c7698b579873589",
+      "testedSha256": "7d978b908628adfa9937b25cc83d30998a98780f18f1e3991c7698b579873589",
+      "bytes": 57347
+    },
+    {
+      "path": "crates/orchestrator/src/team_dependency_inbox.rs",
+      "baseSha256": null,
+      "sha256": "e062957d58bb68092d016842015fa548453d18cc31c256371da10b7d4b65dd5f",
+      "testedSha256": "e062957d58bb68092d016842015fa548453d18cc31c256371da10b7d4b65dd5f",
+      "bytes": 25010
+    },
+    {
+      "path": "crates/orchestrator/src/team_dependency_inbox_tests.rs",
+      "baseSha256": null,
+      "sha256": "e761447be215bf938c628e6291f035275848c84ded2fa8bdced26c084c257fec",
+      "testedSha256": "e761447be215bf938c628e6291f035275848c84ded2fa8bdced26c084c257fec",
+      "bytes": 20269
+    },
+    {
+      "path": "docs/dependency-inbox.md",
+      "baseSha256": null,
+      "sha256": "f0a5fc3a0d11dcdeb9d51965b63b1b27ea2912ef7e60319fff64a204f22a7041",
+      "testedSha256": "4562226fa97422a25c48906f5bc9b495d44f7907b0fc86ddceddd796c6db3fce",
+      "bytes": 5690
+    },
+    {
+      "path": "packages/shared/src/team-inbox.ts",
+      "baseSha256": "2dfb1b7a17fbbc36009088d075fb5911341efed6d8f83e5ce3d266722b7a30ce",
+      "sha256": "ba2e852c4ca53030cb528e16f4886452208b115ae2c017ddc21f079633f88cd7",
+      "testedSha256": "ba2e852c4ca53030cb528e16f4886452208b115ae2c017ddc21f079633f88cd7",
+      "bytes": 2523
+    },
+    {
+      "path": "apps/desktop/src/TeamInbox.tsx",
+      "baseSha256": "59c367a290c099e105195a7f481c9c39162af59df55e99635e5c87c4567c1728",
+      "sha256": "bcefb0771fc4717f37894b9e20e6950607a99cc32399d3ff9d77061a40a4c68e",
+      "testedSha256": "bcefb0771fc4717f37894b9e20e6950607a99cc32399d3ff9d77061a40a4c68e",
+      "bytes": 14296
+    },
+    {
+      "path": "apps/desktop/src/TeamInbox.test.tsx",
+      "baseSha256": "13778fdf47c175b2da061ba512752c3ca252caa7f88660d083e10347ca07bc19",
+      "sha256": "87e4baa4adb0cf1545169e113c4f631fcae051a878e3b7ab9f79c7c13c7d8914",
+      "testedSha256": "87e4baa4adb0cf1545169e113c4f631fcae051a878e3b7ab9f79c7c13c7d8914",
+      "bytes": 24288
+    },
+    {
+      "path": "apps/desktop/src/TeamContextPreview.tsx",
+      "baseSha256": "1e3daf54944acfb538a5a3d4d7f0958985bc18480ff97eda97d422ed221a1723",
+      "sha256": "e681946a000265a11dbeedcec5e04e46dcc9e5b35b32a0bcd2f776c43677bce5",
+      "testedSha256": "e681946a000265a11dbeedcec5e04e46dcc9e5b35b32a0bcd2f776c43677bce5",
+      "bytes": 20508
+    },
+    {
+      "path": "apps/desktop/src/TeamContextPreview.test.tsx",
+      "baseSha256": "05e2e0364596561c2069501df0b8883b101f1828b99cffccb72f834b4e7d3ad5",
+      "sha256": "67ad41a314b4a58d36ae9d9242f013b12f2a59a1dfe08a9c62854f892d2bed42",
+      "testedSha256": "67ad41a314b4a58d36ae9d9242f013b12f2a59a1dfe08a9c62854f892d2bed42",
+      "bytes": 23260
+    }
+  ],
+  "report": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/dependency-inbox-component-20260917.json",
+  "reportSha256": "a57283bade488857fcf9d51a5d86f2c9253c96f5aa37870c9c802d251665f806",
+  "distinctFrozenInputs": 528,
+  "uniqueRustPasses": 109,
+  "frontendPassed": 76,
+  "originalMergeReceipt": {
+    "path": "/tmp/codeswitchos-dependency-inbox-merged-20260917.json",
+    "sha256": "840b895739793f2db2acb96a2c37dcf5ce8b39b959d1b98bd11ba8074df0bec7"
+  },
+  "docCorrection": {
+    "path": "docs/dependency-inbox.md",
+    "beforeSha256": "f0a5fc3a0d11dcdeb9d51965b63b1b27ea2912ef7e60319fff64a204f22a7041",
+    "afterSha256": "8bacd60caf06738fcf2d541e27199348227d1a286c1dc43ec3feb92e2dd8b31d",
+    "reason": "528 distinct canonical paths were frozen. Earlier prose counted63 duplicate /tmp and /private/tmp spellings twice; executed manifests and component report correctly contain528. No compiled input changed."
+  },
+  "documentedAtUtc": "2026-09-17T10:28:24.240063+00:00"
+}

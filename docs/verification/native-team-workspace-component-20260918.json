@@ -1,0 +1,222 @@
+{
+  "component": "Native selected-conversation workspace",
+  "status": "component-verified source integrated; packaged UI and live provider journey unverified",
+  "date": "2026-09-18",
+  "main": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+  "base": {
+    "path": "/tmp/codeswitchos-worker-context-base-20260918.json",
+    "sha256": "978c8e69cfdbc485a6eae455b453332f267b0fc32943594a6c5c7d7f86414c4a",
+    "bytes": 128642
+  },
+  "handoff": {
+    "path": "/tmp/codeswitchos-native-team-workspace-checkpoint-v4-20260918.json",
+    "sha256": "8fa7f3643ac476cff0c86f14812f44f945941830fbde1ffe4c58d6015ab7dfe1",
+    "bytes": 21620
+  },
+  "driver": {
+    "path": "/tmp/codeswitchos-conversations-verify-driver-20260918.py",
+    "sha256": "4214af1a61e13ea15523341f451953be13e300c873391cd979c4015be52a3fc6",
+    "bytes": 5151
+  },
+  "integrationScript": {
+    "path": "/tmp/codeswitchos-native-team-ui-integrate-20260918.py",
+    "sha256": "027960678d0f821d9f6ee63bedee9d014bc5255de3e148f3013a81bda26c8173",
+    "bytes": 4338
+  },
+  "verification": [
+    {
+      "path": "/tmp/codeswitchos-native-team-ui-attempt1-20260918.json",
+      "sha256": "35b192583c007b0a7bd986ebfcd991a0d97b9afc58260e00ae89c30094e211da",
+      "bytes": 15965
+    },
+    {
+      "path": "/tmp/codeswitchos-native-team-ui-attempt2-20260918.json",
+      "sha256": "b0a6450d986d4efcaf35d51bd008ea81b657d683e11a47b09e5bd535db2c4bcb",
+      "bytes": 8889
+    }
+  ],
+  "files": [
+    {
+      "path": "apps/desktop/src/App.tsx",
+      "baseSha256": "f43467d6421078cb05cf78c179bbad974ac56e31584ac48bdd3b32529bac8c39",
+      "sha256": "7bcd3f36b590791b1ab81e8be70ba35cc736f23a475053e0591ba9da45080997",
+      "snapshot": "/tmp/codeswitchos-native-team-workspace-source-v4-20260918/apps/desktop/src/App.tsx"
+    },
+    {
+      "path": "apps/desktop/src/App.test.tsx",
+      "baseSha256": "d3c42ba41234b8db55fdeac8617ebbe63b4ced9a107df83f5f8c0c2ad5bdae90",
+      "sha256": "93e493e909bf150df12ae3d222f78db39ecc6232409aa25e547cea7eb0221056",
+      "snapshot": "/tmp/codeswitchos-native-team-workspace-source-v4-20260918/apps/desktop/src/App.test.tsx"
+    },
+    {
+      "path": "apps/desktop/src/NativeTeamWorkspace.tsx",
+      "baseSha256": null,
+      "sha256": "7e53c0bf2deca8d1adb7df197eb1a9882b6e67334a4f2d7eea61d13d5573be32",
+      "snapshot": "/tmp/codeswitchos-native-team-workspace-source-v4-20260918/apps/desktop/src/NativeTeamWorkspace.tsx"
+    },
+    {
+      "path": "apps/desktop/src/native-team-workspace-owner.ts",
+      "baseSha256": null,
+      "sha256": "657f258f448733e3a8363167a9fa5e592effb7bd5a1e084480b502f36af253c5",
+      "snapshot": "/tmp/codeswitchos-native-team-workspace-source-v4-20260918/apps/desktop/src/native-team-workspace-owner.ts"
+    },
+    {
+      "path": "apps/desktop/src/native-team-workspace-validation.ts",
+      "baseSha256": null,
+      "sha256": "33745b0e605faf8b460a559051753cae9d54aa7400052b116afa96bf1c890221",
+      "snapshot": "/tmp/codeswitchos-native-team-workspace-source-v4-20260918/apps/desktop/src/native-team-workspace-validation.ts"
+    },
+    {
+      "path": "apps/desktop/src/NativeTeamWorkspace.test.tsx",
+      "baseSha256": null,
+      "sha256": "af1188d56b4e6dd16b55306dd5743193d3eddf8e2437908e70f6ef6bf8465849",
+      "snapshot": "/tmp/codeswitchos-native-team-workspace-source-v4-20260918/apps/desktop/src/NativeTeamWorkspace.test.tsx"
+    },
+    {
+      "path": "apps/desktop/src/native-team-workspace-owner.test.ts",
+      "baseSha256": null,
+      "sha256": "dd03575c835fb9dc5989405a23569b2c4697d3c6b6ba060903a91e18049a0e47",
+      "snapshot": "/tmp/codeswitchos-native-team-workspace-source-v4-20260918/apps/desktop/src/native-team-workspace-owner.test.ts"
+    },
+    {
+      "path": "apps/desktop/src/native-team-workspace-validation.test.ts",
+      "baseSha256": null,
+      "sha256": "3ab836768135fe9155d850c84d2184261d1a219e814ba421c0360576bf913bf4",
+      "snapshot": "/tmp/codeswitchos-native-team-workspace-source-v4-20260918/apps/desktop/src/native-team-workspace-validation.test.ts"
+    },
+    {
+      "path": "docs/native-team-workspace.md",
+      "baseSha256": null,
+      "sha256": "55425ff356cee3f905e153d82bc22eba2236b6d0cc771349c0954420d0e36cfd",
+      "snapshot": "/tmp/codeswitchos-native-team-workspace-source-v4-20260918/docs/native-team-workspace.md"
+    },
+    {
+      "path": "apps/desktop/src/AppProjects.test.tsx",
+      "baseSha256": "fea99d55b1bf195f599f20ddcabbaccc9beaa4e551fa267a9a2fdedeb77685d6",
+      "sha256": "adab17053f093f61bca0010230ea1f141bb96a74dfdc82532d84c39f43dc6720",
+      "snapshot": "/tmp/codeswitchos-native-team-workspace-source-v4-20260918/apps/desktop/src/AppProjects.test.tsx"
+    },
+    {
+      "path": "apps/desktop/src/AppSkillsHub.test.tsx",
+      "baseSha256": "bd02040448378fa46216a4a39b7102c1153dc7999099d3e0810771b6bfd3ee4c",
+      "sha256": "5e84dff109d9aed1d3605d4660525f5f6704e26dfdfa67129a063b1db461285c",
+      "snapshot": "/tmp/codeswitchos-native-team-workspace-source-v4-20260918/apps/desktop/src/AppSkillsHub.test.tsx"
+    },
+    {
+      "path": "apps/desktop/src/AppIntegrationCandidates.test.tsx",
+      "baseSha256": "644f272555f9aaa4f8f8b62745bbb8c78874c79d0641b5d0900980eb7f60cff3",
+      "sha256": "909178a0612520554f550ad8825618c0368cec8e76389361df315cfd9892602a",
+      "snapshot": "/tmp/codeswitchos-native-team-workspace-source-v4-20260918/apps/desktop/src/AppIntegrationCandidates.test.tsx"
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "apps/desktop/src/__fixtures__/supervisor-review-selection.json",
+      "sha256": "886e9ac4d9ad2b630290dcaeda8b872b64c0a7aa15c04ce0e399c3c798d317f7",
+      "note": "existing original Rust fixture, unchanged; preserve its synthetic/private provenance"
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/worker-input-wire.json",
+      "sha256": "3b01216263afff1381cce2db983fd0760d29512f5607d6969e9876a74caa8be9",
+      "note": "existing original Rust fixture, unchanged; preserve its synthetic/private provenance"
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/supervisor-dispatch-broker.json",
+      "sha256": "afbe0bd21ff088b5bea66e32e0d89aaed963494b1ae099c5d7886b15dd8de160",
+      "note": "existing original Rust fixture, unchanged; preserve its synthetic/private provenance"
+    },
+    {
+      "path": "apps/desktop/src/fixtures/dependency-native-wire.json",
+      "sha256": "fcc5c2b284b24eb35bb48662cd12db7e2db41b88ba46f45dabb3e557e9554826",
+      "note": "existing original Rust fixture, unchanged; preserve its synthetic/private provenance"
+    }
+  ],
+  "distinctFrontendCases": 69,
+  "retainedUnchangedCases": [
+    "Skills Hub application placement keeps browser Skills route explicit and inert",
+    "Skills Hub application placement opens real registry controls without any team and reads only explicitly",
+    "candidate placement beside the original project diff offers explicit candidate inputs without an automatic candidate read",
+    "native team workspace application placement connects an exact roster recipient to Context while preserving imported-history inspection",
+    "native team workspace application placement keeps the browser simulation explicitly labeled and independent of production reads",
+    "native team workspace application placement replaces native simulation controls with the selected production team",
+    "native team workspace read owner allows a healthy lane to refresh repeatedly while another remains hung",
+    "native team workspace read owner bounds actual pending reads to two and does not free a hung slot merely on retry success",
+    "native team workspace read owner does not accept replies after disposal or resurrect them when StrictMode activates the owner again",
+    "native team workspace read owner does not hide a successful recovery when the older read later rejects",
+    "native team workspace read owner does not issue team reads for a saved unregistered reservation or browser preview",
+    "native team workspace read owner fences an old team read after the selected conversation changes",
+    "native team workspace read owner keeps absent live rows as an empty observation rather than reconstructing ended owners",
+    "native team workspace read owner keeps retry available after the primary rejects while a recovery read remains pending",
+    "native team workspace read owner keeps the original lane available when its independent retry rejects first",
+    "native team workspace read owner marks retained observations stale after a failed refresh without exposing its native error",
+    "native team workspace read owner rejects a delayed plan read that would lower the selected conversation revision",
+    "native team workspace read owner starts only read endpoints and accepts healthy lanes while one endpoint never settles",
+    "project coordination UI discards a startup reply after unmount without polling or loading a snapshot",
+    "project coordination UI keeps a newer committed plan when an earlier refresh response arrives late",
+    "project coordination UI keeps navigation responsive during unlock, polls without overlap and loads state only when ready",
+    "project coordination UI keeps queued context stale, separates materialization, and fences stop after active recovery",
+    "project coordination UI keeps workers idle until the user confirms the exact simulated plan",
+    "project coordination UI labels installed runtimes as separate from execution eligibility",
+    "project coordination UI lets the user discard an unapproved draft and start a new objective",
+    "project coordination UI retries failed native initialization explicitly without a browser storage fallback",
+    "project coordination UI searches evidence and combines the search with kind filtering",
+    "project navigation and scoped evidence drops an old in-flight search after switching even when it resolves after the new results",
+    "project navigation and scoped evidence hides resolved old-project results while the new project's scoped search is pending",
+    "project navigation and scoped evidence hides resolved search results on query or revision change before replacement replies",
+    "project navigation and scoped evidence keeps browser-preview navigation on its demo workspace",
+    "project navigation and scoped evidence preserves the newer selected snapshot when an old workspace refresh arrives",
+    "project navigation and scoped evidence rejects a response that claims a different project without displaying its evidence",
+    "signing diagnostics before encrypted startup allows only explicit single-flight inspection while storage is waiting, including after navigation",
+    "signing diagnostics before encrypted startup discards a startup-panel reply after storage opens without automatically inspecting again",
+    "signing diagnostics before encrypted startup does not expose the native startup diagnostic in browser preview",
+    "signing diagnostics before encrypted startup keeps failed-startup inspection independent of database retry and preserves a verified result after read failure"
+  ],
+  "finalCorrectedFixtureCases": [
+    "native selected conversation workspace does not accept an old project's pending plan after navigation",
+    "native selected conversation workspace does not invoke native reads in browser preview",
+    "native selected conversation workspace does not join a foreign generation or a question from another action",
+    "native selected conversation workspace focuses the destination heading only on explicit context navigation, never on background reads",
+    "native selected conversation workspace keeps navigation and healthy refresh available while worker activity never replies",
+    "native selected conversation workspace keeps status refresh independent of a hung plan refresh while exact context stays gated",
+    "native selected conversation workspace never calls an empty live status finished and retains clear unknown activity",
+    "native selected conversation workspace opens existing action screens without copying their mutation controls",
+    "native selected conversation workspace passes an exact native recipient and team revision when opening context",
+    "native selected conversation workspace refuses a retained context target after its plan or conversation changes",
+    "native selected conversation workspace requires explicit recipient selection and compilation on a directly opened Context page",
+    "native selected conversation workspace shows a stale lane after refresh failure while preserving its prior observed record",
+    "native selected conversation workspace shows declared work separately from observed activity and questions without submitting anything",
+    "native selected conversation workspace supports StrictMode effect replay without losing its read owner",
+    "native team workspace display validation accepts a durable reservation without inventing a registered team",
+    "native team workspace display validation consumes actual dependency bytes under a synthetic matching scope without restoring a historical owner",
+    "native team workspace display validation consumes the original encrypted-service plan and retains its declared assignments unchanged",
+    "native team workspace display validation consumes the unchanged real Rust input envelope with its synthetic-owner provenance",
+    "native team workspace display validation does not associate a question with another run or action even when dispatch matches",
+    "native team workspace display validation joins live workers only to the exact team plan assignment and generation",
+    "native team workspace display validation keeps actual empty-registration broker history blocked without inferring a live supervisor",
+    "native team workspace display validation keeps recipient identity distinct across conversation and approved-plan changes",
+    "native team workspace display validation rejects a same-revision team whose declared task changes",
+    "native team workspace display validation rejects an unchanged selection revision with a changed conversation",
+    "native team workspace display validation rejects dependency rows from an older selected conversation or generation",
+    "native team workspace display validation rejects mismatched project and plan identity before displaying metadata",
+    "native team workspace display validation rejects missing and duplicate recipients rather than synthesizing worker coverage",
+    "native team workspace display validation rejects missing dependency edges instead of claiming no declared blockers",
+    "native team workspace display validation rejects missing selected state instead of treating it as no conversation",
+    "native team workspace display validation rejects oversized live collections and malformed observed phases",
+    "native team workspace display validation rejects worker revision regression and changed original dispatch bindings",
+    "native team workspace display validation requires the exact current recipient roster including worker and parent generations"
+  ],
+  "typescriptPassed": true,
+  "inputsPerPhase": 1029,
+  "allOriginalMainInputsChecked": 1022,
+  "allOriginalHandlesTerminal": true,
+  "corrections": [
+    "Initial TypeScript rejected incomplete WorkerTurnView casts in two test fixtures. All 19 required neutral fields were supplied; production source and assertions remained unchanged. The 32 affected cases and TypeScript then passed."
+  ],
+  "limitations": [
+    "Existing Rust fixture bytes remain synthetic/private component evidence.",
+    "No Rust production/shared IPC changes, model calls, native qualification, GUI journey or packaging run.",
+    "Native qualification stays 2/17; first complete live worker/supervisor/two-worker journey remains unverified.",
+    "Independent observations are explicitly sampled/stale and do not establish completed or validated work.",
+    "Current debug bundle predates this component."
+  ]
+}

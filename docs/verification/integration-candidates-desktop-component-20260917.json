@@ -1,0 +1,406 @@
+{
+  "copy": "/private/tmp/codeswitchos-parallel-20260916-preview/integration-candidates-desktop",
+  "base": "/tmp/codeswitchos-integration-candidates-desktop-base-20260917",
+  "checkpoint": "/tmp/codeswitchos-integration-candidates-desktop-checkpoint-v4-20260917.json",
+  "owned": [
+    {
+      "path": "docs/integration-candidates-desktop.md",
+      "baseSha256": null,
+      "testedSha256": "cb9509ed0bc37063f7f385d08af7f930c36e9075f9c640cc7330f69ce5e550ec",
+      "sha256": "ded70a1291c08c005b70b86b763e6e5c5fa611f24f081ed52cca16625344bca7",
+      "bytes": 4898,
+      "lines": 29
+    },
+    {
+      "path": "packages/shared/src/integration-candidates.ts",
+      "baseSha256": null,
+      "testedSha256": "0a285bfd0424e9b84640d616d2ad433ffc0c6b3074e0dc1f022be799fd73466b",
+      "sha256": "0a285bfd0424e9b84640d616d2ad433ffc0c6b3074e0dc1f022be799fd73466b",
+      "bytes": 6513,
+      "lines": 163
+    },
+    {
+      "path": "packages/shared/src/index.ts",
+      "baseSha256": "4e20b2e63cf64cdcbaefc112fd710e2ba59f662e0489d4a33ec05b945420d8e2",
+      "testedSha256": "66be9f019f2c20ae8cc5d05ab8d9ee3fbd35916c0540af0c3e249e5fd356b57d",
+      "sha256": "66be9f019f2c20ae8cc5d05ab8d9ee3fbd35916c0540af0c3e249e5fd356b57d",
+      "bytes": 28724,
+      "lines": 862
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_candidates_tests.rs",
+      "baseSha256": null,
+      "testedSha256": "1e9076770d6a9828c36ccc887515c50865819f7a938e2731ff6733c607028582",
+      "sha256": "1e9076770d6a9828c36ccc887515c50865819f7a938e2731ff6733c607028582",
+      "bytes": 8209,
+      "lines": 201
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_candidates.rs",
+      "baseSha256": null,
+      "testedSha256": "673787cfa5c5944099075ce365a24c6d9b707b8440e2bbbf805e1d8d769ebbb7",
+      "sha256": "673787cfa5c5944099075ce365a24c6d9b707b8440e2bbbf805e1d8d769ebbb7",
+      "bytes": 28790,
+      "lines": 841
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "baseSha256": "d38cc356d28a228d5728973486480da8c185438a228b752a0ac9f9a9cb4cffdb",
+      "testedSha256": "9b4579e07c4f6adb161930cbfb99936393d0c9ae7dfe792d97857f6f7d5825bc",
+      "sha256": "9b4579e07c4f6adb161930cbfb99936393d0c9ae7dfe792d97857f6f7d5825bc",
+      "bytes": 41608,
+      "lines": 1125
+    },
+    {
+      "path": "apps/desktop/src/App.tsx",
+      "baseSha256": "e7a9fe8db5685909043be07de86ee44cdbb8edb2b373b98b7d072221b574446d",
+      "testedSha256": "898c8404e461d7719415d225f86d72a5c257471430967f084c1ce2f326793b12",
+      "sha256": "898c8404e461d7719415d225f86d72a5c257471430967f084c1ce2f326793b12",
+      "bytes": 57875,
+      "lines": 1564
+    },
+    {
+      "path": "apps/desktop/src/demo.ts",
+      "baseSha256": "4cf874f5e86b51f079f04d5f7845069c9ccbe147507322095498045ad5d0fa4d",
+      "testedSha256": "11a365c6c6c32c12c8f1de1fff6717750c38ea00f892c6bd9af289bcfe5480ea",
+      "sha256": "11a365c6c6c32c12c8f1de1fff6717750c38ea00f892c6bd9af289bcfe5480ea",
+      "bytes": 25494,
+      "lines": 647
+    },
+    {
+      "path": "apps/desktop/src/integration-candidates-api.ts",
+      "baseSha256": null,
+      "testedSha256": "bf2299bb0c9a1cacff563a11ab16dbfcb39c120f0c9ecfe7482a7e70d70acd10",
+      "sha256": "bf2299bb0c9a1cacff563a11ab16dbfcb39c120f0c9ecfe7482a7e70d70acd10",
+      "bytes": 1359,
+      "lines": 19
+    },
+    {
+      "path": "apps/desktop/src/integration-candidates-test-fixtures.ts",
+      "baseSha256": null,
+      "testedSha256": "b0ee7e8e19c46d55965501e8e30db895bce2e3acca69931f23de823e46f7890d",
+      "sha256": "b0ee7e8e19c46d55965501e8e30db895bce2e3acca69931f23de823e46f7890d",
+      "bytes": 3924,
+      "lines": 47
+    },
+    {
+      "path": "apps/desktop/src/integration-candidates-validation.ts",
+      "baseSha256": null,
+      "testedSha256": "f15c9272e16313babcdda9cb03678f08b8ae40aaad577fe231a9505c702e4cd8",
+      "sha256": "f15c9272e16313babcdda9cb03678f08b8ae40aaad577fe231a9505c702e4cd8",
+      "bytes": 22085,
+      "lines": 252
+    },
+    {
+      "path": "apps/desktop/src/api.ts",
+      "baseSha256": "12d8ecaf6cf03f87bcf312aa8cb2756d3675d9e3cd17bc9952639d2e4630a846",
+      "testedSha256": "9a517b031de7beb3394de10828c35fc6585e535cddb91fbaed384a8b85c935c1",
+      "sha256": "9a517b031de7beb3394de10828c35fc6585e535cddb91fbaed384a8b85c935c1",
+      "bytes": 8876,
+      "lines": 159
+    },
+    {
+      "path": "apps/desktop/src/integration-candidates-api.test.ts",
+      "baseSha256": null,
+      "testedSha256": "aebc4bbfe3b7266ad5c517a5d6441863960e03b6e0e7b38d35469e197c506f21",
+      "sha256": "aebc4bbfe3b7266ad5c517a5d6441863960e03b6e0e7b38d35469e197c506f21",
+      "bytes": 2100,
+      "lines": 35
+    },
+    {
+      "path": "apps/desktop/src/IntegrationCandidates.tsx",
+      "baseSha256": null,
+      "testedSha256": "88a2bd7934ce4d32edc9e2df38b1f97308e7e6febc21b0cf408ceb6dccd314cd",
+      "sha256": "88a2bd7934ce4d32edc9e2df38b1f97308e7e6febc21b0cf408ceb6dccd314cd",
+      "bytes": 20263,
+      "lines": 294
+    },
+    {
+      "path": "apps/desktop/src/IntegrationCandidates.test.tsx",
+      "baseSha256": null,
+      "testedSha256": "99d0f9e970045dbed9c54c38991c6015ec0c995fa22b21449a3120992d663ac3",
+      "sha256": "99d0f9e970045dbed9c54c38991c6015ec0c995fa22b21449a3120992d663ac3",
+      "bytes": 11582,
+      "lines": 147
+    },
+    {
+      "path": "apps/desktop/src/IntegrationCandidates.css",
+      "baseSha256": null,
+      "testedSha256": "1ed2ed3fda1749396fe9726daf3d4d1a1e277683892a3685474cd9efde044e8d",
+      "sha256": "1ed2ed3fda1749396fe9726daf3d4d1a1e277683892a3685474cd9efde044e8d",
+      "bytes": 1057,
+      "lines": 11
+    },
+    {
+      "path": "apps/desktop/src/integration-candidates-wire.test.ts",
+      "baseSha256": null,
+      "testedSha256": "edc2a0824a25f7bd02cc1536428c1772673fcd1c95dfd48ccb29e2d20d794bb9",
+      "sha256": "edc2a0824a25f7bd02cc1536428c1772673fcd1c95dfd48ccb29e2d20d794bb9",
+      "bytes": 2953,
+      "lines": 48
+    },
+    {
+      "path": "apps/desktop/src/integration-candidates-validation.test.ts",
+      "baseSha256": null,
+      "testedSha256": "f9e7bc418f6e33fe222cf79f73638bd0761eb3d554944a620996e114f87522e8",
+      "sha256": "f9e7bc418f6e33fe222cf79f73638bd0761eb3d554944a620996e114f87522e8",
+      "bytes": 6313,
+      "lines": 83
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/integration-inspection-clean.json",
+      "baseSha256": null,
+      "testedSha256": "43caa945af33d4c470d8d973ddb672c7faf4a1b4f51cfdf9e60d2584fafed7cb",
+      "sha256": "43caa945af33d4c470d8d973ddb672c7faf4a1b4f51cfdf9e60d2584fafed7cb",
+      "bytes": 12600,
+      "lines": 327
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/integration-inspection-pages.json",
+      "baseSha256": null,
+      "testedSha256": "2dded168da176b6088b26d058e4094f1ab992b4477bd6db7409b70d4cdfa440a",
+      "sha256": "2dded168da176b6088b26d058e4094f1ab992b4477bd6db7409b70d4cdfa440a",
+      "bytes": 59612,
+      "lines": 1618
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/integration-inspection-limits.json",
+      "baseSha256": null,
+      "testedSha256": "57dfc075b176c46133e583b6b414f0c9c564599190d5ca3547f6b079a09ae903",
+      "sha256": "57dfc075b176c46133e583b6b414f0c9c564599190d5ca3547f6b079a09ae903",
+      "bytes": 145021,
+      "lines": 377
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/integration-inspection-conflict.json",
+      "baseSha256": null,
+      "testedSha256": "5f1ad13ed4f5ab3bbed637358b130025f40928a09e9d09efd32f6f8a616634fb",
+      "sha256": "5f1ad13ed4f5ab3bbed637358b130025f40928a09e9d09efd32f6f8a616634fb",
+      "bytes": 11115,
+      "lines": 296
+    },
+    {
+      "path": "apps/desktop/src/AppIntegrationCandidates.test.tsx",
+      "baseSha256": null,
+      "testedSha256": "644f272555f9aaa4f8f8b62745bbb8c78874c79d0641b5d0900980eb7f60cff3",
+      "sha256": "644f272555f9aaa4f8f8b62745bbb8c78874c79d0641b5d0900980eb7f60cff3",
+      "bytes": 1520,
+      "lines": 23
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/recovery.rs",
+      "baseSha256": "22f47525a6a8471e59ff21f2c2df7b0a751492c321b675135d7267e25f45db6f",
+      "testedSha256": "6de8caeac3984794b9912b15e06754e9761465c52903758160d95bf2228756f1",
+      "sha256": "6de8caeac3984794b9912b15e06754e9761465c52903758160d95bf2228756f1",
+      "bytes": 17919,
+      "lines": 492
+    }
+  ],
+  "patch": {
+    "path": "/tmp/codeswitchos-integration-candidates-desktop-20260917.patch",
+    "sha256": "76431acadb2cec7357b1bea89cc1fbd941c128c84e7a7e833b18d8da93f27fc6",
+    "bytes": 367627
+  },
+  "borrowed": {
+    "sourceManifest": "/tmp/codeswitchos-integration-inspection-final-handoff-20260917.json",
+    "sourceManifestSha256": "9e86ced4a64b2730b8b8a663410b2a89b6a657f022a39d98a226ed7afe730271",
+    "files": [
+      {
+        "path": "crates/workspace/src/snapshot_archive.rs",
+        "baseSha256": "e4925272b3d7ae1e8170a0a53088f5cebcea0dc3f8b85af26cb6172c014990f2",
+        "previousBorrowedSha256": "76f413e2ed1395698f11b462ad5ef664ce188c07f010d9163155d6c144a75308",
+        "sha256": "bc2d7b05e265e0dca782d55c9f377b66db5594b13d0a79690ed36ba07d8979de",
+        "category": "finalCoreInspectionDependency"
+      },
+      {
+        "path": "crates/workspace/src/edited_tree.rs",
+        "baseSha256": "6b004ba70aeab2d90993db34026f01c3d39361e521a19f36b89e772f5d2e481d",
+        "previousBorrowedSha256": "f9574f0e76e95fa5bff0cf72aaf06c5fdc01c50f794a98f2b97586aedc92d24a",
+        "sha256": "f9574f0e76e95fa5bff0cf72aaf06c5fdc01c50f794a98f2b97586aedc92d24a",
+        "category": "finalCoreInspectionDependency"
+      },
+      {
+        "path": "crates/orchestrator/src/integration_candidate.rs",
+        "baseSha256": "911e35a40f311084298c47f2ada1f80ed4e77c077d8f0f52bb09023e7bbf6f68",
+        "previousBorrowedSha256": "46927c53e3d48fc822992709a6668615a9afef959009d77e9d320c1a18e21f69",
+        "sha256": "00d15e0ec318c22f787e84184a70b7b57560fb95dbe9497c27912c52d7e4aa51",
+        "category": "finalCoreInspectionDependency"
+      },
+      {
+        "path": "crates/orchestrator/src/integration_candidate_inspection.rs",
+        "baseSha256": null,
+        "previousBorrowedSha256": "f3ee89dcb7a3dbdae0de9a5918ba34b20abab8e4c46a131ede65eb68acad4f63",
+        "sha256": "f3ee89dcb7a3dbdae0de9a5918ba34b20abab8e4c46a131ede65eb68acad4f63",
+        "category": "finalCoreInspectionDependency"
+      },
+      {
+        "path": "crates/orchestrator/src/integration_candidate_inspection_types.rs",
+        "baseSha256": null,
+        "previousBorrowedSha256": "55879c8401f5561723f82ce8f1fb2753bc62eb502d9c88a2aa5fd260fead4bd0",
+        "sha256": "55879c8401f5561723f82ce8f1fb2753bc62eb502d9c88a2aa5fd260fead4bd0",
+        "category": "finalCoreInspectionDependency"
+      },
+      {
+        "path": "crates/orchestrator/src/integration_candidate_tests.rs",
+        "baseSha256": "f445ff6d50e3d0044b59526ccc83d4e184166598f713197c2faf7a9550828275",
+        "previousBorrowedSha256": "e0e83787ee901d3fe1fedb502ee7fae8b8d36a7b3fd70e18a699a3a11575470a",
+        "sha256": "48f56815aabbf71652f3a8834d08f21f67244fb34fca2016ea220a8c9c843f2c",
+        "category": "finalCoreInspectionDependency"
+      },
+      {
+        "path": "crates/orchestrator/src/integration_candidate_inspection_tests.rs",
+        "baseSha256": null,
+        "previousBorrowedSha256": "885bf8fd2de1ccb998938c3ba548b88b7187ff416bd0b8bfa5eac0e3e6a7b3e4",
+        "sha256": "fa237b212196f1e180818fbcf2e7d720c42f6db85a323a9dcf0dbfb93366250c",
+        "category": "finalCoreInspectionDependency"
+      },
+      {
+        "path": "docs/integration-candidate-inspection.md",
+        "baseSha256": null,
+        "previousBorrowedSha256": "1736102dc81e60fe736bc9c251b864e225688dcb9e8a3b46ec74282b9c9d3163",
+        "sha256": "53701577f7afb0caba7a23233b96ef38b7c27f3ee291ed4869bb8e325e5c2767",
+        "category": "finalCoreInspectionDependency"
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "baseSha256": "7cf3ff8d9e03f9fd82569ef16548a730882e8ea4808114653300b75a5f3e33b5",
+        "previousBorrowedSha256": null,
+        "sha256": "7cf3ff8d9e03f9fd82569ef16548a730882e8ea4808114653300b75a5f3e33b5",
+        "category": "supplementalExistingDependencyConfiguration"
+      },
+      {
+        "path": "pnpm-workspace.yaml",
+        "baseSha256": "e817d3f04af264843545f902cadbe52ad664713d1667679cf87bd6423c1c9aed",
+        "previousBorrowedSha256": null,
+        "sha256": "e817d3f04af264843545f902cadbe52ad664713d1667679cf87bd6423c1c9aed",
+        "category": "supplementalExistingDependencyConfiguration"
+      }
+    ],
+    "excludedFromOwnedPatch": true,
+    "notes": [
+      "Core behavior was tested at v2 then four Rust files formatted at v3 and documentation finalized, per parent handoff.",
+      "Original694-file baseline omitted pnpm YAML. Two unchanged existing main files copied now as supplemental dependency configuration before any verification. No install/resolution occurred."
+    ]
+  },
+  "evidence": {
+    "/tmp/codeswitchos-integration-candidates-desktop-native-attempt1-20260917-result.json": "17395a0e550602f6ffcf2e7e0449b8f56a48766adf34070810b4d5e46d4d7db9",
+    "/tmp/codeswitchos-integration-candidates-desktop-native-attempt1-20260917-clean.log": "3dc588e1ceeaa9255f5f1f97b652c1f84fd544de3693838e5dd9de7147245d30",
+    "/tmp/codeswitchos-integration-candidates-desktop-native-attempt1-20260917-native.log": "608f2a6612cb86d2096501610a6bce6dc40d4bdce8bf736adce764619f28906f",
+    "/tmp/codeswitchos-integration-candidates-desktop-native-attempt2-20260917-result.json": "03a21ff9e2b993e27f84b8a682d9b571be9ba79107bdbed5042dfc6dfe2b2f81",
+    "/tmp/codeswitchos-integration-candidates-desktop-native-attempt2-20260917-clean.log": "ab0771118cb331a0f2461d3798722129eb3708e38527a7349d85e0b5e23dca2d",
+    "/tmp/codeswitchos-integration-candidates-desktop-native-attempt2-20260917-native.log": "1e578124f473ded3c2ce63311cf8ba90d124961fe47a7818d177880eccf05c84",
+    "/tmp/codeswitchos-integration-candidates-desktop-native-attempt2-20260917-clippy.log": "e88b2fc8abffa7342120735e190ff02b626b3c09ec4aae08f39600dcf4a51731",
+    "/tmp/codeswitchos-integration-candidates-desktop-native-attempt2-20260917-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/tmp/codeswitchos-integration-candidates-desktop-frontend-attempt1-20260917-result.json": "949a6001f32145f0083dd5638fa6b0ff275af7da7716f95354e88c174e14b850",
+    "/tmp/codeswitchos-integration-candidates-desktop-frontend-attempt1-20260917-vitest.log": "c84515f3b889d7be5c420c74051f2cd5ad1c918ffabc2d07622ddd7246936e9b",
+    "/tmp/codeswitchos-integration-candidates-desktop-frontend-attempt1-20260917-vitest.json": "6c95763c59e28e03e1ae85915a59aa4ba4e0172c5993bd0106890af07243d112",
+    "/tmp/codeswitchos-integration-candidates-desktop-frontend-attempt1-20260917-typescript.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/tmp/codeswitchos-integration-candidates-desktop-checkpoint-v4-20260917.json": "7c2191dc22045338937c9f4ac08052804090323a2a151fc4aa46da1e7caf403e",
+    "/tmp/codeswitchos-integration-candidates-desktop-base-20260917.json": "0c8078cc242215776c5dc626c896db7a25d988f24431231737263bf15459c9c5",
+    "/tmp/codeswitchos-integration-candidates-desktop-borrowed-v2-20260917.json": "5f25ef8ac186f634b5d95068d42ee69dbeb50900c23f5747cc0b2c124838d0ec",
+    "/tmp/codeswitchos-integration-candidates-desktop-wire-provenance-20260917.json": "f24df327e0e4e2ab6add78068fefa175509b34a5e7c6474ecfeb42ebde0cc433",
+    "/tmp/codeswitchos-integration-candidates-desktop-include-audit-20260917.json": "7141bb89d176615ecc78b80192a12f58805c7d7c9fbcbd9e95fe86af192289ee",
+    "/tmp/codeswitchos-integration-candidates-desktop-dependencies-20260917.json": "b4f17d96d65bf648c8eedcdba23b0a65686d1ac8969f7945bbdb43e77b873897",
+    "/tmp/codeswitchos-integration-candidates-desktop-verify-v2-20260917.py": "ce89e76b43aa2fb01678066227c21427d7daec87b654e6e9f2b671281aec991f",
+    "/tmp/codeswitchos-integration-candidates-desktop-patch-audit-20260917.json": "04ec78a72dedda1de79be9803ada81820d6cb07f381bc4534a3e6ba4ac7f8185"
+  },
+  "results": [
+    {
+      "path": "/tmp/codeswitchos-integration-candidates-desktop-native-attempt1-20260917-result.json",
+      "sha256": "17395a0e550602f6ffcf2e7e0449b8f56a48766adf34070810b4d5e46d4d7db9",
+      "exitCode": 101,
+      "inputCount": 718,
+      "commands": [
+        {
+          "name": "clean",
+          "exitCode": 0,
+          "durationSeconds": 1.0567328929901123
+        },
+        {
+          "name": "native",
+          "exitCode": 101,
+          "durationSeconds": 15.933938026428223
+        }
+      ]
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-candidates-desktop-native-attempt2-20260917-result.json",
+      "sha256": "03a21ff9e2b993e27f84b8a682d9b571be9ba79107bdbed5042dfc6dfe2b2f81",
+      "exitCode": 0,
+      "inputCount": 718,
+      "commands": [
+        {
+          "name": "clean",
+          "exitCode": 0,
+          "durationSeconds": 0.20473003387451172
+        },
+        {
+          "name": "native",
+          "exitCode": 0,
+          "durationSeconds": 17.60732102394104
+        },
+        {
+          "name": "clippy",
+          "exitCode": 0,
+          "durationSeconds": 10.521862745285034
+        },
+        {
+          "name": "fmt",
+          "exitCode": 0,
+          "durationSeconds": 1.078305959701538
+        }
+      ]
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-candidates-desktop-frontend-attempt1-20260917-result.json",
+      "sha256": "949a6001f32145f0083dd5638fa6b0ff275af7da7716f95354e88c174e14b850",
+      "exitCode": 0,
+      "inputCount": 718,
+      "commands": [
+        {
+          "name": "vitest",
+          "exitCode": 0,
+          "durationSeconds": 22.357252836227417
+        },
+        {
+          "name": "typescript",
+          "exitCode": 0,
+          "durationSeconds": 6.338393926620483
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "nativeNew": 14,
+    "frontendNew": 38,
+    "frontendExisting": 31,
+    "frontendTotal": 69,
+    "frontendFiles": 8,
+    "uniqueScopedTotal": 83
+  },
+  "terminalHandles": [
+    {
+      "sessionId": 21885,
+      "exitCode": 101
+    },
+    {
+      "sessionId": 5587,
+      "exitCode": 0
+    },
+    {
+      "sessionId": 86853,
+      "exitCode": 0
+    }
+  ],
+  "leaseReleased": true,
+  "sourceChangesDuringChecks": [
+    "Only cfg(test) recovery.rs DesktopState fixture default field added after initial E0063 compile failure.",
+    "Final verification documentation prose changed after successful checks; tested/final hashes retained separately."
+  ],
+  "limits": [
+    "No packaged candidate GUI journey or full assembled application suite/build performed in this component.",
+    "Synthetic native broker retention/control tests plus actual encrypted core fixture interoperability; no provider/native workspace/action launch.",
+    "No new native qualification gate, checks-success, review, application, or execution authority."
+  ],
+  "patchConstruction": "git diff --no-index preserves no-final-newline markers; whitespace-strict apply to independent original24-file baseline succeeded and every output hash matches final source."
+}

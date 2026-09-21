@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "recordedAt": "2026-09-16T13:34:05.499372+00:00",
+  "scope": "Reservation ledger and read-only desktop API component, merged into main after the 802 Rust / 370 frontend assembled snapshot. No native/provider/model effects or enrollment. No new bundle or GUI journey claimed.",
+  "sourceFiles": [
+    {
+      "path": "crates/orchestrator/src/native_qualification_experiment.rs",
+      "sha256": "eeb058cf98d26bde8ed4520addfc0f1d9a1057ec82f79cf367cd0ed03007295b"
+    },
+    {
+      "path": "crates/orchestrator/src/native_qualification_experiment_tests.rs",
+      "sha256": "29ecce366cfb5e9f97d1839d0f9e2b29a774c0bab726b547141c5105378cb4e5"
+    },
+    {
+      "path": "crates/orchestrator/src/qualification_experiment_desktop.rs",
+      "sha256": "7ba9b1254d62533ccbc79457601d10bbcc9439cbc88db8c11ebde8378e889cfd"
+    },
+    {
+      "path": "crates/orchestrator/src/qualification_experiment_desktop_tests.rs",
+      "sha256": "4474a75638bc8885b0e7193f0c044d06e01b31ce3b91bf7176dd815a69cb5fbe"
+    },
+    {
+      "path": "crates/orchestrator/src/lib.rs",
+      "sha256": "d9691305ac12e3f693606dcca81bab85cb6ef1544debe1f6064b08feace19051"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "3a5fcdf2f7badeecd7d95822c269b070520d9938fb56b8f63d681f8470de6d7e"
+    }
+  ],
+  "checks": [
+    {
+      "name": "local-clean",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clean",
+        "-p",
+        "codeswitch-providers",
+        "-p",
+        "codeswitch-orchestrator"
+      ],
+      "log": "/tmp/codeswitchos-experiment-main-retry1-local-clean-20260916.log",
+      "exitCode": 0,
+      "seconds": 1.565,
+      "logSha256": "9eeeca56907b7be96b1ae69852784120afe95a9f73181bcf8b7e7a913892bbb9"
+    },
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all"
+      ],
+      "log": "/tmp/codeswitchos-experiment-main-retry1-format-20260916.log",
+      "exitCode": 0,
+      "seconds": 3.367,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "tests",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-features",
+        "--lib",
+        "qualification_experiment",
+        "--",
+        "--test-threads=1"
+      ],
+      "log": "/tmp/codeswitchos-experiment-main-retry1-tests-20260916.log",
+      "exitCode": 0,
+      "seconds": 25.557,
+      "logSha256": "ac8a3f9810ecc2d51385e9caf18bb55f87d62e5e8fcd77ebe1ca4dfe871f8060"
+    },
+    {
+      "name": "regression",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-features",
+        "--lib",
+        "qualification::tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "log": "/tmp/codeswitchos-experiment-main-retry1-regression-20260916.log",
+      "exitCode": 0,
+      "seconds": 1.361,
+      "logSha256": "1201a7c92b49e3d587e00132ff975664bdc6eeb37d359ed9762d58d23cb3f5d7"
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-features",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "log": "/tmp/codeswitchos-experiment-main-retry1-clippy-20260916.log",
+      "exitCode": 0,
+      "seconds": 15.538,
+      "logSha256": "2f3c554d121b54580543ce7d8d6d326c1b06d2417853446e024bc1d010602e0f"
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "log": "/tmp/codeswitchos-experiment-main-retry1-fmt-20260916.log",
+      "exitCode": 0,
+      "seconds": 3.705,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "testResults": {
+    "experimentAndDesktop": {
+      "passed": 13,
+      "failed": 0,
+      "ignored": 1
+    },
+    "qualificationRegression": {
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0
+    }
+  },
+  "failedAttempts": [
+    {
+      "checks": [
+        {
+          "name": "format",
+          "command": [
+            "node",
+            "scripts/native.mjs",
+            "cargo",
+            "fmt",
+            "--all"
+          ],
+          "log": "/tmp/codeswitchos-experiment-main-format-20260916.log",
+          "exitCode": 0,
+          "seconds": 3.451
+        },
+        {
+          "name": "tests",
+          "command": [
+            "node",
+            "scripts/native.mjs",
+            "cargo",
+            "test",
+            "-p",
+            "codeswitch-orchestrator",
+            "--all-features",
+            "--lib",
+            "qualification_experiment",
+            "--",
+            "--test-threads=1"
+          ],
+          "log": "/tmp/codeswitchos-experiment-main-tests-20260916.log",
+          "exitCode": 101,
+          "seconds": 11.58
+        }
+      ],
+      "reason": "Shared target retained older provider metadata from isolated ledger copy; unresolved fixed_codex_probe_spec import. Removed only local providers/orchestrator artifacts, then unchanged provider source rebuilt successfully.",
+      "logSha256": "c7b0e168ce87984111220a99b5d70bb4965021d71e977adb1fcc4705c3b3a178"
+    }
+  ],
+  "previousAssembledReport": "managed-runtime-probe-integration-20260916.json",
+  "isolatedLedgerHandoff": {
+    "path": "/tmp/codeswitchos-qualification-experiment-ledger-handoff-20260916.json",
+    "sha256": "5e075953bf78a37c826d363c6f6a368f73e2b2cb85941cdf2bb94649500857e3"
+  },
+  "limits": [
+    "One durable 256MiB policy slot is bookkeeping, not physical allocation.",
+    "No provisioning, runner launch, qualification gate, cleanup or capacity release API.",
+    "Original reservation facts do not describe later physical workspace status.",
+    "Frontend controls and separate workspace increments are not covered by this report."
+  ]
+}

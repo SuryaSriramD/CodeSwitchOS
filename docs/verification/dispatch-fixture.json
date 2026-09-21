@@ -1,0 +1,211 @@
+{
+  "verifiedAt": "2026-09-15T19:15:46.580180+00:00",
+  "scope": "Synthetic coordinator/context/runner integration; not native provider or full-app qualification",
+  "inferenceCalls": 0,
+  "normal": {
+    "directory": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-dispatch-normal-ty7iupt6",
+    "observations": [
+      {
+        "actionId": "fd124090-85c3-4446-86e5-0411e94def67",
+        "coordinatorPid": 60040,
+        "fixture": true,
+        "runId": "ac4f86db-7973-4d0f-b381-81865f485cb7",
+        "state": "dispatched"
+      },
+      {
+        "fixtureProcessId": 60042,
+        "state": "started"
+      },
+      {
+        "actionState": "unknown",
+        "contextRecoveryRequired": true,
+        "contextState": "included",
+        "exactEcho": true,
+        "inferenceCalls": 0,
+        "state": "observed",
+        "writerReleased": false
+      }
+    ],
+    "recovery": {
+      "coreGeneration": 2,
+      "fixture": true,
+      "inferenceCalls": 0,
+      "redispatched": false,
+      "runs": [
+        {
+          "actions": {
+            "fd124090-85c3-4446-86e5-0411e94def67": {
+              "dispatchId": "796fe03a-5bce-40a3-b0ab-99f55f3a5f98",
+              "id": "fd124090-85c3-4446-86e5-0411e94def67",
+              "kind": "modelAttempt",
+              "resultEvidence": null,
+              "state": "unknown"
+            }
+          },
+          "leaseState": "reconciliationRequired",
+          "runId": "ac4f86db-7973-4d0f-b381-81865f485cb7"
+        }
+      ],
+      "state": "recovered"
+    }
+  },
+  "coordinatorSigkill": {
+    "directory": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-dispatch-crash-8jko6_ki",
+    "observations": [
+      {
+        "actionId": "1acf623a-158c-4f58-8ca8-01da6e87b10d",
+        "coordinatorPid": 60044,
+        "fixture": true,
+        "runId": "f27c0348-b9a7-4145-9ee5-d2b48a393e25",
+        "state": "dispatched"
+      },
+      {
+        "fixtureProcessId": 60046,
+        "state": "started"
+      }
+    ],
+    "ownedActionStopped": true,
+    "recovery": {
+      "coreGeneration": 2,
+      "fixture": true,
+      "inferenceCalls": 0,
+      "redispatched": false,
+      "runs": [
+        {
+          "actions": {
+            "1acf623a-158c-4f58-8ca8-01da6e87b10d": {
+              "dispatchId": "6a2053de-6342-46ab-8af5-a64e3eceb175",
+              "id": "1acf623a-158c-4f58-8ca8-01da6e87b10d",
+              "kind": "modelAttempt",
+              "resultEvidence": null,
+              "state": "unknown"
+            }
+          },
+          "leaseState": "reconciliationRequired",
+          "runId": "f27c0348-b9a7-4145-9ee5-d2b48a393e25"
+        }
+      ],
+      "state": "recovered"
+    }
+  },
+  "limitations": [
+    "Synthetic local repositories; managed APFS mount tested separately",
+    "No real provider, billing, containment, live stream or actual acknowledgment qualification",
+    "No writer released; effects intentionally remain unknown pending reconciliation"
+  ],
+  "supervisorDuplex": {
+    "scope": "Synthetic draft supervisor with duplex cat transport; no project writer or inference",
+    "normal": {
+      "directory": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-supervisor-duplex-d9yvzu6m",
+      "observations": [
+        {
+          "fixture": true,
+          "fixtureProcessId": 60052,
+          "projectWriters": 0,
+          "state": "started"
+        },
+        {
+          "fixture": true,
+          "inputBytes": 1586,
+          "outputEvents": 4,
+          "projectWriters": 0,
+          "providerAcceptance": false,
+          "state": "contextIncluded"
+        },
+        {
+          "actionState": "unknown",
+          "contextRecoveryRequired": true,
+          "contextState": "included",
+          "exactEcho": true,
+          "fixture": true,
+          "inferenceCalls": 0,
+          "inputClosed": true,
+          "outputEvents": 4,
+          "projectWriters": 0,
+          "providerRun": false,
+          "state": "observed",
+          "stopReason": "processExited",
+          "streamComplete": true
+        }
+      ],
+      "recovery": {
+        "fixture": true,
+        "inferenceCalls": 0,
+        "lastWriterGeneration": 0,
+        "projectWriters": 0,
+        "redispatched": false,
+        "state": "recovered",
+        "supervisorRuns": [
+          {
+            "actions": {
+              "f1cc35c2-e169-4fa3-9298-0bcb0322438d": {
+                "dispatchId": "3da81b69-5537-4861-97b1-a28e58302e79",
+                "id": "f1cc35c2-e169-4fa3-9298-0bcb0322438d",
+                "kind": "modelAttempt",
+                "resultEvidence": null,
+                "state": "unknown"
+              }
+            },
+            "deliveries": [
+              {
+                "recoveryRequired": true,
+                "state": "included"
+              }
+            ],
+            "runId": "8b146bf0-20ff-4a7b-b394-06dfdd2ae56f",
+            "state": "reconciliationRequired"
+          }
+        ]
+      }
+    },
+    "coordinatorSigkillAfterInclusion": {
+      "directory": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-supervisor-duplex-crash-gbphsyd3",
+      "observations": [
+        {
+          "fixture": true,
+          "fixtureProcessId": 60056,
+          "projectWriters": 0,
+          "state": "started"
+        },
+        {
+          "fixture": true,
+          "inputBytes": 1586,
+          "outputEvents": 4,
+          "projectWriters": 0,
+          "providerAcceptance": false,
+          "state": "contextIncluded"
+        }
+      ],
+      "ownedActionStopped": true,
+      "recovery": {
+        "fixture": true,
+        "inferenceCalls": 0,
+        "lastWriterGeneration": 0,
+        "projectWriters": 0,
+        "redispatched": false,
+        "state": "recovered",
+        "supervisorRuns": [
+          {
+            "actions": {
+              "6cddf957-65f1-4b9d-909d-e01243b5f3eb": {
+                "dispatchId": "6c72e1f9-9f6c-4415-9563-109c3198d13f",
+                "id": "6cddf957-65f1-4b9d-909d-e01243b5f3eb",
+                "kind": "modelAttempt",
+                "resultEvidence": null,
+                "state": "unknown"
+              }
+            },
+            "deliveries": [
+              {
+                "recoveryRequired": true,
+                "state": "included"
+              }
+            ],
+            "runId": "31bd27ec-a1b0-4230-afd7-cc7dd56deb51",
+            "state": "reconciliationRequired"
+          }
+        ]
+      }
+    }
+  }
+}

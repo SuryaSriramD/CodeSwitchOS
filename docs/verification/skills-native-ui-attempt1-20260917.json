@@ -1,0 +1,112 @@
+{
+  "recordedAt": "2026-09-17T11:19:30.234104+00:00",
+  "status": "pending-encrypted-startup",
+  "scope": "Verified rebuilt app launch and read-only startup observation; Skills workflow unattempted",
+  "assembledReport": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/post-components-integration-20260917.json",
+    "sha256": "a5dc193cb03ec5a7c4dded717ba16f476bba5e45a5ffd8d7b5469b35166b238f"
+  },
+  "bundleChecks": {
+    "path": "/tmp/codeswitchos-post-components-bundle-checks-20260917.json",
+    "sha256": "0281f249de1569f710de8e6bd03b6c3087a808a17a24741fd79d49582381b6fa"
+  },
+  "relocatedBundle": "/private/tmp/codeswitchos-post-components-relocated-mnaydd5p/CodeSwitchOS.app",
+  "buildIdentity": {
+    "Contents/MacOS/codeswitch-desktop": {
+      "path": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+      "sha256": "8b93100552ee58fb369364187647dbadd3798039f47fe1ae7744c86a40d630fa",
+      "bytes": 112977264,
+      "device": 16777231,
+      "inode": 60343143,
+      "mtimeNs": 1789643777694814205
+    },
+    "Contents/MacOS/codeswitch-runner-sidecar": {
+      "path": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar",
+      "sha256": "9871ddca3b9f6713597cad2517798f9fbd3b8fb78ef1ef448b793a3ad400e77a",
+      "bytes": 2975456,
+      "device": 16777231,
+      "inode": 60343139,
+      "mtimeNs": 1789643777212811616
+    },
+    "Contents/Info.plist": {
+      "path": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/Info.plist",
+      "sha256": "6c5e65b2de5f3e1aad9f549f06e8153b49b4d44c9a3846a3224358802b712bea",
+      "bytes": 1079,
+      "device": 16777231,
+      "inode": 60343135,
+      "mtimeNs": 1789643777115314697
+    }
+  },
+  "runningProcess": "66719 Thu Sep 17 16:47:16 2026     /private/tmp/codeswitchos-post-components-relocated-mnaydd5p/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+  "preflight": {
+    "path": "/tmp/codeswitchos-skills-native-ready-preflight-20260917.json",
+    "sha256": "6ed1fcc7ba216efa3c6f3a4aa07374cbbf59f7e106ad9f315109dc66c0636331"
+  },
+  "beforeRestart": {
+    "path": "/tmp/codeswitchos-skills-native-before-restart-20260917.json",
+    "sha256": "a1d7da0b453ea4fdef158b8f2b31cf7600b4250d56a0c859015984d2839ad310"
+  },
+  "plannedJourney": {
+    "path": "/tmp/codeswitchos-skills-packaged-journey-plan-20260917.json",
+    "sha256": "a5e1b8e1cd7dae1eb8a4de80dae865e576368d75b8524d6b257d039074eca13d"
+  },
+  "observations": [
+    "New app shows Skills Hub navigation and Startup attempt 1.",
+    "Opening your local workspace; instructions to complete any macOS Keychain prompt.",
+    "Coordinator unavailable, no state loaded, no persistent browser storage, 0 inference calls.",
+    "Exact app process 66719 is live from the verified relocated bundle.",
+    "A new SecurityAgent process 66736 was observed; its protected UI could not be inspected."
+  ],
+  "nativeUiRestriction": {
+    "tool": "mcp__cua_repl.js cua.getApp",
+    "app": "com.apple.SecurityAgent",
+    "message": "Computer Use is not allowed to use the app 'com.apple.SecurityAgent' for safety reasons.",
+    "attemptedBypass": false
+  },
+  "outcome": "Encrypted startup has not completed; no new project-data load, Skills mutation, import/export/restart success or provider qualification is claimed. Original process remains live; no retry or restart was performed.",
+  "projectFilesBeforeAfter": {
+    "service.txt": "afb18407aac16df761fc15c07df5c9e2bba70b3bd03824ad8265514794292dce",
+    "interface.txt": "874207b369fc375f7615fc6d7be5e6c0a8d37fe2f1f47fed5eb5e19bb5bede3a",
+    "new file.txt": "3381a3802caba78766ccda831d29586157f97dd99a0c343478e668681ab6596a",
+    ".gitignore": "d7d71a7189cf7613e575fb302af37136a07230acd26f439cf191251c0f0def0b",
+    "ignored/hidden.txt": "de5738f41d4e8a490e012e626ecc0cadebcebd81c218b1e59c9ed51bf983383a",
+    ".git/config": "cae33efdb02cf774435c1ff9cb16bcc1014606908530c6e1dc727615fe3e8cda",
+    ".git/HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+    ".git/index": "5ef4035f5bcc3cb14789a98ff17f692d22f7637cb45f66299d8d9a3077b60604",
+    ".git/COMMIT_EDITMSG": "df4e36f000cd4a1b110dafc1a34c187183c29e20b997a529d1d85723eaa47148",
+    ".git/objects/3d/da0f32c48567d448cd148faa223860a2cc7cb4": "f4d95c1d5d50d61dac8141dcac74415787287ae33c5660568df4aa670dc63ce2",
+    ".git/objects/80/07d41d5794e6ce4d4d2c97e370d5a9aa6d5213": "55023ff69fc2b189ddd1cceef1a72b446aa8cd2614e9aea024fcfc46aed66267",
+    ".git/objects/31/57f81f7f05da6201b8d5dfdc7df3496fcf370e": "d6fb57fbbb5bfd1905c7a0ec7fcc7f44275b254b78557f16d96f8a7424d83977",
+    ".git/objects/99/c6cfcae99854109d3f360d44076ee9c5324b9b": "27b9c9b2cf46b316444f01b26813e5c5cca85a79118c8fc632be262e53010e86",
+    ".git/objects/40/230cda50090e7da8f8f466a6124194d64952a8": "6da4b497060ea635f862e41ce222f8c17e8306323be445d8d936ec3930687b88",
+    ".git/objects/40/763db89dac9b9d49db958e7ed2530c9009b445": "3c2c3ca0a63ec1261d33fd627413fbf7dd770be228f7646f728ee7b1934f0607",
+    ".git/logs/HEAD": "b4795241a8a85873acb1594f2aa28195a7698fb0af5833ddcad705e55498f90e",
+    ".git/logs/refs/heads/master": "b4795241a8a85873acb1594f2aa28195a7698fb0af5833ddcad705e55498f90e",
+    ".git/refs/heads/master": "497d5ae5f6ae21dcaa58ffe29cca34b49fdde0ebae8c2cad6c80dabc4337b76e"
+  },
+  "unchangedInputFiles": [
+    {
+      "path": "/private/tmp/codeswitch-history-ui-zhm29lht/history-context-a.txt",
+      "sha256": "40d33af91740666fae834ca6d7affa5c50894ad447fa050c13207fb7aa268e83"
+    },
+    {
+      "path": "/private/tmp/codeswitch-history-ui-zhm29lht/history-context-b.txt",
+      "sha256": "c4d02fe85ff6b210e3d1352b0be9c620a59b790ce2670157361c18d98354a235"
+    },
+    {
+      "path": "/private/tmp/codeswitchos-skills-packaged-fixture-aejklh4h/complete-v1.json",
+      "sha256": "d69990c4cf36e147f10e167e1cd0b377270ad418f382fa16f1aa2dc20d423499"
+    },
+    {
+      "path": "/private/tmp/codeswitchos-skills-packaged-fixture-aejklh4h/complete-v2.json",
+      "sha256": "3d25568b0c97aed74f4c2123675aaebec0b045360216c431c43a120f5177841a"
+    }
+  ],
+  "skillsActionsAttempted": false,
+  "providerLaunchPerformed": false,
+  "inferenceCallsObserved": 0,
+  "nativeQualification": {
+    "passed": 2,
+    "total": 17
+  }
+}

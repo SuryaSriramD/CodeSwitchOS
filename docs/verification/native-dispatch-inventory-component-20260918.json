@@ -1,0 +1,825 @@
+{
+  "component": "Native worker dispatch original-project inventory",
+  "date": "2026-09-18",
+  "status": "verified isolated component; awaiting root integration",
+  "sourceRoot": "/tmp/codeswitchos-parallel-20260916-preview/native-dispatch-inventory",
+  "sourceCheckpoint": {
+    "path": "/tmp/codeswitchos-native-dispatch-inventory-checkpoint-v1-20260918.json",
+    "sha256": "0bf0fe264a81dd3dd0aec37fe877603ae25ad00dc2bc9cd08c9b4a5f0d596307"
+  },
+  "sourceInputs": {
+    "path": "/tmp/codeswitchos-native-dispatch-inventory-inputs-v1-20260918.json",
+    "sha256": "8d4eb50bc6aa1c041530bc54692aacfb4df8d9ace3cd00e57b73c63c0b698f0a"
+  },
+  "sourceInputCount": 924,
+  "literalIncludeCount": 160,
+  "testPlan": {
+    "path": "/tmp/codeswitchos-native-dispatch-inventory-test-plan-v1-20260918.json",
+    "sha256": "9bad99d7c6bd5dcd6d99ef6671d2de717bd66321528912099def386ede4b2cc7"
+  },
+  "driver": {
+    "path": "/tmp/codeswitchos-native-dispatch-inventory-driver-v1-20260918.py",
+    "sha256": "226e22ce9bfaad287d3a44fa5fd98a310727d2a8f7240b3b771bb1694c37ac29"
+  },
+  "attempts": [
+    "attempt1"
+  ],
+  "functionalResults": {
+    "distinctPassed": 39,
+    "newEncryptedInventoryTests": 16,
+    "existingRetentionTests": 2,
+    "existingManagedPipeDispatchRecoveryApprovalTests": 21,
+    "failed": 0,
+    "ignored": 0,
+    "exactNamedResults": [
+      [
+        "native_approvals::buffered_native_invalidation_after_user_decision_is_polled_before_reply_preparation_or_write",
+        "ok"
+      ],
+      [
+        "native_approvals::decision_poll_persistence_failure_stops_before_any_response_and_retains_resolution",
+        "ok"
+      ],
+      [
+        "native_approvals::failed_initial_request_commit_retains_inspected_identity_and_records_interrupted_request",
+        "ok"
+      ],
+      [
+        "native_approvals::lost_written_ack_preserves_exact_late_facts_without_resending_approved_effect",
+        "ok"
+      ],
+      [
+        "native_approvals::managed_user_approve_deny_and_stop_preserve_separate_delivery_and_effect_facts",
+        "ok"
+      ],
+      [
+        "native_approvals::managed_wait_expiry_and_account_revocation_stop_without_native_reply",
+        "ok"
+      ],
+      [
+        "native_approvals::opt_in_does_not_supply_a_missing_qualified_tool_ceiling",
+        "ok"
+      ],
+      [
+        "native_dispatch::changed_launch_command_or_policy_cannot_enter_managed_dispatch",
+        "ok"
+      ],
+      [
+        "native_dispatch::core_restart_preserves_native_receipts_but_cannot_replay_the_claimed_turn",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::admission_projection_or_event_tamper_is_rejected_from_encrypted_source",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::before_call_failure_leaves_all_native_rows_absent_and_exact_retry_succeeds",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::changed_duplicate_payload_and_superseded_ack_keep_original_receipts",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::changed_origin_identity_is_rejected_without_native_rows",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::initial_and_successive_observations_attribute_actual_original_admission",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::later_observation_keeps_original_project_after_navigation_and_plan_stop",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::legacy_exact_ack_omits_inventory_and_fresh_successor_maps_only_new_rows",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::lost_ack_and_reopen_preserve_exact_receipt_and_inventory_without_replay",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::malformed_inventory_is_rejected_without_projection_event_or_command",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::missing_original_admission_blocks_fresh_commit_but_not_exact_saved_ack",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::mutable_later_admission_does_not_replace_original_provenance",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::native_head_replacement_and_wrong_predecessor_digest_prevent_fresh_write",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::new_core_still_rejects_old_observer_even_for_saved_ack",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::prior_native_event_or_digest_mismatch_is_rejected_without_extending_history",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::restored_old_native_payload_cannot_hide_later_immutable_receipts",
+        "ok"
+      ],
+      [
+        "native_dispatch::inventory_tests::stale_execution_guard_refuses_inventoried_transaction_atomically",
+        "ok"
+      ],
+      [
+        "native_dispatch::managed_native_turn_persists_actual_delivery_without_promoting_success",
+        "ok"
+      ],
+      [
+        "native_dispatch::native_approval_is_recorded_redacted_and_stopped_without_acceptance_or_tool_effects",
+        "ok"
+      ],
+      [
+        "native_dispatch::retention_tests::partial_nonterminal_retained_batch_keeps_capacity_for_actual_terminal_batch",
+        "ok"
+      ],
+      [
+        "native_dispatch::retention_tests::retained_capacity_reserves_full_batch_and_stops_without_discarding_any_fact",
+        "ok"
+      ],
+      [
+        "native_dispatch::revoked_managed_native_turn_stops_before_any_model_input_and_never_requeues",
+        "ok"
+      ],
+      [
+        "native_dispatch_recovery::acceptance_before_full_write_stays_queued_and_uses_acceptance_revision_identity",
+        "ok"
+      ],
+      [
+        "native_dispatch_recovery::altered_manifest_prior_acceptance_or_saved_cursor_cannot_be_blessed_by_recovery",
+        "ok"
+      ],
+      [
+        "native_dispatch_recovery::exact_late_delivery_facts_after_unknown_do_not_restore_authority_and_reject_wrong_bindings",
+        "ok"
+      ],
+      [
+        "native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations",
+        "ok"
+      ],
+      [
+        "native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation",
+        "ok"
+      ],
+      [
+        "native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt",
+        "ok"
+      ],
+      [
+        "native_dispatch_recovery::missing_native_command_receipt_cannot_be_replaced_by_projection_flags",
+        "ok"
+      ],
+      [
+        "native_dispatch_recovery::new_core_recovers_committed_gaps_in_bounded_pages_without_native_replay_or_authority",
+        "ok"
+      ],
+      [
+        "native_dispatch_recovery::new_core_recovery_preserves_existing_live_delivery_and_concurrent_retries_commit_once",
+        "ok"
+      ]
+    ]
+  },
+  "steps": [
+    {
+      "step": "clean",
+      "report": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-clean-attempt1-20260918.json",
+        "sha256": "878ca00f870d70c78ee6bc4ce2f8290d7206da4295d9b766e8f18e0f99aeb880"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-clean-attempt1-20260918.log",
+        "sha256": "807666b463c0779f5c8139593492e550748d740d42659ce0eadcb635a8e6d395"
+      },
+      "originalExecSession": 43494,
+      "originalChildPid": 47846,
+      "terminalExitCode": 0,
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/native-dispatch-inventory/scripts/native.mjs",
+        "cargo",
+        "clean",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-orchestrator",
+        "-p",
+        "codeswitch-storage",
+        "-p",
+        "codeswitch-providers",
+        "-p",
+        "codeswitch-workspace",
+        "-p",
+        "codeswitch-runner"
+      ],
+      "durationSeconds": 1.282,
+      "exactNamedCount": 0,
+      "stableInputCount": 924
+    },
+    {
+      "step": "helper",
+      "report": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-helper-attempt1-20260918.json",
+        "sha256": "ef2f36a26650bcbd21bbd1639b18db12c9e3e42cfa920b89c35b449e1a2c9612"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-helper-attempt1-20260918.log",
+        "sha256": "2a028eda31ebc270531e948481612b9a3b93125709eebc106c136974a237ee70"
+      },
+      "originalExecSession": 91324,
+      "originalChildPid": 47882,
+      "terminalExitCode": 0,
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/native-dispatch-inventory/scripts/native.mjs",
+        "cargo",
+        "build",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-runner",
+        "--bin",
+        "codeswitch-runner"
+      ],
+      "durationSeconds": 4.437,
+      "exactNamedCount": 0,
+      "stableInputCount": 924
+    },
+    {
+      "step": "inventory",
+      "report": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-inventory-attempt1-20260918.json",
+        "sha256": "9c8531251b486a1803dfaf9a22e2713195e26b00e72ca233e293a7efb38e047d"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-inventory-attempt1-20260918.log",
+        "sha256": "15a2e1c74d76fbb542c12e85e044541a4474532c75cd59eef3857fc37e8d645c"
+      },
+      "originalExecSession": 42038,
+      "originalChildPid": 47949,
+      "terminalExitCode": 0,
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/native-dispatch-inventory/scripts/native.mjs",
+        "cargo",
+        "test",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--features",
+        "fixture-dispatch",
+        "native_dispatch::inventory_tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "durationSeconds": 54.095,
+      "exactNamedCount": 16,
+      "stableInputCount": 924
+    },
+    {
+      "step": "retention",
+      "report": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-retention-attempt1-20260918.json",
+        "sha256": "562eb0d6e9cda0b0a421816b3de4d8b8aeb9fd66b7089cdf7cdf3244991b193f"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-retention-attempt1-20260918.log",
+        "sha256": "97ee211a9f7b23bc5dc47afe60dec35fea84d13ef638a60ff6301bdd7024ef87"
+      },
+      "originalExecSession": null,
+      "originalChildPid": 48023,
+      "terminalExitCode": 0,
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/native-dispatch-inventory/scripts/native.mjs",
+        "cargo",
+        "test",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--features",
+        "fixture-dispatch",
+        "native_dispatch::retention_tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "durationSeconds": 0.658,
+      "exactNamedCount": 2,
+      "stableInputCount": 924
+    },
+    {
+      "step": "dispatch",
+      "report": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-dispatch-attempt1-20260918.json",
+        "sha256": "3185849c4ff803cace2025df69ca783478254f1362496cdfa12b7d152128cada"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-dispatch-attempt1-20260918.log",
+        "sha256": "e846dcde830982a8c41903590bdced72a6b102a76e3868a1ad89884442a549d0"
+      },
+      "originalExecSession": 58821,
+      "originalChildPid": 48029,
+      "terminalExitCode": 0,
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/native-dispatch-inventory/scripts/native.mjs",
+        "cargo",
+        "test",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "admission",
+        "--features",
+        "fixture-dispatch",
+        "native_dispatch::",
+        "--",
+        "--test-threads=1"
+      ],
+      "durationSeconds": 36.723,
+      "exactNamedCount": 5,
+      "stableInputCount": 924
+    },
+    {
+      "step": "recovery",
+      "report": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-recovery-attempt1-20260918.json",
+        "sha256": "71cb913653217a89c3f9022903c06623301fd175cda747055d571d68d2d919cb"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-recovery-attempt1-20260918.log",
+        "sha256": "c5f398810f861513b6add49da5bad062149b44c95b41c9bafa5052ab9996a022"
+      },
+      "originalExecSession": 43109,
+      "originalChildPid": 48075,
+      "terminalExitCode": 0,
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/native-dispatch-inventory/scripts/native.mjs",
+        "cargo",
+        "test",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "admission",
+        "--features",
+        "fixture-dispatch",
+        "native_dispatch_recovery::",
+        "--",
+        "--test-threads=1"
+      ],
+      "durationSeconds": 8.984,
+      "exactNamedCount": 9,
+      "stableInputCount": 924
+    },
+    {
+      "step": "approvals",
+      "report": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-approvals-attempt1-20260918.json",
+        "sha256": "b1f80ce6d040bb1e767d84cd7cbad533ee3fc6f13a99dfd8b0b217b2336a2a29"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-approvals-attempt1-20260918.log",
+        "sha256": "26c0881bb85fa305560e1ae9eba5e31d4b0ea14eeedd26d12a7df96727c02a02"
+      },
+      "originalExecSession": 37834,
+      "originalChildPid": 48112,
+      "terminalExitCode": 0,
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/native-dispatch-inventory/scripts/native.mjs",
+        "cargo",
+        "test",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "admission",
+        "--features",
+        "fixture-dispatch",
+        "native_approvals::",
+        "--",
+        "--test-threads=1"
+      ],
+      "durationSeconds": 10.145,
+      "exactNamedCount": 7,
+      "stableInputCount": 924
+    },
+    {
+      "step": "clippy",
+      "report": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-clippy-attempt1-20260918.json",
+        "sha256": "4719c184eff1b50f9bd438b91a31ac957132cd48ed95768c3ac6172314b9b44d"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-clippy-attempt1-20260918.log",
+        "sha256": "2121ccc4e0861ca063c65d7c4955209227424c2ebff5a5defd5209bd8bc95515"
+      },
+      "originalExecSession": 91891,
+      "originalChildPid": 48200,
+      "terminalExitCode": 0,
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/native-dispatch-inventory/scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "durationSeconds": 33.488,
+      "exactNamedCount": 0,
+      "stableInputCount": 924
+    },
+    {
+      "step": "fmt",
+      "report": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-fmt-attempt1-20260918.json",
+        "sha256": "0d093d96a072bf91b4186c474db9be61011d282aa91d65bc252ca9ee4f990117"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-native-dispatch-inventory-fmt-attempt1-20260918.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "originalExecSession": 87402,
+      "originalChildPid": 48405,
+      "terminalExitCode": 0,
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260916-preview/native-dispatch-inventory/scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "durationSeconds": 3.072,
+      "exactNamedCount": 0,
+      "stableInputCount": 924
+    }
+  ],
+  "allOriginalHandlesTerminal": true,
+  "heavyLease": "released to root after final fmt and helper preservation",
+  "testedFiles": [
+    {
+      "path": "crates/orchestrator/src/native_dispatch.rs",
+      "baseSha256": "b93fd36012a2cd947c7c7394b0b541b5edfa1e6e19e5002e8c81a83f4bf150b6",
+      "sha256": "0e29ca0c07d7f7106661f1b5e37a4db3daea0f09650b24cc9409d62cc9013da9",
+      "snapshot": "/tmp/codeswitchos-native-dispatch-inventory-production-v1-20260918-source/crates/orchestrator/src/native_dispatch.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/native_dispatch_inventory.rs",
+      "baseSha256": null,
+      "sha256": "f2839092773760cd3b904416d02aef77a9d2930c6c6cb3255c7634d49a33f580",
+      "snapshot": "/tmp/codeswitchos-native-dispatch-inventory-production-v1-20260918-source/crates/orchestrator/src/native_dispatch_inventory.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/native_dispatch_inventory_tests.rs",
+      "baseSha256": null,
+      "sha256": "8f62a648cb9cd6144ee180bd2bf25d5acd4319fe1ae3d74556d7a283d1770dfa",
+      "snapshot": "/tmp/codeswitchos-native-dispatch-inventory-production-v1-20260918-source/crates/orchestrator/src/native_dispatch_inventory_tests.rs"
+    },
+    {
+      "path": "docs/native-dispatch-inventory.md",
+      "baseSha256": null,
+      "sha256": "8800ed208e07bbfe8610785a4fb9e9d30b5e2ae681dacae30fa03cb5d9e5fb41",
+      "snapshot": "/tmp/codeswitchos-native-dispatch-inventory-production-v1-20260918-source/docs/native-dispatch-inventory.md"
+    }
+  ],
+  "finalFiles": [
+    {
+      "path": "crates/orchestrator/src/native_dispatch.rs",
+      "baseSha256": "b93fd36012a2cd947c7c7394b0b541b5edfa1e6e19e5002e8c81a83f4bf150b6",
+      "testedSha256": "0e29ca0c07d7f7106661f1b5e37a4db3daea0f09650b24cc9409d62cc9013da9",
+      "sha256": "0e29ca0c07d7f7106661f1b5e37a4db3daea0f09650b24cc9409d62cc9013da9",
+      "snapshot": "/tmp/codeswitchos-native-dispatch-inventory-final-20260918-source/crates/orchestrator/src/native_dispatch.rs",
+      "testedSnapshot": "/tmp/codeswitchos-native-dispatch-inventory-production-v1-20260918-source/crates/orchestrator/src/native_dispatch.rs",
+      "postVerificationChange": null
+    },
+    {
+      "path": "crates/orchestrator/src/native_dispatch_inventory.rs",
+      "baseSha256": null,
+      "testedSha256": "f2839092773760cd3b904416d02aef77a9d2930c6c6cb3255c7634d49a33f580",
+      "sha256": "f2839092773760cd3b904416d02aef77a9d2930c6c6cb3255c7634d49a33f580",
+      "snapshot": "/tmp/codeswitchos-native-dispatch-inventory-final-20260918-source/crates/orchestrator/src/native_dispatch_inventory.rs",
+      "testedSnapshot": "/tmp/codeswitchos-native-dispatch-inventory-production-v1-20260918-source/crates/orchestrator/src/native_dispatch_inventory.rs",
+      "postVerificationChange": null
+    },
+    {
+      "path": "crates/orchestrator/src/native_dispatch_inventory_tests.rs",
+      "baseSha256": null,
+      "testedSha256": "8f62a648cb9cd6144ee180bd2bf25d5acd4319fe1ae3d74556d7a283d1770dfa",
+      "sha256": "8f62a648cb9cd6144ee180bd2bf25d5acd4319fe1ae3d74556d7a283d1770dfa",
+      "snapshot": "/tmp/codeswitchos-native-dispatch-inventory-final-20260918-source/crates/orchestrator/src/native_dispatch_inventory_tests.rs",
+      "testedSnapshot": "/tmp/codeswitchos-native-dispatch-inventory-production-v1-20260918-source/crates/orchestrator/src/native_dispatch_inventory_tests.rs",
+      "postVerificationChange": null
+    },
+    {
+      "path": "docs/native-dispatch-inventory.md",
+      "baseSha256": null,
+      "testedSha256": "8800ed208e07bbfe8610785a4fb9e9d30b5e2ae681dacae30fa03cb5d9e5fb41",
+      "sha256": "040ffe12c56cbe351472432f9d157855e6b28674ca6fc84e026c6f96e1389c92",
+      "snapshot": "/tmp/codeswitchos-native-dispatch-inventory-final-20260918-source/docs/native-dispatch-inventory.md",
+      "testedSnapshot": "/tmp/codeswitchos-native-dispatch-inventory-production-v1-20260918-source/docs/native-dispatch-inventory.md",
+      "postVerificationChange": "verification documentation only"
+    }
+  ],
+  "finalPatch": {
+    "path": "/tmp/codeswitchos-native-dispatch-inventory-final-20260918.patch",
+    "sha256": "e6393e97a5a391e1ae17d36237114e79406a63935b5a0e44e1b267e3961602d4"
+  },
+  "separateSharedNativePatch": {
+    "path": "/tmp/codeswitchos-native-dispatch-inventory-shared-v1-20260918.patch",
+    "sha256": "4967f6cf75f1d74988bf3abdeee68b1ed762fbb783c6724d51c42508dbb810cc"
+  },
+  "documentationOnlyDelta": {
+    "path": "/tmp/codeswitchos-native-dispatch-inventory-verification-doc-only-20260918.patch",
+    "sha256": "c5ae274063f784e155752a151b42c6be66b0efc66b26aa33bcfec7b87e958cd9"
+  },
+  "unchangedRustProductionAndTests": true,
+  "sourceChangesDuringVerification": [],
+  "sourceReview": {
+    "peer": {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-core-peer-review-v1-20260918.json",
+      "sha256": "335a5fe41c41b0eb5ab7255d913ef2fee42ddab44bd9bc29171db2a8ef806747"
+    },
+    "root": "Root reviewed four-path production, all 16 new fixtures, exact 39-name plan/driver and source input closure before granting verification. Source review is separate from test evidence."
+  },
+  "failures": {
+    "compileTestLintFormatting": [],
+    "packagingOnly": [
+      {
+        "evidence": {
+          "path": "/tmp/codeswitchos-native-dispatch-inventory-packaging-note-20260918.json",
+          "sha256": "03e3fd2068ecd5c6d81656a21db19c769a0a4bf48a6d89847f1a14ff2e9ef0a2"
+        },
+        "description": "Initial source-freeze packaging script failed on /private/tmp versus /tmp path normalization before producing manifests. Corrected packaging only; no product or assertion change and no Cargo had run."
+      }
+    ]
+  },
+  "helper": {
+    "path": "/tmp/codeswitchos-native-dispatch-inventory-helper-preserved-20260918.json",
+    "sha256": "08378f2adae30487e43c5f419e5880401c772c000e6fc08365763cf3f41548e5"
+  },
+  "knownNonOwnedMainChangesSinceCopy": [
+    {
+      "path": "IMPLEMENTATION_PLAN.md",
+      "baselineSha256": "c0e7cb409bd8a9a8c09f8b1e9d75d6c6dff23f78376f47814d553433cb47d07e",
+      "mainSha256": "1e257e316a780dac2c3d2742a7898321f3f23f3f3784f699be5865adf12e901c"
+    },
+    {
+      "path": "README.md",
+      "baselineSha256": "4a6b165793d4f05bd2163c656e6fb3a6bcbe9691a14499e0d6e746621d0f0c2d",
+      "mainSha256": "053cfa354d368cbe84acd3db6f4b8ba9ebbb16839e3af6567499ad29973175cd"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_check_selection.rs",
+      "baselineSha256": "a79dd6a1d63287f5b69ee39a26281aabba7fea44f2a74e6cb19f7bb756ac969e",
+      "mainSha256": "465c63b89ab3c1e470ac1b2a15136334535c3bd8adf6360f88237100bc8b21a4"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_check_selection_tests.rs",
+      "baselineSha256": "fa98d857601ff91ad58131ee588384f8fb742a4f17911ccfaca8f75c632f9b82",
+      "mainSha256": "f573afd9b99cbdd69ce5014d6ebb19c12d318616adef46f69d5ce56dbad4107d"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_checks.rs",
+      "baselineSha256": "60434da1b4c6b8044bb51a3d8dfb01a792cb658e0e6c3ca988a9298337f51f8e",
+      "mainSha256": "25640d2cd58bd5141f5c93af71e01ae766e19338e6ed26d1460d213d5c738422"
+    },
+    {
+      "path": "docs/IMPLEMENTATION_STATUS.md",
+      "baselineSha256": "5155cec0000a29cdbb7db46ea1877b4dd73bde9d4b751a6a03793cdc2cdbbed3",
+      "mainSha256": "e04cefbb3a09bf970f6b85eb252730d854cd663c8b75ce880cfb5e347c1cb5c7"
+    },
+    {
+      "path": "docs/integration-check-auth-reuse.md",
+      "baselineSha256": null,
+      "mainSha256": "75e89f7686060a17385c68bc6eb2865972ca26ca01f52faa8879f80daef24840"
+    },
+    {
+      "path": "docs/verification/check-auth-observations-main-20260918.json",
+      "baselineSha256": null,
+      "mainSha256": "987344012dc648194f491a22b7275db1af2ecf279a29a20eae33fdeafacdf678"
+    },
+    {
+      "path": "docs/verification/integration-check-auth-reuse-component-20260918.json",
+      "baselineSha256": null,
+      "mainSha256": "689c5ddb773fdbc8691fe989d1fe6ff09ff7ddcaa9a02e47f1de245c6535963a"
+    }
+  ],
+  "scopeAndLimits": [
+    "Fresh native primary projection, original command and observation event map atomically to the original admitted project; no BlobRef resources are present in these records.",
+    "Original immutable admission and bounded native predecessor proofs; exact old ACK precedes new ownership reads and keeps all prior current-core/current-head checks. Legacy ACK does not backfill.",
+    "Sixteen new cases use genuine encrypted Store and project/plan/context/admission services with synthetic qualification/observations and no process launch. Twenty-one existing managed-pipe regressions use packaged helper and fixed local Python children; this is not provider qualification.",
+    "Before-call failure, real stale execution guard atomic refusal and malformed inventory validation are covered; no claim of after-row-staging fault injection or owner-conflict fault injection.",
+    "No execution-owner reconstruction, provider/GUI/credential work, native qualification, deletion authority, complete inventory, positive execution success or descendant-quiescence claim.",
+    "Main auth-reuse prerequisites postdate this frozen copy and are listed separately; no source overlays occurred during checks. Root independently verified its composed-main prerequisite."
+  ],
+  "artifacts": [
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-approvals-attempt1-20260918.json",
+      "sha256": "b1f80ce6d040bb1e767d84cd7cbad533ee3fc6f13a99dfd8b0b217b2336a2a29"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-approvals-attempt1-20260918.log",
+      "sha256": "26c0881bb85fa305560e1ae9eba5e31d4b0ea14eeedd26d12a7df96727c02a02"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-baseline-20260918.json",
+      "sha256": "f7e18baa8b78b19c0d855cb75199508c369f55a531a02abb867ed14b875233c2"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-checkpoint-v1-20260918.json",
+      "sha256": "0bf0fe264a81dd3dd0aec37fe877603ae25ad00dc2bc9cd08c9b4a5f0d596307"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-clean-attempt1-20260918.json",
+      "sha256": "878ca00f870d70c78ee6bc4ce2f8290d7206da4295d9b766e8f18e0f99aeb880"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-clean-attempt1-20260918.log",
+      "sha256": "807666b463c0779f5c8139593492e550748d740d42659ce0eadcb635a8e6d395"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-clippy-attempt1-20260918.json",
+      "sha256": "4719c184eff1b50f9bd438b91a31ac957132cd48ed95768c3ac6172314b9b44d"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-clippy-attempt1-20260918.log",
+      "sha256": "2121ccc4e0861ca063c65d7c4955209227424c2ebff5a5defd5209bd8bc95515"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-core-peer-review-v1-20260918.json",
+      "sha256": "335a5fe41c41b0eb5ab7255d913ef2fee42ddab44bd9bc29171db2a8ef806747"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-dispatch-attempt1-20260918.json",
+      "sha256": "3185849c4ff803cace2025df69ca783478254f1362496cdfa12b7d152128cada"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-dispatch-attempt1-20260918.log",
+      "sha256": "e846dcde830982a8c41903590bdced72a6b102a76e3868a1ad89884442a549d0"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-driver-v1-20260918.py",
+      "sha256": "226e22ce9bfaad287d3a44fa5fd98a310727d2a8f7240b3b771bb1694c37ac29"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-final-20260918-source/crates/orchestrator/src/native_dispatch.rs",
+      "sha256": "0e29ca0c07d7f7106661f1b5e37a4db3daea0f09650b24cc9409d62cc9013da9"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-final-20260918-source/crates/orchestrator/src/native_dispatch_inventory.rs",
+      "sha256": "f2839092773760cd3b904416d02aef77a9d2930c6c6cb3255c7634d49a33f580"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-final-20260918-source/crates/orchestrator/src/native_dispatch_inventory_tests.rs",
+      "sha256": "8f62a648cb9cd6144ee180bd2bf25d5acd4319fe1ae3d74556d7a283d1770dfa"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-final-20260918-source/docs/native-dispatch-inventory.md",
+      "sha256": "040ffe12c56cbe351472432f9d157855e6b28674ca6fc84e026c6f96e1389c92"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-final-20260918.patch",
+      "sha256": "e6393e97a5a391e1ae17d36237114e79406a63935b5a0e44e1b267e3961602d4"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-fmt-attempt1-20260918.json",
+      "sha256": "0d093d96a072bf91b4186c474db9be61011d282aa91d65bc252ca9ee4f990117"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-fmt-attempt1-20260918.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-freeze-20260918.py",
+      "sha256": "fb62e4d79a1f589151af20bc71a5178217b6d4e073a07be14f8d7ca0c1e2f311"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-freeze-initial-path-failure-20260918.py",
+      "sha256": "579835df7de9bc5560137e62d4050031ab74cca412e129d751649ed64270b462"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-helper-attempt1-20260918.json",
+      "sha256": "ef2f36a26650bcbd21bbd1639b18db12c9e3e42cfa920b89c35b449e1a2c9612"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-helper-attempt1-20260918.log",
+      "sha256": "2a028eda31ebc270531e948481612b9a3b93125709eebc106c136974a237ee70"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-helper-preserved-20260918.json",
+      "sha256": "08378f2adae30487e43c5f419e5880401c772c000e6fc08365763cf3f41548e5"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-inputs-v1-20260918.json",
+      "sha256": "8d4eb50bc6aa1c041530bc54692aacfb4df8d9ace3cd00e57b73c63c0b698f0a"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-inventory-attempt1-20260918.json",
+      "sha256": "9c8531251b486a1803dfaf9a22e2713195e26b00e72ca233e293a7efb38e047d"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-inventory-attempt1-20260918.log",
+      "sha256": "15a2e1c74d76fbb542c12e85e044541a4474532c75cd59eef3857fc37e8d645c"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-native-base-20260918.rs",
+      "sha256": "b93fd36012a2cd947c7c7394b0b541b5edfa1e6e19e5002e8c81a83f4bf150b6"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-packaging-note-20260918.json",
+      "sha256": "03e3fd2068ecd5c6d81656a21db19c769a0a4bf48a6d89847f1a14ff2e9ef0a2"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-production-v1-20260918-source/crates/orchestrator/src/native_dispatch.rs",
+      "sha256": "0e29ca0c07d7f7106661f1b5e37a4db3daea0f09650b24cc9409d62cc9013da9"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-production-v1-20260918-source/crates/orchestrator/src/native_dispatch_inventory.rs",
+      "sha256": "f2839092773760cd3b904416d02aef77a9d2930c6c6cb3255c7634d49a33f580"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-production-v1-20260918-source/crates/orchestrator/src/native_dispatch_inventory_tests.rs",
+      "sha256": "8f62a648cb9cd6144ee180bd2bf25d5acd4319fe1ae3d74556d7a283d1770dfa"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-production-v1-20260918-source/docs/native-dispatch-inventory.md",
+      "sha256": "8800ed208e07bbfe8610785a4fb9e9d30b5e2ae681dacae30fa03cb5d9e5fb41"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-production-v1-20260918.json",
+      "sha256": "97a3a2f4d5473368d28d08f0614f7d70522665fefaf8923343e2a1a9c05cb665"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-production-v1-20260918.patch",
+      "sha256": "2893318106d0afff98d2ca8334abe913fde76986f828f4105eeac1f1f03dc987"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-proposal-20260918.md",
+      "sha256": "6a1da6ac9a78f451394b43158cddfb84a4c391c0ec45fda2c14916c1d3979bd8"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-proposal-v2-20260918.md",
+      "sha256": "dee5a97ccc376c49b5b8bcaca02dcc3bd0c9696ccce565756851aa32765ef294"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-recovery-attempt1-20260918.json",
+      "sha256": "71cb913653217a89c3f9022903c06623301fd175cda747055d571d68d2d919cb"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-recovery-attempt1-20260918.log",
+      "sha256": "c5f398810f861513b6add49da5bad062149b44c95b41c9bafa5052ab9996a022"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-retention-attempt1-20260918.json",
+      "sha256": "562eb0d6e9cda0b0a421816b3de4d8b8aeb9fd66b7089cdf7cdf3244991b193f"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-retention-attempt1-20260918.log",
+      "sha256": "97ee211a9f7b23bc5dc47afe60dec35fea84d13ef638a60ff6301bdd7024ef87"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-shared-v1-20260918.patch",
+      "sha256": "4967f6cf75f1d74988bf3abdeee68b1ed762fbb783c6724d51c42508dbb810cc"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-test-plan-v1-20260918.json",
+      "sha256": "9bad99d7c6bd5dcd6d99ef6671d2de717bd66321528912099def386ede4b2cc7"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-tested-helper-20260918/codeswitch-runner",
+      "sha256": "2cc15f7dc62479d2b828db576ec38c425350816e5ab235b6dd561916a889a56b"
+    },
+    {
+      "path": "/tmp/codeswitchos-native-dispatch-inventory-verification-doc-only-20260918.patch",
+      "sha256": "c5ae274063f784e155752a151b42c6be66b0efc66b26aa33bcfec7b87e958cd9"
+    }
+  ]
+}

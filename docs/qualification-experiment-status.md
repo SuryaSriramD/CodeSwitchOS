@@ -1,0 +1,11 @@
+# Qualification experiment reservation status API and UI
+
+Connections includes an app-wide, read-only panel for the single active or unresolved qualification experiment slot. The user explicitly selects **Refresh experiment status** to call `get_qualification_experiments` with no arguments. Mounting the panel does not read, reserve, probe or launch anything. Browser preview rejects the endpoint and disables the control.
+
+The panel shows an empty reservation slot or the original reserved/unresolved identity, the 256 MiB disk policy cap, runtime version and authenticated reservation source. The policy reservation is not physical allocation. False native-effects and allocation fields are explicitly presented as facts at reservation time, not claims about subsequent workspace progress. Saved metadata grants no native ownership, qualification or execution authority.
+
+The immutable capacity ledger permits exactly revision 0 with no reservation or revision 1 with one reservation; later workspace progress has separate records. The frontend validates and copies fixed bounded fields only: IDs, hashes, runtime version, source identity, revisions, time and policy constants. It retains one view. Errors, regressed revisions, changed immutable facts or an unexpected empty response cannot erase the previously verified reservation or reset the slot. API/mode changes fence late replies. Unknown native payload fields and raw errors are not displayed or retained.
+
+Tests use mock reads only and verify explicit invocation, stale API replies, malformed responses, browser refusal and preservation of original reservation facts on failure. No native provider or credential operation runs during development.
+
+The native endpoint reuses the authenticated capacity ledger and checks the current core session before and after reading. The source command is the fixed `qualification-experiment-capacity-reserved-v1` receipt; it is intentionally distinct from the original user command UUID. Only bounded reservation facts are returned: no local paths, account data or configuration payloads. Saved status remains read-only across store reopen and core restart; corrupt or orphan source evidence is rejected.

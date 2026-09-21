@@ -1,0 +1,81 @@
+{
+  "recordedAt": "2026-09-16T19:40:31.049649+00:00",
+  "status": "Native second import/search/selection and exact portable filesystem export verified; UI acknowledgment/restart/reimport pending",
+  "priorAttempt": {
+    "path": "docs/verification/history-native-ui-attempt2-20260917.json",
+    "sha256": "3a4f044afb596a1fc874fa0eca927e173f6ad973a6080a3a27ec028d043a35fb"
+  },
+  "artifacts": [
+    {
+      "path": "/private/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+      "sha256": "abb0d9fc356d7d970ce152c1a7ccd7c940435a818203e38129f3046282519aa3"
+    },
+    {
+      "path": "/private/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar",
+      "sha256": "81d37e3fcf7e3f92e7663bc4a05ac78e002d5683867b77fe358222ba402cd977"
+    }
+  ],
+  "runningPid": 76829,
+  "bundleBoundary": "Existing history-materialization bundle, before compiled-hash fix; new assembled build still running",
+  "projectRoot": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-ui-supervisor-diff-p6anq70v",
+  "conversationIds": [
+    "e9a36685-5fd5-42b4-a8eb-4bdb16bca8eb",
+    "c8701573-f0b1-4d4b-a994-eed56447d4c7"
+  ],
+  "observations": [
+    "Fresh accessibility state showed history-context-b.txt selected; prior Open had completed with no automatic import.",
+    "Explicit preview displayed exact 109-byte source hash and caf\u00e9 text. Selected document import committed history revision 3; fresh read displayed two read-only records.",
+    "Amber search returned the second record and Read showed exact saved Unicode text. Its context checkbox remained unselected until explicit selection.",
+    "Saving both exact sections committed history revision 4; fresh saved-history read confirmed current revision 4.",
+    "Selected both export checkboxes and opened NSSavePanel. Set custom filename; raising dialog and Go To exact fixture directory enabled Save.",
+    "Clicking Save timed out in UI automation. Read-only filesystem verification found the new 1224-byte mode0600 portable file at the chosen path and exact content/provenance. A following getApp also timed out; UI success acknowledgment has not been observed."
+  ],
+  "export": {
+    "path": "/private/tmp/codeswitch-history-ui-zhm29lht/history-roundtrip-renamed.codeswitchos.json",
+    "bytes": 1224,
+    "mode": "0600",
+    "sha256": "318d394319381ed9ea15f34354c4f94fb11da9da7b51309eef52775b482cb1b9",
+    "format": "codeswitchos.history.v1",
+    "documents": 2,
+    "rawInputBytesPreserved": true,
+    "bomCrLfAndUnicodePreserved": true,
+    "originAndInputContainerHashesPreserved": true
+  },
+  "originalProjectFilesUnchanged": true,
+  "originalProjectFiles": {
+    "service.txt": "afb18407aac16df761fc15c07df5c9e2bba70b3bd03824ad8265514794292dce",
+    "interface.txt": "874207b369fc375f7615fc6d7be5e6c0a8d37fe2f1f47fed5eb5e19bb5bede3a",
+    "new file.txt": "3381a3802caba78766ccda831d29586157f97dd99a0c343478e668681ab6596a",
+    ".gitignore": "d7d71a7189cf7613e575fb302af37136a07230acd26f439cf191251c0f0def0b",
+    "ignored/hidden.txt": "de5738f41d4e8a490e012e626ecc0cadebcebd81c218b1e59c9ed51bf983383a",
+    ".git/config": "cae33efdb02cf774435c1ff9cb16bcc1014606908530c6e1dc727615fe3e8cda",
+    ".git/HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+    ".git/index": "5ef4035f5bcc3cb14789a98ff17f692d22f7637cb45f66299d8d9a3077b60604",
+    ".git/COMMIT_EDITMSG": "df4e36f000cd4a1b110dafc1a34c187183c29e20b997a529d1d85723eaa47148",
+    ".git/objects/3d/da0f32c48567d448cd148faa223860a2cc7cb4": "f4d95c1d5d50d61dac8141dcac74415787287ae33c5660568df4aa670dc63ce2",
+    ".git/objects/80/07d41d5794e6ce4d4d2c97e370d5a9aa6d5213": "55023ff69fc2b189ddd1cceef1a72b446aa8cd2614e9aea024fcfc46aed66267",
+    ".git/objects/31/57f81f7f05da6201b8d5dfdc7df3496fcf370e": "d6fb57fbbb5bfd1905c7a0ec7fcc7f44275b254b78557f16d96f8a7424d83977",
+    ".git/objects/99/c6cfcae99854109d3f360d44076ee9c5324b9b": "27b9c9b2cf46b316444f01b26813e5c5cca85a79118c8fc632be262e53010e86",
+    ".git/objects/40/230cda50090e7da8f8f466a6124194d64952a8": "6da4b497060ea635f862e41ce222f8c17e8306323be445d8d936ec3930687b88",
+    ".git/objects/40/763db89dac9b9d49db958e7ed2530c9009b445": "3c2c3ca0a63ec1261d33fd627413fbf7dd770be228f7646f728ee7b1934f0607",
+    ".git/logs/HEAD": "b4795241a8a85873acb1594f2aa28195a7698fb0af5833ddcad705e55498f90e",
+    ".git/logs/refs/heads/master": "b4795241a8a85873acb1594f2aa28195a7698fb0af5833ddcad705e55498f90e",
+    ".git/refs/heads/master": "497d5ae5f6ae21dcaa58ffe29cca34b49fdde0ebae8c2cad6c80dabc4337b76e"
+  },
+  "sourceFilesUnchanged": true,
+  "providerInferenceRequested": false,
+  "nativeQualification": {
+    "passed": 2,
+    "total": 17
+  },
+  "unverified": [
+    "UI export success acknowledgment",
+    "Fresh-build compiled context and exclusions",
+    "App restart and portable reimport"
+  ],
+  "limits": [
+    "This is not a full packaged history journey pass.",
+    "Native dialog automation focus and close timeouts are recorded separately from product correctness.",
+    "No refreshed compiled-preview claim is made on the older running bundle."
+  ]
+}

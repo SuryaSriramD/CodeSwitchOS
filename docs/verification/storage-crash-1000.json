@@ -1,0 +1,8022 @@
+{
+  "boundary_coverage": {
+    "ack_sent": 143,
+    "before_commit": 143,
+    "committed": 143,
+    "event_staged": 142,
+    "events_staged": 143,
+    "projection_staged": 143,
+    "transaction_opened": 143
+  },
+  "limitations": [
+    "Controlled transaction and ACK boundaries; does not inject inside SQLite internals",
+    "SIGKILL is not machine power loss or filesystem failure",
+    "Does not test provider execution, the coordinator, Tauri IPC, or encrypted APFS lifecycle"
+  ],
+  "passed": 1000,
+  "results": [
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 0
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 1
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 2
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 3
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 4
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 5
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 10,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 6
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 7
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 8
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 9
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 10
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 11
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 12
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 13
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 14
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 15
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 16
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 17
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 18
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 19
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 20
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 21
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 4,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 22
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 23
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 24
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 25
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 26
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 9,
+      "trial": 27
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 28
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 29
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 30
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 31
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 32
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 33
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 34
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 35
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 36
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 37
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 38
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 39
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 40
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 41
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 42
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 43
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 44
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 45
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 46
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 9,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 47
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 48
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 49
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 50
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 51
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 52
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 53
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 54
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 7,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 55
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 56
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 57
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 58
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 59
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 60
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 61
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 3,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 62
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 63
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 64
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 65
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 66
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 67
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 68
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 69
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 70
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 71
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 72
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 73
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 74
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 75
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 76
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 77
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 78
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 79
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 3,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 80
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 81
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 82
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 83
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 84
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 85
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 86
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 87
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 88
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 89
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 90
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 91
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 92
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 93
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 11,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 94
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 95
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 96
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 97
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 98
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 99
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 100
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 101
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 102
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 103
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 104
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 105
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 106
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 107
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 108
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 109
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 110
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 111
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 112
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 113
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 114
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 115
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 116
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 117
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 118
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 119
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 120
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 121
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 3,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 122
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 123
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 124
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 125
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 126
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 127
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 128
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 129
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 130
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 9,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 131
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 132
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 133
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 134
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 135
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 136
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 137
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 138
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 139
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 140
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 141
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 142
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 143
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 144
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 145
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 146
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 147
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 148
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 149
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 150
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 151
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 152
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 153
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 154
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 155
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 156
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 157
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 158
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 10,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 159
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 160
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 161
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 162
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 163
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 10,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 164
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 165
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 166
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 167
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 168
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 169
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 170
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 9,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 171
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 172
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 173
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 174
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 175
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 176
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 177
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 178
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 179
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 180
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 181
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 182
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 183
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 184
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 7,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 185
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 186
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 187
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 188
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 189
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 190
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 191
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 192
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 193
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 194
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 195
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 196
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 197
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 198
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 8,
+      "recovered_events": 9,
+      "target_revision": 9,
+      "trial": 199
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 200
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 201
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 202
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 203
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 204
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 205
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 206
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 207
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 208
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 209
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 3,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 210
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 211
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 212
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 213
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 214
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 215
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 216
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 217
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 218
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 219
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 220
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 221
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 222
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 223
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 224
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 4,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 225
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 226
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 227
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 228
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 229
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 230
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 231
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 232
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 233
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 234
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 235
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 236
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 237
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 11,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 238
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 239
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 240
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 241
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 242
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 243
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 244
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 245
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 246
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 247
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 11,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 248
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 249
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 250
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 251
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 9,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 252
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 253
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 254
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 255
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 256
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 257
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 258
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 259
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 260
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 9,
+      "trial": 261
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 6,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 262
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 263
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 264
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 265
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 266
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 267
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 268
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 269
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 270
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 10,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 271
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 272
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 273
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 274
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 6,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 275
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 276
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 277
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 278
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 279
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 280
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 281
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 282
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 283
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 10,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 284
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 285
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 286
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 287
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 8,
+      "recovered_events": 9,
+      "target_revision": 9,
+      "trial": 288
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 289
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 290
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 291
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 292
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 293
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 294
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 295
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 296
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 297
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 298
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 299
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 300
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 301
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 302
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 303
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 304
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 305
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 306
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 307
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 308
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 309
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 10,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 310
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 311
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 312
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 313
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 314
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 315
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 316
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 317
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 318
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 4,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 319
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 320
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 321
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 322
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 8,
+      "recovered_events": 9,
+      "target_revision": 9,
+      "trial": 323
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 324
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 325
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 326
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 327
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 328
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 7,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 329
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 330
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 331
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 332
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 333
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 334
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 335
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 336
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 337
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 338
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 339
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 340
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 341
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 342
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 343
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 344
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 345
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 346
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 6,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 347
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 348
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 349
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 350
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 351
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 352
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 3,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 353
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 354
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 355
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 356
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 357
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 358
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 359
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 360
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 361
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 362
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 10,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 363
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 364
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 365
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 366
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 11,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 367
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 368
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 369
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 370
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 371
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 372
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 373
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 10,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 374
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 375
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 376
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 377
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 378
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 379
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 380
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 381
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 10,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 382
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 383
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 384
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 385
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 9,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 386
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 387
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 388
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 389
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 390
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 391
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 392
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 393
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 394
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 395
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 396
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 397
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 398
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 399
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 400
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 401
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 402
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 403
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 404
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 11,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 405
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 406
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 407
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 408
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 409
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 410
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 411
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 412
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 4,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 413
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 414
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 415
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 416
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 417
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 418
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 419
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 420
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 421
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 422
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 423
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 424
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 425
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 426
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 427
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 428
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 4,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 429
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 430
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 431
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 432
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 433
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 434
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 435
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 7,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 436
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 437
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 438
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 439
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 440
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 441
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 442
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 443
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 444
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 445
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 446
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 447
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 448
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 449
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 450
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 451
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 452
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 453
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 454
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 455
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 456
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 457
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 458
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 459
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 460
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 461
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 462
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 463
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 464
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 465
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 466
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 467
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 7,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 468
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 469
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 470
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 11,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 471
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 472
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 473
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 474
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 475
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 476
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 477
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 478
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 479
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 480
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 481
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 482
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 483
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 484
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 9,
+      "trial": 485
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 10,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 486
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 487
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 488
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 489
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 490
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 491
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 492
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 493
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 494
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 495
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 496
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 497
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 6,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 498
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 499
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 500
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 501
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 502
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 503
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 504
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 505
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 506
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 507
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 508
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 509
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 8,
+      "recovered_events": 9,
+      "target_revision": 9,
+      "trial": 510
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 511
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 512
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 513
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 514
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 515
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 516
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 517
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 9,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 518
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 519
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 520
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 521
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 522
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 523
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 524
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 525
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 526
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 527
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 528
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 529
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 530
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 531
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 532
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 533
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 534
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 535
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 536
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 537
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 538
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 539
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 540
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 541
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 6,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 542
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 543
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 544
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 545
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 546
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 547
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 548
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 549
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 550
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 11,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 551
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 552
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 6,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 553
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 554
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 555
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 556
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 557
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 558
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 559
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 560
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 561
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 562
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 563
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 564
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 565
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 566
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 567
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 3,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 568
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 569
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 570
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 571
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 572
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 573
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 574
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 575
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 576
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 577
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 578
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 579
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 580
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 581
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 582
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 9,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 583
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 584
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 585
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 586
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 587
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 10,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 588
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 589
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 590
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 591
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 592
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 593
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 594
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 595
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 596
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 597
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 598
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 599
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 600
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 601
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 602
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 603
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 604
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 605
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 9,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 606
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 607
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 608
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 609
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 610
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 611
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 612
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 613
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 614
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 615
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 616
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 617
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 618
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 619
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 620
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 621
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 7,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 622
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 623
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 624
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 625
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 626
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 627
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 628
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 6,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 629
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 630
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 631
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 632
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 7,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 633
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 634
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 635
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 636
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 637
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 638
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 639
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 640
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 641
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 642
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 8,
+      "recovered_events": 9,
+      "target_revision": 9,
+      "trial": 643
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 644
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 11,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 645
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 646
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 9,
+      "trial": 647
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 648
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 649
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 650
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 651
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 652
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 653
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 654
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 10,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 655
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 656
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 657
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 658
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 659
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 660
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 661
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 662
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 663
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 664
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 6,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 665
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 666
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 667
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 668
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 669
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 670
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 671
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 672
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 673
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 674
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 675
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 9,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 676
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 677
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 678
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 679
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 680
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 681
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 682
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 683
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 684
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 685
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 686
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 687
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 688
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 689
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 690
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 691
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 692
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 693
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 694
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 695
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 696
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 697
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 3,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 698
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 699
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 700
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 701
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 6,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 702
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 703
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 704
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 705
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 706
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 707
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 708
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 709
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 710
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 711
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 712
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 713
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 714
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 715
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 716
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 717
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 718
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 719
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 720
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 721
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 722
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 723
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 724
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 725
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 726
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 727
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 728
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 729
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 730
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 731
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 732
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 733
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 734
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 735
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 736
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 737
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 738
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 739
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 740
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 741
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 742
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 743
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 744
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 745
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 746
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 747
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 748
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 749
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 750
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 751
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 752
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 753
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 754
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 755
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 756
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 757
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 758
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 759
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 760
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 761
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 762
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 763
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 764
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 765
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 766
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 767
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 768
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 769
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 770
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 771
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 772
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 773
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 774
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 775
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 11,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 776
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 777
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 778
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 779
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 780
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 781
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 782
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 7,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 783
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 784
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 785
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 786
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 787
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 788
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 789
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 6,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 790
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 791
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 792
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 793
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 794
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 795
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 796
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 797
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 798
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 799
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 800
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 801
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 802
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 803
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 804
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 805
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 806
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 807
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 808
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 809
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 810
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 811
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 812
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 813
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 814
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 815
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 9,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 816
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 817
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 818
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 819
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 820
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 821
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 9,
+      "trial": 822
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 823
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 824
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 825
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 826
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 827
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 3,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 828
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 829
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 830
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 831
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 832
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 833
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 834
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 835
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 836
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 837
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 838
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 839
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 840
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 841
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 842
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 843
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 7,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 844
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 845
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 846
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 847
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 848
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 849
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 850
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 851
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 852
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 853
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 854
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 855
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 856
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 857
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 858
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 859
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 10,
+      "trial": 860
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 861
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 862
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 863
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 864
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 7,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 865
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 866
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 867
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 6,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 868
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 869
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 870
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 871
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 12,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 872
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 873
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 874
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 875
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 876
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 877
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 878
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 879
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 880
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 881
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 882
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 883
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 884
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 885
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 886
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 8,
+      "recovered_events": 9,
+      "target_revision": 9,
+      "trial": 887
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 888
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 889
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 890
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 3,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 891
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 892
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 893
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 894
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 895
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 896
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 11,
+      "recovered_events": 12,
+      "target_revision": 12,
+      "trial": 897
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 898
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 899
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 900
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 901
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 902
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 7,
+      "recovered_events": 8,
+      "target_revision": 8,
+      "trial": 903
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 904
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 905
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 906
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 9,
+      "trial": 907
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 908
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 909
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 910
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 911
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 912
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 913
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 914
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 915
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 916
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 917
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 918
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 919
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 920
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 921
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 4,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 922
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 923
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 924
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 925
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 926
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 927
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 928
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 929
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 6,
+      "recovered_events": 7,
+      "target_revision": 7,
+      "trial": 930
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 931
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 932
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 933
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 934
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 935
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 936
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 4,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 937
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 938
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 939
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 940
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 941
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 942
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 943
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 944
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 945
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 946
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 947
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 948
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 949
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 4,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 950
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 951
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 952
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 2,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 953
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 954
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 3,
+      "trial": 955
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 956
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 957
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 958
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 959
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 960
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 961
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 962
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 1,
+      "recovered_events": 1,
+      "target_revision": 2,
+      "trial": 963
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 1,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 964
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 965
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 966
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 967
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 2,
+      "trial": 968
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 4,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 969
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 970
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 6,
+      "trial": 971
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 972
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 5,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 973
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 974
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 975
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 976
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 5,
+      "recovered_events": 6,
+      "target_revision": 6,
+      "trial": 977
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 978
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 979
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 4,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 980
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 11,
+      "trial": 981
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 982
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 5,
+      "trial": 983
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 7,
+      "recovered_events": 7,
+      "target_revision": 8,
+      "trial": 984
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 6,
+      "recovered_events": 6,
+      "target_revision": 7,
+      "trial": 985
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 986
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 987
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 988
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 989
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 3,
+      "recovered_events": 3,
+      "target_revision": 4,
+      "trial": 990
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 4,
+      "recovered_events": 4,
+      "target_revision": 4,
+      "trial": 991
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "event_staged",
+      "received_acknowledgments": 10,
+      "recovered_events": 10,
+      "target_revision": 11,
+      "trial": 992
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 4,
+      "recovered_events": 5,
+      "target_revision": 5,
+      "trial": 993
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "events_staged",
+      "received_acknowledgments": 11,
+      "recovered_events": 11,
+      "target_revision": 12,
+      "trial": 994
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "before_commit",
+      "received_acknowledgments": 8,
+      "recovered_events": 8,
+      "target_revision": 9,
+      "trial": 995
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "committed",
+      "received_acknowledgments": 8,
+      "recovered_events": 9,
+      "target_revision": 9,
+      "trial": 996
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "projection_staged",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 10,
+      "trial": 997
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "transaction_opened",
+      "received_acknowledgments": 2,
+      "recovered_events": 2,
+      "target_revision": 3,
+      "trial": 998
+    },
+    {
+      "exit_signal": 9,
+      "killed_at": "ack_sent",
+      "received_acknowledgments": 9,
+      "recovered_events": 9,
+      "target_revision": 9,
+      "trial": 999
+    }
+  ],
+  "scope": "storage_child_process_crash_harness",
+  "seed": 20260915,
+  "trials": 1000
+}

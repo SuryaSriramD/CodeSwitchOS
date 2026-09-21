@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "scope": "Versioned release research harness with durable bounded failure evidence; negative native result",
+  "tests": {
+    "uniquePassed": 82,
+    "new": 20,
+    "inherited": 62,
+    "failed": 0
+  },
+  "finalChecks": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v5-checks-attempt2-20260917.json",
+    "sha256": "e745f46e550bab30fb1b506ac3027524c4983414509026f5ce91694ca4462d95",
+    "bytes": 71796
+  },
+  "initialFailureRetained": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v5-checks-attempt1-20260917.json",
+    "sha256": "a26dd7f056f848e1923f2c6a755b347a44a601fb1714e575c1bdf93aae9c1633",
+    "bytes": 50092
+  },
+  "sourceCheckpoint": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v5-checkpoint-v3-20260917.json",
+    "sha256": "ca58742d926d132b8cfffcda704ea1a06401ed16bd72e9ebef560eb136f41865",
+    "bytes": 11401
+  },
+  "finalOwnedFiles": [
+    {
+      "path": "crates/orchestrator/Cargo.toml",
+      "sha256": "1b93c73a7a6d983a09443fe0fb0feb20c65e5c942d497579c93fa2c2f5069072",
+      "baseSha256": "59e40413922470bf0013e796bbf49f3e044aa40cacca8cc44ffed2305c097af8",
+      "bytes": 1666
+    },
+    {
+      "path": "crates/orchestrator/examples/outer_codex_app_server_v5.rs",
+      "sha256": "d8fdd7da00f7b303395d02e801ecd3bce858e70ad88db79fd20c05b1e7160962",
+      "baseSha256": null,
+      "bytes": 1035
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v5.rs",
+      "sha256": "11f8557c82afec6e3ed33e1083acf4d1e1ad812b11e5b106e70d6556fb0e3786",
+      "baseSha256": null,
+      "bytes": 82031
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v5_evidence.rs",
+      "sha256": "3aaf53f8cfcda8f8a53325d94e8e30a98a9d886e510a4f71b918ae79ee69379f",
+      "baseSha256": null,
+      "bytes": 15242
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v5_tests.rs",
+      "sha256": "a6e1fe2778a37375508c5d4d3a21f24c7792a8ba0153f41a2a96515de62374c6",
+      "baseSha256": null,
+      "bytes": 18894
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v5.sources.json",
+      "sha256": "fa87f8110709707734333d22420f00808cb0dbe8491cff482c04dd39980dcb5c",
+      "baseSha256": null,
+      "bytes": 1377
+    },
+    {
+      "path": "docs/outer-codex-app-server-v5.md",
+      "sha256": "2ed206abea2885b2a97da69f516fbfb37a9a8defa807616cfbd45d697fe46347",
+      "baseSha256": null,
+      "bytes": 10883
+    }
+  ],
+  "artifactReview": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v5-final-artifacts-20260917.json",
+    "sha256": "0964101df7018435892551f23ab01b3986e07b5ef900aab2aa1ff2a1af806c7b",
+    "bytes": 26094
+  },
+  "nativeAttempt": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v5-native-20260917.json",
+    "sha256": "9cdf9e5238ed3bf9c0a0784e06e8898e0521be96c020bc60e10de3fac94621ab",
+    "bytes": 2832
+  },
+  "nativeLog": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v5-native-20260917.log",
+    "sha256": "2fffcc08876411f93fd110ba6b86fb28b116cee17dcd0aceb07d5f586e2422d6",
+    "bytes": 236
+  },
+  "nativeResult": {
+    "path": "/private/tmp/codeswitch-outer-app-server-v5-a8wgyy/result.json",
+    "sha256": "973df6f2b296779a33bde73d09541209e398c41d245a3f107c14f63140ff004b",
+    "bytes": 54915
+  },
+  "nativeFiles": [
+    {
+      "path": "/private/tmp/codeswitch-outer-app-server-v5-a8wgyy/intent.json",
+      "sha256": "69321aca11bdce4e65d383a7aed253c6d89dff9f0910089d69f957b968f67c51",
+      "bytes": 4125
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-app-server-v5-a8wgyy/setup.json",
+      "sha256": "c32243fdfbd4ab95c19e94b02a16e1bfec5e015fe1d0082927406a5e3457c350",
+      "bytes": 21314
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-app-server-v5-a8wgyy/policy.sb",
+      "sha256": "43fdbe5e7b864d3e60d07fa1a971f1ea674c4fc2ebbb84eabc31f9588e003dce",
+      "bytes": 1781
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-app-server-v5-a8wgyy/positive.stdout",
+      "sha256": "cdd0cb2e8e0184435ddc74695a7b19fb531b2b71478f345d046d0472415874c7",
+      "bytes": 616
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-app-server-v5-a8wgyy/positive.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-app-server-v5-a8wgyy/positive.json",
+      "sha256": "65f769245196d01c7b304b1674125a9eb8e070900ce515954d639c86418ade5a",
+      "bytes": 7523
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-app-server-v5-a8wgyy/restricted.stdout",
+      "sha256": "19c4f05ebd52e9d285fbb555178ee5480e4147028dff9fe2707641023846b276",
+      "bytes": 10769
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-app-server-v5-a8wgyy/restricted.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-app-server-v5-a8wgyy/restricted.json",
+      "sha256": "be6fe8325125706e273e026fa1f759ae0afc87c35a462a96821fdc67f5f6bb6c",
+      "bytes": 16790
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-app-server-v5-a8wgyy/result.json",
+      "sha256": "973df6f2b296779a33bde73d09541209e398c41d245a3f107c14f63140ff004b",
+      "bytes": 54915
+    }
+  ],
+  "postAttemptDataAudit": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v5-post-attempt-audit-20260917.json",
+    "sha256": "b27cbc683ce53281d540533baedb55ac0f06854643027964b4cb55cded57d4cc",
+    "bytes": 15919
+  },
+  "observed": {
+    "harnessExitCode": 1,
+    "elapsedSeconds": 4.553960582999999,
+    "directPid": 14100,
+    "directExitCode": 0,
+    "directMatrixAccepted": true,
+    "restrictedPid": 14101,
+    "restrictedFramesWritten": 5,
+    "restrictedInputBytes": 1541,
+    "restrictedStdoutBytes": 10769,
+    "restrictedStderrBytes": 0,
+    "responseId": 4,
+    "providerReportedError": {
+      "code": -32603,
+      "message": "failed to spawn command: Operation not permitted (os error 1)"
+    },
+    "strictParserIssue": "protocolRejected",
+    "outerSignal": 9,
+    "outerReaped": true,
+    "outerStdoutEof": true,
+    "outerStderrEof": true,
+    "timedOut": false,
+    "orderedInputCloseAttempted": false,
+    "progressRecords": 75,
+    "publicationComplete": true,
+    "preCommandCompletedSequence": 67,
+    "commandFrameWrittenSequence": 69,
+    "guardFlagConjoinsLaterIssue": true
+  },
+  "limits": [
+    "Provider-reported EPERM does not identify the denied operation or prove nested spawn absence.",
+    "No nested canary reply, accepted matrix, descendant quiescence, effective captured-proxy proof, actual-byte-write coverage or production qualification.",
+    "Post-success original-owner seals were not reached; later data audit is separately labelled.",
+    "Historical research helper/runtime and V1-V4 evidence remain unchanged; no retry or added permission."
+  ],
+  "productionExecutionAvailable": false,
+  "qualificationAdvanced": false,
+  "cargoLeaseReleased": true,
+  "separateKernelObservation": {
+    "capture": {
+      "path": "/tmp/codeswitchos-outer-codex-app-server-v5-kernel-denials-20260917.json",
+      "sha256": "d318369d6c01b827e0c25959535220d4d83c5db09101899ffbc7affef119cba5",
+      "bytes": 646
+    },
+    "log": {
+      "path": "/tmp/codeswitchos-outer-codex-app-server-v5-kernel-denials-20260917.log",
+      "sha256": "5634f3cc96bad7e1c12cf3279555f2e4de1c8c0887259a312b5887bfb70c8733",
+      "bytes": 8093
+    },
+    "exactOriginalPid": 14101,
+    "windowStart": "2026-09-17 14:16:03",
+    "windowEnd": "2026-09-17 14:16:09",
+    "finalDeniedOperation": {
+      "at": "2026-09-17 14:16:07.864",
+      "operation": "file-read-data",
+      "literalPath": "/dev/null"
+    },
+    "interpretation": "The exact original PID has a /dev/null read-data denial immediately before the provider-reported command spawn error. Causal attribution remains an inference pending independent pinned-source analysis; this observation does not prove nested-process absence or authorize additional access.",
+    "readOnly": true,
+    "nativeAttemptRepeated": false
+  }
+}

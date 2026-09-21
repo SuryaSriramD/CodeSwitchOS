@@ -1,0 +1,72 @@
+{
+  "recordedAt": "2026-09-16T19:24:31.649852+00:00",
+  "status": "partial_native_journey_with_reproduced_compiled_preview_contract_failure",
+  "priorAttempt": {
+    "path": "docs/verification/history-native-ui-attempt1-20260917.json",
+    "sha256": "2e70820213a1cc3eed944992489e8cf70476bf1901e4c33284aade451dc78b86"
+  },
+  "artifacts": [
+    {
+      "path": "/private/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+      "sha256": "abb0d9fc356d7d970ce152c1a7ccd7c940435a818203e38129f3046282519aa3"
+    },
+    {
+      "path": "/private/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar",
+      "sha256": "81d37e3fcf7e3f92e7663bc4a05ac78e002d5683867b77fe358222ba402cd977"
+    }
+  ],
+  "projectRoot": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-ui-supervisor-diff-p6anq70v",
+  "conversationId": "e9a36685-5fd5-42b4-a8eb-4bdb16bca8eb",
+  "observations": [
+    "Native UI recovered with history-context-a.txt selected; saved history count0/revision0 proved the prior chooser Open had completed without import.",
+    "Explicit preview showed filename, exact SHA256 40d33af91740666fae834ca6d7affa5c50894ad447fa050c13207fb7aa268e83,105bytes and BOM/CRLF text.",
+    "Selecting one preview document and Import produced saved import at historyrevision1.",
+    "Explicit refresh showed1 read-only record; Cobalt search returned1 matching section and Read displayed original source.",
+    "Context selection remained0 until explicit checkbox selection and Save; saved historyrevision2,selectionrevision1.",
+    "Fresh history read and saved-context read showed1 savedsection. Compile imported context preview displayed The history response is invalid or belongs to an older selection. Refresh saved history.",
+    "Second input native chooser selected exact history-context-b.txt109bytes; Open returned automationtimeout. File selection completion remains unknown; no second Preview/Import was attempted."
+  ],
+  "sourceDiagnosis": {
+    "compiler": "crates/orchestrator/src/context.rs",
+    "compilerHash": "SHA256(serde_json([provider_input, omissions, max_bytes]))",
+    "historyResponse": "contentHash is compiler manifest contentHash",
+    "rendererBug": "validateHistoryContext incorrectly requires SHA256(text)==contentHash even for a compiled package",
+    "fixStatus": "Isolated repair and actual Rust serialized contract fixtures in progress; not integrated/rebuilt/verified yet"
+  },
+  "originalProjectFilesUnchanged": true,
+  "originalProjectFiles": {
+    "service.txt": "afb18407aac16df761fc15c07df5c9e2bba70b3bd03824ad8265514794292dce",
+    "interface.txt": "874207b369fc375f7615fc6d7be5e6c0a8d37fe2f1f47fed5eb5e19bb5bede3a",
+    "new file.txt": "3381a3802caba78766ccda831d29586157f97dd99a0c343478e668681ab6596a",
+    ".gitignore": "d7d71a7189cf7613e575fb302af37136a07230acd26f439cf191251c0f0def0b",
+    "ignored/hidden.txt": "de5738f41d4e8a490e012e626ecc0cadebcebd81c218b1e59c9ed51bf983383a",
+    ".git/config": "cae33efdb02cf774435c1ff9cb16bcc1014606908530c6e1dc727615fe3e8cda",
+    ".git/HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+    ".git/index": "5ef4035f5bcc3cb14789a98ff17f692d22f7637cb45f66299d8d9a3077b60604",
+    ".git/COMMIT_EDITMSG": "df4e36f000cd4a1b110dafc1a34c187183c29e20b997a529d1d85723eaa47148",
+    ".git/objects/3d/da0f32c48567d448cd148faa223860a2cc7cb4": "f4d95c1d5d50d61dac8141dcac74415787287ae33c5660568df4aa670dc63ce2",
+    ".git/objects/80/07d41d5794e6ce4d4d2c97e370d5a9aa6d5213": "55023ff69fc2b189ddd1cceef1a72b446aa8cd2614e9aea024fcfc46aed66267",
+    ".git/objects/31/57f81f7f05da6201b8d5dfdc7df3496fcf370e": "d6fb57fbbb5bfd1905c7a0ec7fcc7f44275b254b78557f16d96f8a7424d83977",
+    ".git/objects/99/c6cfcae99854109d3f360d44076ee9c5324b9b": "27b9c9b2cf46b316444f01b26813e5c5cca85a79118c8fc632be262e53010e86",
+    ".git/objects/40/230cda50090e7da8f8f466a6124194d64952a8": "6da4b497060ea635f862e41ce222f8c17e8306323be445d8d936ec3930687b88",
+    ".git/objects/40/763db89dac9b9d49db958e7ed2530c9009b445": "3c2c3ca0a63ec1261d33fd627413fbf7dd770be228f7646f728ee7b1934f0607",
+    ".git/logs/HEAD": "b4795241a8a85873acb1594f2aa28195a7698fb0af5833ddcad705e55498f90e",
+    ".git/logs/refs/heads/master": "b4795241a8a85873acb1594f2aa28195a7698fb0af5833ddcad705e55498f90e",
+    ".git/refs/heads/master": "497d5ae5f6ae21dcaa58ffe29cca34b49fdde0ebae8c2cad6c80dabc4337b76e"
+  },
+  "sourceFilesUnchanged": true,
+  "unverified": [
+    "Compiled context and exclusions after hash-contract fix",
+    "Native Save dialog and portable exact-byte export",
+    "App restart and portable reimport"
+  ],
+  "providerInferenceRequested": false,
+  "nativeQualification": {
+    "passed": 2,
+    "total": 17
+  },
+  "limits": [
+    "This is not a complete history journey pass.",
+    "UI automation timeout/noWindowsAvailable/native-pipe errors are preserved separately from the observed product validation error."
+  ]
+}

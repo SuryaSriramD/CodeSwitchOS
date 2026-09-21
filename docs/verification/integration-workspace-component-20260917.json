@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "component": "Authenticated integration candidate original physical preparation owner",
+  "recordedAt": "2026-09-17T07:07:43.634151+00:00",
+  "handoff": {
+    "path": "/tmp/codeswitchos-integration-workspace-handoff-20260917.json",
+    "sha256": "7e9689d3f6bfa06801c33d2e61dbc532ad15011b37e02a588fc44ebfb5ad1bdb",
+    "bytes": 9293
+  },
+  "mergeReceipt": {
+    "path": "/tmp/codeswitchos-integration-workspace-merged-20260917.json",
+    "sha256": "9eb501ff2d153da239b73f0b8e499996bf603e562b1b7d0b59857aad1d7411b4",
+    "bytes": 5584
+  },
+  "sourceFiles": [
+    {
+      "path": "crates/orchestrator/src/integration_workspace.rs",
+      "sha256": "9111c86a1ff6d3806ce3beee9cd8105d6dd8c98281090347b56e93d8cbb85024",
+      "bytes": 34401,
+      "baseline_sha256": null,
+      "new": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_workspace_ledger.rs",
+      "sha256": "0c222479943d7b57807b4b4b6475a7a502307f2cbd30fd78ac0de066757cdd6d",
+      "bytes": 14497,
+      "baseline_sha256": null,
+      "new": true
+    },
+    {
+      "path": "crates/orchestrator/src/integration_workspace_tests.rs",
+      "sha256": "1d189b6e180ca5c57e425be2511d097d325ce7bf9d3ac8deb407d4ec51d884a5",
+      "bytes": 39252,
+      "baseline_sha256": null,
+      "new": true
+    },
+    {
+      "path": "crates/orchestrator/src/retained_repository_preparation.rs",
+      "sha256": "e714de00627b6d0e3f8869ca1698f15e5aa3e024d48f84475b8643b444fd4d11",
+      "bytes": 4961,
+      "baseline_sha256": null,
+      "new": true
+    },
+    {
+      "path": "docs/integration-workspace.md",
+      "sha256": "fd106b09e9eb509ce228a8920ff539c6f7259bf971c8738690ffc30abc20994b",
+      "bytes": 9399,
+      "baseline_sha256": null,
+      "new": true
+    },
+    {
+      "path": "crates/orchestrator/src/managed_workspace.rs",
+      "sha256": "baa71ac8d8d4ef8de8b516fa7213b5d85e971a261da3943decf8e857f8659421",
+      "bytes": 55336,
+      "baseline_sha256": "ceadd73c477350841fdff0d1775da5a362a7f7a65b2bf6bab9de712935b7af7e",
+      "new": false
+    },
+    {
+      "path": "crates/orchestrator/src/validation_workspace.rs",
+      "sha256": "a280f4ddc3a93869a27292c913ecc83473cca28c0f09f96e916946e1606ec73a",
+      "bytes": 41338,
+      "baseline_sha256": "fd9fb8514d2031e489691ed1818c163ac96629bf1f7f1ff32768b0954e1dbafb",
+      "new": false
+    },
+    {
+      "path": "crates/orchestrator/src/integration_candidate.rs",
+      "sha256": "911e35a40f311084298c47f2ada1f80ed4e77c077d8f0f52bb09023e7bbf6f68",
+      "bytes": 24662,
+      "baseline_sha256": "d730623f428301661ad922e30f0c0a806550cb45089534fe393ce8587c1e119f",
+      "new": false
+    },
+    {
+      "path": "crates/orchestrator/src/integration_candidate_inputs.rs",
+      "sha256": "46043884c9fa62a25ff307684f3aa194d6b0f88be364e283ed8fe12fb06adb87",
+      "bytes": 11435,
+      "baseline_sha256": "688d6e26f11d184c3bc2cd859cc010db712d175563ee70f06091500b9b57ea83",
+      "new": false
+    },
+    {
+      "path": "crates/orchestrator/src/integration_candidate_tests.rs",
+      "sha256": "e6007761f7ac25ae9bbf40000a58cd08c95cc43f3d376b6046468c4f9a2defde",
+      "bytes": 27647,
+      "baseline_sha256": "4c548a8564eebef4ac17f4ea9ab8ebf6a24e216ae52e4c269798fcf8127daa0b",
+      "new": false
+    }
+  ],
+  "checks": [
+    {
+      "path": "/tmp/codeswitchos-integration-workspace-focused-initial-20260917.log",
+      "sha256": "38c207b6ddbe9734856eb431e62075c2af7a8e3172804adcac0bbcc05ab22eac",
+      "bytes": 5032,
+      "session_id": 77259,
+      "exit_code": 0,
+      "passed": 31,
+      "ignored": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-workspace-validation-20260917.log",
+      "sha256": "3ddb5da840dfa25a709be8aba790d62db590b02721a37af8486da04fb7007cbf",
+      "bytes": 3191,
+      "session_id": 75926,
+      "exit_code": 0,
+      "passed": 21,
+      "ignored": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-workspace-candidate-20260917.log",
+      "sha256": "1ac0206147d452beee810c9c0cfde19de1b08ff2995a72d5ae9e216449d8390a",
+      "bytes": 3390,
+      "session_id": 54918,
+      "exit_code": 0,
+      "passed": 25,
+      "ignored": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-workspace-managed-20260917.log",
+      "sha256": "297a4f18889e5135abda457936096610c63b3b7e06ef487c967c17432c5a76ca",
+      "bytes": 1524,
+      "session_id": 40023,
+      "exit_code": 0,
+      "passed": 10,
+      "ignored": 1
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-workspace-clippy-initial-20260917.log",
+      "sha256": "8f2d8203b24ffb82c3b86614722c3d7e5742495f2d94956d4523d57e7ff953b0",
+      "bytes": 213,
+      "session_id": 71073,
+      "exit_code": 0,
+      "passed": null,
+      "ignored": null
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-workspace-fmt-initial-20260917.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "session_id": null,
+      "exit_code": 0,
+      "passed": null,
+      "ignored": null
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-workspace-fmt-final-20260917.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "session_id": 34704,
+      "exit_code": 0,
+      "passed": null,
+      "ignored": null
+    }
+  ],
+  "testResults": {
+    "groups": {
+      "focused-initial": {
+        "passed": 31,
+        "failed": 0,
+        "ignored": 0
+      },
+      "validation": {
+        "passed": 21,
+        "failed": 0,
+        "ignored": 0
+      },
+      "candidate": {
+        "passed": 25,
+        "failed": 0,
+        "ignored": 0
+      },
+      "managed": {
+        "passed": 10,
+        "failed": 0,
+        "ignored": 1
+      }
+    },
+    "unique_passed": 87,
+    "failed": 0,
+    "ignored": 1,
+    "strict_clippy": "passed orchestrator all targets/all features with -D warnings",
+    "fmt": "whole copy passed",
+    "all_handles_terminal": true,
+    "heavy_lease_released_to": "root (Skills next)",
+    "native_provider_calls": false
+  },
+  "newTests": 31,
+  "uniqueComponentTests": 87,
+  "testCountsOverlapEarlierSnapshots": true,
+  "completeApplicationSuiteRerun": false,
+  "reviewFixes": [
+    "Own journal and candidate binding authenticate exact retained revision before every fresh transition and physical effect; missing/rollback/later receipts fail before filesystem writes.",
+    "Saved pending acknowledgment authenticates exact original binding before historical recovery; Stop cannot enable prepared access.",
+    "Private Budget/enrollment/settlement helper extraction preserves existing validation owner semantics."
+  ],
+  "limitations": [
+    "Rust-only trusted original-owner API; no renderer/native check/adoption endpoints.",
+    "Exact clean candidate only; nonempty assignment dependencies remain unavailable pending actual authenticated consumption receipts.",
+    "One destination per candidate and initial64candidates/project bound; five immutable journal records.",
+    "New unallocated Prepare target retains existing global unreleased-writer exclusion; same-volume disjoint siblings supported without changing lifecycle policy.",
+    "Original app-lock Arc retains lifetime only; caller must pass actual original owner keepalive.",
+    "Dispatch gate held across bounded filesystem materialization/verification; Stop atomic independent but blocked Store/blob/syscalls are not interrupted mid-call.",
+    "No fake captured Snapshot, live source reread, allocation/execution/writer/check/qualification/review/adoption authority, automatic retry or cleanup.",
+    "Early lifecycle ACK/physical uncertainty retains original resources and cannot recreate live owner; final committed ACK is history-only after Stop.",
+    "No dependency/Cargo.lock changes; no APFS/Keychain/provider/check process calls."
+  ],
+  "nativeQualification": {
+    "passed": 2,
+    "total": 17
+  },
+  "productionExecutionAvailable": false
+}

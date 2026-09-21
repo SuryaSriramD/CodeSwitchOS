@@ -1,0 +1,322 @@
+//! Advisory serialization of durable authority changes and a short transport submission.
+//! This coordinates cooperating Store clients; it is not a sandbox for other processes.
+use crate::{Error, Result};
+use sha2::{Digest, Sha256};
+use std::{
+    ffi::{CString, OsStr},
+    fs::{self, File, OpenOptions},
+    marker::PhantomData,
+    os::{
+        fd::{AsRawFd, FromRawFd},
+        unix::{
+            ffi::OsStrExt,
+            fs::{MetadataExt, OpenOptionsExt},
+        },
+    },
+    path::{Path, PathBuf},
+    rc::Rc,
+    time::{Duration, Instant},
+};
+
+const DIRECTORY: &str = ".codeswitch-dispatch";
+const WAIT: Duration = Duration::from_secs(5);
+const POLL: Duration = Duration::from_millis(5);
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Identity {
+    device: u64,
+    inode: u64,
+}
+impl Identity {
+    fn of(file: &File) -> Result<Self> {
+        let m = file.metadata()?;
+        Ok(Self {
+            device: m.dev(),
+            inode: m.ino(),
+        })
+    }
+}
+
+pub(crate) struct DispatchGate {
+    database_path: PathBuf,
+    database: File,
+    database_identity: Identity,
+    parent: File,
+    parent_identity: Identity,
+    directory: File,
+    directory_identity: Identity,
+    lock_name: CString,
+    lock_identity: Identity,
+}
+
+/// Private, non-Clone and non-deserializable. The borrow ties this to one exact
+/// Store instance. Thread affinity prevents sharing one guard between mutations
+/// and a concurrent transport callback. Dropping releases the advisory lock.
+/// Never call a normal commit recursively while holding this guard.
+pub struct DispatchGuard<'a> {
+    gate: &'a DispatchGate,
+    lock: File,
+    _thread_bound: PhantomData<Rc<()>>,
+}
+
+/// Exclusive liveness of one cooperating workspace operation owner. This lock
+/// is independent of database writes and supplies no permission or proof that
+/// an orphaned external helper/OS operation stopped after its owner died.
+pub struct WorkspaceLifecycleGuard<'a> {
+    gate: &'a DispatchGate,
+    lock: File,
+    name: CString,
+    identity: Identity,
+}
+
+impl WorkspaceLifecycleGuard<'_> {
+    pub fn validate(&self) -> Result<()> {
+        self.gate.verify()?;
+        validate_file(&self.lock, true)?;
+        let current = open_at(&self.gate.directory, &self.name, libc::O_RDWR, 0)?;
+        validate_file(&current, true)?;
+        if Identity::of(&current)? != self.identity || Identity::of(&self.lock)? != self.identity {
+            return Err(Error::DispatchIdentityChanged);
+        }
+        Ok(())
+    }
+}
+impl Drop for WorkspaceLifecycleGuard<'_> {
+    fn drop(&mut self) {
+        unsafe { libc::flock(self.lock.as_raw_fd(), libc::LOCK_UN) };
+    }
+}
+
+impl DispatchGate {
+    pub(crate) fn open(path: &Path) -> Result<Self> {
+        let parent_path = fs::canonicalize(
+            path.parent()
+                .filter(|p| !p.as_os_str().is_empty())
+                .unwrap_or_else(|| Path::new(".")),
+        )?;
+        let filename = path.file_name().ok_or(Error::InvalidInput)?;
+        let database_path = parent_path.join(filename);
+        let parent = open_dir(&parent_path)?;
+        let parent_identity = Identity::of(&parent)?;
+        // Create the database leaf before SQLite opens it, retaining a no-follow
+        // descriptor so later path substitution or hard-link aliases fail closed.
+        let database = open_at(
+            &parent,
+            &cstring(filename)?,
+            libc::O_RDWR | libc::O_CREAT,
+            0o600,
+        )?;
+        validate_file(&database, false)?;
+        let database_identity = Identity::of(&database)?;
+        let directory_name = CString::new(DIRECTORY).expect("static path");
+        let created = unsafe { libc::mkdirat(parent.as_raw_fd(), directory_name.as_ptr(), 0o700) };
+        if created != 0
+            && std::io::Error::last_os_error().kind() != std::io::ErrorKind::AlreadyExists
+        {
+            return Err(std::io::Error::last_os_error().into());
+        }
+        let directory = open_at(
+            &parent,
+            &directory_name,
+            libc::O_RDONLY | libc::O_DIRECTORY,
+            0,
+        )?;
+        validate_directory(&directory)?;
+        let directory_identity = Identity::of(&directory)?;
+        let digest = Sha256::digest(
+            [
+                database_path.as_os_str().as_bytes(),
+                &database_identity.device.to_le_bytes(),
+                &database_identity.inode.to_le_bytes(),
+            ]
+            .concat(),
+        );
+        let lock_name = CString::new(format!("{}.lock", hex::encode(digest))).expect("hex path");
+        let lock = open_at(&directory, &lock_name, libc::O_RDWR | libc::O_CREAT, 0o600)?;
+        validate_file(&lock, true)?;
+        let lock_identity = Identity::of(&lock)?;
+        let gate = Self {
+            database_path,
+            database,
+            database_identity,
+            parent,
+            parent_identity,
+            directory,
+            directory_identity,
+            lock_name,
+            lock_identity,
+        };
+        gate.verify()?;
+        Ok(gate)
+    }
+
+    pub(crate) fn acquire(&self) -> Result<DispatchGuard<'_>> {
+        self.acquire_with_timeout(WAIT)
+    }
+
+    pub(crate) fn acquire_workspace_lifecycle(
+        &self,
+        operation_id: &str,
+    ) -> Result<WorkspaceLifecycleGuard<'_>> {
+        let id = uuid::Uuid::parse_str(operation_id).map_err(|_| Error::InvalidInput)?;
+        if id.is_nil() || id.to_string() != operation_id {
+            return Err(Error::InvalidInput);
+        }
+        self.verify()?;
+        let name = CString::new(format!(
+            "{}.workspace-{id}",
+            self.lock_name.to_string_lossy()
+        ))
+        .map_err(|_| Error::InvalidInput)?;
+        let lock = open_at(&self.directory, &name, libc::O_RDWR | libc::O_CREAT, 0o600)?;
+        validate_file(&lock, true)?;
+        let identity = Identity::of(&lock)?;
+        if unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
+            let error = std::io::Error::last_os_error();
+            return Err(if error.kind() == std::io::ErrorKind::WouldBlock {
+                Error::DispatchBusy
+            } else {
+                error.into()
+            });
+        }
+        let guard = WorkspaceLifecycleGuard {
+            gate: self,
+            lock,
+            name,
+            identity,
+        };
+        guard.validate()?;
+        Ok(guard)
+    }
+
+    fn acquire_with_timeout(&self, timeout: Duration) -> Result<DispatchGuard<'_>> {
+        self.verify()?;
+        // A fresh descriptor for EVERY acquisition is essential: dup/try_clone
+        // shares an open-file description and can defeat same-process exclusion.
+        let lock = open_at(&self.directory, &self.lock_name, libc::O_RDWR, 0)?;
+        validate_file(&lock, true)?;
+        if Identity::of(&lock)? != self.lock_identity {
+            return Err(Error::DispatchIdentityChanged);
+        }
+        let deadline = Instant::now() + timeout;
+        loop {
+            if unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0 {
+                break;
+            }
+            let error = std::io::Error::last_os_error();
+            if error.kind() != std::io::ErrorKind::WouldBlock
+                && error.kind() != std::io::ErrorKind::Interrupted
+            {
+                return Err(error.into());
+            }
+            if Instant::now() >= deadline {
+                return Err(Error::DispatchBusy);
+            }
+            std::thread::sleep(POLL.min(deadline.saturating_duration_since(Instant::now())));
+        }
+        let guard = DispatchGuard {
+            gate: self,
+            lock,
+            _thread_bound: PhantomData,
+        };
+        self.validate(&guard)?;
+        Ok(guard)
+    }
+
+    pub(crate) fn validate(&self, guard: &DispatchGuard<'_>) -> Result<()> {
+        if !std::ptr::eq(self, guard.gate) || Identity::of(&guard.lock)? != self.lock_identity {
+            return Err(Error::DispatchGuardMismatch);
+        }
+        self.verify()
+    }
+
+    pub(crate) fn verify(&self) -> Result<()> {
+        if fs::canonicalize(&self.database_path)? != self.database_path
+            || Identity::of(&open_dir(
+                self.database_path.parent().ok_or(Error::InvalidInput)?,
+            )?)? != self.parent_identity
+        {
+            return Err(Error::DispatchIdentityChanged);
+        }
+        validate_file(&self.database, false)?;
+        let database = OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_NOFOLLOW | libc::O_CLOEXEC | libc::O_NONBLOCK)
+            .open(&self.database_path)?;
+        validate_file(&database, false)?;
+        if Identity::of(&database)? != self.database_identity {
+            return Err(Error::DispatchIdentityChanged);
+        }
+        validate_directory(&self.directory)?;
+        let directory_name = CString::new(DIRECTORY).expect("static path");
+        let directory = open_at(
+            &self.parent,
+            &directory_name,
+            libc::O_RDONLY | libc::O_DIRECTORY,
+            0,
+        )?;
+        if Identity::of(&directory)? != self.directory_identity {
+            return Err(Error::DispatchIdentityChanged);
+        }
+        let lock = open_at(&self.directory, &self.lock_name, libc::O_RDWR, 0)?;
+        validate_file(&lock, true)?;
+        if Identity::of(&lock)? != self.lock_identity {
+            return Err(Error::DispatchIdentityChanged);
+        }
+        Ok(())
+    }
+}
+impl Drop for DispatchGuard<'_> {
+    fn drop(&mut self) {
+        unsafe { libc::flock(self.lock.as_raw_fd(), libc::LOCK_UN) };
+    }
+}
+fn cstring(value: &OsStr) -> Result<CString> {
+    CString::new(value.as_bytes()).map_err(|_| Error::InvalidInput)
+}
+fn open_dir(path: &Path) -> Result<File> {
+    Ok(OpenOptions::new()
+        .read(true)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_DIRECTORY | libc::O_CLOEXEC)
+        .open(path)?)
+}
+fn open_at(parent: &File, name: &CString, flags: i32, mode: libc::mode_t) -> Result<File> {
+    let fd = unsafe {
+        libc::openat(
+            parent.as_raw_fd(),
+            name.as_ptr(),
+            flags | libc::O_NOFOLLOW | libc::O_CLOEXEC | libc::O_NONBLOCK,
+            libc::c_uint::from(mode),
+        )
+    };
+    if fd < 0 {
+        return Err(std::io::Error::last_os_error().into());
+    }
+    Ok(unsafe { File::from_raw_fd(fd) })
+}
+fn validate_file(file: &File, private: bool) -> Result<()> {
+    let m = file.metadata()?;
+    if !m.is_file()
+        || m.nlink() != 1
+        || m.uid() != unsafe { libc::geteuid() }
+        || (private && m.mode() & 0o777 != 0o600)
+    {
+        return Err(Error::DispatchIdentityChanged);
+    }
+    Ok(())
+}
+fn validate_directory(file: &File) -> Result<()> {
+    let m = file.metadata()?;
+    if !m.is_dir() || m.uid() != unsafe { libc::geteuid() } || m.mode() & 0o777 != 0o700 {
+        return Err(Error::DispatchIdentityChanged);
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+#[path = "dispatch_gate_tests.rs"]
+mod tests;
+
+#[cfg(test)]
+#[path = "workspace_lifecycle_guard_tests.rs"]
+mod workspace_lifecycle_guard_tests;

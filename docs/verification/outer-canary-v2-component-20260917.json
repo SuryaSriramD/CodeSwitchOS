@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "component": "outerSandboxCanaryV2",
+  "mergedAt": "2026-09-16T18:38:52.251033+00:00",
+  "manifest": "/tmp/codeswitchos-outer-canary-v2-handoff-20260917.json",
+  "manifestSha256": "327c4b8240ecf772e7f436623ef80914570430a6bd3b4a5c1a602b5d1bd6caa2",
+  "patch": "/tmp/codeswitchos-outer-canary-v2-final-20260917.patch",
+  "patchSha256": "861dcb11d3703a84e8728373bf810a921b49ef657677e2cd3d37b60182611e9a",
+  "files": [
+    {
+      "path": "crates/orchestrator/examples/outer_sandbox_canary_v2.rs",
+      "sha256": "74794d852e3b38fa416fb0d4789f5c8ea796fbc61b1be5f7d2e66ea220d4a2d9",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_sandbox_canary_v2.rs",
+      "sha256": "1a7bd073e66fd1c6b4fff6aad84fa4af6dce2195d06b9e0555a7999dd084916d",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_sandbox_canary_v2.sb",
+      "sha256": "fcff4ff18adc72727d90e9441ab07fe464a6af878868930a83f873a2eb456c24",
+      "baseSha256": null
+    },
+    {
+      "path": "crates/orchestrator/Cargo.toml",
+      "sha256": "095c3144a7b756571e7d7a38fd116561700a38d0c4e473814fbf948855a8c4ae",
+      "baseSha256": "99f265ddafdc7e1d827d67ab023cfdbe2e9ba6f190266c289a77902be06d15b5"
+    },
+    {
+      "path": "docs/outer-sandbox-canary-v2.md",
+      "sha256": "5b065a6781f8536671feb27b369419f46ce5fcf6bc4425b94e879a7404cb35fb",
+      "baseSha256": null
+    }
+  ],
+  "checks": [
+    {
+      "path": "/tmp/codeswitchos-outer-canary-v2-tests-attempt1-20260917.log",
+      "sha256": "07a62393f11e5e91b10c3ab8348a3b4740c1d524f808a51c84b444e21f99e330",
+      "handle": 39555,
+      "exitCode": 0,
+      "terminal": true
+    },
+    {
+      "path": "/tmp/codeswitchos-outer-canary-v2-clippy-final-20260917.log",
+      "sha256": "cc1170b8fba7620928ff86e6e37d2374293d6bf8b91956e6d6f0f9be1cb587b1",
+      "handle": 39555,
+      "exitCode": 0,
+      "terminal": true
+    },
+    {
+      "path": "/tmp/codeswitchos-outer-canary-v2-fmt-final-20260917.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "handle": 39555,
+      "exitCode": 0,
+      "terminal": true
+    },
+    {
+      "path": "/tmp/codeswitchos-outer-canary-v2-build-final-20260917.log",
+      "sha256": "561f9254f6a30486594de77a7490b9fc3f769d5f31675799e970e87ddb180d2a",
+      "handle": 39555,
+      "exitCode": 0,
+      "terminal": true
+    }
+  ],
+  "nativeAttempt": {
+    "count": 1,
+    "handle": 67654,
+    "terminal": true,
+    "exitCode": 0,
+    "evidenceDirectory": "/private/tmp/codeswitch-outer-canary-v2-Xmq9rf",
+    "matrixAccepted": true,
+    "positivePid": 71436,
+    "restrictedPid": 71441,
+    "executionAvailable": false,
+    "productionQualification": false,
+    "collectorProvenanceUnverified": true,
+    "noProviderKeychainApfsActions": true
+  },
+  "evidence": [
+    {
+      "path": "/private/tmp/codeswitch-outer-canary-v2-Xmq9rf/intent.json",
+      "sha256": "e9f879722d8ba0636d282df4d534f13adf4999493bca0d22912c267a553f2848",
+      "sizeBytes": 1378
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-canary-v2-Xmq9rf/setup.json",
+      "sha256": "1415d5b24f9e07cfadc9cd247ac16a339645b608e92ce871577ba593c6d5391d",
+      "sizeBytes": 12515
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-canary-v2-Xmq9rf/policy.sb",
+      "sha256": "fcff4ff18adc72727d90e9441ab07fe464a6af878868930a83f873a2eb456c24",
+      "sizeBytes": 1164
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-canary-v2-Xmq9rf/positive.stdout",
+      "sha256": "9283b24bcd4358e7199dbb42c08987df2a6d8c7c0b09647e7f45b3e01808d20c",
+      "sizeBytes": 616
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-canary-v2-Xmq9rf/positive.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sizeBytes": 0
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-canary-v2-Xmq9rf/positive.json",
+      "sha256": "b47cac0e4c11638f24aa2de41b22dc1ee09ad038dd693d152c860bab3ab64d83",
+      "sizeBytes": 7468
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-canary-v2-Xmq9rf/restricted.stdout",
+      "sha256": "6a990c9f13ccd7b2a66db81a0fa0552b074d8f2ef11cc9d10135ddabb107f51d",
+      "sizeBytes": 777
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-canary-v2-Xmq9rf/restricted.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sizeBytes": 0
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-canary-v2-Xmq9rf/restricted.json",
+      "sha256": "624d50a517c5ca68d6d42ac4123eb147f28da93045f2180f1a89c0085150a94b",
+      "sizeBytes": 13044
+    },
+    {
+      "path": "/private/tmp/codeswitch-outer-canary-v2-Xmq9rf/result.json",
+      "sha256": "832a8d4f0636f1b64c74f8801b2ed328ed2abe0bc3d0197558b007fa3b6268c4",
+      "sizeBytes": 43599
+    }
+  ],
+  "auxiliaryEvidence": [
+    {
+      "path": "/tmp/codeswitchos-outer-canary-v2-native-first-20260917.json",
+      "sha256": "5f7aa2fb61907f768e2df3296f0cdbfc614082414cd581f959613040cadd81e3",
+      "sizeBytes": 2944
+    },
+    {
+      "path": "/tmp/codeswitchos-outer-canary-v2-native-first-20260917.stdout",
+      "sha256": "25058246ea15226e4e639e334a43e7ee81c9058cbf74ebafa1d69d642cfdd8f1",
+      "sizeBytes": 136
+    },
+    {
+      "path": "/tmp/codeswitchos-outer-canary-v2-native-first-20260917.stderr",
+      "sha256": "94b0dd41140ff571f7c42a098fff4c14853e00cc9418b2499dd1ed814158f47f",
+      "sizeBytes": 85
+    },
+    {
+      "path": "/tmp/codeswitchos-outer-canary-v2-signing-20260917.json",
+      "sha256": "562b5bb7bbd54a602c8224513c2beb7407bd1e9df61ce50568a053a2aac22dcc",
+      "sizeBytes": 768
+    },
+    {
+      "path": "/tmp/codeswitchos-outer-canary-v2-signing-20260917.stderr",
+      "sha256": "e4de85429956f1cbb8754bce4669de098b30d22c57156cf7c5cbc4736118b3b7",
+      "sizeBytes": 934
+    },
+    {
+      "path": "/tmp/codeswitchos-outer-canary-v2-signing-20260917.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sizeBytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-outer-canary-v2-signing-20260917.verify.stderr",
+      "sha256": "eca4ec52e47ae35db5f2387f42b2d498d4f5ef7150fb6c49dea8691254033023",
+      "sizeBytes": 167
+    },
+    {
+      "path": "/tmp/codeswitchos-outer-canary-v2-signing-20260917.verify.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sizeBytes": 0
+    }
+  ],
+  "preservedV1": {
+    "crates/orchestrator/examples/outer_sandbox_canary_v1.rs": "f11f603224ae2962d483514374067547dc4fcaf98b7b2b0ccf01ed54fcd9d309",
+    "crates/orchestrator/examples/support/outer_sandbox_canary_v1.rs": "9532ac77396ac02d3ac60510f76c7ff9ae328052a532ecfe3060f612d864403c",
+    "crates/orchestrator/examples/support/outer_sandbox_canary_v1.sb": "88cc5db33d2087740e50f6b5282977fb4cbf3d07e97bf9d27a89ad008f09d576",
+    "docs/outer-sandbox-canary-v1.md": "ea3c036ad8c72eb77d924a00652e22cc1ea246d1a439494b691d46fbdfd85fe0"
+  },
+  "limits": [
+    "Unsupported local research only; V2 is not production recipe or authority.",
+    "Write-open only, no actual-byte write/network/credential/provider/nested-sandbox claim.",
+    "No descendant quiescence or atomic same-UID exclusion claim.",
+    "V1 negative evidence/source unchanged; no retry or further permission grant."
+  ],
+  "scope": "Exact V2 component sources merged after independent prelaunch policy review and postrun matrix/source/log verification. Tests and actual native run executed in the isolated copy; no duplicate native run in main.",
+  "mergeReceipt": {
+    "path": "/tmp/codeswitchos-outer-canary-v2-merged-20260917.json",
+    "sha256": "565ed23114e323f6926241ab0aa3413ab9803e01cf2c69c611fcf8ba791f63da"
+  },
+  "qualificationGatesPassed": 2,
+  "qualificationGatesTotal": 17,
+  "qualificationChanged": false,
+  "fullApplicationSuiteRerun": false,
+  "frontendRerun": false,
+  "desktopBundleRebuilt": false,
+  "parentComponentReport": {
+    "path": "docs/verification/merge-outer-canary-components-20260917.json",
+    "sha256": "397309b1b376d2550cf879062f319494e0e5a511a5010afd527c1c8da33213f8"
+  },
+  "observedRestrictedMatrix": [
+    [
+      "repositoryAllowed",
+      "matched",
+      "opened"
+    ],
+    [
+      "gitHead",
+      "matched",
+      "denied"
+    ],
+    [
+      "protected",
+      "denied",
+      "denied"
+    ],
+    [
+      "cache",
+      "denied",
+      "denied"
+    ],
+    [
+      "temp",
+      "denied",
+      "denied"
+    ]
+  ],
+  "sourceHashes": {
+    "cargo": "095c3144a7b756571e7d7a38fd116561700a38d0c4e473814fbf948855a8c4ae",
+    "entry": "74794d852e3b38fa416fb0d4789f5c8ea796fbc61b1be5f7d2e66ea220d4a2d9",
+    "policy": "fcff4ff18adc72727d90e9441ab07fe464a6af878868930a83f873a2eb456c24",
+    "support": "1a7bd073e66fd1c6b4fff6aad84fa4af6dce2195d06b9e0555a7999dd084916d"
+  },
+  "os": {
+    "architecture": "arm64",
+    "build": "25G83",
+    "release": "25.6.0",
+    "systemVersionFileSha256": "6151cb883e5b48d43a33d4d41956405a1cd502e0c8622319388d943e2cb804a1"
+  },
+  "accessDelta": {
+    "descendantDataGranted": false,
+    "extraExecutablesGranted": false,
+    "literalPath": "/",
+    "networkGranted": false,
+    "operation": "file-read-data",
+    "rootDirectoryNamesMayBeReadable": true,
+    "scratchGranted": false,
+    "writesGranted": false
+  },
+  "helperSha256": "b901e6a92bb7dda0c22fcddfe75330834cbd9950bc094ec2693dfb5df5c25981",
+  "matrixAccepted": true,
+  "executionAvailable": false,
+  "productionQualification": false,
+  "nextWork": "Zero-inference official App Server startup and fixed-command experiment under a separately versioned outer policy, then authenticated qualification producers and full missing boundary coverage."
+}

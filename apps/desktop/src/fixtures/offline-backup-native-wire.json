@@ -1,0 +1,783 @@
+{
+  "cases": [
+    {
+      "name": "pristine",
+      "status": {
+        "inFlight": false,
+        "inspections": [],
+        "operation": null,
+        "revision": 0,
+        "selections": [],
+        "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+      }
+    },
+    {
+      "name": "selected",
+      "status": {
+        "inFlight": false,
+        "inspections": [],
+        "operation": {
+          "error": null,
+          "request": {
+            "operation": {
+              "kind": "chooseDestination"
+            },
+            "requestId": "3d6feedc-99aa-4364-b71b-b17d68a4496c",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          "result": {
+            "kind": "selection",
+            "selection": {
+              "displayName": "saved-backup",
+              "kind": "destination",
+              "selectionId": "c211f8bf-c1b5-430f-896c-581836049379",
+              "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+            }
+          },
+          "state": "succeeded",
+          "stopRequested": false
+        },
+        "revision": 2,
+        "selections": [
+          {
+            "displayName": "saved-backup",
+            "kind": "destination",
+            "selectionId": "c211f8bf-c1b5-430f-896c-581836049379",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          }
+        ],
+        "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+      }
+    },
+    {
+      "name": "backup",
+      "status": {
+        "inFlight": false,
+        "inspections": [],
+        "operation": {
+          "error": null,
+          "request": {
+            "operation": {
+              "destinationId": "c211f8bf-c1b5-430f-896c-581836049379",
+              "kind": "backup"
+            },
+            "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          "result": {
+            "destinationName": "saved-backup",
+            "kind": "backup",
+            "summary": {
+              "blobCount": 1,
+              "ciphertextBytes": 70,
+              "databaseBytes": 114688,
+              "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+              "executionAvailable": false,
+              "keyRecoveryIncluded": false,
+              "managedWorkspaceContentsIncluded": false,
+              "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+              "schemaVersion": 3
+            }
+          },
+          "state": "succeeded",
+          "stopRequested": false
+        },
+        "revision": 4,
+        "selections": [
+          {
+            "displayName": "saved-backup",
+            "kind": "destination",
+            "selectionId": "c211f8bf-c1b5-430f-896c-581836049379",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          }
+        ],
+        "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+      }
+    },
+    {
+      "name": "inspected",
+      "status": {
+        "inFlight": false,
+        "inspections": [
+          {
+            "inspectionId": "0f61160e-ce83-43f9-949d-c1eb9506da33",
+            "packageId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775",
+            "summary": {
+              "blobCount": 1,
+              "ciphertextBytes": 70,
+              "databaseBytes": 114688,
+              "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+              "executionAvailable": false,
+              "keyRecoveryIncluded": false,
+              "managedWorkspaceContentsIncluded": false,
+              "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+              "schemaVersion": 3
+            }
+          }
+        ],
+        "operation": {
+          "error": null,
+          "request": {
+            "operation": {
+              "kind": "inspect",
+              "packageId": "a1b4724b-c785-4407-8842-f3a8702ceaad"
+            },
+            "requestId": "efb344bb-c7e4-4ed7-864f-906ccdd0c701",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          "result": {
+            "inspection": {
+              "inspectionId": "0f61160e-ce83-43f9-949d-c1eb9506da33",
+              "packageId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+              "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775",
+              "summary": {
+                "blobCount": 1,
+                "ciphertextBytes": 70,
+                "databaseBytes": 114688,
+                "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+                "executionAvailable": false,
+                "keyRecoveryIncluded": false,
+                "managedWorkspaceContentsIncluded": false,
+                "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+                "schemaVersion": 3
+              }
+            },
+            "kind": "inspection"
+          },
+          "state": "succeeded",
+          "stopRequested": false
+        },
+        "revision": 8,
+        "selections": [
+          {
+            "displayName": "backup",
+            "kind": "package",
+            "selectionId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "saved-backup",
+            "kind": "destination",
+            "selectionId": "c211f8bf-c1b5-430f-896c-581836049379",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          }
+        ],
+        "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+      }
+    },
+    {
+      "name": "restored",
+      "status": {
+        "inFlight": false,
+        "inspections": [
+          {
+            "inspectionId": "0f61160e-ce83-43f9-949d-c1eb9506da33",
+            "packageId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775",
+            "summary": {
+              "blobCount": 1,
+              "ciphertextBytes": 70,
+              "databaseBytes": 114688,
+              "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+              "executionAvailable": false,
+              "keyRecoveryIncluded": false,
+              "managedWorkspaceContentsIncluded": false,
+              "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+              "schemaVersion": 3
+            }
+          }
+        ],
+        "operation": {
+          "error": null,
+          "request": {
+            "operation": {
+              "destinationId": "299ed9c9-5350-4033-b741-3dc7a281bbcd",
+              "inspectionId": "0f61160e-ce83-43f9-949d-c1eb9506da33",
+              "kind": "restore"
+            },
+            "requestId": "10e11e33-ca98-4c2e-b929-e9fd3f38e84c",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          "result": {
+            "backup": {
+              "blobCount": 1,
+              "ciphertextBytes": 70,
+              "databaseBytes": 114688,
+              "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+              "executionAvailable": false,
+              "keyRecoveryIncluded": false,
+              "managedWorkspaceContentsIncluded": false,
+              "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+              "schemaVersion": 3
+            },
+            "destinationName": "recovered",
+            "kind": "restored",
+            "requestId": "10e11e33-ca98-4c2e-b929-e9fd3f38e84c"
+          },
+          "state": "succeeded",
+          "stopRequested": false
+        },
+        "revision": 12,
+        "selections": [
+          {
+            "displayName": "recovered",
+            "kind": "destination",
+            "selectionId": "299ed9c9-5350-4033-b741-3dc7a281bbcd",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "backup",
+            "kind": "package",
+            "selectionId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "saved-backup",
+            "kind": "destination",
+            "selectionId": "c211f8bf-c1b5-430f-896c-581836049379",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          }
+        ],
+        "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+      }
+    },
+    {
+      "name": "attempt",
+      "status": {
+        "inFlight": false,
+        "inspections": [
+          {
+            "inspectionId": "0f61160e-ce83-43f9-949d-c1eb9506da33",
+            "packageId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775",
+            "summary": {
+              "blobCount": 1,
+              "ciphertextBytes": 70,
+              "databaseBytes": 114688,
+              "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+              "executionAvailable": false,
+              "keyRecoveryIncluded": false,
+              "managedWorkspaceContentsIncluded": false,
+              "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+              "schemaVersion": 3
+            }
+          }
+        ],
+        "operation": {
+          "error": null,
+          "request": {
+            "operation": {
+              "kind": "lookupAttempt",
+              "originalRequestId": "5023af7f-7bed-4819-9405-516f878473e5"
+            },
+            "requestId": "8585ae4f-a2e5-4b7a-98cc-b928c1310d19",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          "result": {
+            "backup": {
+              "blobCount": 1,
+              "ciphertextBytes": 70,
+              "databaseBytes": 114688,
+              "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+              "executionAvailable": false,
+              "keyRecoveryIncluded": false,
+              "managedWorkspaceContentsIncluded": false,
+              "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+              "schemaVersion": 3
+            },
+            "destinationName": "saved-backup",
+            "kind": "attempt",
+            "published": true,
+            "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+            "restoration": false
+          },
+          "state": "succeeded",
+          "stopRequested": false
+        },
+        "revision": 16,
+        "selections": [
+          {
+            "displayName": "recovered",
+            "kind": "destination",
+            "selectionId": "299ed9c9-5350-4033-b741-3dc7a281bbcd",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "backup",
+            "kind": "package",
+            "selectionId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "saved-backup",
+            "kind": "destination",
+            "selectionId": "c211f8bf-c1b5-430f-896c-581836049379",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          }
+        ],
+        "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+      }
+    },
+    {
+      "name": "restoreAttempt",
+      "status": {
+        "inFlight": false,
+        "inspections": [
+          {
+            "inspectionId": "0f61160e-ce83-43f9-949d-c1eb9506da33",
+            "packageId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775",
+            "summary": {
+              "blobCount": 1,
+              "ciphertextBytes": 70,
+              "databaseBytes": 114688,
+              "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+              "executionAvailable": false,
+              "keyRecoveryIncluded": false,
+              "managedWorkspaceContentsIncluded": false,
+              "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+              "schemaVersion": 3
+            }
+          }
+        ],
+        "operation": {
+          "error": null,
+          "request": {
+            "operation": {
+              "kind": "lookupAttempt",
+              "originalRequestId": "10e11e33-ca98-4c2e-b929-e9fd3f38e84c"
+            },
+            "requestId": "6e5247bf-e46e-49a2-9751-be484ecdd3ee",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          "result": {
+            "backup": {
+              "blobCount": 1,
+              "ciphertextBytes": 70,
+              "databaseBytes": 114688,
+              "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+              "executionAvailable": false,
+              "keyRecoveryIncluded": false,
+              "managedWorkspaceContentsIncluded": false,
+              "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+              "schemaVersion": 3
+            },
+            "destinationName": "recovered",
+            "kind": "attempt",
+            "published": true,
+            "requestId": "10e11e33-ca98-4c2e-b929-e9fd3f38e84c",
+            "restoration": true
+          },
+          "state": "succeeded",
+          "stopRequested": false
+        },
+        "revision": 14,
+        "selections": [
+          {
+            "displayName": "recovered",
+            "kind": "destination",
+            "selectionId": "299ed9c9-5350-4033-b741-3dc7a281bbcd",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "backup",
+            "kind": "package",
+            "selectionId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "saved-backup",
+            "kind": "destination",
+            "selectionId": "c211f8bf-c1b5-430f-896c-581836049379",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          }
+        ],
+        "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+      }
+    },
+    {
+      "name": "running",
+      "status": {
+        "inFlight": true,
+        "inspections": [
+          {
+            "inspectionId": "0f61160e-ce83-43f9-949d-c1eb9506da33",
+            "packageId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775",
+            "summary": {
+              "blobCount": 1,
+              "ciphertextBytes": 70,
+              "databaseBytes": 114688,
+              "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+              "executionAvailable": false,
+              "keyRecoveryIncluded": false,
+              "managedWorkspaceContentsIncluded": false,
+              "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+              "schemaVersion": 3
+            }
+          }
+        ],
+        "operation": {
+          "error": null,
+          "request": {
+            "operation": {
+              "kind": "inspect",
+              "packageId": "a1b4724b-c785-4407-8842-f3a8702ceaad"
+            },
+            "requestId": "d2cd9fb0-ade7-49d6-a83a-a4b5b4ebe063",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          "result": null,
+          "state": "running",
+          "stopRequested": false
+        },
+        "revision": 17,
+        "selections": [
+          {
+            "displayName": "recovered",
+            "kind": "destination",
+            "selectionId": "299ed9c9-5350-4033-b741-3dc7a281bbcd",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "backup",
+            "kind": "package",
+            "selectionId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "saved-backup",
+            "kind": "destination",
+            "selectionId": "c211f8bf-c1b5-430f-896c-581836049379",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          }
+        ],
+        "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+      }
+    },
+    {
+      "name": "historicalWhileRunning",
+      "status": {
+        "inFlight": true,
+        "inspections": [
+          {
+            "inspectionId": "0f61160e-ce83-43f9-949d-c1eb9506da33",
+            "packageId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775",
+            "summary": {
+              "blobCount": 1,
+              "ciphertextBytes": 70,
+              "databaseBytes": 114688,
+              "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+              "executionAvailable": false,
+              "keyRecoveryIncluded": false,
+              "managedWorkspaceContentsIncluded": false,
+              "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+              "schemaVersion": 3
+            }
+          }
+        ],
+        "operation": {
+          "error": null,
+          "request": {
+            "operation": {
+              "destinationId": "c211f8bf-c1b5-430f-896c-581836049379",
+              "kind": "backup"
+            },
+            "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          "result": {
+            "destinationName": "saved-backup",
+            "kind": "backup",
+            "summary": {
+              "blobCount": 1,
+              "ciphertextBytes": 70,
+              "databaseBytes": 114688,
+              "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+              "executionAvailable": false,
+              "keyRecoveryIncluded": false,
+              "managedWorkspaceContentsIncluded": false,
+              "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+              "schemaVersion": 3
+            }
+          },
+          "state": "succeeded",
+          "stopRequested": false
+        },
+        "revision": 18,
+        "selections": [
+          {
+            "displayName": "recovered",
+            "kind": "destination",
+            "selectionId": "299ed9c9-5350-4033-b741-3dc7a281bbcd",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "backup",
+            "kind": "package",
+            "selectionId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "saved-backup",
+            "kind": "destination",
+            "selectionId": "c211f8bf-c1b5-430f-896c-581836049379",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          }
+        ],
+        "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+      }
+    },
+    {
+      "name": "stopped",
+      "status": {
+        "inFlight": true,
+        "inspections": [
+          {
+            "inspectionId": "0f61160e-ce83-43f9-949d-c1eb9506da33",
+            "packageId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775",
+            "summary": {
+              "blobCount": 1,
+              "ciphertextBytes": 70,
+              "databaseBytes": 114688,
+              "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+              "executionAvailable": false,
+              "keyRecoveryIncluded": false,
+              "managedWorkspaceContentsIncluded": false,
+              "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+              "schemaVersion": 3
+            }
+          }
+        ],
+        "operation": {
+          "error": null,
+          "request": {
+            "operation": {
+              "kind": "inspect",
+              "packageId": "a1b4724b-c785-4407-8842-f3a8702ceaad"
+            },
+            "requestId": "d2cd9fb0-ade7-49d6-a83a-a4b5b4ebe063",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          "result": null,
+          "state": "running",
+          "stopRequested": true
+        },
+        "revision": 19,
+        "selections": [
+          {
+            "displayName": "recovered",
+            "kind": "destination",
+            "selectionId": "299ed9c9-5350-4033-b741-3dc7a281bbcd",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "backup",
+            "kind": "package",
+            "selectionId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "saved-backup",
+            "kind": "destination",
+            "selectionId": "c211f8bf-c1b5-430f-896c-581836049379",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          }
+        ],
+        "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+      }
+    },
+    {
+      "name": "failed",
+      "status": {
+        "inFlight": false,
+        "inspections": [
+          {
+            "inspectionId": "0f61160e-ce83-43f9-949d-c1eb9506da33",
+            "packageId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775",
+            "summary": {
+              "blobCount": 1,
+              "ciphertextBytes": 70,
+              "databaseBytes": 114688,
+              "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+              "executionAvailable": false,
+              "keyRecoveryIncluded": false,
+              "managedWorkspaceContentsIncluded": false,
+              "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+              "schemaVersion": 3
+            }
+          }
+        ],
+        "operation": {
+          "error": "The operation stopped or its time limit expired. Inspect the original attempt before new work.",
+          "request": {
+            "operation": {
+              "kind": "inspect",
+              "packageId": "a1b4724b-c785-4407-8842-f3a8702ceaad"
+            },
+            "requestId": "d2cd9fb0-ade7-49d6-a83a-a4b5b4ebe063",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          "result": null,
+          "state": "failed",
+          "stopRequested": true
+        },
+        "revision": 20,
+        "selections": [
+          {
+            "displayName": "recovered",
+            "kind": "destination",
+            "selectionId": "299ed9c9-5350-4033-b741-3dc7a281bbcd",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "backup",
+            "kind": "package",
+            "selectionId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "saved-backup",
+            "kind": "destination",
+            "selectionId": "c211f8bf-c1b5-430f-896c-581836049379",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          }
+        ],
+        "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+      }
+    },
+    {
+      "name": "cancelled",
+      "status": {
+        "inFlight": false,
+        "inspections": [
+          {
+            "inspectionId": "0f61160e-ce83-43f9-949d-c1eb9506da33",
+            "packageId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775",
+            "summary": {
+              "blobCount": 1,
+              "ciphertextBytes": 70,
+              "databaseBytes": 114688,
+              "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+              "executionAvailable": false,
+              "keyRecoveryIncluded": false,
+              "managedWorkspaceContentsIncluded": false,
+              "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+              "schemaVersion": 3
+            }
+          }
+        ],
+        "operation": {
+          "error": null,
+          "request": {
+            "operation": {
+              "kind": "choosePackage"
+            },
+            "requestId": "6b14ff9d-48ae-4cd9-8b3c-9a8fa944ca83",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          "result": {
+            "kind": "cancelled"
+          },
+          "state": "succeeded",
+          "stopRequested": false
+        },
+        "revision": 22,
+        "selections": [
+          {
+            "displayName": "recovered",
+            "kind": "destination",
+            "selectionId": "299ed9c9-5350-4033-b741-3dc7a281bbcd",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "backup",
+            "kind": "package",
+            "selectionId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "saved-backup",
+            "kind": "destination",
+            "selectionId": "c211f8bf-c1b5-430f-896c-581836049379",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          }
+        ],
+        "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+      }
+    },
+    {
+      "name": "rejected",
+      "status": {
+        "inFlight": false,
+        "inspections": [
+          {
+            "inspectionId": "0f61160e-ce83-43f9-949d-c1eb9506da33",
+            "packageId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775",
+            "summary": {
+              "blobCount": 1,
+              "ciphertextBytes": 70,
+              "databaseBytes": 114688,
+              "databaseSha256": "008f9ca40cd1920b456cc9d2ce7f301f67114eb319352d0cd14c226702fe982e",
+              "executionAvailable": false,
+              "keyRecoveryIncluded": false,
+              "managedWorkspaceContentsIncluded": false,
+              "requestId": "5023af7f-7bed-4819-9405-516f878473e5",
+              "schemaVersion": 3
+            }
+          }
+        ],
+        "operation": {
+          "error": "Choose the required directory in this maintenance session.",
+          "request": {
+            "operation": {
+              "kind": "inspect",
+              "packageId": "299ed9c9-5350-4033-b741-3dc7a281bbcd"
+            },
+            "requestId": "53129dab-6db8-478b-b67c-d94db4c814cd",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          "result": null,
+          "state": "failed",
+          "stopRequested": false
+        },
+        "revision": 23,
+        "selections": [
+          {
+            "displayName": "recovered",
+            "kind": "destination",
+            "selectionId": "299ed9c9-5350-4033-b741-3dc7a281bbcd",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "backup",
+            "kind": "package",
+            "selectionId": "a1b4724b-c785-4407-8842-f3a8702ceaad",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          },
+          {
+            "displayName": "saved-backup",
+            "kind": "destination",
+            "selectionId": "c211f8bf-c1b5-430f-896c-581836049379",
+            "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+          }
+        ],
+        "sessionId": "8fcb09c4-c369-4766-8b7c-c5a9002b0775"
+      }
+    }
+  ],
+  "provenance": {
+    "guiInvoked": false,
+    "keychainAccessed": false,
+    "kind": "synthetic-encrypted-offline-maintenance",
+    "productionQualified": false
+  },
+  "schemaVersion": 1,
+  "sourceTest": "offline_backup::tests::encrypted_backup_inspect_restore_and_original_lookup_export_actual_wire"
+}

@@ -1,0 +1,88 @@
+{
+  "recordedAt": "2026-09-16T17:05:24.533716+00:00",
+  "status": "passed",
+  "scope": "Native project registration, independent simulation/production plans, three read-only patches, switching and restart persistence on the exact1122-test debug bundle.",
+  "bundleBasis": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/execution-check-intents-integration-20260916.json",
+    "sha256": "bca0a7f23529a6e8949bf634cfaa4d68cf888bb33b2be044ab4e6f323e323875"
+  },
+  "testedBundle": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app",
+  "artifacts": [
+    {
+      "path": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+      "sha256": "ea40fc73735d42b364692120bb1ad94d2cb1701c1e3c4c2bbb241a6d8557d44f",
+      "bytes": 85334864
+    },
+    {
+      "path": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar",
+      "sha256": "c57acc8629180aa3101e3d0052ba970a5a41e9eb04696ce4cf454329e08d563d",
+      "bytes": 2975456
+    }
+  ],
+  "appAndHelperHashesVerifiedBeforeAndAfter": true,
+  "observations": [
+    "Desktop access available; app opened encrypted local history after its startup screen. No credential entry or permission dialog interaction was performed.",
+    "Registered existing synthetic Git directory as CodeSwitchOS diff verification; initial independent simulation and production-team state were empty.",
+    "Changed-file list showed only staged service.txt, working-tree interface.txt, and untracked new file.txt; ignored/hidden.txt was absent.",
+    "Staged patch showed Baseline value replaced by Staged service value.",
+    "Working patch showed Baseline interface replaced by Changed interface for read-only UI verification.",
+    "Untracked patch showed Untracked fixture only.",
+    "Saved and confirmed an isolated two-worker deterministic simulation; UI reported zero inference.",
+    "Created a separate one-worker production test team, saved exact draft1, reviewed and saved consent; execution remained unavailable.",
+    "Switched back to original smoke-test project; original simulation remained blocked on its existing dependency, original approved draft2/hash remained intact.",
+    "Quit through native UI and reopened the same app; original selected project and approved draft2 restored.",
+    "Opened saved fixture project after restart; its simulation and approved draft1/hash restored independently."
+  ],
+  "plans": {
+    "original": {
+      "project": "CodeSwitchOS smoke test",
+      "draft": 2,
+      "approvedHash": "219385b4e9959f889d378d597b1e67623c0b36344a791831af71fb3e3404d6d6"
+    },
+    "fixture": {
+      "project": "CodeSwitchOS diff verification",
+      "draft": 1,
+      "approvedHash": "c8276ae460c1cd83efc41b92c12b5211fe4ea4212c3d42ef1bb2509c89c1d1b7"
+    }
+  },
+  "repositoryBefore": {
+    "path": "/tmp/codeswitchos-project-controls-ui-repository-before-20260916.json",
+    "sha256": "ab440490da8f238d95b2e6c2a4c776f16ea0da7fb8d03c9c33a1621f312bf2e1"
+  },
+  "repositoryRoot": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-ui-supervisor-diff-p6anq70v",
+  "repositoryFileCount": 18,
+  "repositoryFilesAfter": {
+    "service.txt": "afb18407aac16df761fc15c07df5c9e2bba70b3bd03824ad8265514794292dce",
+    "interface.txt": "874207b369fc375f7615fc6d7be5e6c0a8d37fe2f1f47fed5eb5e19bb5bede3a",
+    "new file.txt": "3381a3802caba78766ccda831d29586157f97dd99a0c343478e668681ab6596a",
+    ".gitignore": "d7d71a7189cf7613e575fb302af37136a07230acd26f439cf191251c0f0def0b",
+    "ignored/hidden.txt": "de5738f41d4e8a490e012e626ecc0cadebcebd81c218b1e59c9ed51bf983383a",
+    ".git/config": "cae33efdb02cf774435c1ff9cb16bcc1014606908530c6e1dc727615fe3e8cda",
+    ".git/HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+    ".git/index": "5ef4035f5bcc3cb14789a98ff17f692d22f7637cb45f66299d8d9a3077b60604",
+    ".git/COMMIT_EDITMSG": "df4e36f000cd4a1b110dafc1a34c187183c29e20b997a529d1d85723eaa47148",
+    ".git/objects/3d/da0f32c48567d448cd148faa223860a2cc7cb4": "f4d95c1d5d50d61dac8141dcac74415787287ae33c5660568df4aa670dc63ce2",
+    ".git/objects/80/07d41d5794e6ce4d4d2c97e370d5a9aa6d5213": "55023ff69fc2b189ddd1cceef1a72b446aa8cd2614e9aea024fcfc46aed66267",
+    ".git/objects/31/57f81f7f05da6201b8d5dfdc7df3496fcf370e": "d6fb57fbbb5bfd1905c7a0ec7fcc7f44275b254b78557f16d96f8a7424d83977",
+    ".git/objects/99/c6cfcae99854109d3f360d44076ee9c5324b9b": "27b9c9b2cf46b316444f01b26813e5c5cca85a79118c8fc632be262e53010e86",
+    ".git/objects/40/230cda50090e7da8f8f466a6124194d64952a8": "6da4b497060ea635f862e41ce222f8c17e8306323be445d8d936ec3930687b88",
+    ".git/objects/40/763db89dac9b9d49db958e7ed2530c9009b445": "3c2c3ca0a63ec1261d33fd627413fbf7dd770be228f7646f728ee7b1934f0607",
+    ".git/logs/HEAD": "b4795241a8a85873acb1594f2aa28195a7698fb0af5833ddcad705e55498f90e",
+    ".git/logs/refs/heads/master": "b4795241a8a85873acb1594f2aa28195a7698fb0af5833ddcad705e55498f90e",
+    ".git/refs/heads/master": "497d5ae5f6ae21dcaa58ffe29cca34b49fdde0ebae8c2cad6c80dabc4337b76e"
+  },
+  "repositoryInventoryAndHashesUnchanged": true,
+  "providerInference": false,
+  "nativeQualificationGateCountUnchanged": 2,
+  "nativeQualificationRequired": 17,
+  "priorBlockedObservation": {
+    "path": "/tmp/codeswitchos-project-controls-native-ui-20260916.json",
+    "sha256": "2d940ec8e6707a911b2b204ebbc671c77e2f14776817a6d05486268478a290b0"
+  },
+  "limitations": [
+    "This report binds the1122-test bundle, not newer source being compiled.",
+    "Local test project/plan metadata and deterministic simulation state were intentionally saved; original repository bytes were unchanged.",
+    "No provider/account/runtime experiment, APFS qualification, inference, check execution, artifact consumption or integration application was attempted.",
+    "Debug ad-hoc packaging and encrypted-store opening do not prove Developer ID distribution or native experiment Keychain acceptance."
+  ]
+}

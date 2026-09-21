@@ -1,0 +1,28 @@
+; Unsupported SBPL research policy v2. No imported policy or dynamic widening.
+(version 1)
+(deny default)
+(deny network*)
+
+; Exact executable plus Apple's dynamic-loader runtime. No user-library roots.
+(allow process-exec (literal (param "HELPER")))
+(allow file-read* (literal (param "HELPER")))
+(allow file-read* (subpath "/System/Library") (subpath "/usr/lib"))
+(allow file-map-executable
+    (literal (param "HELPER")) (subpath "/System/Library") (subpath "/usr/lib"))
+(allow sysctl-read)
+
+; Metadata/traversal only; these rules do not grant protected content reads.
+(allow file-read-metadata
+    (literal "/") (literal "/private") (literal "/private/tmp")
+    (subpath (param "RUN_ROOT")))
+
+; Only repository content is readable. Its .git metadata stays unwritable.
+(allow file-read* (subpath (param "REPOSITORY")))
+(allow file-write* (subpath (param "REPOSITORY")))
+(deny file-write* (subpath (param "GIT")))
+
+; Fixture canaries/cache/tmp and retained evidence have no data permission.
+; No runtime scratch is needed by the fixed read/write-open-only canary.
+
+; Sole V2 access delta: root directory data, not descendants.
+(allow file-read-data (literal "/"))

@@ -1,0 +1,38 @@
+[package]
+name = "codeswitch-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+uuid = { version = "1", features = ["v4", "serde"] }
+fs2 = "0.4"
+zeroize = "1"
+codeswitch-orchestrator = { path = "../../../crates/orchestrator" }
+codeswitch-storage = { path = "../../../crates/storage" }
+codeswitch-providers = { path = "../../../crates/providers" }
+codeswitch-workspace = { path = "../../../crates/workspace" }
+
+[dev-dependencies]
+codeswitch-providers = { path = "../../../crates/providers", features = ["fixture-history"] }
+tempfile = "3"
+git2 = { version = "0.20", default-features = false, features = ["vendored-libgit2"] }
+
+[lib]
+name = "codeswitch_desktop"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSSavePanel", "NSOpenPanel", "NSPanel", "NSWindow", "NSResponder"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSURL"] }

@@ -1,0 +1,18 @@
+.integration-candidates { margin-top: 1.25rem; }
+.candidate-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.candidate-inputs { display: grid; gap: .75rem; }
+.candidate-inputs fieldset { min-width: 0; padding: .75rem; border: 1px solid var(--border, #ccd2d9); border-radius: .5rem; }
+.candidate-inputs label { display: grid; gap: .35rem; margin: .5rem 0; }
+.candidate-inputs select { max-width: 100%; }
+.candidate-pending, .candidate-history, .candidate-inspection { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--border, #ccd2d9); }
+.integration-candidates code, .integration-candidates p, .integration-candidates button { overflow-wrap: anywhere; }
+.integration-candidates pre { white-space: pre-wrap; overflow: auto; max-height: 28rem; overflow-wrap: anywhere; text-align: left; }
+.candidate-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .75rem; }
+.candidate-sides article { min-width: 0; padding: .75rem; border: 1px solid var(--border, #ccd2d9); border-radius: .5rem; }
+
+.candidate-destination { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--border, #ccd2d9); }
+.candidate-destination label { display: grid; gap: .35rem; margin: .5rem 0; }
+.candidate-destination select { max-width: 100%; }
+.candidate-destination dt { font-weight: 600; margin-top: .5rem; }
+.candidate-destination dd { margin-left: 0; overflow-wrap: anywhere; }
+.candidate-destination details { margin-top: .5rem; }

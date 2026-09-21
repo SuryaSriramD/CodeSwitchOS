@@ -1,0 +1,290 @@
+{
+  "scope": "managed_native_worker_delivery_recovery_plan_ui_and_responsive_startup",
+  "recorded_at": "2026-09-15T20:38:05.829508+00:00",
+  "observed_local_date": "2026-09-16",
+  "timezone": "Asia/Kolkata",
+  "checks": [
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target node scripts/native.mjs cargo test --workspace --all-features --exclude codeswitch-desktop",
+      "result": "passed",
+      "passed": 334,
+      "ignored": 5,
+      "by_crate": {
+        "orchestrator": {
+          "passed": 188,
+          "failed": 0,
+          "ignored": 1
+        },
+        "providers": {
+          "passed": 55,
+          "failed": 0,
+          "ignored": 0
+        },
+        "runner": {
+          "passed": 38,
+          "failed": 0,
+          "ignored": 1
+        },
+        "storage": {
+          "passed": 37,
+          "failed": 0,
+          "ignored": 1
+        },
+        "workspace": {
+          "passed": 16,
+          "failed": 0,
+          "ignored": 2
+        }
+      },
+      "suites": [
+        {
+          "crate": "orchestrator",
+          "suite": "unittests src/lib.rs",
+          "passed": 28,
+          "ignored": 0
+        },
+        {
+          "crate": "orchestrator",
+          "suite": "tests/admission.rs",
+          "passed": 38,
+          "ignored": 0
+        },
+        {
+          "crate": "orchestrator",
+          "suite": "tests/connections.rs",
+          "passed": 6,
+          "ignored": 0
+        },
+        {
+          "crate": "orchestrator",
+          "suite": "tests/context.rs",
+          "passed": 8,
+          "ignored": 0
+        },
+        {
+          "crate": "orchestrator",
+          "suite": "tests/context_delivery.rs",
+          "passed": 15,
+          "ignored": 0
+        },
+        {
+          "crate": "orchestrator",
+          "suite": "tests/coordination.rs",
+          "passed": 6,
+          "ignored": 0
+        },
+        {
+          "crate": "orchestrator",
+          "suite": "tests/execution.rs",
+          "passed": 10,
+          "ignored": 0
+        },
+        {
+          "crate": "orchestrator",
+          "suite": "tests/managed_workspace.rs",
+          "passed": 10,
+          "ignored": 1
+        },
+        {
+          "crate": "orchestrator",
+          "suite": "tests/native_transport.rs",
+          "passed": 8,
+          "ignored": 0
+        },
+        {
+          "crate": "orchestrator",
+          "suite": "tests/persistence.rs",
+          "passed": 6,
+          "ignored": 0
+        },
+        {
+          "crate": "orchestrator",
+          "suite": "tests/plans.rs",
+          "passed": 19,
+          "ignored": 0
+        },
+        {
+          "crate": "orchestrator",
+          "suite": "tests/supervisor_context_delivery.rs",
+          "passed": 9,
+          "ignored": 0
+        },
+        {
+          "crate": "orchestrator",
+          "suite": "tests/supervisor_execution.rs",
+          "passed": 11,
+          "ignored": 0
+        },
+        {
+          "crate": "orchestrator",
+          "suite": "tests/workspace_storage.rs",
+          "passed": 13,
+          "ignored": 0
+        },
+        {
+          "crate": "providers",
+          "suite": "unittests src/lib.rs",
+          "passed": 38,
+          "ignored": 0
+        },
+        {
+          "crate": "providers",
+          "suite": "tests/sessions.rs",
+          "passed": 17,
+          "ignored": 0
+        },
+        {
+          "crate": "runner",
+          "suite": "unittests src/lib.rs",
+          "passed": 2,
+          "ignored": 0
+        },
+        {
+          "crate": "runner",
+          "suite": "tests/anchored.rs",
+          "passed": 5,
+          "ignored": 0
+        },
+        {
+          "crate": "runner",
+          "suite": "tests/client.rs",
+          "passed": 13,
+          "ignored": 0
+        },
+        {
+          "crate": "runner",
+          "suite": "tests/duplex.rs",
+          "passed": 5,
+          "ignored": 0
+        },
+        {
+          "crate": "runner",
+          "suite": "tests/watchdog.rs",
+          "passed": 13,
+          "ignored": 1
+        },
+        {
+          "crate": "storage",
+          "suite": "unittests src/lib.rs",
+          "passed": 37,
+          "ignored": 1
+        },
+        {
+          "crate": "workspace",
+          "suite": "unittests src/lib.rs",
+          "passed": 16,
+          "ignored": 2
+        },
+        {
+          "crate": "orchestrator",
+          "suite": "doc-tests",
+          "passed": 1,
+          "ignored": 0
+        }
+      ]
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target node scripts/native.mjs cargo test -p codeswitch-desktop --all-features --lib",
+      "result": "passed",
+      "passed": 3,
+      "scope": "synthetic blocked initialization, concurrent retry, failure/retry, ready ownership and panic/error screening"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target node scripts/native.mjs cargo clippy --workspace --all-features --all-targets -- -D warnings",
+      "result": "passed"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target node scripts/native.mjs cargo fmt --all -- --check",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm check",
+      "result": "passed",
+      "frontend_tests_passed": 57,
+      "strict_typescript": true,
+      "production_web_build": true,
+      "evidence_source": "desktop implementation agent final run"
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/tmp/codeswitchos-target pnpm desktop build --debug",
+      "result": "passed",
+      "artifact": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app",
+      "frontend_asset": "index-BbaNuZyN.js",
+      "executable_sha256": "8d43c92cbc582b1370e83dd6ea150765f142a30816ff42e7218a433ff966cdd9"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    }
+  ],
+  "native_observations": [
+    {
+      "name": "old_synchronous_startup",
+      "result": "failed_then_fixed",
+      "evidence": "Native inspection timed out. A process sample of the prior build showed main-thread open_service -> app_key -> SecItemCopyMatching waiting on Security.framework."
+    },
+    {
+      "name": "background_keychain_wait_responsiveness",
+      "result": "passed",
+      "method": "CUA accessibility, screenshot inspection and native process sample",
+      "evidence": "Rebuilt native window displayed Opening your local workspace, Keychain guidance, Startup attempt 1, Coordinator unavailable and 0 inference calls. Clicking Plan review changed the view while waiting. The new process sample placed SecItemCopyMatching on codeswitch-storage-startup; the main thread remained in its event loop."
+    },
+    {
+      "name": "production_plan_create_edit_approve_reopen",
+      "result": "pending_user_keychain_unlock",
+      "evidence": "Store remains locked. No production team or approval was created in this native journey. CUA denies access to com.apple.SecurityAgent; user was asked to handle the system prompt."
+    }
+  ],
+  "recovery_regressions": [
+    "Before/after terminal commit interruption preserves last acknowledged public record and exact historical receipt without duplicate event.",
+    "Input/acceptance/context commit interruptions retain observations and stop further input without replay.",
+    "Actual synthetic child kills its own helper; fault without terminal marks Unknown and retains claimed reservation.",
+    "Exact current-core late Included/Accepted facts preserve Unknown/recovery and reject wrong dispatch/core."
+  ],
+  "native_provider_inference_performed": false,
+  "limitations": [
+    "Backend tests use real SQLCipher, actual helper/OS pipes and synthetic provider/mount qualification; they do not qualify live providers or containment.",
+    "Pending observation batches are memory-only. Fresh-core journal/context reconciliation and edited-workspace recovery remain required.",
+    "Native approval requests still stop the managed bridge; durable user response outbox and native supervisor dispatch are not implemented.",
+    "The complete packaged plan journey awaits Keychain unlock; responsive waiting UI is not proof of encrypted reopen or a performance benchmark.",
+    "Full application crash, coordinated backup, hierarchy budgets, real concurrent workers, integration, handoffs, Skills Hub, learning and distribution gates remain open.",
+    "The historical 1000-trial crash reports are storage-only and were not rerun for this increment."
+  ],
+  "source_sha256": {
+    "apps/desktop/src-tauri/src/lib.rs": "d11bfc52ae185033df061ed0d6a548cadfa5bdfe242a8ad76deac1f5f57bf631",
+    "apps/desktop/src-tauri/src/startup.rs": "8ce05e211569d5bc537495ed4db81f90d1cb4bd813c49deb22a59c43abf043d0",
+    "apps/desktop/src/App.tsx": "ffa085193968ace99ca6f7016bae38df6aeebb5cde6aea3f459ac8c26de07ef7",
+    "apps/desktop/src/App.test.tsx": "2ccf12593ad90d81de79f1e0f669aecee1836ea740aa23b9f3dbc3d5f4a5b56d",
+    "apps/desktop/src/ProductionPlan.tsx": "e18bd1efa757ffb87ff6c903d54cd4f923e5a038e3127c73277a92f70f0d8449",
+    "apps/desktop/src/ProductionPlan.test.tsx": "a2a1ba0860dd3d7cceb95d9be5ce03f6ac8effb875b01f87592ca92f4e722a97",
+    "apps/desktop/src/api.ts": "5ec1cec4186aa00e6e98ed1b9eeaf8c3fdcb919a13f68c197b35c8baa61b7caa",
+    "packages/shared/src/index.ts": "74107fef64b0283a7c77af9535d272b86b2a299e6f62b9a5d29c71363bad9964",
+    "crates/orchestrator/src/admission.rs": "93ef7c11425ff4611fcea31fb7adae659687f5d53d791c3cd31da8508a5ea15c",
+    "crates/orchestrator/src/admission_workspace.rs": "3c3fdaff3909389eb606250861638ef7efc9ec237e827e43d341f1b01bfd4e36",
+    "crates/orchestrator/src/managed_workspace.rs": "107d8140c8ba3b444e8784373c82a89ffe369568a9e056d75d15152b571ee57e",
+    "crates/orchestrator/src/plans.rs": "cd7b6944729b9d29fe965a66e9f1c1e1ddf5f3b97dd0d88ea721ca7ead572654",
+    "crates/orchestrator/src/plan_desktop.rs": "51bb1572b55feba60d01e4a476823bef64ef0878f727c308cb42bcd70f6ddb18",
+    "crates/orchestrator/src/native_dispatch.rs": "2f27ebcc987370ae34f21030d149e9beabb8240de85314f17cde462b2e8b5a44",
+    "crates/orchestrator/src/native_transport.rs": "46b7f3613de91eed8560c0be8b60006b82bb3d29ea56d6e6c989e5b92319406c",
+    "crates/orchestrator/src/context_delivery.rs": "5e1dffb7853018778e195a8a7b641103608c0f7df0fdbab7e71281d312050444",
+    "crates/orchestrator/tests/admission/native_dispatch.rs": "833ff2f83d90d1593be39c1b9a573ba67793c5eb55bc3c618011c7db97a37f0a",
+    "crates/orchestrator/tests/admission/native_dispatch_recovery.rs": "b9f7730a8eb8827afd763df19ff6703f1d9eca2472b24ee8d32877137803398e",
+    "crates/orchestrator/tests/native_transport.rs": "e2c3e21dc447f9fe67f173f08aada344da5c548cf5f4e7ccf4186bf260d69bb0",
+    "crates/orchestrator/tests/fixtures/native_transport_helper.py": "3618a78a44bbf3409d5c6bad82fa8e2e9197ff18ad04d9eab3f2b2ab6a828591",
+    "crates/providers/src/runner.rs": "169e27c621b4fcc06950556b1a11b684395a3457e9359fc2bbb0ee9441c8e500",
+    "crates/runner/src/protocol.rs": "ac236495232241ac7464e2d34f240c113d07f5d96f98b2bb599a4e7ab91370bb",
+    "crates/runner/src/client.rs": "efa2c7c36be97ad43b161e34504a8e58728aa36bad7ea6d52b676020fc8d2bbf",
+    "crates/runner/src/directory.rs": "0d40fbb07e167f44c14c77c014944c8119295432f50592371deac519ef81133d",
+    "crates/runner/src/watchdog.rs": "ea10f375d7f42a4f8723953911e9cb867db481b9271befb849e5b8a3a943ac0b",
+    "crates/runner/tests/anchored.rs": "92e80ff02301a7ea3c9ecc7e314ae1f99e2f067139055d74312ff64ef0c673f9",
+    "crates/storage/src/lib.rs": "d5bc3df28073a4fb3a18d2adcb35fa2e9037aa6b26584d87059adf8dfdc0ac7f",
+    "crates/storage/src/tests.rs": "6b8d3dfd24c5ae9e962b70452f1b7bc9e51f12ba3d38e56587ba4217bc9900df"
+  },
+  "command_log_sha256": {
+    "codeswitchos-backend-tests-20260916.log": "c596b49d698e006dbd4d2469d47c6e4772be230c0b5c5fddd3b60fbd59727da8",
+    "codeswitchos-integrated-clippy-20260916.log": "4114d05d71af6ebbd8c1d0ce5a012a95e07aca1a2e5f447320f1ad0d186cddce",
+    "codeswitchos-native-build-20260916.log": "a375ac93ccd9c6dfc812bd72cee8b07c2de1ab78a2b4f8a48c4ae88fd3d7c875",
+    "codeswitchos-desktop-tests-20260916.log": "59a006475ecc4cc01949fa3034a01c78ae20f785715c7fd35b2c42238f1aa406"
+  },
+  "runner_helper_sha256": "787df1a819ad0f35d0f252a2fa09fd98829cd008b22de8393014d7c06425eae2"
+}

@@ -1,0 +1,202 @@
+use crate::{coordinator, AppSnapshot, Command, Error, EvidenceEvent, Operation, Result};
+use codeswitch_storage::{redact_text, NewEvent, Store};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+
+pub(crate) const PROJECTION_KEY: &str = "desktop.active-project.v1";
+
+#[path = "projects.rs"]
+pub mod projects;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct StoredState {
+    snapshot: AppSnapshot,
+    last_command_digest: String,
+    event_watermark: u64,
+}
+
+pub struct CoordinatorService {
+    pub(crate) store: Store,
+}
+
+impl CoordinatorService {
+    pub fn new(store: Store) -> Self {
+        Self { store }
+    }
+
+    /// Bounded read-only tool history. Stored callbacks cannot become live owners.
+    pub fn tool_approval_history(
+        &self,
+        session: &crate::execution::CoreSession,
+        input: &crate::approval_desktop::ApprovalHistoryInput,
+    ) -> Result<crate::approval_desktop::ApprovalHistoryPage> {
+        crate::approval_desktop::history(&self.store, session, input)
+    }
+
+    /// Call once after acquiring the application lock for a real core startup.
+    /// This fences old bookkeeping authority; it never launches or resumes a runner.
+    pub fn begin_execution_lifecycle(&self) -> Result<crate::execution::CoreSession> {
+        let authority = crate::execution::ExecutionAuthority::new(&self.store);
+        let revision = authority.snapshot()?.revision;
+        authority
+            .begin_core(&uuid::Uuid::new_v4().to_string(), revision)
+            .map(|started| started.session)
+    }
+
+    pub fn snapshot(&self) -> Result<AppSnapshot> {
+        match self
+            .store
+            .load_projection(PROJECTION_KEY)
+            .map_err(persistence)?
+        {
+            Some(record) => {
+                let state: StoredState =
+                    serde_json::from_value(record.value).map_err(persistence)?;
+                if state.snapshot.revision != record.revision {
+                    return Err(Error::Persistence(
+                        "Snapshot revision does not match committed authority".into(),
+                    ));
+                }
+                self.hydrate(state)
+            }
+            None => Ok(AppSnapshot::default()),
+        }
+    }
+
+    pub fn execute(&self, mut command: Command) -> Result<AppSnapshot> {
+        // Bind the original request, even when two different secrets redact to the same text.
+        let digest = format!(
+            "{:x}",
+            Sha256::digest(serde_json::to_vec(&command).map_err(persistence)?)
+        );
+        // Redact before database/event persistence. Paths stay exact because they are authority inputs.
+        match &mut command.operation {
+            Operation::CreateProject { name, .. } => *name = redact_text(name),
+            Operation::ProposeDemoPlan { objective, .. } => *objective = redact_text(objective),
+            _ => {}
+        }
+        if let Some(previous) = self.receipt(&command.command_id, &digest)? {
+            return Ok(previous);
+        }
+        let current = self.snapshot()?;
+        let next = match coordinator::transition(&current, &command) {
+            Ok(next) => next,
+            Err(error) => {
+                if let Some(previous) = self.receipt(&command.command_id, &digest)? {
+                    return Ok(previous);
+                }
+                return Err(error);
+            }
+        };
+        let project = next
+            .project
+            .as_ref()
+            .map_or("application", |project| project.id.as_str());
+        let events: Vec<NewEvent> = next
+            .events
+            .iter()
+            .skip(current.events.len())
+            .map(|event| {
+                NewEvent::new(
+                    project,
+                    "evidence",
+                    serde_json::to_value(event).expect("Evidence is serializable"),
+                )
+            })
+            .collect();
+        let event_watermark = next.events.last().map_or(0, |event| event.sequence);
+        let mut persisted = next.clone();
+        // Events live once in the event log, not repeatedly in every command receipt.
+        persisted.events.clear();
+        let projection = serde_json::to_value(StoredState {
+            snapshot: persisted,
+            last_command_digest: digest.clone(),
+            event_watermark,
+        })
+        .map_err(persistence)?;
+        if let Err(error) = self.store.commit(
+            PROJECTION_KEY,
+            current.revision,
+            &command.command_id,
+            &projection,
+            &events,
+        ) {
+            // Another caller may have committed the identical request between lookup and CAS.
+            if let Some(previous) = self.receipt(&command.command_id, &digest)? {
+                return Ok(previous);
+            }
+            return Err(persistence(error));
+        }
+        // Nothing is returned to the UI until the SQLCipher transaction has committed.
+        Ok(next)
+    }
+
+    fn receipt(&self, command_id: &str, digest: &str) -> Result<Option<AppSnapshot>> {
+        let Some(value) = self
+            .store
+            .load_command_projection(PROJECTION_KEY, command_id)
+            .map_err(persistence)?
+        else {
+            return Ok(None);
+        };
+        let previous: StoredState = serde_json::from_value(value).map_err(persistence)?;
+        if previous.last_command_digest != digest {
+            return Err(Error::InvalidInput(
+                "Command identity was already used for a different request".into(),
+            ));
+        }
+        self.hydrate(previous).map(Some)
+    }
+
+    fn hydrate(&self, state: StoredState) -> Result<AppSnapshot> {
+        let mut snapshot = state.snapshot;
+        let Some(project) = snapshot.project.as_ref() else {
+            return Ok(snapshot);
+        };
+        let mut cursor = 0;
+        loop {
+            let batch = self
+                .store
+                .replay(&project.id, cursor, 1_000)
+                .map_err(persistence)?;
+            if batch.is_empty() {
+                break;
+            }
+            for record in batch {
+                cursor = record.sequence;
+                // Production registries share the project scope but own different schemas.
+                if record.kind != "evidence" {
+                    continue;
+                }
+                let event: EvidenceEvent =
+                    serde_json::from_value(record.payload).map_err(persistence)?;
+                if event.sequence > state.event_watermark {
+                    return Ok(snapshot);
+                }
+                snapshot.events.push(event);
+            }
+        }
+        Ok(snapshot)
+    }
+
+    pub fn search(&self, query: &str) -> Result<Vec<EvidenceEvent>> {
+        if query.len() > 1_000 {
+            return Err(Error::InvalidInput("Search query is too long".into()));
+        }
+        let snapshot = self.snapshot()?;
+        let Some(project) = snapshot.project else {
+            return Ok(vec![]);
+        };
+        self.store
+            .search_kind(&project.id, "evidence", query, 100)
+            .map_err(persistence)?
+            .into_iter()
+            .map(|record| serde_json::from_value(record.payload).map_err(persistence))
+            .collect()
+    }
+}
+
+fn persistence(error: impl std::fmt::Display) -> Error {
+    Error::Persistence(error.to_string())
+}

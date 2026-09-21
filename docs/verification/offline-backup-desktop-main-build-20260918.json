@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-09-18",
+  "status": "packaged development build; graphical and Keychain acceptance unverified",
+  "build": {
+    "path": "/tmp/codeswitchos-offline-maintenance-main-build-attempt1-20260918.json",
+    "sha256": "956b9aa692e131dfb255fdc917ae79ed472177ab576e3ee5c2f983a6b2170ada",
+    "sourceCount": 1114,
+    "sourcesUnchanged": true,
+    "steps": [
+      {
+        "name": "build",
+        "command": [
+          "pnpm",
+          "desktop",
+          "build",
+          "--debug"
+        ],
+        "exitCode": 0,
+        "seconds": 59.283,
+        "log": "/tmp/codeswitchos-offline-maintenance-main-build-attempt1-20260918-build.log",
+        "logSha256": "76be05bae5e90ff689f504c903ff5d0fe96e45374a4d422a87ee2bcd31aa0087",
+        "rustCases": [],
+        "sourcesUnchanged": true
+      }
+    ]
+  },
+  "component": {
+    "path": "docs/verification/offline-backup-desktop-component-20260918.json",
+    "sha256": "7af9b72f3d497d3f9ece38f1a952e867c0c3353452174eae91dbafed0e4704a1",
+    "distinctRustCases": 220,
+    "distinctFrontendCases": 110,
+    "frontendPhases": {
+      "initialAffected": 102,
+      "finalAffected": 59
+    },
+    "overlappingCasesNotAdded": true
+  },
+  "packageInspection": {
+    "path": "/tmp/codeswitchos-offline-backup-desktop-package-20260918.json",
+    "sha256": "254561fc6a099f1aeb664180e175e91223470cbac3d23abac156b05c7bd961c0",
+    "passedChecks": 28,
+    "bundle": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app",
+    "relocatedBundle": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitchos-history-discovery-relocated-fwferrr1/CodeSwitchOS.app",
+    "bundleFiles": {
+      "Contents/Info.plist": {
+        "sha256": "6c5e65b2de5f3e1aad9f549f06e8153b49b4d44c9a3846a3224358802b712bea",
+        "bytes": 1079,
+        "mode": 420
+      },
+      "Contents/MacOS/codeswitch-desktop": {
+        "sha256": "4c6433ed587ee8d23299449a8fb6df1b87ea09238f8b903f1a2f1001fb455036",
+        "bytes": 143907888,
+        "mode": 493
+      },
+      "Contents/MacOS/codeswitch-runner-sidecar": {
+        "sha256": "92558c928ae1e505c528d5612d00efc23c71d42702c5f9e0d192d66e945cc5cc",
+        "bytes": 2975632,
+        "mode": 448
+      },
+      "Contents/Resources/icon.icns": {
+        "sha256": "ac43335de4bf99506502888b586df9ac24d14a0def312504fb12eab04988f01c",
+        "bytes": 45261,
+        "mode": 448
+      },
+      "Contents/_CodeSignature/CodeResources": {
+        "sha256": "e54a9c22165464b21b064f23c63d115ca565004a192a67903e164629146543f7",
+        "bytes": 2675,
+        "mode": 420
+      }
+    },
+    "helperComparison": {
+      "actualSha256": "92558c928ae1e505c528d5612d00efc23c71d42702c5f9e0d192d66e945cc5cc",
+      "priorTestedSha256": "9d86d1ebc864b2424dd3aa10f49149c7d2c883ce3aea3490c680139abe04bc5c",
+      "matchesPriorTestedBytes": false,
+      "helperExecutedDuringInspection": false
+    }
+  },
+  "nativeQualification": "2/17",
+  "fullGoalComplete": false,
+  "limits": [
+    "Ad-hoc development signing only; no notarization or distribution acceptance.",
+    "No actual native chooser, Keychain, provider, model, mount or protected runtime experiment ran.",
+    "Backups exclude managed workspace images and key recovery; restored stores are not activated.",
+    "Vite chunk-size warning remains; no performance qualification.",
+    "Package inspection does not execute the app or runner helper."
+  ]
+}

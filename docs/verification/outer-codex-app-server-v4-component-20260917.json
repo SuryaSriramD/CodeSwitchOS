@@ -1,0 +1,445 @@
+{
+  "schemaVersion": 1,
+  "component": "Outer Codex App Server V4 research",
+  "recordedAt": "2026-09-17T07:37:00.743885+00:00",
+  "handoff": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v4-handoff-20260917.json",
+    "sha256": "e083974ce2f0126fa611c72d57f51449fa1675ed3ff2a2fc946ff654083d8826",
+    "bytes": 25393
+  },
+  "mergeReceipt": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v4-merged-20260917.json",
+    "sha256": "cf84cdc8b929310a0cae796e5bbca7e52c66f6941808600ede3f06019291cde9",
+    "bytes": 13714
+  },
+  "sourceFiles": [
+    {
+      "path": "crates/orchestrator/Cargo.toml",
+      "sha256": "59e40413922470bf0013e796bbf49f3e044aa40cacca8cc44ffed2305c097af8",
+      "bytes": 1572,
+      "baseSha256": "4e408c2c6702e5572c41a595534e6114995801da8e0aef6e2bee775b88db1285",
+      "preNativeSha256": "59e40413922470bf0013e796bbf49f3e044aa40cacca8cc44ffed2305c097af8"
+    },
+    {
+      "path": "crates/orchestrator/examples/outer_codex_app_server_v4.rs",
+      "sha256": "fba52ffe0561e5b08ceb340989d0235ed05ca3847c8eeb9c5ce6a6f9833db03f",
+      "bytes": 1011,
+      "baseSha256": null,
+      "preNativeSha256": "fba52ffe0561e5b08ceb340989d0235ed05ca3847c8eeb9c5ce6a6f9833db03f"
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v4.rs",
+      "sha256": "eb1122ae4a6217ebb4c26cee113a4f4899b8a69330be7bffe3367b5051b31548",
+      "bytes": 63753,
+      "baseSha256": null,
+      "preNativeSha256": "eb1122ae4a6217ebb4c26cee113a4f4899b8a69330be7bffe3367b5051b31548"
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v4_guard.rs",
+      "sha256": "c0450a61dffee4a542edd4d17d7648399eb791090fd58bb66d206fd7b88fda5e",
+      "bytes": 3820,
+      "baseSha256": null,
+      "preNativeSha256": "c0450a61dffee4a542edd4d17d7648399eb791090fd58bb66d206fd7b88fda5e"
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v4_tests.rs",
+      "sha256": "01bf84494c3f03d448ed867913d30ebf051a0fa19592c0e0acbfa1e5b24ecee8",
+      "bytes": 12491,
+      "baseSha256": null,
+      "preNativeSha256": "01bf84494c3f03d448ed867913d30ebf051a0fa19592c0e0acbfa1e5b24ecee8"
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v4_protocol.rs",
+      "sha256": "8df3cbcf49a0caae93d906dd6cc9e472bf9b422be70c4c5f6f298a9e10c60b2a",
+      "bytes": 20224,
+      "baseSha256": null,
+      "preNativeSha256": "8df3cbcf49a0caae93d906dd6cc9e472bf9b422be70c4c5f6f298a9e10c60b2a"
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v4.sources.json",
+      "sha256": "d41f92815e713043367611296379bab40917411017d78512cb37a624609db9f7",
+      "bytes": 2979,
+      "baseSha256": null,
+      "preNativeSha256": "d41f92815e713043367611296379bab40917411017d78512cb37a624609db9f7"
+    },
+    {
+      "path": "docs/outer-codex-app-server-v4.md",
+      "sha256": "44782d2cab1a707de6177e0ef92bccc5c1d9e7b69bcfc7cff1484b762d274e47",
+      "bytes": 9823,
+      "baseSha256": null,
+      "preNativeSha256": "8b0d8267707444b512a50d3c7d580975936443bf9b59101df0834c6207e8ffc1"
+    }
+  ],
+  "preservedFiles": [
+    {
+      "path": "Cargo.lock",
+      "sha256": "da49b49988ba7ce5e4b5eb22dfa9511867ef401243604a900319271961bfa998",
+      "bytes": 123155
+    },
+    {
+      "path": "crates/orchestrator/examples/outer_codex_app_server_v1.rs",
+      "sha256": "c330c177126f49a24a5bef4f0039ba33879ecb888d6eaf7d750a31db3767eb67",
+      "bytes": 1011
+    },
+    {
+      "path": "crates/orchestrator/examples/outer_codex_app_server_v2.rs",
+      "sha256": "5dcf0dca75e2771eec2c42b73866a1e047b830e67d5be958e1a369ee5048de3d",
+      "bytes": 1011
+    },
+    {
+      "path": "crates/orchestrator/examples/outer_codex_app_server_v3.rs",
+      "sha256": "5dca0796dcd5d508518e0e5c98611522f1f80ef142114008f4e764587d0a4cbd",
+      "bytes": 1011
+    },
+    {
+      "path": "crates/orchestrator/examples/outer_sandbox_canary_v1.rs",
+      "sha256": "f11f603224ae2962d483514374067547dc4fcaf98b7b2b0ccf01ed54fcd9d309",
+      "bytes": 1001
+    },
+    {
+      "path": "crates/orchestrator/examples/outer_sandbox_canary_v2.rs",
+      "sha256": "74794d852e3b38fa416fb0d4789f5c8ea796fbc61b1be5f7d2e66ea220d4a2d9",
+      "bytes": 1001
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v1.rs",
+      "sha256": "1934927d7ed3e164c6bfdbf7ed2f64747c3fdee2bcc088e0c25c8a5c6eda0b9c",
+      "bytes": 61543
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v1.sb",
+      "sha256": "d3ee79385f37b4195206474a673fe751831c714c81af4b24b94814d61e70a36c",
+      "bytes": 1661
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v1.sources.json",
+      "sha256": "130482cae49c618a9dfd7d0a3496860cd9021857c4e25f5ba2eecb4223fc5cde",
+      "bytes": 3857
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v1.synthetic.toml",
+      "sha256": "9ac60f70ec1c49ff8fdc5fdc7cd07518782d06bed25f21529a7b520ff56b497f",
+      "bytes": 624
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v1_guard.rs",
+      "sha256": "e61cf13581f4eef3b33ac69b2f6a39aa48e1e8e1767e8b71e8be508e72d82581",
+      "bytes": 20793
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v1_protocol.rs",
+      "sha256": "8b254e29c5ef139d991bf24fc224c4a0f489edb08d954200a8163d626ff8e99c",
+      "bytes": 19703
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v2.rs",
+      "sha256": "baa677387b81ee451e217cfe1be2736504a010df07424ae707c270c0717292bd",
+      "bytes": 62379
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v2.sb",
+      "sha256": "43fdbe5e7b864d3e60d07fa1a971f1ea674c4fc2ebbb84eabc31f9588e003dce",
+      "bytes": 1781
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v2_tests.rs",
+      "sha256": "28b506f2b3a0cab5e6d2ce9178b8dd5400bf29836dd3aed10e0c2231a41bdc35",
+      "bytes": 6310
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v3.rs",
+      "sha256": "5dae8932a5c2417026775a129faf5f6c9dcbe4f27c8ca7e6344c5513051eae33",
+      "bytes": 63023
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v3.sources.json",
+      "sha256": "3538183aeed677e7860720e331d837a71caf94781f870795e01cf0625713b336",
+      "bytes": 3646
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v3_protocol.rs",
+      "sha256": "969de6e152cdb5745a56b3f718ca6c40df27ca14bdf8889b83f31dc28dfcd434",
+      "bytes": 20102
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_codex_app_server_v3_tests.rs",
+      "sha256": "03e34d0e0387ed8be249d08b9232a9d50f288196542097f080248cf266889195",
+      "bytes": 7919
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_sandbox_canary_v1.rs",
+      "sha256": "9532ac77396ac02d3ac60510f76c7ff9ae328052a532ecfe3060f612d864403c",
+      "bytes": 49547
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_sandbox_canary_v1.sb",
+      "sha256": "88cc5db33d2087740e50f6b5282977fb4cbf3d07e97bf9d27a89ad008f09d576",
+      "bytes": 1064
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_sandbox_canary_v2.rs",
+      "sha256": "1a7bd073e66fd1c6b4fff6aad84fa4af6dce2195d06b9e0555a7999dd084916d",
+      "bytes": 51816
+    },
+    {
+      "path": "crates/orchestrator/examples/support/outer_sandbox_canary_v2.sb",
+      "sha256": "fcff4ff18adc72727d90e9441ab07fe464a6af878868930a83f873a2eb456c24",
+      "bytes": 1164
+    },
+    {
+      "path": "crates/orchestrator/src/codex_qualification_candidate.rs",
+      "sha256": "627358041de0a81ef051754ab26a6bb9cfe0b7ec6cf1a02fb42f475ffe943657",
+      "bytes": 23297
+    },
+    {
+      "path": "crates/orchestrator/src/codex_qualification_sidecar_recipe.rs",
+      "sha256": "5e80c7f332861da19b63f52ea0ba90277ec68485ca9e4281b86ae358dfbe5a9d",
+      "bytes": 16358
+    },
+    {
+      "path": "crates/orchestrator/tests/fixtures/codex-0.153.4-qualification/ClientNotification.json",
+      "sha256": "706cf248d75027c84a3c63348d0ed507182e8eba40069dd17541793de029145a",
+      "bytes": 431
+    },
+    {
+      "path": "crates/orchestrator/tests/fixtures/codex-0.153.4-qualification/CommandExecParams.json",
+      "sha256": "fd034b4c85d7b6f466e30a3cbb73db86be1263aca3f81b89b547f14817dfb62e",
+      "bytes": 7673
+    },
+    {
+      "path": "crates/orchestrator/tests/fixtures/codex-0.153.4-qualification/CommandExecResponse.json",
+      "sha256": "dec52d187121e8dd48124b47a4a8d8428ef3717b98b9200345bb404f73b62c9d",
+      "bytes": 699
+    },
+    {
+      "path": "crates/orchestrator/tests/fixtures/codex-0.153.4-qualification/ConfigReadParams.json",
+      "sha256": "257c54a423b47c1d209ff1076765a1564d82322fd5161670fd489a2874de1bac",
+      "bytes": 495
+    },
+    {
+      "path": "crates/orchestrator/tests/fixtures/codex-0.153.4-qualification/ConfigReadResponse.json",
+      "sha256": "96a04a3f7fff2dc7fafc9f831e8bcd422e021d697dd2c14c801f098a9f21396d",
+      "bytes": 27697
+    },
+    {
+      "path": "crates/orchestrator/tests/fixtures/codex-0.153.4-qualification/ConfigRequirementsReadResponse.json",
+      "sha256": "14ae1953f5077a5d37399aa467f6e08c74601af5fa0c4ffc703b8a2858b0cc81",
+      "bytes": 24193
+    },
+    {
+      "path": "crates/orchestrator/tests/fixtures/codex-0.153.4-qualification/InitializeParams.json",
+      "sha256": "6f0094be9a65242ec779a40794cbd4fdfa32fca1e45084a16adfb50501d33ea2",
+      "bytes": 2143
+    },
+    {
+      "path": "docs/outer-codex-app-server-v1.md",
+      "sha256": "77bf9f1f9b0681cb2cfabf2e6c9bfca302b33a00e7cb9c4cfbb65eb306fc5e40",
+      "bytes": 13445
+    },
+    {
+      "path": "docs/outer-codex-app-server-v2.md",
+      "sha256": "8b1a31b02f402ca867cf57d29709b02dc3ae891aa3a24e42ffcf56ed10e84778",
+      "bytes": 7289
+    },
+    {
+      "path": "docs/outer-codex-app-server-v3.md",
+      "sha256": "7b79bf6920c78ea4e607630376c78a2a42fb82e7f634979e1e57c4102afa37b5",
+      "bytes": 9310
+    }
+  ],
+  "checks": [
+    {
+      "stage": "clean",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clean",
+        "-p",
+        "codeswitch-orchestrator"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/outer-codex-app-server-v4",
+      "environment": {
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": "/tmp/codeswitchos-target"
+      },
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-outer-codex-app-server-v4-clean-attempt1-20260917.log",
+        "sha256": "56470bf845b4994ff552b4d6157891ef4b69fb884336754d08606a55789dfe76",
+        "bytes": 38
+      }
+    },
+    {
+      "stage": "tests",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--example",
+        "outer_codex_app_server_v4",
+        "--features",
+        "outer-sandbox-fixture",
+        "--",
+        "--test-threads=1"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/outer-codex-app-server-v4",
+      "environment": {
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": "/tmp/codeswitchos-target"
+      },
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-outer-codex-app-server-v4-tests-attempt1-20260917.log",
+        "sha256": "ac1bd5d1ab3abdea1fdc146c016f089250f502a51fad9e026461a1ea46387db2",
+        "bytes": 7028
+      }
+    },
+    {
+      "stage": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "-p",
+        "codeswitch-orchestrator",
+        "--example",
+        "outer_codex_app_server_v4",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/outer-codex-app-server-v4",
+      "environment": {
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": "/tmp/codeswitchos-target"
+      },
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-outer-codex-app-server-v4-clippy-attempt1-20260917.log",
+        "sha256": "30d0a3a656b6c98d49e2aa891ddf629f2bb98dca8c8cae16a0d9220958716e66",
+        "bytes": 487
+      }
+    },
+    {
+      "stage": "fmt",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/outer-codex-app-server-v4",
+      "environment": {
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": "/tmp/codeswitchos-target"
+      },
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-outer-codex-app-server-v4-fmt-attempt1-20260917.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "stage": "build",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "build",
+        "-p",
+        "codeswitch-orchestrator",
+        "--example",
+        "outer_codex_app_server_v4",
+        "--features",
+        "outer-sandbox-fixture"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/outer-codex-app-server-v4",
+      "environment": {
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TARGET_DIR": "/tmp/codeswitchos-target"
+      },
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-outer-codex-app-server-v4-build-attempt1-20260917.log",
+        "sha256": "0ca0fa09a805582050883a2c2b7fe676fe31b304ea617617ce0ffc7446b80482",
+        "bytes": 216
+      }
+    }
+  ],
+  "testCounts": {
+    "passedUnique": 62,
+    "failed": 0,
+    "ignored": 0,
+    "newAdapterCases": 12,
+    "actualV4ProtocolCases": 8,
+    "inheritedReferenceCases": 42
+  },
+  "artifactEvidence": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v4-final-artifacts-20260917.json",
+    "sha256": "eb356474b27b058f887217bd422089ad625e9f589c36a6e0d20e88ae415c50dd",
+    "bytes": 6369
+  },
+  "nativeInvocation": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v4-native-20260917.json",
+    "sha256": "ac10d5e021b4e7071b7b55cb815603b06d5b0297976c73e1ff8a48678dfd0008",
+    "bytes": 426
+  },
+  "nativeResult": {
+    "path": "/private/tmp/codeswitch-outer-app-server-v4-MHEG1a/result.json",
+    "sha256": "fb5e5addd11f50ffc6ecaba3176b2f8b6dbfb22d6c0c2b7b1f25ff10daec6777",
+    "bytes": 30052
+  },
+  "nativeSummary": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v4-native-result-20260917.json",
+    "sha256": "fa5a4afe2fe42e5982795f19d76fe0e366ec4248c4bacde757f7dfd5f8e9fefd",
+    "bytes": 4063
+  },
+  "postAttemptDataAudit": {
+    "path": "/tmp/codeswitchos-outer-codex-app-server-v4-post-attempt-audit-20260917.json",
+    "sha256": "14d8d0cd97950c0eed18896bb8ce7e378343e6f5b687dcd8dff88d340b9c1ca7",
+    "bytes": 8028
+  },
+  "failureHistory": {
+    "cargoTestsStrictBuildFailures": [],
+    "sourceReviewCorrections": [
+      "Direct guard keys <=1024 and arrays <=256 match frozen parser; focused outside-guard cases",
+      "Frozen V3/V2 reference protocols use frozen guard; actual V4 protocol tests use source-shaped three-layer fixture"
+    ],
+    "toolOnly": [
+      "Initial unqualified rustfmt unavailable; absolute installed rustfmt succeeded",
+      "Postcheck documentation apply_patch context mismatch; no mutation, exact text replacement succeeded"
+    ],
+    "native": [
+      "One generic fixed experiment failure after successful direct control; restricted evidence absent, exact failure boundary unknown; wall time consistent with deadline expiry during repeated measurement, not proved"
+    ]
+  },
+  "nativeAttemptCount": 1,
+  "harnessExitCode": 1,
+  "directControl": "All ten controls passed; exit 0, complete EOF and leader reaped.",
+  "restrictedLaunchInputTerminalCommand": "Unknown; restricted-stage evidence was not retained.",
+  "completeApplicationSuiteRerun": false,
+  "limits": [
+    "62 example-harness tests are separate from the last full workspace test total.",
+    "No restricted matrix or effective-configuration acceptance was established.",
+    "The original handoff allHandlesTerminal field applies only to observed tool/harness/direct-control handles. It cannot establish unknown restricted-process state or descendant quiescence.",
+    "Elapsed time is consistent with deadline expiry during executable measurement, but the generic error does not identify the failing boundary.",
+    "Post-attempt fixture, configuration and executable equality does not recreate process ownership or prove cleanup.",
+    "No policy access, command frame, deadline, billing path or production qualification was broadened.",
+    "No repeated native attempt or fallback followed this negative result."
+  ],
+  "nativeQualification": {
+    "passed": 2,
+    "total": 17
+  },
+  "productionExecutionAvailable": false
+}

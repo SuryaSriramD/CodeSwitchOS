@@ -1,0 +1,296 @@
+{
+  "conflictFile": {
+    "candidateId": "9134fd69-7474-44b7-9bc2-6ee7361faa98",
+    "entry": {
+      "baseline": {
+        "bytes": 24,
+        "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+        "executable": false,
+        "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+      },
+      "change": "conflict",
+      "collisionRoot": null,
+      "conflictReasons": [
+        "content"
+      ],
+      "entryId": "64e7347bea3d2c01ecd2b772971de8dc7aed0a82a8c165aea5c3b6df71ed9a37",
+      "left": {
+        "bytes": 13,
+        "contentHash": "141685b6cade1e86019c2725cdc444f2f4681e07abd92c7e98995ad261ba5fad",
+        "executable": false,
+        "gitObjectId": "479f48f7efa65bdee6747c07ae0a36b3c2528e26"
+      },
+      "merged": null,
+      "path": "app.txt",
+      "right": {
+        "bytes": 25,
+        "contentHash": "1c86f14157448d5da34ef64bbb8246c3d4bd6ae204f52366c8ad94811932ff90",
+        "executable": false,
+        "gitObjectId": "a230386664ff627a1ff3384bbb950c8ff63cb91f"
+      }
+    },
+    "inspectionDigest": "dfab73dbfeb7b2f6ba17e783b98615eff7bea66e08baa15cc97b2f6deb75d4e1",
+    "mergeDigest": "3b07e03b2886d7ab1c09b29c64fa05862c82eaaccb99ea07d913b5613c515610",
+    "projectId": "9c788497-81ea-4ead-9503-bbb8f8185670",
+    "sides": {
+      "baseline": {
+        "fingerprint": {
+          "bytes": 24,
+          "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+          "executable": false,
+          "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+        },
+        "kind": "text",
+        "text": "original captured bytes\n"
+      },
+      "left": {
+        "fingerprint": {
+          "bytes": 13,
+          "contentHash": "141685b6cade1e86019c2725cdc444f2f4681e07abd92c7e98995ad261ba5fad",
+          "executable": false,
+          "gitObjectId": "479f48f7efa65bdee6747c07ae0a36b3c2528e26"
+        },
+        "kind": "text",
+        "text": "left changes\n"
+      },
+      "merged": {
+        "fingerprint": null,
+        "kind": "absent",
+        "text": null
+      },
+      "right": {
+        "fingerprint": {
+          "bytes": 25,
+          "contentHash": "1c86f14157448d5da34ef64bbb8246c3d4bd6ae204f52366c8ad94811932ff90",
+          "executable": false,
+          "gitObjectId": "a230386664ff627a1ff3384bbb950c8ff63cb91f"
+        },
+        "kind": "text",
+        "text": "right conflicting change\n"
+      }
+    }
+  },
+  "independentFile": {
+    "candidateId": "9134fd69-7474-44b7-9bc2-6ee7361faa98",
+    "entry": {
+      "baseline": null,
+      "change": "added",
+      "collisionRoot": null,
+      "conflictReasons": [],
+      "entryId": "63716f67d5d147d9b0f57875a8721612d8ab62e84411506f32ca126486781856",
+      "left": {
+        "bytes": 11,
+        "contentHash": "0275fca08c216c77b2a122787b6491a6796ab293e4097e5d62162c0ed4910f08",
+        "executable": false,
+        "gitObjectId": "be78cc5602c5457f144a67e574b8f98b9dc2a1a0"
+      },
+      "merged": null,
+      "path": "left-only.txt",
+      "right": null
+    },
+    "inspectionDigest": "dfab73dbfeb7b2f6ba17e783b98615eff7bea66e08baa15cc97b2f6deb75d4e1",
+    "mergeDigest": "3b07e03b2886d7ab1c09b29c64fa05862c82eaaccb99ea07d913b5613c515610",
+    "projectId": "9c788497-81ea-4ead-9503-bbb8f8185670",
+    "sides": {
+      "baseline": {
+        "fingerprint": null,
+        "kind": "absent",
+        "text": null
+      },
+      "left": {
+        "fingerprint": {
+          "bytes": 11,
+          "contentHash": "0275fca08c216c77b2a122787b6491a6796ab293e4097e5d62162c0ed4910f08",
+          "executable": false,
+          "gitObjectId": "be78cc5602c5457f144a67e574b8f98b9dc2a1a0"
+        },
+        "kind": "text",
+        "text": "independent"
+      },
+      "merged": {
+        "fingerprint": null,
+        "kind": "absent",
+        "text": null
+      },
+      "right": {
+        "fingerprint": null,
+        "kind": "absent",
+        "text": null
+      }
+    }
+  },
+  "page": {
+    "after": 0,
+    "candidateId": "9134fd69-7474-44b7-9bc2-6ee7361faa98",
+    "entries": [
+      {
+        "baseline": {
+          "bytes": 24,
+          "contentHash": "bb527f6b6f904acc892ad707e2dbd8ec39b13dbe1f66cab9088b780201a0af93",
+          "executable": false,
+          "gitObjectId": "ff427130018be108727db488eebc14de840222d0"
+        },
+        "change": "conflict",
+        "collisionRoot": null,
+        "conflictReasons": [
+          "content"
+        ],
+        "entryId": "64e7347bea3d2c01ecd2b772971de8dc7aed0a82a8c165aea5c3b6df71ed9a37",
+        "left": {
+          "bytes": 13,
+          "contentHash": "141685b6cade1e86019c2725cdc444f2f4681e07abd92c7e98995ad261ba5fad",
+          "executable": false,
+          "gitObjectId": "479f48f7efa65bdee6747c07ae0a36b3c2528e26"
+        },
+        "merged": null,
+        "path": "app.txt",
+        "right": {
+          "bytes": 25,
+          "contentHash": "1c86f14157448d5da34ef64bbb8246c3d4bd6ae204f52366c8ad94811932ff90",
+          "executable": false,
+          "gitObjectId": "a230386664ff627a1ff3384bbb950c8ff63cb91f"
+        }
+      },
+      {
+        "baseline": null,
+        "change": "added",
+        "collisionRoot": null,
+        "conflictReasons": [],
+        "entryId": "63716f67d5d147d9b0f57875a8721612d8ab62e84411506f32ca126486781856",
+        "left": {
+          "bytes": 11,
+          "contentHash": "0275fca08c216c77b2a122787b6491a6796ab293e4097e5d62162c0ed4910f08",
+          "executable": false,
+          "gitObjectId": "be78cc5602c5457f144a67e574b8f98b9dc2a1a0"
+        },
+        "merged": null,
+        "path": "left-only.txt",
+        "right": null
+      }
+    ],
+    "inspectionDigest": "dfab73dbfeb7b2f6ba17e783b98615eff7bea66e08baa15cc97b2f6deb75d4e1",
+    "mergeDigest": "3b07e03b2886d7ab1c09b29c64fa05862c82eaaccb99ea07d913b5613c515610",
+    "nextAfter": null,
+    "projectId": "9c788497-81ea-4ead-9503-bbb8f8185670",
+    "totalPaths": 2
+  },
+  "summary": {
+    "executionAvailable": false,
+    "historyOnly": true,
+    "inspectionDigest": "dfab73dbfeb7b2f6ba17e783b98615eff7bea66e08baa15cc97b2f6deb75d4e1",
+    "limits": {
+      "maxRetainedFileBytes": 1073741824,
+      "maxTextBytes": 65536,
+      "pageSize": 64
+    },
+    "receipt": {
+      "duplicate": true,
+      "record": {
+        "candidate": null,
+        "candidateId": "9134fd69-7474-44b7-9bc2-6ee7361faa98",
+        "conflictCount": 1,
+        "executionAvailable": false,
+        "frozenRecord": {
+          "hash": "9b1d0d29f1c368c3de744bd1ec8ebf21f8b934874c220a3f07875e8b6c245146",
+          "size": 1706
+        },
+        "inputs": {
+          "artifacts": [
+            {
+              "jobId": "27968c06-57b3-711c-b5c4-6f438f768340",
+              "publication": {
+                "commandId": "artifact:a3ced75c-6aea-9828-1ed4-d924919a02d6:4",
+                "eventId": "fcf5c0f5-8a42-424e-acec-28d826e9e468",
+                "eventSequence": 44,
+                "revision": 4
+              },
+              "recordDigest": "58b5ed723187d38525120328aea7c9bcf622ee76ca048fb546ecd07a65d217ec",
+              "workspaceId": "a874179b-8209-4d66-be49-b5e924a61771"
+            },
+            {
+              "jobId": "e22ed388-7fef-1ca6-2a11-3aa9aceb3fc0",
+              "publication": {
+                "commandId": "artifact:4211da46-f5dd-bf53-c3d4-20ec4ac7286d:4",
+                "eventId": "0ca326dc-baae-4a69-99f9-84882123bc32",
+                "eventSequence": 86,
+                "revision": 4
+              },
+              "recordDigest": "45bd957be879e563478067f907fdb44603b63973e49a2275398456c732b9c075",
+              "workspaceId": "423d8a62-6cee-4418-89b8-625cf4e17b0e"
+            }
+          ],
+          "baseline": {
+            "archiveDigest": "219e27e0d6509206cfa9d0a63c0e94027c5e2bdcca1c4dd015a443ebc952ea4d",
+            "captureDigest": "96bec9a82bcd5f64f4af69bb5f53ca7649f67ec2fad1fbb89fac0daa0e5025b9",
+            "captureId": "cc8827d7-1be5-fad9-6932-cc2d4d64113b",
+            "publication": {
+              "commandId": "capture",
+              "eventId": "6e2868c3-2e25-4ae8-862b-565bc4e7ff06",
+              "eventSequence": 7,
+              "revision": 1
+            },
+            "recordDigest": "f7a7871c8bc4a806f4944978f867d6a4c9a9f79b2f61c4668431a622da449315",
+            "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a"
+          },
+          "teamBaselineDigest": "23d8a2fccc7b0cc7394492d3e2ae104904ccc84c1f13c2018c067902f6ebb6ff"
+        },
+        "mergeDigest": "3b07e03b2886d7ab1c09b29c64fa05862c82eaaccb99ea07d913b5613c515610",
+        "outcome": "conflicts",
+        "request": {
+          "approvedPlanHash": "1d64aeda7f8d641d0f6338e699c25a72804e1c91cf08699d0c48b209628c582b",
+          "approvedPlanRevision": 1,
+          "artifacts": [
+            {
+              "artifact": {
+                "archiveDigest": "8a097c4cc6514fd8831f9e77fa5a38ee51db50617198e7b106976f3be4187196",
+                "artifactId": "a3ced75c-6aea-9828-1ed4-d924919a02d6",
+                "captureDigest": "d0441d313b10fa913262d9d408aa1329a89175ce0be37fc19cf0154d29fab61d",
+                "revision": 1,
+                "snapshotId": "568f6fbf0e6a176636aa91ac8a79ce256ebc6d467b3192b44d6551fa77e77b20",
+                "workingTreeDigest": "86b1767f6c3b21229affa70c0f2a1e9e8e689894e359b536f9aad46f930de7e0"
+              },
+              "assignmentGeneration": 1,
+              "assignmentId": "26fc31c0-ec2d-4d64-9041-9387b84a4ccb"
+            },
+            {
+              "artifact": {
+                "archiveDigest": "29b198e19383c0b9edd605c8b873606d6643b81b208569404352ee8ccdfdf5a1",
+                "artifactId": "4211da46-f5dd-bf53-c3d4-20ec4ac7286d",
+                "captureDigest": "932b680092c7d27f89ab0aba402a283272fea69ac2d4da637b62d003c28e78da",
+                "revision": 1,
+                "snapshotId": "3764bc3549b1f6193f3a5cba7a04469edcd0dc8fa3ceecb06c925587d101216d",
+                "workingTreeDigest": "2babc4327d972cf4cf362859d85aee49f573137ca1d1162fc1f90b7656164a38"
+              },
+              "assignmentGeneration": 1,
+              "assignmentId": "7e5572f4-1e17-4774-aab2-f18468f137dd"
+            }
+          ],
+          "commandId": "9134fd69-7474-44b7-9bc2-6ee7361faa98",
+          "expectedProjectRevision": 1,
+          "expectedTeamRevision": 3,
+          "selection": {
+            "expectedProjectId": "9c788497-81ea-4ead-9503-bbb8f8185670",
+            "expectedSelectionRevision": 1,
+            "expectedTeamId": "1e74dd9b-5a77-4d59-8de2-9cff4bbf0711"
+          }
+        },
+        "requestDigest": "5bd74e232060d54a24060864d2e433a8b5605830d7cf1628019d2c13f9ab7f12",
+        "requestedBy": {
+          "actor": "user",
+          "coreGeneration": 1,
+          "coreInstance": "69c76712-332f-447d-a1f6-75781980d054"
+        },
+        "revision": 1
+      },
+      "source": {
+        "commandId": "integration-candidate:9c788497-81ea-4ead-9503-bbb8f8185670:9134fd69-7474-44b7-9bc2-6ee7361faa98",
+        "eventId": "b4264d2d-4222-4d6e-b790-92393bb5b80b",
+        "eventSequence": 92,
+        "revision": 1
+      }
+    },
+    "retainedFileBytes": 73,
+    "totalPaths": 2,
+    "version": 1
+  }
+}

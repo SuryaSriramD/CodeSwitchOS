@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "CodeSwitchOS",
+  "version": "0.1.0",
+  "identifier": "dev.codeswitchos.desktop",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{
+      "title": "CodeSwitchOS",
+      "width": 1440,
+      "height": 960,
+      "minWidth": 900,
+      "minHeight": 640,
+      "backgroundColor": "#151816"
+    }],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost; font-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "externalBin": ["binaries/codeswitch-runner-sidecar"],
+    "targets": ["app"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns"],
+    "macOS": {"minimumSystemVersion": "14.0", "signingIdentity": "-"},
+    "shortDescription": "A local workspace for coordinated coding agents",
+    "category": "DeveloperTool"
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "recordedAt": "2026-09-16T20:11:38.352325+00:00",
+  "status": "Packaged history restart, compiled preview/exclusion, portable reimport/deduplication and fresh export passed for the retained two-document fixture",
+  "priorAttempt": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/history-native-ui-attempt3-20260917.json",
+    "sha256": "6517af24916759a7d8200d2501b2044e3642676df2d10dcb6884a7ecc8a699db",
+    "bytes": 5152
+  },
+  "assembledVerification": {
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/candidate-context-integration-20260917.json",
+    "sha256": "a17d329188112c1dad25a405f6119458397b4069adaa058ccdb2b036d961824c",
+    "bytes": 77921
+  },
+  "bundle": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app",
+  "artifacts": [
+    {
+      "path": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+      "sha256": "ad38f63e04492fa8e6709a1850cd251f4e927b8c6b363ff58d2b69c96324220a",
+      "bytes": 97999376
+    },
+    {
+      "path": "/tmp/codeswitchos-target/debug/bundle/macos/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar",
+      "sha256": "81d37e3fcf7e3f92e7663bc4a05ac78e002d5683867b77fe358222ba402cd977",
+      "bytes": 2975456
+    }
+  ],
+  "runningPid": 89990,
+  "oldPid76829ExitedBeforeRebuild": true,
+  "earlierAttempt3Followup": "Before quitting the older bundle, its delayed UI recovered and displayed the original portable-save success acknowledgment with hash 318d394319381ed9ea15f34354c4f94fb11da9da7b51309eef52775b482cb1b9. Attempt 3 is retained unchanged.",
+  "projectRoot": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-ui-supervisor-diff-p6anq70v",
+  "approvedPlanHash": "c8276ae460c1cd83efc41b92c12b5211fe4ea4212c3d42ef1bb2509c89c1d1b7",
+  "approvedPlanHashReadFromRebuiltUi": true,
+  "coordinatorRevision": 16,
+  "conversationIds": [
+    "e9a36685-5fd5-42b4-a8eb-4bdb16bca8eb",
+    "c8701573-f0b1-4d4b-a994-eed56447d4c7"
+  ],
+  "observations": [
+    "Fresh launch initially displayed encrypted-storage startup, then restored the selected project and coordinator revision 16 with zero inference calls.",
+    "Context read restored two saved sections at selection revision 2. Native compilation returned 3157 bytes, two included sections and no omissions, with no invalid-response error.",
+    "Expanded saved-source sections displayed the BOM/CRLF source and exact cafe Unicode source text; the full compiled-text accessibility value was truncated and was not independently extracted in this native run.",
+    "Checking the second source as a temporary exclusion marked the existing preview stale. Explicit recompile returned 2671 bytes, one included section and one explicit exclusion.",
+    "Projects refresh showed two records at history revision 4 and both original saved context pins. Temporary preview exclusion had not mutated the selection.",
+    "Native format menu selected CodeSwitchOS portable history. Native Open panel used Go To exact exported path. Preview displayed container hash 318d394319381ed9ea15f34354c4f94fb11da9da7b51309eef52775b482cb1b9, two documents, 214 raw text bytes, both initially unselected and not imported.",
+    "Explicitly selected and imported both portable documents; UI acknowledged history revision 5. Fresh saved-history read still showed two records and two original pins. Expanded provenance retained the original source labels, input-container hashes and event identities.",
+    "Selected both saved records for export. Native Save panel accepted a new custom filename. The UI displayed success with two documents and content hash 84ab47a30a14e105c420504977a84910d8f71b5d93349399de70f4a6ef1b7ca4.",
+    "Filesystem readback verified mode 0600, 1224 bytes, exact BOM/CRLF and Unicode text, raw hashes and original origin/container metadata. The two complete document objects equal the earlier export; selected ordering is reversed.",
+    "Read context after reimport still showed selection revision 2 and both sections. Compilation again succeeded with two included sections, zero omissions and 3157 bytes.",
+    "Plan review displayed the original exact approved draft hash and Execution unavailable. Coordinator remained ready at revision 16 with zero inference calls."
+  ],
+  "compiledPreviews": [
+    {
+      "historyRevision": 4,
+      "selectionRevision": 2,
+      "included": 2,
+      "omitted": 0,
+      "bytes": 3157,
+      "contentHash": "ca3a451eeddff323839aee6125390d86f7e19c712a41217f5e2c45ebf87f9a4c"
+    },
+    {
+      "historyRevision": 4,
+      "selectionRevision": 2,
+      "included": 1,
+      "omitted": 1,
+      "bytes": 2671,
+      "contentHash": "1cbb3e780ccc434b17c10078dfa0c6646269cc3838337d49bb475c2af3684dae",
+      "excludedConversation": "c8701573-f0b1-4d4b-a994-eed56447d4c7"
+    },
+    {
+      "historyRevision": 5,
+      "selectionRevision": 2,
+      "included": 2,
+      "omitted": 0,
+      "bytes": 3157,
+      "contentHash": "b9ff01d105547b3f3a5c54140bece0c55222ae4408085012147ec0f085af0b94"
+    }
+  ],
+  "portableReimport": {
+    "source": {
+      "path": "/private/tmp/codeswitch-history-ui-zhm29lht/history-roundtrip-renamed.codeswitchos.json",
+      "sha256": "318d394319381ed9ea15f34354c4f94fb11da9da7b51309eef52775b482cb1b9",
+      "bytes": 1224
+    },
+    "historyRevisionBefore": 4,
+    "historyRevisionAfter": 5,
+    "savedRecordsAfter": 2,
+    "savedSelectionRevisionAfter": 2,
+    "savedSectionsAfter": 2
+  },
+  "freshExport": {
+    "path": "/private/tmp/codeswitch-history-ui-zhm29lht/history-rebuilt-roundtrip.codeswitchos.json",
+    "sha256": "84ab47a30a14e105c420504977a84910d8f71b5d93349399de70f4a6ef1b7ca4",
+    "bytes": 1224,
+    "mode": "0600",
+    "documents": 2,
+    "documentOrder": [
+      "history-context-b.txt",
+      "history-context-a.txt"
+    ],
+    "exactInputBytesAndPriorDocumentObjectsPreserved": true,
+    "uiSuccessAcknowledged": true
+  },
+  "originalProjectFilesUnchanged": true,
+  "originalProjectFiles": {
+    "service.txt": "afb18407aac16df761fc15c07df5c9e2bba70b3bd03824ad8265514794292dce",
+    "interface.txt": "874207b369fc375f7615fc6d7be5e6c0a8d37fe2f1f47fed5eb5e19bb5bede3a",
+    "new file.txt": "3381a3802caba78766ccda831d29586157f97dd99a0c343478e668681ab6596a",
+    ".gitignore": "d7d71a7189cf7613e575fb302af37136a07230acd26f439cf191251c0f0def0b",
+    "ignored/hidden.txt": "de5738f41d4e8a490e012e626ecc0cadebcebd81c218b1e59c9ed51bf983383a",
+    ".git/config": "cae33efdb02cf774435c1ff9cb16bcc1014606908530c6e1dc727615fe3e8cda",
+    ".git/HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+    ".git/index": "5ef4035f5bcc3cb14789a98ff17f692d22f7637cb45f66299d8d9a3077b60604",
+    ".git/COMMIT_EDITMSG": "df4e36f000cd4a1b110dafc1a34c187183c29e20b997a529d1d85723eaa47148",
+    ".git/objects/3d/da0f32c48567d448cd148faa223860a2cc7cb4": "f4d95c1d5d50d61dac8141dcac74415787287ae33c5660568df4aa670dc63ce2",
+    ".git/objects/80/07d41d5794e6ce4d4d2c97e370d5a9aa6d5213": "55023ff69fc2b189ddd1cceef1a72b446aa8cd2614e9aea024fcfc46aed66267",
+    ".git/objects/31/57f81f7f05da6201b8d5dfdc7df3496fcf370e": "d6fb57fbbb5bfd1905c7a0ec7fcc7f44275b254b78557f16d96f8a7424d83977",
+    ".git/objects/99/c6cfcae99854109d3f360d44076ee9c5324b9b": "27b9c9b2cf46b316444f01b26813e5c5cca85a79118c8fc632be262e53010e86",
+    ".git/objects/40/230cda50090e7da8f8f466a6124194d64952a8": "6da4b497060ea635f862e41ce222f8c17e8306323be445d8d936ec3930687b88",
+    ".git/objects/40/763db89dac9b9d49db958e7ed2530c9009b445": "3c2c3ca0a63ec1261d33fd627413fbf7dd770be228f7646f728ee7b1934f0607",
+    ".git/logs/HEAD": "b4795241a8a85873acb1594f2aa28195a7698fb0af5833ddcad705e55498f90e",
+    ".git/logs/refs/heads/master": "b4795241a8a85873acb1594f2aa28195a7698fb0af5833ddcad705e55498f90e",
+    ".git/refs/heads/master": "497d5ae5f6ae21dcaa58ffe29cca34b49fdde0ebae8c2cad6c80dabc4337b76e"
+  },
+  "originalHistorySourceFilesUnchanged": true,
+  "sources": [
+    {
+      "path": "/private/tmp/codeswitch-history-ui-zhm29lht/history-context-a.txt",
+      "sha256": "40d33af91740666fae834ca6d7affa5c50894ad447fa050c13207fb7aa268e83",
+      "bytes": 105
+    },
+    {
+      "path": "/private/tmp/codeswitch-history-ui-zhm29lht/history-context-b.txt",
+      "sha256": "c4d02fe85ff6b210e3d1352b0be9c620a59b790ce2670157361c18d98354a235",
+      "bytes": 109
+    }
+  ],
+  "providerInferenceRequested": false,
+  "nativeQualification": {
+    "passed": 2,
+    "total": 17
+  },
+  "limits": [
+    "This verifies the explicit imported-history fixture journey, not automatic provider-history discovery, native resume, provider delivery or live multi-agent execution.",
+    "Full compiled-text extraction is covered by actual Rust wire fixtures and frontend tests in the linked assembled report; this UI run verifies rendered success, source text, inclusion/exclusion and displayed response hashes.",
+    "Native environment/profile qualification, production signing/notarization and the complete private beta remain open."
+  ]
+}

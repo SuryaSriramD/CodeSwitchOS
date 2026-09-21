@@ -1,0 +1,24 @@
+default_permissions = "codeswitch_outer_startup_v1"
+approval_policy = "never"
+web_search = "disabled"
+cli_auth_credentials_store = "file"
+check_for_update_on_startup = false
+[analytics]
+enabled = false
+[features]
+hooks = false
+apps = false
+network_proxy = false
+remote_control = false
+[agents]
+enabled = false
+[mcp_servers]
+[shell_environment_policy]
+inherit = "none"
+[permissions.codeswitch_outer_startup_v1.filesystem]
+":root" = "deny"
+":minimal" = "read"
+"/private/tmp/research/fixture/repository" = "read"
+"/private/tmp/build/codeswitch-runner" = "read"
+[permissions.codeswitch_outer_startup_v1.network]
+enabled = false

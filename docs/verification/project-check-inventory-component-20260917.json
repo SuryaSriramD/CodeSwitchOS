@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "component": "project-check-project-inventory",
+  "status": "verified isolated component; integration is separate",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/project_checks.rs",
+      "baseSha256": "74e29ef1d471e8f50aab6ac7fdf71f21b47f1c17c4f57ae164eb77927b171d25",
+      "sha256": "26875d8bd8ddaf86d1064b71fb5bffd2a1e4919cb7dc86df0470679f34a47824",
+      "testedSha256": "26875d8bd8ddaf86d1064b71fb5bffd2a1e4919cb7dc86df0470679f34a47824",
+      "bytes": 33397
+    },
+    {
+      "path": "crates/orchestrator/src/project_checks_tests.rs",
+      "baseSha256": "849ca528c6f9969ffd1ae2a13af5ff8b60b5c3c9f0c8084fa72f593f8be350f5",
+      "sha256": "ab236df43db74404c2ed568e0467e22d1c0b362b1b203b69ab616a9c48f7ae1f",
+      "testedSha256": "ab236df43db74404c2ed568e0467e22d1c0b362b1b203b69ab616a9c48f7ae1f",
+      "bytes": 23979
+    },
+    {
+      "path": "crates/orchestrator/src/project_checks_inventory_tests.rs",
+      "baseSha256": null,
+      "sha256": "6d65adbf506d1ec279eee652b9b2ad265426f664c96b19d11066f75a49145d38",
+      "testedSha256": "6d65adbf506d1ec279eee652b9b2ad265426f664c96b19d11066f75a49145d38",
+      "bytes": 24474
+    },
+    {
+      "path": "docs/project-check-inventory.md",
+      "baseSha256": null,
+      "sha256": "f4c22f10dfa2b16fb7b95dc247a7b57f1d01d730ea874cde78be2a5d26f023a9",
+      "testedSha256": "ee54b7c01eb992fdacd59bb27c0f920969655988f50ee0056edabd5f31cfc6cf",
+      "bytes": 4377
+    }
+  ],
+  "verification": {
+    "wrapperSession": 46399,
+    "wrapperExitCode": 0,
+    "allHandlesTerminal": true,
+    "attemptReport": {
+      "path": "/tmp/codeswitchos-project-check-inventory-attempt1-20260917.json",
+      "sha256": "f1563836bf221596e87092db4870583623e5c0425ed92f2ddb27806aa65d3781"
+    },
+    "driver": {
+      "path": "/tmp/codeswitchos-project-check-inventory-verify-driver-v2-20260917.py",
+      "sha256": "88b2b4cf643862d5b0fa72634df81cb40e724544bbf744a6d5eec05cf8956aa8"
+    },
+    "checkpoint": {
+      "path": "/tmp/codeswitchos-project-check-inventory-checkpoint-v2-20260917.json",
+      "sha256": "29e20d73a8449df9000c9b22b2d485562a282a2fc892e2c0aeb6ced69df45ede"
+    },
+    "inputs": {
+      "path": "/tmp/codeswitchos-project-check-inventory-verification-inputs-v2-20260917.json",
+      "sha256": "0ab4901f35f1e949497b9dd9baf0bc5442324509d5599d68263346c3214a832a"
+    },
+    "sourceCount": 415,
+    "sourceBeforeAfterEqual": true,
+    "logs": [
+      {
+        "name": "clean",
+        "exitCode": 0,
+        "path": "/tmp/codeswitchos-project-check-inventory-attempt1-20260917-clean.log",
+        "sha256": "2ffe3dc9a125a832bd4b526f644ef93a5aa3c225ad5cfb434219d94bde421195",
+        "actualPassed": 0,
+        "expectedNamesMatched": true
+      },
+      {
+        "name": "check-inventory",
+        "exitCode": 0,
+        "path": "/tmp/codeswitchos-project-check-inventory-attempt1-20260917-check-inventory.log",
+        "sha256": "258577f39b1422e28078def3e58e54d45701ec82ed8fd57eb0227572e4c2bcb4",
+        "actualPassed": 13,
+        "expectedNamesMatched": true
+      },
+      {
+        "name": "project-checks",
+        "exitCode": 0,
+        "path": "/tmp/codeswitchos-project-check-inventory-attempt1-20260917-project-checks.log",
+        "sha256": "8b1eb6043ccc9f8a392c2d3793ebfa0f2f7bc10f043f9276a9195fbc9227634c",
+        "actualPassed": 27,
+        "expectedNamesMatched": true
+      },
+      {
+        "name": "projects",
+        "exitCode": 0,
+        "path": "/tmp/codeswitchos-project-check-inventory-attempt1-20260917-projects.log",
+        "sha256": "72531fa95a8ece3a03fe19c11545673cbc72eebf623a3f8408453208db8f02f0",
+        "actualPassed": 12,
+        "expectedNamesMatched": true
+      },
+      {
+        "name": "artifact-checks",
+        "exitCode": 0,
+        "path": "/tmp/codeswitchos-project-check-inventory-attempt1-20260917-artifact-checks.log",
+        "sha256": "caf7ec4a89e920c75327dcf468f61811da79f1f2185cda5ac229dadf49bfae92",
+        "actualPassed": 14,
+        "expectedNamesMatched": true
+      },
+      {
+        "name": "storage-inventory",
+        "exitCode": 0,
+        "path": "/tmp/codeswitchos-project-check-inventory-attempt1-20260917-storage-inventory.log",
+        "sha256": "d97293274b7c164d3e05bab35a82b78031f67af0eb4d98a9de31a28006cdd867",
+        "actualPassed": 27,
+        "expectedNamesMatched": true
+      },
+      {
+        "name": "clippy",
+        "exitCode": 0,
+        "path": "/tmp/codeswitchos-project-check-inventory-attempt1-20260917-clippy.log",
+        "sha256": "88d125e8b8bf1bb492036433842b28cef9e2070041788dcb189e941f1cae71b7",
+        "actualPassed": 0,
+        "expectedNamesMatched": true
+      },
+      {
+        "name": "fmt",
+        "exitCode": 0,
+        "path": "/tmp/codeswitchos-project-check-inventory-attempt1-20260917-fmt.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "actualPassed": 0,
+        "expectedNamesMatched": true
+      }
+    ],
+    "namedTests": {
+      "path": "/tmp/codeswitchos-project-check-inventory-named-tests-20260917.json",
+      "sha256": "2826caab9a30a9943c11a3b522d0bed22d385aecf91c9f9b03c5e2895ef363f1"
+    },
+    "uniqueRustPasses": 80,
+    "rustTestExecutions": 93,
+    "newTests": 13,
+    "strictClippyPassed": true,
+    "fmtPassed": true,
+    "failedAttempts": [],
+    "carriedHelperEvidence": {
+      "path": "/tmp/codeswitchos-project-check-inventory-carried-helper-v2-20260917.json",
+      "sha256": "56d5cc60b9f6517de17616e7cbff387521a5b8d073b36612b17a4d426e18bd0d"
+    },
+    "carriedHelperUniquePassesNotExecutedHere": 4,
+    "carriedOriginalUnfixedRegression": {
+      "path": "/tmp/codeswitchos-capture-inventory-rollback-unfixed1-20260917.json",
+      "sha256": "7f9f203031beafd699c5bf0f9b36bfafdb85f622d046fa4dcc90a63aa9f3bc48"
+    },
+    "carriedOriginalUnfixedLog": {
+      "path": "/tmp/codeswitchos-capture-inventory-rollback-unfixed1-20260917.log",
+      "sha256": "24167717626887af7c13dad87f2d02e68292192bff4cfe0664a1ac34d90c7c35"
+    },
+    "priorUnrunDriver": {
+      "path": "/tmp/codeswitchos-project-check-inventory-verify-driver-20260917.py",
+      "sha256": "340e715e961749706046487317b9bdc9567b154f3c331369389d34959207ab6d"
+    },
+    "priorUnrunCheckpoint": {
+      "path": "/tmp/codeswitchos-project-check-inventory-checkpoint-v1-20260917.json",
+      "sha256": "ab276807bea48cc297eb302fc3fcf1f99727f4e9dd0490acab2490f2b13ed9d8"
+    },
+    "priorUnrunInputManifest": {
+      "path": "/tmp/codeswitchos-project-check-inventory-verification-inputs-20260917.json",
+      "sha256": "a6cc0b4c8a67c27cbe427aff7a78b66e3c132f1a4d5ae3709aa15a25dafde2ca"
+    }
+  },
+  "borrowedHelper": {
+    "path": "crates/orchestrator/src/projects.rs",
+    "source": "/tmp/codeswitchos-parallel-20260916-preview/capture-inventory/crates/orchestrator/src/projects.rs",
+    "sourceCheckpoint": "/tmp/codeswitchos-capture-inventory-checkpoint-v5-20260917.json",
+    "sourceCheckpointSha256": "c21c283e0298f5a25ee1a586094a40576787e1287a368378a13ce5caf66c9927",
+    "baseSha256": "c92a6c3989692fdd800753e31fbd31515dab2dd6cc811f67693cce3263fb17e2",
+    "sha256": "e5098750e41b3d2a75bc83db2b9b010232c343af8c3e0668f253ec1c84270257",
+    "owned": false,
+    "priorBorrowedFile": "/tmp/codeswitchos-project-check-inventory-borrowed-v1-projects-20260917.rs",
+    "priorBorrowedFileSha256": "95eb4c75bef16863098437ed52b42f3b2375f1a675196b74f233c56d901109e7",
+    "finalCaptureHandoffRequiredBeforeExecution": true,
+    "finalHandoff": {
+      "path": "/tmp/codeswitchos-capture-inventory-handoff-20260917.json",
+      "sha256": "95cc47f02ab942ef3c851b609d19632654da68e417f7b322c68308f1c933fd09"
+    },
+    "excludedFromPatch": true
+  },
+  "docOnlyResultsUpdate": {
+    "tested": {
+      "path": "/tmp/codeswitchos-project-check-inventory-tested-doc-20260917.md",
+      "sha256": "ee54b7c01eb992fdacd59bb27c0f920969655988f50ee0056edabd5f31cfc6cf"
+    },
+    "finalSha256": "f4c22f10dfa2b16fb7b95dc247a7b57f1d01d730ea874cde78be2a5d26f023a9",
+    "delta": {
+      "path": "/tmp/codeswitchos-project-check-inventory-doc-results-20260917.patch",
+      "sha256": "35d48f41737a4d47a802bea05b80c5e5f9b498b998a39f26aecde63846bbe40e"
+    },
+    "afterChecks": true
+  },
+  "limits": [
+    "Fresh project-only ownership of check catalog, immutable new definitions, original command and event; no argv/cwd/environment-derived resource references.",
+    "Exact legacy receipts remain authentic and unmapped; no backfill, erasure, deletion confirmation, check execution or qualification.",
+    "Fresh project source, catalog/definition guards and inventory write remain under the same original dispatch gate.",
+    "Owned test fixtures use encrypted temporary Stores; catalog corruption uses ordinary Store writes/read-only overrides, not raw SQLite corruption.",
+    "Actual post-commit error hook followed by Store close/reopen preserves the original exact receipt and one inventory commit.",
+    "No installed provider/model, real user checkout, APFS or Keychain action."
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "schemaVersion": 1,
+  "component": "Learning proposal row identity and explicit dismissal focus",
+  "status": "passed",
+  "copy": "/tmp/codeswitchos-parallel-20260916-preview/learning-accessibility",
+  "finalSourceSnapshot": "/tmp/codeswitchos-learning-accessibility-final-source-20260918",
+  "owned": [
+    {
+      "path": "apps/desktop/src/LearningProposals.tsx",
+      "baseSha256": "cd5b39f52ddbd220633efb0b2ff9394a17476d916f1fe096cec5fc352a7e42c6",
+      "sha256": "7337aa378f3ab41fa9a4647e011892e5b29317977354dc63f72d4019337ad4ab",
+      "bytes": 27341,
+      "testedSha256": "7337aa378f3ab41fa9a4647e011892e5b29317977354dc63f72d4019337ad4ab",
+      "snapshot": "/tmp/codeswitchos-learning-accessibility-final-source-20260918/apps/desktop/src/LearningProposals.tsx"
+    },
+    {
+      "path": "apps/desktop/src/LearningProposals.test.tsx",
+      "baseSha256": "c710ab8eb1456902939dcf604f7ffe4f32385ae2fe2d8c783f6452ab78a59140",
+      "sha256": "d6240a75e38d826b443062470d71e9d25579d6d76ffa6c4051a78133aa8d9fd3",
+      "bytes": 40947,
+      "testedSha256": "d6240a75e38d826b443062470d71e9d25579d6d76ffa6c4051a78133aa8d9fd3",
+      "snapshot": "/tmp/codeswitchos-learning-accessibility-final-source-20260918/apps/desktop/src/LearningProposals.test.tsx"
+    }
+  ],
+  "exactPassedNames": {
+    "LearningProposals.test.tsx": [
+      "Learning retained request and form lifecycle mounts without automatic reads, preparation or staging",
+      "Learning retained request and form lifecycle authors a memory proposal only after explicit original evidence selection",
+      "Learning retained request and form lifecycle retires matching preparation on direct ACK and cannot stage it again after Finish",
+      "Learning retained request and form lifecycle recovers a never-settling save by exact receipt and retires the consumed preparation",
+      "Learning retained request and form lifecycle remount keeps the original recovery identity without reconstructing a consumed preview",
+      "Learning retained request and form lifecycle late original save success cannot replace a newer prepared proposal",
+      "Learning retained request and form lifecycle an old receipt lookup cannot clear a different already prepared candidate",
+      "Learning retained request and form lifecycle absence status never settles an unresolved original save",
+      "Learning retained request and form lifecycle rejects old absence during retry and cannot finish after the retry reply fails",
+      "Learning retained request and form lifecycle independent status succeeds while the receipt lookup never settles",
+      "Learning retained request and form lifecycle independent receipt lookup succeeds while save status never settles",
+      "Learning retained request and form lifecycle late failed save and status handlers cannot regress the recovered terminal receipt",
+      "Learning retained request and form lifecycle recovers a lost reservation ACK with the original read ID without allocating another ticket",
+      "Learning retained request and form lifecycle unknown reservation remains unknown and does not dispatch or create a replacement read",
+      "Learning retained request and form lifecycle discarding an unstarted reservation fences its late ACK before any data call",
+      "Learning retained request and form lifecycle terminal status recovers a never-settling read and permits the next explicit read",
+      "Learning retained request and form lifecycle retired terminal status ends waiting without inventing the missing cached result",
+      "Learning retained request and form lifecycle status absence preserves a pending read and its exact identity",
+      "Learning retained request and form lifecycle primary read rejection does not claim completion while recovery is unresolved",
+      "Learning retained request and form lifecycle recovery rejection does not claim completion while the primary read is unresolved",
+      "Learning retained request and form lifecycle primary read success retires an unresolved recovery and late errors cannot affect a later read",
+      "Learning retained request and form lifecycle recovered read success fences late primary success and failure handlers",
+      "Learning retained request and form lifecycle navigation and remount preserve pending read identity and original project label",
+      "Learning retained request and form lifecycle historical proposal pagination after navigation retains the original project and cursor",
+      "Learning retained request and form lifecycle wrong project cannot stage or retry the original preparation",
+      "Learning retained request and form lifecycle selecting bundle B without previewing it cannot prepare previously previewed A",
+      "Learning retained request and form lifecycle pending replacement file invalidates the old bundle and failed reading cannot restore it",
+      "Learning retained request and form lifecycle late A file bytes cannot replace the explicitly chosen B file",
+      "Learning retained request and form lifecycle complete B preview binds prepare to B and includes every declared procedure field",
+      "Learning retained request and form lifecycle New proposal requires a new bundle choice even when old preview data remains",
+      "Learning retained request and form lifecycle complete skill patch requires and preserves an explicitly selected saved baseline",
+      "Learning retained request and form lifecycle receipt-only recovery resolves a never-settling save without inventing native worker completion",
+      "Learning retained request and form lifecycle late original success after receipt-only recovery cannot consume a newer preparation",
+      "Learning retained request and form lifecycle late original and status errors after receipt-only recovery cannot regress a newer preparation",
+      "Learning retained request and form lifecycle browser mode keeps all proposal reads and writes unavailable",
+      "Learning proposal identity and dismissal focus distinguishes same-version proposals and routes inspect to the selected original receipt",
+      "Learning proposal identity and dismissal focus distinguishes same-version proposals and routes history to the selected original receipt",
+      "Learning proposal identity and dismissal focus distinguishes same-version proposals and routes recover to the selected original receipt",
+      "Learning proposal identity and dismissal focus distinguishes original versions in history without inventing proposal titles",
+      "Learning proposal identity and dismissal focus returns focused Finish recovery to the stable learning heading after exact saved evidence",
+      "Learning proposal identity and dismissal focus returns focused Discard unstarted read to the stable learning heading without dispatch",
+      "Learning proposal identity and dismissal focus keeps focus on Finish when the owner refuses removal after the button rendered",
+      "Learning proposal identity and dismissal focus keeps focus on Discard when the owner refuses removal after the button rendered",
+      "Learning proposal identity and dismissal focus preserves keyboard focus while background receipt recovery updates the save"
+    ],
+    "learning-wire.test.ts": [
+      "Learning original encrypted Rust wire authenticates actual memory, complete skill create, patch and revision candidates and ACKs",
+      "Learning original encrypted Rust wire consumes original bounded source, list and version pages with their exact read digests",
+      "Learning original encrypted Rust wire preserves original missing evidence, bundle and candidate distinctions without inventing bytes",
+      "Learning original encrypted Rust wire renders the original recovered staged receipt after navigation without rebuilding a prepared owner"
+    ],
+    "AppSkillsHub.test.tsx": [
+      "Skills Hub application placement opens real registry controls without any team and reads only explicitly",
+      "Skills Hub application placement keeps browser Skills route explicit and inert"
+    ]
+  },
+  "totalDistinctCases": 50,
+  "newCases": 9,
+  "existingCasesRerun": 41,
+  "typescriptNoEmit": true,
+  "nativeChecksRerun": false,
+  "inputs": {
+    "path": "/tmp/codeswitchos-learning-accessibility-inputs-v1-20260918.json",
+    "sha256": "8a8445ef641c6c73c68e85f07cc47cf9063705d5c71957c1f299f09589108e50"
+  },
+  "inputCount": 964,
+  "inputsUnchanged": true,
+  "sourceChangesAfterFreeze": [],
+  "attempts": [
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-learning-accessibility-attempt1-20260918.json",
+        "sha256": "45a2d7e741b804a91856ad01d7613fdd3e2c1549045ca0178c9f3721ada437b4"
+      },
+      "rawJson": {
+        "path": "/tmp/codeswitchos-learning-accessibility-attempt1-20260918-vitest.json",
+        "sha256": "e031dafb6a6a36d21ffe1e420fd6cd2b4ef1841d272380f93d0823cad25b5bdc"
+      },
+      "originalExecSession": 95504,
+      "exitCode": 1,
+      "passedCases": 48,
+      "failure": "Vitest could not start its forks worker for AppSkillsHub.test.tsx; two placement cases and TypeScript did not run."
+    },
+    {
+      "report": {
+        "path": "/tmp/codeswitchos-learning-accessibility-attempt2-20260918.json",
+        "sha256": "ffbc97bcec3fc1c646c54e44758da6b4082b7821e759619af72433aa42a1bdc0"
+      },
+      "rawJson": {
+        "path": "/tmp/codeswitchos-learning-accessibility-attempt2-20260918-vitest.json",
+        "sha256": "6635b7c46de5f0ffbc96ad17a37c67a4a18b6a98ec37d77d1e1eaf273898304f"
+      },
+      "originalExecSession": 96486,
+      "exitCode": 0,
+      "passedCases": 2,
+      "typescriptNoEmit": true,
+      "continuation": "Only the missing two placement cases and full TypeScript; passed48 not repeated. No source, timeout or configuration changes."
+    }
+  ],
+  "wire": {
+    "destination": "apps/desktop/src-tauri/fixtures/learning-native-wire.json",
+    "source": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918.wire.json",
+    "sha256": "cddaa463d56afd88fec1a48b0071f1076fd56124db6f888b0b8c6aa9f0fe165f",
+    "sourceTest": "learning_hub::tests::learning_desktop_actual_encrypted_journey_exports_original_wire"
+  },
+  "scope": [
+    "Saved rows display authenticated proposal UUID and version, and their three actions have unique matching accessible names.",
+    "Explicit focused Finish/Discard moves focus to the stable learning heading only if the owner actually removed the retained state.",
+    "Refused removals and background updates preserve focus. Original request recovery and authority controls remain unchanged."
+  ],
+  "limitations": [
+    "DOM-level accessibility regression tests only; no browser GUI or screen-reader certification.",
+    "Original worker-start failure retained, with no cause beyond the recorded timeout inferred.",
+    "No new native, provider, inference, evaluation, approval or promotion authority.",
+    "Root will verify combined main after exact integration; the frozen component baseline was not overlaid during checks."
+  ],
+  "allHandlesTerminal": true,
+  "heavyLeaseHeld": false,
+  "artifactReferences": [
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-attempt1-20260918-after.json",
+      "sha256": "8a8445ef641c6c73c68e85f07cc47cf9063705d5c71957c1f299f09589108e50",
+      "bytes": 117102
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-attempt1-20260918-before.json",
+      "sha256": "8a8445ef641c6c73c68e85f07cc47cf9063705d5c71957c1f299f09589108e50",
+      "bytes": 117102
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-attempt1-20260918-vitest.json",
+      "sha256": "e031dafb6a6a36d21ffe1e420fd6cd2b4ef1841d272380f93d0823cad25b5bdc",
+      "bytes": 19409
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-attempt1-20260918-vitest.log",
+      "sha256": "32d68814caa5e761b578be05ba14bb2dfac7dcf4dc25fce3a8e250fd31940dd4",
+      "bytes": 9975
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-attempt1-20260918.json",
+      "sha256": "45a2d7e741b804a91856ad01d7613fdd3e2c1549045ca0178c9f3721ada437b4",
+      "bytes": 3112
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-attempt2-20260918-after.json",
+      "sha256": "8a8445ef641c6c73c68e85f07cc47cf9063705d5c71957c1f299f09589108e50",
+      "bytes": 117102
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-attempt2-20260918-before.json",
+      "sha256": "8a8445ef641c6c73c68e85f07cc47cf9063705d5c71957c1f299f09589108e50",
+      "bytes": 117102
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-attempt2-20260918-typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-attempt2-20260918-vitest.json",
+      "sha256": "6635b7c46de5f0ffbc96ad17a37c67a4a18b6a98ec37d77d1e1eaf273898304f",
+      "bytes": 1349
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-attempt2-20260918-vitest.log",
+      "sha256": "7d5849e74442628fb598507f02c746ae65368018815a3e95bc25683a91437bbe",
+      "bytes": 638
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-attempt2-20260918.json",
+      "sha256": "ffbc97bcec3fc1c646c54e44758da6b4082b7821e759619af72433aa42a1bdc0",
+      "bytes": 4139
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-base-20260918.json",
+      "sha256": "992f3de178d472458d10556c7e5678638f6792f7c1f7e94d589ca44a32d3865f",
+      "bytes": 119616
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-base-source-20260918/apps/desktop/src/LearningProposals.test.tsx",
+      "sha256": "c710ab8eb1456902939dcf604f7ffe4f32385ae2fe2d8c783f6452ab78a59140",
+      "bytes": 32382
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-base-source-20260918/apps/desktop/src/LearningProposals.tsx",
+      "sha256": "cd5b39f52ddbd220633efb0b2ff9394a17476d916f1fe096cec5fc352a7e42c6",
+      "bytes": 26227
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-carried48-20260918.json",
+      "sha256": "235c9e835668801e211d179656a5630e92e0712cf1c1a94e4aa90648d36969ba",
+      "bytes": 7500
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-checkpoint-v1-20260918.json",
+      "sha256": "45401556bb7839d70f76a0239e4766e328064503178cdc1d7faf53e18b1b74a0",
+      "bytes": 3216
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-checkpoint-v2-remaining-20260918.json",
+      "sha256": "9045421ad93144b3690ad53bb8be0dbf790a18242769e7e5f9216b8cd25689a8",
+      "bytes": 3839
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-core-closure-v1-20260918.json",
+      "sha256": "291167c0d68c9f0c3b21d1e4f5e075d7e80a9694e90545990403a155cb2704b3",
+      "bytes": 2831
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-dependencies-20260918.json",
+      "sha256": "2a3e54ae0e1ab1810a6ab3008a3928109978620c8ace1a7784fef6de41e79309",
+      "bytes": 15534
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-driver-v1-20260918.py",
+      "sha256": "0ca74be1454032f0e553e10506fd1e10b1219e1bf94f8149647722e58bfa5fb9",
+      "bytes": 7119
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-driver-v1-v2-20260918.patch",
+      "sha256": "f4551c7e36f16ded6d775b124f771524cc3708334556cc4314d41534c6694400",
+      "bytes": 4446
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-driver-v2-remaining-20260918.py",
+      "sha256": "96f5e3174d6abd113b67047745d45131f068117aac887b43ea49452181cbd2d5",
+      "bytes": 7169
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-final-source-20260918/apps/desktop/src/LearningProposals.test.tsx",
+      "sha256": "d6240a75e38d826b443062470d71e9d25579d6d76ffa6c4051a78133aa8d9fd3",
+      "bytes": 40947
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-final-source-20260918/apps/desktop/src/LearningProposals.tsx",
+      "sha256": "7337aa378f3ab41fa9a4647e011892e5b29317977354dc63f72d4019337ad4ab",
+      "bytes": 27341
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-inputs-v1-20260918.json",
+      "sha256": "8a8445ef641c6c73c68e85f07cc47cf9063705d5c71957c1f299f09589108e50",
+      "bytes": 117102
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-package-final-20260918.py",
+      "sha256": "38ceced3cedebf33255a0a689f5477e8f8c6678f5e2bf3b2f9ae4ef716693400",
+      "bytes": 5444
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-plan-v1-20260918.json",
+      "sha256": "dc58edcafead53c6824dfabb16916c832abff275f4afd37999f40cd58f9de007",
+      "bytes": 6798
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-plan-v2-remaining-20260918.json",
+      "sha256": "ec7a858fb32c01955db49c2aa58b873842de8450ebc3401647f1a89b455e0ac1",
+      "bytes": 282
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-v1-20260918.patch",
+      "sha256": "ad75dad1d0469f45d3cb42ba8980ebe78371c36fca82e0cf54edb0d4336a9310",
+      "bytes": 14336
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-v1-source-20260918/apps/desktop/src/LearningProposals.test.tsx",
+      "sha256": "d6240a75e38d826b443062470d71e9d25579d6d76ffa6c4051a78133aa8d9fd3",
+      "bytes": 40947
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-accessibility-v1-source-20260918/apps/desktop/src/LearningProposals.tsx",
+      "sha256": "7337aa378f3ab41fa9a4647e011892e5b29317977354dc63f72d4019337ad4ab",
+      "bytes": 27341
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-frontend-attempt1-20260918.json",
+      "sha256": "b6cea3c3d9519a31938d9d4c22bbbb42b0505b9f456587bf90e2daeb86547810",
+      "bytes": 21166
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918.json",
+      "sha256": "eaf0b004649b118b15f74e35457e2771d51db61151a521206f4ec6288a18b21d",
+      "bytes": 14724
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-desktop-native-attempt1-20260918.wire.json",
+      "sha256": "cddaa463d56afd88fec1a48b0071f1076fd56124db6f888b0b8c6aa9f0fe165f",
+      "bytes": 80667
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-accessibility-core-review-20260918.json",
+      "sha256": "fa900151899b4bf072bb62a68f918d1ae6b42b30c5a285a719e5086c0aa974bb",
+      "bytes": 4076
+    },
+    {
+      "path": "/tmp/codeswitchos-parallel-20260916-preview/learning-accessibility/apps/desktop/src-tauri/fixtures/learning-native-wire.json",
+      "sha256": "cddaa463d56afd88fec1a48b0071f1076fd56124db6f888b0b8c6aa9f0fe165f",
+      "bytes": 80667
+    }
+  ]
+}

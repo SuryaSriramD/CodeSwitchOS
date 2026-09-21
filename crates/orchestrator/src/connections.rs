@@ -1,0 +1,319 @@
+//! Application bindings are separate from provider authentication and execution eligibility.
+//! Disconnecting here never logs out an official runtime or deletes its history.
+use crate::{service::CoordinatorService, Actor, Error, Result};
+use codeswitch_providers::{
+    AuthenticationState, ConnectionAuthMode, ConnectionObservation, ProviderKind,
+};
+use codeswitch_storage::{redact_text, NewEvent};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use uuid::Uuid;
+
+pub(crate) const KEY: &str = "providers.connections.v1";
+const EVENTS_SCOPE: &str = "application:connections";
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProviderConnection {
+    pub id: String,
+    pub provider: ProviderKind,
+    pub account_fingerprint: String,
+    pub account_label: Option<String>,
+    pub auth_mode: ConnectionAuthMode,
+    pub version: String,
+    pub connected_at: String,
+    pub last_observed_at: String,
+    pub status: ConnectionStatus,
+    pub generation: u64,
+    pub execution_eligible: bool,
+    pub detail: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ConnectionStatus {
+    Connected,
+    Disconnected,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ConnectionRegistry {
+    pub revision: u64,
+    pub connections: Vec<ProviderConnection>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "camelCase")]
+pub enum ConnectionOperation {
+    Connect {
+        provider: ProviderKind,
+        expected_fingerprint: String,
+        expected_runtime_version: String,
+    },
+    Disconnect {
+        provider: ProviderKind,
+    },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ConnectionCommand {
+    pub command_id: String,
+    pub expected_revision: u64,
+    pub actor: Actor,
+    pub operation: ConnectionOperation,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Receipt {
+    registry: ConnectionRegistry,
+    digest: String,
+}
+
+fn persistence(error: impl std::fmt::Display) -> Error {
+    Error::Persistence(error.to_string())
+}
+
+impl CoordinatorService {
+    pub fn connections(&self) -> Result<ConnectionRegistry> {
+        load_registry(&self.store)
+    }
+
+    /// Preflight a local user's command before the broker performs any runtime status call.
+    /// Recheck again at commit: a status process is outside the store transaction.
+    pub fn preflight_connection(
+        &self,
+        command: &ConnectionCommand,
+    ) -> Result<Option<ConnectionRegistry>> {
+        validate_request(command)?;
+        if let Some(previous) = self.connection_receipt(command)? {
+            return Ok(Some(previous));
+        }
+        let current = self.connections()?;
+        if current.revision != command.expected_revision {
+            // An identical concurrent request may have committed after the first receipt lookup.
+            if let Some(previous) = self.connection_receipt(command)? {
+                return Ok(Some(previous));
+            }
+            return Err(Error::StaleRevision {
+                expected: command.expected_revision,
+                actual: current.revision,
+            });
+        }
+        Ok(None)
+    }
+}
+
+pub(crate) fn load_registry(store: &codeswitch_storage::Store) -> Result<ConnectionRegistry> {
+    match store.load_projection(KEY).map_err(persistence)? {
+        None => Ok(ConnectionRegistry::default()),
+        Some(projection) => {
+            let receipt: Receipt = serde_json::from_value(projection.value).map_err(persistence)?;
+            if receipt.registry.revision != projection.revision {
+                return Err(Error::Persistence(
+                    "Connection registry revision is inconsistent".into(),
+                ));
+            }
+            Ok(receipt.registry)
+        }
+    }
+}
+
+impl CoordinatorService {
+    /// Observation is supplied only by the trusted native broker, never accepted from IPC JSON.
+    pub fn update_connection(
+        &self,
+        command: &ConnectionCommand,
+        observation: Option<&ConnectionObservation>,
+    ) -> Result<ConnectionRegistry> {
+        if let Some(previous) = self.preflight_connection(command)? {
+            return Ok(previous);
+        }
+        let mut registry = self.connections()?;
+        // A concurrent different command may have committed between the two reads.
+        if registry.revision != command.expected_revision {
+            if let Some(previous) = self.connection_receipt(command)? {
+                return Ok(previous);
+            }
+            return Err(Error::StaleRevision {
+                expected: command.expected_revision,
+                actual: registry.revision,
+            });
+        }
+        let (kind, payload) = match &command.operation {
+            ConnectionOperation::Connect {
+                provider,
+                expected_fingerprint,
+                expected_runtime_version,
+            } => {
+                let observed = observation.ok_or_else(|| {
+                    Error::InvalidInput(
+                        "A fresh official-runtime account observation is required".into(),
+                    )
+                })?;
+                if observed.provider != *provider
+                    || !observed.installed
+                    || observed.authentication != AuthenticationState::Authenticated
+                    || observed.auth_mode != ConnectionAuthMode::Subscription
+                {
+                    return Err(Error::Permission(
+                        "The official runtime must report a signed-in subscription account".into(),
+                    ));
+                }
+                if observed.account_fingerprint.as_deref() != Some(expected_fingerprint)
+                    || observed.version.as_deref() != Some(expected_runtime_version)
+                {
+                    return Err(Error::Permission("The account or runtime changed since the preview. Check the native account again.".into()));
+                }
+                // Validate timestamps rather than accepting arbitrary status payload text.
+                let observed_at = chrono::DateTime::parse_from_rfc3339(&observed.observed_at)
+                    .map_err(|_| {
+                        Error::InvalidInput("Invalid account observation timestamp".into())
+                    })?;
+                let age = chrono::Utc::now()
+                    .signed_duration_since(observed_at.with_timezone(&chrono::Utc));
+                if age.num_seconds() < -30 || age.num_seconds() > 120 {
+                    return Err(Error::Permission(
+                        "The account preview is no longer fresh. Check the native account again."
+                            .into(),
+                    ));
+                }
+                let previous = registry
+                    .connections
+                    .iter()
+                    .find(|binding| binding.provider == *provider)
+                    .cloned();
+                let generation = previous
+                    .as_ref()
+                    .map_or(Some(1), |binding| binding.generation.checked_add(1))
+                    .ok_or_else(|| Error::InvalidState("Account generation exhausted".into()))?;
+                let connection = ProviderConnection {
+                    id: Uuid::new_v4().to_string(), provider: *provider, account_fingerprint: expected_fingerprint.clone(),
+                    account_label: observed.account_label.as_deref().map(redact_text).map(|label| label.chars().take(200).collect()),
+                    auth_mode: ConnectionAuthMode::Subscription, version: expected_runtime_version.clone(),
+                    connected_at: chrono::Utc::now().to_rfc3339(), last_observed_at: observed.observed_at.clone(),
+                    status: ConnectionStatus::Connected, generation, execution_eligible: false,
+                    detail: "Application binding saved. Billing precedence, sandbox controls and native execution remain unqualified.".into(),
+                };
+                registry
+                    .connections
+                    .retain(|binding| binding.provider != *provider);
+                registry.connections.push(connection.clone());
+                (
+                    "providerConnectionBound",
+                    serde_json::json!({"previous": previous, "connection": connection, "inferenceCalls": 0, "historyImported": 0}),
+                )
+            }
+            ConnectionOperation::Disconnect { provider } => {
+                let connection = registry
+                    .connections
+                    .iter_mut()
+                    .find(|binding| {
+                        binding.provider == *provider
+                            && binding.status == ConnectionStatus::Connected
+                    })
+                    .ok_or_else(|| {
+                        Error::InvalidState(
+                            "No active application connection exists for this provider".into(),
+                        )
+                    })?;
+                let previous = connection.clone();
+                connection.generation = connection
+                    .generation
+                    .checked_add(1)
+                    .ok_or_else(|| Error::InvalidState("Account generation exhausted".into()))?;
+                connection.status = ConnectionStatus::Disconnected;
+                connection.execution_eligible = false;
+                connection.detail = "Disconnected from CodeSwitchOS. Official runtime login and history were not changed.".into();
+                (
+                    "providerConnectionDisconnected",
+                    serde_json::json!({"previous":previous,"connection":connection,"providerLogout":false,"inferenceCalls":0}),
+                )
+            }
+        };
+        registry.revision = registry
+            .revision
+            .checked_add(1)
+            .ok_or_else(|| Error::InvalidState("Connection revision exhausted".into()))?;
+        let receipt = serde_json::to_value(Receipt {
+            registry: registry.clone(),
+            digest: command_digest(command)?,
+        })
+        .map_err(persistence)?;
+        let events = [NewEvent::new(EVENTS_SCOPE, kind, payload)];
+        if let Err(error) = self.store.commit(
+            KEY,
+            command.expected_revision,
+            &command.command_id,
+            &receipt,
+            &events,
+        ) {
+            if let Some(previous) = self.connection_receipt(command)? {
+                return Ok(previous);
+            }
+            return Err(persistence(error));
+        }
+        Ok(registry)
+    }
+
+    fn connection_receipt(
+        &self,
+        command: &ConnectionCommand,
+    ) -> Result<Option<ConnectionRegistry>> {
+        let Some(value) = self
+            .store
+            .load_command_projection(KEY, &command.command_id)
+            .map_err(persistence)?
+        else {
+            return Ok(None);
+        };
+        let receipt: Receipt = serde_json::from_value(value).map_err(persistence)?;
+        if receipt.digest != command_digest(command)? {
+            return Err(Error::InvalidInput(
+                "Command identity was already used for a different request".into(),
+            ));
+        }
+        Ok(Some(receipt.registry))
+    }
+}
+
+fn command_digest(command: &ConnectionCommand) -> Result<String> {
+    Ok(format!(
+        "{:x}",
+        Sha256::digest(serde_json::to_vec(command).map_err(persistence)?)
+    ))
+}
+
+fn validate_request(command: &ConnectionCommand) -> Result<()> {
+    if command.actor != Actor::User {
+        return Err(Error::Permission(
+            "Only the user can change account connections".into(),
+        ));
+    }
+    if command.command_id.is_empty() || command.command_id.len() > 128 {
+        return Err(Error::InvalidInput(
+            "A bounded command identity is required".into(),
+        ));
+    }
+    if let ConnectionOperation::Connect {
+        expected_fingerprint,
+        expected_runtime_version,
+        ..
+    } = &command.operation
+    {
+        if expected_fingerprint.len() != 64
+            || !expected_fingerprint
+                .bytes()
+                .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+            || expected_runtime_version.is_empty()
+            || expected_runtime_version.len() > 256
+        {
+            return Err(Error::InvalidInput(
+                "Check the native account before connecting".into(),
+            ));
+        }
+    }
+    Ok(())
+}

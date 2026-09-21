@@ -1,0 +1,439 @@
+{
+  "component": "Fresh integration-check record and expected output ownership",
+  "status": "passed",
+  "mainReportTarget": "docs/verification/integration-check-inventory-component-20260918.json",
+  "sourceCheckpoint": {
+    "path": "/tmp/codeswitchos-integration-check-inventory-checkpoint-v2-20260918.json",
+    "sha256": "9bf7da1f2f0ca30e5c0dfd235ee9d01474288205eb9df09ee466bf6c4fb97aa1",
+    "bytes": 3633
+  },
+  "attempts": [
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918.json",
+      "sha256": "c2a183cebcde814edacdc2f42c2e1b0e9fdd8faac33a3ae35b9d034c5c6c18fa",
+      "bytes": 38756
+    }
+  ],
+  "files": [
+    {
+      "path": "crates/orchestrator/src/integration_checks.rs",
+      "snapshot": "/tmp/codeswitchos-integration-check-inventory-final-source-20260918/crates/orchestrator/src/integration_checks.rs",
+      "sha256": "a6deec80e35c139a28f331c92126f6217037399f7b116b4d7ee20ba2be463b7c",
+      "baseSha256": "25640d2cd58bd5141f5c93af71e01ae766e19338e6ed26d1460d213d5c738422",
+      "testedSha256": "a6deec80e35c139a28f331c92126f6217037399f7b116b4d7ee20ba2be463b7c",
+      "postCheckChange": null
+    },
+    {
+      "path": "crates/orchestrator/src/integration_checks_tests.rs",
+      "snapshot": "/tmp/codeswitchos-integration-check-inventory-final-source-20260918/crates/orchestrator/src/integration_checks_tests.rs",
+      "sha256": "f3902c6098c57b471f657761e3497d23cab302ca4af1ba32c47550e65afbe588",
+      "baseSha256": "16a696ee441d2c573cdc7731bcb450950b8ee4e1464b33f4891eed9461c2ea87",
+      "testedSha256": "f3902c6098c57b471f657761e3497d23cab302ca4af1ba32c47550e65afbe588",
+      "postCheckChange": null
+    },
+    {
+      "path": "crates/orchestrator/src/integration_check_inventory.rs",
+      "snapshot": "/tmp/codeswitchos-integration-check-inventory-final-source-20260918/crates/orchestrator/src/integration_check_inventory.rs",
+      "sha256": "baa12f02291e088f1902883ea85e3cd6070ff7f0c7983f974616ab35b367c196",
+      "baseSha256": null,
+      "testedSha256": "baa12f02291e088f1902883ea85e3cd6070ff7f0c7983f974616ab35b367c196",
+      "postCheckChange": null
+    },
+    {
+      "path": "crates/orchestrator/src/integration_check_inventory_tests.rs",
+      "snapshot": "/tmp/codeswitchos-integration-check-inventory-final-source-20260918/crates/orchestrator/src/integration_check_inventory_tests.rs",
+      "sha256": "d99834f356090cd7ff6cb2c62c0e6740a5f307f1799f5ce72f863b7e27d14c46",
+      "baseSha256": null,
+      "testedSha256": "d99834f356090cd7ff6cb2c62c0e6740a5f307f1799f5ce72f863b7e27d14c46",
+      "postCheckChange": null
+    },
+    {
+      "path": "docs/integration-check-inventory.md",
+      "snapshot": "/tmp/codeswitchos-integration-check-inventory-final-source-20260918/docs/integration-check-inventory.md",
+      "sha256": "3d089a9836b79dcf44e32dc248da147a4b7166068b1f67ff6680ee3d79b7cfb2",
+      "baseSha256": null,
+      "testedSha256": "aea040d8dc6cd2ccf11d06f7df12e9ff6bbd90a169d3d928ca22e9aef7f5c1b0",
+      "postCheckChange": "verification prose only after all checks"
+    }
+  ],
+  "patch": {
+    "path": "/tmp/codeswitchos-integration-check-inventory-final-20260918.patch",
+    "sha256": "5486283c5ba72bac3100cbb683df916ab380eaed4d307441dcb165010aa9dbaa",
+    "bytes": 48329
+  },
+  "postCheckDelta": {
+    "path": "/tmp/codeswitchos-integration-check-inventory-post-check-doc-20260918.patch",
+    "sha256": "69532bbfebd0754ec563aba0c582783b70474289e262e3049a8dedb570f3d101",
+    "bytes": 2641
+  },
+  "verification": {
+    "attemptCount": 1,
+    "originalExecSession": 62334,
+    "originalDriverPid": 2000,
+    "allHandlesTerminal": true,
+    "distinctNamedTests": 76,
+    "groups": {
+      "new-inventory": 16,
+      "existing-checks": 26,
+      "required-selection": 24,
+      "check-inbox": 10
+    },
+    "passingNames": [
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::altered_expected_output_hash_cannot_replace_original_pending_bytes",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::blob_before_final_sql_failure_keeps_expected_ref_and_reopen_history",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::corrupted_original_preparation_cannot_publish_even_with_intact_stage",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::exact_final_ack_after_stop_has_no_further_inventory_effect",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::expected_output_is_durable_before_any_blob_put_and_is_not_a_result",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::full_history_maps_direct_refs_and_keeps_shared_execution_application_owned",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::later_ordinary_shared_write_does_not_inherit_check_inventory",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::legacy_result_ack_after_stop_remains_unmapped_without_output_stage",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::lost_expected_stage_ack_reuses_one_original_expectation",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::missing_output_after_completed_ack_is_not_republished_or_relabelled_present",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::observed_output_can_settle_after_original_check_revocation_and_stop",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::pending_observation_retains_original_project_after_actual_navigation",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::replaced_stage_head_cannot_authorize_original_pending_publication",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::stale_expected_stage_guard_rolls_back_stage_and_prevents_blob_put",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::stale_final_guard_keeps_stage_blob_but_no_partial_result_inventory",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::stale_reservation_guard_rolls_back_record_companions_and_inventory",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_check_reads_exact_merged_tree_and_persists_output_without_validation_or_release",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_child_gets_literal_arguments_and_only_explicit_environment",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_control_byte_capture_roundtrips_at_json_expansion_bound",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_nonzero_command_does_not_run_next_approved_check",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_output_over_cap_keeps_discard_counts_and_no_validation",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::admission_expiry_prevents_any_command_spawn",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::catalog_withdrawal_after_reservation_blocks_launch_but_preserves_receipt",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_duplicate_request_and_wrong_project_cannot_read_receipt",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_executable_seal_before_claim_prevents_real_launch",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::committed_result_ack_retry_preserves_exact_bytes_after_stop",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::equal_length_executable_edit_with_restored_mtime_rejects_old_byte_evidence",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_after_admission_expiry_does_not_rearm_or_launch",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_recovers_after_stop_without_launch",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::final_launch_guard_excludes_second_connection_revocation_until_child_is_retained",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::immutable_claim_history_rejects_rolled_back_batch_projection",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::lost_claim_ack_then_result_ack_retries_launch_exactly_one_actual_child",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::missing_environment_or_runtime_revocation_never_hands_off",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::old_preparation_deadline_does_not_cancel_separate_one_hour_check_budget",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::original_stop_before_handoff_cannot_be_cleared_with_new_request",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::oversized_or_mismatched_request_is_rejected_before_phase_handoff",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::removing_check_family_from_current_execution_cannot_erase_durable_exclusion",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::reserved_check_excludes_real_lifecycle_and_overlapping_legacy_writer",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::restarted_core_fences_check_reservation_without_recreating_owner",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::silent_child_is_stopped_on_approval_revocation_and_writer_stays_reserved",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::source_mutation_by_real_child_is_not_eligible_check_evidence",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::authentic_old_or_missing_head_is_rejected_with_later_immutable_receipts_retained",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::captured_absent_selection_guard_rejects_transaction_after_first_selection",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::current_head_relabel_and_forged_binding_cannot_authorize_batch",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::empty_duplicate_mixed_catalog_and_stale_lists_write_nothing",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::exact_ack_survives_catalog_revocation_and_plan_stop_but_fresh_selection_does_not",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::explicit_full_ordered_list_maps_original_project_without_execution_or_resources",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_and_inspection_reject_shape_valid_project_relabel_but_keep_old_ack",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_reauthenticates_original_selection_receipt_and_complete_event",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::inspection_distinguishes_saved_history_from_superseded_and_revoked_eligibility",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::legacy_none_preserves_original_serialization_digest_and_history_after_selection",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::lost_reservation_ack_is_historical_after_supersession_and_never_launches",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::newer_user_list_supersedes_head_but_exact_old_ack_and_bytes_remain",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::original_selected_owner_rechecks_disabled_catalog_after_reused_reservation",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::precommit_rejection_leaves_no_record_then_real_commit_lost_ack_reopens_exactly",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_cannot_survive_a_new_head_or_plan_stop_between_gates",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_preserves_exact_baseline_guards_with_fewer_original_reads",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_rejects_changed_candidate_binding_subset_and_order",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_owner_requires_exact_full_order_and_rejects_legacy_bypass",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_claim_prevents_original_launch",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_reservation_prevents_claim",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_before_reservation_creates_no_writer",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::supersession_during_original_process_preserves_result_but_cancels_current_eligibility",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::two_connection_duplicate_recovers_one_original_selection_and_event",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::actual_command_outcomes_reach_supervisor_selector_and_normalized_wire_without_validation",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::changed_supervisor_preserves_exact_historical_ack_but_blocks_new_old_plan_route",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::competing_encrypted_connections_keep_one_route_and_trigger_membership",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::exact_observed_source_survives_finished_head_and_new_core_without_owner_restore",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::fabricated_core_summary_and_foreign_recipient_cannot_supply_check_authority",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::one_slot_immutable_key_discovery_is_fair_and_defers_new_lower_keys_to_next_pass",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::pending_batch_is_revisited_and_idle_restart_has_no_duplicate_route_or_scan_write",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::post_observation_catalog_revocation_does_not_rewrite_sampled_original_flags",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::replaced_check_head_is_visible_unavailable_and_does_not_starve_another_key",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::route_before_commit_and_lost_ack_recover_one_original_position_after_reopen"
+    ],
+    "strict": {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-strict.log",
+      "sha256": "dd0af2f98b9b36a52e1d7ce58ede4b178850505f9637c67d9857ea26850a6e74",
+      "bytes": 975
+    },
+    "formatting": {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "inputCount": 979,
+    "before": {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-before.json",
+      "sha256": "5a86c3fe64b9adc9cb3f4ef19ffa6e37873eacb9ec9fc3f85863c36b32b825ec",
+      "bytes": 120927
+    },
+    "after": {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-after.json",
+      "sha256": "5a86c3fe64b9adc9cb3f4ef19ffa6e37873eacb9ec9fc3f85863c36b32b825ec",
+      "bytes": 120927
+    },
+    "sourceStableAcrossChecks": true,
+    "compileFunctionalLintCorrections": []
+  },
+  "helper": {
+    "retained": {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-retained-runner",
+      "sha256": "553f88d7ba7dd7554997e65e6b914b50548930adbc29e0e202e6b37facd8daf8",
+      "bytes": 3048176,
+      "device": 16777231,
+      "inode": 60835702,
+      "mode": "0o100500"
+    },
+    "historicalBuildSource": {
+      "path": "/tmp/codeswitchos-target/aarch64-apple-darwin/debug/codeswitch-runner",
+      "sha256": "553f88d7ba7dd7554997e65e6b914b50548930adbc29e0e202e6b37facd8daf8",
+      "bytes": 3048176
+    },
+    "buildLog": {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-build-helper.log",
+      "sha256": "c80efe2b1f110c1804aab5beeb27361f2148433d46aaf0404a788db8e712143b",
+      "bytes": 340
+    },
+    "note": "Only the separately retained executable is an immutable current artifact. The target build source is historical mutable provenance and may later change during another component build."
+  },
+  "boundaries": [
+    "Exact old ACK returns original history with no retroactive inventory mapping.",
+    "First-check-only execution, current admission guards, Stop/deadlines and unknown writer state are unchanged.",
+    "No production native qualification, descendant quiescence, workspace reconciliation, complete candidate validation, final consent or deletion authority.",
+    "Physical blob existence and complete deletion coverage remain unproved; all existing completeness flags remain false.",
+    "No provider/GUI, real mount/Keychain or protected native experiment. Ordinary scoped helper/child fixtures use synthetic runtime and mount qualification.",
+    "Earlier unrelated execution interruption cause/resolution remains unknown."
+  ],
+  "prerequisites": {
+    "mainOverlay": {
+      "path": "/tmp/codeswitchos-integration-check-inventory-main-overlay-v2-20260918.json",
+      "sha256": "0ed44446c4c3aeb5cd762ec4f44c1cbb03cc9440eeb066fab00ee7b7db2fa805"
+    },
+    "backupIntegration": {
+      "path": "/tmp/codeswitchos-offline-backup-main-integration-20260918.json",
+      "sha256": "eb77651eefbba61a779c1a01e709702fcb0c56a9c3188ab5420445501b03da5b"
+    },
+    "peerReview": {
+      "path": "/tmp/codeswitchos-integration-check-inventory-ui-source-review-v1-20260918.json",
+      "sha256": "75370ea2c6a0bcf653ab54ee91666ca735205c9f5ea5a148a2e2ceb3ad3de712"
+    }
+  },
+  "artifactInventory": [
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-checkpoint-v2-20260918.json",
+      "sha256": "9bf7da1f2f0ca30e5c0dfd235ee9d01474288205eb9df09ee466bf6c4fb97aa1",
+      "bytes": 3633
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918.json",
+      "sha256": "c2a183cebcde814edacdc2f42c2e1b0e9fdd8faac33a3ae35b9d034c5c6c18fa",
+      "bytes": 38756
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-driver-v2-20260918.py",
+      "sha256": "19ab9504dc5718e153383ffbb4a3d51c49f094fa4a8cb487bc7a0291b8bd8a77",
+      "bytes": 7916
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-driver-v1-20260918.py",
+      "sha256": "bae72e13718e015f2e1e9eac3711dbd293cffc120891d590af496aab11e22d15",
+      "bytes": 7847
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-driver-v1-v2-20260918.patch",
+      "sha256": "a11e46c1ab755a1564a67158b3b5eced8a2caab3dc1a6b51d421e21aad06cb71",
+      "bytes": 1805
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-final-20260918.patch",
+      "sha256": "5486283c5ba72bac3100cbb683df916ab380eaed4d307441dcb165010aa9dbaa",
+      "bytes": 48329
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-post-check-doc-20260918.patch",
+      "sha256": "69532bbfebd0754ec563aba0c582783b70474289e262e3049a8dedb570f3d101",
+      "bytes": 2641
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-before.json",
+      "sha256": "5a86c3fe64b9adc9cb3f4ef19ffa6e37873eacb9ec9fc3f85863c36b32b825ec",
+      "bytes": 120927
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-after.json",
+      "sha256": "5a86c3fe64b9adc9cb3f4ef19ffa6e37873eacb9ec9fc3f85863c36b32b825ec",
+      "bytes": 120927
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-retained-runner",
+      "sha256": "553f88d7ba7dd7554997e65e6b914b50548930adbc29e0e202e6b37facd8daf8",
+      "bytes": 3048176
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-base-20260918.json",
+      "sha256": "ee52544e1cd5a4a7ba966c8a813154e7064c7d8fecf92b2436742386be0fd276",
+      "bytes": 121040
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-inputs-v2-20260918.json",
+      "sha256": "4d7d9f64f4dbbcdad3b4bac2d9a644e0fb27b49214b100736732b61df186158a",
+      "bytes": 121318
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-v1-20260918.patch",
+      "sha256": "16beb6a370566660f060f9057d68be385a3da35745e9fc1449757f600d45050d",
+      "bytes": 47777
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-plan-v1-20260918.json",
+      "sha256": "dd617a6746c1a0d7c6e9ceb7cc8a002f4a3df3f8203d100e33bb3807c675d4a0",
+      "bytes": 17496
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-production-v1-20260918.json",
+      "sha256": "167d7d6dce3b9c0704b6551096198d81c7ab099b8587970050cdd7bf77a28f12",
+      "bytes": 1154
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-checkpoint-v1-20260918.json",
+      "sha256": "ede36282071c9d34cf1f18c5bf2a4c1956e08e4f4a8c4dd9a9e7bd688ab2e931",
+      "bytes": 2850
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-main-overlay-v2-20260918.json",
+      "sha256": "0ed44446c4c3aeb5cd762ec4f44c1cbb03cc9440eeb066fab00ee7b7db2fa805",
+      "bytes": 124962
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-main-integration-20260918.json",
+      "sha256": "eb77651eefbba61a779c1a01e709702fcb0c56a9c3188ab5420445501b03da5b",
+      "bytes": 4528
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-ui-source-review-v1-20260918.json",
+      "sha256": "75370ea2c6a0bcf653ab54ee91666ca735205c9f5ea5a148a2e2ceb3ad3de712",
+      "bytes": 5156
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-inputs-v1-20260918.json",
+      "sha256": "e4461cf48d7458ad9866cf55d1b276a68121bd239499e96b496a329db46523ed",
+      "bytes": 120640
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-production-v1-20260918.patch",
+      "sha256": "01e9ecbe82a3ab4fe54159b2ee82cc754a1faa9797fc0bdb5bead5b7128d72dd",
+      "bytes": 17885
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-production-v1-source-20260918/crates/orchestrator/src/integration_checks.rs",
+      "sha256": "a6deec80e35c139a28f331c92126f6217037399f7b116b4d7ee20ba2be463b7c",
+      "bytes": 53762
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-production-v1-source-20260918/crates/orchestrator/src/integration_check_inventory.rs",
+      "sha256": "baa12f02291e088f1902883ea85e3cd6070ff7f0c7983f974616ab35b367c196",
+      "bytes": 12369
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-v1-source-20260918/crates/orchestrator/src/integration_checks.rs",
+      "sha256": "a6deec80e35c139a28f331c92126f6217037399f7b116b4d7ee20ba2be463b7c",
+      "bytes": 53762
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-v1-source-20260918/crates/orchestrator/src/integration_checks_tests.rs",
+      "sha256": "f3902c6098c57b471f657761e3497d23cab302ca4af1ba32c47550e65afbe588",
+      "bytes": 40192
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-v1-source-20260918/crates/orchestrator/src/integration_check_inventory.rs",
+      "sha256": "baa12f02291e088f1902883ea85e3cd6070ff7f0c7983f974616ab35b367c196",
+      "bytes": 12369
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-v1-source-20260918/crates/orchestrator/src/integration_check_inventory_tests.rs",
+      "sha256": "d99834f356090cd7ff6cb2c62c0e6740a5f307f1799f5ce72f863b7e27d14c46",
+      "bytes": 22944
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-v1-source-20260918/docs/integration-check-inventory.md",
+      "sha256": "aea040d8dc6cd2ccf11d06f7df12e9ff6bbd90a169d3d928ca22e9aef7f5c1b0",
+      "bytes": 5736
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-final-source-20260918/crates/orchestrator/src/integration_checks.rs",
+      "sha256": "a6deec80e35c139a28f331c92126f6217037399f7b116b4d7ee20ba2be463b7c",
+      "bytes": 53762
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-final-source-20260918/crates/orchestrator/src/integration_checks_tests.rs",
+      "sha256": "f3902c6098c57b471f657761e3497d23cab302ca4af1ba32c47550e65afbe588",
+      "bytes": 40192
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-final-source-20260918/crates/orchestrator/src/integration_check_inventory.rs",
+      "sha256": "baa12f02291e088f1902883ea85e3cd6070ff7f0c7983f974616ab35b367c196",
+      "bytes": 12369
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-final-source-20260918/crates/orchestrator/src/integration_check_inventory_tests.rs",
+      "sha256": "d99834f356090cd7ff6cb2c62c0e6740a5f307f1799f5ce72f863b7e27d14c46",
+      "bytes": 22944
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-final-source-20260918/docs/integration-check-inventory.md",
+      "sha256": "3d089a9836b79dcf44e32dc248da147a4b7166068b1f67ff6680ee3d79b7cfb2",
+      "bytes": 6286
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-clean-host.log",
+      "sha256": "b548d2fc77e34fa1f3d5e865f737be46330ecb8221c6d9639f2eb1765b29e10f",
+      "bytes": 39
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-clean-helper-target.log",
+      "sha256": "cbee95120eecd958d4a893ea64c034a6154640b4bab71101a0dde7b854fed7e1",
+      "bytes": 38
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-build-helper.log",
+      "sha256": "c80efe2b1f110c1804aab5beeb27361f2148433d46aaf0404a788db8e712143b",
+      "bytes": 340
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-new-inventory.log",
+      "sha256": "8cc94de0fb576365346a2fe05447dfed30f5a4c11890c22d789e3682e3f5a351",
+      "bytes": 3893
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-existing-checks.log",
+      "sha256": "3d83b04b0c9c999be3102461690988ee6d1b9ae7326d1530dea3675cb2a711c8",
+      "bytes": 4348
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-required-selection.log",
+      "sha256": "bf4094cc706f37b11a33f9eab5fc39cf94af40ef933a30b86b3d4506f1c2dac5",
+      "bytes": 4445
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-check-inbox.log",
+      "sha256": "0a31dc1239551141e4025e1220cd246cedef74a62033c8f940ef8e221feae52a",
+      "bytes": 2119
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-strict.log",
+      "sha256": "dd0af2f98b9b36a52e1d7ce58ede4b178850505f9637c67d9857ea26850a6e74",
+      "bytes": 975
+    },
+    {
+      "path": "/tmp/codeswitchos-integration-check-inventory-verify-attempt1-20260918-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "artifactScope": "This component and its direct prerequisite/review receipts. Backup retains its separately verified evidence closure."
+}

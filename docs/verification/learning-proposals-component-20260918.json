@@ -1,0 +1,2495 @@
+{
+  "schemaVersion": 1,
+  "status": "passedWithPreservedOriginalFailures",
+  "scope": "Durable immutable staged User learning proposals only; no inference/evaluation/approval/promotion/active context",
+  "root": "/tmp/codeswitchos-parallel-20260916-preview/learning-proposals",
+  "owned": [
+    {
+      "path": "crates/orchestrator/src/learning.rs",
+      "baseSha256": null,
+      "sha256": "db05815896ec68e0130be51c2fef8bb6c5b16d4607f6f3a0f87e60b874e438c2",
+      "bytes": 30492,
+      "strictTestedSha256": "db05815896ec68e0130be51c2fef8bb6c5b16d4607f6f3a0f87e60b874e438c2",
+      "snapshot": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/learning.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_types.rs",
+      "baseSha256": null,
+      "sha256": "ed7587c5363356de78c9a58490a589162e131cebcd873ffa42afec1f3e3ef3e5",
+      "bytes": 5491,
+      "strictTestedSha256": "ed7587c5363356de78c9a58490a589162e131cebcd873ffa42afec1f3e3ef3e5",
+      "snapshot": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/learning_types.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_ledger.rs",
+      "baseSha256": null,
+      "sha256": "6d97e79cbb9f0d6916276d1de70ae1e448f48d04c520959a0599a3f9e8a68a38",
+      "bytes": 9250,
+      "strictTestedSha256": "6d97e79cbb9f0d6916276d1de70ae1e448f48d04c520959a0599a3f9e8a68a38",
+      "snapshot": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/learning_ledger.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_evidence.rs",
+      "baseSha256": null,
+      "sha256": "c27d2e788d8706f9b9ef135284c65c604e0bbcc997af43914fdb34ab617d00b6",
+      "bytes": 5048,
+      "strictTestedSha256": "c27d2e788d8706f9b9ef135284c65c604e0bbcc997af43914fdb34ab617d00b6",
+      "snapshot": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/learning_evidence.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_tests.rs",
+      "baseSha256": null,
+      "sha256": "b9ecf4cae5def1e3cc4de286413d3b6bcf6cb448376556802d076eb8f3b947d2",
+      "bytes": 42399,
+      "strictTestedSha256": "b9ecf4cae5def1e3cc4de286413d3b6bcf6cb448376556802d076eb8f3b947d2",
+      "snapshot": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/learning_tests.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/skills_learning.rs",
+      "baseSha256": null,
+      "sha256": "8c083396ed1a8a24d96f0340d4cfc4f9fec7d6e68a4c6541614bcd3efd9456e7",
+      "bytes": 1910,
+      "strictTestedSha256": "8c083396ed1a8a24d96f0340d4cfc4f9fec7d6e68a4c6541614bcd3efd9456e7",
+      "snapshot": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/skills_learning.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/project_history_learning.rs",
+      "baseSha256": null,
+      "sha256": "78ebe7569f5208532af8b751574ab03eb5e856e95f2e3951f8f2e984368d1eb2",
+      "bytes": 2073,
+      "strictTestedSha256": "78ebe7569f5208532af8b751574ab03eb5e856e95f2e3951f8f2e984368d1eb2",
+      "snapshot": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/project_history_learning.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/skills.rs",
+      "baseSha256": "d5d6627e93ac62dc306d88f91f6a385f38a8ea73b4ff9f2c521d0140097aca24",
+      "sha256": "d700fa67f48cb1b3fcec8e49ccff824f56da01b7419cd80aefc27db2fdf8f96f",
+      "bytes": 21155,
+      "strictTestedSha256": "d700fa67f48cb1b3fcec8e49ccff824f56da01b7419cd80aefc27db2fdf8f96f",
+      "snapshot": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/skills.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/project_history.rs",
+      "baseSha256": "3db1ddcd6a92cd17ebd0d57b7d24cc945e814373cf489b0de494bdfe04d93bfb",
+      "sha256": "ae0f44e3ed20daf4dc8f32630c76b2ee9357066105184f256aeb05be3fd1e82c",
+      "bytes": 38867,
+      "strictTestedSha256": "ae0f44e3ed20daf4dc8f32630c76b2ee9357066105184f256aeb05be3fd1e82c",
+      "snapshot": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/project_history.rs"
+    },
+    {
+      "path": "crates/orchestrator/src/lib.rs",
+      "baseSha256": "f3363898079389e676c069b51221e0afcf9d82dc514dd91afeab6cb2229030d9",
+      "sha256": "77f01d1ab1f40760897c7c03be8966dd30421ddef2d398e98e3d33c437b440b0",
+      "bytes": 2305,
+      "strictTestedSha256": "77f01d1ab1f40760897c7c03be8966dd30421ddef2d398e98e3d33c437b440b0",
+      "snapshot": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/lib.rs"
+    },
+    {
+      "path": "docs/learning-proposals.md",
+      "baseSha256": null,
+      "sha256": "e3d5723e4ffcce0457dce7e937dd5fb6df3a9ce0e14b3f7d13c6925454facdd7",
+      "bytes": 7432,
+      "strictTestedSha256": "408284934218552ad496fde859fc35b792d658d933b9b00f2ad2048b54e7bb05",
+      "snapshot": "/tmp/codeswitchos-learning-proposals-final-source-20260918/docs/learning-proposals.md"
+    }
+  ],
+  "checkpoint": {
+    "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v9-20260918.json",
+    "sha256": "f00780566deabe46af2b85767f971c9dd19d63259fd525bf0bfa24d21622cc7f",
+    "bytes": 7802
+  },
+  "finalDocumentationDelta": {
+    "path": "/tmp/codeswitchos-learning-proposals-final-doc-only-20260918.patch",
+    "sha256": "487bb14680cdab30d999734a188422be8094ed275dac26c5f61632cc417c2b42",
+    "bytes": 1072
+  },
+  "uniqueFunctionalPasses": 105,
+  "functionalGroups": {
+    "learning": 35,
+    "skills": 40,
+    "projectHistory": 30
+  },
+  "functionalResults": [
+    {
+      "name": "learning::tests::learning_bounds_unknown_fields_and_known_secrets_reject_before_persistence",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_changed_command_replay_is_rejected",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_changed_preview_and_declared_author_fields_cannot_create_saved_data",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_changed_previous_digest_and_missing_previous_are_rejected",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_corrupted_candidate_ciphertext_is_not_intact_data",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_data_operations_leave_execution_and_active_context_unchanged",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_discovery_reports_unverifiable_heads_without_hiding_them",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_exact_imported_skill_evidence_is_available_without_context_enablement",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_failed_commit_has_no_ownership_or_receipt_and_can_retry_original",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_full_sixteen_mib_skill_payload_remains_supported",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_inventory_keeps_all_versions_original_evidence_and_exact_sizes",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_memory_stages_exact_bytes_sources_and_user_authorship",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_missing_candidate_blob_does_not_claim_intact_metadata",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_missing_evidence_blob_does_not_relabel_intact_candidate",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_missing_original_evidence_prevents_preparation",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_missing_original_preparation_cannot_create_candidate",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_missing_skill_blob_keeps_intact_candidate_metadata",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_navigation_after_put_leaves_no_candidate_receipt",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_navigation_blocks_fresh_stage_but_preserves_exact_ack",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_navigation_during_prepare_returns_no_retained_preview",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_new_core_rejects_old_preparation_and_old_session",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_newer_staged_version_does_not_change_original_command_ack",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_original_command_recovers_lost_ack_without_reimport",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_paged_discovery_keeps_original_scope_and_does_not_truncate",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_pre_put_failure_does_not_store_candidate_bytes",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_removed_or_rolled_back_head_is_not_empty_history",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_reopen_recovers_exact_original_receipt_and_bytes",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_revisions_keep_original_candidate_and_exact_lineage",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_skill_create_preserves_full_bundle_and_does_not_import_or_enable",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_skill_patch_binds_original_import_and_preserves_baseline",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_skill_requires_original_preview_and_exact_version",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_source_change_after_put_cannot_publish_a_receipt",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_source_head_tamper_blocks_fresh_stage_and_marks_history_unavailable",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_two_connections_publish_one_original_candidate_after_both_stage_blobs",
+      "attempt": 2,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+        "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+        "bytes": 4667
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+        "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622"
+      }
+    },
+    {
+      "name": "learning::tests::learning_full_evidence_pin_and_proposal_digest_cannot_be_substituted",
+      "attempt": 3,
+      "group": "learning",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-learning.log",
+        "sha256": "8a83ca07985610b7b48a92c369206aaa68c62f426108e72eafc51f636b471d39",
+        "bytes": 537
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::approve_then_inspect_keeps_semantic_digest_and_updates_freshness",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::bounded_versions_reject_without_eviction_and_disable_remains_possible",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::bounds_reject_oversized_transport_files_paths_and_sidecar",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::byte_work_releases_gate_and_scope_change_rejects_preview_and_export",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::bytes_modes_sidecar_and_opaque_metadata_all_change_identity",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::colon_and_component_whitespace_roundtrip_with_portability_unknown",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::complete_bundle_preserves_binary_modes_provider_metadata_and_unicode",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::corrupt_blob_rejects_export_without_fallback_but_does_not_claim_native_inspection",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::dependency_resolution_is_exact_and_transitive_native_facts_are_unverified",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::duplicate_keys_and_unknown_schema_reject_before_persistence",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::exact_lost_ack_recovers_original_without_preview_or_republishing",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::export_reimport_preserves_identity_without_approval_or_test_state",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::failed_sql_can_retry_same_retained_preview_and_never_reconstruct",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::invalid_mode_base64_and_entrypoints_reject",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::inventory::changed_replay_request_cannot_relabel_saved_ownership",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::inventory::disabling_and_rolling_back_retains_both_bundle_versions_and_immutable_references",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::inventory::failure_before_commit_publishes_no_ownership_and_keeps_staged_blob_unclaimed",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::inventory::identical_imports_in_two_projects_are_shared_with_exact_owner_ids",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::inventory::import_attributes_exact_registry_command_event_and_complete_bundle_blob",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::inventory::legacy_retry_preserves_unmapped_original_receipt_and_new_scope_maps_only_new_records",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::inventory::lost_ack_and_actual_reopen_recover_original_ownership_without_another_write",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::no_mutation_lifetime_cap_and_stale_approval_inspection_rejects",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::original_import_receipt_cannot_be_relabelled_or_replaced_by_later_duplicate",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::original_preview_is_invalid_after_core_restart_saved_receipt_is_inert",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::original_project_receipt_survives_navigation_but_mutation_does_not",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::original_scope_receipt_is_required_after_unrelated_import_and_relabel_rejects",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::overlay_is_separate_exact_immutable_dependency_and_does_not_mutate_base",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::pagination_requires_exact_revision_and_current_selection",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::paths_reject_lexical_exact_ascii_aliases_and_file_parents",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::preview_is_nonmutating_and_missing_preview_cannot_import",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::pure_graph_cycle_and_depth_bounds_report_explicit_blockers",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::pure_graph_nodes_edges_and_wrong_label_alias_are_bounded",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::raw_secret_patterns_are_screened_before_base64_storage",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::reopen_preserves_original_facts_but_not_current_core_authority",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::rollback_deleted_head_or_later_orphan_event_fail_closed",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::same_name_version_different_hash_remain_separate_and_duplicate_bytes_keep_origin",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::scope_approval_disable_and_version_rollback_are_explicit_inert_intent",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::scope_change_after_blob_staging_leaves_no_receipt_or_automatic_retry",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::scope_lost_ack_is_exact_and_does_not_repeat_generation",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "skills::tests::unicode_normalization_forms_remain_distinct_exact_inert_bytes",
+      "attempt": 3,
+      "group": "skills",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+        "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+        "bytes": 4108
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::bom_crlf_and_multibyte_bytes_survive_export_import_exactly",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::bounded_pages_pin_head_and_sections_preserve_utf8_boundaries",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::concurrent_exact_import_commits_once",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::corrupt_raw_blob_rejects_read_context_and_export_without_fallback",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::deduplicated_import_receipt_retains_actual_new_container_provenance",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::deletion_inventory_tracks_actual_shared_history_blobs_without_removing_evidence",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::exact_lost_ack_retry_and_off_selected_receipt_do_not_reimport",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::forged_pins_and_wrong_raw_identity_fail",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::import_reopen_read_search_and_explicit_selection_are_connected",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::imported_text_is_not_automatically_in_context_and_real_compiler_reports_omissions",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::lost_preview_and_old_core_cannot_reconstruct_fresh_import",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::malformed_saved_maximum_revision_returns_error_without_arithmetic_panic",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::maximum_document_batch_commits_without_dependent_projection_overflow",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::multi_document_export_roundtrips_exact_bytes_and_provenance_in_other_project",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::old_authenticated_head_and_missing_head_reject_preserved_receipts",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::orphan_immutable_command_without_projection_is_not_empty_history",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::portable_digests_and_claimed_provider_authority_are_not_trusted",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::portable_selection_imports_only_chosen_documents_and_deduplicates_bytes",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::pre_inventory_history_ack_uses_legacy_receipt_and_leaves_coverage_unmapped",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::preview_cancel_is_nondurable_and_preserves_literal_utf8",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::read_search_context_and_export_do_not_mutate_any_saved_fact",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::repeated_context_changes_never_prevent_deselection",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::same_command_changed_payload_or_cross_project_receipt_fails",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::saved_metadata_tamper_does_not_match_original_receipt",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::selection_lost_ack_is_idempotent_and_old_pins_do_not_mutate_new_selection",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::sensitive_malformed_oversized_and_unknown_portable_fields_are_rejected_before_writes",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::staged_blob_failure_retains_original_preview_and_has_no_import_until_commit",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::stale_scope_and_project_isolation_cover_all_read_mutation_surfaces",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::trusted_retrieval_returns_current_selection_guard_and_refuses_other_project",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    },
+    {
+      "name": "project_history::tests::wrong_projection_receipt_namespace_cannot_be_acknowledged",
+      "attempt": 3,
+      "group": "projectHistory",
+      "log": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+        "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+        "bytes": 3337
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+        "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688"
+      }
+    }
+  ],
+  "phases": [
+    {
+      "attempt": 1,
+      "report": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt1-20260918.json",
+        "sha256": "4137d2f41cbb3d77d25daf064fdab2924cc1ffc6c4d7a90d183e640361701d8e",
+        "bytes": 6107
+      },
+      "status": "failed",
+      "exitCode": 101,
+      "checks": [
+        {
+          "name": "clean",
+          "exitCode": 0,
+          "log": {
+            "path": "/tmp/codeswitchos-learning-proposals-attempt1-20260918-clean.log",
+            "sha256": "a2f27703fcd6a8937dea0111049db0f291be139a827164c2d1e15b99e4d439cc"
+          },
+          "exactNamesMatched": true,
+          "inputsUnchanged": true
+        },
+        {
+          "name": "learning",
+          "exitCode": 101,
+          "log": {
+            "path": "/tmp/codeswitchos-learning-proposals-attempt1-20260918-learning.log",
+            "sha256": "2956b35e871a517efb83dd5834c4c8c2c5417b64eee73158253ce3f321976ecb"
+          },
+          "exactNamesMatched": false,
+          "inputsUnchanged": true
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "report": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918.json",
+        "sha256": "b2a842daaa317a9bd080528e0b876b551622e3425b8ceead2446dcd5cec25eb8",
+        "bytes": 10691
+      },
+      "status": "failed",
+      "exitCode": 101,
+      "checks": [
+        {
+          "name": "clean",
+          "exitCode": 0,
+          "log": {
+            "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-clean.log",
+            "sha256": "43fc65f4beccc6e70e1d732b62b31f38d020102a4104ac5444e242d61d81041f"
+          },
+          "exactNamesMatched": true,
+          "inputsUnchanged": true
+        },
+        {
+          "name": "learning",
+          "exitCode": 101,
+          "log": {
+            "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+            "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef"
+          },
+          "exactNamesMatched": false,
+          "inputsUnchanged": true
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "report": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918.json",
+        "sha256": "d8d68e3fd7dc67cf494e8e489ba2ab5013bd78d96f970560a57f8041c7e41ed0",
+        "bytes": 24145
+      },
+      "status": "failed",
+      "exitCode": 101,
+      "checks": [
+        {
+          "name": "learning",
+          "exitCode": 0,
+          "log": {
+            "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-learning.log",
+            "sha256": "8a83ca07985610b7b48a92c369206aaa68c62f426108e72eafc51f636b471d39"
+          },
+          "exactNamesMatched": true,
+          "inputsUnchanged": true
+        },
+        {
+          "name": "skills",
+          "exitCode": 0,
+          "log": {
+            "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+            "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32"
+          },
+          "exactNamesMatched": true,
+          "inputsUnchanged": true
+        },
+        {
+          "name": "projectHistory",
+          "exitCode": 0,
+          "log": {
+            "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+            "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619"
+          },
+          "exactNamesMatched": true,
+          "inputsUnchanged": true
+        },
+        {
+          "name": "strict",
+          "exitCode": 101,
+          "log": {
+            "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-strict.log",
+            "sha256": "4a147116c78b03d6bfc36f8e8e319d1e64a3e6386eb24381e2ebe1882d468993"
+          },
+          "exactNamesMatched": true,
+          "inputsUnchanged": true
+        }
+      ]
+    },
+    {
+      "attempt": 4,
+      "report": {
+        "path": "/tmp/codeswitchos-learning-proposals-attempt4-20260918.json",
+        "sha256": "482e8c5feca9af426222dc21bc9a66e431df113f7df7046f1add81a57ad78448",
+        "bytes": 13532
+      },
+      "status": "passed",
+      "exitCode": 0,
+      "checks": [
+        {
+          "name": "clean-host",
+          "exitCode": 0,
+          "log": {
+            "path": "/tmp/codeswitchos-learning-proposals-attempt4-20260918-clean-host.log",
+            "sha256": "7acfe7149f0ad50407d3a5826cd4c65eb4a6ab7812f63fc557dfd2cc3596035a"
+          },
+          "exactNamesMatched": true,
+          "inputsUnchanged": true
+        },
+        {
+          "name": "strict",
+          "exitCode": 0,
+          "log": {
+            "path": "/tmp/codeswitchos-learning-proposals-attempt4-20260918-strict.log",
+            "sha256": "02fd847d56207ee6bb471cbfab5ad6e97b7704c69eca9d04380df00eb173506c"
+          },
+          "exactNamesMatched": true,
+          "inputsUnchanged": true
+        },
+        {
+          "name": "fmt",
+          "exitCode": 0,
+          "log": {
+            "path": "/tmp/codeswitchos-learning-proposals-attempt4-20260918-fmt.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exactNamesMatched": true,
+          "inputsUnchanged": true
+        }
+      ]
+    }
+  ],
+  "terminalSessions": [
+    {
+      "attempt": 1,
+      "execSession": 42773,
+      "exitCode": 101
+    },
+    {
+      "attempt": 2,
+      "execSession": 36325,
+      "exitCode": 101
+    },
+    {
+      "attempt": 3,
+      "execSession": 37447,
+      "exitCode": 101
+    },
+    {
+      "attempt": 4,
+      "execSession": 52617,
+      "exitCode": 0
+    }
+  ],
+  "allHandlesTerminal": true,
+  "nativeQualificationClaimed": false,
+  "mainEdited": false,
+  "sourceNotes": [
+    "V6 compile corrections retained exact companion value by clone and converted macro-adjacent doc comment to regular comment.",
+    "V7 test-only correction reused one original imported draft, preserving both negative assertions.",
+    "V8 boxes both private Retained payloads and constructors; no serialized/public field or test change.",
+    "105 functional results belong to V6/V7; V8 is strict-compiled.",
+    "Final documentation-only delta preserves tested documentation bytes in source snapshot."
+  ],
+  "evidenceArtifacts": [
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v9-20260918.json",
+      "sha256": "f00780566deabe46af2b85767f971c9dd19d63259fd525bf0bfa24d21622cc7f",
+      "bytes": 7802
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v8-source-20260918/crates/orchestrator/src/learning.rs",
+      "sha256": "db05815896ec68e0130be51c2fef8bb6c5b16d4607f6f3a0f87e60b874e438c2",
+      "bytes": 30492
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v8-source-20260918/crates/orchestrator/src/learning_types.rs",
+      "sha256": "ed7587c5363356de78c9a58490a589162e131cebcd873ffa42afec1f3e3ef3e5",
+      "bytes": 5491
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v8-source-20260918/crates/orchestrator/src/learning_ledger.rs",
+      "sha256": "6d97e79cbb9f0d6916276d1de70ae1e448f48d04c520959a0599a3f9e8a68a38",
+      "bytes": 9250
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v8-source-20260918/crates/orchestrator/src/learning_evidence.rs",
+      "sha256": "c27d2e788d8706f9b9ef135284c65c604e0bbcc997af43914fdb34ab617d00b6",
+      "bytes": 5048
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v8-source-20260918/crates/orchestrator/src/learning_tests.rs",
+      "sha256": "b9ecf4cae5def1e3cc4de286413d3b6bcf6cb448376556802d076eb8f3b947d2",
+      "bytes": 42399
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v8-source-20260918/crates/orchestrator/src/skills_learning.rs",
+      "sha256": "8c083396ed1a8a24d96f0340d4cfc4f9fec7d6e68a4c6541614bcd3efd9456e7",
+      "bytes": 1910
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v8-source-20260918/crates/orchestrator/src/project_history_learning.rs",
+      "sha256": "78ebe7569f5208532af8b751574ab03eb5e856e95f2e3951f8f2e984368d1eb2",
+      "bytes": 2073
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v8-source-20260918/crates/orchestrator/src/skills.rs",
+      "sha256": "d700fa67f48cb1b3fcec8e49ccff824f56da01b7419cd80aefc27db2fdf8f96f",
+      "bytes": 21155
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v8-source-20260918/crates/orchestrator/src/project_history.rs",
+      "sha256": "ae0f44e3ed20daf4dc8f32630c76b2ee9357066105184f256aeb05be3fd1e82c",
+      "bytes": 38867
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v8-source-20260918/crates/orchestrator/src/lib.rs",
+      "sha256": "77f01d1ab1f40760897c7c03be8966dd30421ddef2d398e98e3d33c437b440b0",
+      "bytes": 2305
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v8-source-20260918/docs/learning-proposals.md",
+      "sha256": "408284934218552ad496fde859fc35b792d658d933b9b00f2ad2048b54e7bb05",
+      "bytes": 7069
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-base-20260917.json",
+      "sha256": "e26c0dc4ccb08e01d557a957bd38e709e70157bfb675626c76d1c30034085a08",
+      "bytes": 916
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-design-v1-20260917.md",
+      "sha256": "280d5b95e07754787b9da6c7a3d9fd0eb1df5edef6cd895f871bdc2e797725cc",
+      "bytes": 10664
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v8-20260918.patch",
+      "sha256": "e00bf06596a58f3a1ee7a7e706a80de842e99eb34808b58e9318468e797a7a70",
+      "bytes": 108114
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-test-plan-v8-strict-20260918.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v8-20260918.json",
+      "sha256": "4fd3dd788ae0d80ee2e0de7bcd93d744f16a825d232e83f75e7368e68148285f",
+      "bytes": 7417
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v7-20260918.json",
+      "sha256": "cc34917b2dff2be7e9ae61b924e40fca488dd856fcbc44b8e9d3bb26732bc688",
+      "bytes": 6851
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v7-source-20260918/crates/orchestrator/src/learning.rs",
+      "sha256": "db05815896ec68e0130be51c2fef8bb6c5b16d4607f6f3a0f87e60b874e438c2",
+      "bytes": 30492
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v7-source-20260918/crates/orchestrator/src/learning_types.rs",
+      "sha256": "ed7587c5363356de78c9a58490a589162e131cebcd873ffa42afec1f3e3ef3e5",
+      "bytes": 5491
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v7-source-20260918/crates/orchestrator/src/learning_ledger.rs",
+      "sha256": "6d97e79cbb9f0d6916276d1de70ae1e448f48d04c520959a0599a3f9e8a68a38",
+      "bytes": 9250
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v7-source-20260918/crates/orchestrator/src/learning_evidence.rs",
+      "sha256": "5f70daf588d097b18ce7446c953517ca794ec84ef8920633f6c0ecce44882305",
+      "bytes": 5018
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v7-source-20260918/crates/orchestrator/src/learning_tests.rs",
+      "sha256": "b9ecf4cae5def1e3cc4de286413d3b6bcf6cb448376556802d076eb8f3b947d2",
+      "bytes": 42399
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v7-source-20260918/crates/orchestrator/src/skills_learning.rs",
+      "sha256": "8c083396ed1a8a24d96f0340d4cfc4f9fec7d6e68a4c6541614bcd3efd9456e7",
+      "bytes": 1910
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v7-source-20260918/crates/orchestrator/src/project_history_learning.rs",
+      "sha256": "78ebe7569f5208532af8b751574ab03eb5e856e95f2e3951f8f2e984368d1eb2",
+      "bytes": 2073
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v7-source-20260918/crates/orchestrator/src/skills.rs",
+      "sha256": "d700fa67f48cb1b3fcec8e49ccff824f56da01b7419cd80aefc27db2fdf8f96f",
+      "bytes": 21155
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v7-source-20260918/crates/orchestrator/src/project_history.rs",
+      "sha256": "ae0f44e3ed20daf4dc8f32630c76b2ee9357066105184f256aeb05be3fd1e82c",
+      "bytes": 38867
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v7-source-20260918/crates/orchestrator/src/lib.rs",
+      "sha256": "77f01d1ab1f40760897c7c03be8966dd30421ddef2d398e98e3d33c437b440b0",
+      "bytes": 2305
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v7-source-20260918/docs/learning-proposals.md",
+      "sha256": "408284934218552ad496fde859fc35b792d658d933b9b00f2ad2048b54e7bb05",
+      "bytes": 7069
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v7-20260918.patch",
+      "sha256": "6d7546abed49325428c2209da8ea38dbe22e3af63ddeea39ab60ee3da7782b8e",
+      "bytes": 108084
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-test-plan-v7-continuation-20260918.json",
+      "sha256": "9805aaf7fea50a618821b210768853298e94ae7bffc4ecb0d48b4b0cfcbc1f22",
+      "bytes": 6647
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v6-20260918.json",
+      "sha256": "9f858495445902e5a6b1626568594c836bbfb068830e0965381630e625353622",
+      "bytes": 6075
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v6-source-20260918/crates/orchestrator/src/learning.rs",
+      "sha256": "db05815896ec68e0130be51c2fef8bb6c5b16d4607f6f3a0f87e60b874e438c2",
+      "bytes": 30492
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v6-source-20260918/crates/orchestrator/src/learning_types.rs",
+      "sha256": "ed7587c5363356de78c9a58490a589162e131cebcd873ffa42afec1f3e3ef3e5",
+      "bytes": 5491
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v6-source-20260918/crates/orchestrator/src/learning_ledger.rs",
+      "sha256": "6d97e79cbb9f0d6916276d1de70ae1e448f48d04c520959a0599a3f9e8a68a38",
+      "bytes": 9250
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v6-source-20260918/crates/orchestrator/src/learning_evidence.rs",
+      "sha256": "5f70daf588d097b18ce7446c953517ca794ec84ef8920633f6c0ecce44882305",
+      "bytes": 5018
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v6-source-20260918/crates/orchestrator/src/learning_tests.rs",
+      "sha256": "a7e09b119070f2f8666b8ac053585226dec6d4334f3966d28f4c0a37e6e04141",
+      "bytes": 42363
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v6-source-20260918/crates/orchestrator/src/skills_learning.rs",
+      "sha256": "8c083396ed1a8a24d96f0340d4cfc4f9fec7d6e68a4c6541614bcd3efd9456e7",
+      "bytes": 1910
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v6-source-20260918/crates/orchestrator/src/project_history_learning.rs",
+      "sha256": "78ebe7569f5208532af8b751574ab03eb5e856e95f2e3951f8f2e984368d1eb2",
+      "bytes": 2073
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v6-source-20260918/crates/orchestrator/src/skills.rs",
+      "sha256": "d700fa67f48cb1b3fcec8e49ccff824f56da01b7419cd80aefc27db2fdf8f96f",
+      "bytes": 21155
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v6-source-20260918/crates/orchestrator/src/project_history.rs",
+      "sha256": "ae0f44e3ed20daf4dc8f32630c76b2ee9357066105184f256aeb05be3fd1e82c",
+      "bytes": 38867
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v6-source-20260918/crates/orchestrator/src/lib.rs",
+      "sha256": "77f01d1ab1f40760897c7c03be8966dd30421ddef2d398e98e3d33c437b440b0",
+      "bytes": 2305
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v6-source-20260918/docs/learning-proposals.md",
+      "sha256": "408284934218552ad496fde859fc35b792d658d933b9b00f2ad2048b54e7bb05",
+      "bytes": 7069
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v6-20260918.patch",
+      "sha256": "09c9373d9a299fca4285cb5e748e7ca387b02eb5981d1f7253847ebce729a859",
+      "bytes": 108047
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-test-plan-v3-20260918.json",
+      "sha256": "962185c1d24605b65cb31a37675451210e6be6006a41df761e11fef15f16c371",
+      "bytes": 9657
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v5-20260918.json",
+      "sha256": "7d8457ccdbb8f6bc73f988ef15044401a776ad878d88c474eab6ab780c3a59d4",
+      "bytes": 5572
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v3-source-20260918/crates/orchestrator/src/learning.rs",
+      "sha256": "db05815896ec68e0130be51c2fef8bb6c5b16d4607f6f3a0f87e60b874e438c2",
+      "bytes": 30492
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v3-source-20260918/crates/orchestrator/src/learning_types.rs",
+      "sha256": "20592f0c38ce4b27efd8a2c7e0dfde9f519beadbe38cce25be9707192baf5bac",
+      "bytes": 5492
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v3-source-20260918/crates/orchestrator/src/learning_ledger.rs",
+      "sha256": "47509b9292234f4f1cf9263576e6444c2c2edd57cdcf2ba5801f9d8fc15615ae",
+      "bytes": 9235
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v3-source-20260918/crates/orchestrator/src/learning_evidence.rs",
+      "sha256": "5f70daf588d097b18ce7446c953517ca794ec84ef8920633f6c0ecce44882305",
+      "bytes": 5018
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v3-source-20260918/crates/orchestrator/src/learning_tests.rs",
+      "sha256": "a7e09b119070f2f8666b8ac053585226dec6d4334f3966d28f4c0a37e6e04141",
+      "bytes": 42363
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v3-source-20260918/crates/orchestrator/src/skills_learning.rs",
+      "sha256": "8c083396ed1a8a24d96f0340d4cfc4f9fec7d6e68a4c6541614bcd3efd9456e7",
+      "bytes": 1910
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v3-source-20260918/crates/orchestrator/src/project_history_learning.rs",
+      "sha256": "78ebe7569f5208532af8b751574ab03eb5e856e95f2e3951f8f2e984368d1eb2",
+      "bytes": 2073
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v3-source-20260918/crates/orchestrator/src/skills.rs",
+      "sha256": "d700fa67f48cb1b3fcec8e49ccff824f56da01b7419cd80aefc27db2fdf8f96f",
+      "bytes": 21155
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v3-source-20260918/crates/orchestrator/src/project_history.rs",
+      "sha256": "ae0f44e3ed20daf4dc8f32630c76b2ee9357066105184f256aeb05be3fd1e82c",
+      "bytes": 38867
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v3-source-20260918/crates/orchestrator/src/lib.rs",
+      "sha256": "77f01d1ab1f40760897c7c03be8966dd30421ddef2d398e98e3d33c437b440b0",
+      "bytes": 2305
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v3-source-20260918/docs/learning-proposals.md",
+      "sha256": "408284934218552ad496fde859fc35b792d658d933b9b00f2ad2048b54e7bb05",
+      "bytes": 7069
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v3-20260918.patch",
+      "sha256": "4e00e70a54b3a72eb37212d3c93a9c6ee70c0b2bfa98b15a962d636bf7b0e378",
+      "bytes": 108299
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v4-20260918.json",
+      "sha256": "4aec58b14c6ead7e2801d0974228e06d1e01b09cf00a6caf82a552ef68751948",
+      "bytes": 5201
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v3-20260918.json",
+      "sha256": "b0f26b15f50953f7709a73dfee80a8aed2272ba46fb1a45a805aa945c221149f",
+      "bytes": 4727
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v2-20260918.json",
+      "sha256": "44cd2075d3103d5aaa3d25ebc07ac1cb66481f2f2b047a4e5194f1cf8c0b989d",
+      "bytes": 4531
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v2-source-20260918/crates/orchestrator/src/learning.rs",
+      "sha256": "db05815896ec68e0130be51c2fef8bb6c5b16d4607f6f3a0f87e60b874e438c2",
+      "bytes": 30492
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v2-source-20260918/crates/orchestrator/src/learning_types.rs",
+      "sha256": "20592f0c38ce4b27efd8a2c7e0dfde9f519beadbe38cce25be9707192baf5bac",
+      "bytes": 5492
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v2-source-20260918/crates/orchestrator/src/learning_ledger.rs",
+      "sha256": "47509b9292234f4f1cf9263576e6444c2c2edd57cdcf2ba5801f9d8fc15615ae",
+      "bytes": 9235
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v2-source-20260918/crates/orchestrator/src/learning_evidence.rs",
+      "sha256": "5f70daf588d097b18ce7446c953517ca794ec84ef8920633f6c0ecce44882305",
+      "bytes": 5018
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v2-source-20260918/crates/orchestrator/src/learning_tests.rs",
+      "sha256": "e0f9828e1ebfd3b991f14e1f3d481391b89e9915e2147ee6d836c8a19acb6f4f",
+      "bytes": 38970
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v2-source-20260918/crates/orchestrator/src/skills_learning.rs",
+      "sha256": "8c083396ed1a8a24d96f0340d4cfc4f9fec7d6e68a4c6541614bcd3efd9456e7",
+      "bytes": 1910
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v2-source-20260918/crates/orchestrator/src/project_history_learning.rs",
+      "sha256": "78ebe7569f5208532af8b751574ab03eb5e856e95f2e3951f8f2e984368d1eb2",
+      "bytes": 2073
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v2-source-20260918/crates/orchestrator/src/skills.rs",
+      "sha256": "d700fa67f48cb1b3fcec8e49ccff824f56da01b7419cd80aefc27db2fdf8f96f",
+      "bytes": 21155
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v2-source-20260918/crates/orchestrator/src/project_history.rs",
+      "sha256": "ae0f44e3ed20daf4dc8f32630c76b2ee9357066105184f256aeb05be3fd1e82c",
+      "bytes": 38867
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v2-source-20260918/crates/orchestrator/src/lib.rs",
+      "sha256": "77f01d1ab1f40760897c7c03be8966dd30421ddef2d398e98e3d33c437b440b0",
+      "bytes": 2305
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v2-source-20260918/docs/learning-proposals.md",
+      "sha256": "408284934218552ad496fde859fc35b792d658d933b9b00f2ad2048b54e7bb05",
+      "bytes": 7069
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v2-20260918.patch",
+      "sha256": "b8e5e77e0a898426f7435d74ffc1fc23f2bf9f04f9bb18b3b9b40e843dde095c",
+      "bytes": 104803
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-test-plan-v1-20260918.json",
+      "sha256": "0b16e8fce8d34ef22aeba91a670de04e8c389567cef7f617745269f44f6e8dc1",
+      "bytes": 9554
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-checkpoint-v1-20260918.json",
+      "sha256": "50c3d88cf641579f83b41a51e78176812659d8df98c9e5a9f8fd69cf5cf9bf03",
+      "bytes": 3777
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v1-source-20260918/crates/orchestrator/src/learning.rs",
+      "sha256": "7001a8b0039f900004ccfe7cd36392095e8a8f4b9c84da14f1d7cc05bc861588",
+      "bytes": 30413
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v1-source-20260918/crates/orchestrator/src/learning_types.rs",
+      "sha256": "120d03c869d2087e2754d4bcdcf8f4eab510f04905b78b2d7cc5c14f23a208d1",
+      "bytes": 5452
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v1-source-20260918/crates/orchestrator/src/learning_ledger.rs",
+      "sha256": "47509b9292234f4f1cf9263576e6444c2c2edd57cdcf2ba5801f9d8fc15615ae",
+      "bytes": 9235
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v1-source-20260918/crates/orchestrator/src/learning_evidence.rs",
+      "sha256": "5f70daf588d097b18ce7446c953517ca794ec84ef8920633f6c0ecce44882305",
+      "bytes": 5018
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v1-source-20260918/crates/orchestrator/src/learning_tests.rs",
+      "sha256": "8f7594ee09d6bf771325a7c5ce63d700431dd90c9ba1d6d52250c3a04f819a0f",
+      "bytes": 38827
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v1-source-20260918/crates/orchestrator/src/skills_learning.rs",
+      "sha256": "8c083396ed1a8a24d96f0340d4cfc4f9fec7d6e68a4c6541614bcd3efd9456e7",
+      "bytes": 1910
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v1-source-20260918/crates/orchestrator/src/project_history_learning.rs",
+      "sha256": "78ebe7569f5208532af8b751574ab03eb5e856e95f2e3951f8f2e984368d1eb2",
+      "bytes": 2073
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v1-source-20260918/crates/orchestrator/src/skills.rs",
+      "sha256": "d700fa67f48cb1b3fcec8e49ccff824f56da01b7419cd80aefc27db2fdf8f96f",
+      "bytes": 21155
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v1-source-20260918/crates/orchestrator/src/project_history.rs",
+      "sha256": "ae0f44e3ed20daf4dc8f32630c76b2ee9357066105184f256aeb05be3fd1e82c",
+      "bytes": 38867
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v1-source-20260918/crates/orchestrator/src/lib.rs",
+      "sha256": "77f01d1ab1f40760897c7c03be8966dd30421ddef2d398e98e3d33c437b440b0",
+      "bytes": 2305
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v1-source-20260918/docs/learning-proposals.md",
+      "sha256": "408284934218552ad496fde859fc35b792d658d933b9b00f2ad2048b54e7bb05",
+      "bytes": 7069
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v1-20260918.patch",
+      "sha256": "e1d28f01b9e995b3aef14eff665e1cf824939d6e89d3c3aa9a21b844f17c3fd1",
+      "bytes": 104518
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-inputs-v2-20260918.json",
+      "sha256": "e18f47d5ab137a2f956b1a134e3e1d8093c1b6fd14186c363bc1520cb64bc62d",
+      "bytes": 82283
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-driver-v1-20260918.py",
+      "sha256": "fda8aa024d77234f63e566446cb775aa9b4aa635eb40174cc893c93a95f78bc3",
+      "bytes": 6978
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-format-only-v1-v2-20260918.patch",
+      "sha256": "4998fb777d5c7a6e0561fa537afae3fe999cf0ccefbfa3843cdd7eca62d031bf",
+      "bytes": 2841
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-inputs-v3-20260918.json",
+      "sha256": "9b21a5454f930ae8e45a7b08af9f22e73ae2b278c1a0478046c19a841e3fdd50",
+      "bytes": 82283
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-driver-v2-20260918.py",
+      "sha256": "db45fced788d7474ae0b030d24d6c533256d879f56902f4b6a17e9bb5743fb91",
+      "bytes": 6978
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v2-v3-concurrent-test-20260918.patch",
+      "sha256": "f1f8431798ae3b576a750e2804f3f3ae2d9fc547a5b716580a55337eed790aa7",
+      "bytes": 4239
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-driver-v3-20260918.py",
+      "sha256": "b349d77a80118802e46305a977474f4581e56b1bc5e4f78c8b86ada73ae93236",
+      "bytes": 7147
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-driver-v2-v3-final-audit-20260918.patch",
+      "sha256": "d1f6b7e65366be7190158a8a12fe4c8fa5eeda3733d278e6ba8247db5b0e7799",
+      "bytes": 873
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-driver-v4-20260918.py",
+      "sha256": "dee729f295250a9885a19f14324a46e4c63f2000784cc1f1ff55d9e2ccd389a1",
+      "bytes": 7274
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-driver-v3-v4-config-inventory-20260918.patch",
+      "sha256": "2592514703785289a928c43cb96b6fb5b2b0c7413822cf32b4c706f17e82d95e",
+      "bytes": 1522
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-inputs-v6-20260918.json",
+      "sha256": "960f2c8c7fc33ebd8cbd162d4896adc5caf3937cdee3ac1536437389b863f761",
+      "bytes": 82283
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v5-v6-compile-only-20260918.patch",
+      "sha256": "d2eee7fee7992e84fbc6c3ec3f07ea430057fd70aa6efda71cc5a50f19222558",
+      "bytes": 997
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt1-20260918.json",
+      "sha256": "4137d2f41cbb3d77d25daf064fdab2924cc1ffc6c4d7a90d183e640361701d8e",
+      "bytes": 6107
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt1-20260918-before.json",
+      "sha256": "9b21a5454f930ae8e45a7b08af9f22e73ae2b278c1a0478046c19a841e3fdd50",
+      "bytes": 82283
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt1-20260918-clean.log",
+      "sha256": "a2f27703fcd6a8937dea0111049db0f291be139a827164c2d1e15b99e4d439cc",
+      "bytes": 39
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt1-20260918-learning.log",
+      "sha256": "2956b35e871a517efb83dd5834c4c8c2c5417b64eee73158253ce3f321976ecb",
+      "bytes": 1903
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt1-20260918-after.json",
+      "sha256": "9b21a5454f930ae8e45a7b08af9f22e73ae2b278c1a0478046c19a841e3fdd50",
+      "bytes": 82283
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-inputs-v7-20260918.json",
+      "sha256": "5b3f063430a746a25f17f013414acbd36f0dcf83bd899e7abc5b6c0c1610924e",
+      "bytes": 82283
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-driver-v5-continuation-20260918.py",
+      "sha256": "6193142ae709ab6af4ed285cd3dfee4b487c67465140e325c734a20c21fa7a15",
+      "bytes": 7816
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v6-v7-fixture-only-20260918.patch",
+      "sha256": "252fb13280e1a923ef7241d1c31bcdfbcc8dddd9729069191639d5b058469f5d",
+      "bytes": 773
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918.json",
+      "sha256": "b2a842daaa317a9bd080528e0b876b551622e3425b8ceead2446dcd5cec25eb8",
+      "bytes": 10691
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-before.json",
+      "sha256": "960f2c8c7fc33ebd8cbd162d4896adc5caf3937cdee3ac1536437389b863f761",
+      "bytes": 82283
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-clean.log",
+      "sha256": "43fc65f4beccc6e70e1d732b62b31f38d020102a4104ac5444e242d61d81041f",
+      "bytes": 37
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-learning.log",
+      "sha256": "95336022fa312f33c9d2407bb7201c435990948ef48aa6cb4b7b442eae7362ef",
+      "bytes": 4667
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt2-20260918-after.json",
+      "sha256": "960f2c8c7fc33ebd8cbd162d4896adc5caf3937cdee3ac1536437389b863f761",
+      "bytes": 82283
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-inputs-v8-20260918.json",
+      "sha256": "cf219bc74f2c56a656d77b02373476e9f9d3f10d029892a4c89cb3a384363c09",
+      "bytes": 82283
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-driver-v6-strict-20260918.py",
+      "sha256": "8b241198aac3284aad4d8074fff8ca73ed61ba3cc7cc183c2d15b0597f075191",
+      "bytes": 7881
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-v7-v8-box-only-20260918.patch",
+      "sha256": "d3c97c2c4900eeb96a728c997b83f9dbcaf231a6cfa1431be425923e92cfeef0",
+      "bytes": 1204
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918.json",
+      "sha256": "d8d68e3fd7dc67cf494e8e489ba2ab5013bd78d96f970560a57f8041c7e41ed0",
+      "bytes": 24145
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-before.json",
+      "sha256": "5b3f063430a746a25f17f013414acbd36f0dcf83bd899e7abc5b6c0c1610924e",
+      "bytes": 82283
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-learning.log",
+      "sha256": "8a83ca07985610b7b48a92c369206aaa68c62f426108e72eafc51f636b471d39",
+      "bytes": 537
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-skills.log",
+      "sha256": "5bb6bee334904425a8ab6530876bd323ed3c14cd71efb809f495445a9c10ff32",
+      "bytes": 4108
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-projectHistory.log",
+      "sha256": "51c7f4424fb84efb08f7fde9f652a7140a59103dca9b4a670a17e5e224620619",
+      "bytes": 3337
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-strict.log",
+      "sha256": "4a147116c78b03d6bfc36f8e8e319d1e64a3e6386eb24381e2ebe1882d468993",
+      "bytes": 1618
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt3-20260918-after.json",
+      "sha256": "5b3f063430a746a25f17f013414acbd36f0dcf83bd899e7abc5b6c0c1610924e",
+      "bytes": 82283
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-driver-v7-strict-clean-20260918.py",
+      "sha256": "1b7cd98108413a21df5eda569245ecd393f251b475c359f80681dca4d2569eb9",
+      "bytes": 7996
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-driver-v6-v7-host-clean-20260918.patch",
+      "sha256": "5c4c0c9c398e37607ff692d4f008660f40364937bc6ba97e72267cd5c67b5d3e",
+      "bytes": 1566
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt4-20260918.json",
+      "sha256": "482e8c5feca9af426222dc21bc9a66e431df113f7df7046f1add81a57ad78448",
+      "bytes": 13532
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt4-20260918-before.json",
+      "sha256": "cf219bc74f2c56a656d77b02373476e9f9d3f10d029892a4c89cb3a384363c09",
+      "bytes": 82283
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt4-20260918-clean-host.log",
+      "sha256": "7acfe7149f0ad50407d3a5826cd4c65eb4a6ab7812f63fc557dfd2cc3596035a",
+      "bytes": 39
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt4-20260918-strict.log",
+      "sha256": "02fd847d56207ee6bb471cbfab5ad6e97b7704c69eca9d04380df00eb173506c",
+      "bytes": 724
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt4-20260918-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-attempt4-20260918-after.json",
+      "sha256": "cf219bc74f2c56a656d77b02373476e9f9d3f10d029892a4c89cb3a384363c09",
+      "bytes": 82283
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-final-doc-only-20260918.patch",
+      "sha256": "487bb14680cdab30d999734a188422be8094ed275dac26c5f61632cc417c2b42",
+      "bytes": 1072
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/learning.rs",
+      "sha256": "db05815896ec68e0130be51c2fef8bb6c5b16d4607f6f3a0f87e60b874e438c2",
+      "bytes": 30492
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/learning_types.rs",
+      "sha256": "ed7587c5363356de78c9a58490a589162e131cebcd873ffa42afec1f3e3ef3e5",
+      "bytes": 5491
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/learning_ledger.rs",
+      "sha256": "6d97e79cbb9f0d6916276d1de70ae1e448f48d04c520959a0599a3f9e8a68a38",
+      "bytes": 9250
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/learning_evidence.rs",
+      "sha256": "c27d2e788d8706f9b9ef135284c65c604e0bbcc997af43914fdb34ab617d00b6",
+      "bytes": 5048
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/learning_tests.rs",
+      "sha256": "b9ecf4cae5def1e3cc4de286413d3b6bcf6cb448376556802d076eb8f3b947d2",
+      "bytes": 42399
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/skills_learning.rs",
+      "sha256": "8c083396ed1a8a24d96f0340d4cfc4f9fec7d6e68a4c6541614bcd3efd9456e7",
+      "bytes": 1910
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/project_history_learning.rs",
+      "sha256": "78ebe7569f5208532af8b751574ab03eb5e856e95f2e3951f8f2e984368d1eb2",
+      "bytes": 2073
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/skills.rs",
+      "sha256": "d700fa67f48cb1b3fcec8e49ccff824f56da01b7419cd80aefc27db2fdf8f96f",
+      "bytes": 21155
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/project_history.rs",
+      "sha256": "ae0f44e3ed20daf4dc8f32630c76b2ee9357066105184f256aeb05be3fd1e82c",
+      "bytes": 38867
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-final-source-20260918/crates/orchestrator/src/lib.rs",
+      "sha256": "77f01d1ab1f40760897c7c03be8966dd30421ddef2d398e98e3d33c437b440b0",
+      "bytes": 2305
+    },
+    {
+      "path": "/tmp/codeswitchos-learning-proposals-final-source-20260918/docs/learning-proposals.md",
+      "sha256": "e3d5723e4ffcce0457dce7e937dd5fb6df3a9ce0e14b3f7d13c6925454facdd7",
+      "bytes": 7432
+    }
+  ],
+  "remaining": [
+    "restricted provider review with authenticated authorship",
+    "isolated candidate evaluation",
+    "exact User approval",
+    "active pointer promotion and rollback",
+    "desktop caller is a separate unverified component at this core handoff"
+  ]
+}

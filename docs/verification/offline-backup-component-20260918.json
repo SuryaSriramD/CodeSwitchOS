@@ -1,0 +1,1192 @@
+{
+  "component": "offline encrypted database and physical-blob backup/restore",
+  "date": "2026-09-18",
+  "status": "174 final-code named Rust cases and strict/fmt passed; original inventory failure cause unresolved",
+  "fullCoordinatedBackupComplete": false,
+  "sourceCheckpoint": {
+    "path": "/tmp/codeswitchos-offline-backup-checkpoint-v3-20260918.json",
+    "sha256": "55cadc4ab7dd6ce1737fbb745b7c8c133567767ca553f053979312a671dbdf0e"
+  },
+  "testedInputCount": 975,
+  "files": [
+    {
+      "path": "crates/storage/src/lib.rs",
+      "baseSha256": "4b0f1536fcc61bd9082d923dd06bac242a319257ea13d1011f0bbc4e7d236b43",
+      "sha256": "3207f094ec81645daa499919b3d8dc9da41690b77c5bd43a578e0e2e65f39b10",
+      "snapshot": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/storage/src/lib.rs",
+      "testedSha256": "3207f094ec81645daa499919b3d8dc9da41690b77c5bd43a578e0e2e65f39b10",
+      "postCheckChange": null
+    },
+    {
+      "path": "crates/storage/src/backup.rs",
+      "baseSha256": null,
+      "sha256": "2fe4f52239088e27a0f9df0f47167ce19fc8901726574c420dc209c9f1b31a69",
+      "snapshot": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/storage/src/backup.rs",
+      "testedSha256": "2fe4f52239088e27a0f9df0f47167ce19fc8901726574c420dc209c9f1b31a69",
+      "postCheckChange": null
+    },
+    {
+      "path": "crates/storage/src/backup_codec.rs",
+      "baseSha256": null,
+      "sha256": "b32d1c2b0d335323933dce158ef2c5e056b0cf8b686e2e01ea903e9115341fb1",
+      "snapshot": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/storage/src/backup_codec.rs",
+      "testedSha256": "b32d1c2b0d335323933dce158ef2c5e056b0cf8b686e2e01ea903e9115341fb1",
+      "postCheckChange": null
+    },
+    {
+      "path": "crates/storage/src/blobs.rs",
+      "baseSha256": "da81b7e9c2f5bbf30079e1ab25b6fadff3f6e0092a697edfbb750d5cb9b72efe",
+      "sha256": "daf08631d2f5e586704000fdb117f042e0f9e801a2ce2631faa280804e8cfda7",
+      "snapshot": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/storage/src/blobs.rs",
+      "testedSha256": "daf08631d2f5e586704000fdb117f042e0f9e801a2ce2631faa280804e8cfda7",
+      "postCheckChange": null
+    },
+    {
+      "path": "crates/storage/src/backup_tests.rs",
+      "baseSha256": null,
+      "sha256": "72e5120eac80775625a36212d7647c7e576bb28d010e99e3835b36a026b563f3",
+      "snapshot": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/storage/src/backup_tests.rs",
+      "testedSha256": "72e5120eac80775625a36212d7647c7e576bb28d010e99e3835b36a026b563f3",
+      "postCheckChange": null
+    },
+    {
+      "path": "docs/coordinated-backup.md",
+      "baseSha256": null,
+      "sha256": "0ea97f1b3f071d6f11e32a4026e7224d5ce1c0462660f14e1f544dc80354592e",
+      "snapshot": "/tmp/codeswitchos-offline-backup-final-source-20260918/docs/coordinated-backup.md",
+      "testedSha256": "bc347a161ca4864408bb4ba5caa28607414f63a8dd0226228b9ee66b5f4e73d8",
+      "postCheckChange": "verification prose and spacing only"
+    },
+    {
+      "path": "crates/orchestrator/tests/backup_recovery.rs",
+      "baseSha256": null,
+      "sha256": "6092fd684b93d76deabe05d602a6fd517d14d81e71391196eaa191e434ee5412",
+      "snapshot": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/orchestrator/tests/backup_recovery.rs",
+      "testedSha256": "6092fd684b93d76deabe05d602a6fd517d14d81e71391196eaa191e434ee5412",
+      "postCheckChange": null
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "baseSha256": "913d9d63be471b20ab7f7e61b61c4ce53980309dc1a9a4999e52f543d0414614",
+      "sha256": "5ec29612782e73b9dbab58a4ddd659c142bda734ba7a08812a30923748e9a885",
+      "snapshot": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/storage/src/inventory.rs",
+      "testedSha256": "5ec29612782e73b9dbab58a4ddd659c142bda734ba7a08812a30923748e9a885",
+      "postCheckChange": null
+    },
+    {
+      "path": "crates/storage/src/inventory_scan.rs",
+      "baseSha256": "8ca01713b8a9924382fa172988b7edb485160ec4ea869639fded61b0ce6d4c27",
+      "sha256": "1887c6f81d0f14e7271e87d271e9a4d9edfbac8c93f4ef619353231ab671e0db",
+      "snapshot": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/storage/src/inventory_scan.rs",
+      "testedSha256": "1887c6f81d0f14e7271e87d271e9a4d9edfbac8c93f4ef619353231ab671e0db",
+      "postCheckChange": null
+    }
+  ],
+  "scopedPatch": {
+    "path": "/tmp/codeswitchos-offline-backup-final-20260918.patch",
+    "sha256": "d13260b40f166fe37ba3ff0aeec9c06863500ec39e85d430284c85ce622560d8"
+  },
+  "phases": [
+    {
+      "step": "clean",
+      "attempt": "attempt1",
+      "originalSession": 8229,
+      "pid": 74684,
+      "exitCode": 0,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-offline-backup-checkpoint-v1-20260918.json",
+        "sha256": "5e4d09716204ea07cf332afec31c7ec3879c3f1d768ccc69b53ed930d779f4f7"
+      },
+      "report": {
+        "path": "/tmp/codeswitchos-offline-backup-clean-attempt1-20260918.json",
+        "sha256": "b3b65a486e7bf8a72764bf7debfd2d60ff5f218af7638f77e8e70000bf78b367"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-offline-backup-clean-attempt1-20260918.log",
+        "sha256": "5ee54f736511c7871943a16fdb1ef1125f308396fbfa98ee2c38401dae58ee7b"
+      },
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260918-root/offline-backup/scripts/native.mjs",
+        "cargo",
+        "clean",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-storage",
+        "-p",
+        "codeswitch-orchestrator"
+      ],
+      "failedNames": []
+    },
+    {
+      "step": "storage",
+      "attempt": "attempt1",
+      "originalSession": 16332,
+      "pid": 74689,
+      "exitCode": 101,
+      "passed": 140,
+      "failed": 32,
+      "ignored": 2,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-offline-backup-checkpoint-v1-20260918.json",
+        "sha256": "5e4d09716204ea07cf332afec31c7ec3879c3f1d768ccc69b53ed930d779f4f7"
+      },
+      "report": {
+        "path": "/tmp/codeswitchos-offline-backup-storage-attempt1-20260918.json",
+        "sha256": "a94a0163bc8835031f04d4c2afecff57e835c125c52edd2810caa707bd85f485"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-offline-backup-storage-attempt1-20260918.log",
+        "sha256": "1ab9e8222a955a4ce8d35e8cea0161b3629a6ae12fe35e43d86b4fbd27b1ea4d"
+      },
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260918-root/offline-backup/scripts/native.mjs",
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-storage",
+        "--all-features",
+        "--lib",
+        "--",
+        "--test-threads=1"
+      ],
+      "failedNames": [
+        "backup::tests::cancellation_leaves_original_attempt_and_fresh_owner_cannot_recapture_newer_source",
+        "backup::tests::changed_page_after_decode_and_extra_page_are_detected_before_inspection_success",
+        "backup::tests::committed_orphan_wal_without_shm_is_included_by_sqlite_backup",
+        "backup::tests::completed_restore_attempt_mutation_during_inspection_refuses_published_status",
+        "backup::tests::database_edit_after_sql_integrity_is_detected_by_final_retained_evidence",
+        "backup::tests::destination_race_never_clobbers_existing_directory",
+        "backup::tests::empty_physical_catalog_roundtrips_zero_pages_and_preserves_sql_evidence",
+        "backup::tests::encrypted_package_restores_exact_sql_inventory_search_outbox_and_unindexed_ciphertext",
+        "backup::tests::exact_retained_success_ack_precedes_sticky_stop_but_different_request_is_rejected",
+        "backup::tests::expired_original_deadline_cannot_be_renewed_at_package_write",
+        "backup::tests::explicit_operation_limits_refuse_without_truncating_physical_catalog",
+        "backup::tests::external_source_commit_after_snapshot_refuses_completed_package",
+        "backup::tests::extra_blob_added_after_catalog_read_refuses_successful_inspection",
+        "backup::tests::final_restore_anchor_attempt_mutation_refuses_publication_and_recopy",
+        "backup::tests::final_restore_payload_attempt_mutation_refuses_publication_and_recopy",
+        "backup::tests::interrupted_restore_retry_retains_original_attempt_without_recopying",
+        "backup::tests::legacy_schema_source_is_not_migrated_and_restored_store_migrates_only_on_later_open",
+        "backup::tests::lost_backup_publication_reply_is_recovered_without_recapturing",
+        "backup::tests::lost_restore_reply_is_inspectable_after_original_package_is_unavailable",
+        "backup::tests::multipage_physical_catalog_includes_all_unindexed_blobs_with_exact_counts",
+        "backup::tests::non_utf8_source_or_destination_ancestor_is_rejected_without_lossy_binding",
+        "backup::tests::physical_blob_removed_after_authenticated_read_refuses_inspection",
+        "backup::tests::restore_detects_source_drift_and_retains_original_incomplete_attempt",
+        "backup::tests::source_private_directory_mode_change_refuses_publication",
+        "backup::tests::source_root_replacement_and_lock_replacement_refuse_publication",
+        "backup::tests::staged_database_changed_at_last_publication_boundary_is_not_published",
+        "backup::tests::staged_recovery_lock_symlink_is_rejected_without_touching_external_file",
+        "backup::tests::staged_restore_database_changed_before_publication_retains_unpublished_attempt",
+        "backup::tests::wrong_key_constructor_releases_lock_without_creating_a_package_or_changing_logical_source",
+        "backup::tests::wrong_key_truncated_manifest_and_changed_ciphertext_refuse_restore_without_destination",
+        "inventory::tests::capture_resource_bound_is_complete_in_nonpaged_and_paged_inventory",
+        "inventory::tests::large_shared_command_proof_shortens_nonempty_pages_without_losing_events"
+      ]
+    },
+    {
+      "step": "backend",
+      "attempt": "attempt2",
+      "originalSession": 40100,
+      "pid": 99219,
+      "exitCode": 101,
+      "passed": 10,
+      "failed": 28,
+      "ignored": 0,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-offline-backup-checkpoint-v2-20260918.json",
+        "sha256": "9e0a76667bf86c1157c2906f296038aea9709023eff299f998910b7f7b4aafbc"
+      },
+      "report": {
+        "path": "/tmp/codeswitchos-offline-backup-backend-attempt2-20260918.json",
+        "sha256": "34a3490daea9768f1b08e10bb94ca0892707ffd0f6ecb30ab12818cb3a7def61"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-offline-backup-backend-attempt2-20260918.log",
+        "sha256": "3ce699d23d1f75a0d20be4da177f4753d37c7a9e4d39d44bd9f773de23493c08"
+      },
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260918-root/offline-backup/scripts/native.mjs",
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-storage",
+        "--all-features",
+        "--lib",
+        "--",
+        "backup::tests::",
+        "--test-threads=1",
+        "--show-output"
+      ],
+      "failedNames": [
+        "backup::tests::cancellation_leaves_original_attempt_and_fresh_owner_cannot_recapture_newer_source",
+        "backup::tests::changed_page_after_decode_and_extra_page_are_detected_before_inspection_success",
+        "backup::tests::committed_orphan_wal_without_shm_is_included_by_sqlite_backup",
+        "backup::tests::completed_restore_attempt_mutation_during_inspection_refuses_published_status",
+        "backup::tests::database_edit_after_sql_integrity_is_detected_by_final_retained_evidence",
+        "backup::tests::destination_race_never_clobbers_existing_directory",
+        "backup::tests::empty_physical_catalog_roundtrips_zero_pages_and_preserves_sql_evidence",
+        "backup::tests::encrypted_package_restores_exact_sql_inventory_search_outbox_and_unindexed_ciphertext",
+        "backup::tests::exact_retained_success_ack_precedes_sticky_stop_but_different_request_is_rejected",
+        "backup::tests::explicit_operation_limits_refuse_without_truncating_physical_catalog",
+        "backup::tests::external_source_commit_after_snapshot_refuses_completed_package",
+        "backup::tests::extra_blob_added_after_catalog_read_refuses_successful_inspection",
+        "backup::tests::final_restore_anchor_attempt_mutation_refuses_publication_and_recopy",
+        "backup::tests::final_restore_payload_attempt_mutation_refuses_publication_and_recopy",
+        "backup::tests::interrupted_restore_retry_retains_original_attempt_without_recopying",
+        "backup::tests::legacy_schema_source_is_not_migrated_and_restored_store_migrates_only_on_later_open",
+        "backup::tests::lost_backup_publication_reply_is_recovered_without_recapturing",
+        "backup::tests::lost_restore_reply_is_inspectable_after_original_package_is_unavailable",
+        "backup::tests::multipage_physical_catalog_includes_all_unindexed_blobs_with_exact_counts",
+        "backup::tests::physical_blob_removed_after_authenticated_read_refuses_inspection",
+        "backup::tests::restore_detects_source_drift_and_retains_original_incomplete_attempt",
+        "backup::tests::source_private_directory_mode_change_refuses_publication",
+        "backup::tests::source_root_replacement_and_lock_replacement_refuse_publication",
+        "backup::tests::staged_database_changed_at_last_publication_boundary_is_not_published",
+        "backup::tests::staged_recovery_lock_symlink_is_rejected_without_touching_external_file",
+        "backup::tests::staged_restore_database_changed_before_publication_retains_unpublished_attempt",
+        "backup::tests::wrong_key_constructor_releases_lock_without_creating_a_package_or_changing_logical_source",
+        "backup::tests::wrong_key_truncated_manifest_and_changed_ciphertext_refuse_restore_without_destination"
+      ]
+    },
+    {
+      "step": "backend",
+      "attempt": "attempt3",
+      "originalSession": 84101,
+      "pid": 354,
+      "exitCode": 0,
+      "passed": 38,
+      "failed": 0,
+      "ignored": 0,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-offline-backup-checkpoint-v3-20260918.json",
+        "sha256": "55cadc4ab7dd6ce1737fbb745b7c8c133567767ca553f053979312a671dbdf0e"
+      },
+      "report": {
+        "path": "/tmp/codeswitchos-offline-backup-backend-attempt3-20260918.json",
+        "sha256": "f9c3e6f57594e23baab801adcae306a93e516a3aceecbec2856a69319f152ff6"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-offline-backup-backend-attempt3-20260918.log",
+        "sha256": "70a85672483055621f3c830b3a248f015bda637b89b74872d29c9add96da3cb0"
+      },
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260918-root/offline-backup/scripts/native.mjs",
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-storage",
+        "--all-features",
+        "--lib",
+        "--",
+        "backup::tests::",
+        "--test-threads=1",
+        "--show-output"
+      ],
+      "failedNames": []
+    },
+    {
+      "step": "recovery",
+      "attempt": "attempt3",
+      "originalSession": 1893,
+      "pid": 434,
+      "exitCode": 0,
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-offline-backup-checkpoint-v3-20260918.json",
+        "sha256": "55cadc4ab7dd6ce1737fbb745b7c8c133567767ca553f053979312a671dbdf0e"
+      },
+      "report": {
+        "path": "/tmp/codeswitchos-offline-backup-recovery-attempt3-20260918.json",
+        "sha256": "c2f78d7b4f40361c5d4fb2acf738d0bddd95a6971582e4ed73ed0adb18e60fde"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-offline-backup-recovery-attempt3-20260918.log",
+        "sha256": "90f691985c2646eae459755fa0fac0d368ee37bcebcb4fb9c95c7fa8d753efdd"
+      },
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260918-root/offline-backup/scripts/native.mjs",
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "backup_recovery",
+        "--",
+        "--test-threads=1"
+      ],
+      "failedNames": []
+    },
+    {
+      "step": "inventory_diagnostics",
+      "attempt": "attempt3",
+      "originalSession": 84554,
+      "pid": 857,
+      "exitCode": 0,
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-offline-backup-checkpoint-v3-20260918.json",
+        "sha256": "55cadc4ab7dd6ce1737fbb745b7c8c133567767ca553f053979312a671dbdf0e"
+      },
+      "report": {
+        "path": "/tmp/codeswitchos-offline-backup-inventory_diagnostics-attempt3-20260918.json",
+        "sha256": "545330d53833201005540f0b1f1107141f385dd0d7aac1610b4e52506c790fc6"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-offline-backup-inventory_diagnostics-attempt3-20260918.log",
+        "sha256": "c0fea868251619af57363800bc8676abb66d18fdf32924d13ae69c6453c6369a"
+      },
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260918-root/offline-backup/scripts/native.mjs",
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-storage",
+        "--all-features",
+        "--lib",
+        "--",
+        "inventory::tests::capture_resource_bound_is_complete_in_nonpaged_and_paged_inventory",
+        "inventory::tests::large_shared_command_proof_shortens_nonempty_pages_without_losing_events",
+        "--exact",
+        "--test-threads=1",
+        "--show-output"
+      ],
+      "failedNames": []
+    },
+    {
+      "step": "strict",
+      "attempt": "attempt3",
+      "originalSession": 1738,
+      "pid": 989,
+      "exitCode": 0,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-offline-backup-checkpoint-v3-20260918.json",
+        "sha256": "55cadc4ab7dd6ce1737fbb745b7c8c133567767ca553f053979312a671dbdf0e"
+      },
+      "report": {
+        "path": "/tmp/codeswitchos-offline-backup-strict-attempt3-20260918.json",
+        "sha256": "ec79a2dd72afc392c174aed11f519209d238b38d0786f82a19bee8787c33063f"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-offline-backup-strict-attempt3-20260918.log",
+        "sha256": "f6ecf76312acbedf13cfadf134d2308c07434f5da4d5a75bb2ce98e7cd863343"
+      },
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260918-root/offline-backup/scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-storage",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "failedNames": []
+    },
+    {
+      "step": "fmt",
+      "attempt": "attempt3",
+      "originalSession": 10976,
+      "pid": 1100,
+      "exitCode": 0,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-offline-backup-checkpoint-v3-20260918.json",
+        "sha256": "55cadc4ab7dd6ce1737fbb745b7c8c133567767ca553f053979312a671dbdf0e"
+      },
+      "report": {
+        "path": "/tmp/codeswitchos-offline-backup-fmt-attempt3-20260918.json",
+        "sha256": "23cd9ed1931f52e14ee099a63a2477afa0b2f98665ee409d76fd16a3797f7286"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-offline-backup-fmt-attempt3-20260918.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260918-root/offline-backup/scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "failedNames": []
+    },
+    {
+      "step": "full_storage",
+      "attempt": "attempt4",
+      "originalSession": 32551,
+      "pid": 1183,
+      "exitCode": 0,
+      "passed": 172,
+      "failed": 0,
+      "ignored": 2,
+      "sourceCheckpoint": {
+        "path": "/tmp/codeswitchos-offline-backup-checkpoint-v3-20260918.json",
+        "sha256": "55cadc4ab7dd6ce1737fbb745b7c8c133567767ca553f053979312a671dbdf0e"
+      },
+      "report": {
+        "path": "/tmp/codeswitchos-offline-backup-full_storage-attempt4-20260918.json",
+        "sha256": "c6e314896f6c867d0c774a60d5dac08f3c4706b50cda4e02980e6e80dc2e09b9"
+      },
+      "log": {
+        "path": "/tmp/codeswitchos-offline-backup-full_storage-attempt4-20260918.log",
+        "sha256": "0f65827516a90872590ef87e167c41409c047b65f0938a88a67dacb43d583ff2"
+      },
+      "command": [
+        "/opt/homebrew/bin/node",
+        "/tmp/codeswitchos-parallel-20260918-root/offline-backup/scripts/native.mjs",
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "codeswitch-storage",
+        "--all-features",
+        "--lib",
+        "--",
+        "--test-threads=1",
+        "--show-output"
+      ],
+      "failedNames": []
+    }
+  ],
+  "finalPassingNames": [
+    "backup::tests::actual_application_lock_and_cloned_file_description_exclude_offline_source",
+    "backup::tests::cancellation_leaves_original_attempt_and_fresh_owner_cannot_recapture_newer_source",
+    "backup::tests::cancelled_before_open_has_no_attempt_or_new_application_lock",
+    "backup::tests::changed_page_after_decode_and_extra_page_are_detected_before_inspection_success",
+    "backup::tests::committed_orphan_wal_without_shm_is_included_by_sqlite_backup",
+    "backup::tests::completed_restore_attempt_mutation_during_inspection_refuses_published_status",
+    "backup::tests::database_edit_after_sql_integrity_is_detected_by_final_retained_evidence",
+    "backup::tests::destination_race_never_clobbers_existing_directory",
+    "backup::tests::empty_physical_catalog_roundtrips_zero_pages_and_preserves_sql_evidence",
+    "backup::tests::encrypted_package_restores_exact_sql_inventory_search_outbox_and_unindexed_ciphertext",
+    "backup::tests::exact_retained_success_ack_precedes_sticky_stop_but_different_request_is_rejected",
+    "backup::tests::expired_original_deadline_cannot_be_renewed_at_package_write",
+    "backup::tests::explicit_operation_limits_refuse_without_truncating_physical_catalog",
+    "backup::tests::external_source_commit_after_snapshot_refuses_completed_package",
+    "backup::tests::extra_blob_added_after_catalog_read_refuses_successful_inspection",
+    "backup::tests::final_restore_anchor_attempt_mutation_refuses_publication_and_recopy",
+    "backup::tests::final_restore_payload_attempt_mutation_refuses_publication_and_recopy",
+    "backup::tests::interrupted_restore_retry_retains_original_attempt_without_recopying",
+    "backup::tests::legacy_schema_source_is_not_migrated_and_restored_store_migrates_only_on_later_open",
+    "backup::tests::lost_backup_publication_reply_is_recovered_without_recapturing",
+    "backup::tests::lost_restore_reply_is_inspectable_after_original_package_is_unavailable",
+    "backup::tests::malformed_temporary_symlink_and_hardlinked_blob_entries_never_disappear_from_coverage",
+    "backup::tests::multipage_physical_catalog_includes_all_unindexed_blobs_with_exact_counts",
+    "backup::tests::non_utf8_source_or_destination_ancestor_is_rejected_without_lossy_binding",
+    "backup::tests::original_sql_stop_interrupts_a_statement_started_after_an_idle_gap",
+    "backup::tests::physical_blob_removed_after_authenticated_read_refuses_inspection",
+    "backup::tests::preexisting_sqlite_sidecar_symlink_is_rejected_before_keyed_open",
+    "backup::tests::restore_detects_source_drift_and_retains_original_incomplete_attempt",
+    "backup::tests::source_private_directory_mode_change_refuses_publication",
+    "backup::tests::source_root_replacement_and_lock_replacement_refuse_publication",
+    "backup::tests::sqlite_connection_closes_before_original_application_lock_is_released",
+    "backup::tests::sqlite_interrupt_uses_original_stop_and_connection_remains_usable",
+    "backup::tests::sqlite_watcher_is_joined_promptly_during_panic_unwind",
+    "backup::tests::staged_database_changed_at_last_publication_boundary_is_not_published",
+    "backup::tests::staged_recovery_lock_symlink_is_rejected_without_touching_external_file",
+    "backup::tests::staged_restore_database_changed_before_publication_retains_unpublished_attempt",
+    "backup::tests::wrong_key_constructor_releases_lock_without_creating_a_package_or_changing_logical_source",
+    "backup::tests::wrong_key_truncated_manifest_and_changed_ciphertext_refuse_restore_without_destination",
+    "backup_codec::tests::attempt_paths_kinds_and_versions_are_bounded",
+    "backup_codec::tests::blob_rows_require_exact_cipher_envelope_and_lowercase_digests",
+    "backup_codec::tests::control_heavy_utf8_paths_roundtrip_with_bounded_json_expansion",
+    "backup_codec::tests::empty_and_maximum_manifest_counts_have_exact_page_arithmetic",
+    "backup_codec::tests::every_frame_region_and_trailing_bytes_are_authenticated",
+    "backup_codec::tests::independent_encodings_use_fresh_nonces_without_changing_identity",
+    "backup_codec::tests::input_caps_apply_before_decryption_and_json_keeps_recursion_limit",
+    "backup_codec::tests::manifest_rejects_inconsistent_counts_scope_claims_and_database_bounds",
+    "backup_codec::tests::metadata_domains_and_wrong_keys_cannot_be_substituted",
+    "backup_codec::tests::metadata_roundtrip_preserves_exact_typed_values_and_encrypts_paths",
+    "backup_codec::tests::original_interruption_is_propagated_at_each_success_path_checkpoint",
+    "backup_codec::tests::page_requires_nonempty_strictly_sorted_unique_bounded_rows",
+    "backup_codec::tests::pages_bind_original_request_index_and_previous_ciphertext_digest",
+    "backup_codec::tests::strict_nested_reference_and_identity_reject_unknown_and_duplicate_fields",
+    "backup_codec::tests::strict_root_rejects_duplicates_unknown_missing_and_trailing_json",
+    "backup_codec::tests::uuid_adapters_require_canonical_non_nil_original_identity",
+    "command_evidence_tests::command_evidence_accepts_zero_events_and_the_complete_maximum_event_batch",
+    "command_evidence_tests::command_evidence_read_does_not_require_the_dispatch_gate",
+    "command_evidence_tests::malformed_or_oversized_receipt_ranges_fail_closed",
+    "command_evidence_tests::missing_command_is_absent_but_wrong_projection_key_is_rejected",
+    "command_evidence_tests::missing_event_inside_receipt_range_is_an_integrity_error_not_partial_evidence",
+    "command_evidence_tests::original_receipt_keeps_exact_events_after_interleaved_commits_and_reopen",
+    "command_ids::tests::prefix_is_literal_sorted_and_bounded_across_reopen",
+    "command_ids::tests::preserved_receipts_remain_visible_without_a_projection_and_reads_do_not_write",
+    "command_ids::tests::unsafe_prefixes_and_unbounded_limits_are_rejected",
+    "dispatch_gate::tests::a_symlink_at_the_lock_leaf_is_never_followed",
+    "dispatch_gate::tests::actual_sigkill_releases_gate_but_retains_committed_claim",
+    "dispatch_gate::tests::database_path_replacement_and_system_parent_aliases_are_detected",
+    "dispatch_gate::tests::guard_is_bound_to_exact_store_and_guarded_errors_leave_no_partial_commit",
+    "dispatch_gate::tests::held_gate_commits_claim_without_holding_sqlite_transaction_or_blocking_reads",
+    "dispatch_gate::tests::independent_store_handles_and_all_normal_commit_variants_wait_for_dispatch",
+    "dispatch_gate::tests::parent_directory_rebinding_cannot_split_the_database_gate",
+    "dispatch_gate::tests::private_lock_paths_reject_symlinks_permissions_replacement_and_hardlink_aliases",
+    "dispatch_gate::tests::recursive_acquisition_is_bounded_and_dropping_guard_releases_gate",
+    "dispatch_gate::tests::same_store_threads_and_outbox_writes_share_dispatch_exclusion",
+    "dispatch_gate::tests::separate_process_commit_waits_until_dispatch_finishes",
+    "dispatch_gate::workspace_lifecycle_guard_tests::actual_sigkill_releases_owner_lock_without_resolving_durable_operation",
+    "dispatch_gate::workspace_lifecycle_guard_tests::guard_drop_releases_only_the_advisory_lock_and_keeps_durable_reservation",
+    "dispatch_gate::workspace_lifecycle_guard_tests::invalid_nil_and_noncanonical_operation_ids_create_no_lock_files",
+    "dispatch_gate::workspace_lifecycle_guard_tests::same_operation_excludes_handles_and_threads_without_blocking_other_work",
+    "dispatch_gate::workspace_lifecycle_guard_tests::separate_process_conflict_is_nonblocking_and_normal_commits_still_progress",
+    "dispatch_gate::workspace_lifecycle_guard_tests::validation_rejects_replaced_operation_lock_directory_and_database",
+    "experiment_key::native::signing_tests::native_array_conversion_rejects_wrong_types_and_oversized_groups",
+    "experiment_key::native::signing_tests::native_metadata_conversion_bounds_cf_types_without_sec_task_or_keychain",
+    "experiment_key::native::tests::foundation_dictionary_retains_object_context_without_cf_type_cast",
+    "experiment_key::native::tests::native_errors_never_mean_added_or_trigger_fallback",
+    "experiment_key::native::tests::query_is_exact_add_only_non_synchronized_private_namespace",
+    "experiment_key::signing_preflight::tests::absent_application_or_groups_denies_before_any_enrollment",
+    "experiment_key::signing_preflight::tests::array_count_string_bytes_types_and_control_values_are_bounded",
+    "experiment_key::signing_preflight::tests::exact_group_need_not_be_first_and_still_proves_no_keychain_result",
+    "experiment_key::signing_preflight::tests::exact_private_metadata_is_compatible_but_never_accepted_or_authorized",
+    "experiment_key::signing_preflight::tests::malformed_wrong_team_or_bundle_identifiers_fail_closed",
+    "experiment_key::signing_preflight::tests::no_wildcard_default_or_foreign_access_group_substitution",
+    "experiment_key::signing_preflight::tests::read_failure_remains_unavailable_without_raw_error_or_partial_success",
+    "experiment_key::tests::collision_and_all_failures_never_supply_or_retain_a_key_or_retry",
+    "experiment_key::tests::completion_checks_deadline_without_poll_and_acknowledged_key_can_expire_before_take",
+    "experiment_key::tests::drop_does_not_wait_or_remove_effect_and_worker_retains_original_completion",
+    "experiment_key::tests::expiration_after_preparation_prevents_add_even_without_caller_poll",
+    "experiment_key::tests::fixed_namespace_and_binding_reject_aliases_empty_ids_and_oversized_digests",
+    "experiment_key::tests::invalid_budget_starts_no_worker_or_native_call",
+    "experiment_key::tests::only_exact_app_identifier_is_an_allowed_access_group",
+    "experiment_key::tests::original_keepalive_survives_caller_and_owner_drop_until_native_completion",
+    "experiment_key::tests::poisoned_state_preserves_outcome_but_fails_closed_for_consumption",
+    "experiment_key::tests::signing_preparation_failure_has_no_native_invocation",
+    "experiment_key::tests::stop_before_add_prevents_call_and_cannot_be_undone",
+    "experiment_key::tests::stop_during_native_add_retains_late_success_but_permanently_disarms_key",
+    "experiment_key::tests::successful_original_add_yields_exact_generated_key_once_without_durable_claim",
+    "experiment_key::tests::timeout_during_native_add_is_not_completion_and_late_result_never_rearms",
+    "experiment_key::tests::worker_panic_is_unknown_with_original_possible_effect_identity",
+    "inventory::tests::acknowledged_outbox_changes_preview_hash_without_losing_event_ownership",
+    "inventory::tests::altered_resource_mapping_is_rejected_against_original_command_claim",
+    "inventory::tests::arbitrarily_shared_resources_keep_every_reference_without_a_global_owner_limit",
+    "inventory::tests::bounded_writer_rejects_escaped_metadata_without_a_full_second_buffer",
+    "inventory::tests::capture_resource_bound_is_complete_in_nonpaged_and_paged_inventory",
+    "inventory::tests::capture_resource_bound_rejects_517_before_commit_and_both_readers_reject_corrupt_overflow",
+    "inventory::tests::changed_row_is_stale_and_changed_attribution_cannot_claim_another_project",
+    "inventory::tests::companion_projection_cannot_be_relabelled_from_an_older_valid_origin",
+    "inventory::tests::derived_projection_bindings_match_actual_rows_and_are_immutable_request_inputs",
+    "inventory::tests::exact_retry_is_read_only_and_changed_ownership_or_resource_rejects",
+    "inventory::tests::external_and_managed_resources_are_visible_without_claiming_physical_cleanup",
+    "inventory::tests::full_capture_attribution_rolls_back_with_all_companions_before_commit",
+    "inventory::tests::large_shared_command_proof_shortens_nonempty_pages_without_losing_events",
+    "inventory::tests::legacy_rows_stay_visible_and_unmapped_without_inferred_uuid_ownership",
+    "inventory::tests::migration_and_restore_preserve_legacy_receipts_without_inventing_inventory",
+    "inventory::tests::orphan_or_altered_search_rows_are_not_accepted_as_complete_coverage",
+    "inventory::tests::oversized_raw_row_is_rejected_before_copy_and_no_preview_is_truncated",
+    "inventory::tests::owned_rows_and_derived_search_outbox_are_covered_but_never_deletion_authority",
+    "inventory::tests::paged_inventory_traverses_more_than_ten_thousand_events_without_a_global_cap",
+    "inventory::tests::paged_scan_bounds_each_request_and_cannot_continue_after_completion",
+    "inventory::tests::paged_scan_invalidates_on_outbox_acknowledgment",
+    "inventory::tests::paged_scan_invalidates_on_same_connection_write_without_retaining_locks",
+    "inventory::tests::paged_scan_invalidates_on_second_connection_write",
+    "inventory::tests::post_commit_lost_ack_and_reopen_recover_exact_inventory_without_rewriting",
+    "inventory::tests::primary_projection_cannot_be_relabelled_from_an_older_valid_origin",
+    "inventory::tests::projection_command_event_and_inventory_rollback_atomically_before_commit",
+    "inventory::tests::shared_blob_references_include_immutable_receipts_across_projects",
+    "inventory::tests::shared_resource_group_spans_pages_and_is_published_only_when_complete",
+    "inventory::tests::unclassified_overwrite_invalidates_head_mapping_but_not_old_receipt",
+    "inventory::tests::wrong_companion_event_scope_and_noncanonical_owners_reject_before_writes",
+    "latest_command::tests::existing_v1_store_migrates_index_and_preserves_exact_receipts_across_reopen",
+    "latest_command::tests::latest_query_rejects_tied_or_invalid_revisions_and_wrong_receipt_key",
+    "latest_command::tests::restore_rejects_newer_zero_and_invalid_layout_sources_without_creating_target",
+    "latest_command::tests::restore_v1_encrypted_backup_migrates_only_destination_and_preserves_search_receipts",
+    "projection_keys::tests::command_key_scan_finds_missing_heads_without_reading_payloads",
+    "projection_keys::tests::command_key_scan_is_distinct_literal_and_keeps_original_high_key",
+    "projection_keys::tests::command_key_scan_rejects_foreign_ranges_and_unbounded_pages",
+    "projection_keys::tests::literal_prefix_paging_keeps_high_watermark_and_does_not_load_payloads",
+    "redaction::tests::binary_screen_preserves_bytes_and_detects_embedded_plaintext_credentials",
+    "restored_capture_and_original_receipts_survive_without_reviving_uncertain_execution",
+    "restoring_missing_capture_bytes_preserves_the_original_unresolved_evidence",
+    "tests::blob_encryption_deduplication_and_tamper_detection",
+    "tests::companion_commits_are_durable_and_retries_preserve_original_primary_response",
+    "tests::companion_keys_revisions_counts_and_total_request_bytes_are_bounded",
+    "tests::companion_observer_faults_rollback_each_staging_boundary",
+    "tests::companion_values_receive_the_same_secret_screen_as_primary_and_events",
+    "tests::competing_companion_updates_through_separate_stores_admit_only_one_writer",
+    "tests::competing_writers_cannot_both_commit_a_stale_revision",
+    "tests::database_and_wal_are_encrypted_and_wrong_key_fails",
+    "tests::empty_companions_preserve_existing_guarded_and_unguarded_fingerprints",
+    "tests::encrypted_backup_restores_events_search_projection_and_outbox",
+    "tests::failed_mid_transaction_leaves_no_events_projection_outbox_or_command",
+    "tests::future_schema_is_rejected_without_migration",
+    "tests::guarded_commits_reject_changed_dependencies_without_events_or_receipts",
+    "tests::guarded_cross_projection_races_cannot_both_commit_from_stale_reads",
+    "tests::guards_are_bounded_order_independent_and_part_of_command_identity",
+    "tests::identical_companion_commands_racing_return_one_original_receipt",
+    "tests::known_secrets_are_rejected_and_explicit_redaction_is_accepted",
+    "tests::observer_compatibility_and_post_commit_errors_preserve_durable_receipts",
+    "tests::plaintext_database_is_never_accepted_or_converted_implicitly",
+    "tests::repeated_commands_return_original_response_and_changed_inputs_fail",
+    "tests::search_is_literal_and_project_scoped",
+    "tests::search_kind_filters_project_and_schema_before_result_limit",
+    "tests::second_companion_failure_rolls_back_primary_events_and_first_companion",
+    "tests::separate_connections_use_database_revision_exclusion",
+    "tests::stale_companion_is_rejected_before_any_write",
+    "tests::transactions_replay_and_acknowledgments_are_durable"
+  ],
+  "finalPassingCount": 174,
+  "newPassingCount": 56,
+  "newPassingBreakdown": {
+    "codec": 16,
+    "backend": 38,
+    "orchestratorRecovery": 2
+  },
+  "expectedIgnored": [
+    "dispatch_gate::tests::child_process",
+    "dispatch_gate::workspace_lifecycle_guard_tests::child_process"
+  ],
+  "allOriginalHandlesTerminal": true,
+  "sourcePhases": {
+    "attempt1": "Full storage compiled;140 passed/32 failed/2 ignored. Thirty new backend cases failed (29 common nonprivate temporary-parent preflight,1 filesystem invalid-name setup); two unchanged inventory cases returned InvalidInput.",
+    "attempt2": "Explicit private fixture parents and EILSEQ-aware negative setup;10 backend passes/28 failures exposed SQLCipher TEXT page-size mismatch.",
+    "attempt3": "Canonical cipher_page_size text parsing plus original size-domain/cap checks;38 backend,2 recovery and2 inventory diagnostic cases passed; strict/fmt passed. Original132 unaffected passes retained.",
+    "attempt4": "One root-authorized final full-context storage rerun on unchanged attempt3 code:172 passed/2 ignored, no diagnostic failure branch fired.",
+    "postChecks": "Only documentation result prose/spacing changed; all Rust bytes remain those checked."
+  },
+  "corrections": [
+    {
+      "kind": "test-only",
+      "detail": "Both encrypted fixture parents created explicitly0700; production privacy checks unchanged."
+    },
+    {
+      "kind": "test-only",
+      "detail": "Always exercise invalid leaf/ancestor path validation with genuine held private FD; only exact filesystem EILSEQ can bypass impossible name-operation subcases after exact source/no-output checks."
+    },
+    {
+      "kind": "production",
+      "detail": "Read SQLCipher cipher_page_size as TEXT; parse canonical u64/power-of-two512..65536; checked page multiplication and original cap remain before staged DB creation."
+    },
+    {
+      "kind": "test-only diagnostic",
+      "detail": "Retain failure-only cfg(test) deadline/phase logging in inventory.rs and inventory_scan.rs; no limits/assertions/results changed."
+    }
+  ],
+  "unresolvedFailures": [
+    {
+      "cases": [
+        "inventory::tests::capture_resource_bound_is_complete_in_nonpaged_and_paged_inventory",
+        "inventory::tests::large_shared_command_proof_shortens_nonempty_pages_without_losing_events"
+      ],
+      "original": "attempt1 next_page returned InvalidInput",
+      "later": "Both isolated diagnostic retry and full-context run passed; no failure diagnostic branch fired.",
+      "cause": "Unknown; not attributed to load and not claimed fixed.",
+      "limitsChanged": false
+    }
+  ],
+  "limitations": [
+    "This is an intermediate storage backup component; full coordinated backup remains incomplete.",
+    "Managed workspace images, image quiescence/key recovery, desktop recovery UX and provider lifecycle qualification are not implemented.",
+    "On this APFS host invalid UTF-8 directory creation returned EILSEQ. Direct held-directory validation passed; invalid-name source/destination/restore filesystem-operation subcases were unsupported and not exercised.",
+    "No GUI/provider/Keychain/mount/protected-policy experiments ran; synthetic subprocess tests use their own temporary lock fixtures.",
+    "Restored metadata is data only; no prior execution owner or authority is reconstructed."
+  ],
+  "historicalWorkingFileLocators": [
+    {
+      "path": "/private/tmp/codeswitchos-parallel-20260918-root/offline-backup/crates/storage/src/backup_tests.rs",
+      "sha256": "6686fa022cf1a5d3979bcd9c22aaf5938539b68b934198e6db060b28f570e9d2",
+      "bytes": 45138
+    },
+    {
+      "path": "/tmp/codeswitchos-parallel-20260918-root/offline-backup/crates/storage/src/backup.rs",
+      "sha256": "aa8be1e3981e2c2f18b1b91cc2ba524c0aaa5340f395d68c7d65ab08cc041120",
+      "bytes": 51817
+    },
+    {
+      "path": "/tmp/codeswitchos-parallel-20260918-root/offline-backup/crates/storage/src/lib.rs",
+      "sha256": "3207f094ec81645daa499919b3d8dc9da41690b77c5bd43a578e0e2e65f39b10",
+      "bytes": 45511
+    },
+    {
+      "path": "/tmp/codeswitchos-parallel-20260918-root/offline-backup/crates/storage/src/inventory.rs",
+      "sha256": "913d9d63be471b20ab7f7e61b61c4ce53980309dc1a9a4999e52f543d0414614",
+      "matchesMain": true
+    },
+    {
+      "path": "/tmp/codeswitchos-parallel-20260918-root/offline-backup/crates/storage/src/inventory_scan.rs",
+      "sha256": "8ca01713b8a9924382fa172988b7edb485160ec4ea869639fded61b0ce6d4c27",
+      "matchesMain": true
+    },
+    {
+      "path": "/tmp/codeswitchos-parallel-20260918-root/offline-backup/crates/storage/src/inventory_tests.rs",
+      "sha256": "a544f641cc6de823424fabf4cd9908b0088f2384089c00672b02a7f49dea2b74",
+      "matchesMain": true
+    },
+    {
+      "path": "/tmp/codeswitchos-parallel-20260918-root/offline-backup/crates/storage/src/inventory.rs",
+      "sha256": "5ec29612782e73b9dbab58a4ddd659c142bda734ba7a08812a30923748e9a885",
+      "bytes": 33804
+    },
+    {
+      "path": "/tmp/codeswitchos-parallel-20260918-root/offline-backup/crates/storage/src/inventory_scan.rs",
+      "sha256": "1887c6f81d0f14e7271e87d271e9a4d9edfbac8c93f4ef619353231ab671e0db",
+      "bytes": 24835
+    }
+  ],
+  "locatorNote": "Mutable working-file locators in peer receipts are historical only; immutable snapshots and checked input manifests authenticate each source phase.",
+  "nonOwnedMainDifferences": [],
+  "artifactRefs": [
+    {
+      "path": "/Users/suryasriramduvvuri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.35.0/sqlcipher/bindgen_bundled_version.rs",
+      "sha256": "55a5fe42292acbcd753e9c6e1ffbdddf160632fbbb18ccf0f392508bd936ed8e"
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.35.0/sqlcipher/sqlite3.c",
+      "sha256": "f240498b2f20d6876905041417903b7fd837f964ad6c94c04727ef022f386151"
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.35.0/sqlcipher/sqlite3.h",
+      "sha256": "7df828fe118508d543476be6de79633522eb5222ae922cef467a619c5a003a48"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-api-20260918.md",
+      "sha256": "f915041ca0a195bf769455588a1de53f6b18dba3a796beb1258b99711065c9ff"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-backend-attempt2-20260918.json",
+      "sha256": "34a3490daea9768f1b08e10bb94ca0892707ffd0f6ecb30ab12818cb3a7def61"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-backend-attempt2-20260918.log",
+      "sha256": "3ce699d23d1f75a0d20be4da177f4753d37c7a9e4d39d44bd9f773de23493c08"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-backend-attempt3-20260918.json",
+      "sha256": "f9c3e6f57594e23baab801adcae306a93e516a3aceecbec2856a69319f152ff6"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-backend-attempt3-20260918.log",
+      "sha256": "70a85672483055621f3c830b3a248f015bda637b89b74872d29c9add96da3cb0"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-base-20260918.json",
+      "sha256": "bd4d44d0ed81c619d4037a39172b8fa9cd8db91871535578e9645c703738b7a9"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-checkpoint-v1-20260918.json",
+      "sha256": "5e4d09716204ea07cf332afec31c7ec3879c3f1d768ccc69b53ed930d779f4f7"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-checkpoint-v2-20260918.json",
+      "sha256": "9e0a76667bf86c1157c2906f296038aea9709023eff299f998910b7f7b4aafbc"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-checkpoint-v3-20260918.json",
+      "sha256": "55cadc4ab7dd6ce1737fbb745b7c8c133567767ca553f053979312a671dbdf0e"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-clean-attempt1-20260918.json",
+      "sha256": "b3b65a486e7bf8a72764bf7debfd2d60ff5f218af7638f77e8e70000bf78b367"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-clean-attempt1-20260918.log",
+      "sha256": "5ee54f736511c7871943a16fdb1ef1125f308396fbfa98ee2c38401dae58ee7b"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-codec-handoff-v1-20260918.json",
+      "sha256": "ced38956bdd6f37643b7b71035a07eec88a9e94b2f225ed56e188324126c0edf"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-codec-handoff-v2-20260918.json",
+      "sha256": "8238bde716999e5b44d301ff217928d41f7a359ad51650ef599a7d9ce3f661fc"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-codec-v1-to-v2-20260918.patch",
+      "sha256": "fba3fac938876e8521b9148c12763b0c8e0a36144c6320fd031f59fa68147210"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-core-engine-review-v3-20260918.json",
+      "sha256": "d97803c0e75a339e8e837dd91e70fb6466d70b703f3bf3de874cf950e323b882"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-driver-v1-20260918.py",
+      "sha256": "e07fdc6a79bc60210b4a8d42a4ae3cd363abcd63f52d1354d06297494ae58642"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-driver-v2-20260918.py",
+      "sha256": "c6d4d15c6ef6a90f0095d11032eaa748eda5a89dd1cdf857fcf24af5e0b27f3d"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-driver-v3-20260918.py",
+      "sha256": "465cbe0d3a89833b291115b40960814dbc1ffbbe6517afe5b7fbc04d3991ce00"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-final-20260918.patch",
+      "sha256": "d13260b40f166fe37ba3ff0aeec9c06863500ec39e85d430284c85ce622560d8"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-final-doc-results-20260918.patch",
+      "sha256": "7f3274ee57eaa81ba977d12348ea27ba19fff3de50e93cf4dd1ce5317b28238b"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/orchestrator/tests/backup_recovery.rs",
+      "sha256": "6092fd684b93d76deabe05d602a6fd517d14d81e71391196eaa191e434ee5412"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/storage/src/backup.rs",
+      "sha256": "2fe4f52239088e27a0f9df0f47167ce19fc8901726574c420dc209c9f1b31a69"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/storage/src/backup_codec.rs",
+      "sha256": "b32d1c2b0d335323933dce158ef2c5e056b0cf8b686e2e01ea903e9115341fb1"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/storage/src/backup_tests.rs",
+      "sha256": "72e5120eac80775625a36212d7647c7e576bb28d010e99e3835b36a026b563f3"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/storage/src/blobs.rs",
+      "sha256": "daf08631d2f5e586704000fdb117f042e0f9e801a2ce2631faa280804e8cfda7"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/storage/src/inventory.rs",
+      "sha256": "5ec29612782e73b9dbab58a4ddd659c142bda734ba7a08812a30923748e9a885"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/storage/src/inventory_scan.rs",
+      "sha256": "1887c6f81d0f14e7271e87d271e9a4d9edfbac8c93f4ef619353231ab671e0db"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-final-source-20260918/crates/storage/src/lib.rs",
+      "sha256": "3207f094ec81645daa499919b3d8dc9da41690b77c5bd43a578e0e2e65f39b10"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-final-source-20260918/docs/coordinated-backup.md",
+      "sha256": "0ea97f1b3f071d6f11e32a4026e7224d5ce1c0462660f14e1f544dc80354592e"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-fmt-attempt3-20260918.json",
+      "sha256": "23cd9ed1931f52e14ee099a63a2477afa0b2f98665ee409d76fd16a3797f7286"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-fmt-attempt3-20260918.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-full-context-driver-20260918.py",
+      "sha256": "61d2b648ae64c4785903cf165b55726aa3c069d4349be3ec7d1f48b65b65c5b8"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-full_storage-attempt4-20260918.json",
+      "sha256": "c6e314896f6c867d0c774a60d5dac08f3c4706b50cda4e02980e6e80dc2e09b9"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-full_storage-attempt4-20260918.log",
+      "sha256": "0f65827516a90872590ef87e167c41409c047b65f0938a88a67dacb43d583ff2"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-inputs-v1-20260918.json",
+      "sha256": "aca599e3f0e11e66bb527a5b3469a58bb44002c363c223c5c31ae7f50c090b75"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-inputs-v2-20260918.json",
+      "sha256": "5f91f6892b87076796a6846a4755772067a1bfb2b921965488ce0702f68cae62"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-inputs-v3-20260918.json",
+      "sha256": "dcea3e99f6287bbb225680acdb155d76899af27e48d7ead12b7dd82fc60c9d78"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-inventory-diagnostic-v1-20260918/diagnostic.patch",
+      "sha256": "c442d6933591e95702a2a07ef6815bb173d200203e0c0899ece2c1dffd94cf27"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-inventory-diagnostic-v1-20260918/handoff.json",
+      "sha256": "d5ce4e143b4527603dcaa3e5e0b9b286a40a13437db72b82efffe47deafe0214"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-inventory-diagnostic-v1-20260918/inventory.rs.after",
+      "sha256": "5ec29612782e73b9dbab58a4ddd659c142bda734ba7a08812a30923748e9a885"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-inventory-diagnostic-v1-20260918/inventory.rs.before",
+      "sha256": "913d9d63be471b20ab7f7e61b61c4ce53980309dc1a9a4999e52f543d0414614"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-inventory-diagnostic-v1-20260918/inventory_scan.rs.after",
+      "sha256": "1887c6f81d0f14e7271e87d271e9a4d9edfbac8c93f4ef619353231ab671e0db"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-inventory-diagnostic-v1-20260918/inventory_scan.rs.before",
+      "sha256": "8ca01713b8a9924382fa172988b7edb485160ec4ea869639fded61b0ce6d4c27"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-inventory-failure-ui-diagnosis-20260918.json",
+      "sha256": "7388adfe54d58ee6f4f358cbc40c22ab355317f49147c5625fd3807e70ed2dbc"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-inventory_diagnostics-attempt3-20260918.json",
+      "sha256": "545330d53833201005540f0b1f1107141f385dd0d7aac1610b4e52506c790fc6"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-inventory_diagnostics-attempt3-20260918.log",
+      "sha256": "c0fea868251619af57363800bc8676abb66d18fdf32924d13ae69c6453c6369a"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-overlay-20260918.json",
+      "sha256": "1b3764456dc03536862d09931bd60e9f97b5f46a679b07421303e815e1c98668"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-overlay-v2-20260918.json",
+      "sha256": "53a81f1a1ac5157c44fe0c114209483ff9c273b48fc365ecd363bc642f430eca"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-production-v1-20260918.json",
+      "sha256": "643512c547b0c195f0bb8a96191528a0216ae92ee105e18a9056d60756c570a7"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-production-v1-to-v2-20260918.patch",
+      "sha256": "ddf59ce34ba88dc0e6866dc651f01e2bec05307f9263377f68cbc243be62b5b3"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-production-v2-20260918.json",
+      "sha256": "62e3fdb8cd5a3f048001340afca1fbb58279a6a779af7a1fab75b17a5d3172c4"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-production-v2-to-v3-20260918.patch",
+      "sha256": "80349b4664580bed6f76c497c8ac51e3bab8d21f65b7b726c443bc61cc8771d1"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-production-v3-20260918.json",
+      "sha256": "9c6b22b161c9e14518456433a918aebc3ced913226266679bd2371ad41deb2f9"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-production-v3-to-v4-20260918.patch",
+      "sha256": "c05a80d681c0eeb232795b42126977d1d65916ebc1a5afaccd0f6f66a4c009b7"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-production-v4-20260918.json",
+      "sha256": "895ac6b4a42baa6ecb96291140b80db9b92e01855ea2b0b197761378f6d6caf3"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-recovery-attempt3-20260918.json",
+      "sha256": "c2f78d7b4f40361c5d4fb2acf738d0bddd95a6971582e4ed73ed0adb18e60fde"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-recovery-attempt3-20260918.log",
+      "sha256": "90f691985c2646eae459755fa0fac0d368ee37bcebcb4fb9c95c7fa8d753efdd"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-storage-attempt1-20260918.json",
+      "sha256": "a94a0163bc8835031f04d4c2afecff57e835c125c52edd2810caa707bd85f485"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-storage-attempt1-20260918.log",
+      "sha256": "1ab9e8222a955a4ce8d35e8cea0161b3629a6ae12fe35e43d86b4fbd27b1ea4d"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-strict-attempt3-20260918.json",
+      "sha256": "ec79a2dd72afc392c174aed11f519209d238b38d0786f82a19bee8787c33063f"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-strict-attempt3-20260918.log",
+      "sha256": "f6ecf76312acbedf13cfadf134d2308c07434f5da4d5a75bb2ce98e7cd863343"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-test-plan-v1-20260918.json",
+      "sha256": "d9626a9295aec071e543bc9f753a00783e79bf001abe35df748871b7354d0a9a"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-test-plan-v2-20260918.json",
+      "sha256": "64a331a2293caafe2964852019c0f84cd383b77ddbbe562038993bf8d03d49ea"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-test-plan-v3-20260918.json",
+      "sha256": "64a331a2293caafe2964852019c0f84cd383b77ddbbe562038993bf8d03d49ea"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-tests-before-ui-20260918.rs",
+      "sha256": "2381b0f1d25edefd8d474edb5498066275fee78240da3970b7fb0eb805a265e6"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-tests-before-ui-formatted-20260918.rs",
+      "sha256": "c58d6e15352bb40c075c040bd9ae82accd40a67f1f23b22fc0939bb3927ef452"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-tests-ui-handoff-v1-20260918.json",
+      "sha256": "10fca113e4226d7a7cf3032edc4399041dae0e3cbe93fc780d48982b17090b89"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-tests-ui-handoff-v2-20260918.json",
+      "sha256": "17577cf4462b0ef1cfc4e7f6873876e71ba8dfaa90964de5bce25a9714045069"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-tests-ui-v1-20260918.patch",
+      "sha256": "79606116142bf544ebe9db50c89667583d529b5193bfbdba4513a10f6f6b7d91"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-tests-ui-v1-plan-20260918.json",
+      "sha256": "88a7d355810a5da7c87a71a563f62e0c342f5fd12f01ea9ac61bac1d6c4fbe77"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-tests-ui-v1-semantic-20260918.patch",
+      "sha256": "84b679197670d057fd770e702e2cde65b8205593cd86b28f95348b03b9fd01c9"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-tests-ui-v1-to-v2-20260918.patch",
+      "sha256": "13d253eb679982b7462b6b5e6aab65724093375ec0e4f374d1fee863abad4679"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-tests-ui-v2-20260918.rs",
+      "sha256": "6686fa022cf1a5d3979bcd9c22aaf5938539b68b934198e6db060b28f570e9d2"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v1-20260918.patch",
+      "sha256": "b0ad266d2f9b344276ddfd45b39aebc3e9ea153385f24b9959f2ac1ef74f72ca"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v1-source-20260918/crates/orchestrator/tests/backup_recovery.rs",
+      "sha256": "04aa659629036dfc2145a4eb7c4eb71736b0d81cd69f060b186963e7818706bd"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v1-source-20260918/crates/storage/src/backup.rs",
+      "sha256": "2a8fa30c72780c16621fa5535386d74de7641fb2915b400b528a965691053bbe"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v1-source-20260918/crates/storage/src/backup_codec.rs",
+      "sha256": "b32d1c2b0d335323933dce158ef2c5e056b0cf8b686e2e01ea903e9115341fb1"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v1-source-20260918/crates/storage/src/backup_tests.rs",
+      "sha256": "ede4008010a1ba51ea3b4279747bb1a65887198a12c6ce150ff176c2c1237877"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v1-source-20260918/crates/storage/src/blobs.rs",
+      "sha256": "daf08631d2f5e586704000fdb117f042e0f9e801a2ce2631faa280804e8cfda7"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v1-source-20260918/crates/storage/src/lib.rs",
+      "sha256": "3207f094ec81645daa499919b3d8dc9da41690b77c5bd43a578e0e2e65f39b10"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v1-source-20260918/docs/coordinated-backup.md",
+      "sha256": "bc347a161ca4864408bb4ba5caa28607414f63a8dd0226228b9ee66b5f4e73d8"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v1-to-v2-20260918.patch",
+      "sha256": "a3a4cfb4b8d82a52292579aec4f3eb74b6dc07b7bc5a08aea8d7cbff6d8644e4"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v2-source-20260918/crates/orchestrator/tests/backup_recovery.rs",
+      "sha256": "6092fd684b93d76deabe05d602a6fd517d14d81e71391196eaa191e434ee5412"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v2-source-20260918/crates/storage/src/backup.rs",
+      "sha256": "2a8fa30c72780c16621fa5535386d74de7641fb2915b400b528a965691053bbe"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v2-source-20260918/crates/storage/src/backup_codec.rs",
+      "sha256": "b32d1c2b0d335323933dce158ef2c5e056b0cf8b686e2e01ea903e9115341fb1"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v2-source-20260918/crates/storage/src/backup_tests.rs",
+      "sha256": "541dd5378d6ddf4c8033c2605dec20ceeb9cc4ad32be3e38b1231edd045268fe"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v2-source-20260918/crates/storage/src/blobs.rs",
+      "sha256": "daf08631d2f5e586704000fdb117f042e0f9e801a2ce2631faa280804e8cfda7"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v2-source-20260918/crates/storage/src/inventory.rs",
+      "sha256": "5ec29612782e73b9dbab58a4ddd659c142bda734ba7a08812a30923748e9a885"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v2-source-20260918/crates/storage/src/inventory_scan.rs",
+      "sha256": "1887c6f81d0f14e7271e87d271e9a4d9edfbac8c93f4ef619353231ab671e0db"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v2-source-20260918/crates/storage/src/lib.rs",
+      "sha256": "3207f094ec81645daa499919b3d8dc9da41690b77c5bd43a578e0e2e65f39b10"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v2-source-20260918/docs/coordinated-backup.md",
+      "sha256": "bc347a161ca4864408bb4ba5caa28607414f63a8dd0226228b9ee66b5f4e73d8"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v2-to-v3-sqlcipher-20260918.patch",
+      "sha256": "98ffaafcfe8f0fbf25e224a2859b649efa7e12991bfcc4de71283ba32e60b67c"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v3-source-20260918/crates/orchestrator/tests/backup_recovery.rs",
+      "sha256": "6092fd684b93d76deabe05d602a6fd517d14d81e71391196eaa191e434ee5412"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v3-source-20260918/crates/storage/src/backup.rs",
+      "sha256": "2fe4f52239088e27a0f9df0f47167ce19fc8901726574c420dc209c9f1b31a69"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v3-source-20260918/crates/storage/src/backup_codec.rs",
+      "sha256": "b32d1c2b0d335323933dce158ef2c5e056b0cf8b686e2e01ea903e9115341fb1"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v3-source-20260918/crates/storage/src/backup_tests.rs",
+      "sha256": "72e5120eac80775625a36212d7647c7e576bb28d010e99e3835b36a026b563f3"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v3-source-20260918/crates/storage/src/blobs.rs",
+      "sha256": "daf08631d2f5e586704000fdb117f042e0f9e801a2ce2631faa280804e8cfda7"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v3-source-20260918/crates/storage/src/inventory.rs",
+      "sha256": "5ec29612782e73b9dbab58a4ddd659c142bda734ba7a08812a30923748e9a885"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v3-source-20260918/crates/storage/src/inventory_scan.rs",
+      "sha256": "1887c6f81d0f14e7271e87d271e9a4d9edfbac8c93f4ef619353231ab671e0db"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v3-source-20260918/crates/storage/src/lib.rs",
+      "sha256": "3207f094ec81645daa499919b3d8dc9da41690b77c5bd43a578e0e2e65f39b10"
+    },
+    {
+      "path": "/tmp/codeswitchos-offline-backup-v3-source-20260918/docs/coordinated-backup.md",
+      "sha256": "bc347a161ca4864408bb4ba5caa28607414f63a8dd0226228b9ee66b5f4e73d8"
+    }
+  ]
+}

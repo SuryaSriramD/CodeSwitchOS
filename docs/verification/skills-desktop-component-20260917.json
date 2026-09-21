@@ -1,0 +1,558 @@
+{
+  "schemaVersion": 1,
+  "component": "Desktop Skills Hub complete-bundle registry journey; inert desired state and native Save only",
+  "recordedAt": "2026-09-17T07:52:38.789845+00:00",
+  "handoff": {
+    "path": "/tmp/codeswitchos-skills-desktop-handoff-20260917.json",
+    "sha256": "246e37a2d2bea263d58063a6c824099cab20058fea55e305bb3066f53924bd58",
+    "bytes": 30224
+  },
+  "mergeReceipt": {
+    "path": "/tmp/codeswitchos-skills-desktop-merged-20260917.json",
+    "sha256": "c20caaf30c81693b272159ecde0647e5629d22f2e239d71e6c145560fdb93892",
+    "bytes": 12470
+  },
+  "sourceFiles": [
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "baseSha256": "bb85a69782e02a39b46d8bf8f5b7bb0bfbee54dc99f500dcd95c55c56c6a4a0a",
+      "sha256": "a6de048147005e3fda23f3533eb6b107d7bf01a65b266437b297a59300db7dd3",
+      "bytes": 40155,
+      "lines": 1104,
+      "newFile": false
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_export_save.rs",
+      "baseSha256": null,
+      "sha256": "4f71c56acb618590c88fb40b00b0b4c55e9c331fe44844d9307112cfc368ca76",
+      "bytes": 10094,
+      "lines": 248,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/project_history_save.rs",
+      "baseSha256": "80c3ca9f97a91f3953c48dff4ef3226f66c0921e296060d0e8d8922415f4e2fb",
+      "sha256": "d7c7c0edfad0466b18ee7b9eabfa6304b49fa1432df5df6834650bf19291820c",
+      "bytes": 3365,
+      "lines": 100,
+      "newFile": false
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/recovery.rs",
+      "baseSha256": "33fc99720f400c5048da59643b10d9a120185a02bb8ce8cbed3753b5c023111b",
+      "sha256": "22f47525a6a8471e59ff21f2c2df7b0a751492c321b675135d7267e25f45db6f",
+      "bytes": 17826,
+      "lines": 491,
+      "newFile": false
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/skills_hub.rs",
+      "baseSha256": null,
+      "sha256": "11c2ae734f29265e6892306d94da508d1dc3b596d5b7b07ebaedff625fc73cd2",
+      "bytes": 11798,
+      "lines": 376,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/skills_hub_save.rs",
+      "baseSha256": null,
+      "sha256": "5f854f263099746ea7410b9922b8ae81e59ad1a866617da8c89fdc04906fc65b",
+      "bytes": 2231,
+      "lines": 69,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/skills_hub_tests.rs",
+      "baseSha256": null,
+      "sha256": "1e127291d5288895ebac2ea418ffc7f8437cc4a57f3b0f1352ea21707ed67d6d",
+      "bytes": 11451,
+      "lines": 313,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src/App.tsx",
+      "baseSha256": "5e9c1ba00039c4676aa60f26550291d6e52685da082dbd3939bcaeaa7f654570",
+      "sha256": "e7a9fe8db5685909043be07de86ee44cdbb8edb2b373b98b7d072221b574446d",
+      "bytes": 57644,
+      "lines": 1560,
+      "newFile": false
+    },
+    {
+      "path": "apps/desktop/src/AppSkillsHub.test.tsx",
+      "baseSha256": null,
+      "sha256": "25dc3088254b4cdaa248459d7c38e2d1e851e8aadae4e811f9cbfdce6e5204b8",
+      "bytes": 2380,
+      "lines": 64,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src/SkillsHub.css",
+      "baseSha256": null,
+      "sha256": "21d37606ac5aba220ef26d3cf10d975ffafcf8650ec1efe225e211cb7619da79",
+      "bytes": 720,
+      "lines": 43,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src/SkillsHub.test.tsx",
+      "baseSha256": null,
+      "sha256": "3d9249072fd40af9e46c61286d43a4c57fa873ff160e7f2de2f6c79b8f3a6af5",
+      "bytes": 17287,
+      "lines": 484,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src/SkillsHub.tsx",
+      "baseSha256": null,
+      "sha256": "d91422571e0b25f98620f0d46f10d7e3b3dc52b4a3a97afc093856473727eeab",
+      "bytes": 25109,
+      "lines": 773,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src/api.ts",
+      "baseSha256": "6281da48cf8ac2b110406495ae826bb9f18d48e8a077837d405892045c9e51f5",
+      "sha256": "9cd04c7cdea22a3381c96a44740e98c4c8206a9bab6f63cbddae9b1b78a6db30",
+      "bytes": 8639,
+      "lines": 155,
+      "newFile": false
+    },
+    {
+      "path": "apps/desktop/src/demo.ts",
+      "baseSha256": "2e0e9ac65f1307196e67d75c1249c5c0878459b7aa1cbb8876248ccef3e2a89c",
+      "sha256": "3f05ab4d814a762670a22a31477154d63841958413964c53d89cda0ec59e78a3",
+      "bytes": 25261,
+      "lines": 643,
+      "newFile": false
+    },
+    {
+      "path": "apps/desktop/src/fixtures/skills-native-wire.json",
+      "baseSha256": null,
+      "sha256": "75a2aa7167cceb09955bcb85a4eac1c00e7896b24eb158068cc1345950c1c77f",
+      "bytes": 10508,
+      "lines": 296,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src/skills-hub-api.test.ts",
+      "baseSha256": null,
+      "sha256": "774561f85f3e5025e21f66a35e837f2bd13d8a998513c7fe19b003ca7e767c37",
+      "bytes": 2246,
+      "lines": 60,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src/skills-hub-api.ts",
+      "baseSha256": null,
+      "sha256": "d0dbaba10a30e8a8094dd6f7ea3251028e34c9903f24ed8f75963e65fc681c23",
+      "bytes": 935,
+      "lines": 24,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src/skills-hub-file.ts",
+      "baseSha256": null,
+      "sha256": "d001558c3e57cf461285d90675047d50510d68e138815fc39733590fb9f7d8bf",
+      "bytes": 1094,
+      "lines": 32,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src/skills-hub-owner.ts",
+      "baseSha256": null,
+      "sha256": "22390ffddcd3dc8d49671a08204f90798f84b8bdbf225859c539a26e6ca7f535",
+      "bytes": 1767,
+      "lines": 65,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src/skills-hub-test-fixtures.ts",
+      "baseSha256": null,
+      "sha256": "fbfbec75f551c7c0e39196a80b973f2fb2711add2a2d79f741c16931d84ba32c",
+      "bytes": 5963,
+      "lines": 222,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src/skills-hub-validation.test.ts",
+      "baseSha256": null,
+      "sha256": "3dd73b7307e821ccb0d475b843f2a0e22cff3c8ece85ca426e08dba3c365dc56",
+      "bytes": 6018,
+      "lines": 193,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src/skills-hub-validation.ts",
+      "baseSha256": null,
+      "sha256": "35d9d271ceb9a75bac2943a40a1435910fde95d1745f3a9ce149b371bd5ae4c9",
+      "bytes": 20285,
+      "lines": 668,
+      "newFile": true
+    },
+    {
+      "path": "apps/desktop/src/skills-hub-wire.test.ts",
+      "baseSha256": null,
+      "sha256": "09dfcddd66690c76ed21e946c55c58f61b0f707dd425a48e70180f43958f06c2",
+      "bytes": 2710,
+      "lines": 76,
+      "newFile": true
+    },
+    {
+      "path": "docs/skills-hub-desktop.md",
+      "baseSha256": null,
+      "sha256": "f9c269fd854658dfb2afd60de08b6a8a4765260124a1a6df6d91c82dc80ffdc3",
+      "bytes": 6089,
+      "lines": 29,
+      "newFile": true
+    },
+    {
+      "path": "packages/shared/src/index.ts",
+      "baseSha256": "040a16b54036efde6e678df8b812deab16ed9f03e80db6f0018af9bb6d9763b6",
+      "sha256": "dad85c73ed8d511f02bb8029cde24df31c1d83a9b0d691abd6ee94d7c8dafda2",
+      "bytes": 28460,
+      "lines": 858,
+      "newFile": false
+    },
+    {
+      "path": "packages/shared/src/skills-hub.ts",
+      "baseSha256": null,
+      "sha256": "0aeff5d05cc2e0e9fc6d12b1278522057bf3e6d483f52aacabbd1f6d9e4d06b6",
+      "bytes": 5172,
+      "lines": 190,
+      "newFile": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "clean",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clean",
+        "-p",
+        "codeswitch-desktop"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/skills-hub-desktop",
+      "exitCode": 0,
+      "seconds": 0.331,
+      "log": "/tmp/codeswitchos-skills-desktop-native-attempt2-20260917-clean.log",
+      "logSha256": "7970b82a643e2047f2186490d12f9fd01eb99f673309d49a682bcbaee8719c11"
+    },
+    {
+      "name": "skills",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "skills_hub::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/skills-hub-desktop",
+      "exitCode": 0,
+      "seconds": 8.788,
+      "log": "/tmp/codeswitchos-skills-desktop-native-attempt2-20260917-skills.log",
+      "logSha256": "08ba7e6271a52eb0f3d44835532d2f413a324c3ab9bb18e0437286b60ced3799"
+    },
+    {
+      "name": "history-save",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "project_history::save::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/skills-hub-desktop",
+      "exitCode": 0,
+      "seconds": 6.405,
+      "log": "/tmp/codeswitchos-skills-desktop-native-attempt2-20260917-history-save.log",
+      "logSha256": "fb8d8eb1a48f6195bb165b50830ef49cf3b1f2ec3a6f7367b3e48304b1d26cbb"
+    },
+    {
+      "name": "history-broker",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "project_history::tests::",
+        "--",
+        "--test-threads=1"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/skills-hub-desktop",
+      "exitCode": 0,
+      "seconds": 2.87,
+      "log": "/tmp/codeswitchos-skills-desktop-native-attempt2-20260917-history-broker.log",
+      "logSha256": "4c45f63f0808ec1bb3da0225a9ccea077585ed7b5aea0713137598de566477ed"
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "-p",
+        "codeswitch-desktop",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/skills-hub-desktop",
+      "exitCode": 0,
+      "seconds": 18.117,
+      "log": "/tmp/codeswitchos-skills-desktop-strict-attempt1-20260917-clippy.log",
+      "logSha256": "0f1ba490008ccdc4800966dc591253182118476294022469886fec9dbab79e44"
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/skills-hub-desktop",
+      "exitCode": 0,
+      "seconds": 1.894,
+      "log": "/tmp/codeswitchos-skills-desktop-strict-attempt1-20260917-fmt.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "vitest",
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "src/SkillsHub.test.tsx",
+        "src/skills-hub-validation.test.ts",
+        "src/skills-hub-api.test.ts",
+        "src/skills-hub-wire.test.ts",
+        "src/AppSkillsHub.test.tsx",
+        "src/ProjectHistory.test.tsx",
+        "src/project-history-api.test.ts",
+        "src/api.test.ts",
+        "src/demo.test.ts",
+        "--maxWorkers=1",
+        "--reporter=verbose"
+      ],
+      "cwd": "/tmp/codeswitchos-parallel-20260916-preview/skills-hub-desktop/apps/desktop",
+      "exitCode": 0,
+      "seconds": 15.25,
+      "log": "/tmp/codeswitchos-skills-desktop-frontend-attempt2-20260917-vitest.log",
+      "logSha256": "c6d80b1093a88e7d98c9b9630c52ad632ba01e79f1e103c4109ba767516a7557"
+    },
+    {
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "cwd": "/private/tmp/codeswitchos-parallel-20260916-preview/skills-hub-desktop/apps/desktop",
+      "exitCode": 0,
+      "seconds": 8.317,
+      "log": "/tmp/codeswitchos-skills-desktop-typescript-final-20260917.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "testCounts": {
+    "nativePassed": 30,
+    "newNative": 14,
+    "unchangedHistorySave": 8,
+    "unchangedHistoryBroker": 8,
+    "nativeNames": [
+      "skills_hub::tests::absent_preview_only_reaches_saved_ack_path",
+      "skills_hub::tests::acknowledged_import_releases_only_its_original_preview",
+      "skills_hub::tests::bounded_native_requests_reject_extra_payload",
+      "skills_hub::tests::exact_complete_export_uses_shared_exclusive_mode_and_readback",
+      "skills_hub::tests::metadata_serialization_stops_at_cap_without_retaining_a_second_payload",
+      "skills_hub::tests::native_save_lane_is_independent_but_single_flight",
+      "skills_hub::tests::null_receipt_does_not_accept_mismatched_original_identity",
+      "skills_hub::tests::one_unused_preview_can_be_replaced_without_reconstructing_it",
+      "skills_hub::tests::only_exact_terminal_original_outcome_allows_preview_replacement",
+      "skills_hub::tests::original_command_cannot_change_revision_hash_scope_or_id",
+      "skills_hub::tests::original_lane_survives_dropped_waiter_until_worker_finishes",
+      "skills_hub::tests::real_registry_wire_fixture_preserves_all_classes_and_inspection_semantics",
+      "skills_hub::tests::receipt_lookup_rejects_relabelled_saved_mutation",
+      "skills_hub::tests::unresolved_import_cannot_be_evicted_by_new_preview",
+      "project_history::save::tests::cancelled_save_preserves_original_hash_and_scope_without_write_claim",
+      "project_history::save::tests::directory_alias_is_rejected_before_any_file_is_created",
+      "project_history::save::tests::equal_length_content_drift_fails_original_fd_readback",
+      "project_history::save::tests::existing_files_and_symlinks_are_never_overwritten",
+      "project_history::save::tests::invalid_export_hash_is_rejected_before_creation",
+      "project_history::save::tests::partial_write_reports_exact_observed_count_without_claiming_rollback",
+      "project_history::save::tests::renamed_chosen_output_is_returned_and_contains_exact_export_bytes",
+      "project_history::save::tests::renderer_incompatible_basename_is_rejected_before_creation",
+      "project_history::tests::authenticated_absence_only_makes_original_preview_evictable_and_retry_keeps_bytes",
+      "project_history::tests::completed_exact_import_can_be_acknowledged_without_reconstructed_preview",
+      "project_history::tests::foreign_scope_or_digest_cannot_pin_an_original_preview",
+      "project_history::tests::one_lane_keeps_absence_checks_out_until_original_mutation_is_terminal",
+      "project_history::tests::original_preview_raw_budget_is_four_mib_with_no_unbounded_history",
+      "project_history::tests::preview_cache_keeps_at_most_four_original_previews",
+      "project_history::tests::save_dialog_has_independent_single_flight_and_does_not_lock_history_reads",
+      "project_history::tests::unresolved_imports_are_not_evicted_or_rebound"
+    ],
+    "frontendPassed": 80,
+    "frontendFiles": 9,
+    "newSkillsFrontend": 38,
+    "affectedFrontend": 42,
+    "frontendNamedResults": [
+      "src/ProjectHistory.test.tsx > selected history journey > does not read files or invoke import/context on navigation 39ms",
+      "src/ProjectHistory.test.tsx > selected history journey > requires explicit preview, document selection and import, without automatic context inclusion 309ms",
+      "src/ProjectHistory.test.tsx > selected history journey > previews a portable multi-document file and imports only the explicitly selected document 174ms",
+      "src/ProjectHistory.test.tsx > selected history journey > retains original unresolved command across navigation and reconciles from another project 209ms",
+      "src/ProjectHistory.test.tsx > selected history journey > checks absence after terminal attempt before retrying the same immutable request 258ms",
+      "src/ProjectHistory.test.tsx > selected history journey > retains single-flight mutation through remount and late success 207ms",
+      "src/ProjectHistory.test.tsx > selected history journey > retains single-flight mutation through remount and late failure 206ms",
+      "src/ProjectHistory.test.tsx > selected history journey > drops late list replies after project switching and API replacement 87ms",
+      "src/ProjectHistory.test.tsx > selected history journey > keeps last validated readable text when a later read fails 140ms",
+      "src/ProjectHistory.test.tsx > selected history journey > saves exact section pins separately and never compiles automatically 150ms",
+      "src/ProjectHistory.test.tsx > selected history journey > allows clearing a saved selection after more than 127 mutations 112ms",
+      "src/ProjectHistory.test.tsx > selected history journey > keeps original export scope while the save panel is pending across navigation 112ms",
+      "src/ProjectHistory.test.tsx > selected history journey > preserves the previous page after rejecting a malformed refresh 134ms",
+      "src/ProjectHistory.test.tsx > selected history journey > keeps browser preview inert 13ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > performs no native calls on navigation and previews only an explicitly chosen bundle 150ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > requires explicit import of the exact retained preview and fresh registry 79ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > retains original failed command across navigation and recovers originating receipt 90ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > retries only the exact original payload and preserves it through absence 127ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > never checks absence while a mutation is still running, including after remount 76ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > retiring authenticated absence records no success and requires fresh review 115ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > drops a file read after project changes before any native preview 3ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > rejects chooser selection after project or selection revision changes before file read 9ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > rejects late previews after API replacement and preserves API-scoped pending state 60ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > keeps prior authenticated list through malformed or failed refresh with controls stale 105ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > requires static inspection before exact desired approval and never claims effective readiness 93ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > disables the exact saved approval without requiring new compatibility inspection 65ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > rolls desired selection back only by explicitly approving the chosen older hash 102ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > ignores a late inspection after target changes 78ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > retains the original export across project navigation and displays the chosen basename 57ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > loads every pinned page before desired replacement and preserves exact revision 437ms",
+      "src/SkillsHub.test.tsx > Skills Hub persisted registry journey > drops late list replies after project change and keeps browser preview inert 19ms",
+      "src/AppSkillsHub.test.tsx > Skills Hub application placement > opens real registry controls without any team and reads only explicitly 317ms",
+      "src/AppSkillsHub.test.tsx > Skills Hub application placement > keeps browser Skills route explicit and inert 334ms",
+      "src/api.test.ts > native IPC boundary > marshals recovery assessments and exact cancellation without renderer authority 5ms",
+      "src/api.test.ts > native IPC boundary > reads original-project diffs using selection and entry identities, never renderer paths 1ms",
+      "src/api.test.ts > native IPC boundary > reads background context status without starting work or falling back to a demo owner 1ms",
+      "src/api.test.ts > native IPC boundary > keeps production context reads explicit and preserves native failures without demo authority 1ms",
+      "src/api.test.ts > native IPC boundary > uses typed bounded inbox operations without inventing author or delivery authority 1ms",
+      "src/api.test.ts > native IPC boundary > inspects the native Codex installation only when explicitly requested without input authority 1ms",
+      "src/api.test.ts > native IPC boundary > reads bounded worker history without supplying actors or execution requests 1ms",
+      "src/api.test.ts > native IPC boundary > does not replace failed worker history with demo or executable records 0ms",
+      "src/api.test.ts > native IPC boundary > keeps worker preparation and confirmation separate with exact retry identities 0ms",
+      "src/api.test.ts > native IPC boundary > routes workspace preparation and stop as exact typed intent without paths or authority 0ms",
+      "src/api.test.ts > native IPC boundary > routes exact typed tool decisions and bounded read-only history without an actor 0ms",
+      "src/api.test.ts > native IPC boundary > reads recovery and retries its core-owned command without accepting authority or a replacement ID 0ms",
+      "src/api.test.ts > native IPC boundary > sends snapshot capture with exact paths, project/selection guard and stable retry identity 0ms",
+      "src/api.test.ts > native IPC boundary > sends production plan intent with stable command identity and exact approval without an actor 0ms",
+      "src/api.test.ts > native IPC boundary > keeps context preview read-only and binds it to an exact project revision 0ms",
+      "src/api.test.ts > native IPC boundary > keeps connection inspection read-only and sends exact preview bindings on separate registry mutations 1ms",
+      "src/api.test.ts > native IPC boundary > uses read-only startup status and an explicit background retry without requesting a snapshot 0ms",
+      "src/api.test.ts > native IPC boundary > binds each user mutation to a revision and a distinct command identity 0ms",
+      "src/api.test.ts > native IPC boundary > propagates native failure and never silently switches to browser fixtures 0ms",
+      "src/skills-hub-validation.test.ts > Skills strict responses > preserves Unicode paths and modes without claiming filesystem compatibility 3ms",
+      "src/skills-hub-validation.test.ts > Skills strict responses > rejects extra fields, invalid flags, unknown classes, stale scope and raw byte drift 1ms",
+      "src/skills-hub-validation.test.ts > Skills strict responses > rejects aliases, missing entrypoints and file-as-parent conflicts 0ms",
+      "src/skills-hub-validation.test.ts > Skills strict responses > requires exact bounded page length and cursor and rejects rollback 1ms",
+      "src/skills-hub-validation.test.ts > Skills strict responses > rejects relabelled import source and changed immutable summaries 0ms",
+      "src/skills-hub-validation.test.ts > Skills strict responses > rejects approval generation regression, reuse and same-revision disappearance 1ms",
+      "src/skills-hub-validation.test.ts > Skills strict responses > binds receipts to original typed mutation and exact source revision 1ms",
+      "src/skills-hub-validation.test.ts > Skills strict responses > validates exact semantic inspection hash independent of freshness 3ms",
+      "src/skills-hub-validation.test.ts > Skills strict responses > rejects unknown blocker/fact and inconsistent native claims even with a recomputed hash 1ms",
+      "src/skills-hub-validation.test.ts > Skills strict responses > binds native save to originating scope/version and accepts chosen rename/cancel 1ms",
+      "src/skills-hub-wire.test.ts > actual Rust Skills service wire > validates complete quarantined manifest and original receipt/page 6ms",
+      "src/skills-hub-wire.test.ts > actual Rust Skills service wire > matches the actual Rust semantic tuple hash and classifies native facts honestly 1ms",
+      "src/skills-hub-wire.test.ts > actual Rust Skills service wire > rejects changed real producer facts without weakening the digest 1ms",
+      "src/project-history-api.test.ts > selected history file and IPC > maps all explicit native calls with their exact request and no startup calls 3ms",
+      "src/project-history-api.test.ts > selected history file and IPC > rejects every browser history operation without native effects 2ms",
+      "src/project-history-api.test.ts > selected history file and IPC > preserves the selected UTF-8 bytes exactly: \ufeffBOM",
+      "src/project-history-api.test.ts > selected history file and IPC > preserves the selected UTF-8 bytes exactly: line1",
+      "src/project-history-api.test.ts > selected history file and IPC > preserves the selected UTF-8 bytes exactly: \ud83d\ude42\u00e9\u96ea 0ms",
+      "src/project-history-api.test.ts > selected history file and IPC > rejects oversized files before reading and rejects malformed UTF-8 0ms",
+      "src/project-history-api.test.ts > selected history file and IPC > rejects changed size and all control/path file names 0ms",
+      "src/skills-hub-api.test.ts > Skills native API and exact file input > maps every explicit request without navigation calls or export paths 3ms",
+      "src/skills-hub-api.test.ts > Skills native API and exact file input > rejects all browser actions without effects 2ms",
+      "src/skills-hub-api.test.ts > Skills native API and exact file input > preserves accepted file bytes \ufeffBOM",
+      "src/skills-hub-api.test.ts > Skills native API and exact file input > preserves accepted file bytes a",
+      "src/skills-hub-api.test.ts > Skills native API and exact file input > preserves accepted file bytes caf\u00e9 e\u0301 \ud83d\ude42 0ms",
+      "src/skills-hub-api.test.ts > Skills native API and exact file input > rejects oversize before allocation and malformed UTF-8 or changed bytes 0ms",
+      "src/demo.test.ts > browser fixture boundaries > has no persisted state, rejects stale approvals, and keeps every event synthetic 4ms",
+      "src/demo.test.ts > browser fixture boundaries > cannot advance an unapproved draft or replay a completed simulation 1ms"
+    ],
+    "correctedSubset": 5
+  },
+  "retainedFailures": [
+    {
+      "handle": 99378,
+      "result": "native compile101, no tests ran",
+      "fix": "One test-only SkillsBroker field in existing recovery.rs DesktopState initializer"
+    },
+    {
+      "handle": 72889,
+      "result": "76 passed,1 failed,1 suite unable to load",
+      "fix": "Test-only ordinary JSON import for Vite fixture; browser fixture explicitly creates its project before Skills navigation"
+    },
+    {
+      "handle": 70621,
+      "result": "80 tests passed; following TypeScript2",
+      "fix": "Erased as-const annotation to two-value nativeOnly whitelist; emitted JavaScript checked identical; standalone final TypeScript0"
+    }
+  ],
+  "reviewCorrections": [
+    "Original project/revision/API/epoch captured when file chooser opens, stale selection rejected before read/preview",
+    "Metadata size uses capped counting serializer without full second payload allocation",
+    "New TS/TSX formatted normally; existing source hooks remain narrow"
+  ],
+  "wireProvenance": {
+    "path": "/tmp/codeswitchos-skills-native-wire-provenance-20260917.json",
+    "sha256": "01770af2d7a46f365255e9b68e4bb1ec3f35e00cb8e19f8df3b8c3924d6940d8",
+    "bytes": 1528
+  },
+  "exactWire": {
+    "path": "/tmp/codeswitchos-skills-native-wire-20260917.json",
+    "sha256": "75a2aa7167cceb09955bcb85a4eac1c00e7896b24eb158068cc1345950c1c77f",
+    "bytes": 10508
+  },
+  "typeOnlyCorrection": {
+    "path": "/tmp/codeswitchos-skills-desktop-type-erasure-20260917.json",
+    "sha256": "b573af9ee127d697a96e4fef06fbf63601ecae0ea5a0ed9d8c31f5fc807406f6",
+    "bytes": 359
+  },
+  "borrowedBaselineLimit": {
+    "path": "crates/orchestrator/Cargo.toml",
+    "copySha256": "4e408c2c6702e5572c41a595534e6114995801da8e0aef6e2bee775b88db1285",
+    "mainSha256": "59e40413922470bf0013e796bbf49f3e044aa40cacca8cc44ffed2305c097af8",
+    "difference": "Main added only the V4 research example registration while this frozen desktop component was checked. No dependency/version/checksum or package lock changed. V4 is not in this component checks; parent assembled verification remains separate."
+  },
+  "limitations": [
+    "Complete bundles remain quarantined, effectiveEnabled=false and executionAvailable=false",
+    "Desired scoped approval/disable/rollback is stored intent only; no provider/MCP/script/native skill invocation or production context injection",
+    "No packaged Skills journey or actual native save dialog was exercised; root will run rebuilt main journey separately",
+    "No Keychain/APFS/account/provider/model operations; filesystem tests use nonsensitive synthetic temp fixtures",
+    "No full application suites or native qualification gates added; native gate remains2/17"
+  ],
+  "completeApplicationSuiteRerun": false,
+  "nativeQualification": {
+    "passed": 2,
+    "total": 17
+  },
+  "productionExecutionAvailable": false
+}

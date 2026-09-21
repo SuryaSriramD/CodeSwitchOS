@@ -1,0 +1,237 @@
+{
+  "component": "Skills ownership and blob references",
+  "date": "2026-09-17",
+  "copy": "/tmp/codeswitchos-parallel-20260916-preview/skills-inventory",
+  "files": {
+    "crates/orchestrator/src/skills_ledger.rs": {
+      "baseSha256": "7008b02067e0fff0bf73383e909215c96e0d40adb4d6debcd2cb60e037c1d027",
+      "testedSha256": "95be83e5742c1bb0ceb2d729932764183856126dde70d2d95a979337ed20f49a",
+      "sha256": "95be83e5742c1bb0ceb2d729932764183856126dde70d2d95a979337ed20f49a"
+    },
+    "crates/orchestrator/src/skills_tests.rs": {
+      "baseSha256": "8f2b173c307515c72c9729d42535b2676a83ebe17b07763d8688252fa248e9a5",
+      "testedSha256": "4bdff13b01da99741f496d5d17ae390d92ceeae4d7503ee1e43c925d118941de",
+      "sha256": "4bdff13b01da99741f496d5d17ae390d92ceeae4d7503ee1e43c925d118941de"
+    },
+    "crates/orchestrator/src/skills_inventory_tests.rs": {
+      "baseSha256": null,
+      "testedSha256": "95eaf24b73692e81ac18924a80076313741683a724dcdc561aae3404419da17c",
+      "sha256": "95eaf24b73692e81ac18924a80076313741683a724dcdc561aae3404419da17c"
+    },
+    "docs/skills-inventory.md": {
+      "baseSha256": null,
+      "testedSha256": "fbafd0a1a18a4a8e300854321a2b7bf380a6e93c7a36f0155a905a2f47a7f4e4",
+      "sha256": "729d4036842451818832e88af103dca752b224b0fb21779df3f80f75e1e5e1dc"
+    }
+  },
+  "checkpoint": {
+    "path": "/tmp/codeswitchos-skills-inventory-checkpoint-v2-20260917.json",
+    "sha256": "c2cd4e2063fc3e51a648072578ac5c1f7f2763c57554d0c7f5c5034eaf36732d"
+  },
+  "inputManifest": {
+    "path": "/tmp/codeswitchos-skills-inventory-inputs-v2-20260917.json",
+    "sha256": "959d568c366d3cfe75c97eb94a4f23bd3333067be02490110b25f841ea68ffa6"
+  },
+  "inputCount": 700,
+  "uniqueRustTests": 67,
+  "newTests": 7,
+  "exactTestNames": [
+    "inventory::tests::acknowledged_outbox_changes_preview_hash_without_losing_event_ownership",
+    "inventory::tests::altered_resource_mapping_is_rejected_against_original_command_claim",
+    "inventory::tests::arbitrarily_shared_resources_keep_every_reference_without_a_global_owner_limit",
+    "inventory::tests::bounded_writer_rejects_escaped_metadata_without_a_full_second_buffer",
+    "inventory::tests::changed_row_is_stale_and_changed_attribution_cannot_claim_another_project",
+    "inventory::tests::companion_projection_cannot_be_relabelled_from_an_older_valid_origin",
+    "inventory::tests::derived_projection_bindings_match_actual_rows_and_are_immutable_request_inputs",
+    "inventory::tests::exact_retry_is_read_only_and_changed_ownership_or_resource_rejects",
+    "inventory::tests::external_and_managed_resources_are_visible_without_claiming_physical_cleanup",
+    "inventory::tests::large_shared_command_proof_shortens_nonempty_pages_without_losing_events",
+    "inventory::tests::legacy_rows_stay_visible_and_unmapped_without_inferred_uuid_ownership",
+    "inventory::tests::migration_and_restore_preserve_legacy_receipts_without_inventing_inventory",
+    "inventory::tests::orphan_or_altered_search_rows_are_not_accepted_as_complete_coverage",
+    "inventory::tests::oversized_raw_row_is_rejected_before_copy_and_no_preview_is_truncated",
+    "inventory::tests::owned_rows_and_derived_search_outbox_are_covered_but_never_deletion_authority",
+    "inventory::tests::paged_inventory_traverses_more_than_ten_thousand_events_without_a_global_cap",
+    "inventory::tests::paged_scan_bounds_each_request_and_cannot_continue_after_completion",
+    "inventory::tests::paged_scan_invalidates_on_outbox_acknowledgment",
+    "inventory::tests::paged_scan_invalidates_on_same_connection_write_without_retaining_locks",
+    "inventory::tests::paged_scan_invalidates_on_second_connection_write",
+    "inventory::tests::post_commit_lost_ack_and_reopen_recover_exact_inventory_without_rewriting",
+    "inventory::tests::primary_projection_cannot_be_relabelled_from_an_older_valid_origin",
+    "inventory::tests::projection_command_event_and_inventory_rollback_atomically_before_commit",
+    "inventory::tests::shared_blob_references_include_immutable_receipts_across_projects",
+    "inventory::tests::shared_resource_group_spans_pages_and_is_published_only_when_complete",
+    "inventory::tests::unclassified_overwrite_invalidates_head_mapping_but_not_old_receipt",
+    "inventory::tests::wrong_companion_event_scope_and_noncanonical_owners_reject_before_writes",
+    "skills::tests::approve_then_inspect_keeps_semantic_digest_and_updates_freshness",
+    "skills::tests::bounded_versions_reject_without_eviction_and_disable_remains_possible",
+    "skills::tests::bounds_reject_oversized_transport_files_paths_and_sidecar",
+    "skills::tests::byte_work_releases_gate_and_scope_change_rejects_preview_and_export",
+    "skills::tests::bytes_modes_sidecar_and_opaque_metadata_all_change_identity",
+    "skills::tests::colon_and_component_whitespace_roundtrip_with_portability_unknown",
+    "skills::tests::complete_bundle_preserves_binary_modes_provider_metadata_and_unicode",
+    "skills::tests::corrupt_blob_rejects_export_without_fallback_but_does_not_claim_native_inspection",
+    "skills::tests::dependency_resolution_is_exact_and_transitive_native_facts_are_unverified",
+    "skills::tests::duplicate_keys_and_unknown_schema_reject_before_persistence",
+    "skills::tests::exact_lost_ack_recovers_original_without_preview_or_republishing",
+    "skills::tests::export_reimport_preserves_identity_without_approval_or_test_state",
+    "skills::tests::failed_sql_can_retry_same_retained_preview_and_never_reconstruct",
+    "skills::tests::invalid_mode_base64_and_entrypoints_reject",
+    "skills::tests::inventory::changed_replay_request_cannot_relabel_saved_ownership",
+    "skills::tests::inventory::disabling_and_rolling_back_retains_both_bundle_versions_and_immutable_references",
+    "skills::tests::inventory::failure_before_commit_publishes_no_ownership_and_keeps_staged_blob_unclaimed",
+    "skills::tests::inventory::identical_imports_in_two_projects_are_shared_with_exact_owner_ids",
+    "skills::tests::inventory::import_attributes_exact_registry_command_event_and_complete_bundle_blob",
+    "skills::tests::inventory::legacy_retry_preserves_unmapped_original_receipt_and_new_scope_maps_only_new_records",
+    "skills::tests::inventory::lost_ack_and_actual_reopen_recover_original_ownership_without_another_write",
+    "skills::tests::no_mutation_lifetime_cap_and_stale_approval_inspection_rejects",
+    "skills::tests::original_import_receipt_cannot_be_relabelled_or_replaced_by_later_duplicate",
+    "skills::tests::original_preview_is_invalid_after_core_restart_saved_receipt_is_inert",
+    "skills::tests::original_project_receipt_survives_navigation_but_mutation_does_not",
+    "skills::tests::original_scope_receipt_is_required_after_unrelated_import_and_relabel_rejects",
+    "skills::tests::overlay_is_separate_exact_immutable_dependency_and_does_not_mutate_base",
+    "skills::tests::pagination_requires_exact_revision_and_current_selection",
+    "skills::tests::paths_reject_lexical_exact_ascii_aliases_and_file_parents",
+    "skills::tests::preview_is_nonmutating_and_missing_preview_cannot_import",
+    "skills::tests::pure_graph_cycle_and_depth_bounds_report_explicit_blockers",
+    "skills::tests::pure_graph_nodes_edges_and_wrong_label_alias_are_bounded",
+    "skills::tests::raw_secret_patterns_are_screened_before_base64_storage",
+    "skills::tests::reopen_preserves_original_facts_but_not_current_core_authority",
+    "skills::tests::rollback_deleted_head_or_later_orphan_event_fail_closed",
+    "skills::tests::same_name_version_different_hash_remain_separate_and_duplicate_bytes_keep_origin",
+    "skills::tests::scope_approval_disable_and_version_rollback_are_explicit_inert_intent",
+    "skills::tests::scope_change_after_blob_staging_leaves_no_receipt_or_automatic_retry",
+    "skills::tests::scope_lost_ack_is_exact_and_does_not_repeat_generation",
+    "skills::tests::unicode_normalization_forms_remain_distinct_exact_inert_bytes"
+  ],
+  "reports": [
+    {
+      "path": "/tmp/codeswitchos-skills-inventory-clean-attempt1-20260917.json",
+      "sha256": "39845b10b86dd4a93987ccf1526b53741b1970261b534b3d4526657c53218b10",
+      "step": "clean",
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-skills-inventory-clean-attempt1-20260917.log",
+        "sha256": "5db7c9d08d0326b9442d9666097bbd5b834e19dd1526163f7b3c13b74578f307"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-skills-inventory-checkpoint-v1-20260917.json",
+        "sha256": "73700701aab6696b601372eb5303ddacd9e25ee5ba2e3c4a9e7fb3ccb0ea544e"
+      },
+      "inputs": {
+        "path": "/tmp/codeswitchos-skills-inventory-inputs-v1-20260917.json",
+        "sha256": "c09e67546fa9226d0fd90ea35ca8ba5407bc004db7f8798efa947bb2fa29064a"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-skills-inventory-skills-attempt1-20260917.json",
+      "sha256": "ee9a165b145751a40f985c6f5e8783c2a685b625e8206d3578f06de45d750e50",
+      "step": "skills",
+      "exitCode": 101,
+      "log": {
+        "path": "/tmp/codeswitchos-skills-inventory-skills-attempt1-20260917.log",
+        "sha256": "569a3c7755caaa3ab8948c38454b01f195596d888fb3f0b5c32ea15726817c69"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-skills-inventory-checkpoint-v1-20260917.json",
+        "sha256": "73700701aab6696b601372eb5303ddacd9e25ee5ba2e3c4a9e7fb3ccb0ea544e"
+      },
+      "inputs": {
+        "path": "/tmp/codeswitchos-skills-inventory-inputs-v1-20260917.json",
+        "sha256": "c09e67546fa9226d0fd90ea35ca8ba5407bc004db7f8798efa947bb2fa29064a"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-skills-inventory-skills-attempt2-20260917.json",
+      "sha256": "42416cab2f5af9f0f10123b99a7263527700fba955fc9fc26285bdb28ba83236",
+      "step": "skills",
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-skills-inventory-skills-attempt2-20260917.log",
+        "sha256": "1d7ba2cf7a830e09862a7da2ddc9c77b199bf7938153547e6cafce8b7990ddd0"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-skills-inventory-checkpoint-v2-20260917.json",
+        "sha256": "c2cd4e2063fc3e51a648072578ac5c1f7f2763c57554d0c7f5c5034eaf36732d"
+      },
+      "inputs": {
+        "path": "/tmp/codeswitchos-skills-inventory-inputs-v2-20260917.json",
+        "sha256": "959d568c366d3cfe75c97eb94a4f23bd3333067be02490110b25f841ea68ffa6"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-skills-inventory-storage-inventory-attempt1-20260917.json",
+      "sha256": "6a34398f1fc972b5a19214c773826ca0b86a142e1e161b07f3b813f8abf16284",
+      "step": "storage-inventory",
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-skills-inventory-storage-inventory-attempt1-20260917.log",
+        "sha256": "6daefe7db8dfe2115562aa53a5826b5967f6994ead40194fc5976bf4701989ea"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-skills-inventory-checkpoint-v2-20260917.json",
+        "sha256": "c2cd4e2063fc3e51a648072578ac5c1f7f2763c57554d0c7f5c5034eaf36732d"
+      },
+      "inputs": {
+        "path": "/tmp/codeswitchos-skills-inventory-inputs-v2-20260917.json",
+        "sha256": "959d568c366d3cfe75c97eb94a4f23bd3333067be02490110b25f841ea68ffa6"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-skills-inventory-clippy-attempt1-20260917.json",
+      "sha256": "f0f58f248c66396a36fbc90594327a6656ed70b44a976cef7c408a07f80e8906",
+      "step": "clippy",
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-skills-inventory-clippy-attempt1-20260917.log",
+        "sha256": "894de77e6e9045ba4ed6fe566c03cd797fdfb3663da304198df31a6d3dc13d8c"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-skills-inventory-checkpoint-v2-20260917.json",
+        "sha256": "c2cd4e2063fc3e51a648072578ac5c1f7f2763c57554d0c7f5c5034eaf36732d"
+      },
+      "inputs": {
+        "path": "/tmp/codeswitchos-skills-inventory-inputs-v2-20260917.json",
+        "sha256": "959d568c366d3cfe75c97eb94a4f23bd3333067be02490110b25f841ea68ffa6"
+      }
+    },
+    {
+      "path": "/tmp/codeswitchos-skills-inventory-fmt-attempt1-20260917.json",
+      "sha256": "a90fdc9dfbe869b484814e0aaec31589763b1a1d9d64965e73146cbe32a1bc3d",
+      "step": "fmt",
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/codeswitchos-skills-inventory-fmt-attempt1-20260917.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "checkpoint": {
+        "path": "/tmp/codeswitchos-skills-inventory-checkpoint-v2-20260917.json",
+        "sha256": "c2cd4e2063fc3e51a648072578ac5c1f7f2763c57554d0c7f5c5034eaf36732d"
+      },
+      "inputs": {
+        "path": "/tmp/codeswitchos-skills-inventory-inputs-v2-20260917.json",
+        "sha256": "959d568c366d3cfe75c97eb94a4f23bd3333067be02490110b25f841ea68ffa6"
+      }
+    }
+  ],
+  "driver": {
+    "path": "/tmp/codeswitchos-skills-inventory-verify-20260917.py",
+    "sha256": "5d11443474b6f1dd42875ac4c0c2c6a7078cd2c950433272959a371b7a924a19"
+  },
+  "previousDriver": {
+    "path": "/tmp/codeswitchos-skills-inventory-verify-v1-20260917.py",
+    "sha256": "398454e7ab75870bcc25ebde3fbd6f3ca69a855d5a4533312ac960acd9415d60"
+  },
+  "previousCheckpoint": {
+    "path": "/tmp/codeswitchos-skills-inventory-checkpoint-v1-20260917.json",
+    "sha256": "73700701aab6696b601372eb5303ddacd9e25ee5ba2e3c4a9e7fb3ccb0ea544e"
+  },
+  "independentSourceReview": "Core reviewed v1; UI reviewed exact v1-to-v2 test correction and all four final source hashes; no concrete findings.",
+  "sourceChronology": "Production mapping unchanged since v1. V2 fixes test-only event IDs to original authenticated SQL sequence. Tests/strict/fmt pass on v2. Documentation verification prose updated afterward; both hashes above.",
+  "noActiveHandles": true,
+  "limitations": [
+    "No physical deletion, garbage collection, complete domain ownership, live-resource settlement, or deletion confirmation.",
+    "Legacy records remain unmapped; next mutation maps only new exact records.",
+    "Complete assembled application checks and packaged workflows pending."
+  ]
+}

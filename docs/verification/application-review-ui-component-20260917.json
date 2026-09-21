@@ -1,0 +1,1815 @@
+{
+  "component": "Saved application reviews shared API and desktop renderer",
+  "created_at": "2026-09-17T15:05:40.719735+00:00",
+  "status": "component verification passed; no packaged GUI journey or production application authority",
+  "final_checkpoint": {
+    "path": "/tmp/codeswitchos-application-review-ui-checkpoint-v4-20260917.json",
+    "sha256": "7b88d67d66c4f31ad8b0e6e75c5e50ccccf10a7b3ad1c71539c81aa7fc203a77",
+    "bytes": 6661
+  },
+  "owned": [
+    {
+      "path": "packages/shared/src/application-reviews.ts",
+      "base_sha256": null,
+      "sha256": "e1340c83869277f21db957e5deb097c5698c0c4790f4db8690edc76eef7edf18",
+      "bytes": 5924,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/packages/shared/src/application-reviews.ts",
+      "current_main_base_sha256": null
+    },
+    {
+      "path": "packages/shared/src/integration-candidates.ts",
+      "base_sha256": "325d3e9f914d9dd36069b61b775960c58df2be4f2141beb6890653d5c20d13ea",
+      "sha256": "da5fd7f3873bd2ef063fc45e20875ee35b96123c59412d3443632abece851176",
+      "bytes": 9771,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/packages/shared/src/integration-candidates.ts",
+      "current_main_base_sha256": "325d3e9f914d9dd36069b61b775960c58df2be4f2141beb6890653d5c20d13ea"
+    },
+    {
+      "path": "apps/desktop/src/application-reviews-api.ts",
+      "base_sha256": null,
+      "sha256": "a2ed6dbe43791d383296c0f1931aec9626a1903653d78846373d75eb1e150f95",
+      "bytes": 1471,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/apps/desktop/src/application-reviews-api.ts",
+      "current_main_base_sha256": null
+    },
+    {
+      "path": "apps/desktop/src/application-reviews-api.test.ts",
+      "base_sha256": null,
+      "sha256": "fcf84341553e24ad1e45de888b84aa3acc685afc2785ac2ce1c1727236d412c5",
+      "bytes": 3314,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/apps/desktop/src/application-reviews-api.test.ts",
+      "current_main_base_sha256": null
+    },
+    {
+      "path": "apps/desktop/src/application-reviews-validation.ts",
+      "base_sha256": null,
+      "sha256": "381254a33f45d9ec26a232386cc308094c6deb886878b4c00645256622c99ef4",
+      "bytes": 20720,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/apps/desktop/src/application-reviews-validation.ts",
+      "current_main_base_sha256": null
+    },
+    {
+      "path": "apps/desktop/src/application-reviews-validation.test.ts",
+      "base_sha256": null,
+      "sha256": "039451d8bbc62314bca57220a4780d49b243a27bc5f82d2ea16714fbc5857da3",
+      "bytes": 9892,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/apps/desktop/src/application-reviews-validation.test.ts",
+      "current_main_base_sha256": null
+    },
+    {
+      "path": "apps/desktop/src/application-reviews-test-fixtures.ts",
+      "base_sha256": null,
+      "sha256": "93a9a93f81c2c51867be49754040ff0d43e391e22726c94fd23a4ac47977d654",
+      "bytes": 4842,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/apps/desktop/src/application-reviews-test-fixtures.ts",
+      "current_main_base_sha256": null
+    },
+    {
+      "path": "apps/desktop/src/IntegrationApplicationReviews.tsx",
+      "base_sha256": null,
+      "sha256": "9411e1a38bd2731ca1b3cddfc45a9ba62dd65d18a7ab355e623a02be089130f5",
+      "bytes": 29847,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/apps/desktop/src/IntegrationApplicationReviews.tsx",
+      "current_main_base_sha256": null
+    },
+    {
+      "path": "apps/desktop/src/IntegrationApplicationReviews.test.tsx",
+      "base_sha256": null,
+      "sha256": "64cab9feaceaa3a84f2bdc5357871ed8eda19ae0828a7cb7d69830540d1f7e16",
+      "bytes": 39184,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/apps/desktop/src/IntegrationApplicationReviews.test.tsx",
+      "current_main_base_sha256": null
+    },
+    {
+      "path": "apps/desktop/src/IntegrationApplicationReviews.css",
+      "base_sha256": null,
+      "sha256": "aa533560fff2ed41e07cba1324c91c6ffa7d30c7f8a49a115b39045d8602cdeb",
+      "bytes": 548,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/apps/desktop/src/IntegrationApplicationReviews.css",
+      "current_main_base_sha256": null
+    },
+    {
+      "path": "apps/desktop/src/integration-candidates-api.ts",
+      "base_sha256": "3ef0825fef49edc1667e75836181ed94922e81f8a638b98a5798d162855bd64e",
+      "sha256": "13d65631c25fc3fc4533b3990a8136375ce22de65eab56b850a61ff8b6689f71",
+      "bytes": 1814,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/apps/desktop/src/integration-candidates-api.ts",
+      "current_main_base_sha256": "3ef0825fef49edc1667e75836181ed94922e81f8a638b98a5798d162855bd64e"
+    },
+    {
+      "path": "apps/desktop/src/IntegrationCandidates.tsx",
+      "base_sha256": "4f4a0f6f785a0ac9cc3a56afb902e4b58146ea5c841b9473b5684f71533322dd",
+      "sha256": "fbd7027cbd3423011e422235b8005f89c20ce93a9e943423f06251d3408a2475",
+      "bytes": 21406,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/apps/desktop/src/IntegrationCandidates.tsx",
+      "current_main_base_sha256": "4f4a0f6f785a0ac9cc3a56afb902e4b58146ea5c841b9473b5684f71533322dd"
+    },
+    {
+      "path": "apps/desktop/src/__fixtures__/application-review-desktop.json",
+      "base_sha256": null,
+      "sha256": "63e7a4cf512ca576f66c7c96fa4935c7a5f778d1841c895f72c1faa5cdb7910a",
+      "bytes": 17079,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/apps/desktop/src/__fixtures__/application-review-desktop.json",
+      "current_main_base_sha256": null
+    },
+    {
+      "path": "apps/desktop/src/application-reviews-wire-fixtures.ts",
+      "base_sha256": null,
+      "sha256": "7f2b92de42ee9e2381144a1b1e983f74e26ef6a8d64a7916756b0f9957c31250",
+      "bytes": 758,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/apps/desktop/src/application-reviews-wire-fixtures.ts",
+      "current_main_base_sha256": null
+    },
+    {
+      "path": "apps/desktop/src/application-reviews-wire.test.ts",
+      "base_sha256": null,
+      "sha256": "67c9badd704ffb057b669e16fb7766e30e2d319fd92d842184f72a380992beac",
+      "bytes": 5865,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/apps/desktop/src/application-reviews-wire.test.ts",
+      "current_main_base_sha256": null
+    },
+    {
+      "path": "apps/desktop/src/IntegrationApplicationReviews.wire.test.tsx",
+      "base_sha256": null,
+      "sha256": "b132b5b79aae020e14dcbb9b708a1292ebdf611c8a29a33e521a9704332309b3",
+      "bytes": 7499,
+      "snapshot": "/tmp/codeswitchos-application-review-ui-v4-source-20260917/apps/desktop/src/IntegrationApplicationReviews.wire.test.tsx",
+      "current_main_base_sha256": null
+    }
+  ],
+  "behavior": [
+    "Explicit exact candidate choice and Prepare; retained original request, Stop and same-owner retry",
+    "Independent exact read/receipt recovery while original IPC Promise remains unresolved; late replies cannot regress terminal state",
+    "Authenticated saved-history discovery, incomplete/missing inspection, Ready metadata, separate frozen read-only classification",
+    "Exact cached-page recovery lane and symmetric late-reply isolation; no page recovery replays checkout observation",
+    "Canonical decimal-string u64 identities and exact Unix-ms fallback outside Date range"
+  ],
+  "verification": {
+    "unique_named_passes": 113,
+    "total_recorded_passing_assertions": 208,
+    "repeated_assertions": 95,
+    "unique_cases": [
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery ignores late original classify page failure and finally during the next page",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery ignores late original classify page success and finally during the next page",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery ignores late original open page failure and finally during the next page",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery ignores late original open page success and finally during the next page",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery recovers the exact classify page across navigation while its original reply never settles",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery recovers the exact open page across navigation while its original reply never settles",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery rejects a substituted classify recovery page while retaining the exact unresolved request",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery rejects a substituted open recovery page while retaining the exact unresolved request",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery settles from the original classify page and ignores late recovery failure during the next page",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery settles from the original classify page and ignores late recovery success during the next page",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery settles from the original open page and ignores late recovery failure during the next page",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "exact cached page recovery settles from the original open page and ignores late recovery success during the next page",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation does not close a settled preparation until its outstanding Stop reply settles",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation does not retire a newer saved receipt while its original owner remains retained",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation does not treat absence as settlement of an original Prepare that may still be queued",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation keeps Stop and the original card while Prepare reply is outstanding",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation late original failure cannot alter a newly requested review after proven terminal recovery",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation late original success and finally cannot release a newer exact retry",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation makes no automatic selection, history read, preparation or effect request",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation recovers a terminal native attempt while the original Prepare Promise never settles",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation rejects a substituted original reply without exposing its Ready state",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation requires native transport and a clean candidate",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation retains a failed original request across navigation and remount",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation retries an unconfirmed Stop on the same identity after a running status is recovered",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "explicit saved application review preparation retries only the retained original save and never repeats Prepare",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery discards history completed after navigation and restarts discovery explicitly",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery discovers exact durable requests with no renderer preparation cache",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery holds fresh preparation while an original candidate creation is retained",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery inspects incomplete missing data without offering Ready metadata",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery keeps an in-flight original read during unmount and prevents a second read",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery late original read rejection preserves independently recovered terminal metadata",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery late original read success and finally cannot clear a newer page request",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery preserves a lost read across navigation and recovers its original readId without rereading",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery recovers a completed native read while the original read Promise never settles",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery recovers a frozen classification after a lost reply without observing twice",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery rejects a result from another read rather than presenting its metadata",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery renders the exact native Unix milliseconds outside the Date display range",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery retries an unconfirmed read Stop while preserving sticky local intent",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.test.tsx",
+        "name": "saved review discovery and original read recovery shows incomplete and unreadable history without a resume or Ready control",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.wire.test.tsx",
+        "name": "renderer consumes actual saved-review Rust wire discovers, opens, pages and explicitly classifies the exact saved review",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.wire.test.tsx",
+        "name": "renderer consumes actual saved-review Rust wire recovers the unchanged actual completed read after a lost reply and project navigation",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationApplicationReviews.wire.test.tsx",
+        "name": "renderer consumes actual saved-review Rust wire shows a genuinely missing source alongside the separately authenticated planned streams",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        }
+      },
+      {
+        "suite": "IntegrationCandidates.test.tsx",
+        "name": "explicit immutable candidate journey Stop remains available while receipt lookup is in flight",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "IntegrationCandidates.test.tsx",
+        "name": "explicit immutable candidate journey announces a background completion without moving keyboard focus",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "IntegrationCandidates.test.tsx",
+        "name": "explicit immutable candidate journey cannot retire an absent receipt while the original operation remains retained",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "IntegrationCandidates.test.tsx",
+        "name": "explicit immutable candidate journey discards a read completed after project navigation",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "IntegrationCandidates.test.tsx",
+        "name": "explicit immutable candidate journey does no automatic read, creation or native fallback in browser preview",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "IntegrationCandidates.test.tsx",
+        "name": "explicit immutable candidate journey reads saved history and exact clean file sides without creating a new candidate",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "IntegrationCandidates.test.tsx",
+        "name": "explicit immutable candidate journey requires two explicit saved versions and submits the older exact pins",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "IntegrationCandidates.test.tsx",
+        "name": "explicit immutable candidate journey retains uncertain creation across navigation and recovers only the originating command",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "IntegrationCandidates.test.tsx",
+        "name": "explicit immutable candidate journey returns keyboard focus only when the user retires a completed request",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "IntegrationCandidates.test.tsx",
+        "name": "explicit immutable candidate journey same-command pending save retries preserve both selected versions",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "IntegrationCandidates.test.tsx",
+        "name": "explicit immutable candidate journey shows conflicts without a partial merged tree or automatic approval",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "application-reviews-api.test.ts",
+        "name": "saved application review IPC adapter preserves exact original requests for all owner and read operations",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "application-reviews-api.test.ts",
+        "name": "saved application review IPC adapter rejects every browser operation without fabricating records or readiness",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "classification and durable discovery stay data only accepts the complete native safe-integer timestamp range without rounding",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "classification and durable discovery stay data only preserves unreadable history issues and exact saved requests",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "classification and durable discovery stay data only rejects mismatched classification totals and per-page kind counts",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "classification and durable discovery stay data only retains Unknown without effect or resume permission",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation accepts a sampled local state older than an authenticated newer receipt",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation derives only exact candidate pins and rejects a conflict candidate",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation rejects changed candidate",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation rejects excessive before bytes",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation rejects excessive delta union",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation rejects excessive retained attributes",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation rejects impossible operation: Ready with incomplete receipt",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation rejects impossible operation: Ready without receipt",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation rejects impossible operation: retry after Stop",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation rejects impossible operation: retry while working",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation rejects impossible operation: terminal owner resurrection",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation rejects invented application permission",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation rejects null Ready manifest",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation rejects phase revision mismatch",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation rejects unexpected field",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation rejects unsafe event sequence",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation rejects wrong original command source",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review identity and durable phase validation retains the newer original receipt and rejects changed immutable planned facts",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds enforces complete page cardinality and UTF-8 path order across pages",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds preserves exact decimal u64 identity and Unicode paths without normalization",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata attribute image length mismatch",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata impossible ancestor depth",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata leading zero inode",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata mode disagrees with fingerprint",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata oversized fingerprint",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata oversized u64",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata path traversal",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata raw attribute injection",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata reserved Git path",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata rounded inode",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata spurious next page",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata unsupported page cursor",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata wrong executable mapping",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata wrong manifest",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata wrong original revision",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata wrong retained ordinal",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects metadata wrong total",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects read in-flight completed result",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects read missing completed result",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects read reconstructed owner",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects read substituted manifest",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects read wrong observation",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-validation.test.ts",
+        "name": "saved review read and metadata bounds rejects read wrong read kind",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-wire.test.ts",
+        "name": "actual saved-review native wire accepts actual frozen classification with no effect or resume permission",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-wire.test.ts",
+        "name": "actual saved-review native wire accepts actual metadata, decimal identities and caller-accessible attribute framing",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-wire.test.ts",
+        "name": "actual saved-review native wire authenticates actual Intent, Planned and Ready identities without synthesizing phases",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-wire.test.ts",
+        "name": "actual saved-review native wire discovers the actual original request from authenticated project history",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-wire.test.ts",
+        "name": "actual saved-review native wire preserves the exact producer envelope bytes and eleven fields",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-wire.test.ts",
+        "name": "actual saved-review native wire reads complete and genuinely missing source blobs without confusing planned-stream authentication",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "application-reviews-wire.test.ts",
+        "name": "actual saved-review native wire rejects source-shaped substitutions without changing the retained original wire",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        }
+      },
+      {
+        "suite": "integration-candidates-api.test.ts",
+        "name": "candidate IPC adapter browser preview rejects without inventing candidate history",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "integration-candidates-api.test.ts",
+        "name": "candidate IPC adapter keeps destination observation, frozen recovery, paging and Stop explicit",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "integration-candidates-api.test.ts",
+        "name": "candidate IPC adapter keeps read requests separate from creation and provider effects",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      },
+      {
+        "suite": "integration-candidates-api.test.ts",
+        "name": "candidate IPC adapter maps explicit requests unchanged and never creates an implicit command",
+        "latest_evidence": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        }
+      }
+    ],
+    "runs": [
+      {
+        "report": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+          "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+          "bytes": 218318
+        },
+        "exit_code": 2,
+        "frozen_inputs": 807,
+        "commands": [
+          {
+            "name": "vitest",
+            "exit_code": 0,
+            "log": {
+              "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-vitest.log",
+              "sha256": "660d474ce8c6ee8e82455e145e2020b683e5197edaaf9dc0a641265678a3a73e",
+              "bytes": 12917
+            },
+            "duration_seconds": 37.99121379852295,
+            "named_cases": {
+              "IntegrationApplicationReviews.test.tsx": [
+                "explicit saved application review preparation makes no automatic selection, history read, preparation or effect request",
+                "explicit saved application review preparation requires native transport and a clean candidate",
+                "explicit saved application review preparation retains a failed original request across navigation and remount",
+                "explicit saved application review preparation does not retire a newer saved receipt while its original owner remains retained",
+                "explicit saved application review preparation retries only the retained original save and never repeats Prepare",
+                "explicit saved application review preparation retries an unconfirmed Stop on the same identity after a running status is recovered",
+                "explicit saved application review preparation keeps Stop and the original card while Prepare reply is outstanding",
+                "explicit saved application review preparation does not close a settled preparation until its outstanding Stop reply settles",
+                "explicit saved application review preparation rejects a substituted original reply without exposing its Ready state",
+                "saved review discovery and original read recovery discovers exact durable requests with no renderer preparation cache",
+                "saved review discovery and original read recovery shows incomplete and unreadable history without a resume or Ready control",
+                "saved review discovery and original read recovery discards history completed after navigation and restarts discovery explicitly",
+                "saved review discovery and original read recovery preserves a lost read across navigation and recovers its original readId without rereading",
+                "saved review discovery and original read recovery retries an unconfirmed read Stop while preserving sticky local intent",
+                "saved review discovery and original read recovery keeps an in-flight original read during unmount and prevents a second read",
+                "saved review discovery and original read recovery rejects a result from another read rather than presenting its metadata",
+                "saved review discovery and original read recovery holds fresh preparation while an original candidate creation is retained",
+                "saved review discovery and original read recovery recovers a frozen classification after a lost reply without observing twice",
+                "saved review discovery and original read recovery inspects incomplete missing data without offering Ready metadata"
+              ],
+              "IntegrationCandidates.test.tsx": [
+                "explicit immutable candidate journey does no automatic read, creation or native fallback in browser preview",
+                "explicit immutable candidate journey requires two explicit saved versions and submits the older exact pins",
+                "explicit immutable candidate journey retains uncertain creation across navigation and recovers only the originating command",
+                "explicit immutable candidate journey cannot retire an absent receipt while the original operation remains retained",
+                "explicit immutable candidate journey same-command pending save retries preserve both selected versions",
+                "explicit immutable candidate journey Stop remains available while receipt lookup is in flight",
+                "explicit immutable candidate journey returns keyboard focus only when the user retires a completed request",
+                "explicit immutable candidate journey discards a read completed after project navigation",
+                "explicit immutable candidate journey reads saved history and exact clean file sides without creating a new candidate",
+                "explicit immutable candidate journey shows conflicts without a partial merged tree or automatic approval",
+                "explicit immutable candidate journey announces a background completion without moving keyboard focus"
+              ],
+              "application-reviews-api.test.ts": [
+                "saved application review IPC adapter preserves exact original requests for all owner and read operations",
+                "saved application review IPC adapter rejects every browser operation without fabricating records or readiness"
+              ],
+              "application-reviews-validation.test.ts": [
+                "saved review identity and durable phase validation derives only exact candidate pins and rejects a conflict candidate",
+                "saved review identity and durable phase validation rejects phase revision mismatch",
+                "saved review identity and durable phase validation rejects changed candidate",
+                "saved review identity and durable phase validation rejects wrong original command source",
+                "saved review identity and durable phase validation rejects unsafe event sequence",
+                "saved review identity and durable phase validation rejects null Ready manifest",
+                "saved review identity and durable phase validation rejects excessive delta union",
+                "saved review identity and durable phase validation rejects excessive before bytes",
+                "saved review identity and durable phase validation rejects excessive retained attributes",
+                "saved review identity and durable phase validation rejects invented application permission",
+                "saved review identity and durable phase validation rejects unexpected field",
+                "saved review identity and durable phase validation retains the newer original receipt and rejects changed immutable planned facts",
+                "saved review identity and durable phase validation rejects impossible operation: Ready without receipt",
+                "saved review identity and durable phase validation rejects impossible operation: Ready with incomplete receipt",
+                "saved review identity and durable phase validation rejects impossible operation: terminal owner resurrection",
+                "saved review identity and durable phase validation rejects impossible operation: retry while working",
+                "saved review identity and durable phase validation rejects impossible operation: retry after Stop",
+                "saved review identity and durable phase validation accepts a sampled local state older than an authenticated newer receipt",
+                "saved review read and metadata bounds rejects read wrong observation",
+                "saved review read and metadata bounds rejects read wrong read kind",
+                "saved review read and metadata bounds rejects read in-flight completed result",
+                "saved review read and metadata bounds rejects read missing completed result",
+                "saved review read and metadata bounds rejects read reconstructed owner",
+                "saved review read and metadata bounds rejects read substituted manifest",
+                "saved review read and metadata bounds preserves exact decimal u64 identity and Unicode paths without normalization",
+                "saved review read and metadata bounds rejects metadata rounded inode",
+                "saved review read and metadata bounds rejects metadata leading zero inode",
+                "saved review read and metadata bounds rejects metadata oversized u64",
+                "saved review read and metadata bounds rejects metadata wrong original revision",
+                "saved review read and metadata bounds rejects metadata wrong manifest",
+                "saved review read and metadata bounds rejects metadata wrong total",
+                "saved review read and metadata bounds rejects metadata unsupported page cursor",
+                "saved review read and metadata bounds rejects metadata spurious next page",
+                "saved review read and metadata bounds rejects metadata path traversal",
+                "saved review read and metadata bounds rejects metadata reserved Git path",
+                "saved review read and metadata bounds rejects metadata oversized fingerprint",
+                "saved review read and metadata bounds rejects metadata mode disagrees with fingerprint",
+                "saved review read and metadata bounds rejects metadata wrong executable mapping",
+                "saved review read and metadata bounds rejects metadata impossible ancestor depth",
+                "saved review read and metadata bounds rejects metadata wrong retained ordinal",
+                "saved review read and metadata bounds rejects metadata attribute image length mismatch",
+                "saved review read and metadata bounds rejects metadata raw attribute injection",
+                "saved review read and metadata bounds enforces complete page cardinality and UTF-8 path order across pages",
+                "classification and durable discovery stay data only retains Unknown without effect or resume permission",
+                "classification and durable discovery stay data only rejects mismatched classification totals and per-page kind counts",
+                "classification and durable discovery stay data only preserves unreadable history issues and exact saved requests"
+              ],
+              "integration-candidates-api.test.ts": [
+                "candidate IPC adapter maps explicit requests unchanged and never creates an implicit command",
+                "candidate IPC adapter keeps read requests separate from creation and provider effects",
+                "candidate IPC adapter keeps destination observation, frozen recovery, paging and Stop explicit",
+                "candidate IPC adapter browser preview rejects without inventing candidate history"
+              ]
+            },
+            "passed": 82,
+            "json_report": {
+              "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-vitest.json",
+              "sha256": "985edeff6a8eeae5d35db7aada43cdd96802ffa6afe71450597a6ebca303297c",
+              "bytes": 28871
+            }
+          },
+          {
+            "name": "typescript",
+            "exit_code": 2,
+            "log": {
+              "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-typescript.log",
+              "sha256": "f92962326852b32be6280f8f673ee40834af5f08b37e5757f7549e1dfdcd3dbe",
+              "bytes": 822
+            },
+            "duration_seconds": 6.475461959838867
+          }
+        ]
+      },
+      {
+        "report": {
+          "path": "/tmp/codeswitchos-application-review-ui-typescript-attempt2-20260917-result.json",
+          "sha256": "a7dcc16e76528df67d876b15c3ac4ba7b1e141c6b794062acac2d8b46474ac81",
+          "bytes": 207618
+        },
+        "exit_code": 0,
+        "frozen_inputs": 807,
+        "commands": [
+          {
+            "name": "typescript",
+            "exit_code": 0,
+            "log": {
+              "path": "/tmp/codeswitchos-application-review-ui-typescript-attempt2-20260917-typescript.log",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "duration_seconds": 3.5418307781219482
+          }
+        ]
+      },
+      {
+        "report": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+          "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+          "bytes": 220469
+        },
+        "exit_code": 0,
+        "frozen_inputs": 811,
+        "commands": [
+          {
+            "name": "vitest",
+            "exit_code": 0,
+            "log": {
+              "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-vitest.log",
+              "sha256": "2a6ffdcfab8f904066984eefba3cb207f49c921676df7ac11991e871d2aa4c7e",
+              "bytes": 13693
+            },
+            "duration_seconds": 74.7870409488678,
+            "named_cases": {
+              "IntegrationApplicationReviews.test.tsx": [
+                "explicit saved application review preparation makes no automatic selection, history read, preparation or effect request",
+                "explicit saved application review preparation requires native transport and a clean candidate",
+                "explicit saved application review preparation retains a failed original request across navigation and remount",
+                "explicit saved application review preparation does not retire a newer saved receipt while its original owner remains retained",
+                "explicit saved application review preparation retries only the retained original save and never repeats Prepare",
+                "explicit saved application review preparation retries an unconfirmed Stop on the same identity after a running status is recovered",
+                "explicit saved application review preparation keeps Stop and the original card while Prepare reply is outstanding",
+                "explicit saved application review preparation does not close a settled preparation until its outstanding Stop reply settles",
+                "explicit saved application review preparation rejects a substituted original reply without exposing its Ready state",
+                "explicit saved application review preparation recovers a terminal native attempt while the original Prepare Promise never settles",
+                "explicit saved application review preparation does not treat absence as settlement of an original Prepare that may still be queued",
+                "explicit saved application review preparation late original success and finally cannot release a newer exact retry",
+                "explicit saved application review preparation late original failure cannot alter a newly requested review after proven terminal recovery",
+                "saved review discovery and original read recovery discovers exact durable requests with no renderer preparation cache",
+                "saved review discovery and original read recovery shows incomplete and unreadable history without a resume or Ready control",
+                "saved review discovery and original read recovery discards history completed after navigation and restarts discovery explicitly",
+                "saved review discovery and original read recovery preserves a lost read across navigation and recovers its original readId without rereading",
+                "saved review discovery and original read recovery retries an unconfirmed read Stop while preserving sticky local intent",
+                "saved review discovery and original read recovery keeps an in-flight original read during unmount and prevents a second read",
+                "saved review discovery and original read recovery rejects a result from another read rather than presenting its metadata",
+                "saved review discovery and original read recovery holds fresh preparation while an original candidate creation is retained",
+                "saved review discovery and original read recovery recovers a frozen classification after a lost reply without observing twice",
+                "saved review discovery and original read recovery inspects incomplete missing data without offering Ready metadata",
+                "saved review discovery and original read recovery renders the exact native Unix milliseconds outside the Date display range",
+                "saved review discovery and original read recovery recovers a completed native read while the original read Promise never settles",
+                "saved review discovery and original read recovery late original read success and finally cannot clear a newer page request",
+                "saved review discovery and original read recovery late original read rejection preserves independently recovered terminal metadata"
+              ],
+              "IntegrationApplicationReviews.wire.test.tsx": [
+                "renderer consumes actual saved-review Rust wire discovers, opens, pages and explicitly classifies the exact saved review",
+                "renderer consumes actual saved-review Rust wire shows a genuinely missing source alongside the separately authenticated planned streams",
+                "renderer consumes actual saved-review Rust wire recovers the unchanged actual completed read after a lost reply and project navigation"
+              ],
+              "application-reviews-validation.test.ts": [
+                "saved review identity and durable phase validation derives only exact candidate pins and rejects a conflict candidate",
+                "saved review identity and durable phase validation rejects phase revision mismatch",
+                "saved review identity and durable phase validation rejects changed candidate",
+                "saved review identity and durable phase validation rejects wrong original command source",
+                "saved review identity and durable phase validation rejects unsafe event sequence",
+                "saved review identity and durable phase validation rejects null Ready manifest",
+                "saved review identity and durable phase validation rejects excessive delta union",
+                "saved review identity and durable phase validation rejects excessive before bytes",
+                "saved review identity and durable phase validation rejects excessive retained attributes",
+                "saved review identity and durable phase validation rejects invented application permission",
+                "saved review identity and durable phase validation rejects unexpected field",
+                "saved review identity and durable phase validation retains the newer original receipt and rejects changed immutable planned facts",
+                "saved review identity and durable phase validation rejects impossible operation: Ready without receipt",
+                "saved review identity and durable phase validation rejects impossible operation: Ready with incomplete receipt",
+                "saved review identity and durable phase validation rejects impossible operation: terminal owner resurrection",
+                "saved review identity and durable phase validation rejects impossible operation: retry while working",
+                "saved review identity and durable phase validation rejects impossible operation: retry after Stop",
+                "saved review identity and durable phase validation accepts a sampled local state older than an authenticated newer receipt",
+                "saved review read and metadata bounds rejects read wrong observation",
+                "saved review read and metadata bounds rejects read wrong read kind",
+                "saved review read and metadata bounds rejects read in-flight completed result",
+                "saved review read and metadata bounds rejects read missing completed result",
+                "saved review read and metadata bounds rejects read reconstructed owner",
+                "saved review read and metadata bounds rejects read substituted manifest",
+                "saved review read and metadata bounds preserves exact decimal u64 identity and Unicode paths without normalization",
+                "saved review read and metadata bounds rejects metadata rounded inode",
+                "saved review read and metadata bounds rejects metadata leading zero inode",
+                "saved review read and metadata bounds rejects metadata oversized u64",
+                "saved review read and metadata bounds rejects metadata wrong original revision",
+                "saved review read and metadata bounds rejects metadata wrong manifest",
+                "saved review read and metadata bounds rejects metadata wrong total",
+                "saved review read and metadata bounds rejects metadata unsupported page cursor",
+                "saved review read and metadata bounds rejects metadata spurious next page",
+                "saved review read and metadata bounds rejects metadata path traversal",
+                "saved review read and metadata bounds rejects metadata reserved Git path",
+                "saved review read and metadata bounds rejects metadata oversized fingerprint",
+                "saved review read and metadata bounds rejects metadata mode disagrees with fingerprint",
+                "saved review read and metadata bounds rejects metadata wrong executable mapping",
+                "saved review read and metadata bounds rejects metadata impossible ancestor depth",
+                "saved review read and metadata bounds rejects metadata wrong retained ordinal",
+                "saved review read and metadata bounds rejects metadata attribute image length mismatch",
+                "saved review read and metadata bounds rejects metadata raw attribute injection",
+                "saved review read and metadata bounds enforces complete page cardinality and UTF-8 path order across pages",
+                "classification and durable discovery stay data only accepts the complete native safe-integer timestamp range without rounding",
+                "classification and durable discovery stay data only retains Unknown without effect or resume permission",
+                "classification and durable discovery stay data only rejects mismatched classification totals and per-page kind counts",
+                "classification and durable discovery stay data only preserves unreadable history issues and exact saved requests"
+              ],
+              "application-reviews-wire.test.ts": [
+                "actual saved-review native wire preserves the exact producer envelope bytes and eleven fields",
+                "actual saved-review native wire authenticates actual Intent, Planned and Ready identities without synthesizing phases",
+                "actual saved-review native wire reads complete and genuinely missing source blobs without confusing planned-stream authentication",
+                "actual saved-review native wire accepts actual metadata, decimal identities and caller-accessible attribute framing",
+                "actual saved-review native wire accepts actual frozen classification with no effect or resume permission",
+                "actual saved-review native wire discovers the actual original request from authenticated project history",
+                "actual saved-review native wire rejects source-shaped substitutions without changing the retained original wire"
+              ]
+            },
+            "passed": 84,
+            "json_report": {
+              "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-vitest.json",
+              "sha256": "551191e7750ca25cf3a8b3e8cb736db85f51e870f12a389ed12b7a21f7c274df",
+              "bytes": 30055
+            }
+          },
+          {
+            "name": "typescript",
+            "exit_code": 0,
+            "log": {
+              "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-typescript.log",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "duration_seconds": 7.017067193984985
+          }
+        ]
+      },
+      {
+        "report": {
+          "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+          "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+          "bytes": 212117
+        },
+        "exit_code": 0,
+        "frozen_inputs": 811,
+        "commands": [
+          {
+            "name": "vitest",
+            "exit_code": 0,
+            "log": {
+              "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-vitest.log",
+              "sha256": "1cebb733438298e182fd41d6f13125826b9b11d716a05509506c5413bb13aef9",
+              "bytes": 7843
+            },
+            "duration_seconds": 31.61081027984619,
+            "named_cases": {
+              "IntegrationApplicationReviews.test.tsx": [
+                "explicit saved application review preparation makes no automatic selection, history read, preparation or effect request",
+                "explicit saved application review preparation requires native transport and a clean candidate",
+                "explicit saved application review preparation retains a failed original request across navigation and remount",
+                "explicit saved application review preparation does not retire a newer saved receipt while its original owner remains retained",
+                "explicit saved application review preparation retries only the retained original save and never repeats Prepare",
+                "explicit saved application review preparation retries an unconfirmed Stop on the same identity after a running status is recovered",
+                "explicit saved application review preparation keeps Stop and the original card while Prepare reply is outstanding",
+                "explicit saved application review preparation does not close a settled preparation until its outstanding Stop reply settles",
+                "explicit saved application review preparation rejects a substituted original reply without exposing its Ready state",
+                "explicit saved application review preparation recovers a terminal native attempt while the original Prepare Promise never settles",
+                "explicit saved application review preparation does not treat absence as settlement of an original Prepare that may still be queued",
+                "explicit saved application review preparation late original success and finally cannot release a newer exact retry",
+                "explicit saved application review preparation late original failure cannot alter a newly requested review after proven terminal recovery",
+                "saved review discovery and original read recovery discovers exact durable requests with no renderer preparation cache",
+                "saved review discovery and original read recovery shows incomplete and unreadable history without a resume or Ready control",
+                "saved review discovery and original read recovery discards history completed after navigation and restarts discovery explicitly",
+                "saved review discovery and original read recovery preserves a lost read across navigation and recovers its original readId without rereading",
+                "saved review discovery and original read recovery retries an unconfirmed read Stop while preserving sticky local intent",
+                "saved review discovery and original read recovery keeps an in-flight original read during unmount and prevents a second read",
+                "saved review discovery and original read recovery rejects a result from another read rather than presenting its metadata",
+                "saved review discovery and original read recovery holds fresh preparation while an original candidate creation is retained",
+                "saved review discovery and original read recovery recovers a frozen classification after a lost reply without observing twice",
+                "saved review discovery and original read recovery inspects incomplete missing data without offering Ready metadata",
+                "saved review discovery and original read recovery renders the exact native Unix milliseconds outside the Date display range",
+                "saved review discovery and original read recovery recovers a completed native read while the original read Promise never settles",
+                "saved review discovery and original read recovery late original read success and finally cannot clear a newer page request",
+                "saved review discovery and original read recovery late original read rejection preserves independently recovered terminal metadata",
+                "exact cached page recovery recovers the exact open page across navigation while its original reply never settles",
+                "exact cached page recovery ignores late original open page success and finally during the next page",
+                "exact cached page recovery settles from the original open page and ignores late recovery success during the next page",
+                "exact cached page recovery ignores late original open page failure and finally during the next page",
+                "exact cached page recovery settles from the original open page and ignores late recovery failure during the next page",
+                "exact cached page recovery rejects a substituted open recovery page while retaining the exact unresolved request",
+                "exact cached page recovery recovers the exact classify page across navigation while its original reply never settles",
+                "exact cached page recovery ignores late original classify page success and finally during the next page",
+                "exact cached page recovery settles from the original classify page and ignores late recovery success during the next page",
+                "exact cached page recovery ignores late original classify page failure and finally during the next page",
+                "exact cached page recovery settles from the original classify page and ignores late recovery failure during the next page",
+                "exact cached page recovery rejects a substituted classify recovery page while retaining the exact unresolved request"
+              ],
+              "IntegrationApplicationReviews.wire.test.tsx": [
+                "renderer consumes actual saved-review Rust wire discovers, opens, pages and explicitly classifies the exact saved review",
+                "renderer consumes actual saved-review Rust wire shows a genuinely missing source alongside the separately authenticated planned streams",
+                "renderer consumes actual saved-review Rust wire recovers the unchanged actual completed read after a lost reply and project navigation"
+              ]
+            },
+            "passed": 42,
+            "json_report": {
+              "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-vitest.json",
+              "sha256": "ca564fc811934b127d67468812b59cf62838b843ed83abd9e65679aa726a9c3f",
+              "bytes": 16713
+            }
+          },
+          {
+            "name": "typescript",
+            "exit_code": 0,
+            "log": {
+              "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-typescript.log",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "duration_seconds": 6.289914846420288
+          }
+        ]
+      }
+    ],
+    "final_affected_scope": {
+      "controller": 39,
+      "actual_wire_renderer": 3,
+      "typescript": "passed"
+    },
+    "carried_scope": {
+      "validator": 47,
+      "actual_wire_validator": 7,
+      "review_api": 2,
+      "candidate_api": 4,
+      "candidate_panel": 11
+    }
+  },
+  "preserved_initial_failure": {
+    "run": {
+      "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+      "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+      "bytes": 218318
+    },
+    "description": "All82 first-run Vitest cases passed; tsc failed on one literal-union inference error. A type-only row annotation fixed it; v2 tsc-only retry passed. V3/v4 runtime changes reran their affected suites."
+  },
+  "source_freezes": {
+    "v1_v2": 807,
+    "v3_v4": 811,
+    "all_run_before_after_unchanged": true,
+    "v3_to_v4_owned_changes": [
+      "apps/desktop/src/IntegrationApplicationReviews.tsx",
+      "apps/desktop/src/IntegrationApplicationReviews.test.tsx"
+    ]
+  },
+  "wire": {
+    "fixture": {
+      "path": "/tmp/codeswitchos-application-review-desktop-reviews-attempt1-20260917.wire.json",
+      "sha256": "63e7a4cf512ca576f66c7c96fa4935c7a5f778d1841c895f72c1faa5cdb7910a",
+      "bytes": 17079
+    },
+    "producer_report": {
+      "path": "/tmp/codeswitchos-application-review-desktop-reviews-attempt1-20260917.json",
+      "sha256": "bdf730e7d7893926e26cb8ed97e655c45db0630b4f5e0ebe217942fef80b621c",
+      "bytes": 205017
+    },
+    "provenance": {
+      "path": "/tmp/codeswitchos-application-review-ui-wire-provenance-20260917.json",
+      "sha256": "b0c5084986b84fb2921e68e1abd87c15b32eef9ceea091381a17a63cecd12fbf",
+      "bytes": 1588
+    },
+    "raw_bytes": 17079,
+    "rewritten": false,
+    "producer_scope": "Actual native-controller mapped encrypted-service output from16 passing native tests; synthetic filesystem backend. Later native cfg(test) alias did not change runtime/DTO/wire bytes.",
+    "consumer_scope": "Exact raw bytes and mapped fields validated; renderer tests deliver these original DTO values through mocked transport. No live IPC or packaged app journey claim."
+  },
+  "limitations": [
+    "No Apply or approval or checks-success control; applicationAvailable remains false",
+    "Metadata paging is saved data; classification is an explicit frozen non-atomic observation, not a current checkout guarantee",
+    "Incomplete, missing and Unknown remain visible; saved data cannot reconstruct a live preparation owner",
+    "No full frontend suite, Cargo/native checks, debug build, provider calls, runtime qualification or GUI journey was run by this frontend component",
+    "Page recovery admits only the same exact cached request with one recovery call pending at a time; it does not claim to fix an indefinitely broken IPC bridge"
+  ],
+  "evidence": [
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-result.json",
+      "sha256": "eaad9125a2ee5d3e75a54a37c5319eb0fbd9e6f31678763351dcd4253e374ec7",
+      "bytes": 218318
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-typescript-attempt2-20260917-result.json",
+      "sha256": "a7dcc16e76528df67d876b15c3ac4ba7b1e141c6b794062acac2d8b46474ac81",
+      "bytes": 207618
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-result.json",
+      "sha256": "71077b1dcc118a0171088195395a97e7bf48ba225c7948f12767ecef883ca812",
+      "bytes": 220469
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-result.json",
+      "sha256": "541185267ebb6442a7c644d3bd26c61a0a552bbcfdbe5fc14de6e5e6acc4ae12",
+      "bytes": 212117
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-vitest.log",
+      "sha256": "660d474ce8c6ee8e82455e145e2020b683e5197edaaf9dc0a641265678a3a73e",
+      "bytes": 12917
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-vitest.json",
+      "sha256": "985edeff6a8eeae5d35db7aada43cdd96802ffa6afe71450597a6ebca303297c",
+      "bytes": 28871
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-attempt1-20260917-typescript.log",
+      "sha256": "f92962326852b32be6280f8f673ee40834af5f08b37e5757f7549e1dfdcd3dbe",
+      "bytes": 822
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-typescript-attempt2-20260917-typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-vitest.log",
+      "sha256": "2a6ffdcfab8f904066984eefba3cb207f49c921676df7ac11991e871d2aa4c7e",
+      "bytes": 13693
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-vitest.json",
+      "sha256": "551191e7750ca25cf3a8b3e8cb736db85f51e870f12a389ed12b7a21f7c274df",
+      "bytes": 30055
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-attempt3-20260917-typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-vitest.log",
+      "sha256": "1cebb733438298e182fd41d6f13125826b9b11d716a05509506c5413bb13aef9",
+      "bytes": 7843
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-vitest.json",
+      "sha256": "ca564fc811934b127d67468812b59cf62838b843ed83abd9e65679aa726a9c3f",
+      "bytes": 16713
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-attempt4-20260917-typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-checkpoint-v1-20260917.json",
+      "sha256": "9447884722128ff29345ef9770a114a21d6993be5600f9e5f03c5dbafe08da06",
+      "bytes": 4228
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-base-20260917.json",
+      "sha256": "b7d0c3a8a377a170d664fc2d10d770a367742316c0510a43a1659f70ad062513",
+      "bytes": 97775
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-inputs-v1-20260917.json",
+      "sha256": "82358f666442a01885e7571d6fb875c5b7fb99e1fbe3b02c81573ef6778f1337",
+      "bytes": 98719
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-verify-v1-20260917.py",
+      "sha256": "cc4458f29779ae8a2236228908bd6d137eb6f04f8d633c27d9d7c8071b59b23d",
+      "bytes": 4765
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-test-plan-v1-20260917.json",
+      "sha256": "75114b91e2278a5a23cddc50de97c72ca0007b6df48d14c1ab49e74bfbd1a4b0",
+      "bytes": 9118
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-contract-v2-20260917.md",
+      "sha256": "1c3f5b22cc9f42537a1cb5e2a5799d5277fb20cb7639740aa8cc72e1e9425160",
+      "bytes": 11549
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-dependencies-20260917.json",
+      "sha256": "6f329696852714615fe22e1733ffe5858f3b155bd25dc6ff5bf8357f25e22313",
+      "bytes": 6024
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-checkpoint-v2-20260917.json",
+      "sha256": "8e7206cd214ab39be6f6ac1f1d0e743250b0d62dfda9475d0847f8bf06db10f8",
+      "bytes": 4738
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-inputs-v2-20260917.json",
+      "sha256": "570bef9a5baee7898bb29d5d678b2864686e76338321562fc5b9a40c5bdfe3b8",
+      "bytes": 98719
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-verify-typescript-v2-20260917.py",
+      "sha256": "50e1d895b6948f9eea3f239b3ebb0b1193038a80b3f4c721e10e58cb5771f397",
+      "bytes": 4492
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-v1-v2-20260917.patch",
+      "sha256": "857ee1a0fed2217dc55a325e343df64d434bfbd995327fa5a61f07038cc1c8f4",
+      "bytes": 946
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-checkpoint-v3-20260917.json",
+      "sha256": "782b670c5ad628ecb9f19e34fc5d8ea6af6c9dd4131c23d834ab28e24260817a",
+      "bytes": 6948
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-inputs-v3-20260917.json",
+      "sha256": "864b69a1d31ba1d5cb8bd70b52f0c467bd1bc0198b6654d38534c2422ed0b8d8",
+      "bytes": 99246
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-verify-v3-20260917.py",
+      "sha256": "3898a04cb6c870afe965b41ba9de3b43cb321959789ac25b43679b9cbc25e13e",
+      "bytes": 4780
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-test-plan-v3-20260917.json",
+      "sha256": "dedc2744eb9086db5e8908445a9561fd9026dd5f314d1dc4ad32ace5f5c6fcf4",
+      "bytes": 9683
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-wire-provenance-20260917.json",
+      "sha256": "b0c5084986b84fb2921e68e1abd87c15b32eef9ceea091381a17a63cecd12fbf",
+      "bytes": 1588
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-native-interop-review-20260917.json",
+      "sha256": "2c75161c27f8282e0022aca52bb252ae589ce006259ee7dd015399d53d19522a",
+      "bytes": 5025
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-v2-v3-20260917.patch",
+      "sha256": "5ebc7181a2d03f95986321e11e3ecdd32a12cb7349f7d8e8a41139a7275f3a1d",
+      "bytes": 59125
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-checkpoint-v4-20260917.json",
+      "sha256": "7b88d67d66c4f31ad8b0e6e75c5e50ccccf10a7b3ad1c71539c81aa7fc203a77",
+      "bytes": 6661
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-inputs-v4-20260917.json",
+      "sha256": "f6138dc83690ee6fdce615a256094d4f00e05d912b6f35f37ba6fa456bde4601",
+      "bytes": 99246
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-verify-v4-20260917.py",
+      "sha256": "340d0f5a913d05e41b013aa116a20c7f2ecc54fffb927c9af42f074d7cb5a5b8",
+      "bytes": 4798
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-test-plan-v4-20260917.json",
+      "sha256": "cb77f4b858ed0a35eff2562d2fc8405e035e713d6a3424624b64b012bb2f61f4",
+      "bytes": 5693
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-v3-v4-20260917.patch",
+      "sha256": "97ee3e38a2675a86ae2522f1fa9cbe7bd052c1a055bb455d076747f98237abf6",
+      "bytes": 17199
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-freeze-v4-20260917.attempt1.py",
+      "sha256": "b04cf85801bdbcf479f719d474446fea407dc71b6e102dade9f14f14e99f1e30",
+      "bytes": 4165
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-ui-freeze-v4-20260917.py",
+      "sha256": "b5320d1cf3fc9e63ed29482d46949a0b6075dffc909df0926d59c87b3f19ff35",
+      "bytes": 4250
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-reviews-attempt1-20260917.wire.json",
+      "sha256": "63e7a4cf512ca576f66c7c96fa4935c7a5f778d1841c895f72c1faa5cdb7910a",
+      "bytes": 17079
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-reviews-attempt1-20260917.json",
+      "sha256": "bdf730e7d7893926e26cb8ed97e655c45db0630b4f5e0ebe217942fef80b621c",
+      "bytes": 205017
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-reviews-attempt1-20260917.log",
+      "sha256": "e88a1d244dabffa051689558bc0d720fc8a82664c59eae27ef349fcbd16b200e",
+      "bytes": 3586
+    },
+    {
+      "path": "/tmp/codeswitchos-application-review-desktop-handoff-20260917.json",
+      "sha256": "9bb33ed0521f4af3cc7c5b7bb306b99f8ffb8d088ae623b88276fcb14026ada0",
+      "bytes": 11977
+    }
+  ]
+}
