@@ -728,6 +728,115 @@ mod tests {
         }
     }
 
+    /// This is a negative control for settlement claims, not a containment test.
+    /// Closing every pipe lets an escaped descendant survive successful cleanup.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn complete_stream_and_group_cleanup_do_not_prove_descendant_quiescence() {
+        struct FiniteEscape(Option<tempfile::TempDir>);
+        impl FiniteEscape {
+            fn root(&self) -> &std::path::Path {
+                self.0.as_ref().unwrap().path()
+            }
+            fn exited(&self) -> bool {
+                let Some(pid) = std::fs::read_to_string(self.root().join("escaped-pid"))
+                    .ok()
+                    .and_then(|value| value.parse::<i32>().ok())
+                    .filter(|pid| *pid > 1)
+                else {
+                    return false;
+                };
+                // This never signals or kills a numeric PID; reuse fails closed.
+                (unsafe { libc::kill(pid, 0) }) == -1
+                    && io::Error::last_os_error().raw_os_error() == Some(libc::ESRCH)
+            }
+            fn release_and_wait(&self) -> bool {
+                let _ = std::fs::write(self.root().join("release-effect"), b"release");
+                let deadline = Instant::now() + Duration::from_secs(5);
+                loop {
+                    if self.exited() {
+                        return true;
+                    }
+                    if Instant::now() >= deadline {
+                        return false;
+                    }
+                    thread::sleep(Duration::from_millis(5));
+                }
+            }
+        }
+        impl Drop for FiniteEscape {
+            fn drop(&mut self) {
+                // Even assertion unwinding lets the finite child finish before
+                // deleting its directory. Its independent alarm caps its life.
+                if !self.release_and_wait() {
+                    let retained = self.0.take().unwrap().keep();
+                    eprintln!(
+                        "Finite escape cleanup was not observable; retained {}",
+                        retained.display()
+                    );
+                }
+            }
+        }
+        let fixture = FiniteEscape(Some(tempfile::tempdir().unwrap()));
+        let script = r#"
+import os,pathlib,signal,time
+child=os.fork()
+if child:
+ deadline=time.monotonic()+2
+ while not pathlib.Path('escaped-pid').exists():
+  if time.monotonic()>=deadline:os._exit(2)
+  time.sleep(.005)
+ os._exit(0)
+signal.signal(signal.SIGALRM,signal.SIG_DFL)
+signal.alarm(4)
+os.setsid()
+null=os.open('/dev/null',os.O_RDWR)
+for fd in (0,1,2):os.dup2(null,fd)
+if null>2:os.close(null)
+pathlib.Path('escaped-pid').write_text(str(os.getpid()))
+while not pathlib.Path('release-effect').exists():time.sleep(.005)
+pathlib.Path('escaped-effect').write_text('write after process-group cleanup')
+os._exit(0)
+"#;
+        let spec = CommandSpec {
+            program: "/usr/bin/python3".into(),
+            args: vec!["-c".into(), script.into()],
+            cwd: fixture.root().into(),
+            environment: BTreeMap::new(),
+            max_output_bytes: 1024,
+        };
+        let mut runner = NativeRunner::spawn_duplex(&spec).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while runner.poll().unwrap().is_none() {
+            assert!(
+                Instant::now() < deadline,
+                "Finite fixture leader did not exit"
+            );
+            thread::sleep(Duration::from_millis(5));
+        }
+        let outcome = runner
+            .stop_with_stream(Duration::from_millis(20), &mut |_| Ok(()))
+            .unwrap();
+        assert_eq!(outcome.status.code(), Some(0));
+        assert!(outcome.output.capture_complete);
+        assert!(outcome.stream.unwrap().complete);
+        assert!(
+            !fixture.exited(),
+            "Escaped child must still be alive after cleanup"
+        );
+        assert!(!fixture.root().join("escaped-effect").exists());
+        // Only now permit the child to touch the fixture: the resulting marker
+        // proves group cleanup and EOF did not revoke its original write access.
+        assert!(
+            fixture.release_and_wait(),
+            "Finite escaped child did not exit"
+        );
+        assert_eq!(
+            std::fs::read_to_string(fixture.root().join("escaped-effect")).unwrap(),
+            "write after process-group cleanup"
+        );
+    }
+
     #[test]
     fn leader_exit_does_not_leave_background_work_running() {
         let temp = tempfile::tempdir().unwrap();
