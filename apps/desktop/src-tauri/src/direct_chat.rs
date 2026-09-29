@@ -668,6 +668,18 @@ impl ChatService {
                 .map(|c| c.settings.clone())
                 .unwrap_or_default()
         };
+        {
+            let inner = self
+                .inner
+                .lock()
+                .map_err(|_| "Conversation history unavailable")?;
+            let conversation = request.conversation_id.as_ref().and_then(|id| {
+                inner.journal.conversations.iter().find(|conversation| {
+                    conversation.id == *id && conversation.project_id == request.project_id
+                })
+            });
+            continuation::validate_submission_availability(conversation)?;
+        }
         self.inspect(request.provider, true)?;
         let execution_settings = if settings != ModelSettings::default()
             || previous_settings != ModelSettings::default()
@@ -863,14 +875,27 @@ impl ChatService {
                 .claim_evaluation_grant(&self.backend.session, grant)
                 .map_err(|e| e.to_string())?;
         }
-        if let Some(conversation) = saved {
-            continuation::validate_activation(self, &inner.journal, conversation, &binding)?;
-        }
         let writer = self
             .backend
             .service
             .reserve_working_copy_writer(&self.backend.session, &binding, turn_id)
             .map_err(|e| e.to_string())?;
+        if let Some(conversation) = saved {
+            if let Err(error) = continuation::validate_activation(
+                self,
+                &inner.journal,
+                conversation,
+                &binding,
+                &writer,
+            ) {
+                // This reservation has not launched a runtime or submitted work.
+                self.backend
+                    .service
+                    .finish_direct_chat_writer(&self.backend.session, &writer, true)
+                    .map_err(|e| e.to_string())?;
+                return Err(error);
+            }
+        }
         let run = match self.backend.service.register_project_run(
             &self.backend.session,
             &writer,
@@ -2031,11 +2056,13 @@ pub async fn create_direct_chat_continuation(
     broker: State<'_, Arc<DirectChatBroker>>,
     request: continuation::CreateRequest,
 ) -> Result<Status> {
-    editor.ensure_saved()?;
+    let editor_saved = editor.ensure_saved();
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(broker.inner());
     tauri::async_runtime::spawn_blocking(move || {
-        broker.open(&runtime)?.create_continuation(request)
+        broker
+            .open(&runtime)?
+            .create_continuation_guarded(request, editor_saved)
     })
     .await
     .map_err(|_| "Continuation reply was interrupted. Retry the same reviewed checkpoint.")?
@@ -2068,11 +2095,13 @@ pub async fn verify_direct_chat_continuation(
     broker: State<'_, Arc<DirectChatBroker>>,
     request: continuation::CreateRequest,
 ) -> Result<continuation::Preview> {
-    editor.ensure_saved()?;
+    let editor_saved = editor.ensure_saved();
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(broker.inner());
     tauri::async_runtime::spawn_blocking(move || {
-        broker.open(&runtime)?.verify_continuation(request)
+        broker
+            .open(&runtime)?
+            .verify_continuation_guarded(request, editor_saved)
     })
     .await
     .map_err(|_| {

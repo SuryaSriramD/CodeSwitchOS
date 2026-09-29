@@ -1038,7 +1038,7 @@ pub(super) fn run_codex_profile(
 #[path = "direct_chat_claude.rs"]
 mod claude;
 pub(super) use claude::run_claude_profile;
-pub use claude::{claude_account, claude_account_with_stop, run_claude_with_settings};
+pub use claude::{claude_account, claude_account_with_stop};
 #[path = "direct_chat_profile.rs"]
 mod execution_profile;
 pub(super) use execution_profile::ExecutionProfile;

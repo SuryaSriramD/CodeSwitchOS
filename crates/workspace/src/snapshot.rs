@@ -147,7 +147,7 @@ impl Snapshot {
         self.entries.len()
     }
     /// Read immutable captured content without following live filesystem paths.
-    pub fn file_contents(&self, path: &str) -> Option<&[u8]> {
+    pub fn read_captured_file(&self, path: &str) -> Option<&[u8]> {
         self.entries
             .iter()
             .find(|entry| entry.path == path)

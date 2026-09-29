@@ -119,6 +119,9 @@ impl ExecutionProfile {
         if self.verifier {
             return Err("Read-only provider verification is unavailable: its authenticated native sandbox requires explicit authorization and qualification. No provider was launched.".into());
         }
+        if self.deny_commands || self.deny_file_writes {
+            return Err("Inherited effect denials require a qualified native enforcement profile. Tool catalogue filtering alone cannot prevent equivalent effects through another tool; no provider was launched.".into());
+        }
         Ok(command_spec(tools, program, root, args))
     }
 }

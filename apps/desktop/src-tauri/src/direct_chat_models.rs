@@ -282,7 +282,10 @@ fn choices(provider: ChatProvider, rows: &Value) -> Result<Vec<ModelChoice>> {
     }
     Ok(models)
 }
-fn discover(tools: &Tools, provider: ChatProvider) -> Result<(String, Vec<ModelChoice>)> {
+pub(super) fn discover(
+    tools: &Tools,
+    provider: ChatProvider,
+) -> Result<(String, Vec<ModelChoice>)> {
     let program = provider
         .program(tools)
         .ok_or("The official provider runtime is unavailable")?;

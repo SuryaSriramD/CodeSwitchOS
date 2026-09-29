@@ -173,10 +173,22 @@ pub(super) struct HandoffRecord {
     denials: DenialPolicy,
     source_settlement: Option<SourceSettlement>,
     target_identity: Option<NativeSession>,
+    #[serde(default)]
+    verification_owner_settled: bool,
     commands: BTreeMap<String, String>,
     activated_conversation: Option<String>,
 }
 impl HandoffRecord {
+    fn reusable(&self) -> bool {
+        !self.verification_owner_settled
+            || matches!(
+                self.verification.state,
+                VerificationState::Required
+                    | VerificationState::Running
+                    | VerificationState::Verified
+                    | VerificationState::RecoveryRequired
+            )
+    }
     fn preview(&self) -> Preview {
         Preview {
             source_conversation_id: self.source_id.clone(),
@@ -224,7 +236,11 @@ pub(super) struct SavedFailoverPolicy {
 }
 impl Default for SavedFailoverPolicy {
     fn default() -> Self {
-        Self { enabled: false, revision: 0, max_automatic_attempts: 1 }
+        Self {
+            enabled: false,
+            revision: 0,
+            max_automatic_attempts: 1,
+        }
     }
 }
 impl SavedFailoverPolicy {
@@ -250,15 +266,22 @@ struct PolicyReceipt {
     expected_revision: u64,
     result: SavedFailoverPolicy,
 }
-fn apply_policy(record: &mut PolicyRecord, request: &PolicyRequest, unavailable: Option<&str>) -> Result<FailoverPolicy> {
+fn apply_policy(
+    record: &mut PolicyRecord,
+    request: &PolicyRequest,
+    unavailable: Option<&str>,
+) -> Result<FailoverPolicy> {
     if let Some(saved) = record.receipts.get(&request.command_id) {
-        if saved.enabled != request.enabled || saved.expected_revision != request.expected_revision {
+        if saved.enabled != request.enabled || saved.expected_revision != request.expected_revision
+        {
             return Err("Policy command identity names a different request".into());
         }
         return Ok(saved.result.status());
     }
     if request.enabled {
-        if let Some(reason) = unavailable { return Err(reason.into()); }
+        if let Some(reason) = unavailable {
+            return Err(reason.into());
+        }
     }
     if record.policy.revision != request.expected_revision {
         return Err("The project failover policy changed. Refresh it before saving.".into());
@@ -268,13 +291,22 @@ fn apply_policy(record: &mut PolicyRecord, request: &PolicyRequest, unavailable:
     }
     record.policy = SavedFailoverPolicy {
         enabled: request.enabled,
-        revision: record.policy.revision.checked_add(1).ok_or("Policy revision exhausted")?,
+        revision: record
+            .policy
+            .revision
+            .checked_add(1)
+            .ok_or("Policy revision exhausted")?,
         max_automatic_attempts: 1,
     };
     let result = record.policy.clone();
-    record.receipts.insert(request.command_id.clone(), PolicyReceipt {
-        enabled: request.enabled, expected_revision: request.expected_revision, result: result.clone(),
-    });
+    record.receipts.insert(
+        request.command_id.clone(),
+        PolicyReceipt {
+            enabled: request.enabled,
+            expected_revision: request.expected_revision,
+            result: result.clone(),
+        },
+    );
     Ok(result.status())
 }
 #[derive(Clone, Debug, Deserialize)]
@@ -288,17 +320,28 @@ pub struct PolicyRequest {
 pub(super) fn recover_interrupted(journal: &mut Journal) -> bool {
     let mut changed = false;
     for record in journal.handoffs.values_mut() {
-        if record.verification.state == VerificationState::Running {
+        if matches!(
+            record.verification.state,
+            VerificationState::Running | VerificationState::Verified
+        ) {
             record.verification.state = VerificationState::RecoveryRequired;
-            record.verification.reason = Some(
-                "Verification was interrupted. Its inference and process state were not replayed."
-                    .into(),
-            );
+            record.verification.reason = Some("The native lifecycle restarted. Retained verification is historical evidence and cannot restore process ownership, spending admission, or activation authority.".into());
+            record.verification_owner_settled = false;
+            changed = true;
+        }
+    }
+    // A restored/reopened journal is never a producer of current process authority.
+    // A future native reconciliation service must bind any new proof to this core.
+    for receipt in journal.source_settlements.values_mut() {
+        if receipt.scope != SettlementScope::Unknown || receipt.settled {
+            receipt.scope = SettlementScope::Unknown;
+            receipt.settled = false;
             changed = true;
         }
     }
     changed
 }
+
 fn reference(source: &Conversation, target: ChatProvider) -> Result<(String, usize)> {
     if source.provider == target {
         return Err("Continue in this provider's existing native session.".into());
@@ -308,9 +351,20 @@ fn reference(source: &Conversation, target: ChatProvider) -> Result<(String, usi
     {
         return Err("Finish or stop the source response before preparing a handoff.".into());
     }
-    let omitted = source.turns.len().saturating_sub(6);
-    let turns=source.turns.iter().skip(omitted).map(|t|serde_json::json!({"id":t.id,"outcome":t.phase,"request":safe(t.prompt.as_bytes(),3000),"assistantReports":t.events.iter().filter(|e|e.kind==DemoEventKind::Message).rev().take(2).map(|e|safe(e.text.as_bytes(),2500)).collect::<Vec<_>>(),"observedCommands":t.events.iter().filter(|e|e.kind==DemoEventKind::Command).map(|e|safe(e.text.as_bytes(),4000)).collect::<Vec<_>>(),"error":t.error})).collect::<Vec<_>>();
-    Ok((serde_json::to_string(&serde_json::json!({"source":source.id,"sourceUpdatedAt":source.updated_at,"provider":source.provider,"workingCopy":source.working_copy,"importedReference":source.legacy_history,"omittedOlderTurns":omitted,"turns":turns})).map_err(|e|e.to_string())?,omitted))
+    // Preserve every retained objective, constraint, request, Skill reference, action
+    // and inherited checkpoint. A bounded refusal is preferable to partial authority.
+    let context = serde_json::to_string(&serde_json::json!({
+        "source": source.id, "title": source.title, "sourceUpdatedAt": source.updated_at,
+        "provider": source.provider, "workingCopy": source.working_copy,
+        "importedReference": source.legacy_history, "inheritedCheckpoint": source.checkpoint,
+        "turns": source.turns,
+    }))
+    .map_err(|e| e.to_string())?;
+    if context.len() > 64 * 1024 {
+        return Err("The complete retained conversation exceeds the 64 KiB checkpoint context bound. No partial handoff was accepted.".into());
+    }
+    codeswitch_storage::screen_bytes(context.as_bytes()).map_err(|_| "Known credential content was detected in conversation evidence; no checkpoint was exposed".to_string())?;
+    Ok((context, 0))
 }
 fn credential_path(path: &str) -> bool {
     path.split('/').any(|part| {
@@ -348,7 +402,7 @@ impl ChatService {
         uuid(&request.project_id)?;
         uuid(&request.conversation_id)?;
         self.project(&request.project_id, true)?;
-        let (source, settlement, existing) = {
+        let (source, settlement, existing, prior_uncertain) = {
             let inner = self
                 .inner
                 .lock()
@@ -376,12 +430,23 @@ impl ChatService {
                 })
                 .cloned()
                 .collect::<Vec<_>>();
-            (source, settlement, existing)
+            let prior_uncertain = source_lineage_uncertain(&inner.journal, &source);
+            (source, settlement, existing, prior_uncertain)
         };
+        if let Some(record) = existing
+            .iter()
+            .find(|record| !record.verification_owner_settled)
+        {
+            // A changed source or new command cannot supersede uncertain execution.
+            return Ok(record.preview());
+        }
         let (context, omitted) = reference(&source, request.target_provider)?;
         let source_digest = hash(context.as_bytes());
         for record in existing {
-            if record.source_digest == source_digest && self.check_handoff_snapshot(&record).is_ok()
+            if record.reusable()
+                && (!prior_uncertain || !record.blocked_reasons.is_empty())
+                && record.source_digest == source_digest
+                && self.check_handoff_snapshot(&record).is_ok()
             {
                 return Ok(record.preview());
             }
@@ -407,7 +472,7 @@ impl ChatService {
             for entry in &status.entries {for layer in [ScmLayer::Staged,ScmLayer::Working] {let diff=engine.diff(&repo,&status.state_token,&entry.path,layer).map_err(core_error)?;bytes+=diff.patch.len();if bytes>48*1024||diff.truncated {return Err(core_error("The complete changed-file diff exceeds the handoff review bound. No partial checkpoint was accepted."));}diffs.push(serde_json::json!({"path":diff.path,"layer":diff.layer,"patch":diff.patch,"binary":diff.binary}));}}
             let manifest=baseline.snapshot().file_paths().map(str::to_owned).collect::<Vec<_>>();for path in baseline.snapshot().file_paths() {
                 if credential_path(path) { return Err(core_error("The snapshot includes a credential file. Exclude sensitive content before preparing a handoff.")); }
-                codeswitch_storage::screen_bytes(baseline.snapshot().file_contents(path).unwrap_or_default()).map_err(|_|core_error("Known credential content was detected in the captured repository; no checkpoint was exposed."))?;
+                codeswitch_storage::screen_bytes(baseline.snapshot().read_captured_file(path).unwrap_or_default()).map_err(|_|core_error("Known credential content was detected in the captured repository; no checkpoint was exposed."))?;
             }
             let mut archive=Vec::new();baseline.snapshot().write_archive(&mut archive).map_err(core_error)?;baseline.verify_source().map_err(core_error)?;
             Ok((archive,baseline.repository_id().to_owned(),baseline.source_state_token().to_owned(),serde_json::json!({"head":status.head,"branch":status.branch,"changedFiles":status.entries,"diffs":diffs,"files":manifest,"snapshotDigest":baseline.snapshot().capture_digest().map_err(core_error)?})))
@@ -418,21 +483,26 @@ impl ChatService {
             .put(&captured.0)
             .map_err(|e| e.to_string())?;
         let denials = denial_policy(&source);
-        let omissions=vec!["Ignored untracked files and unsaved editor buffers are not captured; unsaved buffers must be saved before handoff.".into(),format!("Older conversation turns omitted: {omitted}. Assistant statements are reports, not check evidence."),"Observed command receipts are historical and not recertified against this fresh snapshot; unavailable exit codes remain unavailable. Re-run approved checks when freshness is required.".into()];
+        let omissions=vec!["Ignored untracked files and unsaved editor buffers are not captured; unsaved buffers must be saved before handoff.".into(),"Every retained conversation turn, request and Skill delivery is included. Provider-internal history and content referenced but not retained by the app are unavailable; imported history includes objectives/task metadata only. Assistant statements are reports, not check evidence.".into(),"Observed command receipts are historical and not recertified against this fresh snapshot; unavailable exit codes remain unavailable. Re-run approved checks when freshness is required.".into()];
         let mut blocked = Vec::new();
+        if prior_uncertain {
+            blocked.push("Earlier run lineage for this copy has missing or uncontained effect evidence. A later turn that never launched cannot settle those earlier effects.".into());
+        }
         if !settlement
             .as_ref()
             .is_some_and(|s| s.allows_handoff() && s.working_copy == binding)
         {
             blocked.push("The original run has no complete containment/descendant-settlement receipt. Process-group cleanup or a stopped label cannot authorize handoff.".into());
         }
-        let content=serde_json::to_string_pretty(&serde_json::json!({"schemaVersion":2,"reference":serde_json::from_str::<serde_json::Value>(&context).map_err(|e|e.to_string())?,"repository":captured.3,"denials":denials,"sourceSettlement":settlement,"omissions":omissions,"targetProvider":request.target_provider,"targetRuntime":request.target_provider.version()})).map_err(|e|e.to_string())?;
+        let handoff_id = Uuid::new_v4().to_string();
+        let content=serde_json::to_string_pretty(&serde_json::json!({"schemaVersion":2,"handoffId":handoff_id,"reference":serde_json::from_str::<serde_json::Value>(&context).map_err(|e|e.to_string())?,"repository":captured.3,"denials":denials,"sourceSettlement":settlement,"omissions":omissions,"targetProvider":request.target_provider,"targetRuntime":request.target_provider.version()})).map_err(|e|e.to_string())?;
         if content.len() > 96 * 1024 {
             return Err("The complete checkpoint exceeds its 96 KiB review bound. No partial handoff was saved.".into());
         }
+        codeswitch_storage::screen_bytes(content.as_bytes()).map_err(|_| "Known credential content was detected in complete checkpoint evidence; no checkpoint was exposed".to_string())?;
         let digest = hash(content.as_bytes());
         let record = HandoffRecord {
-            id: Uuid::new_v4().to_string(),
+            id: handoff_id,
             project_id: request.project_id,
             source_id: source.id,
             source_provider: source.provider,
@@ -456,6 +526,7 @@ impl ChatService {
             denials,
             source_settlement: settlement,
             target_identity: None,
+            verification_owner_settled: true,
             commands: BTreeMap::new(),
             activated_conversation: None,
         };
@@ -493,11 +564,14 @@ impl ChatService {
     }
     fn check_handoff_snapshot(&self, record: &HandoffRecord) -> Result<()> {
         let snapshot = self.read_handoff_snapshot(record)?;
-        self.backend.service.with_settled_working_copy(&self.backend.session,&record.binding,|root|{
-            let engine=GitEngine::discover().map_err(core_error)?;let repo=engine.open(root).map_err(core_error)?;
-            if repo.id()!=record.repository_id||engine.status(&repo).map_err(core_error)?.state_token!=record.state_token||!snapshot.verify_source().map_err(core_error)?.is_clean(){return Err(core_error("Repository files, HEAD, index or copy identity changed. Review a fresh checkpoint."));}Ok(())
-        }).map_err(|e|e.to_string())
+        self.backend
+            .service
+            .with_settled_working_copy(&self.backend.session, &record.binding, |root| {
+                verify_snapshot_at(record, &snapshot, root).map_err(core_error)
+            })
+            .map_err(|e| e.to_string())
     }
+
     fn handoff_request(&self, request: &CreateRequest) -> Result<HandoffRecord> {
         uuid(&request.project_id)?;
         uuid(&request.conversation_id)?;
@@ -525,7 +599,15 @@ impl ChatService {
             .cloned()
             .ok_or("Review a fresh version 2 checkpoint before continuing".into())
     }
+    #[cfg(test)]
     pub(super) fn verify_continuation(self: &Arc<Self>, request: CreateRequest) -> Result<Preview> {
+        self.verify_continuation_guarded(request, Ok(()))
+    }
+    pub(super) fn verify_continuation_guarded(
+        self: &Arc<Self>,
+        request: CreateRequest,
+        editor_saved: Result<()>,
+    ) -> Result<Preview> {
         let record = self.handoff_request(&request)?;
         if let Some(kind) = record.commands.get(&request.command_id) {
             if kind != "verify" {
@@ -533,6 +615,7 @@ impl ChatService {
             }
             return Ok(record.preview());
         }
+        editor_saved?;
         if record.verification.state != VerificationState::Required {
             return Err(
                 "This checkpoint already has a verification attempt. Refresh its retained result."
@@ -540,8 +623,58 @@ impl ChatService {
             );
         }
         self.check_handoff_snapshot(&record)?;
+        {
+            let inner = self
+                .inner
+                .lock()
+                .map_err(|_| "Conversation history unavailable")?;
+            let source = inner
+                .journal
+                .conversations
+                .iter()
+                .find(|source| {
+                    source.id == record.source_id && source.project_id == record.project_id
+                })
+                .ok_or("Source conversation unavailable")?;
+            if source_lineage_uncertain(&inner.journal, source)
+                || hash(reference(source, record.target_provider)?.0.as_bytes())
+                    != record.source_digest
+            {
+                return Err(
+                    "The source or settlement lineage changed. Prepare a fresh checkpoint.".into(),
+                );
+            }
+        }
         if !record.blocked_reasons.is_empty() {
             return Err(record.blocked_reasons.join(" "));
+        }
+        // This independent spending gate runs before any provider/account startup.
+        // Profile qualification alone must never enable an unadmitted request.
+        if let Err(reason) = verification_admission() {
+            let mut inner = self
+                .inner
+                .lock()
+                .map_err(|_| "Conversation history unavailable")?;
+            let current = inner
+                .journal
+                .handoffs
+                .get_mut(&record.id)
+                .ok_or("Checkpoint disappeared")?;
+            if current.verification.state != VerificationState::Required {
+                return Err("Checkpoint verification state changed".into());
+            }
+            current
+                .commands
+                .insert(request.command_id.clone(), "verify".into());
+            current.verification = Verification {
+                state: VerificationState::Unavailable,
+                reason: Some(reason),
+                command_id: Some(request.command_id),
+            };
+            current.verification_owner_settled = true; // No runtime was launched.
+            let preview = current.preview();
+            self.save(&mut inner)?;
+            return Ok(preview);
         }
         self.inspect(record.target_provider, true)?;
         let stop = Arc::new(AtomicBool::new(false));
@@ -561,6 +694,7 @@ impl ChatService {
             current
                 .commands
                 .insert(request.command_id.clone(), "verify".into());
+            current.verification_owner_settled = false;
             current.verification = Verification {
                 state: VerificationState::Running,
                 reason: None,
@@ -591,7 +725,10 @@ impl ChatService {
             .handoffs
             .get_mut(&record.id)
             .ok_or("Checkpoint disappeared")?;
-        if current.verification.state == VerificationState::Running {
+        if !current.verification_owner_settled {
+            current.verification.state = VerificationState::RecoveryRequired;
+            current.verification.reason = Some("Verifier execution has no qualified containment settlement receipt; late results cannot activate or restart it.".into());
+        } else if current.verification.state == VerificationState::Running {
             match result {
                 Ok((identity, report, true)) if fresh.is_ok() && !stop.load(Ordering::Acquire) => {
                     current.target_identity = Some(identity);
@@ -626,6 +763,7 @@ impl ChatService {
         record: &HandoffRecord,
         stop: &AtomicBool,
     ) -> Result<(NativeSession, VerificationReport, bool)> {
+        verification_admission()?;
         let snapshot = self.read_handoff_snapshot(record)?;
         let mut reads = 0usize;
         let mut bytes = 0usize;
@@ -655,7 +793,7 @@ impl ChatService {
                         );
                     }
                     let file = snapshot
-                        .file_contents(path)
+                        .read_captured_file(path)
                         .ok_or("This path is not in the captured manifest")?;
                     if offset > file.len() {
                         return Err("Page offset exceeds captured file".into());
@@ -772,7 +910,15 @@ impl ChatService {
         self.save(&mut inner)?;
         Ok(result)
     }
+    #[cfg(test)]
     pub(super) fn create_continuation(&self, request: CreateRequest) -> Result<Status> {
+        self.create_continuation_guarded(request, Ok(()))
+    }
+    pub(super) fn create_continuation_guarded(
+        &self,
+        request: CreateRequest,
+        editor_saved: Result<()>,
+    ) -> Result<Status> {
         let record = self.handoff_request(&request)?;
         if let Some(kind) = record.commands.get(&request.command_id) {
             if kind != "create" {
@@ -792,6 +938,7 @@ impl ChatService {
                 },
             );
         }
+        editor_saved?;
         if record.verification.state != VerificationState::Verified
             || !record.blocked_reasons.is_empty()
             || record.activated_conversation.is_some()
@@ -800,8 +947,26 @@ impl ChatService {
                 "A fresh, settled, verified checkpoint is required before activation.".into(),
             );
         }
+        verification_admission()?;
         self.check_handoff_snapshot(&record)?;
         self.inspect(request.target_provider, true)?;
+        let actual_account = models::discover(&self.tools, request.target_provider)?.0;
+        let actual_runtime = self
+            .inner
+            .lock()
+            .map_err(|_| "Provider status unavailable")?
+            .runtime
+            .get(&request.target_provider)
+            .and_then(|status| status.runtime_version.clone());
+        let verified_identity = record
+            .target_identity
+            .as_ref()
+            .ok_or("Verified runtime identity unavailable")?;
+        if actual_account != verified_identity.account
+            || actual_runtime.as_deref() != Some(verified_identity.runtime_version.as_str())
+        {
+            return Err("The target account or runtime changed after verification".into());
+        }
         let mut inner = self
             .inner
             .lock()
@@ -818,8 +983,10 @@ impl ChatService {
             .iter()
             .find(|c| c.id == record.source_id && c.project_id == record.project_id)
             .ok_or("Source conversation unavailable")?;
-        if hash(reference(source, request.target_provider)?.0.as_bytes()) != record.source_digest {
-            return Err("The source changed after verification. Review a fresh checkpoint.".into());
+        if hash(reference(source, request.target_provider)?.0.as_bytes()) != record.source_digest
+            || source_lineage_uncertain(&inner.journal, source)
+        {
+            return Err("The source or its settlement lineage changed after verification. Review a fresh checkpoint.".into());
         }
         let identity = record
             .target_identity
@@ -945,6 +1112,7 @@ pub(super) fn validate_activation(
     journal: &Journal,
     conversation: &Conversation,
     binding: &WorkingCopyBinding,
+    writer: &DirectChatWriter,
 ) -> Result<()> {
     let Some(checkpoint) = &conversation.checkpoint else {
         return Ok(());
@@ -971,7 +1139,87 @@ pub(super) fn validate_activation(
     {
         return Err("Native handoff activation receipt does not match this turn".into());
     }
-    service.check_handoff_snapshot(record)
+    let source = journal
+        .conversations
+        .iter()
+        .find(|source| source.id == record.source_id && source.project_id == record.project_id)
+        .ok_or("Handoff source is unavailable")?;
+    if source_lineage_uncertain(journal, source)
+        || hash(reference(source, record.target_provider)?.0.as_bytes()) != record.source_digest
+    {
+        return Err("The source or its settlement lineage changed after verification".into());
+    }
+    verification_admission()?;
+    if writer.working_copy != *binding {
+        return Err("Handoff writer identity changed".into());
+    }
+    writer.verify().map_err(|e| e.to_string())?;
+    let root = service
+        .backend
+        .service
+        .verify_working_copy(&service.backend.session, binding)
+        .map_err(|e| e.to_string())?;
+    if root != writer.root_path {
+        return Err("Handoff root identity changed".into());
+    }
+    let captured = service.read_handoff_snapshot(record)?;
+    // This check is after reservation and before any launch. The held lease excludes
+    // cooperating mutations; it is never used to upgrade source descendant evidence.
+    verify_snapshot_at(record, &captured, &root)
+}
+fn verify_snapshot_at(
+    record: &HandoffRecord,
+    snapshot: &Snapshot,
+    root: &std::path::Path,
+) -> Result<()> {
+    let engine = GitEngine::discover().map_err(|e| e.to_string())?;
+    let repo = engine.open(root).map_err(|e| e.to_string())?;
+    if repo.id() != record.repository_id
+        || engine.status(&repo).map_err(|e| e.to_string())?.state_token != record.state_token
+        || !snapshot
+            .verify_source()
+            .map_err(|e| e.to_string())?
+            .is_clean()
+    {
+        return Err(
+            "Repository files, HEAD, index or copy identity changed. Review a fresh checkpoint."
+                .into(),
+        );
+    }
+    Ok(())
+}
+fn source_lineage_uncertain(journal: &Journal, source: &Conversation) -> bool {
+    source.turns.iter().any(|turn| {
+        !journal
+            .source_settlements
+            .get(&turn.id)
+            .is_some_and(SourceSettlement::allows_handoff)
+    }) || source.working_copy.as_ref().is_some_and(|binding| {
+        journal
+            .source_settlements
+            .values()
+            .any(|receipt| receipt.working_copy == *binding && !receipt.allows_handoff())
+    })
+}
+pub(super) fn validate_submission_availability(conversation: Option<&Conversation>) -> Result<()> {
+    if let Some(conversation) =
+        conversation.filter(|conversation| conversation.checkpoint.is_some())
+    {
+        if conversation
+            .checkpoint
+            .as_ref()
+            .is_some_and(|checkpoint| checkpoint.schema_version != 2)
+        {
+            return Err("This legacy checkpoint has no verified activation authority. Prepare a fresh handoff.".into());
+        }
+        if conversation.turns.is_empty() {
+            verification_admission()?;
+        }
+    }
+    Ok(())
+}
+fn verification_admission() -> Result<()> {
+    Err("Read-only verification is unavailable: no qualified authenticated containment profile or native single-use spending admission is implemented. No provider was launched.".into())
 }
 #[cfg(test)]
 #[path = "direct_chat_handoff_tests.rs"]

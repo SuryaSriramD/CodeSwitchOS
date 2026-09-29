@@ -680,14 +680,15 @@ mod tests {
             let executable = home.join(".local/bin/claude");
             let script = format!(
                 r##"#!/bin/sh
-if [ "$1" = "--version" ]; then echo '2.1.278 (Claude Code)'; exit; fi
+if [ "$1" = "--version" ]; then echo '{version} (Claude Code)'; exit; fi
 if [ "$1 $2" = 'auth status' ]; then
   if [ -f "$HOME/signed-in" ]; then echo '{{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty","email":"fixture@example.invalid","orgId":"test"}}'; else echo '{{"loggedIn":false}}'; exit 1; fi
   exit
 fi
 if [ "$1 $2 $3" != 'auth login --claudeai' ]; then exit 23; fi
 {body}
-"##
+"##,
+                version = provider::ChatProvider::Claude.version()
             );
             fs::write(&executable, script).unwrap();
             fs::set_permissions(&executable, fs::Permissions::from_mode(0o700)).unwrap();
@@ -974,7 +975,9 @@ if [ "$1 $2 $3" != 'auth login --claudeai' ]; then exit 23; fi
         let broker = Arc::new(ClaudeLoginBroker::default());
         start(&broker, &fixture, &Uuid::new_v4().to_string());
         let failed = wait(&broker, |s| s.phase == ClaudeLoginPhase::Failed);
-        assert!(failed.message.contains("2.1.278"));
+        assert!(failed
+            .message
+            .contains(provider::ChatProvider::Claude.version()));
         assert!(!failed.can_open_browser);
     }
 }
