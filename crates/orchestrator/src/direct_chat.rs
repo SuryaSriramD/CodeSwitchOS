@@ -132,6 +132,34 @@ impl CoordinatorService {
         write(&root)
     }
 
+    /// Hold native mutation exclusion while capturing or checking a handoff.
+    /// This is not evidence that an escaped provider descendant has terminated.
+    pub fn with_settled_working_copy<T>(
+        &self,
+        session: &CoreSession,
+        binding: &crate::working_copy::WorkingCopyBinding,
+        inspect: impl FnOnce(&Path) -> Result<T>,
+    ) -> Result<T> {
+        let root = self.verify_working_copy(session, binding)?;
+        let scopes = scopes(&root)?;
+        let _gate = self.store.dispatch_guard().map_err(persistence)?;
+        self.verify_working_copy(session, binding)?;
+        let state = ExecutionAuthority::new(&self.store).snapshot()?;
+        validate_session(&state, session)?;
+        for scope in &scopes {
+            scope.verify()?;
+            scm::check_git_alias(&state, scope)?;
+            crate::workspace_lifecycle::writer_guard(&self.store, scope)?;
+            for held in state.unreleased_writer_leases() {
+                held.scope.verify()?;
+                if scope.overlaps(&held.scope) {
+                    return Err(Error::Permission("This copy has an active or uncertain editor, terminal, Git or agent owner. Settle it before handoff.".into()));
+                }
+            }
+        }
+        inspect(&root)
+    }
+
     pub fn reserve_direct_chat_writer(
         &self,
         session: &CoreSession,

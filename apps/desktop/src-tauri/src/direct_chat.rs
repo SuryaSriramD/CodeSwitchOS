@@ -28,19 +28,19 @@ const MAX_CONTEXT: usize = 128 * 1024;
 const MAX_EVENTS: usize = 256;
 const MAX_EVENT_TEXT: usize = 8192;
 
-#[path = "direct_chat_migration.rs"]
-mod migration;
-#[path = "direct_chat_provider.rs"]
-mod provider;
-#[path = "direct_chat_models.rs"]
-mod models;
 #[path = "direct_chat_auth.rs"]
 pub(crate) mod auth;
+#[path = "direct_chat_migration.rs"]
+mod migration;
+#[path = "direct_chat_models.rs"]
+mod models;
+#[path = "direct_chat_provider.rs"]
+mod provider;
 pub use auth::ClaudeLoginBroker;
-use models::ModelSettings;
 use codeswitch_orchestrator::project_activity::{
     ActivityKind, ActivityUpdate, ProjectRunHandle, ProjectRunInput, RunOutcome,
 };
+use models::ModelSettings;
 use provider::{ChatProvider, Effect, NativeSession, PendingRequest, RequestReply, RequestState};
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -136,6 +136,7 @@ pub struct Status {
     pub conversation: Option<Conversation>,
     pub provider: ChatProvider,
     pub capabilities: provider::Capabilities,
+    pub failover_policy: Option<continuation::FailoverPolicy>,
 }
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -175,6 +176,12 @@ pub struct StopRequest {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Journal {
     conversations: Vec<Conversation>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    handoffs: BTreeMap<String, continuation::HandoffRecord>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    source_settlements: BTreeMap<String, continuation::SourceSettlement>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    failover_policies: BTreeMap<String, continuation::PolicyRecord>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     proposals: BTreeMap<String, parallel::ProposalReceipt>,
 }
@@ -245,17 +252,31 @@ pub struct DirectChatBroker {
 }
 impl DirectChatBroker {
     fn invalidate_provider(&self, provider: ChatProvider) -> Result<()> {
-        let service = self.service.lock().map_err(|_| "Conversation connection is unavailable")?.clone();
+        let service = self
+            .service
+            .lock()
+            .map_err(|_| "Conversation connection is unavailable")?
+            .clone();
         if let Some(service) = service {
             // Wait for an in-flight inspection before expiring its result. A
             // completed login must not race an older signed-out cache write.
-            let _inspection = service.inspection.lock().map_err(|_| "Provider connection is unavailable")?;
+            let _inspection = service
+                .inspection
+                .lock()
+                .map_err(|_| "Provider connection is unavailable")?;
             {
-                let mut inner = service.inner.lock().map_err(|_| "Conversation status is unavailable")?;
+                let mut inner = service
+                    .inner
+                    .lock()
+                    .map_err(|_| "Conversation status is unavailable")?;
                 inner.inspected.remove(&provider);
                 inner.runtime.remove(&provider);
             }
-            service.model_cache.lock().map_err(|_| "Model discovery is unavailable")?.invalidate(provider);
+            service
+                .model_cache
+                .lock()
+                .map_err(|_| "Model discovery is unavailable")?
+                .invalidate(provider);
         }
         Ok(())
     }
@@ -320,6 +341,7 @@ impl ChatService {
             None => (0, Journal::default()),
         };
         let mut recovered = migration::migrate_legacy_conversations(&backend, &mut journal)?;
+        recovered |= continuation::recover_interrupted(&mut journal);
         validate_journal(&journal)?;
         for conversation in &mut journal.conversations {
             for turn in &mut conversation.turns {
@@ -629,16 +651,40 @@ impl ChatService {
         let settings = request.settings.clone().unwrap_or_default();
         settings.validate_shape()?;
         let previous_settings = {
-            let inner = self.inner.lock().map_err(|_| "Conversation history is unavailable")?;
-            request.conversation_id.as_ref().and_then(|id| inner.journal.conversations.iter().find(|c| c.id == *id && c.project_id == request.project_id))
-                .map(|c| c.settings.clone()).unwrap_or_default()
+            let inner = self
+                .inner
+                .lock()
+                .map_err(|_| "Conversation history is unavailable")?;
+            request
+                .conversation_id
+                .as_ref()
+                .and_then(|id| {
+                    inner
+                        .journal
+                        .conversations
+                        .iter()
+                        .find(|c| c.id == *id && c.project_id == request.project_id)
+                })
+                .map(|c| c.settings.clone())
+                .unwrap_or_default()
         };
         self.inspect(request.provider, true)?;
-        let execution_settings = if settings != ModelSettings::default() || previous_settings != ModelSettings::default() {
-            let models = self.models(models::ModelsRequest { provider: request.provider, refresh: false })?;
-            if origin.is_some() { models.validate(&settings)?; settings.clone() }
-            else { models.resolve(&settings, &previous_settings)? }
-        } else { settings.clone() };
+        let execution_settings = if settings != ModelSettings::default()
+            || previous_settings != ModelSettings::default()
+        {
+            let models = self.models(models::ModelsRequest {
+                provider: request.provider,
+                refresh: false,
+            })?;
+            if origin.is_some() {
+                models.validate(&settings)?;
+                settings.clone()
+            } else {
+                models.resolve(&settings, &previous_settings)?
+            }
+        } else {
+            settings.clone()
+        };
         self.project(
             &request.project_id,
             origin.is_none() && evaluation.is_none(),
@@ -816,6 +862,9 @@ impl ChatService {
                 .service
                 .claim_evaluation_grant(&self.backend.session, grant)
                 .map_err(|e| e.to_string())?;
+        }
+        if let Some(conversation) = saved {
+            continuation::validate_activation(self, &inner.journal, conversation, &binding)?;
         }
         let writer = self
             .backend
@@ -1049,6 +1098,9 @@ impl ChatService {
                         completed: false,
                         stopped: true,
                         settled: true,
+                        submitted: false,
+                        launched: false,
+                        failure_class: Some(provider::FailureClass::Cancelled),
                         error: None,
                     });
                 }
@@ -1059,6 +1111,9 @@ impl ChatService {
                     completed: false,
                     stopped: true,
                     settled: true,
+                    submitted: false,
+                    launched: false,
+                    failure_class: Some(provider::FailureClass::Cancelled),
                     error: None,
                 });
             }
@@ -1111,8 +1166,9 @@ impl ChatService {
             let effect = |effect| {
                 self.record_effect(conversation_id, turn_id, run, brief.manifest_id, effect)
             };
+            let execution_profile = self.continuation_execution_profile(conversation_id)?;
             let result = match provider {
-                ChatProvider::Codex => provider::run_codex_with_settings(
+                ChatProvider::Codex => provider::run_codex_profile(
                     &self.tools,
                     &writer.root_path,
                     &input,
@@ -1123,8 +1179,9 @@ impl ChatService {
                     || self.take_replies(conversation_id, turn_id),
                     |name, args| self.project_tool(writer.working_copy.project_id, run, name, args),
                     || self.next_context(writer.working_copy.project_id, run, turn_id),
+                    execution_profile.clone(),
                 ),
-                ChatProvider::Claude => provider::run_claude_with_settings(
+                ChatProvider::Claude => provider::run_claude_profile(
                     &self.tools,
                     &writer.root_path,
                     &input,
@@ -1134,11 +1191,13 @@ impl ChatService {
                     effect,
                     || self.take_replies(conversation_id, turn_id),
                     |name, args| self.project_tool(writer.working_copy.project_id, run, name, args),
+                    execution_profile,
                 ),
             }?;
             settled = result.settled && writer.verify().is_ok();
             Ok(result)
         })();
+        let mut source_settlement = continuation::SourceSettlement::from_outcome(&result, writer);
         let (phase,outcome,error)=match result {
             Ok(r) if !settled=>(Phase::Interrupted,RunOutcome::Uncertain,r.error.or_else(||Some("The provider process could not be fully observed. Review project changes before continuing.".into()))),
             Ok(r) if r.stopped || stop.load(Ordering::Acquire)=>(Phase::Stopped,RunOutcome::Stopped,None),
@@ -1167,6 +1226,8 @@ impl ChatService {
                 .service
                 .finish_direct_chat_writer(&self.backend.session, writer, settled);
         if let Err(error) = activity.and(ownership) {
+            source_settlement.settled = false;
+            source_settlement.scope = continuation::SettlementScope::Unknown;
             let _ = self.update(conversation_id, turn_id, |t| {
                 t.phase = Phase::Interrupted;
                 t.error = Some(format!(
@@ -1175,6 +1236,11 @@ impl ChatService {
             });
         }
         if let Ok(mut inner) = self.inner.lock() {
+            inner
+                .journal
+                .source_settlements
+                .insert(turn_id.into(), source_settlement);
+            let _ = self.save(&mut inner);
             inner.active.remove(turn_id);
         }
         self.release_lifecycle(turn_id);
@@ -1208,8 +1274,12 @@ impl ChatService {
                 .confirm_project_delivery(&self.backend.session, run, manifest_id, acknowledged)
                 .map_err(|e| e.to_string()),
             Effect::Settings { model, effort } => self.update(conversation_id, turn_id, |t| {
-                if model.is_some() { t.effective_model = model; }
-                if effort.is_some() { t.effective_effort = effort; }
+                if model.is_some() {
+                    t.effective_model = model;
+                }
+                if effort.is_some() {
+                    t.effective_effort = effort;
+                }
             }),
             Effect::Session(session) => {
                 let mut inner = self
@@ -1678,6 +1748,14 @@ fn snapshot(inner: &Inner, request: &StatusRequest) -> Result<Status> {
     status
         .conversations
         .sort_by_key(|conversation| std::cmp::Reverse(conversation.updated_at));
+    status.failover_policy = Some(
+        inner
+            .journal
+            .failover_policies
+            .get(&request.project_id)
+            .map(|record| record.policy.clone())
+            .unwrap_or_default(),
+    );
     status.conversation = if let Some(command_id) = &request.command_id {
         uuid(command_id)?;
         conversations
@@ -1878,19 +1956,27 @@ pub async fn get_direct_chat_status(
 }
 #[tauri::command]
 pub async fn get_direct_chat_models(
-    state: State<'_, DesktopState>, broker: State<'_, Arc<DirectChatBroker>>, request: models::ModelsRequest,
+    state: State<'_, DesktopState>,
+    broker: State<'_, Arc<DirectChatBroker>>,
+    request: models::ModelsRequest,
 ) -> Result<models::Models> {
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(broker.inner());
-    tauri::async_runtime::spawn_blocking(move || broker.open(&runtime)?.models(request)).await.map_err(|_| "Model discovery was interrupted")?
+    tauri::async_runtime::spawn_blocking(move || broker.open(&runtime)?.models(request))
+        .await
+        .map_err(|_| "Model discovery was interrupted")?
 }
 #[tauri::command]
 pub async fn get_direct_chat_catalogue(
-    state: State<'_, DesktopState>, broker: State<'_, Arc<DirectChatBroker>>, request: models::CatalogueRequest,
+    state: State<'_, DesktopState>,
+    broker: State<'_, Arc<DirectChatBroker>>,
+    request: models::CatalogueRequest,
 ) -> Result<models::Catalogue> {
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(broker.inner());
-    tauri::async_runtime::spawn_blocking(move || broker.open(&runtime)?.catalogue(request)).await.map_err(|_| "Conversation catalogue could not be read")?
+    tauri::async_runtime::spawn_blocking(move || broker.open(&runtime)?.catalogue(request))
+        .await
+        .map_err(|_| "Conversation catalogue could not be read")?
 }
 #[tauri::command]
 pub async fn send_direct_chat_message(
@@ -1925,9 +2011,11 @@ mod continuation;
 #[tauri::command]
 pub async fn preview_direct_chat_continuation(
     state: State<'_, DesktopState>,
+    editor: State<'_, super::editor_lifecycle::EditorLifecycle>,
     broker: State<'_, Arc<DirectChatBroker>>,
     request: continuation::PreviewRequest,
 ) -> Result<continuation::Preview> {
+    editor.ensure_saved()?;
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(broker.inner());
     tauri::async_runtime::spawn_blocking(move || {
@@ -1939,9 +2027,11 @@ pub async fn preview_direct_chat_continuation(
 #[tauri::command]
 pub async fn create_direct_chat_continuation(
     state: State<'_, DesktopState>,
+    editor: State<'_, super::editor_lifecycle::EditorLifecycle>,
     broker: State<'_, Arc<DirectChatBroker>>,
     request: continuation::CreateRequest,
 ) -> Result<Status> {
+    editor.ensure_saved()?;
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(broker.inner());
     tauri::async_runtime::spawn_blocking(move || {
@@ -1970,3 +2060,50 @@ pub async fn get_direct_chat_skills(
 
 #[path = "direct_chat_evaluation.rs"]
 mod evaluation;
+
+#[tauri::command]
+pub async fn verify_direct_chat_continuation(
+    state: State<'_, DesktopState>,
+    editor: State<'_, super::editor_lifecycle::EditorLifecycle>,
+    broker: State<'_, Arc<DirectChatBroker>>,
+    request: continuation::CreateRequest,
+) -> Result<continuation::Preview> {
+    editor.ensure_saved()?;
+    let runtime = state.startup.runtime()?;
+    let broker = Arc::clone(broker.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        broker.open(&runtime)?.verify_continuation(request)
+    })
+    .await
+    .map_err(|_| {
+        "Verification reply was interrupted. Refresh the same checkpoint; do not repeat inference."
+    })?
+}
+#[tauri::command]
+pub async fn cancel_direct_chat_continuation(
+    state: State<'_, DesktopState>,
+    broker: State<'_, Arc<DirectChatBroker>>,
+    request: continuation::CreateRequest,
+) -> Result<continuation::Preview> {
+    let runtime = state.startup.runtime()?;
+    let broker = Arc::clone(broker.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        broker.open(&runtime)?.cancel_continuation(request)
+    })
+    .await
+    .map_err(|_| "Cancellation reply was interrupted; retry the same cancellation.")?
+}
+#[tauri::command]
+pub async fn set_direct_chat_failover_policy(
+    state: State<'_, DesktopState>,
+    broker: State<'_, Arc<DirectChatBroker>>,
+    request: continuation::PolicyRequest,
+) -> Result<continuation::FailoverPolicy> {
+    let runtime = state.startup.runtime()?;
+    let broker = Arc::clone(broker.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        broker.open(&runtime)?.set_failover_policy(request)
+    })
+    .await
+    .map_err(|_| "Policy reply was interrupted; retry the same command.")?
+}

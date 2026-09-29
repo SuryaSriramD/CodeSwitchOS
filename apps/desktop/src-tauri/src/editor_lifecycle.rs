@@ -85,6 +85,16 @@ impl EditorLifecycle {
         Ok(())
     }
 
+    /// Handoff requires saved buffers even when a previous close was confirmed.
+    pub fn ensure_saved(&self) -> Result<(), String> {
+        let state = self.0.lock().map_err(|_| "Editor state is unavailable")?;
+        if state.dirty {
+            Err("Save all editor buffers before continuing with another provider.".into())
+        } else {
+            Ok(())
+        }
+    }
+
     /// Returns true when the native ExitRequested event must be prevented.
     pub fn should_prevent_exit(&self) -> bool {
         self.0

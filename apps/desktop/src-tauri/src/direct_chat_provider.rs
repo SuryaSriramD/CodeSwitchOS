@@ -127,8 +127,12 @@ impl NativeSession {
     }
 }
 fn observed_setting(value: Option<&Value>) -> Result<Option<String>> {
-    let Some(value) = value.filter(|v| !v.is_null()) else { return Ok(None) };
-    let text = value.as_str().ok_or("Provider returned invalid execution settings")?;
+    let Some(value) = value.filter(|v| !v.is_null()) else {
+        return Ok(None);
+    };
+    let text = value
+        .as_str()
+        .ok_or("Provider returned invalid execution settings")?;
     if text.is_empty() || text.len() > 256 || text.chars().any(char::is_control) {
         return Err("Provider returned invalid execution settings".into());
     }
@@ -217,7 +221,10 @@ impl PendingRequest {
     }
 }
 pub enum Effect {
-    Settings { model: Option<String>, effort: Option<String> },
+    Settings {
+        model: Option<String>,
+        effort: Option<String>,
+    },
     Event(DemoEventKind, String),
     CommandCompleted {
         command: String,
@@ -248,10 +255,33 @@ pub struct ContextUpdate {
     pub manifest_id: Uuid,
     pub text: String,
 }
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum FailureClass {
+    UsageLimit,
+    RateLimit,
+    Overloaded,
+    Authentication,
+    Cancelled,
+    Protocol,
+    Unknown,
+}
+fn classify_codex_failure(value: &Value) -> FailureClass {
+    match value.get("codexErrorInfo").and_then(Value::as_str) {
+        Some("usageLimitExceeded") => FailureClass::UsageLimit,
+        Some("rateLimitExceeded") => FailureClass::RateLimit,
+        Some("serverOverloaded") => FailureClass::Overloaded,
+        Some("unauthorized") => FailureClass::Authentication,
+        _ => FailureClass::Unknown,
+    }
+}
 pub struct Outcome {
     pub completed: bool,
     pub stopped: bool,
     pub settled: bool,
+    pub submitted: bool,
+    pub launched: bool,
+    pub failure_class: Option<FailureClass>,
     pub error: Option<String>,
 }
 struct Frame {
@@ -284,7 +314,10 @@ fn cancel_codex_reply(queue: &mut VecDeque<Frame>, app_id: &str) -> Result<()> {
         .iter()
         .any(|frame| frame.request.as_deref() == Some(app_id) && frame.offset > 0)
     {
-        return Err("Codex resolved a partially delivered answer. Review the turn before continuing.".into());
+        return Err(
+            "Codex resolved a partially delivered answer. Review the turn before continuing."
+                .into(),
+        );
     }
     queue.retain(|frame| frame.request.as_deref() != Some(app_id));
     Ok(())
@@ -295,14 +328,58 @@ fn cancel_codex_reply(queue: &mut VecDeque<Frame>, app_id: &str) -> Result<()> {
 #[cfg(test)]
 #[allow(clippy::too_many_arguments)]
 pub fn run_codex(
-    tools: &Tools, root: &Path, prompt: &str, native: Option<&NativeSession>, stop: &AtomicBool,
-    effect: impl FnMut(Effect) -> Result<()>, replies: impl FnMut() -> Result<Vec<(String, RequestReply)>>,
-    project_tool: impl FnMut(&str, &Value) -> Result<Value>, next_context: impl FnMut() -> Result<Option<ContextUpdate>>,
+    tools: &Tools,
+    root: &Path,
+    prompt: &str,
+    native: Option<&NativeSession>,
+    stop: &AtomicBool,
+    effect: impl FnMut(Effect) -> Result<()>,
+    replies: impl FnMut() -> Result<Vec<(String, RequestReply)>>,
+    project_tool: impl FnMut(&str, &Value) -> Result<Value>,
+    next_context: impl FnMut() -> Result<Option<ContextUpdate>>,
 ) -> Result<Outcome> {
-    run_codex_with_settings(tools, root, prompt, native, &super::models::ModelSettings::default(), stop, effect, replies, project_tool, next_context)
+    run_codex_with_settings(
+        tools,
+        root,
+        prompt,
+        native,
+        &super::models::ModelSettings::default(),
+        stop,
+        effect,
+        replies,
+        project_tool,
+        next_context,
+    )
 }
 #[allow(clippy::too_many_arguments)]
 pub fn run_codex_with_settings(
+    tools: &Tools,
+    root: &Path,
+    prompt: &str,
+    native: Option<&NativeSession>,
+    settings: &super::models::ModelSettings,
+    stop: &AtomicBool,
+    effect: impl FnMut(Effect) -> Result<()>,
+    replies: impl FnMut() -> Result<Vec<(String, RequestReply)>>,
+    project_tool: impl FnMut(&str, &Value) -> Result<Value>,
+    next_context: impl FnMut() -> Result<Option<ContextUpdate>>,
+) -> Result<Outcome> {
+    run_codex_profile(
+        tools,
+        root,
+        prompt,
+        native,
+        settings,
+        stop,
+        effect,
+        replies,
+        project_tool,
+        next_context,
+        ExecutionProfile::default(),
+    )
+}
+#[allow(clippy::too_many_arguments)]
+pub(super) fn run_codex_profile(
     tools: &Tools,
     root: &Path,
     prompt: &str,
@@ -313,9 +390,10 @@ pub fn run_codex_with_settings(
     mut replies: impl FnMut() -> Result<Vec<(String, RequestReply)>>,
     mut project_tool: impl FnMut(&str, &Value) -> Result<Value>,
     mut next_context: impl FnMut() -> Result<Option<ContextUpdate>>,
+    profile: ExecutionProfile,
 ) -> Result<Outcome> {
     let program = tools.codex.clone().ok_or("Codex is unavailable")?;
-    let args = [
+    let mut args = [
         "app-server",
         "--stdio",
         "-c",
@@ -331,7 +409,8 @@ pub fn run_codex_with_settings(
     ]
     .map(OsString::from)
     .to_vec();
-    let spec = command_spec(tools, program, root, args);
+    profile.codex_arguments(&mut args);
+    let spec = profile.command_spec(tools, program, root, args)?;
     let mut runner = NativeRunner::spawn_duplex(&spec).map_err(|_| "Codex could not start")?;
     let mut queue = VecDeque::from([frame(
         json!({"id":1,"method":"initialize","params":{"clientInfo":{"name":"codeswitchos","version":"0.1.0"},"capabilities":{"experimentalApi":true}}}),
@@ -347,6 +426,7 @@ pub fn run_codex_with_settings(
     let mut completed = false;
     let mut stopped = false;
     let mut failed = false;
+    let mut failure_class = None;
     let mut error = None;
     let mut stderr = Vec::new();
     let mut interrupt_at = None;
@@ -510,6 +590,7 @@ pub fn run_codex_with_settings(
                             continue;
                         }
                         if let Some(message) = v.pointer("/error/message").and_then(Value::as_str) {
+                            failure_class = Some(classify_codex_failure(&v["error"]));
                             return Err(safe(message.as_bytes(), MAX_EVENT_TEXT));
                         }
                         match v.get("id").and_then(Value::as_u64) {
@@ -528,16 +609,31 @@ pub fn run_codex_with_settings(
                                 }
                                 account =
                                     account_hash(&json!({"type":a["type"],"email":a["email"]}));
+                                if profile
+                                    .expected_account
+                                    .as_deref()
+                                    .is_some_and(|expected| expected != account)
+                                {
+                                    return Err(
+                                        "The target account changed after handoff verification"
+                                            .into(),
+                                    );
+                                }
                                 if let Some(n) = native {
                                     n.validate(ChatProvider::Codex, root, &account)?;
                                 }
                                 let mut params = json!({"cwd":root,"modelProvider":"openai","approvalPolicy":"on-request","approvalsReviewer":"user","sandbox":"workspace-write","config":{"sandbox_workspace_write.network_access":false}});
-                                if let Some(model) = &settings.model { params["model"] = json!(model); }
-                                if let Some(effort) = &settings.effort { params["config"]["model_reasoning_effort"] = json!(effort); }
+                                profile.codex_thread(&mut params);
+                                if let Some(model) = &settings.model {
+                                    params["model"] = json!(model);
+                                }
+                                if let Some(effort) = &settings.effort {
+                                    params["config"]["model_reasoning_effort"] = json!(effort);
+                                }
                                 if let Some(n) = native {
                                     params["threadId"] = json!(n.id);
                                 } else {
-                                    params["dynamicTools"] = dynamic_tools();
+                                    params["dynamicTools"] = profile.dynamic_tools();
                                 }
                                 queue.push_back(frame(json!({"id":3,"method":if native.is_some(){"thread/resume"}else{"thread/start"},"params":params}), false, None));
                             }
@@ -567,9 +663,18 @@ pub fn run_codex_with_settings(
                                 })?;
                                 thread_id = Some(id.clone());
                                 let mut params = json!({"threadId":id,"cwd":root,"approvalPolicy":"on-request","approvalsReviewer":"user","sandboxPolicy":{"type":"workspaceWrite","writableRoots":[root],"networkAccess":false,"excludeTmpdirEnvVar":false,"excludeSlashTmp":false},"input":[{"type":"text","text":prompt}]});
-                                if let Some(model) = &settings.model { params["model"] = json!(model); }
-                                if let Some(effort) = &settings.effort { params["effort"] = json!(effort); }
-                                queue.push_back(frame(json!({"id":4,"method":"turn/start","params":params}), true, None));
+                                if let Some(model) = &settings.model {
+                                    params["model"] = json!(model);
+                                }
+                                profile.codex_turn(&mut params);
+                                if let Some(effort) = &settings.effort {
+                                    params["effort"] = json!(effort);
+                                }
+                                queue.push_back(frame(
+                                    json!({"id":4,"method":"turn/start","params":params}),
+                                    true,
+                                    None,
+                                ));
                             }
                             Some(4) => {
                                 let id = v
@@ -608,6 +713,9 @@ pub fn run_codex_with_settings(
                                 Err("Unsupported project tool namespace".into())
                             } else {
                                 let mut arguments = p["arguments"].clone();
+                                if !profile.tool_allowed(name) {
+                                    return Err("The provider requested a tool outside the admitted profile".into());
+                                }
                                 if name == "propose_parallel_tasks" {
                                     if let Some(args) = arguments.as_object_mut() {
                                         args.insert(
@@ -639,6 +747,19 @@ pub fn run_codex_with_settings(
                         }
                         if pending.len() >= 64 {
                             return Err("Provider requested too many pending decisions".into());
+                        }
+                        if profile.verifier
+                            || (profile.deny_commands
+                                && method == "item/commandExecution/requestApproval")
+                            || (profile.deny_file_writes
+                                && method == "item/fileChange/requestApproval")
+                        {
+                            queue.push_back(frame(
+                                json!({"id":request_id,"result":{"decision":"decline"}}),
+                                false,
+                                None,
+                            ));
+                            continue;
                         }
                         let kind = match method {
                             "item/commandExecution/requestApproval" => "command",
@@ -836,6 +957,8 @@ pub fn run_codex_with_settings(
                                 Some("interrupted") => stopped = true,
                                 _ => {
                                     failed = true;
+                                    failure_class =
+                                        Some(classify_codex_failure(&p["turn"]["error"]));
                                     error = Some(
                                         p.pointer("/turn/error/message")
                                             .and_then(Value::as_str)
@@ -895,16 +1018,37 @@ pub fn run_codex_with_settings(
         completed,
         stopped,
         settled,
+        submitted,
+        launched: true,
+        failure_class: if completed {
+            None
+        } else if stopped {
+            Some(FailureClass::Cancelled)
+        } else {
+            failure_class.or(Some(if protocol_ok {
+                FailureClass::Unknown
+            } else {
+                FailureClass::Protocol
+            }))
+        },
         error,
     })
 }
 
 #[path = "direct_chat_claude.rs"]
 mod claude;
+pub(super) use claude::run_claude_profile;
 pub use claude::{claude_account, claude_account_with_stop, run_claude_with_settings};
+#[path = "direct_chat_profile.rs"]
+mod execution_profile;
+pub(super) use execution_profile::ExecutionProfile;
 
-
-pub(super) fn command_spec(tools: &Tools, program: PathBuf, root: &Path, args: Vec<OsString>) -> CommandSpec {
+pub(super) fn command_spec(
+    tools: &Tools,
+    program: PathBuf,
+    root: &Path,
+    args: Vec<OsString>,
+) -> CommandSpec {
     let mut spec = CommandSpec {
         program,
         args,
@@ -938,19 +1082,34 @@ mod transport_tests {
     #[test]
     fn resolved_request_discards_only_its_unsent_answer() {
         let mut queue = VecDeque::from([
-            frame(json!({"id":"first","result":{}}), false, Some("first".into())),
-            frame(json!({"id":"cancelled","result":{}}), false, Some("cancelled".into())),
+            frame(
+                json!({"id":"first","result":{}}),
+                false,
+                Some("first".into()),
+            ),
+            frame(
+                json!({"id":"cancelled","result":{}}),
+                false,
+                Some("cancelled".into()),
+            ),
             frame(json!({"id":9,"method":"turn/interrupt"}), false, None),
         ]);
         cancel_codex_reply(&mut queue, "cancelled").unwrap();
         assert_eq!(queue.len(), 2);
         assert_eq!(queue[0].request.as_deref(), Some("first"));
-        assert_eq!(serde_json::from_slice::<Value>(&queue[1].bytes).unwrap()["method"], "turn/interrupt");
+        assert_eq!(
+            serde_json::from_slice::<Value>(&queue[1].bytes).unwrap()["method"],
+            "turn/interrupt"
+        );
     }
 
     #[test]
     fn resolving_a_partly_written_answer_retains_the_uncertain_frame() {
-        let mut answer = frame(json!({"id":"cancelled","result":{"decision":"accept"}}), false, Some("cancelled".into()));
+        let mut answer = frame(
+            json!({"id":"cancelled","result":{"decision":"accept"}}),
+            false,
+            Some("cancelled".into()),
+        );
         answer.offset = 7;
         let mut queue = VecDeque::from([answer]);
         assert!(cancel_codex_reply(&mut queue, "cancelled").is_err());
@@ -974,13 +1133,28 @@ mod transport_tests {
             project.path(),
             vec!["-c".into(), "import pathlib,tempfile; f=tempfile.TemporaryFile(); f.write(b'build cache'); f.seek(0); assert f.read()==b'build cache'; print(pathlib.Path(tempfile.gettempdir()).resolve())".into()],
         );
-        assert!(!spec.environment.contains_key(std::ffi::OsStr::new("OPENAI_API_KEY")));
-        assert!(!spec.environment.contains_key(std::ffi::OsStr::new("ANTHROPIC_API_KEY")));
-        let output = NativeRunner::spawn(&spec).unwrap().wait(Duration::from_secs(5)).unwrap();
-        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.output.stderr));
+        assert!(!spec
+            .environment
+            .contains_key(std::ffi::OsStr::new("OPENAI_API_KEY")));
+        assert!(!spec
+            .environment
+            .contains_key(std::ffi::OsStr::new("ANTHROPIC_API_KEY")));
+        let output = NativeRunner::spawn(&spec)
+            .unwrap()
+            .wait(Duration::from_secs(5))
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.output.stderr)
+        );
         assert_eq!(
             String::from_utf8(output.output.stdout).unwrap().trim(),
-            std::env::temp_dir().canonicalize().unwrap().to_str().unwrap()
+            std::env::temp_dir()
+                .canonicalize()
+                .unwrap()
+                .to_str()
+                .unwrap()
         );
     }
 }

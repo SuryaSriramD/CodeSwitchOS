@@ -5,7 +5,11 @@ pub fn claude_account(tools: &Tools, program: &Path) -> Result<String> {
     claude_account_with_stop(tools, program, &AtomicBool::new(false))
 }
 
-pub fn claude_account_with_stop(tools: &Tools, program: &Path, stop: &AtomicBool) -> Result<String> {
+pub fn claude_account_with_stop(
+    tools: &Tools,
+    program: &Path,
+    stop: &AtomicBool,
+) -> Result<String> {
     let output = super::super::run_child(
         tools,
         program,
@@ -89,6 +93,7 @@ fn questions(input: &Value) -> Result<Vec<InputQuestion>> {
 #[derive(Default)]
 struct ClaudeMcp {
     calls: BTreeMap<String, (Value, Value)>,
+    profile: ExecutionProfile,
 }
 impl ClaudeMcp {
     fn handle(
@@ -170,7 +175,7 @@ impl ClaudeMcp {
             }
             "ping" => json!({}),
             "tools/list" => {
-                let mut definitions = dynamic_tools();
+                let mut definitions = self.profile.dynamic_tools();
                 for definition in definitions
                     .as_array_mut()
                     .ok_or("Invalid native tool catalog")?
@@ -187,13 +192,7 @@ impl ClaudeMcp {
                 let mut arguments = message["params"]["arguments"].clone();
                 let result = if !active {
                     Err("Native project tools require an active user turn".into())
-                } else if ![
-                    "read_project_activity",
-                    "read_context",
-                    "propose_parallel_tasks",
-                ]
-                .contains(&name)
-                {
+                } else if !self.profile.tool_allowed(name) {
                     Err("Unknown native project tool".into())
                 } else if !arguments.is_object() {
                     Err("Native project arguments must be an object".into())
@@ -232,11 +231,26 @@ impl ClaudeMcp {
 #[cfg(test)]
 #[allow(clippy::too_many_arguments)]
 pub fn run_claude(
-    tools: &Tools, root: &Path, prompt: &str, native: Option<&NativeSession>, stop: &AtomicBool,
-    effect: impl FnMut(Effect) -> Result<()>, replies: impl FnMut() -> Result<Vec<(String, RequestReply)>>,
+    tools: &Tools,
+    root: &Path,
+    prompt: &str,
+    native: Option<&NativeSession>,
+    stop: &AtomicBool,
+    effect: impl FnMut(Effect) -> Result<()>,
+    replies: impl FnMut() -> Result<Vec<(String, RequestReply)>>,
     project_tool: impl FnMut(&str, &Value) -> Result<Value>,
 ) -> Result<Outcome> {
-    run_claude_with_settings(tools, root, prompt, native, &super::super::models::ModelSettings::default(), stop, effect, replies, project_tool)
+    run_claude_with_settings(
+        tools,
+        root,
+        prompt,
+        native,
+        &super::super::models::ModelSettings::default(),
+        stop,
+        effect,
+        replies,
+        project_tool,
+    )
 }
 #[allow(clippy::too_many_arguments)]
 pub fn run_claude_with_settings(
@@ -246,14 +260,47 @@ pub fn run_claude_with_settings(
     native: Option<&NativeSession>,
     settings: &super::super::models::ModelSettings,
     stop: &AtomicBool,
+    effect: impl FnMut(Effect) -> Result<()>,
+    replies: impl FnMut() -> Result<Vec<(String, RequestReply)>>,
+    project_tool: impl FnMut(&str, &Value) -> Result<Value>,
+) -> Result<Outcome> {
+    run_claude_profile(
+        tools,
+        root,
+        prompt,
+        native,
+        settings,
+        stop,
+        effect,
+        replies,
+        project_tool,
+        ExecutionProfile::default(),
+    )
+}
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn run_claude_profile(
+    tools: &Tools,
+    root: &Path,
+    prompt: &str,
+    native: Option<&NativeSession>,
+    settings: &super::super::models::ModelSettings,
+    stop: &AtomicBool,
     mut effect: impl FnMut(Effect) -> Result<()>,
     mut replies: impl FnMut() -> Result<Vec<(String, RequestReply)>>,
     mut project_tool: impl FnMut(&str, &Value) -> Result<Value>,
+    profile: ExecutionProfile,
 ) -> Result<Outcome> {
     let program = ChatProvider::Claude
         .program(tools)
         .ok_or("Claude Code is unavailable")?;
     let account = claude_account(tools, &program)?;
+    if profile
+        .expected_account
+        .as_deref()
+        .is_some_and(|expected| expected != account)
+    {
+        return Err("The target account changed after handoff verification".into());
+    }
     if let Some(session) = native {
         session.validate(ChatProvider::Claude, root, &account)?;
     }
@@ -302,9 +349,14 @@ pub fn run_claude_with_settings(
     ]
     .map(OsString::from)
     .to_vec();
-    if let Some(model) = &settings.model { args.extend(["--model".into(), model.into()]); }
-    if let Some(effort) = &settings.effort { args.extend(["--effort".into(), effort.into()]); }
-    let mut runner = NativeRunner::spawn_duplex(&command_spec(tools, program, root, args))
+    if let Some(model) = &settings.model {
+        args.extend(["--model".into(), model.into()]);
+    }
+    if let Some(effort) = &settings.effort {
+        args.extend(["--effort".into(), effort.into()]);
+    }
+    profile.claude_arguments(&mut args);
+    let mut runner = NativeRunner::spawn_duplex(&profile.command_spec(tools, program, root, args)?)
         .map_err(|_| "Claude could not start")?;
     let mut queue = VecDeque::from([frame(
         json!({"type":"control_request","request_id":init_id,"request":{"subtype":"initialize","hooks":null}}),
@@ -312,7 +364,10 @@ pub fn run_claude_with_settings(
         None,
     )]);
     let mut decoder = JsonLineDecoder::default();
-    let mut mcp = ClaudeMcp::default();
+    let mut mcp = ClaudeMcp {
+        profile: profile.clone(),
+        ..ClaudeMcp::default()
+    };
     let mcp_namespace = format!("{id}:{input_id}");
     let mut pending = BTreeMap::<String, ClaudeRequest>::new();
     let mut tool_uses = BTreeMap::<String, (String, String)>::new();
@@ -471,7 +526,10 @@ pub fn run_claude_with_settings(
                                 )?
                                 .with_model(value["model"].as_str())?,
                             ))?;
-                            effect(Effect::Settings { model: observed_setting(value.get("model"))?, effort: observed_setting(value.get("effort"))? })?;
+                            effect(Effect::Settings {
+                                model: observed_setting(value.get("model"))?,
+                                effort: observed_setting(value.get("effort"))?,
+                            })?;
                             observed_session = true;
                         }
                         Some("user") => {
@@ -499,8 +557,27 @@ pub fn run_claude_with_settings(
                                             }
                                             if let Some((name, path)) = tool_uses.remove(tool_id) {
                                                 if name == "Bash" {
-                                                    let output = block["content"].as_str().map(str::to_owned).unwrap_or_else(|| block["content"].to_string());
-                                                    effect(Effect::CommandCompleted { command: path.clone(), output: safe(output.as_bytes(), MAX_EVENT_TEXT), exit_code: block.get("exit_code").and_then(Value::as_i64).or_else(|| block.get("exitCode").and_then(Value::as_i64)) })?;
+                                                    let output = block["content"]
+                                                        .as_str()
+                                                        .map(str::to_owned)
+                                                        .unwrap_or_else(|| {
+                                                            block["content"].to_string()
+                                                        });
+                                                    effect(Effect::CommandCompleted {
+                                                        command: path.clone(),
+                                                        output: safe(
+                                                            output.as_bytes(),
+                                                            MAX_EVENT_TEXT,
+                                                        ),
+                                                        exit_code: block
+                                                            .get("exit_code")
+                                                            .and_then(Value::as_i64)
+                                                            .or_else(|| {
+                                                                block
+                                                                    .get("exitCode")
+                                                                    .and_then(Value::as_i64)
+                                                            }),
+                                                    })?;
                                                 }
                                                 if block["is_error"] != true
                                                     && ["Edit", "Write"].contains(&name.as_str())
@@ -659,6 +736,13 @@ pub fn run_claude_with_settings(
                             {
                                 return Err("Claude tool details exceed the review limit".into());
                             }
+                            if profile.verifier
+                                || (profile.deny_commands && name == "Bash")
+                                || (profile.deny_file_writes && matches!(name, "Edit" | "Write"))
+                            {
+                                queue.push_back(frame(permission_response(wire_id,json!({"behavior":"deny","message":"Denied by the retained native execution profile."})),false,None));
+                                continue;
+                            }
                             let (kind, text, questions) = match name {
                                 "AskUserQuestion" => (
                                     "questions",
@@ -811,6 +895,19 @@ pub fn run_claude_with_settings(
         completed: completed && observed_session && acknowledged,
         stopped,
         settled,
+        submitted,
+        launched: true,
+        failure_class: if completed {
+            None
+        } else if stopped {
+            Some(FailureClass::Cancelled)
+        } else {
+            Some(if protocol_ok {
+                FailureClass::Unknown
+            } else {
+                FailureClass::Protocol
+            })
+        },
         error,
     })
 }
@@ -856,21 +953,44 @@ mod tests {
     #[test]
     fn selected_settings_reach_claude_launch_and_resume_without_fabricated_observation() {
         let f = Fixture::new("simple");
-        let settings = super::super::super::models::ModelSettings { model:Some("fixture-claude".into()), effort:Some("high".into()) };
+        let settings = super::super::super::models::ModelSettings {
+            model: Some("fixture-claude".into()),
+            effort: Some("high".into()),
+        };
         let mut session = None;
         for resume in [false, true] {
             let prior = session.clone();
             let mut observed = None;
-            let outcome = run_claude_with_settings(&f.tools, &f.root, "Fixture message", prior.as_ref(), &settings, &AtomicBool::new(false), |effect| {
-                match effect { Effect::Session(value) => session = Some(value), Effect::Settings {model, effort} => observed = Some((model, effort)), _=>{} }
-                Ok(())
-            }, || Ok(vec![]), |_,_| Ok(json!({}))).unwrap();
+            let outcome = run_claude_with_settings(
+                &f.tools,
+                &f.root,
+                "Fixture message",
+                prior.as_ref(),
+                &settings,
+                &AtomicBool::new(false),
+                |effect| {
+                    match effect {
+                        Effect::Session(value) => session = Some(value),
+                        Effect::Settings { model, effort } => observed = Some((model, effort)),
+                        _ => {}
+                    }
+                    Ok(())
+                },
+                || Ok(vec![]),
+                |_, _| Ok(json!({})),
+            )
+            .unwrap();
             assert!(outcome.completed, "{:?}", outcome.error);
-            let args:Vec<String> = serde_json::from_slice(&fs::read(f.root.join("launch-args.json")).unwrap()).unwrap();
+            let args: Vec<String> =
+                serde_json::from_slice(&fs::read(f.root.join("launch-args.json")).unwrap())
+                    .unwrap();
             assert!(args.windows(2).any(|a| a == ["--model", "fixture-claude"]));
             assert!(args.windows(2).any(|a| a == ["--effort", "high"]));
             assert_eq!(args.iter().any(|a| a == "--resume"), resume);
-            assert_eq!(observed, Some((Some("fixture-claude".into()),Some("high".into()))));
+            assert_eq!(
+                observed,
+                Some((Some("fixture-claude".into()), Some("high".into())))
+            );
         }
     }
     const CLI: &str = r#"
@@ -1164,6 +1284,9 @@ send({'type':'result','session_id':sid,'subtype':'success','is_error':False,'usa
     #[test]
     #[ignore = "Uses the signed-in Claude subscription in a disposable local project"]
     fn installed_claude_edits_checks_resumes_and_stops() {
+        if std::env::var("CODESWITCH_VERIFY_LIVE_CLAUDE").as_deref() != Ok("1") {
+            return;
+        }
         let fixture = tempfile::tempdir().unwrap();
         let root = fixture.path().canonicalize().unwrap();
         let tools = Tools {

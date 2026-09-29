@@ -1,7 +1,33 @@
-//! Explicit cross-provider continuation: reviewed reference text in a new native
-//! session. A provider's internal session identity never crosses this boundary.
+//! Versioned, immutable cross-provider checkpoints and native activation gates.
+//! A model report is never writer authority or proof of descendant settlement.
 use super::*;
+use codeswitch_orchestrator::working_copy::WorkingCopyBinding;
+use codeswitch_storage::BlobRef;
+use codeswitch_workspace::source_control::{GitEngine, ScmLayer};
+use codeswitch_workspace::{agent_copy::capture_baseline, Snapshot, SnapshotLimits};
 use sha2::{Digest, Sha256};
+
+const MAX_HANDOFFS: usize = 32;
+const MAX_RECEIPTS: usize = 128;
+fn limits() -> SnapshotLimits {
+    SnapshotLimits {
+        max_file_bytes: 8 * 1024 * 1024,
+        max_total_bytes: 48 * 1024 * 1024,
+        max_files: 20_000,
+    }
+}
+fn hash(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+fn core_error(message: impl ToString) -> codeswitch_orchestrator::Error {
+    codeswitch_orchestrator::Error::InvalidState(message.to_string())
+}
+#[derive(Clone, Debug, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DenialPolicy {
+    pub commands: bool,
+    pub file_writes: bool,
+}
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ContinuationCheckpoint {
@@ -13,6 +39,16 @@ pub struct ContinuationCheckpoint {
     pub content: String,
     pub digest: String,
     pub omitted_turns: usize,
+    #[serde(default)]
+    pub schema_version: u32,
+    #[serde(default)]
+    pub handoff_id: Option<String>,
+    #[serde(default)]
+    pub denials: DenialPolicy,
+    #[serde(default)]
+    pub verified_account: Option<String>,
+    #[serde(default)]
+    pub verified_runtime: Option<String>,
 }
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -30,6 +66,24 @@ pub struct CreateRequest {
     pub digest: String,
     pub command_id: String,
 }
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum VerificationState {
+    Required,
+    Running,
+    Verified,
+    Disagreed,
+    Cancelled,
+    Unavailable,
+    RecoveryRequired,
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Verification {
+    pub state: VerificationState,
+    pub reason: Option<String>,
+    pub command_id: Option<String>,
+}
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Preview {
@@ -40,133 +94,691 @@ pub struct Preview {
     pub digest: String,
     pub omitted_turns: usize,
     pub working_copy_id: String,
+    pub schema_version: u32,
+    pub handoff_id: Option<String>,
+    pub verification: Verification,
+    pub omissions: Vec<String>,
+    pub blocked_reasons: Vec<String>,
 }
-fn make_preview(source: &Conversation, target: ChatProvider) -> Result<Preview> {
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum SettlementScope {
+    NoSubmission,
+    ProcessGroupOnly,
+    ContainedEffects,
+    Unknown,
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SourceSettlement {
+    pub scope: SettlementScope,
+    pub launched: bool,
+    pub submitted: bool,
+    pub failure_class: Option<provider::FailureClass>,
+    pub settled: bool,
+    pub run_id: String,
+    pub working_copy: WorkingCopyBinding,
+}
+impl SourceSettlement {
+    pub(super) fn from_outcome(
+        outcome: &Result<provider::Outcome>,
+        writer: &DirectChatWriter,
+    ) -> Self {
+        let settled = outcome.as_ref().is_ok_and(|v| v.settled) && writer.verify().is_ok();
+        let scope = match outcome {
+            Ok(v) if settled && !v.launched && !v.submitted => SettlementScope::NoSubmission,
+            Ok(_) if settled => SettlementScope::ProcessGroupOnly,
+            _ => SettlementScope::Unknown,
+        };
+        Self {
+            scope,
+            launched: outcome.as_ref().map_or(true, |v| v.launched),
+            submitted: outcome.as_ref().map_or(true, |v| v.submitted),
+            settled,
+            failure_class: outcome.as_ref().ok().and_then(|v| v.failure_class.clone()),
+            run_id: writer.run_id.to_string(),
+            working_copy: writer.working_copy.clone(),
+        }
+    }
+    fn allows_handoff(&self) -> bool {
+        self.settled
+            && (!matches!(self.scope, SettlementScope::NoSubmission)
+                || (!self.launched && !self.submitted))
+            && matches!(
+                self.scope,
+                SettlementScope::NoSubmission | SettlementScope::ContainedEffects
+            )
+    }
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(super) struct HandoffRecord {
+    id: String,
+    project_id: String,
+    source_id: String,
+    source_provider: ChatProvider,
+    source_updated_at: u64,
+    source_digest: String,
+    target_provider: ChatProvider,
+    binding: WorkingCopyBinding,
+    snapshot: BlobRef,
+    repository_id: String,
+    state_token: String,
+    content: String,
+    digest: String,
+    omitted_turns: usize,
+    verification: Verification,
+    omissions: Vec<String>,
+    blocked_reasons: Vec<String>,
+    denials: DenialPolicy,
+    source_settlement: Option<SourceSettlement>,
+    target_identity: Option<NativeSession>,
+    commands: BTreeMap<String, String>,
+    activated_conversation: Option<String>,
+}
+impl HandoffRecord {
+    fn preview(&self) -> Preview {
+        Preview {
+            source_conversation_id: self.source_id.clone(),
+            source_provider: self.source_provider,
+            target_provider: self.target_provider,
+            content: self.content.clone(),
+            digest: self.digest.clone(),
+            omitted_turns: self.omitted_turns,
+            working_copy_id: self.binding.working_copy_id.clone(),
+            schema_version: 2,
+            handoff_id: Some(self.id.clone()),
+            verification: self.verification.clone(),
+            omissions: self.omissions.clone(),
+            blocked_reasons: self.blocked_reasons.clone(),
+        }
+    }
+    fn matches(&self, request: &CreateRequest) -> bool {
+        self.project_id == request.project_id
+            && self.source_id == request.conversation_id
+            && self.target_provider == request.target_provider
+            && self.digest == request.digest
+    }
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct FailoverPolicy {
+    pub enabled: bool,
+    pub revision: u64,
+    pub max_automatic_attempts: u8,
+}
+impl Default for FailoverPolicy {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            revision: 0,
+            max_automatic_attempts: 1,
+        }
+    }
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(super) struct PolicyRecord {
+    pub policy: FailoverPolicy,
+    receipts: BTreeMap<String, PolicyReceipt>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct PolicyReceipt {
+    enabled: bool,
+    expected_revision: u64,
+    result: FailoverPolicy,
+}
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PolicyRequest {
+    pub project_id: String,
+    pub command_id: String,
+    pub enabled: bool,
+    pub expected_revision: u64,
+}
+pub(super) fn recover_interrupted(journal: &mut Journal) -> bool {
+    let mut changed = false;
+    for record in journal.handoffs.values_mut() {
+        if record.verification.state == VerificationState::Running {
+            record.verification.state = VerificationState::RecoveryRequired;
+            record.verification.reason = Some(
+                "Verification was interrupted. Its inference and process state were not replayed."
+                    .into(),
+            );
+            changed = true;
+        }
+    }
+    changed
+}
+fn reference(source: &Conversation, target: ChatProvider) -> Result<(String, usize)> {
     if source.provider == target {
-        return Err(
-            "This provider already owns the native session. Continue in the current conversation."
-                .into(),
-        );
+        return Err("Continue in this provider's existing native session.".into());
     }
     if (source.turns.is_empty() && source.legacy_history.is_none())
         || source.turns.iter().any(|t| t.phase.active())
     {
-        return Err(
-            "Wait for or stop the current response before preparing a continuation.".into(),
-        );
+        return Err("Finish or stop the source response before preparing a handoff.".into());
     }
     let omitted = source.turns.len().saturating_sub(6);
-    let turns=source.turns.iter().skip(omitted).map(|t|serde_json::json!({
-        "id":t.id,"outcome":t.phase,"userRequestExcerpt":safe(t.prompt.as_bytes(),3000),
-        "assistantReportExcerpts":t.events.iter().filter(|e|e.kind==DemoEventKind::Message).rev().take(2).map(|e|safe(e.text.as_bytes(),2500)).collect::<Vec<_>>(),
-        "observedActivityExcerpts":t.events.iter().filter(|e|e.kind!=DemoEventKind::Message).rev().take(3).map(|e|serde_json::json!({"kind":e.kind,"text":safe(e.text.as_bytes(),1000)})).collect::<Vec<_>>(),
-        "error":t.error
-    })).collect::<Vec<_>>();
-    let content=serde_json::to_string_pretty(&serde_json::json!({
-        "sourceConversationId":source.id,"sourceProvider":source.provider,"sourceUpdatedAt":source.updated_at,
-        "workingCopy":source.working_copy,"importedHistoryReference":source.legacy_history,"omittedOlderTurns":omitted,"excerptLimits":"Last six turns, user requests up to 3000 bytes, last two assistant reports up to 2500 bytes each, last three native activity events up to 1000 bytes each. Excerpts are reference data; model reports are not proof of checks. Inspect current project files and shared context before acting.","turns":turns
-    })).map_err(|e|e.to_string())?;
-    if content.len() > 96 * 1024 {
-        return Err("The continuation exceeds the review limit. Start a new conversation with a shorter explicit summary.".into());
-    }
-    let digest = format!("{:x}", Sha256::digest(format!("{target:?}:{content}")));
-    Ok(Preview {
-        source_conversation_id: source.id.clone(),
-        source_provider: source.provider,
-        target_provider: target,
-        content,
-        digest,
-        omitted_turns: omitted,
-        working_copy_id: source
-            .working_copy
-            .as_ref()
-            .map_or("original", |c| c.working_copy_id.as_str())
-            .into(),
+    let turns=source.turns.iter().skip(omitted).map(|t|serde_json::json!({"id":t.id,"outcome":t.phase,"request":safe(t.prompt.as_bytes(),3000),"assistantReports":t.events.iter().filter(|e|e.kind==DemoEventKind::Message).rev().take(2).map(|e|safe(e.text.as_bytes(),2500)).collect::<Vec<_>>(),"observedCommands":t.events.iter().filter(|e|e.kind==DemoEventKind::Command).map(|e|safe(e.text.as_bytes(),4000)).collect::<Vec<_>>(),"error":t.error})).collect::<Vec<_>>();
+    Ok((serde_json::to_string(&serde_json::json!({"source":source.id,"sourceUpdatedAt":source.updated_at,"provider":source.provider,"workingCopy":source.working_copy,"importedReference":source.legacy_history,"omittedOlderTurns":omitted,"turns":turns})).map_err(|e|e.to_string())?,omitted))
+}
+fn credential_path(path: &str) -> bool {
+    path.split('/').any(|part| {
+        matches!(
+            part,
+            ".env" | ".credentials.json" | "auth.json" | "id_rsa" | "id_ed25519"
+        ) || part.ends_with(".pem")
+            || part.ends_with(".p12")
+            || part.ends_with(".key")
+            || (part.starts_with(".env.")
+                && !matches!(part, ".env.example" | ".env.sample" | ".env.template"))
     })
+}
+fn denial_policy(source: &Conversation) -> DenialPolicy {
+    let mut policy = source
+        .checkpoint
+        .as_ref()
+        .map(|p| p.denials.clone())
+        .unwrap_or_default();
+    for request in source.turns.iter().flat_map(|turn| &turn.requests) {
+        if matches!(
+            request.response,
+            Some(RequestReply::Approval {
+                decision: provider::ApprovalDecision::Decline
+            })
+        ) {
+            policy.commands |= request.kind == "command";
+            policy.file_writes |= request.kind == "file";
+        }
+    }
+    policy
 }
 impl ChatService {
     pub(super) fn continuation_preview(&self, request: PreviewRequest) -> Result<Preview> {
-        uuid(&request.conversation_id)?;
-        self.project(&request.project_id, true)?;
-        let inner = self
-            .inner
-            .lock()
-            .map_err(|_| "Conversation history is unavailable")?;
-        let source = inner
-            .journal
-            .conversations
-            .iter()
-            .find(|c| c.id == request.conversation_id && c.project_id == request.project_id)
-            .ok_or("Source conversation is not in this project")?;
-        make_preview(source, request.target_provider)
-    }
-    pub(super) fn create_continuation(&self, request: CreateRequest) -> Result<Status> {
-        uuid(&request.command_id)?;
         uuid(&request.project_id)?;
         uuid(&request.conversation_id)?;
-        let lookup = |inner: &Inner| -> Result<Option<Status>> {
-            if let Some(c) = inner.journal.conversations.iter().find(|c| {
-                c.checkpoint
-                    .as_ref()
-                    .is_some_and(|p| p.command_id == request.command_id)
-            }) {
-                let p = c.checkpoint.as_ref().expect("matched checkpoint");
-                if c.project_id != request.project_id
-                    || p.source_conversation_id != request.conversation_id
-                    || p.target_provider != request.target_provider
-                    || p.digest != request.digest
-                {
-                    return Err(
-                        "This continuation receipt names a different reviewed checkpoint.".into(),
-                    );
-                }
-                return snapshot(
-                    inner,
-                    &StatusRequest {
-                        project_id: request.project_id.clone(),
-                        conversation_id: Some(c.id.clone()),
-                        command_id: None,
-                        provider: request.target_provider,
-                    },
-                )
-                .map(Some);
-            }
-            Ok(None)
-        };
-        if let Some(saved) = lookup(
-            &*self
+        self.project(&request.project_id, true)?;
+        let (source, settlement, existing) = {
+            let inner = self
                 .inner
                 .lock()
-                .map_err(|_| "Conversation history is unavailable")?,
-        )? {
-            return Ok(saved);
+                .map_err(|_| "Conversation history is unavailable")?;
+            let source = inner
+                .journal
+                .conversations
+                .iter()
+                .find(|c| c.id == request.conversation_id && c.project_id == request.project_id)
+                .cloned()
+                .ok_or("Source conversation is not in this project")?;
+            let settlement = source
+                .turns
+                .last()
+                .and_then(|t| inner.journal.source_settlements.get(&t.id))
+                .cloned();
+            let existing = inner
+                .journal
+                .handoffs
+                .values()
+                .filter(|r| {
+                    r.source_id == source.id
+                        && r.project_id == request.project_id
+                        && r.target_provider == request.target_provider
+                })
+                .cloned()
+                .collect::<Vec<_>>();
+            (source, settlement, existing)
+        };
+        let (context, omitted) = reference(&source, request.target_provider)?;
+        let source_digest = hash(context.as_bytes());
+        for record in existing {
+            if record.source_digest == source_digest && self.check_handoff_snapshot(&record).is_ok()
+            {
+                return Ok(record.preview());
+            }
         }
-        self.project(&request.project_id, true)?;
-        self.inspect(request.target_provider, true)?;
+        let binding = match &source.working_copy {
+            Some(binding) => binding.clone(),
+            None => {
+                self.backend
+                    .service
+                    .resolve_working_copy(
+                        &self.backend.session,
+                        uuid(&request.project_id)?,
+                        "original",
+                    )
+                    .map_err(|e| e.to_string())?
+                    .binding
+            }
+        };
+        let captured=self.backend.service.with_settled_working_copy(&self.backend.session,&binding,|root|{
+            let baseline=capture_baseline(root,limits()).map_err(core_error)?;let engine=GitEngine::discover().map_err(core_error)?;let repo=engine.open(root).map_err(core_error)?;let status=engine.status(&repo).map_err(core_error)?;
+            if status.entries.len()>128 {return Err(core_error("The checkpoint has more than 128 changed paths. Reduce the handoff scope."));}
+            let mut diffs=Vec::new();let mut bytes=0usize;
+            for entry in &status.entries {for layer in [ScmLayer::Staged,ScmLayer::Working] {let diff=engine.diff(&repo,&status.state_token,&entry.path,layer).map_err(core_error)?;bytes+=diff.patch.len();if bytes>48*1024||diff.truncated {return Err(core_error("The complete changed-file diff exceeds the handoff review bound. No partial checkpoint was accepted."));}diffs.push(serde_json::json!({"path":diff.path,"layer":diff.layer,"patch":diff.patch,"binary":diff.binary}));}}
+            let manifest=baseline.snapshot().file_paths().map(str::to_owned).collect::<Vec<_>>();for path in baseline.snapshot().file_paths() {
+                if credential_path(path) { return Err(core_error("The snapshot includes a credential file. Exclude sensitive content before preparing a handoff.")); }
+                codeswitch_storage::screen_bytes(baseline.snapshot().file_contents(path).unwrap_or_default()).map_err(|_|core_error("Known credential content was detected in the captured repository; no checkpoint was exposed."))?;
+            }
+            let mut archive=Vec::new();baseline.snapshot().write_archive(&mut archive).map_err(core_error)?;baseline.verify_source().map_err(core_error)?;
+            Ok((archive,baseline.repository_id().to_owned(),baseline.source_state_token().to_owned(),serde_json::json!({"head":status.head,"branch":status.branch,"changedFiles":status.entries,"diffs":diffs,"files":manifest,"snapshotDigest":baseline.snapshot().capture_digest().map_err(core_error)?})))
+        }).map_err(|e|e.to_string())?;
+        let snapshot = self
+            .backend
+            .blobs
+            .put(&captured.0)
+            .map_err(|e| e.to_string())?;
+        let denials = denial_policy(&source);
+        let omissions=vec!["Ignored untracked files and unsaved editor buffers are not captured; unsaved buffers must be saved before handoff.".into(),format!("Older conversation turns omitted: {omitted}. Assistant statements are reports, not check evidence."),"Observed command receipts are historical and not recertified against this fresh snapshot; unavailable exit codes remain unavailable. Re-run approved checks when freshness is required.".into()];
+        let mut blocked = Vec::new();
+        if !settlement
+            .as_ref()
+            .is_some_and(|s| s.allows_handoff() && s.working_copy == binding)
+        {
+            blocked.push("The original run has no complete containment/descendant-settlement receipt. Process-group cleanup or a stopped label cannot authorize handoff.".into());
+        }
+        let content=serde_json::to_string_pretty(&serde_json::json!({"schemaVersion":2,"reference":serde_json::from_str::<serde_json::Value>(&context).map_err(|e|e.to_string())?,"repository":captured.3,"denials":denials,"sourceSettlement":settlement,"omissions":omissions,"targetProvider":request.target_provider,"targetRuntime":request.target_provider.version()})).map_err(|e|e.to_string())?;
+        if content.len() > 96 * 1024 {
+            return Err("The complete checkpoint exceeds its 96 KiB review bound. No partial handoff was saved.".into());
+        }
+        let digest = hash(content.as_bytes());
+        let record = HandoffRecord {
+            id: Uuid::new_v4().to_string(),
+            project_id: request.project_id,
+            source_id: source.id,
+            source_provider: source.provider,
+            source_updated_at: source.updated_at,
+            source_digest,
+            target_provider: request.target_provider,
+            binding,
+            snapshot,
+            repository_id: captured.1,
+            state_token: captured.2,
+            content,
+            digest,
+            omitted_turns: omitted,
+            verification: Verification {
+                state: VerificationState::Required,
+                reason: None,
+                command_id: None,
+            },
+            omissions,
+            blocked_reasons: blocked,
+            denials,
+            source_settlement: settlement,
+            target_identity: None,
+            commands: BTreeMap::new(),
+            activated_conversation: None,
+        };
+        let preview = record.preview();
         let mut inner = self
             .inner
             .lock()
             .map_err(|_| "Conversation history is unavailable")?;
-        if let Some(saved) = lookup(&inner)? {
-            return Ok(saved);
-        }
-        if inner.storage_failed || self.lifecycle.closing.load(Ordering::Acquire) {
-            return Err("Conversation storage is unavailable or the app is closing.".into());
-        }
-        if inner.journal.conversations.len() >= 128 {
-            return Err("Conversation storage is full for this preview.".into());
+        if inner.journal.handoffs.len() >= MAX_HANDOFFS {
+            return Err(
+                "Retained handoff history reached its limit. Original records were preserved."
+                    .into(),
+            );
         }
         let source = inner
             .journal
             .conversations
             .iter()
-            .find(|c| c.id == request.conversation_id && c.project_id == request.project_id)
-            .ok_or("Source conversation is not in this project")?;
-        let preview = make_preview(source, request.target_provider)?;
-        if request.digest != preview.digest {
+            .find(|c| c.id == record.source_id && c.project_id == record.project_id)
+            .ok_or("Source conversation is unavailable")?;
+        if hash(reference(source, record.target_provider)?.0.as_bytes()) != record.source_digest {
+            return Err("The source changed during capture. Prepare a fresh checkpoint.".into());
+        }
+        inner.journal.handoffs.insert(record.id.clone(), record);
+        self.save(&mut inner)?;
+        Ok(preview)
+    }
+    fn read_handoff_snapshot(&self, record: &HandoffRecord) -> Result<Snapshot> {
+        let bytes = self
+            .backend
+            .blobs
+            .get(&record.snapshot)
+            .map_err(|e| e.to_string())?;
+        Snapshot::read_archive(&mut bytes.as_slice(), limits()).map_err(|e| e.to_string())
+    }
+    fn check_handoff_snapshot(&self, record: &HandoffRecord) -> Result<()> {
+        let snapshot = self.read_handoff_snapshot(record)?;
+        self.backend.service.with_settled_working_copy(&self.backend.session,&record.binding,|root|{
+            let engine=GitEngine::discover().map_err(core_error)?;let repo=engine.open(root).map_err(core_error)?;
+            if repo.id()!=record.repository_id||engine.status(&repo).map_err(core_error)?.state_token!=record.state_token||!snapshot.verify_source().map_err(core_error)?.is_clean(){return Err(core_error("Repository files, HEAD, index or copy identity changed. Review a fresh checkpoint."));}Ok(())
+        }).map_err(|e|e.to_string())
+    }
+    fn handoff_request(&self, request: &CreateRequest) -> Result<HandoffRecord> {
+        uuid(&request.project_id)?;
+        uuid(&request.conversation_id)?;
+        uuid(&request.command_id)?;
+        if request.digest.len() != 64 {
+            return Err("Invalid checkpoint digest".into());
+        }
+        let inner = self
+            .inner
+            .lock()
+            .map_err(|_| "Conversation history is unavailable")?;
+        if inner
+            .journal
+            .handoffs
+            .values()
+            .any(|r| r.commands.contains_key(&request.command_id) && !r.matches(request))
+        {
+            return Err("This command identity names another checkpoint.".into());
+        }
+        inner
+            .journal
+            .handoffs
+            .values()
+            .find(|r| r.matches(request))
+            .cloned()
+            .ok_or("Review a fresh version 2 checkpoint before continuing".into())
+    }
+    pub(super) fn verify_continuation(self: &Arc<Self>, request: CreateRequest) -> Result<Preview> {
+        let record = self.handoff_request(&request)?;
+        if let Some(kind) = record.commands.get(&request.command_id) {
+            if kind != "verify" {
+                return Err("This command was used for a different handoff action.".into());
+            }
+            return Ok(record.preview());
+        }
+        if record.verification.state != VerificationState::Required {
             return Err(
-                "The source conversation changed after review. Review a fresh checkpoint.".into(),
+                "This checkpoint already has a verification attempt. Refresh its retained result."
+                    .into(),
             );
+        }
+        self.check_handoff_snapshot(&record)?;
+        if !record.blocked_reasons.is_empty() {
+            return Err(record.blocked_reasons.join(" "));
+        }
+        self.inspect(record.target_provider, true)?;
+        let stop = Arc::new(AtomicBool::new(false));
+        {
+            let mut inner = self
+                .inner
+                .lock()
+                .map_err(|_| "Conversation history is unavailable")?;
+            let current = inner
+                .journal
+                .handoffs
+                .get_mut(&record.id)
+                .ok_or("Checkpoint disappeared")?;
+            if current.verification.state != VerificationState::Required {
+                return Err("Checkpoint verification state changed".into());
+            }
+            current
+                .commands
+                .insert(request.command_id.clone(), "verify".into());
+            current.verification = Verification {
+                state: VerificationState::Running,
+                reason: None,
+                command_id: Some(request.command_id.clone()),
+            };
+            self.save(&mut inner)?;
+            inner.active.insert(record.id.clone(), Arc::clone(&stop));
+        }
+        self.lifecycle.active.fetch_add(1, Ordering::SeqCst);
+        self.lifecycle
+            .runs
+            .lock()
+            .map_err(|_| "Verification ownership unavailable")?
+            .insert(record.id.clone(), Arc::clone(&stop));
+        if self.lifecycle.closing.load(Ordering::Acquire) {
+            stop.store(true, Ordering::Release);
+        }
+        let result = self.run_handoff_verification(&record, &stop);
+        self.release_lifecycle(&record.id);
+        let fresh = self.check_handoff_snapshot(&record);
+        let mut inner = self
+            .inner
+            .lock()
+            .map_err(|_| "Conversation history unavailable")?;
+        inner.active.remove(&record.id);
+        let current = inner
+            .journal
+            .handoffs
+            .get_mut(&record.id)
+            .ok_or("Checkpoint disappeared")?;
+        if current.verification.state == VerificationState::Running {
+            match result {
+                Ok((identity, report, true)) if fresh.is_ok() && !stop.load(Ordering::Acquire) => {
+                    current.target_identity = Some(identity);
+                    current.verification.state = if report.agrees {
+                        VerificationState::Verified
+                    } else {
+                        VerificationState::Disagreed
+                    };
+                    current.verification.reason = Some(report.summary);
+                }
+                Ok((_, _, false)) => {
+                    current.verification.state = VerificationState::RecoveryRequired;
+                    current.verification.reason=Some("Verifier ownership did not settle; its result cannot be replayed or activated.".into());
+                }
+                Ok(_) => {
+                    current.verification.state = VerificationState::Cancelled;
+                    current.verification.reason =
+                        Some(fresh.err().unwrap_or("Verification was cancelled.".into()));
+                }
+                Err(reason) => {
+                    current.verification.state = VerificationState::Unavailable;
+                    current.verification.reason = Some(reason);
+                }
+            }
+        }
+        let result = current.preview();
+        self.save(&mut inner)?;
+        Ok(result)
+    }
+    fn run_handoff_verification(
+        &self,
+        record: &HandoffRecord,
+        stop: &AtomicBool,
+    ) -> Result<(NativeSession, VerificationReport, bool)> {
+        let snapshot = self.read_handoff_snapshot(record)?;
+        let mut reads = 0usize;
+        let mut bytes = 0usize;
+        let mut report = None;
+        let mut identity = None;
+        let prompt=format!("Review this immutable checkpoint. Read relevant captured files using read_handoff_file, then submit_handoff_verification with digest {}. Preserve all denials. Command reports do not prove current checks. Identify any disagreement or missing facts.\n{}",record.digest,record.content);
+        let mut tool = |name: &str, args: &serde_json::Value| -> Result<serde_json::Value> {
+            if stop.load(Ordering::Acquire) {
+                return Err("Verification was cancelled".into());
+            }
+            match name {
+                "read_handoff_file" => {
+                    let path = args["path"].as_str().ok_or("Missing captured path")?;
+                    let offset = args.get("offset").map_or(Ok(0usize), |v| {
+                        v.as_u64()
+                            .and_then(|n| usize::try_from(n).ok())
+                            .ok_or("Invalid page offset")
+                    })?;
+                    if reads >= 64
+                        || bytes >= 256 * 1024
+                        || args
+                            .as_object()
+                            .is_none_or(|v| v.keys().any(|k| k != "path" && k != "offset"))
+                    {
+                        return Err(
+                            "Immutable file-read budget exceeded or invalid arguments".into()
+                        );
+                    }
+                    let file = snapshot
+                        .file_contents(path)
+                        .ok_or("This path is not in the captured manifest")?;
+                    if offset > file.len() {
+                        return Err("Page offset exceeds captured file".into());
+                    }
+                    let end = offset.saturating_add(8192).min(file.len());
+                    let page = &file[offset..end];
+                    reads += 1;
+                    bytes += page.len();
+                    Ok(
+                        serde_json::json!({"path":path,"sha256":hash(file),"offset":offset,"totalBytes":file.len(),"text":safe(page,8192),"nextOffset":if end<file.len(){Some(end)}else{None},"binary":std::str::from_utf8(file).is_err()}),
+                    )
+                }
+                "submit_handoff_verification" => {
+                    let parsed: VerificationReport = serde_json::from_value(args.clone())
+                        .map_err(|_| "Invalid verification result")?;
+                    if parsed.digest != record.digest
+                        || parsed.summary.trim().is_empty()
+                        || parsed.summary.len() > 4096
+                        || report.is_some()
+                    {
+                        return Err("Verification identity or result is invalid".into());
+                    }
+                    report = Some(parsed);
+                    Ok(serde_json::json!({"recorded":true,"writerActivated":false}))
+                }
+                _ => Err("Tool is outside the immutable verification grant".into()),
+            }
+        };
+        let mut effect = |event: Effect| -> Result<()> {
+            match event {
+                Effect::Session(session) => identity = Some(session),
+                Effect::Request(_)
+                | Effect::CommandCompleted { .. }
+                | Effect::FilesChanged { .. } => {
+                    return Err("Verifier attempted an effect outside its read-only profile".into())
+                }
+                _ => {}
+            }
+            Ok(())
+        };
+        let root = self
+            .backend
+            .service
+            .verify_working_copy(&self.backend.session, &record.binding)
+            .map_err(|e| e.to_string())?;
+        let profile = provider::ExecutionProfile::verification();
+        let outcome = match record.target_provider {
+            ChatProvider::Codex => provider::run_codex_profile(
+                &self.tools,
+                &root,
+                &prompt,
+                None,
+                &ModelSettings::default(),
+                stop,
+                &mut effect,
+                || Ok(vec![]),
+                &mut tool,
+                || Ok(None),
+                profile,
+            ),
+            ChatProvider::Claude => provider::run_claude_profile(
+                &self.tools,
+                &root,
+                &prompt,
+                None,
+                &ModelSettings::default(),
+                stop,
+                &mut effect,
+                || Ok(vec![]),
+                &mut tool,
+                profile,
+            ),
+        }?;
+        if !outcome.completed || outcome.stopped {
+            return Err(outcome.error.unwrap_or("Verifier did not complete".into()));
+        }
+        Ok((
+            identity.ok_or("Verifier account/runtime identity was not observed")?,
+            report.ok_or("Verifier did not submit a structured result")?,
+            outcome.settled,
+        ))
+    }
+    pub(super) fn cancel_continuation(&self, request: CreateRequest) -> Result<Preview> {
+        let record = self.handoff_request(&request)?;
+        if let Some(kind) = record.commands.get(&request.command_id) {
+            if kind != "cancel" {
+                return Err("Command identity already used".into());
+            }
+            return Ok(record.preview());
+        }
+        let mut inner = self
+            .inner
+            .lock()
+            .map_err(|_| "Conversation history unavailable")?;
+        if let Some(stop) = inner.active.get(&record.id) {
+            stop.store(true, Ordering::Release);
+        }
+        let current = inner
+            .journal
+            .handoffs
+            .get_mut(&record.id)
+            .ok_or("Checkpoint disappeared")?;
+        if current.activated_conversation.is_some() {
+            return Err("The handoff is already activated".into());
+        }
+        if current.commands.len() >= MAX_RECEIPTS {
+            return Err("Checkpoint command history is full".into());
+        }
+        current.commands.insert(request.command_id, "cancel".into());
+        current.verification.state = VerificationState::Cancelled;
+        current.verification.reason =
+            Some("Cancelled. Late verifier results cannot activate this checkpoint.".into());
+        let result = current.preview();
+        self.save(&mut inner)?;
+        Ok(result)
+    }
+    pub(super) fn create_continuation(&self, request: CreateRequest) -> Result<Status> {
+        let record = self.handoff_request(&request)?;
+        if let Some(kind) = record.commands.get(&request.command_id) {
+            if kind != "create" {
+                return Err("Command identity already used".into());
+            }
+            let inner = self
+                .inner
+                .lock()
+                .map_err(|_| "Conversation history unavailable")?;
+            return snapshot(
+                &inner,
+                &StatusRequest {
+                    project_id: request.project_id,
+                    conversation_id: record.activated_conversation,
+                    command_id: None,
+                    provider: request.target_provider,
+                },
+            );
+        }
+        if record.verification.state != VerificationState::Verified
+            || !record.blocked_reasons.is_empty()
+            || record.activated_conversation.is_some()
+        {
+            return Err(
+                "A fresh, settled, verified checkpoint is required before activation.".into(),
+            );
+        }
+        self.check_handoff_snapshot(&record)?;
+        self.inspect(request.target_provider, true)?;
+        let mut inner = self
+            .inner
+            .lock()
+            .map_err(|_| "Conversation history unavailable")?;
+        if inner.storage_failed
+            || self.lifecycle.closing.load(Ordering::Acquire)
+            || inner.journal.conversations.len() >= 128
+        {
+            return Err("Conversation storage is unavailable or full".into());
+        }
+        let source = inner
+            .journal
+            .conversations
+            .iter()
+            .find(|c| c.id == record.source_id && c.project_id == record.project_id)
+            .ok_or("Source conversation unavailable")?;
+        if hash(reference(source, request.target_provider)?.0.as_bytes()) != record.source_digest {
+            return Err("The source changed after verification. Review a fresh checkpoint.".into());
+        }
+        let identity = record
+            .target_identity
+            .as_ref()
+            .ok_or("Verified runtime identity unavailable")?;
+        if identity.runtime_version != request.target_provider.version() {
+            return Err("The target runtime changed after verification".into());
         }
         let id = Uuid::new_v4().to_string();
         let conversation = Conversation {
@@ -178,20 +790,37 @@ impl ChatService {
             provider: request.target_provider,
             settings: ModelSettings::default(),
             native_session: None,
-            working_copy: source.working_copy.clone(),
+            working_copy: Some(record.binding.clone()),
             working_copy_root: source.working_copy_root.clone(),
             legacy_history: source.legacy_history.clone(),
             checkpoint: Some(ContinuationCheckpoint {
-                command_id: request.command_id,
+                command_id: request.command_id.clone(),
                 source_conversation_id: source.id.clone(),
                 source_provider: source.provider,
                 source_updated_at: source.updated_at,
                 target_provider: request.target_provider,
-                content: preview.content,
-                digest: preview.digest,
-                omitted_turns: preview.omitted_turns,
+                content: record.content.clone(),
+                digest: record.digest.clone(),
+                omitted_turns: record.omitted_turns,
+                schema_version: 2,
+                handoff_id: Some(record.id.clone()),
+                denials: record.denials.clone(),
+                verified_account: Some(identity.account.clone()),
+                verified_runtime: Some(identity.runtime_version.clone()),
             }),
         };
+        let current = inner
+            .journal
+            .handoffs
+            .get_mut(&record.id)
+            .ok_or("Checkpoint disappeared")?;
+        if current.verification.state != VerificationState::Verified
+            || current.activated_conversation.is_some()
+        {
+            return Err("Checkpoint state changed before activation".into());
+        }
+        current.commands.insert(request.command_id, "create".into());
+        current.activated_conversation = Some(id.clone());
         inner.journal.conversations.push(conversation);
         self.save(&mut inner)?;
         snapshot(
@@ -204,4 +833,124 @@ impl ChatService {
             },
         )
     }
+    pub(super) fn set_failover_policy(&self, request: PolicyRequest) -> Result<FailoverPolicy> {
+        uuid(&request.project_id)?;
+        uuid(&request.command_id)?;
+        self.project(&request.project_id, true)?;
+        let mut inner = self
+            .inner
+            .lock()
+            .map_err(|_| "Conversation history unavailable")?;
+        for (project, record) in &inner.journal.failover_policies {
+            if let Some(saved) = record.receipts.get(&request.command_id) {
+                if project != &request.project_id
+                    || saved.enabled != request.enabled
+                    || saved.expected_revision != request.expected_revision
+                {
+                    return Err("Policy command identity names a different request".into());
+                }
+                return Ok(saved.result.clone());
+            }
+        }
+        let record = inner
+            .journal
+            .failover_policies
+            .entry(request.project_id)
+            .or_insert_with(|| PolicyRecord {
+                policy: FailoverPolicy::default(),
+                receipts: BTreeMap::new(),
+            });
+        if record.policy.revision != request.expected_revision {
+            return Err("The project failover policy changed. Refresh it before saving.".into());
+        }
+        if record.receipts.len() >= MAX_RECEIPTS {
+            return Err("Retained policy command history is full".into());
+        }
+        record.policy = FailoverPolicy {
+            enabled: request.enabled,
+            revision: record
+                .policy
+                .revision
+                .checked_add(1)
+                .ok_or("Policy revision exhausted")?,
+            max_automatic_attempts: 1,
+        };
+        let result = record.policy.clone();
+        record.receipts.insert(
+            request.command_id,
+            PolicyReceipt {
+                enabled: request.enabled,
+                expected_revision: request.expected_revision,
+                result: result.clone(),
+            },
+        );
+        self.save(&mut inner)?;
+        Ok(result)
+    }
+    pub(super) fn continuation_execution_profile(
+        &self,
+        conversation_id: &str,
+    ) -> Result<provider::ExecutionProfile> {
+        let inner = self
+            .inner
+            .lock()
+            .map_err(|_| "Conversation history unavailable")?;
+        let checkpoint = inner
+            .journal
+            .conversations
+            .iter()
+            .find(|c| c.id == conversation_id)
+            .and_then(|c| c.checkpoint.as_ref());
+        Ok(checkpoint
+            .map(|c| provider::ExecutionProfile {
+                verifier: false,
+                deny_commands: c.denials.commands,
+                deny_file_writes: c.denials.file_writes,
+                expected_account: c.verified_account.clone(),
+            })
+            .unwrap_or_default())
+    }
 }
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct VerificationReport {
+    digest: String,
+    agrees: bool,
+    summary: String,
+}
+pub(super) fn validate_activation(
+    service: &ChatService,
+    journal: &Journal,
+    conversation: &Conversation,
+    binding: &WorkingCopyBinding,
+) -> Result<()> {
+    let Some(checkpoint) = &conversation.checkpoint else {
+        return Ok(());
+    };
+    if checkpoint.schema_version != 2 {
+        return Err("This is a legacy reference checkpoint. Prepare and verify a fresh version 2 handoff before writing.".into());
+    }
+    if !conversation.turns.is_empty() {
+        return Ok(());
+    }
+    let record = checkpoint
+        .handoff_id
+        .as_ref()
+        .and_then(|id| journal.handoffs.get(id))
+        .ok_or("Native handoff evidence is unavailable")?;
+    if record.digest != checkpoint.digest
+        || record.binding != *binding
+        || record.verification.state != VerificationState::Verified
+        || record.activated_conversation.as_deref() != Some(conversation.id.as_str())
+        || !record
+            .source_settlement
+            .as_ref()
+            .is_some_and(SourceSettlement::allows_handoff)
+    {
+        return Err("Native handoff activation receipt does not match this turn".into());
+    }
+    service.check_handoff_snapshot(record)
+}
+#[cfg(test)]
+#[path = "direct_chat_handoff_tests.rs"]
+mod tests;

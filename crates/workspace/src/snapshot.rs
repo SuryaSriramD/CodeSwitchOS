@@ -146,6 +146,16 @@ impl Snapshot {
     pub fn file_count(&self) -> usize {
         self.entries.len()
     }
+    /// Read immutable captured content without following live filesystem paths.
+    pub fn file_contents(&self, path: &str) -> Option<&[u8]> {
+        self.entries
+            .iter()
+            .find(|entry| entry.path == path)
+            .map(|entry| entry.data.as_slice())
+    }
+    pub fn file_paths(&self) -> impl Iterator<Item = &str> {
+        self.entries.iter().map(|entry| entry.path.as_str())
+    }
     pub fn selected_paths(&self) -> &[String] {
         &self.selected_paths
     }
