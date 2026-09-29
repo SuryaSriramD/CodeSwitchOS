@@ -1,0 +1,849 @@
+{
+  "started": "2026-09-29T16:49:12.610Z",
+  "engine": "webkit",
+  "browserExecutable": "playwright-default",
+  "console": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting...",
+      "location": {
+        "url": "http://127.0.0.1:52325/@vite/client",
+        "line": 882,
+        "column": 13,
+        "lineNumber": 882,
+        "columnNumber": 13
+      }
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected.",
+      "location": {
+        "url": "http://127.0.0.1:52325/@vite/client",
+        "line": 995,
+        "column": 16,
+        "lineNumber": 995,
+        "columnNumber": 16
+      }
+    },
+    {
+      "type": "trace",
+      "text": "'addEventListener' has been blocked",
+      "location": {
+        "url": "",
+        "line": 27477,
+        "column": 55,
+        "lineNumber": 27477,
+        "columnNumber": 55
+      }
+    },
+    {
+      "type": "trace",
+      "text": "'addEventListener' has been blocked",
+      "location": {
+        "url": "",
+        "line": 27477,
+        "column": 55,
+        "lineNumber": 27477,
+        "columnNumber": 55
+      }
+    },
+    {
+      "type": "trace",
+      "text": "'addEventListener' has been blocked",
+      "location": {
+        "url": "",
+        "line": 27477,
+        "column": 55,
+        "lineNumber": 27477,
+        "columnNumber": 55
+      }
+    },
+    {
+      "type": "error",
+      "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' appears in neither the style-src directive nor the default-src directive of the Content Security Policy.",
+      "location": {
+        "url": "http://127.0.0.1:52325/editor-extension-host.html?parentOrigin=http%3A%2F%2F127.0.0.1%3A52325&vscodeWebWorkerExtHostId=2618fdbf-5610-4521-ac5b-ca236ec3308c",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' appears in neither the style-src directive nor the default-src directive of the Content Security Policy.",
+      "location": {
+        "url": "http://127.0.0.1:52325/editor-extension-host.html?parentOrigin=http%3A%2F%2F127.0.0.1%3A52325&vscodeWebWorkerExtHostId=2618fdbf-5610-4521-ac5b-ca236ec3308c",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    }
+  ],
+  "pageErrors": [],
+  "requests": [],
+  "cancelledWorkerRequests": [
+    {
+      "url": "http://127.0.0.1:52325/@fs/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-api@37.1.0/node_modules/@codingame/monaco-vscode-api/vscode/src/vs/base/common/path.js?v=67f2c499",
+      "error": {
+        "errorText": "cancelled"
+      },
+      "phase": "initial"
+    },
+    {
+      "url": "http://127.0.0.1:52325/@fs/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-api@37.1.0/node_modules/@codingame/monaco-vscode-api/vscode/src/vs/workbench/api/common/extensionHostMain.js?v=67f2c499",
+      "error": {
+        "errorText": "cancelled"
+      },
+      "phase": "initial"
+    },
+    {
+      "url": "http://127.0.0.1:52325/@fs/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-api@37.1.0/node_modules/@codingame/monaco-vscode-api/vscode/src/vs/workbench/api/worker/extHost.worker.services.js?v=67f2c499",
+      "error": {
+        "errorText": "cancelled"
+      },
+      "phase": "initial"
+    },
+    {
+      "url": "http://127.0.0.1:52325/@fs/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-api@37.1.0/node_modules/@codingame/monaco-vscode-api/vscode/src/vs/base/common/lazy.js?v=67f2c499",
+      "error": {
+        "errorText": "cancelled"
+      },
+      "phase": "initial"
+    },
+    {
+      "url": "http://127.0.0.1:52325/@fs/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-api@37.1.0/node_modules/@codingame/monaco-vscode-api/vscode/src/vs/base/common/event.js?v=67f2c499",
+      "error": {
+        "errorText": "cancelled"
+      },
+      "phase": "initial"
+    },
+    {
+      "url": "http://127.0.0.1:52325/@fs/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-api@37.1.0/node_modules/@codingame/monaco-vscode-api/vscode/src/vs/base/common/performance.js?v=67f2c499",
+      "error": {
+        "errorText": "cancelled"
+      },
+      "phase": "initial"
+    },
+    {
+      "url": "http://127.0.0.1:52325/@fs/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-api@37.1.0/node_modules/@codingame/monaco-vscode-api/vscode/src/vs/workbench/api/common/extHost.common.services.js?v=67f2c499",
+      "error": {
+        "errorText": "cancelled"
+      },
+      "phase": "initial"
+    },
+    {
+      "url": "http://127.0.0.1:52325/@fs/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-api@37.1.0/node_modules/@codingame/monaco-vscode-api/vscode/src/vs/base/common/uri.js?v=67f2c499",
+      "error": {
+        "errorText": "cancelled"
+      },
+      "phase": "initial"
+    },
+    {
+      "url": "http://127.0.0.1:52325/@fs/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-api@37.1.0/node_modules/@codingame/monaco-vscode-api/vscode/src/vs/workbench/services/extensions/common/extensionHostProtocol.js?v=67f2c499",
+      "error": {
+        "errorText": "cancelled"
+      },
+      "phase": "initial"
+    },
+    {
+      "url": "http://127.0.0.1:52325/@fs/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-api@37.1.0/node_modules/@codingame/monaco-vscode-api/vscode/src/vs/workbench/services/extensions/worker/polyfillNestedWorker.js?v=67f2c499",
+      "error": {
+        "errorText": "cancelled"
+      },
+      "phase": "initial"
+    }
+  ],
+  "workers": [
+    "blob:http://127.0.0.1:52325/673ea89a-33b4-430e-96d3-cbd43784b505",
+    "blob:http://127.0.0.1:52325/71996c39-306d-4d37-b468-1cdfdd66f31a",
+    "blob:http://127.0.0.1:52325/e2ee40e9-1da7-47ec-b4d4-38893f1b7de7",
+    "blob:http://127.0.0.1:52325/be04072f-ebef-41f1-a8d0-05273a61a706",
+    "blob:http://127.0.0.1:52325/b993683b-7e51-4b80-a651-097b61a77c48",
+    "blob:http://127.0.0.1:52325/6a071da3-9645-44ae-80a4-faeb28b91fdd",
+    "blob:http://127.0.0.1:52325/0dca1613-5c34-4faf-8b81-1232095e366d",
+    "blob:http://127.0.0.1:52325/7b7c9d14-e1ec-4ea5-9d8f-fdada145c74e"
+  ],
+  "phases": [
+    {
+      "phase": "initial",
+      "ok": true
+    },
+    {
+      "phase": "bind_json",
+      "ok": true,
+      "content": "{\"value\": }",
+      "language": "json",
+      "extensions": [
+        "vscode.json",
+        "vscode.css",
+        "vscode.html",
+        "vscode.json-language-features",
+        "vscode.css-language-features",
+        "vscode.html-language-features",
+        "vscode.theme-defaults",
+        "vscode.typescript",
+        "vscode.rust"
+      ]
+    },
+    {
+      "phase": "json_diagnostics",
+      "markers": [
+        {
+          "message": "Value expected",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "phase": "register_packages",
+      "ok": true,
+      "status": {
+        "vscode.json": {
+          "id": {
+            "value": "vscode.json",
+            "_lower": "vscode.json"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.css": {
+          "id": {
+            "value": "vscode.css",
+            "_lower": "vscode.css"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.html": {
+          "id": {
+            "value": "vscode.html",
+            "_lower": "vscode.html"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.json-language-features": {
+          "id": {
+            "value": "vscode.json-language-features",
+            "_lower": "vscode.json-language-features"
+          },
+          "messages": [],
+          "activationStarted": true,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.css-language-features": {
+          "id": {
+            "value": "vscode.css-language-features",
+            "_lower": "vscode.css-language-features"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.html-language-features": {
+          "id": {
+            "value": "vscode.html-language-features",
+            "_lower": "vscode.html-language-features"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.theme-defaults": {
+          "id": {
+            "value": "vscode.theme-defaults",
+            "_lower": "vscode.theme-defaults"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.typescript": {
+          "id": {
+            "value": "vscode.typescript",
+            "_lower": "vscode.typescript"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.rust": {
+          "id": {
+            "value": "vscode.rust",
+            "_lower": "vscode.rust"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "esbenp.prettier-vscode": {
+          "id": {
+            "value": "esbenp.prettier-vscode",
+            "_lower": "esbenp.prettier-vscode"
+          },
+          "messages": [],
+          "activationStarted": true,
+          "activationTimes": {
+            "codeLoadingTime": 97,
+            "activateCallTime": 5,
+            "activateResolvedTime": 5,
+            "activationReason": {
+              "startup": false,
+              "extensionId": {
+                "value": "esbenp.prettier-vscode",
+                "_lower": "esbenp.prettier-vscode"
+              },
+              "activationEvent": "onStartupFinished"
+            }
+          },
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "redhat.vscode-yaml": {
+          "id": {
+            "value": "redhat.vscode-yaml",
+            "_lower": "redhat.vscode-yaml"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "codeswitchos.yaml-workspace-schemas": {
+          "id": {
+            "value": "codeswitchos.yaml-workspace-schemas",
+            "_lower": "codeswitchos.yaml-workspace-schemas"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        }
+      }
+    },
+    {
+      "phase": "prettier_format",
+      "ok": true,
+      "before": "const answer={value:1}",
+      "after": "const answer = { value: 1 };\n",
+      "changed": true
+    },
+    {
+      "phase": "yaml_activate",
+      "ok": true,
+      "status": {
+        "vscode.json": {
+          "id": {
+            "value": "vscode.json",
+            "_lower": "vscode.json"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.css": {
+          "id": {
+            "value": "vscode.css",
+            "_lower": "vscode.css"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.html": {
+          "id": {
+            "value": "vscode.html",
+            "_lower": "vscode.html"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.json-language-features": {
+          "id": {
+            "value": "vscode.json-language-features",
+            "_lower": "vscode.json-language-features"
+          },
+          "messages": [],
+          "activationStarted": true,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.css-language-features": {
+          "id": {
+            "value": "vscode.css-language-features",
+            "_lower": "vscode.css-language-features"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.html-language-features": {
+          "id": {
+            "value": "vscode.html-language-features",
+            "_lower": "vscode.html-language-features"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.theme-defaults": {
+          "id": {
+            "value": "vscode.theme-defaults",
+            "_lower": "vscode.theme-defaults"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.typescript": {
+          "id": {
+            "value": "vscode.typescript",
+            "_lower": "vscode.typescript"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "vscode.rust": {
+          "id": {
+            "value": "vscode.rust",
+            "_lower": "vscode.rust"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "esbenp.prettier-vscode": {
+          "id": {
+            "value": "esbenp.prettier-vscode",
+            "_lower": "esbenp.prettier-vscode"
+          },
+          "messages": [],
+          "activationStarted": true,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "redhat.vscode-yaml": {
+          "id": {
+            "value": "redhat.vscode-yaml",
+            "_lower": "redhat.vscode-yaml"
+          },
+          "messages": [],
+          "activationStarted": true,
+          "activationTimes": {
+            "codeLoadingTime": 14,
+            "activateCallTime": 1,
+            "activateResolvedTime": 12,
+            "activationReason": {
+              "startup": false,
+              "extensionId": {
+                "value": "redhat.vscode-yaml",
+                "_lower": "redhat.vscode-yaml"
+              },
+              "activationEvent": "onLanguage:yaml"
+            }
+          },
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        },
+        "codeswitchos.yaml-workspace-schemas": {
+          "id": {
+            "value": "codeswitchos.yaml-workspace-schemas",
+            "_lower": "codeswitchos.yaml-workspace-schemas"
+          },
+          "messages": [],
+          "activationStarted": false,
+          "runtimeErrors": [],
+          "runningLocation": {
+            "affinity": 0,
+            "kind": 2
+          }
+        }
+      }
+    },
+    {
+      "phase": "yaml_diagnostics",
+      "markers": [
+        {
+          "message": "Incorrect type. Expected \"integer\".",
+          "source": "yaml-schema: codeswitchos://project/browser-smoke/schema.json",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "phase": "schema_refresh",
+      "changed": true,
+      "cleared": true
+    },
+    {
+      "phase": "stop_restart",
+      "ok": true
+    }
+  ],
+  "workerBoundarySha256": "8918430aad90db61851b3c5b68e82f1e662d833b2085d7ce242351fdf133eb31",
+  "packages": [
+    {
+      "id": "esbenp.prettier-vscode",
+      "version": "12.4.0",
+      "hash": "fb730ea4306d09cdc0a3aaa9e9baae28058cc97a4fbfce8b056b377a0639a9fe",
+      "browserEntry": "dist/web-extension.cjs",
+      "files": 88
+    },
+    {
+      "id": "redhat.vscode-yaml",
+      "version": "1.24.0",
+      "hash": "0668758312a7fa6beda259ca5a6849d90c5d519df6415edbe246c135e06d7168",
+      "browserEntry": "dist/extension-web.js",
+      "files": 40
+    }
+  ],
+  "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' blob: ipc: http://ipc.localhost; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self'",
+  "fsCalls": [
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/sample.json",
+      "bytes": 11
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/settings.json",
+      "error": "Error: File not found: .vscode/settings.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/tasks.json",
+      "error": "Error: File not found: .vscode/tasks.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/launch.json",
+      "error": "Error: File not found: .vscode/launch.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/.vscode/mcp.json",
+      "error": "Error: File not found: .vscode/mcp.json"
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/sample.ts",
+      "bytes": 22
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/sample.yaml",
+      "bytes": 13
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/schema.json",
+      "bytes": 86
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/number.json",
+      "bytes": 18
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/schema.json",
+      "bytes": 86
+    },
+    {
+      "uri": "codeswitchos://project/browser-smoke/number.json",
+      "bytes": 17
+    }
+  ],
+  "passed": true
+}

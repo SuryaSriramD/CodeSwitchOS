@@ -11,7 +11,8 @@ const path = require('node:path');
 const os = require('node:os');
 const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
-const playwright = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright');
+const playwrightModule = process.env.PLAYWRIGHT_MODULE_PATH || 'playwright';
+const errorText = error => error instanceof Error ? error.stack || error.message : String(error);
 const root = path.resolve(__dirname, '..');
 const desktop = path.join(root, 'apps/desktop');
 const engine = process.env.PLAYWRIGHT_BROWSER || 'chromium';
@@ -44,16 +45,27 @@ for name,profile,expected in [('prettier-vscode-12.4.0.vsix','prettier-web-12.4.
  const artifactDir = await fs.mkdtemp(path.join(os.tmpdir(), `codeswitch-editor-${engine}-`));
  const packageDir = path.join(artifactDir, 'packages');
  console.log(`Evidence: ${artifactDir}`);
+ const report={schema:2,started:new Date().toISOString(),engine,runtime:{node:process.version,platform:process.platform,architecture:process.arch},console:[],pageErrors:[],requests:[],cancelledWorkerRequests:[],workers:[],phases:[],qualification:'Headless browser fixture with actual pinned archives and read-only fixture IPC. This does not qualify installed Tauri/Wry, native asset admission, Keychain, or provider accounts.'};
+ let browser,server,captureSource,checkUnchanged,sourceBefore;
+ const deadline=setTimeout(()=>{report.deadlineExceeded=true;void browser?.close().catch(error=>{report.browserCleanupError=errorText(error)});void server?.close().catch(error=>{report.serverCleanupError=errorText(error)});},180000);
+ try {
+ const evidence=await import(pathToFileURL(path.join(__dirname,'release-evidence.mjs')).href);
+ captureSource=evidence.sourceSnapshot;checkUnchanged=evidence.unchanged;
+ sourceBefore=await captureSource(root);
+ await fs.writeFile(path.join(artifactDir,'source-before.json'),JSON.stringify(sourceBefore,null,2));
+ report.source={before:'source-before.json',sha256:sourceBefore.sha256,identitySha256:sourceBefore.identitySha256,git:sourceBefore.git,unchanged:false};
+ const playwright=require(playwrightModule);
+ report.runtime.playwright={module:playwrightModule,version:JSON.parse(await fs.readFile(require.resolve(playwrightModule+'/package.json'),'utf8')).version};
+ report.browserExecutable=process.env.PLAYWRIGHT_EXECUTABLE_PATH||playwright[engine].executablePath();
+ report.fixtures=await Promise.all(['prettier-vscode-12.4.0.vsix','vscode-yaml-1.24.0-298.vsix'].map(async name=>{const relativePath='extension-fixtures/upstream/'+name;const bytes=await fs.readFile(path.join(root,relativePath));return{path:relativePath,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};}));
  execFileSync(process.env.PYTHON_PATH || 'python3', ['-c', extract, path.join(root, 'extension-fixtures/upstream'), packageDir]);
  const { createServer } = await import(pathToFileURL(path.join(desktop, 'node_modules/vite/dist/node/index.js')).href);
- const server = await createServer({root:desktop,configFile:path.join(desktop,'vite.config.ts'),cacheDir:path.join(artifactDir,'vite-cache'),server:{host:'127.0.0.1',port:0,strictPort:false,hmr:false}});
+ server = await createServer({root:desktop,configFile:path.join(desktop,'vite.config.ts'),cacheDir:path.join(artifactDir,'vite-cache'),server:{host:'127.0.0.1',port:0,strictPort:false,hmr:false}});
  await server.listen();
  const base = `http://127.0.0.1:${server.httpServer.address().port}`;
- const report={started:new Date().toISOString(),engine,browserExecutable:process.env.PLAYWRIGHT_EXECUTABLE_PATH||'playwright-default',console:[],pageErrors:[],requests:[],cancelledWorkerRequests:[],workers:[],phases:[]};
- let browser;
- const deadline=setTimeout(()=>{report.deadlineExceeded=true;void browser?.close();void server.close();},180000);
- try {
- browser=await playwright[engine].launch({headless:true,...(process.env.PLAYWRIGHT_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH}:{}),...(engine==='chromium'?{args:['--disable-gpu']}: {})});
+ // Launch the exact recorded executable; Chromium's implicit headless-shell choice can differ from executablePath().
+ browser=await playwright[engine].launch({headless:true,executablePath:report.browserExecutable,...(engine==='chromium'?{args:['--disable-gpu']}: {})});
+ report.runtime.browserVersion=browser.version();
  const page=await browser.newPage();
  page.on('console',m=>{const e={type:m.type(),text:m.text(),location:m.location()};report.console.push(e);if(['error','warning'].includes(e.type))console.log('CONSOLE',JSON.stringify(e));});
  page.on('pageerror',e=>{report.pageErrors.push(e.stack);console.log('PAGEERROR',e.stack);});
@@ -138,19 +150,24 @@ for name,profile,expected in [('prettier-vscode-12.4.0.vsix','prettier-web-12.4.
   report.fsCalls=await page.evaluate(()=>window.smoke.fsCalls);console.log('FS_CALLS',JSON.stringify(report.fsCalls));
   const stop=await page.evaluate(async()=>{try{await window.smoke.services.withStoppedExtensionHosts('CSP smoke stop',async()=>{});return{ok:true}}catch(e){return{ok:false,error:String(e),stack:e.stack}}});report.phases.push({phase:'stop_restart',...stop});console.log('STOP_RESTART',JSON.stringify(stop));
   await page.waitForTimeout(2000);await page.screenshot({path:path.join(artifactDir,'editor.png'),caret:'initial'});
- }catch(e){report.harnessError=e.stack;console.log('HARNESSERROR',e.stack)}
- } catch(error) { report.harnessError=error.stack; }
+ }catch(e){report.harnessError=errorText(e);console.log('HARNESSERROR',report.harnessError)}
+ } catch(error) { report.harnessError=errorText(error);console.log('HARNESSERROR',report.harnessError); }
  finally {
   clearTimeout(deadline);
+  try { await browser?.close(); } catch(error) { report.browserCleanupError=errorText(error); }
+  try { await server?.close(); } catch(error) { report.serverCleanupError=errorText(error); }
+  if(sourceBefore){try{const sourceAfter=await captureSource(root);await fs.writeFile(path.join(artifactDir,'source-after.json'),JSON.stringify(sourceAfter,null,2));report.source.after='source-after.json';report.source.afterSha256=sourceAfter.sha256;report.source.afterIdentitySha256=sourceAfter.identitySha256;checkUnchanged(sourceBefore,sourceAfter);report.source.unchanged=true;}catch(error){report.sourceError=errorText(error);}}
+  report.finished=new Date().toISOString();
   const phase=name=>report.phases.find(item=>item.phase===name);
-  report.passed=!report.harnessError&&!report.deadlineExceeded&&!report.pageErrors.length&&!report.requests.length&&
+  report.passed=Boolean(report.source?.unchanged===true&&!report.sourceError&&!report.harnessError&&!report.deadlineExceeded&&!report.browserCleanupError&&!report.serverCleanupError&&!report.pageErrors.length&&!report.requests.length&&
     ['initial','bind_json','register_packages','yaml_activate','stop_restart'].every(name=>phase(name)?.ok===true)&&
     phase('json_diagnostics')?.markers?.some(item=>item.message==='Value expected')&&
     phase('prettier_format')?.after==='const answer = { value: 1 };\n'&&
-    phase('yaml_diagnostics')?.markers?.some(item=>item.message.includes('integer'))&&phase('schema_refresh')?.cleared===true;
+    phase('yaml_diagnostics')?.markers?.some(item=>item.message.includes('integer'))&&phase('schema_refresh')?.cleared===true);
+  report.status=report.passed?'passed':'failed';
+  report.phaseErrors=report.phases.filter(item=>item.error).map(({phase,error,stack})=>({phase,error,...(stack?{stack}:{})}));
   await fs.writeFile(path.join(artifactDir,'report.json'),JSON.stringify(report,null,2));
-  await browser?.close();await server.close();
   console.log(`${report.passed?'PASS':'FAIL'} ${engine}: ${path.join(artifactDir,'report.json')}`);
   if(!report.passed)process.exitCode=1;
  }
-})().catch(error=>{console.error(error);process.exitCode=1;});
+})().catch(error=>{console.error(errorText(error));process.exitCode=1;});

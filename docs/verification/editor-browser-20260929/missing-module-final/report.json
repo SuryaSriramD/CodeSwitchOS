@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "started": "2026-09-29T17:20:00.711Z",
+  "engine": "chromium",
+  "runtime": {
+    "node": "v24.19.0",
+    "platform": "darwin",
+    "architecture": "arm64"
+  },
+  "console": [],
+  "pageErrors": [],
+  "requests": [],
+  "cancelledWorkerRequests": [],
+  "workers": [],
+  "phases": [],
+  "qualification": "Headless browser fixture with actual pinned archives and read-only fixture IPC. This does not qualify installed Tauri/Wry, native asset admission, Keychain, or provider accounts.",
+  "source": {
+    "before": "source-before.json",
+    "sha256": "cfebfe77e4ae616a416813f171b916a94f2dd49616afbea1eda32b6a500ca6bf",
+    "identitySha256": "b414b8cee5b2cacdbf0b71de71d3d432f8ab1ed58643413cafc35566735454b3",
+    "git": {
+      "commit": "4235f19d8d9015b6f2ffb8fb4e37822e302b89f5",
+      "branch": null,
+      "dirty": [
+        {
+          "path": "scripts/editor-browser-smoke.cjs",
+          "index": " ",
+          "worktree": "M"
+        }
+      ]
+    },
+    "unchanged": true,
+    "after": "source-after.json",
+    "afterSha256": "cfebfe77e4ae616a416813f171b916a94f2dd49616afbea1eda32b6a500ca6bf",
+    "afterIdentitySha256": "b414b8cee5b2cacdbf0b71de71d3d432f8ab1ed58643413cafc35566735454b3"
+  },
+  "harnessError": "Error: Cannot find module '/tmp/codeswitch-deliberately-missing-playwright'\nRequire stack:\n- /Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/scripts/editor-browser-smoke.cjs\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1517:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1071:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1095:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1122:12)\n    at Module._load (node:internal/modules/cjs/loader:1294:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.require (node:internal/modules/cjs/loader:1617:12)\n    at require (node:internal/modules/helpers:153:16)\n    at /Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/scripts/editor-browser-smoke.cjs:57:19",
+  "finished": "2026-09-29T17:20:03.235Z",
+  "passed": false,
+  "status": "failed",
+  "phaseErrors": []
+}
