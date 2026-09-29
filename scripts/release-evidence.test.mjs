@@ -185,6 +185,9 @@ test('check validation requires real scope and evidence shape, without imposing 
   validateChecks([base]);
   validateChecks([]); // No checks means no passed checks; do not invent a minimum test count.
   validateChecks([{ ...base, command: undefined, method: 'Observed using VoiceOver' }]);
+  assert.throws(() => validateChecks([{ ...base, command: { argv: ['node'] }, method: 'Observed manually' }]), /command must be/);
+  assert.throws(() => validateChecks([{ ...base, command: ['node', null], method: 'Observed manually' }]), /command must be/);
+  assert.throws(() => validateChecks([{ ...base, method: { description: 'Not a string' } }]), /manual method must be/);
   validateChecks([{ name: 'Public distribution', status: 'blocked', scope: 'Notarization', reason: 'Developer ID unavailable' }]);
   validateChecks([{ name: 'Upgrade', status: 'not-run', scope: 'Installed upgrade', reason: 'No candidate installed' }]);
   for (const mutation of [{ scope: '' }, { evidence: [] }, { recordedAt: 'not-time' }, { command: [] }, { evidence: [{ path: '../secret.log' }] }, { evidence: [{ path: '/tmp/absolute.log' }] }, { evidence: [{ path: 'docs/check.log', sha256: 'invented' }] }]) {

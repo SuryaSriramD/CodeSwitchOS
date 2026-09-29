@@ -144,6 +144,8 @@ export function validateChecks(checks, { historical = false, applicationSha256 }
     if (!text(check.scope)) throw new Error(`Check ${check.name} requires its actual scope.`);
     const executed = ['passed', 'failed'].includes(check.status);
     const hasCommand = Array.isArray(check.command) && check.command.length > 0 && check.command.every(text);
+    if (check.command !== undefined && !hasCommand) throw new Error(`Check ${check.name} command must be nonempty string arguments.`);
+    if (check.method !== undefined && !text(check.method)) throw new Error(`Check ${check.name} manual method must be a nonempty description.`);
     if (hasCommand && check.command.some(credentialArgument)) throw new Error(`Check ${check.name} command metadata contains a credential-bearing argument; record a credential-free invocation.`);
     if (executed && (!timestamp(check.recordedAt) || (!hasCommand && !text(check.method)) ||
         !Array.isArray(check.evidence) || check.evidence.length === 0)) throw new Error(`Executed check ${check.name} requires time, command or manual method, and evidence files.`);
