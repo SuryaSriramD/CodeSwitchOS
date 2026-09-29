@@ -437,24 +437,36 @@ mod tests {
         let new_root = directory.path().join("new-project");
         fs::create_dir(&new_root).unwrap();
         git2::Repository::init(&new_root).unwrap();
-        // Project switching is not exposed yet. A trusted fixture rebind
-        // exercises the same project fence without claiming that UI exists.
-        let new_project_id = "00000000-0000-4000-8000-000000000099";
-        let store = Store::open(directory.path().join("state.db"), &[83; 32]).unwrap();
-        let key = "desktop.active-project.v1";
-        let mut active = store.load_projection(key).unwrap().unwrap();
-        active.value["snapshot"]["project"]["id"] = serde_json::json!(new_project_id);
-        active.value["snapshot"]["project"]["rootPath"] = serde_json::json!(new_root);
-        active.value["snapshot"]["revision"] = serde_json::json!(active.revision + 1);
-        store
-            .commit(
-                key,
-                active.revision,
-                "fixture-project-rebind",
-                &active.value,
-                &[],
-            )
-            .unwrap();
+        // Use native navigation so the new selection has the authenticated
+        // catalogue and event receipts required by a new capture.
+        let new_project_id = {
+            use codeswitch_orchestrator::service::projects::{
+                OpenProjectRequest, ProjectOpenOperation,
+            };
+            let guard = runtime.lock().unwrap();
+            let catalog = guard
+                .service
+                .project_catalog(&guard.execution_session)
+                .unwrap();
+            guard
+                .service
+                .open_project(
+                    &guard.execution_session,
+                    &OpenProjectRequest {
+                        command_id: "fixture-project-rebind".into(),
+                        expected_project_id: catalog.selected_project_id,
+                        expected_project_revision: catalog.project_revision,
+                        expected_catalog_revision: catalog.revision,
+                        operation: ProjectOpenOperation::Register {
+                            name: "New capture project".into(),
+                            root_path: new_root.to_string_lossy().into_owned(),
+                        },
+                    },
+                )
+                .unwrap()
+                .project_id
+                .to_string()
+        };
         fs::remove_dir_all(directory.path().join("source")).unwrap();
         let error = ProjectCaptureJob::prepare(Arc::clone(&runtime), request)
             .unwrap()
