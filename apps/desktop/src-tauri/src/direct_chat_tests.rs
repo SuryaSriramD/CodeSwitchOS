@@ -6,6 +6,8 @@ use std::{fs, os::unix::fs::PermissionsExt};
 
 #[path = "direct_chat_qualification_tests.rs"]
 mod qualification;
+#[path = "direct_chat_provider_acceptance_tests.rs"]
+mod provider_acceptance;
 
 struct Fixture {
     _temp: tempfile::TempDir,
@@ -526,11 +528,11 @@ fn claude_login_invalidates_signed_out_cache_without_reprobing_codex() {
     let path = bin.join("claude");
     fs::write(&path, r#"#!/usr/bin/python3
 import sys,json,pathlib,os
-if '--version' in sys.argv:print('2.1.278 (Claude Code)');sys.exit(0)
+if '--version' in sys.argv:print('__CLAUDE_VERSION__ (Claude Code)');sys.exit(0)
 signed_in=pathlib.Path(os.environ['HOME'],'connected').exists()
 print(json.dumps({'loggedIn':signed_in,'authMethod':'claude.ai' if signed_in else 'none','apiProvider':'firstParty','email':'fixture@example.test'}))
 sys.exit(0 if signed_in else 1)
-"#).unwrap();
+"#.replace("__CLAUDE_VERSION__", ChatProvider::Claude.version())).unwrap();
     fs::set_permissions(&path, fs::Permissions::from_mode(0o700)).unwrap();
     assert!(f.status(None, None).signed_in);
     let codex_inspected = f.service.inner.lock().unwrap().inspected[&ChatProvider::Codex];
@@ -558,13 +560,13 @@ fn claude_profile_uses_host_permissions_without_customizations() {
     let path = bin.join("claude");
     fs::write(&path,r#"#!/usr/bin/python3
 import sys,json,pathlib
-if '--version' in sys.argv:print('2.1.278 (Claude Code)');sys.exit(0)
+if '--version' in sys.argv:print('__CLAUDE_VERSION__ (Claude Code)');sys.exit(0)
 if 'auth' in sys.argv:print(json.dumps({'loggedIn':True,'authMethod':'claude.ai','apiProvider':'firstParty','email':'fixture@example.test'}));sys.exit(0)
 pathlib.Path('claude-args').write_text(json.dumps(sys.argv))
 init=json.loads(sys.stdin.readline());print(json.dumps({'type':'control_response','response':{'subtype':'success','request_id':init['request_id'],'response':{}}}),flush=True)
 v=json.loads(sys.stdin.readline());sid=v['session_id']
 for message in [{'type':'system','subtype':'init','session_id':sid},v,{'type':'assistant','session_id':sid,'message':{'content':[{'type':'text','text':'Edited project files.'}]}},{'type':'result','session_id':sid,'subtype':'success','is_error':False,'usage':{'input_tokens':5,'output_tokens':3}}]:print(json.dumps(message),flush=True)
-"#).unwrap();
+"#.replace("__CLAUDE_VERSION__", ChatProvider::Claude.version())).unwrap();
     fs::set_permissions(&path, fs::Permissions::from_mode(0o700)).unwrap();
     let mut request = f.request("Edit file", None);
     request.provider = ChatProvider::Claude;
