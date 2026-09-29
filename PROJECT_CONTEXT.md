@@ -1,8 +1,20 @@
 # CodeSwitchOS project context
 
-Imported on 15 September 2026 from the complete PRD and TRD, including their tables and document comments. This file is a working context summary for product and engineering work. The original specifications provide the baseline; the subsequent user decisions at the end of this file extend or resolve that baseline without editing the source DOCX documents. No application implementation is implied.
+Imported on 15 September 2026 from the complete PRD and TRD, including their tables and comments. The source DOCX documents remain unchanged. Later user decisions supersede conflicting original requirements; current implementation and acceptance live in [PRODUCT_TRACKER.md](PRODUCT_TRACKER.md).
 
-## Sources and current state
+## Current project context · 26 September 2026
+
+Build and retain one React/Tauri CodeSwitchOS application with an embedded editor/workbench and familiar coding conversations. The integrated source now includes file/search/editor/terminal tools, project language services and debugging, Git graph/worktrees, a defined compatible local VSIX host, official provider adapters and encrypted recovery. Open VSX remains excluded; there is no separate Code-OSS IDE to migrate into.
+
+Independent conversations and optional additional agents share project evidence through native scheduling, durable briefs and delivery receipts. A permanent supervisor, fixed worker count and production-team setup are not required. Parallel agents controls extra task proposals; ordinary conversations still share awareness when it is off. Concurrency defaults to three provider processes across the app, configurable one–four. Writable peers use separate frozen-baseline repositories. Parentage records origin, explicit dependencies gate readiness, and integration requires reviewed evidence.
+
+Implementation is distinct from installed acceptance: actual Codex broker journeys and an intermediate signed-app coding journey passed; Claude live coding requires official sign-in. Final assembled-app, editor/plugin/recovery and release checks remain tracked. Read [provider evidence](docs/verification/provider-runtime-20260926.md), [editor evidence](docs/verification/editor-language-20260926.md), [recovery evidence](docs/verification/data-recovery-20260926.md) and the [current architecture](SYSTEM_ARCHITECTURE.md).
+
+## Imported requirements and decision history
+
+The sections below preserve the original specification baseline and dated clarifications. Their proposed delivery order, fixed-supervisor examples and statements about unavailable implementation are historical, not a current feature inventory. Use the dated summary above, active implementation plan and tracker when they differ.
+
+## Sources and state at import
 
 - [Product Requirements v1.3](CodeSwitchOS_PRD_v1.3.docx), dated 14 September 2026.
 - [Technical Requirements v1.3](CodeSwitchOS_TRD_v1.3.docx), dated 14 September 2026.
@@ -11,6 +23,10 @@ Imported on 15 September 2026 from the complete PRD and TRD, including their tab
 - Provider behavior, prices, protocols, and integration conditions below describe the supplied specifications. Their external references were not independently revalidated during context import.
 
 ## Product intent
+
+**Authoritative correction, 26 September 2026:** independent conversations and optional additional agents share project context through native scheduling, brief delivery and receipts. No permanent supervisor is required. Parallel agents controls additional task proposals only; it does not turn shared awareness off. Preserve original identities, frozen working-copy baselines, explicit dependencies and reviewed integration. The active [implementation plan](IMPLEMENTATION_PLAN.md) and [tracker](PRODUCT_TRACKER.md) govern this architecture.
+
+**Latest correction, 25 September 2026:** integrate IDE features into the existing CodeSwitchOS app. Keep the React/Tauri shell, current application identity, conversations and data store. The separate Code-OSS application was an assistant misinterpretation; it is not the approved product direction. The requested feature scope remains editor, search, terminal, Source Control, graph/worktrees, compatible plugins and flexible multi-agent orchestration. Open VSX remains excluded. [PRODUCT_TRACKER.md](PRODUCT_TRACKER.md) records this correction, reusable work and the remaining in-app integrations; [integration design](docs/ide-product-direction.md) explains the boundaries.
 
 CodeSwitchOS is a local-first agentic coding tool for developers using Claude Code and Codex through their existing subscriptions and supported official runtimes. A developer opens a project, chooses a provider, and codes through a conversation: the agent reads and edits code, runs permitted commands, explains results, and responds to follow-up requests. The product preserves project context when the developer resumes work or continues with another provider.
 
@@ -43,7 +59,7 @@ Requirement map: workspace PR-001–005; history PR-010–014; execution PR-020�
 
 ### Explicit boundaries
 
-The MVP excludes cloud sync, multi-user teams, general Claude.ai/ChatGPT web-history ingestion, mobile/browser-extension clients, more than two providers, unbounded autonomous agent swarms, Windows/Linux packaging, consumer credential brokerage, universal skill conversion, and a public skill marketplace. Bounded delegation and shared context support one developer's coding workflow. Two providers is a provider scope, not a two-agent limit. Full IDE replacement and unrestricted autonomous execution are non-goals.
+The original MVP excludes cloud sync, multi-user teams, general Claude.ai/ChatGPT web-history ingestion, mobile/browser-extension clients, more than two providers, unbounded autonomous agent swarms, Windows/Linux packaging, consumer credential brokerage, universal skill conversion, and a public skill marketplace. Bounded delegation and shared context support one developer's coding workflow. Two providers is a provider scope, not a two-agent limit. Unrestricted autonomous execution remains a non-goal. The original full-IDE exclusion is superseded by the 25 September clarification; compatible editor extensions are separate from a public skill marketplace.
 
 Deep Research tooling, API, plugin, dedicated backend, orchestration, and billing are excluded from the product, not scheduled for a later phase. Ordinary permitted provider browsing remains distinct.
 
@@ -85,7 +101,7 @@ Sources: PRD PR-064–076 and §9; TRD §§2, 4, 6, 8.
 
 | Layer | Specified direction | Decision caveat |
 | --- | --- | --- |
-| Desktop/UI | Tauri 2, React, TypeScript | Adopted in the implementation design; original ADR-007 remains Proposed in the source TRD. |
+| Desktop/UI | Current implementation: Tauri 2, React, TypeScript | Retain the existing app and embed IDE components. Separate Code-OSS migration is superseded by the user correction. Original ADR-007 remains Proposed in the source TRD. |
 | Orchestration | Direct coding sessions plus optional model-backed delegation, Rust core and provider adapters; Node optional for later SDK-only needs | A coding agent can work directly for the user. A lead coordinates delegated tasks when present; Rust enforces policy, durability and execution authority for every session. |
 | Execution | Official local runtimes, native sandbox/permission controls, separate builder workspaces | VM-first plan superseded; qualify native controls and add stronger isolation only if needed. |
 | Persistence | SQLCipher/SQLite WAL, foreign keys, transactional events/projections, FTS5 and encrypted sensitive blobs | Encryption, Keychain and tested backup recovery are beta requirements; implementation remains unproven. |
@@ -224,10 +240,12 @@ Earlier scope interpretation and design defaults, retained as reference rather t
 
 ## Current implementation priority: developer coding workflow
 
+The [integrated IDE delivery order](docs/ide-product-direction.md#delivery-order) now governs the overall work. The following runtime priorities remain relevant within that broader editor, Git and extension scope.
+
 1. Add a first-class direct coding session scoped to project, conversation, provider and current permissions; remove the requirement to reserve a supervisor and worker pair before a user can code.
 2. Connect the composer to actual supported provider turns, streamed messages/tool activity, approvals, Stop, follow-ups, changed-file review and reliable reopening. Complete one provider journey, then both Claude Code and Codex subscription-backed journeys.
 3. Retain project context and support exact native resume where available; use explicit checkpoints for cross-provider continuation. Provider switching does not transfer private reasoning or reset usage limits.
 4. Add optional bounded delegation, actual agent rosters, shared progress/decisions and per-recipient delivery evidence. Preserve each delegated task's ownership and instruction chain.
 5. Integrate parallel outputs when delegation produces separate changes. Keep skills, learning and other broader beta requirements behind the usable coding workflow in delivery priority.
 
-The existing fixed-team plan/assignment implementation is a migration source, not the target user experience. Preserve saved histories and execution safeguards while generalizing it. The current UI supports drafts and simulation; direct live coding and generalized delegation are not yet delivered.
+The existing fixed-team plan/assignment implementation is a migration source, not the target user experience. Preserve saved histories and execution safeguards while generalizing it. The [direct Codex chat path](docs/direct-chat.md) is now implemented and installed, with automated checks and signed packaging recorded in [verification](docs/verification/direct-chat-20260925.md); the installed two-turn live acceptance check remains pending. Claude direct chat and generalized delegation remain unfinished.

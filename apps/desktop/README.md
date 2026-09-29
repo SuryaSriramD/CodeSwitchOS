@@ -13,6 +13,14 @@ The root native wrapper supplies the Rust toolchain, places build caches on a co
 
 ## Current behavior
 
+The normal app flow is now **project → message → Send → follow-up**, through [direct Codex chat](../../docs/direct-chat.md). It does not require Plan review or production-team setup. [Everyday Source Control](../../docs/source-control.md) includes staging, commits, branches and remotes. Automated checks and signed packaging passed; the [installed two-turn live chat check](../../docs/verification/direct-chat-20260925.md) remains pending. Claude direct chat and optional direct-chat delegation are not enabled.
+
+The expanded [IDE target](../../docs/ide-product-direction.md) includes editor/search/terminal, Git graph/worktrees and compatible extensions. These are not all implemented. The current shell is React/Tauri; Code-OSS is a proposed foundation evaluation.
+
+## Legacy team workflow reference
+
+The following records describe the older simulation/production-team surfaces and their scoped limits, rather than the default direct-chat flow.
+
 - Use **Projects** in the native app to register an existing directory or switch among saved projects. Each keeps its own plans and evidence. Interrupted selection checks its exact saved outcome before retry; navigation does not change running work's authority.
 - Use **Project diff** to inspect staged and working-tree text changes in supported local Git layouts. These reads do not modify or approve repository contents.
 - Open a simulation project, choose one supervisor and a worker pair, review and confirm or discard a draft.
@@ -27,9 +35,9 @@ The root native wrapper supplies the Rust toolchain, places build caches on a co
 - Explicitly inspect a fresh managed Codex workspace with the fixed zero-model probe, stop its retained owner and read saved observations. A failed preparation can retry its original request only after a fresh proof that no intent was saved. Probe completion still requires workspace reconciliation and grants no model execution eligibility.
 - Inspect current job-owned workspace intents and cancel an original unstarted operation through the recovery controls. Cancellation, receipt reconciliation and explicit local retry retirement have distinct outcomes; none establishes writer release or native process quiescence.
 
-All agent execution is explicitly **Simulation**. Native account connection metadata and production plan approvals are real local state and are labeled separately. The browser adapter is memory-only, uses clearly labeled sample accounts, never reads project files, never calls a provider, and resets on reload. Native command errors remain errors; the UI never switches to a browser or plaintext fallback. Native readiness checks, saved connections and approved plans are distinct from execution eligibility.
+The legacy simulated team execution is explicitly labeled **Simulation**; this does not describe the separate native direct-chat path. Native account connection metadata and production plan approvals are real local state and are labeled separately. The browser adapter is memory-only, uses clearly labeled sample accounts, never reads project files, never calls a provider, and resets on reload. Native command errors remain errors; the UI never switches to a browser or plaintext fallback. Native readiness checks, saved connections and approved plans are distinct from execution eligibility.
 
-## Boundaries
+## Legacy team boundaries
 
 The shared contract is `packages/shared/src/index.ts`. `src/api.ts` invokes Tauri commands with the current snapshot revision and a unique command ID for every mutation. Returned snapshots are accepted monotonically so a slow refresh cannot overwrite newer committed state.
 

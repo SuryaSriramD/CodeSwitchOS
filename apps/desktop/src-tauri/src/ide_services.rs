@@ -1,0 +1,755 @@
+//! Packaged language/task/debug services hosted inside the existing native app.
+use super::*;
+use codeswitch_orchestrator::working_copy::WorkingCopyBinding;
+use std::{
+    io::{BufRead, BufReader},
+    os::unix::process::CommandExt,
+    process::{ChildStdin, Command, Stdio},
+    sync::{atomic::AtomicU64, mpsc},
+};
+use tauri::Manager;
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ServiceStart {
+    #[serde(flatten)]
+    pub scope: Scope,
+    pub mode: String,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ServiceRequest {
+    pub session_id: Uuid,
+    pub binding: WorkingCopyBinding,
+    pub payload: serde_json::Value,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ServiceStop {
+    pub session_id: Uuid,
+    pub binding: WorkingCopyBinding,
+}
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ServiceView {
+    pub session_id: Uuid,
+    pub binding: WorkingCopyBinding,
+    pub mode: String,
+    pub phase: String,
+    pub error: Option<String>,
+}
+struct Service {
+    id: Uuid,
+    binding: WorkingCopyBinding,
+    mode: String,
+    input: Mutex<ChildStdin>,
+    pending: Mutex<BTreeMap<u64, mpsc::SyncSender<Result<serde_json::Value, String>>>>,
+    sequence: AtomicU64,
+    stop: AtomicBool,
+    done: AtomicBool,
+    error: Mutex<Option<String>>,
+}
+impl Service {
+    fn view(&self) -> ServiceView {
+        ServiceView {
+            session_id: self.id,
+            binding: self.binding.clone(),
+            mode: self.mode.clone(),
+            phase: if self.done.load(Ordering::SeqCst) {
+                "exited"
+            } else if self.stop.load(Ordering::SeqCst) {
+                "stopping"
+            } else {
+                "running"
+            }
+            .into(),
+            error: self.error.lock().ok().and_then(|v| v.clone()),
+        }
+    }
+    fn request(&self, payload: serde_json::Value) -> Result<serde_json::Value, String> {
+        if self.done.load(Ordering::SeqCst) || self.stop.load(Ordering::SeqCst) {
+            return Err(self
+                .error
+                .lock()
+                .ok()
+                .and_then(|v| v.clone())
+                .unwrap_or("Development service exited. Restart it before continuing.".into()));
+        }
+        let id = self.sequence.fetch_add(1, Ordering::SeqCst) + 1;
+        let bytes =
+            serde_json::to_vec(&serde_json::json!({"id":id,"payload":payload})).map_err(err)?;
+        if bytes.len() > 4 * 1024 * 1024 {
+            return Err("Development request exceeds 4 MiB".into());
+        }
+        let (sender, receiver) = mpsc::sync_channel(1);
+        {
+            let mut pending = self
+                .pending
+                .lock()
+                .map_err(|_| "Service requests unavailable")?;
+            if pending.len() >= 32 {
+                return Err("Development service has too many pending requests".into());
+            }
+            pending.insert(id, sender);
+        }
+        let write = (|| {
+            let mut input = self.input.lock().map_err(|_| "Service input unavailable")?;
+            let mut bytes = bytes;
+            bytes.push(b'\n');
+            let mut offset = 0;
+            let started = Instant::now();
+            while offset < bytes.len() {
+                match input.write(&bytes[offset..]) {
+                    Ok(0) => return Err("Development input closed".into()),
+                    Ok(count) => offset += count,
+                    Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                        if started.elapsed() > Duration::from_secs(3) {
+                            self.stop.store(true, Ordering::SeqCst);
+                            return Err("Development service stopped consuming input and was stopped. Inspect the task outcome before retrying.".into());
+                        }
+                        let mut poll = libc::pollfd {
+                            fd: input.as_raw_fd(),
+                            events: libc::POLLOUT,
+                            revents: 0,
+                        };
+                        unsafe {
+                            libc::poll(&mut poll, 1, 25);
+                        }
+                    }
+                    Err(error) => return Err(err(error)),
+                }
+            }
+            Ok(())
+        })();
+        if let Err(error) = write {
+            self.pending.lock().ok().map(|mut p| p.remove(&id));
+            return Err(error);
+        }
+        match receiver.recv_timeout(Duration::from_secs(35)) {
+            Ok(value) => value,
+            Err(_) => {
+                self.pending.lock().ok().map(|mut p| p.remove(&id));
+                Err("Development service did not acknowledge the request. Inspect its output before trying again.".into())
+            }
+        }
+    }
+}
+#[derive(Default)]
+pub struct IdeServiceBroker {
+    services: Mutex<BTreeMap<Uuid, Arc<Service>>>,
+    closing: AtomicBool,
+}
+fn installed_node() -> Result<PathBuf, String> {
+    let mut paths = std::env::var_os("PATH")
+        .map(|p| std::env::split_paths(&p).collect::<Vec<_>>())
+        .unwrap_or_default();
+    paths.extend([
+        PathBuf::from("/opt/homebrew/bin"),
+        PathBuf::from("/usr/local/bin"),
+    ]);
+    paths.into_iter().filter(|p|p.is_absolute()).map(|p|p.join("node")).find(|p|p.is_file()).ok_or("Install Node.js and reopen CodeSwitchOS to enable project language services, tasks, and Node debugging.".into())
+}
+fn require_service_resources(resources: &Path) -> Result<(), String> {
+    if !resources.join("service.cjs").is_file()
+        || !resources.join("typescript/lib/typescript.js").is_file()
+    {
+        return Err(
+            "Packaged development services are missing. Rebuild or reinstall CodeSwitchOS.".into(),
+        );
+    }
+    Ok(())
+}
+fn resolve_service_resources(
+    executable: &Path,
+    development_resources: Option<&Path>,
+    resource_dir: impl FnOnce() -> Result<PathBuf, String>,
+) -> Result<PathBuf, String> {
+    let executable = executable.canonicalize().map_err(err)?;
+    let contents = executable
+        .parent()
+        .filter(|path| path.file_name() == Some(std::ffi::OsStr::new("MacOS")))
+        .and_then(Path::parent)
+        .filter(|path| path.file_name() == Some(std::ffi::OsStr::new("Contents")))
+        .filter(|path| {
+            path.parent().and_then(Path::extension) == Some(std::ffi::OsStr::new("app"))
+        });
+    // Debug bundles are installed applications too. Resolve their signed assets
+    // from this executable's bundle, never from the build machine's source tree.
+    let resources = if let Some(contents) = contents {
+        contents.join("Resources/resources/ide")
+    } else if let Some(development_resources) = development_resources {
+        development_resources.to_owned()
+    } else {
+        resource_dir()?.join("resources/ide")
+    };
+    require_service_resources(&resources)?;
+    Ok(resources)
+}
+impl IdeServiceBroker {
+    fn start(
+        &self,
+        backend: Backend,
+        request: ServiceStart,
+        resources: PathBuf,
+    ) -> Result<ServiceView, String> {
+        if !["language", "tools"].contains(&request.mode.as_str()) {
+            return Err("Unknown development service".into());
+        }
+        let resolved = backend.resolve(&request.scope)?;
+        let root = resolved.root.clone();
+        let mut registry = self
+            .services
+            .lock()
+            .map_err(|_| "Development services unavailable")?;
+        if self.closing.load(Ordering::SeqCst) {
+            return Err("CodeSwitchOS is closing".into());
+        }
+        if let Some(service) = registry.values().find(|s| {
+            s.binding == resolved.binding
+                && s.mode == request.mode
+                && !s.done.load(Ordering::SeqCst)
+                && !s.stop.load(Ordering::SeqCst)
+        }) {
+            return Ok(service.view());
+        }
+        registry.retain(|_, s| !s.done.load(Ordering::SeqCst));
+        if registry.len() >= 12 {
+            return Err("Close another project's development services first".into());
+        }
+        let script = resources.join("service.cjs");
+        require_service_resources(&resources)?;
+        let node = installed_node()?;
+        let writer = if request.mode == "tools" {
+            Some(backend.reserve(&request.scope)?)
+        } else {
+            None
+        };
+        let spawn = (|| {
+            if let Some(writer) = &writer {
+                writer.verify().map_err(err)?;
+            }
+            backend
+                .service
+                .verify_working_copy(&backend.session, &resolved.binding)
+                .map_err(err)?;
+            let mut command = Command::new(node);
+            command
+                .args([
+                    script.as_os_str(),
+                    root.as_os_str(),
+                    std::ffi::OsStr::new(&request.mode),
+                ])
+                .current_dir(&root)
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .env_remove("NODE_OPTIONS")
+                .env_remove("NODE_PATH")
+                .env_remove("ELECTRON_RUN_AS_NODE");
+            unsafe {
+                command.pre_exec(|| {
+                    if libc::setsid() < 0 {
+                        return Err(std::io::Error::last_os_error());
+                    }
+                    Ok(())
+                });
+            }
+            command.spawn().map_err(err)
+        })();
+        let mut child = match spawn {
+            Ok(child) => child,
+            Err(error) => {
+                if let Some(writer) = &writer {
+                    backend.finish(writer, true)?;
+                }
+                return Err(error);
+            }
+        };
+        let pid = child.id() as i32;
+        let input = child.stdin.take().ok_or("Service input unavailable")?;
+        let output = child.stdout.take().ok_or("Service output unavailable")?;
+        let stderr = child.stderr.take().ok_or("Service errors unavailable")?;
+        let flags = unsafe { libc::fcntl(input.as_raw_fd(), libc::F_GETFL) };
+        if flags < 0
+            || unsafe { libc::fcntl(input.as_raw_fd(), libc::F_SETFL, flags | libc::O_NONBLOCK) }
+                < 0
+        {
+            let _ = child.kill();
+            let _ = child.wait();
+            if let Some(writer) = &writer {
+                backend.finish(writer, true)?;
+            }
+            return Err("Development service input could not be bounded".into());
+        }
+        let service = Arc::new(Service {
+            id: Uuid::new_v4(),
+            binding: resolved.binding,
+            mode: request.mode,
+            input: Mutex::new(input),
+            pending: Mutex::new(BTreeMap::new()),
+            sequence: AtomicU64::new(0),
+            stop: AtomicBool::new(false),
+            done: AtomicBool::new(false),
+            error: Mutex::new(None),
+        });
+        let reader = Arc::clone(&service);
+        std::thread::spawn(move || {
+            let mut stream = BufReader::new(output);
+            loop {
+                let mut bytes = Vec::new();
+                match stream
+                    .by_ref()
+                    .take((8 * 1024 * 1024 + 1) as u64)
+                    .read_until(b'\n', &mut bytes)
+                {
+                    Ok(0) | Err(_) => break,
+                    _ => {}
+                }
+                if bytes.len() > 8 * 1024 * 1024 {
+                    reader.stop.store(true, Ordering::SeqCst);
+                    break;
+                }
+                if let Ok(value) = serde_json::from_slice::<serde_json::Value>(&bytes) {
+                    if let Some(id) = value["id"].as_u64() {
+                        if let Some(sender) =
+                            reader.pending.lock().ok().and_then(|mut p| p.remove(&id))
+                        {
+                            let _ = sender.send(if let Some(error) = value["error"].as_str() {
+                                Err(error.into())
+                            } else {
+                                Ok(value["result"].clone())
+                            });
+                        }
+                    }
+                }
+            }
+        });
+        let error_owner = Arc::clone(&service);
+        std::thread::spawn(move || {
+            let mut bytes = Vec::new();
+            let _ = stderr.take(65536).read_to_end(&mut bytes);
+            if !bytes.is_empty() {
+                if let Ok(mut error) = error_owner.error.lock() {
+                    *error = Some(String::from_utf8_lossy(&bytes).into_owned());
+                }
+            }
+        });
+        let owner = Arc::clone(&service);
+        std::thread::spawn(move || {
+            let mut stopping = None;
+            let mut uncertain = false;
+            loop {
+                if owner.stop.load(Ordering::SeqCst) && stopping.is_none() {
+                    stopping = Some(Instant::now());
+                    signal_session(pid, libc::SIGTERM);
+                }
+                if stopping.is_some_and(|t| t.elapsed() > Duration::from_millis(500)) {
+                    signal_session(pid, libc::SIGKILL);
+                }
+                let mut info: libc::siginfo_t = unsafe { std::mem::zeroed() };
+                if unsafe {
+                    libc::waitid(
+                        libc::P_PID,
+                        pid as u32,
+                        &mut info,
+                        libc::WEXITED | libc::WNOHANG | libc::WNOWAIT,
+                    )
+                } < 0
+                {
+                    uncertain = true;
+                    break;
+                }
+                if info.si_signo != 0 {
+                    break;
+                }
+                if stopping.is_some_and(|t| t.elapsed() > Duration::from_secs(4)) {
+                    uncertain = true;
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(25));
+            }
+            let start = Instant::now();
+            loop {
+                match session_pids(pid) {
+                    Ok(pids) => {
+                        let children = pids.into_iter().filter(|p| *p != pid).collect::<Vec<_>>();
+                        if children.is_empty() {
+                            break;
+                        }
+                        for p in children {
+                            unsafe {
+                                libc::kill(p, libc::SIGKILL);
+                            }
+                        }
+                    }
+                    Err(_) => {
+                        uncertain = true;
+                        break;
+                    }
+                }
+                if start.elapsed() > Duration::from_secs(2) {
+                    uncertain = true;
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(25));
+            }
+            if !uncertain && child.wait().is_err() {
+                uncertain = true;
+            }
+            if let Some(writer) = writer {
+                if backend.finish(&writer, !uncertain).is_err() {
+                    uncertain = true;
+                }
+            }
+            if uncertain {
+                if let Ok(mut error) = owner.error.lock() {
+                    *error=Some("Development process cleanup is uncertain. Project writes remain fenced for recovery.".into());
+                }
+            }
+            owner.done.store(true, Ordering::SeqCst);
+            if let Ok(mut pending) = owner.pending.lock() {
+                for (_, sender) in std::mem::take(&mut *pending) {
+                    let _ = sender.send(Err("Development service exited".into()));
+                }
+            }
+        });
+        let view = service.view();
+        registry.insert(service.id, service);
+        Ok(view)
+    }
+    fn service(&self, id: Uuid, binding: &WorkingCopyBinding) -> Result<Arc<Service>, String> {
+        self.services
+            .lock()
+            .map_err(|_| "Development services unavailable")?
+            .get(&id)
+            .filter(|s| &s.binding == binding)
+            .cloned()
+            .ok_or("Development service belongs to another working copy".into())
+    }
+    pub fn shutdown(&self) {
+        self.closing.store(true, Ordering::SeqCst);
+        let all = self
+            .services
+            .lock()
+            .map(|r| r.values().cloned().collect::<Vec<_>>())
+            .unwrap_or_default();
+        for service in &all {
+            service.stop.store(true, Ordering::SeqCst);
+        }
+        let start = Instant::now();
+        while all.iter().any(|s| !s.done.load(Ordering::SeqCst))
+            && start.elapsed() < Duration::from_secs(7)
+        {
+            std::thread::sleep(Duration::from_millis(25));
+        }
+    }
+}
+#[tauri::command]
+pub async fn ide_service_start(
+    app: tauri::AppHandle,
+    state: State<'_, DesktopState>,
+    broker: State<'_, Arc<IdeServiceBroker>>,
+    request: ServiceStart,
+) -> Result<ServiceView, String> {
+    let runtime = state.startup.runtime()?;
+    let broker = Arc::clone(broker.inner());
+    let development_resources = cfg!(debug_assertions)
+        .then(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources/ide"));
+    let resources = resolve_service_resources(
+        &std::env::current_exe().map_err(err)?,
+        development_resources.as_deref(),
+        || app.path().resource_dir().map_err(err),
+    )?;
+    tauri::async_runtime::spawn_blocking(move || {
+        broker.start(Backend::open(&runtime)?, request, resources)
+    })
+    .await
+    .map_err(err)?
+}
+#[tauri::command]
+pub async fn ide_service_request(
+    state: State<'_, DesktopState>,
+    broker: State<'_, Arc<IdeServiceBroker>>,
+    request: ServiceRequest,
+) -> Result<serde_json::Value, String> {
+    let runtime = state.startup.runtime()?;
+    let service = broker.service(request.session_id, &request.binding)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = Backend::open(&runtime)?;
+        backend
+            .service
+            .verify_working_copy(&backend.session, &request.binding)
+            .map_err(err)?;
+        service.request(request.payload)
+    })
+    .await
+    .map_err(err)?
+}
+#[tauri::command]
+pub async fn ide_service_stop(
+    broker: State<'_, Arc<IdeServiceBroker>>,
+    request: ServiceStop,
+) -> Result<ServiceView, String> {
+    let service = broker.service(request.session_id, &request.binding)?;
+    service.stop.store(true, Ordering::SeqCst);
+    tauri::async_runtime::spawn_blocking(move || {
+        let start = Instant::now();
+        while !service.done.load(Ordering::SeqCst) && start.elapsed() < Duration::from_secs(7) {
+            std::thread::sleep(Duration::from_millis(25));
+        }
+        service.view()
+    })
+    .await
+    .map_err(err)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::tests::Fixture;
+    use super::*;
+    fn resources() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources/ide")
+    }
+    fn resource_fixture(root: &Path) -> PathBuf {
+        std::fs::create_dir_all(root.join("typescript/lib")).unwrap();
+        std::fs::write(root.join("service.cjs"), "// fixture").unwrap();
+        std::fs::write(root.join("typescript/lib/typescript.js"), "// fixture").unwrap();
+        root.canonicalize().unwrap()
+    }
+    fn executable_fixture(root: &Path, relative: &str) -> PathBuf {
+        let executable = root.join(relative);
+        std::fs::create_dir_all(executable.parent().unwrap()).unwrap();
+        std::fs::write(&executable, "fixture").unwrap();
+        executable.canonicalize().unwrap()
+    }
+    #[test]
+    fn packaged_debug_service_resources_use_the_executables_bundle() {
+        let root = tempfile::tempdir().unwrap();
+        let executable =
+            executable_fixture(root.path(), "Installed.app/Contents/MacOS/CodeSwitchOS");
+        let packaged = resource_fixture(
+            &root
+                .path()
+                .join("Installed.app/Contents/Resources/resources/ide"),
+        );
+        let source = resource_fixture(&root.path().join("source/resources/ide"));
+        let selected = resolve_service_resources(&executable, Some(&source), || {
+            panic!("A packaged executable must not use an unbundled resource resolver")
+        })
+        .unwrap();
+        assert_eq!(selected, packaged);
+    }
+    #[test]
+    fn packaged_missing_service_resources_do_not_fall_back_to_source() {
+        let root = tempfile::tempdir().unwrap();
+        let executable =
+            executable_fixture(root.path(), "Installed.app/Contents/MacOS/CodeSwitchOS");
+        let source = resource_fixture(&root.path().join("source/resources/ide"));
+        let error = resolve_service_resources(&executable, Some(&source), || {
+            panic!("Missing bundle resources must not trigger a fallback")
+        })
+        .unwrap_err();
+        assert!(error.contains("development services are missing"));
+    }
+    #[test]
+    fn unbundled_debug_service_resources_use_the_development_tree() {
+        let root = tempfile::tempdir().unwrap();
+        let executable = executable_fixture(root.path(), "target/debug/codeswitch-desktop");
+        let source = resource_fixture(&root.path().join("source/resources/ide"));
+        assert_eq!(
+            resolve_service_resources(&executable, Some(&source), || {
+                panic!("An unbundled debug executable uses its development resources")
+            })
+            .unwrap(),
+            source
+        );
+    }
+    #[test]
+    fn unbundled_release_service_resources_use_the_native_resolver() {
+        let root = tempfile::tempdir().unwrap();
+        let executable = executable_fixture(root.path(), "target/release/codeswitch-desktop");
+        let resource_dir = root.path().join("installed-resources");
+        let packaged = resource_fixture(&resource_dir.join("resources/ide"));
+        let resource_dir = resource_dir.canonicalize().unwrap();
+        assert_eq!(
+            resolve_service_resources(&executable, None, || Ok(resource_dir)).unwrap(),
+            packaged
+        );
+    }
+    #[test]
+    fn real_native_language_service_is_bound_and_cleans_up_its_process() {
+        let fixture = Fixture::new();
+        std::fs::write(
+            fixture.root.join("value.ts"),
+            "const value: number = 'wrong';\n",
+        )
+        .unwrap();
+        let broker = IdeServiceBroker::default();
+        let view = broker
+            .start(
+                fixture.backend(),
+                ServiceStart {
+                    scope: fixture.scope.clone(),
+                    mode: "language".into(),
+                },
+                resources(),
+            )
+            .unwrap();
+        let service = broker.service(view.session_id, &view.binding).unwrap();
+        let result = service
+            .request(serde_json::json!({"method":"diagnostics"}))
+            .unwrap();
+        assert!(result.as_array().unwrap().iter().any(|d| d["code"] == 2322));
+        let mut other = view.binding.clone();
+        other.project_id = Uuid::new_v4();
+        assert!(broker.service(view.session_id, &other).is_err());
+        // Read-only language inspection must not reserve write authority.
+        let writer = fixture
+            .backend
+            .service
+            .reserve_direct_chat_writer(
+                &fixture.backend.session,
+                fixture.scope.expected_project_id,
+                fixture.scope.expected_project_revision,
+                Uuid::new_v4(),
+            )
+            .unwrap();
+        fixture.backend.finish(&writer, true).unwrap();
+        broker.shutdown();
+        assert!(service.done.load(Ordering::SeqCst));
+        assert_eq!(service.view().phase, "exited");
+    }
+    #[test]
+    fn tools_share_human_editor_access_but_exclude_agents_until_process_cleanup() {
+        let fixture = Fixture::new();
+        let broker = IdeServiceBroker::default();
+        let view = broker
+            .start(
+                fixture.backend(),
+                ServiceStart {
+                    scope: fixture.scope.clone(),
+                    mode: "tools".into(),
+                },
+                resources(),
+            )
+            .unwrap();
+        assert!(fixture
+            .backend
+            .service
+            .reserve_direct_chat_writer(
+                &fixture.backend.session,
+                fixture.scope.expected_project_id,
+                fixture.scope.expected_project_revision,
+                Uuid::new_v4()
+            )
+            .is_err());
+        fixture
+            .backend
+            .service
+            .with_project_file_write(
+                &fixture.backend.session,
+                fixture.scope.expected_project_id,
+                fixture.scope.expected_project_revision,
+                |root| {
+                    std::fs::write(root.join("human.txt"), "edited").unwrap();
+                    Ok(())
+                },
+            )
+            .unwrap();
+        let service = broker.service(view.session_id, &view.binding).unwrap();
+        assert!(service
+            .request(serde_json::json!({"method":"diagnostics"}))
+            .is_err());
+        broker.shutdown();
+        assert!(service.done.load(Ordering::SeqCst));
+        assert!(service.view().error.is_none(), "{:?}", service.view().error);
+        let writer = fixture
+            .backend
+            .service
+            .reserve_direct_chat_writer(
+                &fixture.backend.session,
+                fixture.scope.expected_project_id,
+                fixture.scope.expected_project_revision,
+                Uuid::new_v4(),
+            )
+            .unwrap();
+        fixture.backend.finish(&writer, true).unwrap();
+    }
+    #[test]
+    fn actual_language_services_read_the_selected_managed_copy() {
+        let fixture = Fixture::new();
+        let parent = tempfile::tempdir().unwrap();
+        let repo = git2::Repository::init(&fixture.root).unwrap();
+        std::fs::write(
+            fixture.root.join("value.ts"),
+            "const value: number = 'wrong';\n",
+        )
+        .unwrap();
+        let mut index = repo.index().unwrap();
+        index.add_path(Path::new("value.ts")).unwrap();
+        index.write().unwrap();
+        let tree = repo.find_tree(index.write_tree().unwrap()).unwrap();
+        let signature = git2::Signature::now("Fixture", "fixture@example.invalid").unwrap();
+        repo.commit(Some("HEAD"), &signature, &signature, "baseline", &tree, &[])
+            .unwrap();
+        let copy = fixture
+            .backend
+            .service
+            .create_agent_working_copies(
+                &fixture.backend.session,
+                fixture.scope.expected_project_id,
+                parent.path(),
+                1,
+            )
+            .unwrap()
+            .remove(0);
+        std::fs::write(copy.root.join("value.ts"), "const value: number = 42;\n").unwrap();
+        let broker = IdeServiceBroker::default();
+        let original = broker
+            .start(
+                fixture.backend(),
+                ServiceStart {
+                    scope: fixture.scope.clone(),
+                    mode: "language".into(),
+                },
+                resources(),
+            )
+            .unwrap();
+        let peer = broker
+            .start(
+                fixture.backend(),
+                ServiceStart {
+                    scope: Scope {
+                        working_copy: Some(copy.binding.clone()),
+                        ..fixture.scope.clone()
+                    },
+                    mode: "language".into(),
+                },
+                resources(),
+            )
+            .unwrap();
+        assert_ne!(original.session_id, peer.session_id);
+        assert_eq!(peer.binding, copy.binding);
+        let original_diagnostics = broker
+            .service(original.session_id, &original.binding)
+            .unwrap()
+            .request(serde_json::json!({"method":"diagnostics"}))
+            .unwrap();
+        let peer_diagnostics = broker
+            .service(peer.session_id, &peer.binding)
+            .unwrap()
+            .request(serde_json::json!({"method":"diagnostics"}))
+            .unwrap();
+        assert!(original_diagnostics
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["code"] == 2322));
+        assert!(!peer_diagnostics
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["code"] == 2322));
+        assert!(broker.service(peer.session_id, &original.binding).is_err());
+        broker.shutdown();
+    }
+}

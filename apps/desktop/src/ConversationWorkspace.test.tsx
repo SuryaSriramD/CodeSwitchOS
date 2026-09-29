@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { chooseApplicationMenu, returnToConversation, showProjectSidebar } from "./app-test-navigation";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ConversationReceipt } from "@codeswitchos/shared";
@@ -15,15 +16,92 @@ async function preview() {
   return api;
 }
 
-describe("conversation-first workspace", () => {
+async function openSavedWork() {
+  showProjectSidebar();
+  await screen.findByRole("button", { name: "Application menu" });
+  chooseApplicationMenu("Settings");
+  await userEvent.click(screen.getByText("Advanced", { selector: "summary" }));
+  await userEvent.click(screen.getByRole("button", { name: "Saved team history" }));
+  await screen.findByRole("region", { name: "Project conversation" });
+}
+
+describe("conversation-first workspace and retained team history", () => {
+  it("keeps the project in the composer and preserves its draft when opening usage", async () => {
+    render(<App api={await preview()} />);
+    const input = await screen.findByRole("textbox", { name: "Message Codex" });
+    expect(screen.getByRole("heading", { name: /What should we work on in Chat project/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Choose project" })).toHaveTextContent("Chat project");
+    fireEvent.change(input, { target: { value: "Keep this draft while checking usage" } });
+    chooseApplicationMenu("Settings");
+    fireEvent.click(within(screen.getByRole("region", { name: "Workbench settings" })).getByRole("button", { name: "Usage" }));
+    expect(await screen.findByRole("region", { name: "Project usage" })).toBeVisible();
+    returnToConversation();
+    expect(screen.getByRole("textbox", { name: "Message Codex" })).toHaveValue("Keep this draft while checking usage");
+  });
+
+  it("opens the optional saved-team preview explicitly and shows its committed plan", async () => {
+    const api = await preview();
+    const propose = vi.spyOn(api, "proposeDemoPlan");
+    render(<App api={api} />);
+    fireEvent.click(await screen.findByRole("button", { name: "New chat" }));
+    expect(propose).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Draft simulated plan" })).not.toBeInTheDocument();
+    await openSavedWork();
+    fireEvent.change(screen.getByRole("textbox", { name: "Message your supervisor" }), { target: { value: "A newly drafted task" } });
+    fireEvent.click(screen.getByRole("button", { name: "Draft simulated plan" }));
+    expect(await screen.findByRole("heading", { name: "Review the assignment plan" })).toBeVisible();
+    expect(screen.getByRole("article", { name: "Saved task objective" })).toHaveTextContent("A newly drafted task");
+    expect(screen.getByRole("button", { name: "Confirm plan & start simulation" })).toBeEnabled();
+    expect(propose).toHaveBeenCalledOnce();
+  });
+
+  it("keeps normal chats separate from saved team history and permits returning to its controls", async () => {
+    const api = await preview();
+    const snapshot = await api.getSnapshot();
+    await api.proposeDemoPlan({ objective: "Existing saved task", supervisorProvider: "claude", workerProviders: ["claude", "codex"] }, snapshot.revision);
+    render(<App api={api} />);
+    await openSavedWork();
+    await screen.findByRole("heading", { name: "Review the assignment plan" });
+    returnToConversation();
+    showProjectSidebar();
+    await userEvent.click(screen.getByRole("button", { name: "New chat" }));
+    const draft = await screen.findByRole("textbox", { name: "Message Codex" });
+    fireEvent.change(draft, { target: { value: "A separate direct task" } });
+    await userEvent.click(screen.getByRole("button", { name: "Agents" }));
+    expect(draft).toHaveValue("A separate direct task");
+    expect(screen.queryByRole("article", { name: "Saved task objective" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Confirm plan & start simulation" })).not.toBeInTheDocument();
+    await openSavedWork();
+    expect(screen.getByRole("button", { name: "Confirm plan & start simulation" })).toBeEnabled();
+    expect(screen.getByRole("article", { name: "Saved task objective" })).toHaveTextContent("Existing saved task");
+    returnToConversation();
+    expect(screen.getByRole("textbox", { name: "Message Codex" })).toHaveValue("A separate direct task");
+  });
+
+  it("holds New chat while a previous prompt is being saved", async () => {
+    const api = await preview();
+    const original = api.proposeDemoPlan.bind(api), pending = deferred<Awaited<ReturnType<typeof original>>>();
+    api.proposeDemoPlan = () => pending.promise;
+    render(<App api={api} />);
+    await openSavedWork();
+    fireEvent.change(await screen.findByRole("textbox", { name: "Message your supervisor" }), { target: { value: "Pending task" } });
+    fireEvent.click(screen.getByRole("button", { name: "Draft simulated plan" }));
+    expect(screen.getByRole("button", { name: "New chat", hidden: true })).toBeDisabled();
+    const snapshot = await api.getSnapshot();
+    await act(async () => pending.resolve(await original({ objective: "Pending task", supervisorProvider: "claude", workerProviders: ["claude", "codex"] }, snapshot.revision)));
+    expect(await screen.findByRole("heading", { name: "Review the assignment plan" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "New chat", hidden: true })).toBeEnabled();
+  });
+
   it("starts with an empty composer and requires explicit plan approval before preview workers run", async () => {
     const api = await preview();
     const propose = vi.spyOn(api, "proposeDemoPlan");
     render(<App api={api} />);
+    await openSavedWork();
     const input = await screen.findByRole("textbox", { name: "Message your supervisor" });
     expect(input).toHaveValue("");
     expect(screen.queryByRole("button", { name: "Managed workspaces" })).not.toBeInTheDocument();
-    expect(screen.getByRole("complementary", { name: "Agent team and shared context" })).toBeInTheDocument();
+    expect(screen.queryByRole("complementary", { name: "Agent team and shared context" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Build a feature" }));
     expect(propose).not.toHaveBeenCalled();
     fireEvent.keyDown(input, { key: "Enter", metaKey: true, isComposing: true });
@@ -43,6 +121,7 @@ describe("conversation-first workspace", () => {
     const api = await preview();
     api.proposeDemoPlan = vi.fn().mockRejectedValue(new Error("Preview failed"));
     render(<App api={api} />);
+    await openSavedWork();
     const input = await screen.findByRole("textbox", { name: "Message your supervisor" });
     fireEvent.change(input, { target: { value: "Fix the login bug" } });
     await userEvent.click(screen.getByRole("button", { name: "Draft simulated plan" }));
@@ -54,12 +133,13 @@ describe("conversation-first workspace", () => {
   it("preserves an unsent prompt while inspecting context and returning to the conversation", async () => {
     const api = await preview();
     render(<App api={api} />);
-    const input = await screen.findByRole("textbox", { name: "Message your supervisor" });
+    const input = await screen.findByRole("textbox", { name: "Message Codex" });
     fireEvent.change(input, { target: { value: "Keep this unsent task" } });
     await userEvent.click(screen.getByRole("button", { name: "Context" }));
-    expect(screen.queryByRole("textbox", { name: "Message your supervisor" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Conversation" }));
-    expect(screen.getByRole("textbox", { name: "Message your supervisor" })).toHaveValue("Keep this unsent task");
+    expect(input).toBeVisible();
+    expect(input).toHaveValue("Keep this unsent task");
+    returnToConversation();
+    expect(screen.getByRole("textbox", { name: "Message Codex" })).toHaveValue("Keep this unsent task");
   });
 
   it("excludes another team's evidence and unproven deliveries from the conversation", async () => {
@@ -71,6 +151,7 @@ describe("conversation-first workspace", () => {
     saved.deliveries.push({ id: "wrong-delivery", sourceAgentId: "a", targetAgentId: "b", sourceEventId: "wrong", watermark: 1, status: "acknowledged", summary: "Other conversation shared update" });
     api.getSnapshot = vi.fn().mockResolvedValue(saved);
     render(<App api={api} />);
+    await openSavedWork();
     await screen.findByRole("article", { name: "Saved task objective" });
     expect(screen.queryByText(wrong.title)).not.toBeInTheDocument();
     expect(screen.queryByText("Other conversation shared update")).not.toBeInTheDocument();
@@ -84,6 +165,7 @@ describe("conversation-first workspace", () => {
       getProductionPlan: async () => ({ projectId: PROJECT, selection: null, team: null, executionEligible: false, executionDetail: "Execution unavailable" }),
       createProductionTeam: vi.fn(), changeConversation: vi.fn() });
     render(<App api={api} />);
+    await openSavedWork();
     const input = await screen.findByRole("textbox", { name: "Task draft" });
     await waitFor(() => expect(input).toBeEnabled());
     fireEvent.change(input, { target: { value: "Build a search page" } });

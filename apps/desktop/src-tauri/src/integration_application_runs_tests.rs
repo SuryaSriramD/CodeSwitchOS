@@ -532,6 +532,7 @@ impl Fixture {
             _inbox_owner: None,
             application_directory: self._temp.path().to_owned(),
             workspace_root: self.root.clone(),
+            _selected_store_lock: None,
             _application_lock: held._app_lock,
         }))
     }

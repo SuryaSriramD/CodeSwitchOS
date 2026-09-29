@@ -1,14 +1,146 @@
 # CodeSwitchOS implementation plan
 
-Version 0.97 · 18 September 2026 · Agentic coding product scope corrected
+Version 1.11 · 29 September 2026 · Core beta, connectivity and learning
+
+**Single progress and decision record:** [PRODUCT_TRACKER.md](PRODUCT_TRACKER.md). It contains accepted scope, decisions, work IDs, owners, dependencies, verification and the dated change log. Update that tracker when implementation changes; the historical component notes below remain evidence for their recorded versions.
+
+## Approved implementation order — 29 September 2026
+
+1. Preserve the existing application work on local `codex/core-beta`, reconcile stale status and establish reproducible commit/source/dependency/check/artifact evidence. Do not push automatically.
+2. Qualify both official providers through the same installed candidate: folder, model/effort, code edits and observed checks, follow-up/permission, Stop, native diff/stage/commit, quit/reopen/native resume. Use disposable repositories and isolated profiles; final release/recovery uses a disposable macOS account.
+3. Implement deterministic, versioned handoff evidence and native read-only target verification before guarded writer activation. Preserve original conversations, native identities, policies, denials and uncertain ownership; unsaved buffers require explicit save or cancellation. Then add opt-in bidirectional failover on confirmed usage limits, at most one alternate attempt per originating user request. Cancellation, denial, authentication failures and uncertain effects never trigger automatic switching.
+4. Close installed editor/Git/worktree/language/debug/real-extension/agent-integration/recovery/accessibility/performance/upgrade gates. Preserve rollback bundle and compatible pre-upgrade backup. Public Developer ID/notarization remains a distinct credential-dependent gate.
+5. After core-beta qualification, implement one native connection broker and asynchronous MCP invocation for both providers; initial transports are stdio and Streamable HTTP. Pin official rmcp 3.5.0 and raise declared MSRV to 1.88. GitHub uses a repository-scoped token entered natively and stored in Keychain. The first workflow reads an issue, fixes/checks code, and publishes a reviewed branch and draft PR only after exact approval. Persist receipts and reconcile uncertain remote outcomes before retry.
+6. Index/backfill ordinary chat and native check evidence with project-scoped FTS, exact reads and context previews. Then add restricted automatic reflection with native reviewer provenance, evidence deduplication, three reviews per project per rolling 24 hours, one reviewer globally, foreground priority, one attempt and 120-second limit. Learning requires project opt-in; promotion remains explicit after evaluation. Disabled learning makes zero inference calls.
+
+Use additive migrations and authenticated immutable evidence. Legacy checkpoints remain reference-only until freshly verified; restored records do not recreate execution authority. Required evidence includes 1,000 seeded fixture crash points, a fixed 20-task bidirectional continuation benchmark, representative 10,000-event performance measurements and exact installed candidate acceptance. Record blocked/not-run separately from passed. The current tracker owns assignments and progress; source presence is not release qualification.
+
+## Workspace frame refinement — 28 September
+
+Use a 14px radius on the exposed outer corners of the workspace, including the right edge when a tool panel is visible, with 6px of surrounding chrome on the right and bottom. Keep inner pane seams straight and preserve resize/menu hit targets. Apply the frame to minimum-width drawers as well. Development-signed `c26aaabf1ff1` is installed with rollback; native chat/Settings corners and the atomic theme-switch correction passed. The final editor-theme asset follow-up `24f11cfe80d0` is installed with c26 retained for rollback. Native reopening restored Dark/project/sidebar/provider settings and confirmed the right corners and aligned footer; native Dark editor rendering is accepted with user confirmation. [Verification](docs/verification/workspace-corners-20260928.md).
+
+## Composer and appearance refinement — 27 September
+
+Adopt the supplied 10:09 PM reference for the composer bottom controls: one right-aligned model/effort and Send/Stop group, compact options on the left, and an attached project/working-copy footer beneath the input. Use consistent Light/Dark/System palettes across shell, conversations, menus and workspace panels. Save appearance locally, respond to system changes, synchronize the native window and default editor/terminal themes, and retain explicitly selected extension themes. Theme changes must keep draft/editor owners mounted. Theme palette changes commit synchronously so background WKWebView transitions cannot retain unreadable colors. The installed corner bundle passed native atomic System-Dark → Light → Dark, footer and dark Ultra popup checks. Native default-editor appearance failed because Vite embedded small theme include resources as CSP-blocked data URLs. Source `24f11cfe80d0` adds a narrow no-inline rule and build-output checker; TypeScript/full build, 10-asset checks, strict signature verification and production WebKit theme-chain retrieval under unchanged CSP passed. The follow-up is installed and reopened with Dark, CodeAgentTool, sidebar width 272, and Codex/GPT-6-Astra/Ultra restored. The read-only README showed saved contents through accessibility inspection and a dark canvas; the user directly confirmed visible text when background capture missed it. The unchanged file was closed and Chat restored. Requested UI delivery is complete; the native Light-editor transition was not rechecked, and broader editor/provider/accessibility/recovery/release gates remain separate. [Verification](docs/verification/composer-appearance-20260927.md).
+
+## Claude connection follow-up — 27 September
+
+Replace the signed-out Claude Refresh dead end with **Sign in with Claude**. Launch `claude auth login --claudeai` through a retained native process. Keep browser authorization URLs and any fallback code ephemeral, scoped to the exact attempt; allow browser reopening, cancellation and manual-code submission through native validation. Never automatically start/replay login or choose API billing. After the official runtime confirms subscription authentication, invalidate its cached provider/model status and refresh the current conversation without changing drafts, provider settings or request ownership. Delivered: 78 frontend tests, 14 native regressions, both browser suites and signed installation passed. Official subscription status, automatic connection/model refresh and reopening were observed. Full Claude coding qualification remains separate. See [the verification record](docs/verification/claude-login-20260927.md).
+
+## Composer model picker — 27 September
+
+The 8:49 PM recording makes motion explicit: regular efforts have green partial fill and ticks; Ultra sweeps into a moving teal/purple gradient with particles. Animate the white thumb and fill together, show Select effort while the card is open, and remove motion when the system requests it. Retain runtime-advertised levels and exact provider settings. Delivered and installed: 63 targeted tests, both browser motion suites and native High/Ultra/reset/keyboard/reopen checks passed. Exact scope is tracked in [motion evidence](docs/verification/effort-motion-ui-20260927.md).
+
+The user's 6:42 PM screenshot refines this control: open a compact effort card with a centered label, model link, reset icon and gradient slider with a white thumb. Move the model catalogue into a secondary view. Snap the slider to the selected model's advertised effort levels, preserve explicit/default settings, and reset effort without changing the model. Keep keyboard input, honest unavailable states and existing launch validation. Delivered and installed: 60 targeted tests and both browser engines passed, with native slider/reset/model-link behavior verified. [Effort slider evidence](docs/verification/effort-slider-ui-20260927.md). The earlier chip-based picker acceptance below is historical.
+
+Replace the three separate native provider/model/effort selects with the Codex-style model-and-effort trigger. Its popup contains provider choices, discovered model descriptions, selection indicators and supported effort options. Preserve provider-default behavior, per-conversation preferences, original pending settings and existing reviewed provider continuation. Popups must fit narrow panes, support keyboard/focus and disclose loading/unavailable states. Delivered: 56 targeted tests, TypeScript, eight browser scenarios and two interaction journeys passed. Signed app installed; real Codex catalogue and model/effort switching verified with the original preference restored. [Evidence](docs/verification/model-picker-ui-20260927.md). This visual change does not claim new Claude live qualification; slow first-launch performance remains pending.
+
+## Skills Hub follow-up — 27 September
+
+The management screen uses the same light visual language as the shell. Remove superseded dark Skills rules, separate portable-bundle and directory imports, retain approval/retry ownership and learning controls, and keep details in accessible disclosures. Verify initial, learning-form and saved-version states at wide/minimum sizes before installing the signed update. Implementation, 79 targeted tests, six browser scenarios and signed packaging are complete; the approved update is installed and the Skills screen was visually verified with the existing project retained. Exact evidence is tracked in the [repair record](docs/verification/skills-ui-20260927.md).
+
+## Latest visual direction — Apple-inspired Codex layout
+
+The user's 27 September, 2:47 PM Codex screenshot supersedes the earlier screenshot for application chrome. Apply [Apple’s macOS guidance](https://developer.apple.com/design/human-interface-guidelines/designing-for-macos), restrained [materials](https://developer.apple.com/design/human-interface-guidelines/materials) and the requested [Apple Design skill](https://github.com/emilkowalski/skills/blob/main/skills/apple-design/SKILL.md). Decisions and interaction details are recorded in [the UI design record](docs/apple-ui-design.md).
+
+Use a slim 46px **application navigation** rail for Chats, Projects, Skills and Extensions, with the application menu at its bottom. Project tools remain in the one 44px window toolbar. This replaces the prior blanket removal of all rails without restoring the duplicated VS Code tool navigation. Keep one resizable project sidebar and retained right workspace panes. Use real macOS window controls in an overlay title bar, 15px system conversation text, a 760px readable content column, a quiet pale-green user message, and project/copy chips above the rounded composer.
+
+Keep reading/editing surfaces opaque; use subtle materials only on navigation and menus. Provide immediate press feedback, direct pointer resizing with grab-offset continuity, arrow-key rail/menu navigation, focus return after dismissal, and reduced-motion/transparency/increased-contrast fallbacks. Existing provider settings, native ownership, authentication and encrypted storage are unchanged. No screenshot-only voice, notification or attachment features are added.
+
+Shell/navigation, conversation styling and independent visual verification are parallel packages; the integration lead owns shared chrome, native window configuration, packaging, installed verification and tracker updates. Automated/component evidence and installed behavior remain separate.
+
+**Delivered:** the signed refinement is installed at the existing app path. Seventy-six scoped UI tests, 31 packaging checks, 18 browser screen scenarios, two interaction journeys and four accessibility profiles passed. Installed project selection, editor/Chat/Code navigation, temporary draft retention, menu and reopen checks passed. The [dated evidence](docs/verification/apple-codex-ui-20260927.md) records exact scope and the remaining broader qualification gates.
+
+## Approved UI redesign — 27 September 2026
+
+Recreate the supplied Codex interface inside the existing CodeSwitchOS React/Tauri application. This is the authoritative shell direction; prior Activity Bar and stacked-header descriptions below are historical. Preserve all native workspace services and the independent-agent architecture.
+
+- **Shell/navigation:** one collapsible, resizable project/chat sidebar (280px default), independent expanded project groups, title search and selected/running/attention states. New chat and native Open folder stay at the top. Settings, Connections, Usage, Skills and Extensions live in the bottom application menu. Activate a cross-project conversation only after the project's verified selection receipt and snapshot. Keep prior selection and drafts on failure.
+- **Conversation:** one compact header with conversation title and Code/Changes/Agents/Context actions. Light neutral appearance, system typography, subtle borders and an approximately 820px content/composer maximum. Project/working-copy controls above the input; provider/model/effort below. Compact options hold parallel spawning, Skills, connection details, refresh and reviewed continuation. Keep questions, permissions, errors and Stop accessible. Render safe Markdown with code-copy actions and scoped native file links. Usage is provider-observed input/output/cache data; unknown remains unknown.
+- **Tools/layout:** retain conversations while opening resizable right panes. Code contains existing Explorer/search/editor/terminal/Problems/Output/debugging with Chat/Split/Code layouts. Changes contains existing Git and diff tools. Retain chat/editor owners while hidden; migrate widths and preserve tabs/copies/drafts. Narrow windows use dismissible drawers, including the 900 × 640 minimum.
+- **Provider contracts:** discover Codex models through official App Server model/list; discover only Claude choices advertised by the installed official runtime. Cache by runtime/account identity. Validate before admission; persist requested model/effort separately from frozen launch settings and observed effective metadata. Retained request identity includes settings. Default old conversations to Provider default. Freeze helper settings from the initiating turn; preserve reviewed cross-provider continuation.
+- **Delivery:** three parallel owners (shell/navigation, conversation/composer, provider capabilities) with shared interfaces, app wiring, packaging and evidence owned by the integration lead. Record implementation separately from installed acceptance in the tracker.
+
+Acceptance covers grouped search and stale responses; failed cross-project selection; draft/editor/scroll/focus retention; actual model/effort launches; follow-up/Stop/reopen/uncertain receipts/helper inheritance; safe Markdown/file links; screenshot comparisons for empty/populated/active/permission/error/Code/Split/Git at minimum and wide sizes; signed installed keyboard/VoiceOver/provider/editor/Git journeys. Claude sign-in remains a prerequisite for its live qualification. Voice, attachments, notifications and other absent Codex features are outside this redesign.
+
+### UI implementation checkpoint — 27 September
+
+The new shell, project catalogue, composer, safe Markdown and native model controls are implemented. The obsolete Activity Bar and superseded shell styles were removed. Retained request identity includes requested settings; native launch defaults are frozen separately, and observed effective settings come from provider metadata. Saved chat titles can load by exact identity even when reopening in Code-only, without a provider status probe.
+
+The full frontend regression passed 1,927 tests with one intentional skip; final scoped title/navigation tests passed 12/12. Native chat/model tests passed 42/42, with additional exact-catalogue/helper tests. A real Codex selected-model edit/check and encrypted broker reopen/default-reset passed. Eighteen isolated browser scenarios cover wide/minimum-size states, with a corrected Code-only follow-up. These are distinct from installed GUI acceptance, currently blocked by a locked Mac; live Claude still requires official sign-in. Detailed scope and artifact evidence are in [the UI verification record](docs/verification/codex-ui-20260927.md).
+
+## Approved completion plan — 26 September 2026
+
+Deliver a reliable local MVP first in the existing React/Tauri application. The independent-agent architecture below remains authoritative. Work proceeds with one integration lead and at most three specialists; shared interfaces, manifests, command registration, builds and installed UI qualification belong to the integration lead. Existing dirty source changes and personal application data are preserved.
+
+1. **Local coding MVP (A/B/C):** gate editor recovery on native readiness; preserve the recovery owner and exact checkpoint retries. Read Git history/working-copy metadata without dirty-content scans; independently load history and on-demand worktrees, keeping full mutation validation. Qualify the current signed app's Codex two-turn/edit/check/Stop/reopen flow, editor/Trash/external-change/copy switching and everyday Git. Qualify Claude separately through its official sign-in. First gate: open folder → chat/edit → checks → diff → stage/commit → reopen, in an isolated catalogue.
+2. **Parallel development and editor depth (D/E/F):** qualify independent conversation awareness with spawning off, helper admission/dependencies with spawning on, fair scheduling, current briefs, exact delivery states and >512-event recovery. Combine selected completed results in a separate candidate, check/review/apply once while preserving destination edits and uncertain ownership. Verify installed JS/TS/Rust navigation, tasks/output and Node/TS debugging. After isolated acceptance, perform one bounded CodeSwitchOS self-development change.
+3. **Real extensions:** integrate the maintained Monaco VS Code API/editor/service family pinned to 37.1.0 inside the current editor. Use one service/model stack and a LocalWebWorker host, keeping native files/checkpoints/ownership authoritative and existing language providers. Replace single-source loading with verified immutable package descriptors and relative asset reads. Qualify unchanged Prettier 12.4.0 and Red Hat YAML 1.24.0 browser entries, including YAML's nested worker. Carry activation/copy/document generations; discard stale edits and terminate all workers on deactivation. Qualified executable members may be 8 MiB; other archive/message bounds remain. Bundled Prettier supports settings-driven document/range formatting; YAML supports diagnostics/completion/hover/local schemas. Disable automatic schema downloads/telemetry. Project-installed Prettier/plugins/config resolution, Node-only extensions and Open VSX are excluded.
+4. **Continuity and recovery (G/H):** qualify native resume, reviewed cross-provider checkpoints in both directions, approved Skills/revocation, and one bounded live learning evaluation/promotion/rollback. Introduce backup v3 with authenticated separate coverage of workspaces, peer-integrations and learning-evaluations, keeping v1/v2 readers. Preserve source records/paths; restore to a new sealed generation with authenticated root mappings and inspection-only recovered artifacts. Never recreate old execution authority. Verify secure key dialogs, wrong-password/cancel, interrupted restore/activation/reopen and eligible inactive-generation Trash in a disposable macOS account.
+5. **Release:** verify 900 × 640 layout, keyboard/VoiceOver, performance, clean install and upgrade. Produce source/dependency/test/signature artifact evidence. Developer ID/notarization and clean-machine public distribution remain credential-dependent and do not block the local MVP.
+
+Each milestone gets scoped regressions and an assembled signed-app check. Final qualification includes provider identity/reply recovery, stale copy/generation rejection, dirty/packed/shallow/linked Git, no history-content scans, draft/disk conflicts, context isolation/exact receipts, integration drift, genuine extension activation/deactivation, and current/legacy/mixed backup integrity. Target first 100 graph commits within 5 seconds on the previously slow repository; record cold/warm timings. Routine UI fixtures use verification profiles outside the normal catalogue; secure recovery uses a disposable macOS user because verification profiles reject recovery operations.
+
+User prerequisites are official Claude sign-in, a disposable recovery-test account and distribution credentials for their respective gates. Track blocked qualification separately from code completion. General Marketplace compatibility, broader debug adapters, full Rust dependency analysis and automatic learning proposals remain later enhancements.
+
+## Completion execution checkpoint — 26 September
+
+Source implementation for startup/editor, Git discovery, native provider checks, shared-agent integration, maintained extension services and backup v3 is assembled. Final frontend regression: 1,883 passed and 1 skipped; Chromium and WebKit real-package journeys passed. Native live Codex helpers, reviewed integration and bounded learning passed. Installed acceptance remains distinct and is currently blocked by a locked Mac; Claude, secure recovery and public distribution retain their external prerequisites. The exact artifact, dependencies, test scopes and remaining gates are recorded in [completion evidence](docs/verification/mvp-completion-20260926.md) and the tracker. No milestone is marked complete solely from these tests.
 
 ## Current product direction and delivery priority
 
-**CodeSwitchOS is an agentic coding tool for developers using Claude Code and Codex through supported subscription-backed official runtimes.** Open a project, select the provider, describe work in chat, follow the agent's edits and tool activity, review the result, and continue coding with retained project context.
+**CodeSwitchOS is an AI coding IDE combining a VS Code-style workbench with Claude Code and Codex conversations through supported official runtimes.** Open a project, edit files or describe work in chat, inspect tool activity, review changes and continue with retained project context. The target includes a file editor, search, terminal, Git source control, history graph, worktree management and compatible extensions.
 
 The user clarified that **a supervisor and two workers was an example**, not a mandatory product structure. A normal coding conversation must not require a separate supervisor, a worker pair, or a team plan before it can operate. Delegation remains a core extension of the coding workflow: the active agent may coordinate a task-appropriate number of helpers within user permissions, runtime support and concurrency limits. Two workers is a useful test scenario, not a product-wide maximum or minimum.
 
-This section is the authoritative delivery order. It supersedes the fixed-team ordering and mandatory topology/combinations in the retained implementation references below. Existing runtime safeguards, data protection, permission boundaries and truthful provider capability reporting remain required. Source PRD/TRD documents and historical verification records are preserved; changing the plan does not make unfinished execution available.
+This section is the authoritative product direction. It supersedes the fixed-team ordering, mandatory topology/combinations and earlier exclusion of a full IDE in the retained references below. Existing runtime safeguards, data protection, permission boundaries and truthful provider capability reporting remain required. Source PRD/TRD documents and historical verification records are preserved; changing the plan does not make unfinished execution available.
+
+### Integrated IDE clarification
+
+**User correction, 25 September 2026:** integrate IDE features into the existing CodeSwitchOS application. Retain `apps/desktop` (React/Tauri) as the product shell and deliver through the existing CodeSwitchOS app. The separate Code-OSS application was an assistant architectural misinterpretation and is superseded. Its packaging/signing and extension-host checks are prototype evidence only; they do not count as features delivered inside CodeSwitchOS.
+
+Implement a workbench area within the current app: Explorer and search in the sidebar, editable file/diff tabs alongside the existing conversation, a bottom terminal/Problems/Output panel, and the existing Source Control/Agents/Context tools. Chat, Code and Split are layouts of the same project and app. Reuse existing Rust storage, provider, Git and orchestration services through Tauri commands/events. A second application process or separate native-store owner is not a prerequisite.
+
+Use embeddable components for this integration: Monaco for code editing and xterm.js connected to a Rust PTY service for terminal sessions. Add file-system access, external-change detection, language services and debugging as explicit native integrations. Monaco alone does not supply a VS Code extension host. Compatible plugins/local VSIX remain a requested feature; their host/API compatibility must be proven inside CodeSwitchOS before claiming support. Open VSX remains excluded. [Integration design and references](docs/ide-product-direction.md).
+
+### Authoritative parallel-agent architecture
+
+CodeSwitchOS coordinates independent coding agents using shared project context and a native scheduler. **No permanent supervisor is required.** Every app-managed direct conversation and additional agent run participates in the same project activity registry. A per-conversation **Parallel agents** toggle permits additional task proposals; project awareness is always available regardless of that toggle.
+
+Each run retains its original project, conversation, task, provider session, working copy/root generation and execution identity across navigation. Parent relationships record task origin only. Explicit dependencies determine readiness. Published activity distinguishes model intentions from observed file changes, command results and verified checks.
+
+Before execution, deliver a compact project brief containing current work, ownership, decisions, dependencies, blockers and available results. Deliver subsequent relevant updates at supported input boundaries. Decisions and blockers reach all project agents; detailed overlap/dependency evidence receives priority. Scoped native context reads expose additional evidence without granting permissions. Publication, pending delivery, transport delivery and provider acknowledgment are separate states. Long commands may leave updates pending.
+
+The recent context projection retains 512 entries. Durable checkpoints preserve accumulated project state before compaction, with older evidence retained in encrypted event storage. A delayed/restarted run receives checkpoint coverage plus recent updates. Missing history cannot silently advance a delivery cursor.
+
+The native scheduler defaults to **three provider processes app-wide**, configurable from one to four, with deterministic FIFO ordering within projects and fair allocation between projects. No slot is reserved for a supervisor. A proposed task is not launch authority: native admission still validates provider capabilities, conversation permissions, dependencies and ownership.
+
+Concurrent writable agents initially use independent managed repositories, avoiding shared Git-metadata conflicts. Capture one immutable saved-files baseline containing tracked changes, deletions/renames and nonignored untracked files. Resolve unsaved buffers through Save All or explicit Use saved files. Keep the original branch, index and files intact. The editor and manual terminals may share an authenticated native human-workspace session; file versions still guard saves.
+
+Any conversation can request integration of selected completed results. Combine changes relative to recorded baselines in a separate copy, run configured checks and show conflicts and the diff. Apply reviewed changes only after verifying the destination remains compatible. Interrupted processes and uncertain effects retain ownership until reconciled; never replay an uncertain prompt or push automatically.
+
+### Delivery waves and owners
+
+The integration lead owns shared contracts, command registration, application-shell wiring, manifests, assembled builds and the tracker. At most three specialists work alongside that owner. Package ownership is not a permanent product-agent hierarchy.
+
+| Wave | Packages | Acceptance |
+| --- | --- | --- |
+| Foundation | Working-copy/run bindings, activity/delivery contracts, Codex migration defaults, isolated verification profiles | Old histories reopen; test projects stay outside the normal catalogue. |
+| 1 | A — Providers; B — Editor/files; C — Git/workspaces | Installed Codex two-turn coding demo; both provider journeys; file recovery and Git lifecycle checks. |
+| 2 | D — Parallel context; E — Language/run tools; F — Plugins | Independent conversations share activity; parallel writable copies and integration; JS/TS language/tasks/Node debugging; named compatible local-VSIX set. |
+| 3 | G — Continuity/Skills; H — Data/release | Native resume and explicit cross-provider checkpoints; approved compatible Skills/learning; encrypted recovery, retention and signed release qualification. |
+
+JS/TS language tooling and Node/TypeScript debugging come first, then Rust. Plugins use embedded editor/extension services and a tested browser-worker host inside React/Tauri. Reject unsupported packages before activation. **Open VSX remains excluded.** No second IDE application is introduced.
+
+Defining acceptance: two independent conversations share relevant activity with parallel spawning disabled; helpers run without team/supervisor setup; every run receives a brief; updates reach supported boundaries; unrelated projects stay isolated; delayed agents recover after more than 512 events; duplicate/reordered receipts cannot acknowledge another recipient; integration preserves user changes; project switching, Stop and restart retain ownership without duplicate execution.
+
+Build and verify the assembled app after each wave. [PRODUCT_TRACKER.md](PRODUCT_TRACKER.md) records implementation separately from installed-app evidence. Codex development subagents building the app do not establish that CodeSwitchOS itself already runs those agents.
+
+### Implementation evidence — 26 September
+
+The native registry, fair scheduler, isolated writable copies, automatic peer updates, exact delivery receipts, durable checkpoints and reviewed integration are implemented. Two real official Codex conversations ran simultaneously with helper spawning disabled, edited their own working copies and acknowledged a decision published after execution began. The first signed application build also completed two coding turns and Stop through its normal interface. Package-level evidence and remaining acceptance are recorded in the tracker; these results do not qualify the entire release.
+
+All eight development packages now have integrated code and scoped tests. Final qualification includes the assembled regression/build results, an unlocked-desktop editor/plugin/recovery journey and an authenticated Claude coding journey. Rust language support initially covers local workspace crates without build scripts or procedural macros. Extension compatibility remains the explicitly named tested set. Historical “unavailable” and fixed-supervisor notes below describe earlier builds and are superseded by the active tracker.
 
 ### Default developer experience
 
@@ -17,11 +149,13 @@ This section is the authoritative delivery order. It supersedes the fixed-team o
 3. Receive real responses and tool activity; the agent reads and edits within the approved workspace and permissions, runs authorized checks and asks for needed input inline.
 4. Inspect files, terminal output, changes and checks alongside the conversation. Stop work and reopen with the true saved state preserved.
 5. Continue with the same provider, or explicitly continue with another provider using a verified context checkpoint when exact native resume is unavailable.
-6. When delegation is useful, show the actual participating agents, their tasks, progress, dependencies and delivered context. A lead coordinates those tasks; the user retains control.
+6. When delegation is useful, show the actual participating agents, their tasks, progress, dependencies and delivered context. The native scheduler coordinates execution; agents share project context and the user retains control.
 
 The app uses supported provider-owned authentication and session interfaces. Subscription compatibility, supported plans, adapter versions, permission behavior and usage reporting must be verified for each provider. Do not assume any installed binary or successful login guarantees a usable coding session. Never silently substitute API billing for the subscription path.
 
-### Revised implementation sequence
+### Coding-runtime implementation sequence
+
+These runtime milestones sit within the broader IDE delivery order above; they do not replace editor, terminal, Git graph/worktree or extension work.
 
 | Priority | Deliverable | Acceptance |
 | --- | --- | --- |
@@ -32,7 +166,13 @@ The app uses supported provider-owned authentication and session interfaces. Sub
 | **5. Optional flexible delegation** | Generalize fixed slots to durable agent/task records, optional parent relationships, bounded scheduling and actual rosters. Preserve shared event history, relevant per-recipient updates and dependency versions. | A simple request uses zero helpers. A delegated task uses only the agents it needs within configured limits; no separate three-agent setup is required. Peer updates reach affected agents at supported boundaries with observable delivery state. |
 | **6. Combined results and remaining beta depth** | Generalize review/integration to the selected outputs, then finish the broader Skills, learning, backup, performance and release requirements. | Single-agent review works independently. Parallel results can be combined and checked before user-approved application. Additional features do not substitute for the usable coding loop. |
 
-### Immediate code changes to plan
+### Direct conversation implementation
+
+The default desktop flow now uses a separate [direct Codex chat](docs/direct-chat.md) session model: project → message → Send → follow-up. It reuses the official local CLI and existing ChatGPT sign-in, saves encrypted messages and exact request receipts, and coordinates selected-project writes with Source Control. Plan review and production-team setup remain only in the legacy advanced workflow. [Verification](docs/verification/direct-chat-20260925.md) records the current checks and limits.
+
+Claude direct conversations, inline permission/input requests, provider-native session resume, and optional flexible delegation remain separate milestones. This first path supports one foreground response and the CLI workspace-write sandbox; it does not qualify the older multi-agent runtime.
+
+### Original planned code changes
 
 - **Session model and admission:** `crates/orchestrator/src/plan_desktop.rs`, `plans.rs` and `worker_request.rs` currently bind execution to a supervisor-owned team. Introduce a direct-session path with versioned persistence/IPC and equivalent current-scope checks; do not manufacture an idle supervisor to disguise this requirement.
 - **Composer and conversation:** `apps/desktop/src/ConversationWorkspace.tsx` currently transfers a native draft and exposes supervisor/pair controls. Replace that normal flow with provider/session selection and actual send/follow-up state once the direct-session endpoint exists. Keep the existing draft/simulation labels until then.
@@ -40,7 +180,7 @@ The app uses supported provider-owned authentication and session interfaces. Sub
 - **Result review:** `integration_candidate_inputs.rs` requires two assignments. Support one direct session's changes independently and generalize collaboration review to explicitly selected results.
 - **Migration and verification:** retain original team history, approvals, receipts and recovery records. Verify a zero-helper direct session, both provider journeys, task-appropriate delegation, project isolation and stale/duplicate responses. Do not treat historical synthetic tests as live provider evidence.
 
-The existing storage, provider adapters, runner, permissions, history and context services are reusable foundations. The direct coding-session path, live conversation loop and generalized delegation are **not implemented by this plan update**.
+The existing storage, provider adapters, runner, permissions, history and context services are reusable foundations. The direct Codex implementation above supersedes the original draft-only composer; generalized delegation remains unfinished.
 
 ## Existing implementation and verification history
 

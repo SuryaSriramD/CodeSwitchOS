@@ -1,0 +1,10 @@
+$ vitest run src/ConversationWorkspace.test.tsx src/App.test.tsx --maxWorkers=2
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  2 passed (2)
+      Tests  36 passed (36)
+   Start at  14:23:31
+   Duration  10.17s (transform 2.82s, setup 149ms, import 3.24s, tests 14.42s, environment 444ms)
+

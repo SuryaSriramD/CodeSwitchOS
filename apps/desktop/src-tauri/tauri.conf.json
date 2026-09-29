@@ -10,25 +10,48 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [{
-      "title": "CodeSwitchOS",
-      "width": 1440,
-      "height": 960,
-      "minWidth": 900,
-      "minHeight": 640,
-      "backgroundColor": "#151816"
-    }],
+    "windows": [
+      {
+        "title": "CodeSwitchOS",
+        "width": 1440,
+        "height": 960,
+        "minWidth": 900,
+        "minHeight": 640,
+        "backgroundColor": "#f5f5f5",
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": {
+          "x": 14,
+          "y": 21
+        }
+      }
+    ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost; font-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'"
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' blob: ipc: http://ipc.localhost; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self'"
     }
   },
   "bundle": {
     "active": true,
-    "externalBin": ["binaries/codeswitch-runner-sidecar"],
-    "targets": ["app"],
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns"],
-    "macOS": {"minimumSystemVersion": "14.0", "signingIdentity": "-"},
+    "externalBin": [
+      "binaries/codeswitch-runner-sidecar"
+    ],
+    "targets": [
+      "app"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "14.0",
+      "signingIdentity": "-"
+    },
     "shortDescription": "A local workspace for coordinated coding agents",
-    "category": "DeveloperTool"
+    "category": "DeveloperTool",
+    "resources": [
+      "resources/ide/"
+    ]
   }
 }

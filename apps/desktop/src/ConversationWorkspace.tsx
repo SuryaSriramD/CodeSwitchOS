@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { ArrowUp, ArrowUpRight, Bot, Check, ChevronRight, Circle, GitBranch, MessageSquare, Network, Plus, RefreshCw, Square, Users, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Bot, Check, ChevronDown, ChevronRight, Circle, Folder, GitBranch, MessageSquare, Network, Plus, RefreshCw, Square, Users, X } from "lucide-react";
 import type { AppSnapshot, CoordinatorApi, EvidenceEvent, Provider, WorkerTurnView } from "@codeswitchos/shared";
 import type { TeamContextTarget } from "./NativeTeamWorkspace";
 import { NativeTeamWorkspaceOwner } from "./native-team-workspace-owner";
@@ -7,15 +7,19 @@ import { supervisorRequestMatchesPlan, supervisorTurnMatchesRequest, workerMatch
 import "./ConversationWorkspace.css";
 
 export type ConversationDraft = { objective: string; supervisor: Provider };
-type Destination = "workspace" | "projects" | "plan" | "context" | "connections" | "worker-turns" | "approvals" | "project-diff";
+type Destination = "workspace" | "projects" | "plan" | "context" | "connections" | "worker-turns" | "approvals" | "project-diff" | "usage";
 type Props = {
   api: CoordinatorApi;
   snapshot: AppSnapshot;
   busy: boolean;
   active?: boolean;
+  newChat?: boolean;
+  onReturnToConversation?: () => void;
   onAction: (operation: () => Promise<AppSnapshot>) => Promise<void>;
   onNavigate: (destination: Destination) => void;
   onOpenContext: (target: TeamContextTarget) => void;
+  onOpenAgents?: () => void;
+  onRefresh?: () => void;
   onDraftPlan?: (draft: ConversationDraft) => void;
 };
 const providerLabel = (provider: Provider) => provider === "claude" ? "Claude Code" : "Codex";
@@ -38,7 +42,7 @@ const suggestions = [
 ];
 
 /** Conversation presentation only. Native authority remains in the existing plan/turn owners. */
-export function ConversationWorkspace({ api, snapshot, busy, active = true, onAction, onNavigate, onOpenContext, onDraftPlan }: Props) {
+export function ConversationWorkspace({ api, snapshot, busy, active = true, newChat = false, onReturnToConversation, onAction, onNavigate, onOpenContext, onOpenAgents, onRefresh, onDraftPlan }: Props) {
   const native = api.transport === "native";
   const projectId = snapshot.project?.id ?? "";
   const owner = useMemo(() => new NativeTeamWorkspaceOwner(api, projectId, snapshot.revision), [api, projectId, snapshot.revision]);
@@ -52,7 +56,7 @@ export function ConversationWorkspace({ api, snapshot, busy, active = true, onAc
   const [supervisor, setSupervisor] = useState<Provider>("claude");
   const [pair, setPair] = useState("claude,codex");
   const [localError, setLocalError] = useState<string | null>(null);
-  const [inspectorOpen, setInspectorOpen] = useState(() => typeof window.matchMedia !== "function" || window.matchMedia("(min-width: 1001px)").matches);
+  const [inspectorOpen, setInspectorOpen] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const sending = useRef(false);
@@ -78,7 +82,7 @@ export function ConversationWorkspace({ api, snapshot, busy, active = true, onAc
       submitted.current = null;
     }
   }, [native, demoTeam, snapshot.revision]);
-  const objective = native ? nativeTeam?.objective ?? selection?.objective : demoTeam?.objective;
+  const objective = newChat ? null : native ? nativeTeam?.objective ?? selection?.objective : demoTeam?.objective;
   const teamId = native ? nativeTeam?.teamId : demoTeam?.id;
   const conversationId = native ? nativeTeam?.conversationId : demoTeam ? `simulation:${demoTeam.id}` : null;
   const events = snapshot.events.filter(event => teamId && conversationId && event.teamId === teamId
@@ -98,7 +102,8 @@ export function ConversationWorkspace({ api, snapshot, busy, active = true, onAc
       : !planUsable ? "Reading your saved conversation…"
         : selection ? "New task draft · Review before saving a separate conversation. This is not a message to the current team."
           : "Draft only · Review it before saving. Live agent execution is not available yet."
-    : composeAllowed ? "Preview · Fixed example assignments, no model calls or repository changes."
+    : newChat && !composeAllowed ? "Finish or discard the current preview before creating another."
+      : composeAllowed ? "Preview · Fixed example assignments, no model calls or repository changes."
       : demoTeam?.status === "draft" ? "Review and confirm the plan above. Follow-up messages are not supported in this preview."
         : "Use the preview controls above. Follow-up messages are not supported in this preview.";
 
@@ -135,18 +140,18 @@ export function ConversationWorkspace({ api, snapshot, busy, active = true, onAc
       <header className="cw-heading">
         <div><span className="cw-eyebrow">{snapshot.project?.name}</span><h2>{objective ? "Conversation" : "New task"}</h2></div>
         <div className="cw-heading-actions">
-          <button className="cw-text-button" aria-label="Agent and context panel" aria-expanded={inspectorOpen}
-            aria-controls="conversation-inspector" onClick={() => setInspectorOpen(value => !value)}><Users size={15} aria-hidden />Team</button>
+          {!onOpenAgents && <button className="cw-text-button" aria-label="Agent and context panel" aria-expanded={inspectorOpen}
+            aria-controls="conversation-inspector" onClick={() => setInspectorOpen(value => !value)}><Users size={15} aria-hidden />Team</button>}
           <span className={`cw-mode ${native ? "" : "cw-mode-preview"}`}>{native ? "Local workspace" : "Preview"}</span>
           {native && <button className="cw-icon-button" aria-label="Refresh conversation" disabled={!owner.plan.available}
-            onClick={() => owner.refresh()}><RefreshCw size={15} aria-hidden /></button>}
+            onClick={() => { owner.refresh(); onRefresh?.(); }}><RefreshCw size={15} aria-hidden /></button>}
         </div>
       </header>
       <div className={`cw-transcript ${objective ? "" : "cw-transcript-empty"}`} aria-label="Conversation history">
         {!objective ? <div className="cw-welcome">
           <span className="cw-welcome-icon"><MessageSquare size={25} strokeWidth={1.6} aria-hidden /></span>
-          <h3>What should we build?</h3>
-          <p>Describe what you want to build, fix or understand.<br />Keep the work and its context together.</p>
+          <h3>What should we work on in <button className="cw-project-title" onClick={() => onNavigate("projects")}>{snapshot.project?.name}</button>?</h3>
+          <p>Build, fix, or explore your project.</p>
           <div className="cw-suggestions">{suggestions.map(suggestion => <button type="button" key={suggestion.title}
             disabled={disabled} onClick={() => { setDraft(suggestion.text); input.current?.focus(); }}>
             <span>{suggestion.title}</span><ArrowUpRight size={14} aria-hidden />
@@ -194,6 +199,11 @@ export function ConversationWorkspace({ api, snapshot, busy, active = true, onAc
       </div>
       <div className="cw-composer-wrap">
         {localError && <p className="cw-read-error" role="alert">{localError}</p>}
+        <div className="cw-project-strip">
+          <button type="button" className="cw-composer-project" aria-label="Choose project" title={snapshot.project?.rootPath}
+            onClick={() => onNavigate("projects")}><Folder size={15} aria-hidden /><span>{snapshot.project?.name ?? "Choose project"}</span><ChevronDown size={13} aria-hidden /></button>
+          <span className="cw-location">Local</span>
+        </div>
         <form ref={form} className="cw-composer" onSubmit={event => void submit(event)} aria-label="Task composer">
           <label className="cw-sr-only" htmlFor="conversation-objective">{native ? "Task draft" : "Message your supervisor"}</label>
           <textarea ref={input} id="conversation-objective" value={draft} disabled={disabled} maxLength={16384}
@@ -214,10 +224,14 @@ export function ConversationWorkspace({ api, snapshot, busy, active = true, onAc
             title={native ? "Review draft (⌘/Ctrl + Enter)" : "Draft simulated plan (⌘/Ctrl + Enter)"}><span>{native ? "Review draft" : "Preview"}</span><ArrowUp size={16} aria-hidden /></button></div>
         </form>
         <p id="conversation-composer-status" className="cw-composer-status">{draftStatus}</p>
+        {newChat && !native && !composeAllowed && <div className="cw-return-current"><button className="cw-text-button" onClick={onReturnToConversation}>Return to current preview</button></div>}
       </div>
     </div>
     <aside id="conversation-inspector" className="cw-rail" hidden={!inspectorOpen} aria-label="Agent team and shared context">
       <button className="cw-icon-button cw-close-inspector" aria-label="Close agent panel" onClick={() => setInspectorOpen(false)}><X size={15} aria-hidden /></button>
+      {newChat ? <section className="cw-rail-section"><div className="cw-rail-heading"><h3><Users size={15} aria-hidden />New conversation</h3></div>
+        <p className="cw-context-note">No agents are assigned to this draft. Saved conversations keep their own team and shared context.</p>
+      </section> : <>
       <section className="cw-rail-section"><div className="cw-rail-heading"><h3><Users size={15} aria-hidden />Your team</h3>
         <button className="cw-icon-button" aria-label="Open team details" onClick={() => onNavigate("workspace")}><ArrowUpRight size={14} aria-hidden /></button></div>
         {native ? <>
@@ -257,6 +271,7 @@ export function ConversationWorkspace({ api, snapshot, busy, active = true, onAc
       <section className="cw-rail-section cw-rail-links"><button className="cw-text-button" onClick={() => onNavigate("project-diff")}><GitBranch size={14} aria-hidden />Review changes<ChevronRight size={13} aria-hidden /></button>
         <button className="cw-text-button" onClick={() => onNavigate("plan")}><Plus size={14} aria-hidden />{native ? "Plans and conversations" : "Production plan details"}<ChevronRight size={13} aria-hidden /></button>
       </section>
+      </>}
     </aside>
   </section>;
 }

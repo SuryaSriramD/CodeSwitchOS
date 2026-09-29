@@ -48,7 +48,8 @@ async function pick() {
   fireEvent.change(screen.getByLabelText("Choose portable skill bundle"), {
     target: { files: [selectedFile()] },
   });
-  await screen.findByRole("region", { name: "Bundle preview" });
+  // A directory preview may already be present; wait for this portable read.
+  await screen.findByRole("heading", { name: "Quarantined preview — skill.json" });
 }
 async function beginImport() {
   await refresh();
@@ -60,6 +61,8 @@ async function beginImport() {
 async function choose() {
   await refresh();
   fireEvent.click(screen.getByRole("button", { name: "fixture/complete 1" }));
+  // These retained registry tests exercise the pre-existing Worker scope.
+  fireEvent.change(screen.getByLabelText("Target role"), { target:{value:"worker"} });
 }
 describe("Skills Hub persisted registry journey", () => {
   it("performs no native calls on navigation and previews only an explicitly chosen bundle", async () => {

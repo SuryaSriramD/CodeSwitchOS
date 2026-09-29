@@ -1,0 +1,22 @@
+.direct-conversation .claude-sign-in { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin: 0 0 12px; padding: 14px 16px; border: 1px solid var(--ui-border); border-radius: 16px; background: var(--ui-surface); color: var(--ui-text); }
+.claude-sign-in-copy { flex: 1 1 260px; min-width: 0; }
+.claude-sign-in-copy strong { font-size: 13px; font-weight: 600; }
+.direct-conversation .claude-sign-in-copy p { margin: 4px 0 0; color: var(--ui-muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.direct-conversation .claude-sign-in-copy p[role="alert"] { color: var(--ui-warning); }
+.claude-sign-in-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.direct-conversation .claude-sign-in-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 7px 11px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-bg); color: var(--ui-text); font: inherit; font-size: 12px; cursor: pointer; }
+.direct-conversation .claude-sign-in-actions .claude-sign-in-primary { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-primary-ink); }
+.direct-conversation .claude-sign-in-actions button:hover:enabled { background: var(--ui-hover); }
+.direct-conversation .claude-sign-in-actions .claude-sign-in-primary:hover:enabled { background: color-mix(in srgb, var(--ui-primary) 92%, var(--ui-primary-ink)); }
+.direct-conversation .claude-sign-in-actions button:disabled { opacity: .5; cursor: default; }
+.direct-conversation .claude-sign-in-actions button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.claude-sign-in-code { flex: 1 0 100%; font-size: 12px; color: var(--ui-text); }
+.claude-sign-in-code summary { cursor: pointer; }
+.claude-sign-in-code p { margin: 8px 0; }
+.claude-sign-in-code form { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+.claude-sign-in-code label { display: grid; flex: 1 1 200px; gap: 5px; }
+.direct-conversation .claude-sign-in-code input { min-width: 0; width: 100%; box-sizing: border-box; padding: 8px 10px; min-height: 34px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-bg); color: var(--ui-text); font: inherit; }
+.direct-conversation .claude-sign-in-code button { min-height: 34px; padding: 7px 11px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-bg); color: var(--ui-text); font: inherit; cursor: pointer; }
+.direct-conversation .claude-sign-in-code button:disabled { opacity: .5; cursor: default; }
+@media (prefers-contrast: more) { .direct-conversation .claude-sign-in { border-color: var(--ui-border); } .direct-conversation .claude-sign-in-copy p { color: var(--ui-text); } }
+@media (forced-colors: active) { .direct-conversation .claude-sign-in, .direct-conversation .claude-sign-in-actions button { border: 1px solid CanvasText; } }

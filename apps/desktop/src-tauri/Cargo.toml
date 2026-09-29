@@ -15,6 +15,9 @@ sha2 = "0.10"
 uuid = { version = "1", features = ["v4", "serde"] }
 fs2 = "0.4"
 zeroize = "1"
+portable-pty = "0.9"
+notify = "8"
+zip = { version = "=2.4.2", default-features = false, features = ["deflate"] }
 codeswitch-orchestrator = { path = "../../../crates/orchestrator" }
 codeswitch-storage = { path = "../../../crates/storage" }
 codeswitch-providers = { path = "../../../crates/providers" }
@@ -34,5 +37,5 @@ libc = "0.2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSSavePanel", "NSOpenPanel", "NSPanel", "NSWindow", "NSResponder"] }
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSURL"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSSavePanel", "NSOpenPanel", "NSPanel", "NSWindow", "NSResponder", "NSAlert", "NSSecureTextField", "NSTextField", "NSControl", "NSView"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSURL", "NSFileManager", "NSPathUtilities", "NSError"] }

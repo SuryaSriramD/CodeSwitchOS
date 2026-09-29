@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from "react";
+import { FolderOpen } from "lucide-react";
 import type { SkillDirectoryClass, SkillDirectorySelection, SkillPreview, SkillScope } from "@codeswitchos/shared";
 import { skillsMessage, skillsOwner, type SkillsApi, type SkillsOwner } from "./skills-hub-owner";
 import { DIRECTORY_DECLARATIONS_INPUT_MAX, DIRECTORY_FILE_CLASSES, initialSkillDirectoryDeclarations, validateSkillDirectoryDeclarations, validateSkillDirectoryPreview, validateSkillDirectorySelection } from "./skill-directory-validation";
@@ -125,11 +126,13 @@ function DirectoryForm({ api, scope, disabled, onPreview, onInvalidatePreview }:
                 setBusy(false);
         }
     }
-    return <section aria-label="Import selected skill directory">
+    return <section className="skills-directory-import" aria-label="Import selected skill directory">
+    <span className="skills-card-icon" aria-hidden><FolderOpen size={20} /></span>
     <h3 ref={heading} tabIndex={-1}>Preview a skill directory</h3>
-    <p>Choose one local directory explicitly. Every accepted regular file is retained, including hidden files and provider metadata. Nothing is executed.</p>
+    <p>Choose a local skill folder to review its instructions and supporting files. Nothing is executed.</p>
     {!available ? <p>Directory import requires a selected project and the native directory service.</p> : <>
       <button disabled={locked} onClick={() => void choose()}>Choose skill directory</button>
+      <details><summary>What gets imported</summary><p>Every accepted regular file is retained, including hidden files and provider metadata. Review the captured files before preparing a bundle.</p></details>
       {busy && <p role="status">Reading the selected directory or preparing its bundle…</p>}
       {!busy && globalBusy && <p role="status">An earlier directory request is still pending. Its response cannot replace this project's preview.</p>}
       {error && <p role="alert">{error}</p>}

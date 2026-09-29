@@ -1,0 +1,30 @@
+import {useEffect,useRef,useState} from "react";
+import {invoke} from "@tauri-apps/api/core";
+import {EXTENSIONS_CHANGED,EXTENSION_RUNTIME_CHANGED,extensionRuntime,selectExtensionTheme} from "./host";
+import "./extensions.css";
+import { getEditorThemePreference, saveEditorThemePreference } from "./editor-theme";
+import { ExtensionPreferences } from "./ExtensionPreferences";
+import type { IdeWorkspace } from "../ide/workspace";
+export interface Inspection{id:string;version:string;displayName:string;hash:string;compatible:boolean;reasons:string[];capabilities:string[];archiveBytes:number;unpackedBytes:number;}
+export interface InstalledExtension{id:string;enabled:boolean;selectedHash:string;versions:Inspection[];}
+type Call=<T>(command:string,args?:Record<string,unknown>)=>Promise<T>;
+export function ExtensionsPanel({native,call=invoke,workspace}:{native:boolean;call?:Call;workspace?:IdeWorkspace}){
+  const[entries,setEntries]=useState<InstalledExtension[]>([]),[inspection,setInspection]=useState<{path:string;value:Inspection}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null),[version,setVersion]=useState(0);
+  const mounted=useRef(true);const transport=useRef(call);transport.current=call;
+  async function refresh(){const value=await transport.current<InstalledExtension[]>("list_local_extensions");if(!Array.isArray(value)||value.length>128)throw new Error("Invalid extension catalog.");if(mounted.current)setEntries(value);}
+  useEffect(()=>{mounted.current=true;if(native)void refresh().catch(e=>setError(String(e)));const update=()=>setVersion(v=>v+1);window.addEventListener(EXTENSION_RUNTIME_CHANGED,update);return()=>{mounted.current=false;window.removeEventListener(EXTENSION_RUNTIME_CHANGED,update);};},[native]);
+  async function act(action:()=>Promise<void>,changed=true){setBusy(true);setError(null);try{await action();if(changed){await refresh();window.dispatchEvent(new Event(EXTENSIONS_CHANGED));}}catch(e){if(mounted.current)setError(e instanceof Error?e.message:String(e));}finally{if(mounted.current)setBusy(false);}}
+  async function change(id:string,action:unknown){await act(async()=>{await transport.current("change_local_extension",{request:{id,action}});});}
+  const themes=[...extensionRuntime.values()].flatMap(v=>v.themes);void version;
+  const serviceErrors = [...extensionRuntime.entries()].filter(([id, value]) => value.error && !entries.some(entry => entry.id === id));
+  return <section className="extensions-panel" aria-label="Local extensions"><header><h2>Extensions</h2><button type="button" disabled={!native||busy} onClick={()=>void act(async()=>{const path=await transport.current<string|null>("choose_local_extension");if(!path)return;const value=await transport.current<Inspection>("inspect_local_extension",{request:{path}});if(mounted.current)setInspection({path,value});},false)}>Install VSIX…</button></header>
+    <p>Local themes, snippets, JSON TextMate grammars and named browser language profiles. Each package is inspected before installation.</p>{!native&&<p>Open the desktop app to install local extensions.</p>}{error&&<p role="alert">{error}</p>}
+    {inspection&&<section className="extension-inspection" aria-label="Package inspection"><h3>{inspection.value.displayName} <small>{inspection.value.version}</small></h3><p>{inspection.value.id}</p><ul>{inspection.value.capabilities.map(capability=><li key={capability}>{capability}</li>)}</ul>{inspection.value.reasons.map(reason=><p key={reason} className="extension-unsupported">{reason}</p>)}<p>{Math.ceil(inspection.value.unpackedBytes/1024)} KiB unpacked · SHA-256 {inspection.value.hash.slice(0,12)}</p><p>Installation runs no scripts. Enable the installed package when you want its contributions.</p><button type="button" disabled={busy||!inspection.value.compatible} onClick={()=>void act(async()=>{await transport.current("install_local_extension",{request:{path:inspection.path,expectedHash:inspection.value.hash}});setInspection(null);})}>Install inspected package</button><button type="button" disabled={busy} onClick={()=>setInspection(null)}>Dismiss</button></section>}
+    {entries.length===0&&native&&<p>No local extensions installed.</p>}
+    {serviceErrors.map(([id, value]) => <p key={id} role="alert">{value.status}</p>)}
+    <ul className="extension-list">{entries.map(entry=>{const selected=entry.versions.find(v=>v.hash===entry.selectedHash);return <li key={entry.id}><h3>{selected?.displayName??entry.id}</h3><small>{entry.id}</small><p>{entry.enabled?extensionRuntime.get(entry.id)?.status??"Enabled · open a file to start editor contributions":"Disabled"}</p><label>Installed version<select aria-label={`Version for ${entry.id}`} disabled={busy} value={entry.selectedHash} onChange={event=>void change(entry.id,{kind:"selectVersion",hash:event.target.value})}>{entry.versions.map(v=><option key={v.hash} value={v.hash}>{v.version} · {v.hash.slice(0,8)}</option>)}</select></label><div className="extension-actions"><button type="button" disabled={busy} onClick={()=>void change(entry.id,{kind:entry.enabled?"disable":"enable"})}>{entry.enabled?"Disable":"Enable"}</button><button type="button" disabled={busy} onClick={()=>void change(entry.id,{kind:"uninstall"})}>Uninstall</button></div></li>;})}</ul>
+    <label>Editor theme<select aria-label="Editor extension theme" defaultValue={getEditorThemePreference()} onChange={event=>{const name=event.target.value;saveEditorThemePreference(name);void import("monaco-editor").then(monaco=>selectExtensionTheme(monaco,name));}}><option value="system">Follow appearance</option><option value="light">Default light</option><option value="dark">Default dark</option>{themes.map(theme=><option key={theme} value={theme}>{theme.split(":").slice(1).join(":") || theme}</option>)}</select></label>
+    {workspace && <ExtensionPreferences workspace={workspace} />}
+    <footer>Node-only extensions, arbitrary browser entries, install scripts and gallery downloads are unavailable. Uninstall removes activation; immutable cached packages remain available for recovery.</footer>
+  </section>;
+}

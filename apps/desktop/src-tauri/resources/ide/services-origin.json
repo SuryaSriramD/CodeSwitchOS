@@ -1,0 +1,13 @@
+{
+  "typescript": "5.9.3",
+  "typescriptLicense": "Apache-2.0",
+  "jsDebug": "1.140.0",
+  "jsDebugArchiveSha256": "27dab92937ec1ab35821ae955aac867544fe06a1b6307229049f2d789af10968",
+  "jsDebugSource": "https://github.com/microsoft/vscode-js-debug/releases/download/v1.140.0/js-debug-dap-v1.140.0.tar.gz",
+  "hostHashes": {
+    "service.cjs": "d379e7ae9c2ce612c2324821e9582d60fb770f716b730d20939f2510520188e5",
+    "language.cjs": "d974b7404f767013f3d84d2f8080e50304efc2b417e8d48ed617d5f334309dee",
+    "rust.cjs": "f38f9dd60030d59e5faf8f4616a132129ced9af7568dfaa3d1022139298081b6",
+    "debug.cjs": "90ade73564d6e9386a87a14be48d18e675b3e9c622a32d1b9f8ddfe4405c5da7"
+  }
+}

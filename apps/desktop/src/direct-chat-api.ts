@@ -1,0 +1,107 @@
+import type { SkillVersionRef } from "@codeswitchos/shared";
+import { invoke } from "@tauri-apps/api/core";
+
+export type ChatProvider = "codex" | "claude";
+export interface ChatExecutionSettings { model: string | null; effort: string | null; }
+export interface ChatModelOption { id: string; label: string; description?: string | null; efforts: string[]; defaultEffort: string | null; isDefault: boolean; }
+export interface ChatModelCatalog { provider: ChatProvider; runtimeVersion: string | null; models: ChatModelOption[]; unavailableReason: string | null; }
+export interface ClaudeLoginStatus {
+  id: string | null;
+  phase: "idle" | "starting" | "waiting" | "completed" | "failed" | "cancelled";
+  message: string;
+  canOpenBrowser: boolean;
+  canSubmitCode?: boolean;
+}
+export interface ClaudeLoginApi {
+  start(request: { commandId: string }): Promise<ClaudeLoginStatus>;
+  status(): Promise<ClaudeLoginStatus>;
+  cancel(request: { id: string }): Promise<ClaudeLoginStatus>;
+  openBrowser(request: { id: string }): Promise<void>;
+  submitCode?(request: { id: string; code: string }): Promise<ClaudeLoginStatus>;
+}
+export type DirectChatPhase = "queued" | "preparing" | "running" | "completed" | "failed" | "stopping" | "stopped" | "interrupted";
+export type DirectRequestReply = { kind: "approval"; decision: "approveOnce" | "decline" } | { kind: "questions"; answers: Record<string, string> };
+export interface DirectRequest {
+  id: string; kind: "command" | "file" | "questions"; text: string;
+  questions: { id: string; header: string; question: string; isOther: boolean; isSecret: boolean; options: { label: string; description: string }[] | null }[];
+  state: "awaiting" | "answered" | "writing" | "written" | "resolved" | "expired";
+  response: DirectRequestReply | null; commandId: string | null;
+}
+export interface DirectChatTurn {
+  id: string;
+  commandId: string;
+  prompt: string;
+  phase: DirectChatPhase;
+  events: { sequence: number; kind: "message" | "command" | "file" | "status" | "error"; text: string }[];
+  usage: { inputTokens: number; outputTokens: number; cachedInputTokens: number } | null;
+  error: string | null;
+  requests?: DirectRequest[];
+  parallelEnabled?: boolean;
+  selectedSkill?:SkillVersionRef|null;
+  skillDelivery?:{reference:SkillVersionRef;instructionSha256:string;state:string}|null;
+  requestedSettings?: ChatExecutionSettings;
+  effectiveModel?: string | null;
+  effectiveEffort?: string | null;
+}
+export interface DirectChatSummary { id: string; title: string; updatedAt: number; provider?: ChatProvider; }
+export type DirectConversationSummary = DirectChatSummary;
+export interface ProjectChatSummary extends DirectChatSummary { projectId: string; phase?: DirectChatPhase | null; needsAttention: boolean; }
+export interface ChatCataloguePage { conversations: ProjectChatSummary[]; nextCursor: string | null; }
+export interface DirectChatConversation extends DirectChatSummary {
+  settings?: ChatExecutionSettings;
+  legacyHistory?:{projectId:string;conversationId:string;teamId:string;title:string;objective:string;historicalParentAgentId:string;historicalTasks:{taskId:string;agentId:string;title:string;dependsOn:string[]}[]}|null;
+  projectId: string; turns: DirectChatTurn[];
+  workingCopy?: { projectId: string; workingCopyId: string; rootGeneration: string } | null;
+  workingCopyRoot?: string | null;
+  checkpoint?:{sourceConversationId:string;sourceProvider:ChatProvider;targetProvider:ChatProvider;digest:string;omittedTurns:number}|null;
+}
+export interface DirectChatStatus {
+  runtimeAvailable: boolean;
+  signedIn: boolean;
+  runtimeVersion: string | null;
+  error: string | null;
+  conversations: DirectChatSummary[];
+  conversation: DirectChatConversation | null;
+  provider?: ChatProvider;
+  capabilities?: { fileEditing: boolean; commands: boolean; inlineRequests: boolean; nativeResume: boolean; detail: string | null };
+}
+export interface DirectChatScope { projectId: string; conversationId: string | null; }
+export interface ContinuationPreview { sourceConversationId:string; sourceProvider:ChatProvider; targetProvider:ChatProvider; content:string; digest:string; omittedTurns:number; workingCopyId:string; }
+export interface DirectChatApi {
+  claudeLogin?: ClaudeLoginApi;
+  status(request: DirectChatScope & { commandId?: string; provider?: ChatProvider }): Promise<DirectChatStatus>;
+  send(request: DirectChatScope & { commandId: string; prompt: string; provider?: ChatProvider; parallelEnabled?: boolean; workingCopyId?: string; selectedSkill?:SkillVersionRef; settings?: ChatExecutionSettings }): Promise<DirectChatStatus>;
+  models?(request: { provider: ChatProvider; refresh?: boolean }): Promise<ChatModelCatalog>;
+  catalogue?(request: { projectIds?: string[]; conversationId?: string; query?: string; cursor?: string; limit?: number }): Promise<ChatCataloguePage>;
+  stop(request: { projectId: string; conversationId: string; turnId: string }): Promise<DirectChatStatus>;
+  skills?(request:{projectId:string;provider:ChatProvider}):Promise<{reference:SkillVersionRef;unavailableReason:string|null}[]>;
+  previewContinuation?(request:{projectId:string;conversationId:string;targetProvider:ChatProvider}):Promise<ContinuationPreview>;
+  createContinuation?(request:{projectId:string;conversationId:string;targetProvider:ChatProvider;digest:string;commandId:string}):Promise<DirectChatStatus>;
+  reply?(request: { projectId: string; conversationId: string; turnId: string; requestId: string; commandId: string; response: DirectRequestReply }): Promise<DirectChatStatus>;
+}
+
+export function createDirectChatApi(native: boolean): DirectChatApi {
+  if (!native) {
+    const unavailable = async (): Promise<DirectChatStatus> => ({ runtimeAvailable: false, signedIn: false,
+      runtimeVersion: null, error: "Open the CodeSwitchOS desktop app to use coding agents.", conversations: [], conversation: null });
+    return { status: unavailable, send: unavailable, stop: unavailable, reply: unavailable };
+  }
+  return {
+    claudeLogin: {
+      start: request => invoke<ClaudeLoginStatus>("start_claude_login", { request }),
+      status: () => invoke<ClaudeLoginStatus>("get_claude_login_status"),
+      cancel: request => invoke<ClaudeLoginStatus>("cancel_claude_login", { request }),
+      openBrowser: request => invoke<void>("open_claude_login_browser", { request }),
+      submitCode: request => invoke<ClaudeLoginStatus>("submit_claude_login_code", { request }),
+    },
+    status: request => invoke<DirectChatStatus>("get_direct_chat_status", { request }),
+    models: request => invoke<ChatModelCatalog>("get_direct_chat_models", { request }),
+    catalogue: request => invoke<ChatCataloguePage>("get_direct_chat_catalogue", { request }),
+    send: request => invoke<DirectChatStatus>("send_direct_chat_message", { request }),
+    stop: request => invoke<DirectChatStatus>("stop_direct_chat_turn", { request }),
+    skills:request=>invoke("get_direct_chat_skills",{request}),
+    previewContinuation:request=>invoke<ContinuationPreview>("preview_direct_chat_continuation",{request}),
+    createContinuation:request=>invoke<DirectChatStatus>("create_direct_chat_continuation",{request}),
+    reply: request => invoke<DirectChatStatus>("reply_direct_chat_request", { request }),
+  };
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "App/menu/conversation navigation \u2014 15 tests",
+    "status": "passed"
+  },
+  {
+    "name": "Sidebar/splitter \u2014 14 tests",
+    "status": "passed"
+  },
+  {
+    "name": "Conversation/Markdown \u2014 47 tests",
+    "status": "passed"
+  },
+  {
+    "name": "Packaging \u2014 31 tests",
+    "status": "passed"
+  },
+  {
+    "name": "TypeScript and signed Tauri debug build",
+    "status": "passed"
+  },
+  {
+    "name": "18 browser screenshots, 2 interaction journeys, 4 accessibility profiles with narrow drawer follow-up",
+    "status": "passed"
+  },
+  {
+    "name": "Installed startup, project selection, real file opening, Code/Chat, unsent draft retention and application menu",
+    "status": "passed"
+  },
+  {
+    "name": "Full VoiceOver and live provider/Git mutation journeys on this UI build",
+    "status": "not-run"
+  },
+  {
+    "name": "Installed quit/reopen, existing project retention and clean composer",
+    "status": "passed"
+  }
+]

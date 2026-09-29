@@ -14,7 +14,7 @@ use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, path::Path};
 use uuid::Uuid;
 
-const KEY: &str = "desktop.project-catalog.v1";
+pub(crate) const KEY: &str = "desktop.project-catalog.v1";
 const MAX_PROJECTS: usize = 64;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -27,6 +27,7 @@ const MAX_PROJECTS: usize = 64;
 pub enum ProjectOpenOperation {
     Register { name: String, root_path: String },
     Select { project_id: Uuid },
+    Remove { project_id: Uuid },
 }
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -78,6 +79,10 @@ struct Catalog {
     command_id: String,
     request_digest: String,
     projects: BTreeMap<String, Project>,
+    // Navigation removal preserves project identity/history. Omitting an empty
+    // map keeps every existing catalog receipt's serialized bytes unchanged.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    removed_projects: BTreeMap<String, Project>,
     receipt: ProjectOpenReceipt,
     archived_digest: Option<String>,
 }
@@ -133,6 +138,18 @@ impl CoordinatorService {
         })
     }
     pub fn project_catalog(&self, session: &CoreSession) -> Result<ProjectCatalogView> {
+        // This read spans authenticated projections. A peer settling its lease
+        // can advance the core between reads without changing this catalogue.
+        // Retry the entire read, never an operation with side effects.
+        for attempt in 0..3 {
+            match self.project_catalog_once(session) {
+                Err(error) if attempt < 2 && error.to_string() == changed().to_string() => continue,
+                result => return result,
+            }
+        }
+        unreachable!()
+    }
+    fn project_catalog_once(&self, session: &CoreSession) -> Result<ProjectCatalogView> {
         let core_revision = self.project_core(session)?;
         let active = self.project_active()?;
         let catalog = self.project_catalog_record()?;
@@ -219,7 +236,9 @@ impl CoordinatorService {
         if old_revision != request.expected_catalog_revision {
             return Err(changed());
         }
-        let mut projects = old_catalog.map_or_else(BTreeMap::new, |c| c.projects);
+        let (mut projects, mut removed_projects) = old_catalog
+            .map(|c| (c.projects, c.removed_projects))
+            .unwrap_or_default();
         if let Some(p) = &active.snapshot.project {
             if let Some(saved) = projects.get(&p.id) {
                 if json(saved)? != json(p)? {
@@ -244,9 +263,17 @@ impl CoordinatorService {
                     .ok_or_else(|| input("Project path must be bounded UTF-8"))?;
                 if let Some(existing) = projects.values().find(|p| p.root_path == path) {
                     (existing.clone(), false)
+                } else if let Some(existing) = removed_projects
+                    .values()
+                    .find(|p| p.root_path == path)
+                    .cloned()
+                {
+                    // Restoration keeps the same retained registration.
+                    removed_projects.remove(&existing.id);
+                    (existing, false)
                 } else {
-                    if projects.len() >= MAX_PROJECTS {
-                        return Err(input("The local project catalog is full"));
+                    if projects.len() + removed_projects.len() >= MAX_PROJECTS {
+                        return Err(input("The retained project history limit has been reached"));
                     }
                     (
                         Project {
@@ -266,6 +293,28 @@ impl CoordinatorService {
                     .ok_or_else(|| input("That saved project is unavailable"))?,
                 false,
             ),
+            ProjectOpenOperation::Remove { project_id } => {
+                if selected_id == Some(*project_id) {
+                    return Err(input(
+                        "Open another project before removing this project from the list",
+                    ));
+                }
+                let target = projects
+                    .get(&project_id.to_string())
+                    .ok_or_else(|| input("That saved project is unavailable"))?;
+                self.check_project_removal(target, core_revision)?;
+                let destination = active
+                    .snapshot
+                    .project
+                    .as_ref()
+                    .ok_or_else(invalid)?
+                    .clone();
+                let removed = projects
+                    .remove(&project_id.to_string())
+                    .ok_or_else(invalid)?;
+                removed_projects.insert(removed.id.clone(), removed);
+                (destination, false)
+            }
         };
         let destination_id = parse_id(&destination.id)?;
         let mut updates = Vec::new();
@@ -373,6 +422,7 @@ impl CoordinatorService {
             command_id: request.command_id.clone(),
             request_digest: digest(request)?,
             projects,
+            removed_projects,
             receipt: receipt.clone(),
             archived_digest,
         };
@@ -386,9 +436,15 @@ impl CoordinatorService {
             "localProjectSelected",
             json(&receipt)?,
         );
+        let retained_projects = catalog
+            .projects
+            .iter()
+            .chain(catalog.removed_projects.iter())
+            .map(|(id, project)| (id.clone(), project.clone()))
+            .collect();
         let mut inventory = CommitInventory {
-            primary: catalog_inventory(&catalog.projects),
-            command: catalog_inventory(&catalog.projects),
+            primary: catalog_inventory(&retained_projects),
+            command: catalog_inventory(&retained_projects),
             companions: BTreeMap::new(),
             events: vec![project_inventory(&destination)],
         };
@@ -426,6 +482,53 @@ impl CoordinatorService {
                 }
             }
         }
+    }
+
+    fn check_project_removal(&self, project: &Project, expected_core_revision: u64) -> Result<()> {
+        let core = ExecutionAuthority::new(&self.store).snapshot()?;
+        if core.revision != expected_core_revision {
+            return Err(changed());
+        }
+        let id = parse_id(&project.id)?;
+        let root = Path::new(&project.root_path);
+        let writer =
+            core.unreleased_writer_leases().any(|lease| {
+                lease.scope.canonical_path.starts_with(root)
+                    || root.starts_with(&lease.scope.canonical_path)
+            }) || core.check_runs.values().any(|run| {
+                run.project_id == id && run.lease.state != execution::LeaseState::Released
+            }) || core.application_runs.values().any(|run| {
+                run.project_id == id && run.lease.state != execution::LeaseState::Released
+            }) || core
+                .scm_runs
+                .values()
+                .any(|run| run.project_id == id && !run.finished)
+                || core.supervisor_runs.values().any(|run| {
+                    run.bindings.project_id == id
+                        && run.state != execution::SupervisorRunState::Closed
+                });
+        let mut team_writer = false;
+        for run in core
+            .runs
+            .values()
+            .filter(|run| run.lease.state != execution::LeaseState::Released)
+        {
+            // Agent working copies may live outside the project's original
+            // folder. Bind those writers through their authenticated team.
+            if let Some(binding) = &run.bindings.supervisor {
+                let plan = crate::plans::PlanRegistry::new(&self.store)
+                    .authenticated_snapshot(binding.team_id)?
+                    .ok_or_else(invalid)?;
+                team_writer |= plan.project_id == id;
+            } else {
+                // Legacy unbound workers cannot prove a different project.
+                team_writer = true;
+            }
+        }
+        if writer || team_writer {
+            return Err(input("Stop this project's terminal or agent and finish its pending Git operations before removing it"));
+        }
+        Ok(())
     }
 
     fn project_core(&self, session: &CoreSession) -> Result<u64> {
@@ -661,6 +764,7 @@ fn validate_request(r: &OpenProjectRequest) -> Result<()> {
 fn validate_catalog(c: &Catalog) -> Result<()> {
     if c.projects.is_empty()
         || c.projects.len() > MAX_PROJECTS
+        || c.projects.len() + c.removed_projects.len() > MAX_PROJECTS
         || c.revision == 0
         || c.receipt.catalog_revision != c.revision
         || c.receipt.command_id != c.command_id
@@ -671,9 +775,12 @@ fn validate_catalog(c: &Catalog) -> Result<()> {
         return Err(invalid());
     }
     let mut paths = std::collections::BTreeSet::new();
-    for (id, project) in &c.projects {
+    for (id, project) in c.projects.iter().chain(c.removed_projects.iter()) {
         validate_project(project)?;
-        if id != &project.id || !paths.insert(&project.root_path) {
+        if id != &project.id
+            || (c.projects.contains_key(id) && c.removed_projects.contains_key(id))
+            || !paths.insert(&project.root_path)
+        {
             return Err(invalid());
         }
     }

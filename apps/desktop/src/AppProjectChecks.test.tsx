@@ -1,3 +1,4 @@
+import { chooseApplicationMenu } from "./app-test-navigation";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
@@ -13,8 +14,11 @@ it("offers project checks below Plan review before a production team exists", as
   vi.spyOn(api, "getProductionPlan").mockResolvedValue({ projectId: snapshot.project!.id, selection: null, team: null, executionEligible: false, executionDetail: "No production team yet" });
   const read = vi.spyOn(api, "getProjectCheckCatalog").mockResolvedValue({ ...catalog("empty"), projectId: snapshot.project!.id, projectRevision: snapshot.revision });
   const change = vi.spyOn(api, "changeProjectCheckCatalog");
-  render(<App initialView="workspace" api={api} />); await screen.findByRole("button", { name: "Plan review" });
-  await userEvent.click(screen.getByRole("button", { name: "Plan review" }));
+  render(<App initialView="workspace" api={api} />);
+  chooseApplicationMenu("Settings");
+  await userEvent.click(within(screen.getByRole("region", { name: "Workbench settings" })).getByRole("button", { name: "Workspace tools" }));
+  const tools = await screen.findByRole("region", { name: "Workspace tools directory" });
+  await userEvent.click(within(tools).getByRole("button", { name: /^Plan review/ }));
   const panel = await screen.findByRole("region", { name: "Project-approved checks" }); expect(read).not.toHaveBeenCalled();
   await userEvent.click(within(panel).getByRole("button", { name: "Refresh check catalog" }));
   expect(read).toHaveBeenCalledExactlyOnceWith({ expectedProjectId: snapshot.project!.id, expectedProjectRevision: snapshot.revision });

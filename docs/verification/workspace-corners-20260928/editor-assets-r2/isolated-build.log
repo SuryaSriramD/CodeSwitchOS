@@ -1,0 +1,2 @@
+PASS: real Vite production build emits both unchanged parent themes externally; ordinary app asset remains inline.
+/private/tmp/codeswitch-editor-inlining-dlLgno

@@ -21,6 +21,8 @@ impl ExecutionSnapshot {
             .map(|r| &r.lease)
             .chain(self.check_runs.values().map(|r| &r.lease))
             .chain(self.application_runs.values().map(|r| &r.lease))
+            .chain(self.scm_runs.values().flat_map(|r| r.leases.iter()))
+            .chain(self.direct_chat_runs.values().flat_map(|r| r.leases.iter()))
             .filter(|lease| lease.state != LeaseState::Released)
     }
 }
@@ -39,6 +41,8 @@ pub(crate) fn reserve(
     let mut next = ExecutionAuthority::new(store).snapshot()?;
     validate_session(&next, session)?;
     if [id, project, workspace, candidate].iter().any(Uuid::is_nil)
+        || next.scm_runs.contains_key(&id)
+        || next.direct_chat_runs.contains_key(&id)
         || next.runs.contains_key(&id)
         || next.supervisor_runs.contains_key(&id)
         || next.check_runs.contains_key(&id)
@@ -53,6 +57,7 @@ pub(crate) fn reserve(
         return Err(invalid());
     }
     scope.verify()?;
+    scm::check_git_alias(&next, &scope)?;
     for held in next.unreleased_writer_leases() {
         held.scope.verify()?;
         if scope.overlaps(&held.scope) {

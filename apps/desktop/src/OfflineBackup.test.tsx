@@ -13,12 +13,12 @@ async function setup() {
     return { ...f, owner, onStartup, view, user: userEvent.setup() };
 }
 describe("offline backup controls", () => {
-    it("loads only status and states data-only exclusions before explicit choices", async () => {
+    it("loads only status and describes backup scope before explicit choices", async () => {
         const f = await setup();
         expect(f.api.startOfflineBackupOperation).not.toHaveBeenCalled();
-        expect(screen.getByText(/Managed workspace contents and recovery keys are not included/)).toBeInTheDocument();
-        expect(screen.getByText(/It does not activate the restored workspace/)).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Create database and blob backup" })).toBeDisabled();
+        expect(screen.getByText(/private managed working copies/)).toBeInTheDocument();
+        expect(screen.getByText(/Use Activate restored data below/)).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Create encrypted backup" })).toBeDisabled();
         expect(screen.queryByRole("button", { name: /Open restored/ })).not.toBeInTheDocument();
     });
     it("requires explicit destination choice then explicit backup and exposes original attempt lookup", async () => {
@@ -26,9 +26,9 @@ describe("offline backup controls", () => {
         await f.user.click(screen.getByRole("button", { name: "Choose new private destination" }));
         expect(f.api.startOfflineBackupOperation).toHaveBeenCalledTimes(1);
         expect(screen.getByText(/Selected destination: Synthetic destination/)).toBeInTheDocument();
-        await f.user.click(screen.getByRole("button", { name: "Create database and blob backup" }));
+        await f.user.click(screen.getByRole("button", { name: "Create encrypted backup" }));
         expect(await screen.findByText(/Backup published in Synthetic backup container\/backup/)).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Create database and blob backup" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Create encrypted backup" })).toBeDisabled();
         const original = f.owner.lastWrite!;
         await f.user.click(screen.getByRole("button", { name: "Inspect original write attempt" }));
         expect(f.api.startOfflineBackupOperation).toHaveBeenLastCalledWith(expect.objectContaining({ operation: { kind: "lookupAttempt", originalRequestId: original.requestId } }));
@@ -70,9 +70,9 @@ describe("offline backup controls", () => {
         render(<OfflineBackup api={f.api} onStartup={f.onStartup}/>);
         await screen.findByText(/Selection retained: Synthetic destination/);
         expect(f.api.getOfflineBackupStatus).toHaveBeenCalledWith({ sessionId: original.sessionId, requestId: original.requestId });
-        expect(screen.getByRole("button", { name: "Create database and blob backup" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Create encrypted backup" })).toBeDisabled();
         await act(async () => pending.reject(new Error("late IPC failure")));
-        await waitFor(() => expect(screen.getByRole("button", { name: "Create database and blob backup" })).toBeEnabled());
+        await waitFor(() => expect(screen.getByRole("button", { name: "Create encrypted backup" })).toBeEnabled());
         expect(screen.queryByText(/no confirmed reply/)).not.toBeInTheDocument();
     });
     it("offers independent Stop without claiming completion while an operation reply hangs", async () => {

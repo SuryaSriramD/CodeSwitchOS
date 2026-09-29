@@ -1,0 +1,14 @@
+$ node scripts/native.mjs cargo test -p codeswitch-desktop --lib direct_chat::tests::installed_selected_model_edit_check_and_default_reset_after_reopen -- --ignored --nocapture
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+Private runner staged: b417af0c0d43656a5ad9124b5fb2e5634fc26c8e286e3d92362b40ea1697f155
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.44s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_desktop-758172a1df29ada7)
+
+running 1 test
+Actual Codex model selection: gpt-6-astra/low requested, frozen at admission and observed from runtime; file edit and observed exit-0 MODEL_CHECK_OK. Reopened encrypted broker, resumed same provider session, default reset resolved gpt-6-astra/low and observed; second response confirmed. No normal project catalogue or credentials changed.
+test direct_chat::tests::installed_selected_model_edit_check_and_default_reset_after_reopen ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 424 filtered out; finished in 20.07s
+

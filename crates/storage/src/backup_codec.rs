@@ -82,8 +82,46 @@ pub(super) struct Manifest {
     pub page_count: u32,
     pub pages_digest: String,
     pub managed_workspace_contents_included: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workspaces: Option<FileRecord>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub managed_roots: Vec<ManagedRootRecord>,
     pub key_recovery_included: bool,
     pub execution_available: bool,
+}
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "kebab-case")]
+pub enum ManagedRootKind {
+    Workspaces,
+    PeerIntegrations,
+    LearningEvaluations,
+}
+impl ManagedRootKind {
+    pub const ALL: [Self; 3] = [
+        Self::Workspaces,
+        Self::PeerIntegrations,
+        Self::LearningEvaluations,
+    ];
+    pub fn directory_name(self) -> &'static str {
+        match self {
+            Self::Workspaces => "workspaces",
+            Self::PeerIntegrations => "peer-integrations",
+            Self::LearningEvaluations => "learning-evaluations",
+        }
+    }
+    pub(super) fn archive_name(self) -> String {
+        format!("{}.enc", self.directory_name())
+    }
+}
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub(super) struct ManagedRootRecord {
+    pub kind: ManagedRootKind,
+    pub source_prefix: String,
+    pub source_aliases: Vec<String>,
+    pub archive: Option<FileRecord>,
+    pub entry_count: u64,
+    pub plaintext_bytes: u64,
 }
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -152,6 +190,7 @@ mod optional_uuid_string {
 
 #[derive(Clone, Copy)]
 enum Kind {
+    Activation,
     Attempt,
     Page,
     Manifest,
@@ -159,6 +198,7 @@ enum Kind {
 impl Kind {
     fn domain(self) -> &'static [u8] {
         match self {
+            Self::Activation => b"CodeSwitchOS/offline-backup/activation/aes256gcm/v1",
             Self::Attempt => b"CodeSwitchOS/offline-backup/attempt/aes256gcm/v1",
             Self::Page => b"CodeSwitchOS/offline-backup/page/aes256gcm/v1",
             Self::Manifest => b"CodeSwitchOS/offline-backup/manifest/aes256gcm/v1",
@@ -317,7 +357,17 @@ fn manifest_valid(value: &Manifest) -> BackupResult<()> {
     {
         return Err(BackupError::LimitExceeded);
     }
-    if value.version != 1
+    if !matches!(value.version, 1 | 2 | 3)
+        || (value.version == 1 && value.workspaces.is_some())
+        || (value.version < 3 && !value.managed_roots.is_empty())
+        || (value.version == 3 && value.workspaces.is_some())
+        || value.managed_workspace_contents_included
+            != (value.workspaces.is_some()
+                || value.managed_roots.iter().any(|r| r.archive.is_some()))
+        || value
+            .workspaces
+            .as_ref()
+            .is_some_and(|w| w.bytes < 53 || w.bytes > (32 << 30) || !hash_valid(&w.sha256))
         || value.request_id.is_nil()
         || value.database.bytes == 0
         || !hash_valid(&value.database.sha256)
@@ -325,7 +375,6 @@ fn manifest_valid(value: &Manifest) -> BackupResult<()> {
         || !hash_valid(&value.pages_digest)
         || !(1..=crate::SCHEMA_VERSION as u64).contains(&value.schema_version)
         || u64::from(value.page_count) != value.blob_count.div_ceil(PAGE_ROWS as u64)
-        || value.managed_workspace_contents_included
         || value.key_recovery_included
         || value.execution_available
         || value.ciphertext_bytes < value.blob_count * 36
@@ -333,6 +382,68 @@ fn manifest_valid(value: &Manifest) -> BackupResult<()> {
         || (value.page_count == 0 && value.pages_digest != empty_digest())
     {
         return Err(BackupError::InvalidPackage);
+    }
+    if value.version == 3 {
+        if value.managed_roots.len() != 3 {
+            return Err(BackupError::InvalidPackage);
+        }
+        let mut kinds = std::collections::BTreeSet::new();
+        let mut prefixes = std::collections::BTreeSet::new();
+        let (mut count, mut plain, mut archived) = (0u64, 0u64, 0u64);
+        for root in &value.managed_roots {
+            if !kinds.insert(root.kind) {
+                return Err(BackupError::InvalidPackage);
+            }
+            if root.source_aliases.len() > 64 {
+                return Err(BackupError::LimitExceeded);
+            }
+            for prefix in std::iter::once(&root.source_prefix).chain(&root.source_aliases) {
+                path_valid(prefix)?;
+                let path = std::path::Path::new(prefix);
+                if path.file_name().and_then(|s| s.to_str()) != Some(root.kind.directory_name())
+                    || path.components().any(|p| {
+                        !matches!(
+                            p,
+                            std::path::Component::RootDir | std::path::Component::Normal(_)
+                        )
+                    })
+                    || !prefixes.insert(prefix.clone())
+                {
+                    return Err(BackupError::InvalidPackage);
+                }
+            }
+            if let Some(archive) = &root.archive {
+                if archive.bytes < 53 || !hash_valid(&archive.sha256) {
+                    return Err(BackupError::InvalidPackage);
+                }
+                archived = archived
+                    .checked_add(archive.bytes)
+                    .ok_or(BackupError::LimitExceeded)?;
+            } else if root.entry_count != 0 || root.plaintext_bytes != 0 {
+                return Err(BackupError::InvalidPackage);
+            }
+            count = count
+                .checked_add(root.entry_count)
+                .ok_or(BackupError::LimitExceeded)?;
+            plain = plain
+                .checked_add(root.plaintext_bytes)
+                .ok_or(BackupError::LimitExceeded)?;
+        }
+        if count > 100_000 || plain > (32 << 30) || archived > (32 << 30) {
+            return Err(BackupError::LimitExceeded);
+        }
+        let paths = prefixes
+            .iter()
+            .map(std::path::Path::new)
+            .collect::<Vec<_>>();
+        if paths.iter().enumerate().any(|(i, p)| {
+            paths
+                .iter()
+                .skip(i + 1)
+                .any(|q| p.starts_with(q) || q.starts_with(p))
+        }) {
+            return Err(BackupError::InvalidPackage);
+        }
     }
     Ok(())
 }
@@ -463,6 +574,8 @@ mod tests {
             page_count: 1,
             pages_digest: "d".repeat(64),
             managed_workspace_contents_included: false,
+            workspaces: None,
+            managed_roots: vec![],
             key_recovery_included: false,
             execution_available: false,
         }
@@ -861,4 +974,19 @@ mod tests {
             decode_attempt(&KEY, &b, &mut || Ok(())).unwrap()
         );
     }
+}
+
+pub(super) fn encode_activation<T: Serialize>(
+    key: &[u8; 32],
+    value: &T,
+    check: &mut dyn FnMut() -> BackupResult<()>,
+) -> BackupResult<Vec<u8>> {
+    encode(key, Kind::Activation, value, check)
+}
+pub(super) fn decode_activation<T: DeserializeOwned>(
+    key: &[u8; 32],
+    value: &[u8],
+    check: &mut dyn FnMut() -> BackupResult<()>,
+) -> BackupResult<T> {
+    decode(key, Kind::Activation, value, check)
 }

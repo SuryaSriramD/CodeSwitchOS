@@ -1,3 +1,4 @@
+import { chooseApplicationMenu } from "./app-test-navigation";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -54,8 +55,10 @@ describe("native tool requests", () => {
   it("exposes input controls through existing app navigation without dispatching work", async () => {
     const api = nativeWithInputs();
     render(<App initialView="workspace" api={api} />);
-    await screen.findByRole("button", { name: "Use an example project" });
-    await userEvent.click(screen.getByRole("button", { name: "Tool requests" }));
+    await screen.findByRole("button", { name: "Application menu" });
+  chooseApplicationMenu("Settings");
+    await userEvent.click(screen.getByRole("button", { name: "Workspace tools" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Tool requests/ }));
     await screen.findByRole("heading", { name: "Worker input requests" });
     expect(await screen.findByRole("radio", { name: /Local/ })).not.toBeChecked();
     expect(api.answerWorkerInput).not.toHaveBeenCalled();
@@ -65,8 +68,10 @@ describe("native tool requests", () => {
 
   it("opens through application navigation and never creates a turn", async () => {
     const api = native(); render(<App initialView="workspace" api={api} />);
-    await screen.findByRole("button", { name: "Use an example project" });
-    await userEvent.click(screen.getByRole("button", { name: "Tool requests" }));
+    await screen.findByRole("button", { name: "Application menu" });
+  chooseApplicationMenu("Settings");
+    await userEvent.click(screen.getByRole("button", { name: "Workspace tools" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Tool requests/ }));
     await screen.findByText("pnpm test");
     expect(api.decideToolRequest).not.toHaveBeenCalled();
   });

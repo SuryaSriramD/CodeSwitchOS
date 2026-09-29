@@ -4,6 +4,7 @@ import { learningOwner, type LearningApiOwner, type LearningProject } from "./le
 import { evidenceRequest, learningEvidencePin, sameLearning, validateLearningDraft } from "./learning-validation";
 import { readSkillFile, skillSha256 } from "./skills-hub-file";
 import "./LearningProposals.css";
+import {LearningEvaluation} from "./features/learning/LearningEvaluation";
 type Kind = "memoryAdd" | "skillCreate" | "skillPatch";
 const procedureKeys = ["preconditions", "inputs", "outputs", "steps", "verification", "failureHandling", "rollback"] as const;
 const fieldNames: Record<typeof procedureKeys[number], string> = {
@@ -363,6 +364,7 @@ export function LearningProposals({ api, projectId, projectRevision, projectName
             </>}
       {result?.kind === "inspect" && <>
             <Inspection view={result.value}/>
+            {api.transport === "native" && projectId && result.value.candidate && result.value.receipt.request.reference.projectId === projectId && <LearningEvaluation projectId={projectId} candidate={result.value.receipt.request.reference}/>}
             <button disabled={!project || !canRead || !result.value.candidate || result.value.receipt.request.reference.projectId !== projectId} onClick={() => start(result.value)}>Draft a new version</button>
             </>}
       {result?.kind === "bundle" && <Details value={result.value} title="Complete proposed bundle file inventory"/>}

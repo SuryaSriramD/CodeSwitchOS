@@ -1,0 +1,2437 @@
+{
+  "kind": "isolated-assembled-react-fixtures",
+  "started": "2026-09-27T11:02:09.933Z",
+  "cases": [
+    {
+      "scenario": "skills",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-N960ms/skills-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Skills Hub",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Refresh workspace",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "skillsStyles": {
+        "cards": [
+          {
+            "name": "Import portable skill bundle",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Import selected skill directory",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Learning proposals",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "learning-actions",
+            "background": "rgba(0, 0, 0, 0)",
+            "luminance": 1
+          }
+        ],
+        "text": [
+          {
+            "tag": "P",
+            "text": "Add a skill, review its instructions, then choose it in your conversation.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Refresh saved skills",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "H3",
+            "text": "Import a skill bundle",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Open a portable JSON bundle to preview its instructions and files.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "LABEL",
+            "text": "Choose portable skill bundle",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "P",
+            "text": "Import preserves instructions, scripts, references, assets and provider metadata. Nothing ",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "H3",
+            "text": "Preview a skill directory",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Choose a local skill folder to review its instructions and supporting files. Nothing is ex",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Choose skill directory",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "P",
+            "text": "Every accepted regular file is retained, including hidden files and provider metadata. Rev",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "P",
+            "text": "Approve an exact Skill version for Conversations and a provider, then select it explicitly",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "H2",
+            "text": "Learning proposals",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Save proposed memory and skills for later evaluation. Staging does not approve or activate",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "New learning proposal",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Load staged proposals",
+            "ratio": 8.258014151853025
+          }
+        ],
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Refresh saved skills",
+            "disabled": false,
+            "width": 158.484375,
+            "height": 34
+          },
+          {
+            "tag": "INPUT",
+            "type": "file",
+            "name": "Choose portable skill bundle",
+            "disabled": false,
+            "width": 453,
+            "height": 42
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Choose skill directory",
+            "disabled": false,
+            "width": 148.484375,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "New learning proposal",
+            "disabled": false,
+            "width": 152.453125,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Load staged proposals",
+            "disabled": false,
+            "width": 154.546875,
+            "height": 34
+          }
+        ],
+        "mainWidth": 1074,
+        "mainScrollWidth": 1074,
+        "writes": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "skills-learning",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-N960ms/skills-learning-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Skills Hub",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Refresh workspace",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "skillsStyles": {
+        "cards": [
+          {
+            "name": "Import portable skill bundle",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Import selected skill directory",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Learning proposals",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "learning-actions",
+            "background": "rgba(0, 0, 0, 0)",
+            "luminance": 1
+          },
+          {
+            "name": "FIELDSET",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          }
+        ],
+        "text": [
+          {
+            "tag": "P",
+            "text": "Add a skill, review its instructions, then choose it in your conversation.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Refresh saved skills",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "H3",
+            "text": "Import a skill bundle",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Open a portable JSON bundle to preview its instructions and files.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "LABEL",
+            "text": "Choose portable skill bundle",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "P",
+            "text": "Import preserves instructions, scripts, references, assets and provider metadata. Nothing ",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "H3",
+            "text": "Preview a skill directory",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Choose a local skill folder to review its instructions and supporting files. Nothing is ex",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Choose skill directory",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "P",
+            "text": "Every accepted regular file is retained, including hidden files and provider metadata. Rev",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "P",
+            "text": "Approve an exact Skill version for Conversations and a provider, then select it explicitly",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "H2",
+            "text": "Learning proposals",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Save proposed memory and skills for later evaluation. Staging does not approve or activate",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "New learning proposal",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Load staged proposals",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "LEGEND",
+            "text": "Proposal for CodeSwitchOS",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "LABEL",
+            "text": "Proposal typeMemory additionComplete skill creationComplete skill patch",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "SELECT",
+            "text": "Memory additionComplete skill creationComplete skill patch",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "LABEL",
+            "text": "Title",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "INPUT",
+            "text": "Preserve the project conventions",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "LABEL",
+            "text": "RationaleRetain reviewed naming and test conventions for a future coding turn.",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "TEXTAREA",
+            "text": "Retain reviewed naming and test conventions for a future coding turn.",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "LABEL",
+            "text": "Declared confidence (0–10000 basis points)",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "INPUT",
+            "text": "0",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "LABEL",
+            "text": "Declared riskLowMediumHigh",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "SELECT",
+            "text": "LowMediumHigh",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "P",
+            "text": "Confidence and risk are your declarations; no evaluation has run for this proposal.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "LABEL",
+            "text": "Proposed memoryRun the focused test suite before suggesting a commit.",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "TEXTAREA",
+            "text": "Run the focused test suite before suggesting a commit.",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "H3",
+            "text": "Original evidence",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Choose 1–16 exact references. Imported history is User-provided historical text, not a ver",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Load history evidence",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Load skill evidence",
+            "ratio": 8.258014151853025
+          }
+        ],
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Refresh saved skills",
+            "disabled": false,
+            "width": 158.484375,
+            "height": 34
+          },
+          {
+            "tag": "INPUT",
+            "type": "file",
+            "name": "Choose portable skill bundle",
+            "disabled": false,
+            "width": 453,
+            "height": 42
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Choose skill directory",
+            "disabled": false,
+            "width": 148.484375,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "New learning proposal",
+            "disabled": false,
+            "width": 152.453125,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Load staged proposals",
+            "disabled": false,
+            "width": 154.546875,
+            "height": 34
+          },
+          {
+            "tag": "SELECT",
+            "type": "select-one",
+            "name": "Proposal typeMemory additionComplete skill creationComplete skill patch",
+            "disabled": false,
+            "width": 930,
+            "height": 37
+          },
+          {
+            "tag": "INPUT",
+            "type": "text",
+            "name": "Title",
+            "disabled": false,
+            "width": 930,
+            "height": 38
+          },
+          {
+            "tag": "TEXTAREA",
+            "type": "textarea",
+            "name": "RationaleRetain reviewed naming and test conventions for a future coding turn.",
+            "disabled": false,
+            "width": 930,
+            "height": 96
+          },
+          {
+            "tag": "INPUT",
+            "type": "number",
+            "name": "Declared confidence (0–10000 basis points)",
+            "disabled": false,
+            "width": 930,
+            "height": 38
+          },
+          {
+            "tag": "SELECT",
+            "type": "select-one",
+            "name": "Declared riskLowMediumHigh",
+            "disabled": false,
+            "width": 930,
+            "height": 37
+          },
+          {
+            "tag": "TEXTAREA",
+            "type": "textarea",
+            "name": "Proposed memoryRun the focused test suite before suggesting a commit.",
+            "disabled": false,
+            "width": 930,
+            "height": 96
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Load history evidence",
+            "disabled": false,
+            "width": 150.125,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Load skill evidence",
+            "disabled": false,
+            "width": 133.203125,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Prepare proposal",
+            "disabled": true,
+            "width": 122.609375,
+            "height": 34
+          }
+        ],
+        "mainWidth": 1074,
+        "mainScrollWidth": 1074,
+        "writes": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "skills-saved",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-N960ms/skills-saved-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Skills Hub",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Refresh workspace",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "skillsStyles": {
+        "cards": [
+          {
+            "name": "Import portable skill bundle",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Import selected skill directory",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Saved skills",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Selected skill version",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Learning proposals",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "learning-actions",
+            "background": "rgba(0, 0, 0, 0)",
+            "luminance": 1
+          }
+        ],
+        "text": [
+          {
+            "tag": "P",
+            "text": "Add a skill, review its instructions, then choose it in your conversation.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Refresh saved skills",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "H3",
+            "text": "Import a skill bundle",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Open a portable JSON bundle to preview its instructions and files.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "LABEL",
+            "text": "Choose portable skill bundle",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "P",
+            "text": "Import preserves instructions, scripts, references, assets and provider metadata. Nothing ",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "H3",
+            "text": "Preview a skill directory",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Choose a local skill folder to review its instructions and supporting files. Nothing is ex",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Choose skill directory",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "P",
+            "text": "Every accepted regular file is retained, including hidden files and provider metadata. Rev",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "P",
+            "text": "Approve an exact Skill version for Conversations and a provider, then select it explicitly",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "H3",
+            "text": "1 saved immutable versions · registry revision 1",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "BUTTON",
+            "text": "local/project-conventions 1.0.0",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "H3",
+            "text": "Exact version review",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "local/project-conventions · 1.0.0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "P",
+            "text": "Origin: Local project instructions · License: MIT · Native only: not declared",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "P",
+            "text": "Metadata is a declaration, not authenticated author identity, granted permissions or verif",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "P",
+            "text": "Original import: skill-registry:72350785-2c83-4ca7-8dc7-0b7e96283511:20000000-0000-4000-80",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "LABEL",
+            "text": "Target providerCodexClaude Code",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "SELECT",
+            "text": "CodexClaude Code",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "LABEL",
+            "text": "Target roleConversationsWorker (legacy scope)Supervisor",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "SELECT",
+            "text": "ConversationsWorker (legacy scope)Supervisor",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "P",
+            "text": "Desired state: disabled or not approved. Effective enablement: unavailable.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Inspect declared dependencies",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "P",
+            "text": "Approving this exact version replaces the desired version for local/project-conventions, c",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Save complete portable bundle",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "H2",
+            "text": "Learning proposals",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Save proposed memory and skills for later evaluation. Staging does not approve or activate",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "New learning proposal",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Load staged proposals",
+            "ratio": 8.258014151853025
+          }
+        ],
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Refresh saved skills",
+            "disabled": false,
+            "width": 158.484375,
+            "height": 34
+          },
+          {
+            "tag": "INPUT",
+            "type": "file",
+            "name": "Choose portable skill bundle",
+            "disabled": false,
+            "width": 453,
+            "height": 42
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Choose skill directory",
+            "disabled": false,
+            "width": 148.484375,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "local/project-conventions 1.0.0",
+            "disabled": false,
+            "width": 199.28125,
+            "height": 34
+          },
+          {
+            "tag": "SELECT",
+            "type": "select-one",
+            "name": "Target providerCodexClaude Code",
+            "disabled": false,
+            "width": 968,
+            "height": 37
+          },
+          {
+            "tag": "SELECT",
+            "type": "select-one",
+            "name": "Target roleConversationsWorker (legacy scope)Supervisor",
+            "disabled": false,
+            "width": 968,
+            "height": 37
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Inspect declared dependencies",
+            "disabled": false,
+            "width": 203.296875,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Approve exact desired version",
+            "disabled": true,
+            "width": 196.984375,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Disable desired version",
+            "disabled": true,
+            "width": 157.609375,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Save complete portable bundle",
+            "disabled": false,
+            "width": 201.859375,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "New learning proposal",
+            "disabled": false,
+            "width": 152.453125,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Load staged proposals",
+            "disabled": false,
+            "width": 154.546875,
+            "height": 34
+          }
+        ],
+        "mainWidth": 1074,
+        "mainScrollWidth": 1074,
+        "writes": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "get_skills_fixture",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "skills",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-N960ms/skills-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Skills Hub",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Refresh workspace",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "skillsStyles": {
+        "cards": [
+          {
+            "name": "Import portable skill bundle",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Import selected skill directory",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Learning proposals",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "learning-actions",
+            "background": "rgba(0, 0, 0, 0)",
+            "luminance": 1
+          }
+        ],
+        "text": [
+          {
+            "tag": "P",
+            "text": "Add a skill, review its instructions, then choose it in your conversation.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Refresh saved skills",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "H3",
+            "text": "Import a skill bundle",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Open a portable JSON bundle to preview its instructions and files.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "LABEL",
+            "text": "Choose portable skill bundle",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "P",
+            "text": "Import preserves instructions, scripts, references, assets and provider metadata. Nothing ",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "H3",
+            "text": "Preview a skill directory",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Choose a local skill folder to review its instructions and supporting files. Nothing is ex",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Choose skill directory",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "P",
+            "text": "Every accepted regular file is retained, including hidden files and provider metadata. Rev",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "P",
+            "text": "Approve an exact Skill version for Conversations and a provider, then select it explicitly",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "H2",
+            "text": "Learning proposals",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Save proposed memory and skills for later evaluation. Staging does not approve or activate",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "New learning proposal",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Load staged proposals",
+            "ratio": 8.258014151853025
+          }
+        ],
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Refresh saved skills",
+            "disabled": false,
+            "width": 158.484375,
+            "height": 34
+          },
+          {
+            "tag": "INPUT",
+            "type": "file",
+            "name": "Choose portable skill bundle",
+            "disabled": false,
+            "width": 343,
+            "height": 42
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Choose skill directory",
+            "disabled": false,
+            "width": 148.484375,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "New learning proposal",
+            "disabled": false,
+            "width": 152.453125,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Load staged proposals",
+            "disabled": false,
+            "width": 154.546875,
+            "height": 34
+          }
+        ],
+        "mainWidth": 854,
+        "mainScrollWidth": 854,
+        "writes": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "skills-learning",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-N960ms/skills-learning-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Skills Hub",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Refresh workspace",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "skillsStyles": {
+        "cards": [
+          {
+            "name": "Import portable skill bundle",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Import selected skill directory",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Learning proposals",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "learning-actions",
+            "background": "rgba(0, 0, 0, 0)",
+            "luminance": 1
+          },
+          {
+            "name": "FIELDSET",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          }
+        ],
+        "text": [
+          {
+            "tag": "P",
+            "text": "Add a skill, review its instructions, then choose it in your conversation.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Refresh saved skills",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "H3",
+            "text": "Import a skill bundle",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Open a portable JSON bundle to preview its instructions and files.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "LABEL",
+            "text": "Choose portable skill bundle",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "P",
+            "text": "Import preserves instructions, scripts, references, assets and provider metadata. Nothing ",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "H3",
+            "text": "Preview a skill directory",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Choose a local skill folder to review its instructions and supporting files. Nothing is ex",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Choose skill directory",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "P",
+            "text": "Every accepted regular file is retained, including hidden files and provider metadata. Rev",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "P",
+            "text": "Approve an exact Skill version for Conversations and a provider, then select it explicitly",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "H2",
+            "text": "Learning proposals",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Save proposed memory and skills for later evaluation. Staging does not approve or activate",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "New learning proposal",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Load staged proposals",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "LEGEND",
+            "text": "Proposal for CodeSwitchOS",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "LABEL",
+            "text": "Proposal typeMemory additionComplete skill creationComplete skill patch",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "SELECT",
+            "text": "Memory additionComplete skill creationComplete skill patch",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "LABEL",
+            "text": "Title",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "INPUT",
+            "text": "Preserve the project conventions",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "LABEL",
+            "text": "RationaleRetain reviewed naming and test conventions for a future coding turn.",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "TEXTAREA",
+            "text": "Retain reviewed naming and test conventions for a future coding turn.",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "LABEL",
+            "text": "Declared confidence (0–10000 basis points)",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "INPUT",
+            "text": "0",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "LABEL",
+            "text": "Declared riskLowMediumHigh",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "SELECT",
+            "text": "LowMediumHigh",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "P",
+            "text": "Confidence and risk are your declarations; no evaluation has run for this proposal.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "LABEL",
+            "text": "Proposed memoryRun the focused test suite before suggesting a commit.",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "TEXTAREA",
+            "text": "Run the focused test suite before suggesting a commit.",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "H3",
+            "text": "Original evidence",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Choose 1–16 exact references. Imported history is User-provided historical text, not a ver",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Load history evidence",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Load skill evidence",
+            "ratio": 8.258014151853025
+          }
+        ],
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Refresh saved skills",
+            "disabled": false,
+            "width": 158.484375,
+            "height": 34
+          },
+          {
+            "tag": "INPUT",
+            "type": "file",
+            "name": "Choose portable skill bundle",
+            "disabled": false,
+            "width": 343,
+            "height": 42
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Choose skill directory",
+            "disabled": false,
+            "width": 148.484375,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "New learning proposal",
+            "disabled": false,
+            "width": 152.453125,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Load staged proposals",
+            "disabled": false,
+            "width": 154.546875,
+            "height": 34
+          },
+          {
+            "tag": "SELECT",
+            "type": "select-one",
+            "name": "Proposal typeMemory additionComplete skill creationComplete skill patch",
+            "disabled": false,
+            "width": 710,
+            "height": 37
+          },
+          {
+            "tag": "INPUT",
+            "type": "text",
+            "name": "Title",
+            "disabled": false,
+            "width": 710,
+            "height": 38
+          },
+          {
+            "tag": "TEXTAREA",
+            "type": "textarea",
+            "name": "RationaleRetain reviewed naming and test conventions for a future coding turn.",
+            "disabled": false,
+            "width": 710,
+            "height": 96
+          },
+          {
+            "tag": "INPUT",
+            "type": "number",
+            "name": "Declared confidence (0–10000 basis points)",
+            "disabled": false,
+            "width": 710,
+            "height": 38
+          },
+          {
+            "tag": "SELECT",
+            "type": "select-one",
+            "name": "Declared riskLowMediumHigh",
+            "disabled": false,
+            "width": 710,
+            "height": 37
+          },
+          {
+            "tag": "TEXTAREA",
+            "type": "textarea",
+            "name": "Proposed memoryRun the focused test suite before suggesting a commit.",
+            "disabled": false,
+            "width": 710,
+            "height": 96
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Load history evidence",
+            "disabled": false,
+            "width": 150.125,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Load skill evidence",
+            "disabled": false,
+            "width": 133.203125,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Prepare proposal",
+            "disabled": true,
+            "width": 122.609375,
+            "height": 34
+          }
+        ],
+        "mainWidth": 854,
+        "mainScrollWidth": 854,
+        "writes": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "skills-saved",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-N960ms/skills-saved-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Skills Hub",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Refresh workspace",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "skillsStyles": {
+        "cards": [
+          {
+            "name": "Import portable skill bundle",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Import selected skill directory",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Saved skills",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Selected skill version",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "Learning proposals",
+            "background": "rgb(255, 255, 255)",
+            "luminance": 1
+          },
+          {
+            "name": "learning-actions",
+            "background": "rgba(0, 0, 0, 0)",
+            "luminance": 1
+          }
+        ],
+        "text": [
+          {
+            "tag": "P",
+            "text": "Add a skill, review its instructions, then choose it in your conversation.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Refresh saved skills",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "H3",
+            "text": "Import a skill bundle",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Open a portable JSON bundle to preview its instructions and files.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "LABEL",
+            "text": "Choose portable skill bundle",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "P",
+            "text": "Import preserves instructions, scripts, references, assets and provider metadata. Nothing ",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "H3",
+            "text": "Preview a skill directory",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Choose a local skill folder to review its instructions and supporting files. Nothing is ex",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Choose skill directory",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "P",
+            "text": "Every accepted regular file is retained, including hidden files and provider metadata. Rev",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "P",
+            "text": "Approve an exact Skill version for Conversations and a provider, then select it explicitly",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "H3",
+            "text": "1 saved immutable versions · registry revision 1",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "BUTTON",
+            "text": "local/project-conventions 1.0.0",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "H3",
+            "text": "Exact version review",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "local/project-conventions · 1.0.0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "P",
+            "text": "Origin: Local project instructions · License: MIT · Native only: not declared",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "P",
+            "text": "Metadata is a declaration, not authenticated author identity, granted permissions or verif",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "P",
+            "text": "Original import: skill-registry:72350785-2c83-4ca7-8dc7-0b7e96283511:20000000-0000-4000-80",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "LABEL",
+            "text": "Target providerCodexClaude Code",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "SELECT",
+            "text": "CodexClaude Code",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "LABEL",
+            "text": "Target roleConversationsWorker (legacy scope)Supervisor",
+            "ratio": 10.13577776079483
+          },
+          {
+            "tag": "SELECT",
+            "text": "ConversationsWorker (legacy scope)Supervisor",
+            "ratio": 12.449637244033978
+          },
+          {
+            "tag": "P",
+            "text": "Desired state: disabled or not approved. Effective enablement: unavailable.",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Inspect declared dependencies",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "P",
+            "text": "Approving this exact version replaces the desired version for local/project-conventions, c",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Save complete portable bundle",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "H2",
+            "text": "Learning proposals",
+            "ratio": 14.87928439403621
+          },
+          {
+            "tag": "P",
+            "text": "Save proposed memory and skills for later evaluation. Staging does not approve or activate",
+            "ratio": 6.058329056252238
+          },
+          {
+            "tag": "BUTTON",
+            "text": "New learning proposal",
+            "ratio": 8.258014151853025
+          },
+          {
+            "tag": "BUTTON",
+            "text": "Load staged proposals",
+            "ratio": 8.258014151853025
+          }
+        ],
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Refresh saved skills",
+            "disabled": false,
+            "width": 158.484375,
+            "height": 34
+          },
+          {
+            "tag": "INPUT",
+            "type": "file",
+            "name": "Choose portable skill bundle",
+            "disabled": false,
+            "width": 343,
+            "height": 42
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Choose skill directory",
+            "disabled": false,
+            "width": 148.484375,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "local/project-conventions 1.0.0",
+            "disabled": false,
+            "width": 199.28125,
+            "height": 34
+          },
+          {
+            "tag": "SELECT",
+            "type": "select-one",
+            "name": "Target providerCodexClaude Code",
+            "disabled": false,
+            "width": 748,
+            "height": 37
+          },
+          {
+            "tag": "SELECT",
+            "type": "select-one",
+            "name": "Target roleConversationsWorker (legacy scope)Supervisor",
+            "disabled": false,
+            "width": 748,
+            "height": 37
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Inspect declared dependencies",
+            "disabled": false,
+            "width": 203.296875,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Approve exact desired version",
+            "disabled": true,
+            "width": 196.984375,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Disable desired version",
+            "disabled": true,
+            "width": 157.609375,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Save complete portable bundle",
+            "disabled": false,
+            "width": 201.859375,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "New learning proposal",
+            "disabled": false,
+            "width": 152.453125,
+            "height": 34
+          },
+          {
+            "tag": "BUTTON",
+            "type": "submit",
+            "name": "Load staged proposals",
+            "disabled": false,
+            "width": 154.546875,
+            "height": 34
+          }
+        ],
+        "mainWidth": 854,
+        "mainScrollWidth": 854,
+        "writes": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "get_skills_fixture",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 1
+    }
+  ],
+  "interactions": [],
+  "accessibility": [],
+  "pageErrors": [],
+  "passed": true
+}

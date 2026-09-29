@@ -3,18 +3,17 @@ use codeswitch_orchestrator::{
     execution::CoreSession,
     service::{projects::*, CoordinatorService},
 };
-use std::sync::{
-    atomic::{AtomicBool, Ordering},
-    Arc,
-};
+use std::sync::{Arc, Mutex};
 use tauri::State;
 
-static BUSY: AtomicBool = AtomicBool::new(false);
-struct Permit;
-impl Drop for Permit {
-    fn drop(&mut self) {
-        BUSY.store(false, Ordering::Release);
-    }
+// The sidebar and Projects page can request the same catalog together. Queue
+// these short native operations instead of rejecting one as "another request".
+static REQUEST_GATE: Mutex<()> = Mutex::new(());
+fn queued_request<T>(operation: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
+    let _request = REQUEST_GATE
+        .lock()
+        .map_err(|_| "Project requests are unavailable")?;
+    operation()
 }
 async fn run<T: Send + 'static>(
     state: State<'_, DesktopState>,
@@ -22,27 +21,23 @@ async fn run<T: Send + 'static>(
         + Send
         + 'static,
 ) -> Result<T, String> {
-    BUSY.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
-        .map_err(|_| {
-            "Another project request is finishing. Refresh before retrying.".to_string()
-        })?;
-    let permit = Permit;
     let runtime = state.startup.runtime()?;
     tauri::async_runtime::spawn_blocking(move || {
-        let _permit = permit;
-        let (service, session, _application_lock) = {
-            let held = runtime
-                .lock()
-                .map_err(|_| "Project records are unavailable")?;
-            (
-                Arc::clone(&held.service),
-                Arc::clone(&held.execution_session),
-                held._application_lock
-                    .try_clone()
-                    .map_err(|_| "Application ownership could not be retained")?,
-            )
-        };
-        operation(&service, &session).map_err(|e| e.to_string())
+        queued_request(|| {
+            let (service, session, _application_lock) = {
+                let held = runtime
+                    .lock()
+                    .map_err(|_| "Project records are unavailable")?;
+                (
+                    Arc::clone(&held.service),
+                    Arc::clone(&held.execution_session),
+                    held._application_lock
+                        .try_clone()
+                        .map_err(|_| "Application ownership could not be retained")?,
+                )
+            };
+            operation(&service, &session).map_err(|e| e.to_string())
+        })
     })
     .await
     .map_err(|_| {
@@ -84,4 +79,41 @@ pub async fn get_project_evidence(
         service.project_evidence(session, &request)
     })
     .await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::{
+        atomic::{AtomicUsize, Ordering},
+        Barrier,
+    };
+
+    #[test]
+    fn simultaneous_catalog_consumers_are_queued_without_busy_errors() {
+        let start = Barrier::new(8);
+        let running = AtomicUsize::new(0);
+        let maximum = AtomicUsize::new(0);
+        std::thread::scope(|threads| {
+            let requests = (0..8)
+                .map(|index| {
+                    let (start, running, maximum) = (&start, &running, &maximum);
+                    threads.spawn(move || {
+                        start.wait();
+                        queued_request(|| {
+                            let count = running.fetch_add(1, Ordering::SeqCst) + 1;
+                            maximum.fetch_max(count, Ordering::SeqCst);
+                            std::thread::sleep(std::time::Duration::from_millis(1));
+                            running.fetch_sub(1, Ordering::SeqCst);
+                            Ok(index)
+                        })
+                    })
+                })
+                .collect::<Vec<_>>();
+            for (index, request) in requests.into_iter().enumerate() {
+                assert_eq!(request.join().unwrap().unwrap(), index);
+            }
+        });
+        assert_eq!(maximum.load(Ordering::SeqCst), 1);
+    }
 }

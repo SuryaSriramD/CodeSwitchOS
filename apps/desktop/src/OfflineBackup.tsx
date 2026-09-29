@@ -1,3 +1,5 @@
+import { OfflineRecovery } from "./OfflineRecovery";
+import { ManagedRootSummary } from "./RestoredArtifacts";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CoordinatorApi, OfflineSummary, StartupStatus } from "@codeswitchos/shared";
 import { offlineMutationBusy, offlineOwner, offlineStatusBusy, offlineStopBusy, offlineStartupBusy, offlineVersion, subscribeOffline } from "./offline-backup-owner";
@@ -6,6 +8,8 @@ function Summary({ value }: {
 }) {
     return <div>
     <p>Encrypted database: {value.databaseBytes} bytes. Physical blobs: {value.blobCount} ({value.ciphertextBytes} encrypted bytes).</p>
+    <ManagedRootSummary value={value}/>
+    <p>Recovery keys are exported separately.</p>
     <details><summary>Authenticated package details</summary>
       <p>Original backup request: <code>{value.requestId}</code></p>
       <p>Database SHA-256: <code>{value.databaseSha256}</code></p>
@@ -18,6 +22,7 @@ export function OfflineBackup({ api, onStartup }: {
     onStartup: (value: StartupStatus, restoreFocus?: boolean) => void;
 }) {
     const owner = offlineOwner(api);
+    const [recoveryBusy, setRecoveryBusy] = useState(false);
     const active = useRef(true);
     const activeOwner = useRef(owner);
     activeOwner.current = owner;
@@ -88,15 +93,15 @@ export function OfflineBackup({ api, onStartup }: {
     }
     return <section className="empty-panel" aria-labelledby="offline-backup-heading">
     <h2 id="offline-backup-heading" ref={heading} tabIndex={-1}>Offline backup and recovery</h2>
-    <p>Encrypted application database and physical blobs only. Managed workspace contents and recovery keys are not included. Nothing here grants execution permission.</p>
-    <p>Restore writes a new data directory. It does not activate the restored workspace or replace current data.</p>
+    <p>Back up the encrypted application database, physical blobs, and private managed working copies. Original project folders stay in their existing locations. Export a recovery key separately.</p>
+    <p>Restore writes a new data directory. Use Activate restored data below when you are ready to open it.</p>
     {!owner.available ? <p role="status">Offline backup and recovery require the native application. This adapter does not provide this capability.</p> : <>
       <p>Operations require the existing application key. If macOS asks for Keychain access, status and Stop remain available while the original request waits.</p>
       <div className="button-row">
         <button className="button" disabled={offlineStartupBusy()} onClick={event => void refreshStartup(event.currentTarget)}>Refresh startup status</button>
         <button className="button" disabled={offlineStatusBusy()} onClick={() => void owner.refresh()}>Refresh operation status</button>
         <button className="button" disabled={!owner.canStop} onClick={() => void owner.stop()}>{offlineStopBusy() ? "Requesting Stop…" : "Stop original operation"}</button>
-        <button className="button" disabled={!owner.canLeave} onClick={event => void leave(event.currentTarget)}>Return to startup choices</button>
+        <button className="button" disabled={!owner.canLeave || recoveryBusy} onClick={event => void leave(event.currentTarget)}>Return to startup choices</button>
       </div>
       {offlineMutationBusy() && <p role="status">An original native request is still awaiting its reply. New actions remain unavailable; status and Stop are independent.</p>}
       {!owner.statusCurrent && <p role="status">Current operation status is unverified or stale. Refresh before starting another action.</p>}
@@ -122,27 +127,28 @@ export function OfflineBackup({ api, onStartup }: {
       </div>
       <fieldset><legend>New private destination</legend>
         <p>Choose a new folder name. The explicit backup or restore action creates a private container without replacing existing folders or changing their permissions. Backup publishes inside “backup”; restore publishes inside “restored-data”. Interrupted work may leave a container for inspection.</p>
-        <button className="button" disabled={!owner.canStart} onClick={() => void owner.start({ kind: "chooseDestination" })}>Choose new private destination</button>
+        <button className="button" disabled={!owner.canStart || recoveryBusy} onClick={() => void owner.start({ kind: "chooseDestination" })}>Choose new private destination</button>
         <p>{owner.destination ? `Selected destination: ${owner.destination.displayName}` : "No destination selected."}</p>
         {owner.destination && !owner.destinationUsable && <p>This destination was assigned to an original request. Inspect that attempt; choose a new destination for separate work.</p>}
-        <button className="button primary" disabled={!owner.canStart || !owner.destinationUsable} onClick={() => void owner.start({ kind: "backup", destinationId: owner.destination!.selectionId })}>Create database and blob backup</button>
+        <button className="button primary" disabled={!owner.canStart || recoveryBusy || !owner.destinationUsable} onClick={() => void owner.start({ kind: "backup", destinationId: owner.destination!.selectionId })}>Create encrypted backup</button>
       </fieldset>
       <fieldset><legend>Inspect a package and restore new data</legend>
-        <button className="button" disabled={!owner.canStart} onClick={() => void owner.start({ kind: "choosePackage" })}>Choose backup package</button>
+        <button className="button" disabled={!owner.canStart || recoveryBusy} onClick={() => void owner.start({ kind: "choosePackage" })}>Choose backup package</button>
         <p>{owner.selectedPackage ? `Selected package: ${owner.selectedPackage.displayName}` : "No backup package selected."}</p>
-        <button className="button" disabled={!owner.canStart || !owner.selectedPackage} onClick={() => void owner.start({ kind: "inspect", packageId: owner.selectedPackage!.selectionId })}>Inspect selected package</button>
+        <button className="button" disabled={!owner.canStart || recoveryBusy || !owner.selectedPackage} onClick={() => void owner.start({ kind: "inspect", packageId: owner.selectedPackage!.selectionId })}>Inspect selected package</button>
         {owner.inspection && <div><h3>Inspected original package</h3><Summary value={owner.inspection.summary}/>
           <p>Restore uses this original inspected package. Changed source contents require a new explicit inspection.</p>
         </div>}
-        <label><input type="checkbox" checked={!!confirmIdentity && confirmation === confirmIdentity} disabled={!owner.canRestore} onChange={event => setConfirmation(event.target.checked ? confirmIdentity : null)}/>I reviewed this inspected package and the selected new destination. Restore data without activating it.</label>
-        <button className="button primary" disabled={!owner.canRestore || confirmation !== confirmIdentity} onClick={() => void owner.start({ kind: "restore", inspectionId: owner.inspection!.inspectionId, destinationId: owner.destination!.selectionId })}>Restore into new folder</button>
+        <label><input type="checkbox" checked={!!confirmIdentity && confirmation === confirmIdentity} disabled={!owner.canRestore || recoveryBusy} onChange={event => setConfirmation(event.target.checked ? confirmIdentity : null)}/>I reviewed this inspected package and the selected new destination. Restore data without activating it.</label>
+        <button className="button primary" disabled={!owner.canRestore || recoveryBusy || confirmation !== confirmIdentity} onClick={() => void owner.start({ kind: "restore", inspectionId: owner.inspection!.inspectionId, destinationId: owner.destination!.selectionId })}>Restore into new folder</button>
       </fieldset>
+      {session && <OfflineRecovery api={api} sessionId={session} disabled={!owner.canStart} onBusy={setRecoveryBusy}/>}
       <fieldset><legend>Recover an original attempt</legend>
         <p>Inspection authenticates saved data. Incomplete or unavailable evidence never resumes a write or authorizes repeating it.</p>
-        <button className="button" disabled={!owner.canStart || !owner.lastWrite} onClick={() => void owner.start({ kind: "lookupAttempt", originalRequestId: owner.lastWrite!.requestId })}>Inspect original write attempt</button>
-        <button className="button" disabled={!owner.canStart} onClick={() => void owner.start({ kind: "chooseAttempt" })}>Choose original attempt directory</button>
+        <button className="button" disabled={!owner.canStart || recoveryBusy || !owner.lastWrite} onClick={() => void owner.start({ kind: "lookupAttempt", originalRequestId: owner.lastWrite!.requestId })}>Inspect original write attempt</button>
+        <button className="button" disabled={!owner.canStart || recoveryBusy} onClick={() => void owner.start({ kind: "chooseAttempt" })}>Choose original attempt directory</button>
         <p>{owner.attempt ? `Selected attempt: ${owner.attempt.displayName}` : "After restarting, explicitly select the original hidden attempt directory."}</p>
-        <button className="button" disabled={!owner.canStart || !owner.attempt} onClick={() => void owner.start({ kind: "inspectAttempt", attemptId: owner.attempt!.selectionId })}>Inspect selected attempt</button>
+        <button className="button" disabled={!owner.canStart || recoveryBusy || !owner.attempt} onClick={() => void owner.start({ kind: "inspectAttempt", attemptId: owner.attempt!.selectionId })}>Inspect selected attempt</button>
       </fieldset>
       {owner.original && <div aria-label="Original operation">
         <h3>Original operation</h3>

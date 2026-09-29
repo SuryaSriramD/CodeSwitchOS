@@ -1,0 +1,156 @@
+{
+  "kind": "production-built-theme-csp",
+  "timestamp": "2026-09-27T20:35:00.489Z",
+  "dist": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/dist",
+  "chunk": "editor-services-D9bdSvSZ.js",
+  "chunkSha256": "028957c8e5affd9135ca2b05ff93870620dc8abb18f3176040a1838a7c06d583",
+  "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' blob: ipc: http://ipc.localhost; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self'",
+  "cspSha256": "36a0084ffb053433ab3ea4221271a94a5afbdc03e4d671fb4e0503f5dd515a7c",
+  "browser": "26.5",
+  "files": [
+    {
+      "themePath": "themes/2026-dark.json",
+      "url": "/assets/2026-dark-qiLbQYTP.json",
+      "bytes": 16294,
+      "sha256": "92dd9103e77a20a1be246931abb2f829cfcdb3eb3fa143f603fc02dc5c89d327"
+    },
+    {
+      "themePath": "themes/2026-light.json",
+      "url": "/assets/2026-light-DqTQ034p.json",
+      "bytes": 16328,
+      "sha256": "e3c667f557d2cf1e7185b2ec371ae743043bf7996175669ba23987700debd5be"
+    },
+    {
+      "themePath": "themes/dark_modern.json",
+      "url": "/assets/dark_modern-DydW_e0I.json",
+      "bytes": 4853,
+      "sha256": "f2e055acb4f8f0759f1a792bd61a812287801c8e459e0fc99ec498a0e0fb7e76"
+    },
+    {
+      "themePath": "themes/dark_plus.json",
+      "url": "/assets/dark_plus-YQg0TuhL.json",
+      "bytes": 3684,
+      "sha256": "88f5b662378cbe39473a4a8d916a1b4ec580f85858876eaec440288aee2852df"
+    },
+    {
+      "themePath": "themes/dark_vs.json",
+      "url": "/assets/dark_vs-BIqif8kw.json",
+      "bytes": 6591,
+      "sha256": "48d299a08cecbd88c4dd34a44402f512e1858e52be8b9664e580757b48cd2710"
+    },
+    {
+      "themePath": "themes/hc_black.json",
+      "url": "/assets/hc_black-DwOBT0fh.json",
+      "bytes": 7162,
+      "sha256": "fe5af17e0d44c688c0382debfc887c163f68d66b02619b515fde0786019a5b39"
+    },
+    {
+      "themePath": "themes/hc_light.json",
+      "url": "/assets/hc_light-Dk5vmw25.json",
+      "bytes": 8857,
+      "sha256": "3caf90fec56a6650dcbc5b82d65c6115f506fc895299fb0757a9d0b949ec49db"
+    },
+    {
+      "themePath": "themes/light_modern.json",
+      "url": "/assets/light_modern-89Ez36F-.json",
+      "bytes": 5806,
+      "sha256": "bff1bef698686095f55199bcc2a039f09f38de5921130f9f13550571702deb96"
+    },
+    {
+      "themePath": "themes/light_plus.json",
+      "url": "/assets/light_plus-CR7lrV3l.json",
+      "bytes": 3725,
+      "sha256": "bf64f3ec2a80788fad115086bd10fd4136dd1d760ec478f4107756f098d101ea"
+    },
+    {
+      "themePath": "themes/light_vs.json",
+      "url": "/assets/light_vs-DB2mgluZ.json",
+      "bytes": 7488,
+      "sha256": "f4fb0539e796bc657d6668ab7a701d9dbc75d0a3c96d199ea2250d3bcf3abe14"
+    }
+  ],
+  "requests": [
+    {
+      "url": "/assets/dark_modern-DydW_e0I.json",
+      "status": 200
+    },
+    {
+      "url": "/assets/dark_plus-YQg0TuhL.json",
+      "status": 200
+    },
+    {
+      "url": "/assets/dark_vs-BIqif8kw.json",
+      "status": 200
+    },
+    {
+      "url": "/assets/light_modern-89Ez36F-.json",
+      "status": 200
+    },
+    {
+      "url": "/assets/light_plus-CR7lrV3l.json",
+      "status": 200
+    },
+    {
+      "url": "/assets/light_vs-DB2mgluZ.json",
+      "status": 200
+    }
+  ],
+  "passed": true,
+  "result": {
+    "themes": [
+      {
+        "name": "themes/dark_modern.json",
+        "chain": [
+          {
+            "name": "themes/dark_modern.json",
+            "url": "/assets/dark_modern-DydW_e0I.json",
+            "status": 200,
+            "bytes": 4853,
+            "include": "./dark_plus.json"
+          },
+          {
+            "name": "themes/dark_plus.json",
+            "url": "/assets/dark_plus-YQg0TuhL.json",
+            "status": 200,
+            "bytes": 3684,
+            "include": "./dark_vs.json"
+          },
+          {
+            "name": "themes/dark_vs.json",
+            "url": "/assets/dark_vs-BIqif8kw.json",
+            "status": 200,
+            "bytes": 6591
+          }
+        ],
+        "ok": true
+      },
+      {
+        "name": "themes/light_modern.json",
+        "chain": [
+          {
+            "name": "themes/light_modern.json",
+            "url": "/assets/light_modern-89Ez36F-.json",
+            "status": 200,
+            "bytes": 5806,
+            "include": "./light_plus.json"
+          },
+          {
+            "name": "themes/light_plus.json",
+            "url": "/assets/light_plus-CR7lrV3l.json",
+            "status": 200,
+            "bytes": 3725,
+            "include": "./light_vs.json"
+          },
+          {
+            "name": "themes/light_vs.json",
+            "url": "/assets/light_vs-DB2mgluZ.json",
+            "status": 200,
+            "bytes": 7488
+          }
+        ],
+        "ok": true
+      }
+    ],
+    "violations": []
+  }
+}

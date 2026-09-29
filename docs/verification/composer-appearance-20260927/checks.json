@@ -1,0 +1,23 @@
+[
+  {
+    "name": "95 focused frontend tests: composer/model, appearance/native window/shell, editor/terminal/extensions",
+    "status": "passed"
+  },
+  {
+    "name": "TypeScript compilation",
+    "status": "passed"
+  },
+  {
+    "name": "Chromium and WebKit: 84 light/dark scenes plus four continuity journeys; zero page errors",
+    "status": "passed"
+  },
+  {
+    "name": "Atomic palette switching regression: 22 immediate and settled changes in Chromium/WebKit; zero page errors",
+    "status": "passed"
+  },
+  {
+    "name": "Final signed installed-app theme switching and reopening",
+    "status": "blocked",
+    "detail": "Mac locked during final native verification; earlier candidate footer and Dark inspected separately."
+  }
+]

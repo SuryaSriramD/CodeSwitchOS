@@ -1,0 +1,14 @@
+{
+  "name": "demo-language",
+  "publisher": "codeswitchos",
+  "displayName": "CodeSwitchOS browser language demo",
+  "version": "0.1.0",
+  "engines": { "vscode": "^1.85.0" },
+  "browser": "./extension.js",
+  "activationEvents": ["onLanguage:codeswitch-demo"],
+  "contributes": {
+    "languages": [{ "id": "codeswitch-demo", "extensions": [".csdemo"], "aliases": ["CodeSwitch Demo"] }],
+    "grammars": [{ "language": "codeswitch-demo", "scopeName": "source.codeswitch-demo", "path": "./grammar.json" }],
+    "snippets": [{ "language": "codeswitch-demo", "path": "./snippets.json" }]
+  }
+}

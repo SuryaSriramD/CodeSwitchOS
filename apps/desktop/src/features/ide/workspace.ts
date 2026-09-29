@@ -1,0 +1,498 @@
+import { useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
+import type { EditorDraftCheckpoint, IdeApi, IdeDirectory, IdeEntryOperation, IdeFile, IdeGitHistory, IdeScope, IdeSearchResult, IdeTerminal, IdeWatch } from "./api";
+import type { ScmWorkingCopy, WorkingCopyBinding } from "@codeswitchos/shared";
+import { EditorRecovery } from "./recovery";
+import { DevelopmentServices, type RenameGroup } from "./services";
+
+export interface IdeDocument extends IdeFile {
+  savedContent: string;
+  saving: boolean;
+  error: string | null;
+  diskChanged: boolean;
+  selectionLine: number;
+  recovered?: boolean;
+  binding?: WorkingCopyBinding;
+}
+interface ProjectDrafts { documents: IdeDocument[]; activePath: string | null; }
+export const ideScopeKey=(projectId:string,binding?:WorkingCopyBinding|null)=>JSON.stringify([projectId,binding?.workingCopyId??"original",binding?.rootGeneration??""]);
+const message = (error: unknown) => error instanceof Error ? error.message : String(error);
+const emptyDrafts = (): ProjectDrafts => ({ documents: [], activePath: null });
+
+/** One owner for the embedded tools. Async replies never cross a project or revision binding. */
+export class IdeWorkspace {
+  private listeners = new Set<() => void>();
+  private fileListeners = new Set<(event: { scopeKey: string; paths: string[]; rescan: boolean }) => void>();
+  onFilesChanged(listener: (event: { scopeKey: string; paths: string[]; rescan: boolean }) => void) { this.fileListeners.add(listener); return () => { this.fileListeners.delete(listener); }; }
+  private counter = 0;
+  private generation = 0;
+  private searchGeneration = 0;
+  private historyGeneration = 0;
+  private projects = new Map<string, ProjectDrafts>();
+  private terminals = new Map<string, IdeTerminal>();
+  private terminalStarts = new Set<string>();
+  private pendingReads = new Map<string, { stillCurrent: () => boolean }>();
+  private selectedBindings = new Map<string, WorkingCopyBinding>();
+  private copySelection=0;
+  workingCopy:WorkingCopyBinding|null=null;
+  workingCopyRoot:string|null=null;
+  onWorkingCopyChange:((binding:WorkingCopyBinding)=>void)|undefined;
+  private watcher: IdeWatch | null = null;
+  private watcherGeneration = 0;
+  private watching = false;
+  private refreshing = false;
+  readonly recovery: EditorRecovery;
+  readonly development: DevelopmentServices;
+  recoverableDrafts: EditorDraftCheckpoint[] = [];
+  recoveryPreview: EditorDraftCheckpoint | null = null;
+  watchError: string | null = null;
+  fileOperationBusy = false;
+  projectId: string | null = null;
+  projectRevision = 0;
+  directory: IdeDirectory | null = null;
+  directoryLoading = false;
+  directories = new Map<string, IdeDirectory>();
+  expandedDirectories = new Set<string>([""]);
+  error: string | null = null;
+  searchQuery = "";
+  searchResult: IdeSearchResult | null = null;
+  searchLoading = false;
+  searchError: string | null = null;
+  history: IdeGitHistory | null = null;
+  historyLoadingMore = false;
+  workingCopies: ScmWorkingCopy[] = [];
+  historyLoading = false;
+  historyError: string | null = null;
+  workingCopiesLoading = false;
+  workingCopiesError: string | null = null;
+  terminal: IdeTerminal | null = null;
+  terminalStarting = false;
+  terminalError: string | null = null;
+  terminalVisible = false;
+  closePending: string | null = null;
+  reloadPending: string | null = null;
+  onOpenFile: (() => void) | undefined;
+
+  constructor(readonly api: IdeApi) {
+    this.recovery = new EditorRecovery(api, () => this.emit(), documents => { this.recoverableDrafts = documents; this.restoreCurrentDrafts(); });
+    this.development = new DevelopmentServices(api, this, () => this.emit());
+  }
+  subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
+  snapshot = () => this.counter;
+  private emit() { this.counter++; this.listeners.forEach(listener => listener()); }
+  get scopeKey(){return this.projectId?ideScopeKey(this.projectId,this.workingCopy):null;}
+  get drafts() { return this.scopeKey ? this.projects.get(this.scopeKey) ?? emptyDrafts() : emptyDrafts(); }
+  get documents() { return this.drafts.documents; }
+  get activeDocument() { return this.documents.find(document => document.path === this.drafts.activePath) ?? null; }
+  get dirty() { return [...this.projects.values()].some(project => project.documents.some(document => document.content !== document.savedContent)); }
+  get dirtyCount() { return this.documents.filter(document => document.content !== document.savedContent).length; }
+  dirtyCountForProject(projectId: string) { return [...this.projects.values()].reduce((count,project)=>count+project.documents.filter(document=>document.projectId===projectId&&document.content!==document.savedContent).length,0); }
+  async flushRecovery() { await this.recovery.flush(); return this.recovery.ready && (!this.recovery.available || !!this.recovery.view) && !this.recovery.error && !this.recovery.unsaved; }
+  /** A baseline may only proceed if every draft was saved and no newer edit arrived. */
+  async saveAll(projectId = this.projectId): Promise<boolean> {
+    if (!projectId || projectId !== this.projectId) return false;
+    const key=this.scopeKey;
+    for (const document of [...this.documents]) {
+      if (this.scopeKey !== key || document.saving) return false;
+      if (document.content !== document.savedContent && !await this.saveFile(document.path)) return false;
+    }
+    await this.recovery.flush();
+    return this.scopeKey === key && this.dirtyCount === 0;
+  }
+  async saveProjectFiles(projectId:string):Promise<boolean>{
+    if(projectId!==this.projectId)return false;
+    const revision=this.projectRevision;
+    const documents=[...this.projects.values()].flatMap(project=>project.documents).filter(document=>document.projectId===projectId);
+    for(const document of documents){
+      if(this.projectId!==projectId||this.projectRevision!==revision||document.saving)return false;
+      if(document.content===document.savedContent)continue;
+      if(!document.binding&&!this.documents.includes(document)){this.error="Reopen the draft's working copy before saving it.";this.emit();return false;}
+      const scope:IdeScope={expectedProjectId:projectId,expectedProjectRevision:revision,...(document.binding?{workingCopy:document.binding}:{})};
+      if(!await this.saveDocument(document,scope))return false;
+    }
+    await this.recovery.flush();
+    return this.projectId===projectId&&this.projectRevision===revision&&this.dirtyCountForProject(projectId)===0;
+  }
+  get recoveryReady() { return this.recovery.ready && !!this.recovery.view && !!this.workingCopy; }
+  get terminalOwnsProject() { return !!this.terminal && ["running", "stopping", "unknown"].includes(this.terminal.phase); }
+  get scope(): IdeScope | null { return this.projectId ? { expectedProjectId: this.projectId, expectedProjectRevision: this.projectRevision, ...(this.workingCopy?{workingCopy:this.workingCopy}:{}) } : null; }
+  private current(scope: IdeScope, generation: number) { return this.generation === generation && this.projectId === scope.expectedProjectId && this.projectRevision === scope.expectedProjectRevision; }
+  private checkProject(projectId: string, scope: IdeScope) { if (projectId !== scope.expectedProjectId) throw new Error("The desktop returned data for another project. Refresh the project before trying again."); }
+
+  private checkpoint(document: IdeDocument) {
+    const binding = document.binding; if (!binding) return;
+    this.recovery.queue(document.content === document.savedContent
+      ? { kind: "remove", binding, path: document.path }
+      : { kind: "upsert", document: { binding, path: document.path, content: document.content, baseContent: document.savedContent, baseVersion: document.version, selectionLine: document.selectionLine } });
+  }
+  private restoreCurrentDrafts() {
+    const binding = this.workingCopy; if (!binding) return;
+    for (const saved of this.recoverableDrafts) {
+      if (saved.binding.projectId !== binding.projectId || saved.binding.workingCopyId !== binding.workingCopyId || saved.binding.rootGeneration !== binding.rootGeneration || this.documents.some(file => file.path === saved.path)) continue;
+      this.drafts.documents.push({ binding, projectId: binding.projectId, path: saved.path, content: saved.content, savedContent: saved.baseContent, version: saved.baseVersion, selectionLine: saved.selectionLine, saving: false, error: null, diskChanged: false, recovered: true });
+      this.drafts.activePath ??= saved.path;
+    }
+    this.recoverableDrafts = this.recoverableDrafts.filter(saved => saved.binding.projectId !== binding.projectId || saved.binding.workingCopyId !== binding.workingCopyId || saved.binding.rootGeneration !== binding.rootGeneration);
+    this.emit();
+  }
+  showRecovery(document: EditorDraftCheckpoint | null) { this.recoveryPreview = document; this.emit(); }
+  discardRecovery(document: EditorDraftCheckpoint) {
+    this.recovery.queue({ kind: "remove", binding: document.binding, path: document.path });
+    this.recoverableDrafts = this.recoverableDrafts.filter(value => value !== document); this.recoveryPreview = null; this.emit();
+  }
+  async startWatching() {
+    const scope = this.scope; if (!scope || !this.api.available || !this.api.watchStart || this.watcher) return;
+    const generation = ++this.watcherGeneration;
+    try {
+      const watch = await this.api.watchStart(scope); this.checkProject(watch.binding.projectId, scope);
+      if (generation !== this.watcherGeneration || this.projectId !== scope.expectedProjectId) { await this.api.watchStop?.({ watchId: watch.watchId }); return; }
+      if(scope.workingCopy && ideScopeKey(scope.expectedProjectId,scope.workingCopy)!==ideScopeKey(watch.binding.projectId,watch.binding))throw Error("File watcher belongs to another working copy.");
+      if(!this.workingCopy)this.adoptBinding(watch.binding);
+      this.watcher = watch; this.watchError = null; this.restoreCurrentDrafts();
+      for (const document of this.documents) if (document.content !== document.savedContent) this.checkpoint(document);
+      await this.refreshFiles();
+    } catch (error) { if (generation === this.watcherGeneration) { this.watchError = message(error); this.emit(); } }
+  }
+  async pollWatching() {
+    if (this.watching || !this.watcher || !this.api.watchRead) return;
+    const watch = this.watcher; this.watching = true;
+    try {
+      const next = await this.api.watchRead({ watchId: watch.watchId, afterSequence: watch.sequence });
+      if (this.watcher !== watch) return;
+      if (next.watchId !== watch.watchId || JSON.stringify(next.binding) !== JSON.stringify(watch.binding)) throw new Error("File watcher belongs to another working copy.");
+      this.watcher = next; this.watchError = next.error;
+      if (next.rescan || next.changes.length) {
+        const event = { scopeKey: ideScopeKey(next.binding.projectId, next.binding), paths: next.changes.map(change => change.path), rescan: next.rescan };
+        this.fileListeners.forEach(listener => listener(event));
+        await this.refreshFiles();
+      }
+    } catch (error) { if (this.watcher === watch) { this.watchError = message(error); this.emit(); } }
+    finally { this.watching = false; }
+  }
+  stopWatching() { this.watcherGeneration++; const watch = this.watcher; this.watcher = null; if (watch) void this.api.watchStop?.({ watchId: watch.watchId }).catch(() => {}); }
+
+  private adoptBinding(binding:WorkingCopyBinding,rootPath?:string){
+    if(binding.projectId!==this.projectId)throw Error("Working copy belongs to another project.");
+    const oldKey=this.scopeKey!,newKey=ideScopeKey(binding.projectId,binding);
+    if(!this.workingCopy && this.projects.has(oldKey) && !this.projects.has(newKey)){
+      const drafts=this.projects.get(oldKey)!;for(const document of drafts.documents)document.binding=binding;
+      this.projects.set(newKey,drafts);this.projects.delete(oldKey);
+    }
+    this.workingCopy=binding;this.workingCopyRoot=rootPath??this.workingCopyRoot;this.selectedBindings.set(binding.projectId,binding);
+    if(!this.projects.has(newKey))this.projects.set(newKey,emptyDrafts());
+    this.development.bind();this.onWorkingCopyChange?.(binding);this.emit();
+  }
+  async selectWorkingCopy(workingCopyId:string,force=false,stillCurrent:()=>boolean=()=>true):Promise<boolean>{
+    const projectId=this.projectId,revision=this.projectRevision;
+    if(!stillCurrent()||!projectId||!this.api.resolveWorkingCopy)return false;
+    if(!force&&this.workingCopy?.workingCopyId===workingCopyId)return true;
+    const selection=++this.copySelection;
+    try{
+      if(!this.workingCopy&&workingCopyId!=="original"&&this.documents.length){
+        const original=await this.api.resolveWorkingCopy({expectedProjectId:projectId,expectedProjectRevision:revision,workingCopyId:"original"});
+        if(!stillCurrent()||selection!==this.copySelection||this.projectId!==projectId||this.projectRevision!==revision)return false;
+        if(original.binding.projectId!==projectId||original.binding.workingCopyId!=="original")throw Error("Original working-copy response did not match the project.");
+        this.adoptBinding(original.binding,original.rootPath);
+      }
+      if(!stillCurrent())return false;
+      const resolved=await this.api.resolveWorkingCopy({expectedProjectId:projectId,expectedProjectRevision:revision,workingCopyId});
+      if(!stillCurrent()||selection!==this.copySelection||this.projectId!==projectId||this.projectRevision!==revision)return false;
+      if(resolved.binding.projectId!==projectId||resolved.binding.workingCopyId!==workingCopyId)throw Error("Working-copy response did not match the selection.");
+      this.bind(projectId,revision,resolved.binding);
+      if(!stillCurrent())return false;
+      this.workingCopyRoot=resolved.rootPath;this.onWorkingCopyChange?.(resolved.binding);
+      if(!stillCurrent())return false;
+      this.emit();return true;
+    }catch(error){if(stillCurrent()&&selection===this.copySelection&&this.projectId===projectId){this.error=message(error);this.emit();}return false;}
+  }
+  bind(projectId: string | null, projectRevision: number, binding:WorkingCopyBinding|null=projectId===this.projectId?this.workingCopy:this.selectedBindings.get(projectId??"")??null) {
+    const nextKey=projectId?ideScopeKey(projectId,binding):null;
+    if (projectId === this.projectId && projectRevision === this.projectRevision && nextKey===this.scopeKey) return;
+    const differentProject = nextKey !== this.scopeKey;
+    if(projectId===this.projectId&&!this.workingCopy&&binding?.workingCopyId==="original"&&this.scopeKey&&nextKey&&!this.projects.has(nextKey)){
+      const drafts=this.projects.get(this.scopeKey);if(drafts){for(const document of drafts.documents)document.binding=binding;this.projects.set(nextKey,drafts);this.projects.delete(this.scopeKey);}
+    }
+    if (differentProject) {this.stopWatching();this.copySelection++;}
+    this.projectId = projectId; this.projectRevision = projectRevision;this.workingCopy=binding;this.workingCopyRoot=null; this.generation++; this.searchGeneration++;
+    if(binding){this.selectedBindings.set(binding.projectId,binding);}
+    if (nextKey && !this.projects.has(nextKey)) this.projects.set(nextKey, emptyDrafts());
+    this.development.bind();
+    this.pendingReads.clear(); this.directory = null; this.directories.clear(); this.directoryLoading = false;
+    this.expandedDirectories = new Set([""]); this.error = null; this.searchResult = null; this.searchLoading = false;
+    this.searchError = null; this.history = null; this.historyGeneration++; this.historyLoadingMore = false; this.historyLoading = false; this.historyError = null;
+    this.workingCopies = []; this.workingCopiesLoading = false; this.workingCopiesError = null;
+    this.closePending = null; this.reloadPending = null;
+    this.terminalStarting = !!nextKey && this.terminalStarts.has(nextKey);
+    if (differentProject) { this.searchQuery = ""; this.terminal = nextKey ? this.terminals.get(nextKey) ?? null : null; this.terminalError = null; this.terminalVisible = this.terminalOwnsProject || this.terminalStarting; }
+    this.emit();
+  }
+
+  async loadDirectory(path = "") {
+    const scope = this.scope; if (!scope || !this.api.available) return;
+    const generation = this.generation;
+    this.directoryLoading = true; this.error = null; this.emit();
+    try {
+      const directory = await this.api.listDirectory({ ...scope, path });
+      this.checkProject(directory.projectId, scope);
+      if (directory.path !== path) throw new Error("The folder response did not match the requested path.");
+      if (!this.current(scope, generation)) return;
+      this.directories.set(path, directory); if (!path) this.directory = directory;
+    } catch (error) { if (this.current(scope, generation)) this.error = message(error); }
+    finally { if (this.current(scope, generation)) { this.directoryLoading = false; this.emit(); } }
+  }
+  async toggleDirectory(path: string) {
+    if (this.expandedDirectories.has(path)) this.expandedDirectories.delete(path);
+    else { this.expandedDirectories.add(path); if (!this.directories.has(path)) void this.loadDirectory(path); }
+    this.emit();
+  }
+  async refreshFiles() {
+    if (this.refreshing) return; this.refreshing = true;
+    try { await Promise.all([...this.expandedDirectories].map(path => this.loadDirectory(path))); await Promise.all(this.documents.map(document => this.refreshDocument(document))); }
+    finally { this.refreshing = false; }
+  }
+  async openFile(path: string, line = 1, stillCurrent: () => boolean = () => true) {
+    const scope = this.scope; if (!stillCurrent() || !scope || !this.api.available) return;
+    const existing = this.documents.find(document => document.path === path);
+    if (existing) { this.drafts.activePath = path; existing.selectionLine = line; this.emit(); if (stillCurrent()) this.onOpenFile?.(); return; }
+    if (this.pendingReads.get(path)?.stillCurrent()) return;
+    const generation = this.generation, pending = { stillCurrent }; this.pendingReads.set(path, pending); this.error = null; this.emit();
+    try {
+      if (!stillCurrent()) return;
+      const file = await this.api.readFile({ ...scope, path });
+      if (!stillCurrent() || !this.current(scope, generation)) return;
+      this.checkProject(file.projectId, scope);
+      if (file.path !== path) throw new Error("The file response did not match the requested path.");
+      this.drafts.documents.push({ ...file, binding:scope.workingCopy??this.workingCopy??undefined, savedContent: file.content, saving: false, error: null, diskChanged: false, selectionLine: line });
+      this.drafts.activePath = path; if (stillCurrent()) this.onOpenFile?.();
+    } catch (error) { if (stillCurrent() && this.current(scope, generation)) this.error = message(error); }
+    finally {
+      if (this.pendingReads.get(path) === pending) this.pendingReads.delete(path);
+      if (stillCurrent() && this.current(scope, generation)) this.emit();
+    }
+  }
+  selectFile(path: string) { if (this.documents.some(document => document.path === path)) { this.drafts.activePath = path; this.closePending = null; this.reloadPending = null; this.emit(); } }
+  editFile(path: string, content: string) { const document = this.documents.find(file => file.path === path); if (!document) return; document.content = content; this.checkpoint(document); this.development.scheduleDiagnostics(); this.emit(); }
+  async applyLanguageEdits(groups: RenameGroup[]) {
+    const scope = this.scope, generation = this.generation; if (!scope || groups.length > 64) return false;
+    const prepared: { document: IdeDocument; content: string; original: string; fresh: boolean }[] = [];
+    try {
+      for (const group of groups) {
+        let document = this.documents.find(file => file.path === group.path); const fresh = !document;
+        if (!document) { const file = await this.api.readFile({ ...scope, path: group.path }); this.checkProject(file.projectId, scope); if (file.path !== group.path) throw Error("Rename returned another path."); document = { ...file, binding:scope.workingCopy??this.workingCopy??undefined, savedContent: file.content, saving: false, error: null, diskChanged: false, selectionLine: 1 }; }
+        if (!this.current(scope, generation) || document.saving || document.content !== group.content) throw Error("A file changed during rename. Run rename again against the current buffers.");
+        let content = document.content, previous = content.length;
+        for (const edit of [...group.edits].sort((a, b) => b.start - a.start)) {
+          if (!Number.isInteger(edit.start) || !Number.isInteger(edit.length) || edit.start < 0 || edit.length < 0 || edit.start + edit.length > previous) throw Error("Rename contained overlapping or invalid edits.");
+          content = content.slice(0, edit.start) + edit.text + content.slice(edit.start + edit.length); previous = edit.start;
+        }
+        prepared.push({ document, content, original: document.content, fresh });
+      }
+      if (!this.current(scope, generation) || prepared.some(item => item.document.saving || item.document.content !== item.original)) throw Error("A buffer changed during rename. No rename edits were applied.");
+      for (const item of prepared) { if (item.fresh) this.documents.push(item.document); item.document.content = item.content; this.checkpoint(item.document); }
+      this.development.scheduleDiagnostics(); this.emit(); return true;
+    } catch (error) { if (this.current(scope, generation)) { this.error = message(error); this.emit(); } return false; }
+  }
+  requestClose(path: string) {
+    const document = this.documents.find(file => file.path === path); if (!document || document.saving) return;
+    if (document.content !== document.savedContent) { this.closePending = path; this.emit(); }
+    else this.closeFile(path);
+  }
+  cancelClose() { this.closePending = null; this.emit(); }
+  closeFile(path: string) {
+    const drafts = this.drafts, index = drafts.documents.findIndex(file => file.path === path);
+    if (index < 0 || drafts.documents[index].saving) return;
+    const document = drafts.documents[index], binding = document.binding;
+    if (binding) this.recovery.queue({ kind: "remove", binding, path });
+    drafts.documents.splice(index, 1);
+    if (drafts.activePath === path) drafts.activePath = drafts.documents[Math.min(index, drafts.documents.length - 1)]?.path ?? null;
+    this.closePending = null; this.emit();
+  }
+  async saveFile(path: string) {
+    const scope = this.scope, document = this.documents.find(file => file.path === path);
+    if(!scope||!document)return false;
+    return this.saveDocument(document,scope);
+  }
+  private async saveDocument(document:IdeDocument,scope:IdeScope){
+    if (document.saving || document.content === document.savedContent) return false;
+    const path=document.path;
+    const content = document.content, expectedVersion = document.version;
+    document.saving = true; document.error = null; this.emit();
+    try {
+      const file = await this.api.saveFile({ ...scope, path, content, expectedVersion }); this.checkProject(file.projectId, scope);
+      if (file.path !== path || file.content !== content) throw new Error("Save confirmation did not match this file. Reload the disk version before saving again.");
+      document.savedContent = file.content; document.version = file.version; document.diskChanged = false; document.recovered = false; this.checkpoint(document);
+      return true;
+    } catch (error) { document.error = message(error); return false; }
+    finally { document.saving = false; this.emit(); }
+  }
+  async saveAndClose(path: string) { const key = this.scopeKey; if (await this.saveFile(path) && this.scopeKey === key) { const document = this.documents.find(file => file.path === path); if (document && document.content === document.savedContent) this.closeFile(path); } }
+  async refreshActiveFile() {
+    if (this.activeDocument) await this.refreshDocument(this.activeDocument);
+  }
+  private async refreshDocument(document: IdeDocument) {
+    const scope = this.scope, generation = this.generation;
+    if (!scope || !document || document.saving || !this.api.available) return;
+    const versionAtRequest = document.version;
+    try {
+      const disk = await this.api.readFile({ ...scope, path: document.path }); this.checkProject(disk.projectId, scope);
+      if (!this.current(scope, generation) || disk.path !== document.path || document.saving || document.version !== versionAtRequest) return;
+      if (disk.version !== document.version) {
+        if (document.content === document.savedContent) { document.content = disk.content; document.savedContent = disk.content; document.version = disk.version; document.diskChanged = false; }
+        else document.diskChanged = true;
+        this.emit();
+      }
+    } catch (error) { if (this.current(scope, generation)) { document.diskChanged = true; document.error = `The disk file is unavailable. Your buffer is kept. ${message(error)}`; this.emit(); } }
+  }
+  requestReload(path: string) { this.reloadPending = path; this.emit(); }
+  cancelReload() { this.reloadPending = null; this.emit(); }
+  async reloadFile(path: string) {
+    const scope = this.scope, document = this.documents.find(file => file.path === path), generation = this.generation;
+    if (!scope || !document || document.saving) return;
+    const contentAtRequest = document.content, versionAtRequest = document.version;
+    try {
+      const disk = await this.api.readFile({ ...scope, path }); this.checkProject(disk.projectId, scope);
+      if (disk.path !== path) throw new Error("The file response did not match the requested path.");
+      if (!this.current(scope, generation) || document.content !== contentAtRequest || document.saving || document.version !== versionAtRequest) return;
+      Object.assign(document, disk, { savedContent: disk.content, diskChanged: false, error: null }); this.reloadPending = null;
+      this.checkpoint(document);
+    } catch (error) { if (this.current(scope, generation)) document.error = message(error); }
+    finally { if (this.current(scope, generation)) this.emit(); }
+  }
+  async changeEntry(operation: IdeEntryOperation) {
+    const scope = this.scope; if (!scope || !this.api.changeEntry || this.fileOperationBusy) return false;
+    const affected = this.documents.filter(document => document.path === operation.path || document.path.startsWith(`${operation.path}/`));
+    if (affected.some(document => document.saving || document.content !== document.savedContent)) { this.error = "Save or close the unsaved files in this entry before moving or deleting it."; this.emit(); return false; }
+    const generation = this.generation, commandId = crypto.randomUUID(), drafts=this.drafts; this.fileOperationBusy = true; this.error = null; this.emit();
+    try {
+      const result = await this.api.changeEntry({ ...scope, commandId, operation }); this.checkProject(result.projectId, scope);
+      if (result.commandId !== commandId || result.path !== operation.path) throw new Error("The file-operation acknowledgment did not match the request. Refresh files before continuing.");
+      if (operation.kind === "rename") {
+        for (const file of drafts.documents) if (file.path === operation.path || file.path.startsWith(`${operation.path}/`)) file.path = operation.destination + file.path.slice(operation.path.length);
+        if (drafts.activePath === operation.path || drafts.activePath?.startsWith(`${operation.path}/`)) drafts.activePath = operation.destination + drafts.activePath.slice(operation.path.length);
+      } else if (operation.kind === "trash") {
+        drafts.documents = drafts.documents.filter(file => file.path !== operation.path && !file.path.startsWith(`${operation.path}/`));
+        if (!drafts.documents.some(file => file.path === drafts.activePath)) drafts.activePath = drafts.documents[0]?.path ?? null;
+      }
+      if (this.current(scope, generation)) {
+        this.expandedDirectories = new Set([""]); await this.refreshFiles();
+        if (operation.kind === "createFile") await this.openFile(operation.path);
+      }
+      return true;
+    } catch (error) { if (this.current(scope, generation)) this.error = message(error); return false; }
+    finally { this.fileOperationBusy = false; this.emit(); }
+  }
+  setSearchQuery(query: string) { this.searchQuery = query; this.searchGeneration++; this.searchLoading = false; this.searchResult = null; this.emit(); }
+  async search(caseSensitive: boolean) {
+    const scope = this.scope, query = this.searchQuery.trim(), generation = this.generation;
+    if (!scope || !query || !this.api.available) return;
+    const searchGeneration = ++this.searchGeneration; this.searchLoading = true; this.searchError = null; this.searchResult = null; this.emit();
+    try {
+      const result = await this.api.search({ ...scope, query, caseSensitive }); this.checkProject(result.projectId, scope);
+      if (this.current(scope, generation) && this.searchGeneration === searchGeneration) this.searchResult = result;
+    } catch (error) { if (this.current(scope, generation) && this.searchGeneration === searchGeneration) this.searchError = message(error); }
+    finally { if (this.current(scope, generation) && this.searchGeneration === searchGeneration) { this.searchLoading = false; this.emit(); } }
+  }
+  async refreshHistory() {
+    const scope = this.scope, generation = this.generation; if (!scope || !this.api.available || this.historyLoading) return;
+    const historyGeneration = ++this.historyGeneration;
+    this.historyLoading = true; this.historyLoadingMore = false; this.historyError = null; this.emit();
+    try {
+      const history = await this.api.gitHistory(scope);
+      if (!this.current(scope, generation) || historyGeneration !== this.historyGeneration) return;
+      this.checkHistory(history, scope);
+      this.history = history;
+    } catch (error) {
+      if (this.current(scope, generation) && historyGeneration === this.historyGeneration) { this.history = null; this.historyError = message(error); }
+    } finally {
+      if (this.current(scope, generation) && historyGeneration === this.historyGeneration) { this.historyLoading = false; this.emit(); }
+    }
+  }
+  async refreshWorkingCopies() {
+    const scope = this.scope, generation = this.generation;
+    if (!scope || !this.api.available || this.workingCopiesLoading) return;
+    this.workingCopiesLoading = true; this.workingCopiesError = null; this.emit();
+    try {
+      const copies = await this.api.worktrees(scope);
+      if (!this.current(scope, generation)) return;
+      this.checkProject(copies.projectId, scope);
+      this.workingCopies = copies.workingCopies;
+    } catch (error) {
+      if (this.current(scope, generation)) this.workingCopiesError = message(error);
+    } finally {
+      if (this.current(scope, generation)) { this.workingCopiesLoading = false; this.emit(); }
+    }
+  }
+  private checkHistory(page: IdeGitHistory, scope: IdeScope, previous?: IdeGitHistory) {
+    if (page.projectId !== scope.expectedProjectId || page.workingCopy.projectId !== scope.expectedProjectId) throw new Error("History belongs to another project.");
+    const expected = scope.workingCopy ?? this.workingCopy;
+    if (expected ? ideScopeKey(page.projectId, page.workingCopy) !== ideScopeKey(scope.expectedProjectId, expected) : page.workingCopy.workingCopyId !== "original") throw new Error("History belongs to another working copy. Refresh the graph.");
+    if (!page.workingCopy.rootGeneration || !page.repositoryId || !page.refsToken) throw new Error("History is missing its repository identity. Refresh the graph.");
+    if (previous && (page.repositoryId !== previous.repositoryId || page.refsToken !== previous.refsToken || ideScopeKey(page.projectId, page.workingCopy) !== ideScopeKey(previous.projectId, previous.workingCopy))) throw new Error("Repository history changed. Refresh the graph before loading more commits.");
+    const commits = [...(previous?.commits ?? []), ...page.commits];
+    if (new Set(commits.map(commit => commit.id)).size !== commits.length || (page.nextCursor && (page.nextCursor.refsToken !== page.refsToken || page.nextCursor.offset !== commits.length))) throw new Error("History pages no longer match. Refresh the graph before loading more commits.");
+  }
+  async loadOlderHistory() {
+    const scope = this.scope, generation = this.generation, previous = this.history;
+    if (!scope || !this.api.available || this.historyLoading || this.historyLoadingMore || !previous?.nextCursor) return;
+    const historyGeneration = this.historyGeneration;
+    this.historyLoadingMore = true; this.historyError = null; this.emit();
+    try {
+      const page = await this.api.gitHistory({ ...scope, workingCopy: previous.workingCopy, cursor: previous.nextCursor });
+      if (!this.current(scope, generation) || historyGeneration !== this.historyGeneration || this.history !== previous) return;
+      this.checkHistory(page, scope, previous);
+      this.history = { ...page, commits: [...previous.commits, ...page.commits] };
+    } catch (error) {
+      if (this.current(scope, generation) && historyGeneration === this.historyGeneration) this.historyError = message(error);
+    } finally {
+      if (this.current(scope, generation) && historyGeneration === this.historyGeneration) { this.historyLoadingMore = false; this.emit(); }
+    }
+  }
+  setTerminalVisible(visible: boolean) { this.terminalVisible = visible; this.emit(); }
+  async startTerminal() {
+    if(this.api.resolveWorkingCopy&&!this.workingCopy&&!await this.selectWorkingCopy("original"))return;
+    const scope=this.scope,key=this.scopeKey;if(!scope||!key||!this.api.available||this.terminalStarts.has(key)||this.terminalOwnsProject)return;
+    this.terminalStarts.add(key);this.terminalStarting=true;this.terminalVisible=true;this.terminalError=null;this.emit();
+    try{
+      const terminal=await this.api.startTerminal({...scope,rows:24,cols:80});this.checkProject(terminal.projectId,scope);
+      if(scope.workingCopy && (!terminal.binding||ideScopeKey(terminal.projectId,terminal.binding)!==key))throw Error("Terminal belongs to another working copy.");
+      this.terminals.set(key,terminal);if(this.scopeKey===key)this.terminal=terminal;
+    }catch(error){if(this.scopeKey===key)this.terminalError=message(error);}
+    finally{this.terminalStarts.delete(key);if(this.scopeKey===key){this.terminalStarting=false;this.emit();}}
+  }
+  updateTerminal(terminal:IdeTerminal){
+    const pair=[...this.terminals].find(([,value])=>value.projectId===terminal.projectId&&value.sessionId===terminal.sessionId);if(!pair)return;
+    const [key,previous]=pair;if(previous.binding&&JSON.stringify(terminal.binding)!==JSON.stringify(previous.binding))return;
+    if(previous.phase===terminal.phase&&previous.message===terminal.message)return;
+    const updated={...terminal,output:previous.output,nextSequence:previous.nextSequence,reset:previous.reset};this.terminals.set(key,updated);
+    if(this.scopeKey===key){this.terminal=updated;this.emit();}
+  }
+  reportTerminalError(error: unknown) { const next = message(error); if (this.terminalError !== next) { this.terminalError = next; this.emit(); } }
+  async stopTerminal() {
+    const terminal = this.terminal; if (!terminal || !this.terminalOwnsProject) return;
+    this.terminalError = null;
+    try { const stopped = await this.api.stopTerminal({ projectId: terminal.projectId, sessionId: terminal.sessionId }); this.updateTerminal(stopped); }
+    catch (error) { if (terminal.sessionId === this.terminal?.sessionId) this.reportTerminalError(error); }
+  }
+}
+
+export function useIdeWorkspace({ api, runtimeReady, projectId, projectRevision, onOpenFile, onWorkingCopyChange }: { api: IdeApi; runtimeReady: boolean; projectId: string | null; projectRevision: number; onOpenFile?: () => void; onWorkingCopyChange?:(binding:WorkingCopyBinding)=>void }) {
+  const workspace = useMemo(() => new IdeWorkspace(api), [api]);
+  useSyncExternalStore(workspace.subscribe, workspace.snapshot, workspace.snapshot);
+  workspace.onOpenFile = onOpenFile;workspace.onWorkingCopyChange=onWorkingCopyChange;
+  useLayoutEffect(() => { workspace.bind(projectId, projectRevision); }, [workspace, projectId, projectRevision]);
+  useLayoutEffect(() => { workspace.recovery.setReady(runtimeReady); }, [workspace, runtimeReady]);
+  useEffect(() => () => workspace.recovery.dispose(), [workspace]);
+  useEffect(() => { const timer = window.setInterval(() => void workspace.development.poll(), 400); return () => { clearInterval(timer); workspace.development.dispose(); }; }, [workspace]);
+  useEffect(() => {
+    void workspace.startWatching();
+    const timer = window.setInterval(() => { void workspace.pollWatching(); }, 600);
+    const focus = () => { void workspace.refreshFiles(); if (!workspace.recovery.error) void workspace.recovery.flush(); };
+    window.addEventListener("focus", focus);
+    return () => { clearInterval(timer); window.removeEventListener("focus", focus); workspace.stopWatching(); };
+  }, [workspace, projectId, projectRevision, workspace.scopeKey]);
+  useEffect(() => {
+    const preventLoss = (event: BeforeUnloadEvent) => { if (workspace.dirty) { event.preventDefault(); event.returnValue = ""; } };
+    window.addEventListener("beforeunload", preventLoss);
+    return () => { window.removeEventListener("beforeunload", preventLoss); };
+  }, [workspace]);
+  return workspace;
+}

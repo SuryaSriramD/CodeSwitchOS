@@ -18,11 +18,48 @@ struct StoredState {
 
 pub struct CoordinatorService {
     pub(crate) store: Store,
+    pub(crate) managed_workspace_root: Option<std::path::PathBuf>,
 }
 
 impl CoordinatorService {
     pub fn new(store: Store) -> Self {
-        Self { store }
+        Self {
+            store,
+            managed_workspace_root: None,
+        }
+    }
+
+    /// Production services bind managed copies to the currently opened store.
+    /// Restored history cannot reopen still-existing copies from an older store.
+    pub fn new_for_application(
+        store: Store,
+        workspace_root: impl AsRef<std::path::Path>,
+    ) -> Result<Self> {
+        let root = workspace_root.as_ref();
+        std::fs::create_dir_all(root).map_err(persistence)?;
+        if std::fs::symlink_metadata(root)
+            .map_err(persistence)?
+            .file_type()
+            .is_symlink()
+        {
+            return Err(Error::Permission(
+                "Application workspace root cannot be a link.".into(),
+            ));
+        }
+        let root = root.canonicalize().map_err(persistence)?;
+        Ok(Self {
+            store,
+            managed_workspace_root: Some(root),
+        })
+    }
+    pub(crate) fn verify_managed_root(&self, root: &std::path::Path) -> Result<()> {
+        if let Some(parent) = &self.managed_workspace_root {
+            let root = root.canonicalize().map_err(persistence)?;
+            if root == *parent || !root.starts_with(parent) {
+                return Err(Error::Permission("This saved working copy belongs to another application store. Inspect restored files in Recovery; it cannot regain execution ownership.".into()));
+            }
+        }
+        Ok(())
     }
 
     /// Bounded read-only tool history. Stored callbacks cannot become live owners.

@@ -1,0 +1,78 @@
+.source-control { display: flex; flex-direction: column; min-width: 0; height: 100%; overflow: auto; background: var(--ui-surface); color: var(--ui-link); font-size: 12px; }
+.source-control *, .scm-diff * { box-sizing: border-box; }
+.scm-heading { display: flex; align-items: center; justify-content: space-between; padding: 15px 13px 10px; }
+.scm-heading h2 { margin: 0; font-size: 12px; font-weight: 600; }
+.scm-icon-button { display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--ui-link); width: 27px; height: 27px; padding: 4px; border-radius: 5px; flex-shrink: 0; }
+.scm-icon-button:hover:enabled, .scm-icon-button[aria-pressed="true"] { background: var(--ui-hover); color: var(--ui-link); }
+.source-control button:disabled { opacity: .45; cursor: not-allowed; }
+.source-control :is(button,input,select,textarea):focus-visible, .scm-diff :is(button,[tabindex]):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.scm-selectors { padding: 3px 12px 12px; border-bottom: 1px solid var(--ui-border); }
+.source-control label { display: grid; gap: 5px; font-size: 10px; color: var(--ui-link); }
+.source-control :is(input,textarea,select) { width: 100%; min-width: 0; background: var(--ui-bg); border: 1px solid var(--ui-border); color: var(--ui-link); border-radius: 5px; padding: 7px; font: inherit; font-size: 11px; }
+.scm-branch-row { display: flex; align-items: center; gap: 6px; margin-top: 9px; }
+.scm-branch-row select { flex: 1; }
+.scm-new-branch { display: flex; gap: 6px; margin-top: 7px; }
+.scm-tracking, .scm-note { margin: 7px 0 0; color: var(--ui-link); font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; }
+.scm-readonly, .scm-error { margin: 9px 12px; padding: 9px; font-size: 11px; line-height: 1.6; border: 1px solid var(--ui-border); border-radius: 5px; background: var(--ui-danger-bg); color: var(--ui-danger); overflow-wrap: anywhere; }
+.scm-error { color: var(--ui-danger); background: var(--ui-danger-bg); border-color: var(--ui-border); }
+.scm-commit { display: grid; gap: 8px; padding: 13px 12px; border-bottom: 1px solid var(--ui-border); }
+.source-control .scm-commit textarea { min-height: 70px; max-height: 200px; resize: vertical; }
+.scm-commit-button { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--ui-primary); border: 1px solid var(--ui-primary); color: var(--ui-primary-ink); border-radius: 5px; min-height: 30px; font-size: 11px; }
+.scm-commit-note { font-size: 10px; color: var(--ui-muted); }
+.scm-file-group { padding: 7px 0; }
+.scm-file-group h3 { display: flex; align-items: center; gap: 8px; padding: 5px 12px; margin: 0; color: var(--ui-link); font-size: 11px; font-weight: 550; }
+.scm-file-group h3 span { font-size: 10px; background: var(--ui-raised); border-radius: 9px; padding: 0 5px; color: var(--ui-link); }
+.scm-file-group ul { list-style: none; margin: 0; padding: 0; }
+.scm-file-group li { display: flex; align-items: center; padding: 0 7px; }
+.scm-file-group li:hover { background: var(--ui-hover); }
+.scm-file { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; padding: 6px 5px; border: 0; background: transparent; color: var(--ui-link); text-align: left; }
+.scm-file > svg { flex-shrink: 0; color: var(--ui-muted); }
+.scm-file > span { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+.scm-file strong { font-size: 11px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scm-file small { font-size: 9px; color: var(--ui-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scm-file em { font-size: 10px; font-style: normal; color: var(--ui-warning); }
+.scm-conflicts .scm-file em { color: var(--ui-danger); }
+.scm-file-group > .scm-note { padding: 0 12px; }
+.scm-empty { display: flex; align-items: center; gap: 7px; margin: 15px 12px; color: var(--ui-muted); font-size: 11px; line-height: 1.8; }
+.scm-remote { padding: 12px; border-top: 1px solid var(--ui-border); margin-top: 8px; }
+.scm-remote-actions { display: flex; gap: 5px; margin-top: 8px; }
+.scm-small-button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--ui-border); background: var(--ui-bg); color: var(--ui-link); border-radius: 5px; padding: 5px 8px; font-size: 10px; white-space: nowrap; }
+.scm-small-button:hover:enabled { background: var(--ui-hover); }
+.scm-operation { padding: 12px; border-top: 1px solid var(--ui-border); margin-top: 4px; font-size: 11px; }
+.scm-operation-heading { display: flex; align-items: center; gap: 6px; }
+.scm-operation-heading strong { font-size: 11px; }
+.scm-operation-heading > span { margin-left: auto; color: var(--ui-link); font-size: 10px; }
+.scm-operation p { font-size: 10px; line-height: 1.7; overflow-wrap: anywhere; }
+.scm-operation .scm-error { margin: 9px 0; }
+.scm-operation details { margin-top: 9px; color: var(--ui-link); font-size: 10px; }
+.scm-operation pre { max-height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 10px; }
+.scm-sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+.scm-spin { animation: scm-spin 1.2s linear infinite; }
+@keyframes scm-spin { to { transform: rotate(360deg); } }
+
+.scm-diff { height: 100%; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--ui-bg); color: var(--ui-link); }
+.scm-diff-heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 13px 15px; border-bottom: 1px solid var(--ui-border); }
+.scm-diff-heading > div:first-child { min-width: 0; }
+.scm-diff-heading h2 { margin: 0; font-size: 13px; font-weight: 500; }
+.scm-diff-heading p { font-size: 10px; color: var(--ui-link); margin: 5px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scm-diff-actions, .scm-diff-actions > div { display: flex; flex-shrink: 0; gap: 2px; }
+.scm-diff-actions > div { border-right: 1px solid var(--ui-border); padding-right: 7px; margin-right: 5px; }
+.scm-diff-empty { padding: 30px 22px; font-size: 12px; line-height: 1.8; color: var(--ui-link); }
+.scm-diff-notice { padding: 9px 15px; margin: 0; color: var(--ui-warning); background: var(--ui-warning-bg); font-size: 11px; }
+.scm-unified, .scm-split { overflow: auto; flex: 1; min-height: 0; font: 11px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.scm-unified pre { margin: 0; padding: 12px 0; font: inherit; background: transparent; border: 0; }
+.scm-diff-line { display: flex; min-width: 100%; width: max-content; min-height: 20px; }
+.scm-diff-line code { font: inherit; padding-right: 20px; white-space: pre; }
+.scm-line-number { display: inline-block; width: 42px; flex: 0 0 42px; padding-right: 10px; text-align: right; color: var(--ui-subtle); user-select: none; font: inherit; }
+.scm-diff-line.addition, .scm-split-cell.addition { background: var(--ui-success-bg); color: var(--ui-success); }
+.scm-diff-line.deletion, .scm-split-cell.deletion { background: var(--ui-danger-bg); color: var(--ui-danger); }
+.scm-diff-line.hunk, .scm-split-heading { color: var(--ui-link); background: var(--ui-bg); }
+.scm-diff-line.metadata { color: var(--ui-link); }
+.scm-split-labels, .scm-split-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.scm-split-labels { position: sticky; top: 0; background: var(--ui-bg); z-index: 1; color: var(--ui-link); font-size: 10px; }
+.scm-split-labels > span { padding: 7px 12px; }
+.scm-split-cell { display: flex; min-width: 0; min-height: 20px; border-right: 1px solid var(--ui-border); }
+.scm-split-cell code { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 8px; }
+.scm-split-cell.empty { background: var(--ui-surface); }
+.scm-split-heading { padding: 4px 12px; font-size: 10px; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .scm-diff-heading { padding: 11px; } .scm-line-number { width: 30px; flex-basis: 30px; padding-right: 5px; } }

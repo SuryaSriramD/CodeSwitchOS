@@ -42,10 +42,20 @@ describe("offline backup validation", () => {
     });
     it("rejects summary authority claims, invalid hashes and resource overflows", () => {
         const req = { ...request(), operation: { kind: "backup" as const, destinationId: id(10) } };
-        for (const value of [{ ...summary(req.requestId), executionAvailable: true }, { ...summary(req.requestId), managedWorkspaceContentsIncluded: true }, { ...summary(req.requestId), keyRecoveryIncluded: true }, { ...summary(req.requestId), databaseBytes: 2 ** 40 + 1 }, { ...summary(req.requestId), blobCount: 1000001 }, { ...summary(req.requestId), databaseSha256: "A".repeat(64) }]) {
+        for (const value of [{ ...summary(req.requestId), executionAvailable: true }, { ...summary(req.requestId), managedWorkspaceContentsIncluded: "unsupported" }, { ...summary(req.requestId), keyRecoveryIncluded: true }, { ...summary(req.requestId), databaseBytes: 2 ** 40 + 1 }, { ...summary(req.requestId), blobCount: 1000001 }, { ...summary(req.requestId), databaseSha256: "A".repeat(64) }]) {
             const s = { ...pristine(), revision: 2, operation: { request: req, state: "succeeded", stopRequested: false, result: { kind: "backup", summary: value, destinationName: "Container" }, error: null } };
             expect(() => validateOfflineStatus(s, session, req)).toThrow();
         }
+    });
+    it("validates exact v3 root coverage while preserving old-format summaries", () => {
+        const req = { ...request(), operation: { kind: "backup" as const, destinationId: id(10) } };
+        const roots = ["workspaces", "peer-integrations", "learning-evaluations"].map(kind => ({ kind, included: false, entryCount: 0, plaintextBytes: 0, archiveBytes: 0 }));
+        const state = (value: unknown) => ({ ...pristine(), revision: 2, operation: { request: req, state: "succeeded", stopRequested: false, result: { kind: "backup", summary: value, destinationName: "Container" }, error: null } });
+        expect(validateOfflineStatus(state({ ...summary(req.requestId), formatVersion: 3, managedRoots: roots }), session, req).operation?.state).toBe("succeeded");
+        for (const managedRoots of [roots.slice(0, 2), [...roots.slice(0, 2), roots[0]], roots.map((root, i) => i ? root : { ...root, archiveBytes: 1 })]) {
+            expect(() => validateOfflineStatus(state({ ...summary(req.requestId), formatVersion: 3, managedRoots }), session, req)).toThrow();
+        }
+        expect(validateOfflineStatus(state({ ...summary(req.requestId), formatVersion: 2, managedRoots: [] }), session, req).operation?.state).toBe("succeeded");
     });
     it("binds restore output to its inspection and keeps restore and backup IDs distinct", () => {
         const packageSelection = { ...completed().selections[0], kind: "package" as const }, inspection = { sessionId: session, inspectionId: id(11), packageId: packageSelection.selectionId, summary: summary() };

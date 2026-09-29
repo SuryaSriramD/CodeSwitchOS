@@ -1,0 +1,10 @@
+$ vitest run --maxWorkers=2
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  152 passed (152)
+      Tests  1927 passed | 1 skipped (1928)
+   Start at  14:25:10
+   Duration  101.36s (transform 2.28s, setup 17.31s, import 14.56s, tests 94.07s, environment 58.75s)
+

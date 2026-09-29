@@ -1,20 +1,86 @@
 # Implementation status
 
-Updated 19 September 2026 alongside [implementation plan v0.97](../IMPLEMENTATION_PLAN.md).
+## Authoritative summary · 26 September 2026
+
+The [central product tracker](../PRODUCT_TRACKER.md) owns current scope, package status and release gates. This summary supersedes the historical fixed-team, separate-IDE and “not implemented” statements below; historical test counts remain evidence for their original source/build only.
+
+CodeSwitchOS is one React/Tauri app with integrated editor, file/search tools, terminal, language/debug services, native Git graph/worktrees, compatible local extensions and ordinary provider conversations. Its native scheduler coordinates independent conversations and optional additional agents. No permanent supervisor or mandatory plan/team review is required. Ordinary conversations share project awareness even when helper spawning is off. Each writable agent retains its own working copy and original task identity; result integration is reviewed.
+
+| Area | Current implementation and scoped evidence |
+| --- | --- |
+| Provider/context coordination | Retained Codex/Claude adapters, inline permissions/questions, Stop/resume, independent run registry, automatic supported-boundary updates and exact delivery receipts. Actual Codex edit/check/reopen and simultaneous isolated conversations passed; Claude live coding needs sign-in. [Evidence](verification/provider-runtime-20260926.md). |
+| Embedded workbench | File operations/watch/conflict handling, encrypted acknowledged editor recovery, project/copy-bound services, JS/TS plus initial Rust language support, Tasks/Output and Node/TypeScript debugging. [Evidence](verification/editor-language-20260926.md). |
+| Git and extensions | Everyday Git, graph/diffs, protected worktree lifecycle and reviewed peer integration; defined local VSIX themes/snippets/grammars and isolated browser-language contributions. [Git](verification/parallel-git-20260926.md) · [compatibility limits](extensions.md). |
+| Continuity and data | Reviewed cross-provider checkpoints, approved instruction Skills, paired learning evaluation/promotion/rollback, managed-copy backup, native recovery-key dialogs, authenticated store activation and conservative inactive-store Trash. [Learning](learning-evaluation.md) · [recovery](verification/data-recovery-20260926.md). |
+
+**Remaining qualification:** the [intermediate signed app](verification/installed-wave1-20260926.md) passed two Codex turns, Stop and diff/staging checks. Final assembled-artifact editor/copy/crash/recovery/plugin journeys, live Claude acceptance, accessibility/performance and distribution qualification remain tracked separately. The desktop is currently locked, so pending graphical checks must not be reported as passed. Native `--recovery` now enters cold maintenance before automatic key creation; the installed first-launch recovery journey remains unverified. Existing-key replacement remains prohibited.
+
+## Historical component and build records
+
+The following records preserve their dated scope. Wording such as “latest,” “current,” “remaining,” old 2/17 gates and supervisor/two-worker release scenarios is historical; it does not override the summary above or the tracker. The separate Code-OSS prototype was removed and its evidence is not evidence for the integrated app.
+
+## Historical component — integrated workbench (25 September 2026)
+
+The current React/Tauri app now embeds Monaco and xterm with project-scoped file/search/PTY commands, Chat/Code/Split layouts, Graph/Worktrees inspection and a durable task/context board. Editor saves coordinate with managed writers and detect disk changes. Native close and application Quit preserve unsaved drafts until an explicit decision. Selected shared notes can be inserted into chat drafts without sending automatically.
+
+The separate Code-OSS application sources, native bridge and build/signing/smoke tooling have been removed. Its installed copy and cache were moved to Trash. Existing data and the original application identity are retained. Compatible extensions, deeper language/debug tooling, full worktree lifecycle and automatic parallel dispatch remain unfinished. [Integrated development guide](ide-development.md), [current tracker](../PRODUCT_TRACKER.md).
+
+
+Updated 25 September 2026 alongside [implementation plan v1.1](../IMPLEMENTATION_PLAN.md). The [central product tracker](../PRODUCT_TRACKER.md) is the authoritative scope, decision and delivery record; the component history below retains its original verification boundaries.
+
+## Latest correction — integrate into the existing application
+
+The user clarified that IDE features must live inside the existing CodeSwitchOS React/Tauri application. The separate Code-OSS app was an assistant misinterpretation and is superseded. Its workbench/VSIX/signing checks below remain prototype evidence only. Current app chat, native Git, encrypted storage, the new durable development graph and execution consistency fix are reusable. Explorer/editor/terminal/plugin hosting must be integrated into `apps/desktop`; the new graph also needs thin Tauri commands and React UI. [Corrected design](ide-product-direction.md).
+
+The copied prototype `~/Applications/CodeSwitchOS IDE.app` failed signature verification before the stop request; it was not delivered as a working installation and did not replace the existing app. The user has now resumed implementation. The separate prototype sources and build commands have been removed; editor/terminal and task/context integration is proceeding inside the existing app.
+
+## Superseded prototype — external IDE workbench and reusable development orchestration
+
+The accepted target is a complete local coding IDE with a Code-OSS workbench, simple provider conversations, Git graph/worktrees, compatible local extensions and optional coordinated agents. Open VSX is excluded. A pinned Code-OSS integration now contains the CodeSwitchOS conversation and Agents/context views, a private native bridge to the existing encrypted store, a read-only Git history graph and an existing-worktree picker. The React/Tauri app remains available during this transition. [Build and process boundaries](ide-development.md).
+
+[Targeted verification](verification/ide-orchestration-20260925.md) passed 26 build/preparation script cases, 27 extension cases, 10 native-service/facade cases, 13 development-orchestration cases, 12 core direct-chat regressions, 15 native conversation regressions and 21 existing execution/supervisor integration cases, plus affected compilation and strict lint checks. These scoped batches overlap earlier work and are not a full-suite total. A real source workbench host passed editing/saving, search, Source Control, terminal and conversation activation checks. A disposable local theme VSIX passed installation, listing and removal. The snapshot race found during native parallel tests was corrected without relaxing authentication or writer ownership.
+
+The development graph persists flexible tasks, dependencies, original working-copy identity and shared context with bounded cursors. It does not yet dispatch parallel model workers. Claude direct chat, full worktree lifecycle, comprehensive editor/terminal/extension writer coordination and a shared multi-window native broker remain unfinished. Standalone Apple Silicon packaging and the six-area packaged-host check passed with the tested bridge bundled and online extension galleries excluded; no model turns were sent. After the Mac was unlocked, visual inspection found remaining upstream chat controls and a cramped sidebar conversation. Those UI corrections and a fresh package are in progress. Existing encrypted-data reopen and live two-turn provider acceptance remain separate checks. This increment is not a complete product or release qualification.
+
+## Previous component — direct Codex conversation
+
+The primary conversation now sends a prompt directly to Codex through the installed official CLI and its existing ChatGPT sign-in. New chat, saved project conversations, follow-ups, progress, Stop, and reported token usage share one screen. Plan review and team registration are no longer prerequisites. Prior teams and the prepared sample demo remain available in Settings. [Implementation contract](direct-chat.md).
+
+This path edits the selected project using the CLI's workspace-write sandbox, persists its transcript in the existing encrypted local store, and reserves the actual project/Git scopes against other CodeSwitchOS writers. Exact request receipts avoid replay after lost responses. Claude direct chat and multi-agent delegation remain separate work. [Targeted verification](verification/direct-chat-20260925.md) passed 59 frontend cases, 15 native conversation cases, 15 demo regressions, 9 core conversation cases and 15 Source Control regressions, plus strict affected Rust checks and TypeScript. Browser layout checks, signed packaging, installation, and the native chat welcome/sign-in inspection passed. A UI automation timeout after the folder picker currently blocks the live two-turn check; live acceptance is not claimed. The historical results below describe their own components.
+
+## Previous component — prepared Codex coding demo
+
+The desktop now includes a separate [Codex demo](codex-demo.md): one fixed task in a fresh public sample project through the installed official CLI and its existing ChatGPT login. It retains reported progress, usage, and the inspected diff, while preserving the current conversation draft. Credentials remain with Codex. Browser preview cannot start a run.
+
+[Targeted verification](verification/codex-demo-20260925.md) covers the demo screen, native process ownership, protected fixture files, and navigation. Signed packaging and installation passed. One real run completed through the installed app: Codex implemented the filter and reported all six checks passing; native inspection retained the diff and verified the protected sample files. The app displayed actual reported usage. This prepared-task demonstration does not enable arbitrary production coding conversations or change the existing worker qualification gates.
 
 ## Current product correction
 
 The user clarified that a supervisor and two workers was an example. The product is an agentic coding tool using Claude Code and Codex subscriptions, with direct coding conversations and optional bounded delegation. The next implementation target is a real coding session without mandatory fixed-team setup, followed by both provider journeys, continuity and flexible shared-context coordination. The [revised delivery priorities](../IMPLEMENTATION_PLAN.md#current-product-direction-and-delivery-priority) supersede the fixed-team ordering in historical entries below.
 
-This is a plan correction, not a completed runtime change. The composer still prepares native team drafts, and the current model and validators still contain supervisor/two-worker assumptions. Those must be generalized without invalidating saved history or bypassing execution permissions. Native execution qualification and live coding remain unfinished.
+Direct Codex chat now implements the first part of this correction in a separate session model. Legacy team validators still contain supervisor/two-worker assumptions. Generalized delegation and the existing worker qualification gates remain unfinished; direct-chat work does not change those historical gates.
 
 Local signing follow-up: the [Keychain prompt investigation](verification/local-keychain-signing-20260918.md) prepared a certificate-signed copy at `~/Applications/CodeSwitchOS.app` and a per-machine signing override for future builds. Signature verification passed, and the user reported a second launch without a prompt. The observed running process was still the original `/tmp` copy, so that result is not evidence of the new signature's behavior. The subsequent workspace UI build uses that same certificate for the generated bundle and the installed Applications copy; strict signature verification passed. Native GUI/Keychain acceptance was not repeated.
 
-The current assembled debug bundle includes the [workspace UI pass](verification/workspace-ui-20260919.md), the conversation-first UI, the verified broad-search improvement and all earlier components. The latest TypeScript/Vite build, ARM debug packaging and strict bundle signature verification passed. The preceding [backend build record](verification/backend-performance-main-build-20260918.json) retains its **1,123 unchanged inputs** and **28 package inspections**; those counts describe that earlier build. Native evidence remains two of seventeen worker gates and two of sixteen read-only supervisor gates. The first real worker, supervisor, two-worker and complete review-and-apply journeys remain unverified.
+The current assembled debug bundle includes the September 22 project/conversation interface and [Activity Bar/Source Control](verification/source-control-20260922.md), the verified broad-search improvement and earlier components. TypeScript/Vite, ARM debug packaging, strict signature verification and installation at `~/Applications/CodeSwitchOS.app` passed. The same Apple Development identity is retained. The preceding [backend build record](verification/backend-performance-main-build-20260918.json) retains its **1,123 unchanged inputs** and **28 package inspections**; those counts describe that earlier build. Native evidence remains two of seventeen worker gates and two of sixteen read-only supervisor gates. The first real worker, supervisor, two-worker and complete review-and-apply journeys remain unverified.
 
 The latest complete Rust workspace snapshot remains the earlier **1,623 Rust / 774 frontend** result; a subsequent full frontend run passed 810 tests. Component counts overlap and are not added together. The first real worker, supervisor and two-worker journey remains unverified.
 
-## Newest integrated component — workspace UI
+## Newest integrated component — Activity Bar and Source Control
+
+[Native Source Control](source-control.md) adds a persistent Activity Bar, collapsible tool sidebar and right-hand diff review while preserving the central conversation draft. Everyday Git supports status, whole-file stage/unstage, staged commits, branch creation/switching, fetch, clean fast-forward-only pull and ordinary push. Requests bind project revision and actual working copy; durable reservations coordinate with agent/check/integration owners and prevent replay after lost replies.
+
+[Verification](verification/source-control-20260922.md): **79 frontend cases**, **11 real-repository engine cases**, **16 core/managed-copy cases**, **one native owner case** and **21 existing execution regressions** passed. These are targeted checks, not a full-suite result. TypeScript/Vite, desktop compilation, affected Rust lint checks, signed ARM debug packaging and stable-path installation passed. Browser visual checks covered 1440 × 900 and the 900 × 640 minimum with a labeled synthetic fixture. Native GUI inspection was blocked by the Mac being locked. Started operations with unknown outcomes remain reserved; general manual reconciliation/release and history compaction remain follow-ups. Live provider qualification is unchanged.
+
+The subsequent screenshot-driven navigation cleanup removed the legacy menu and repeated header/composer shortcuts. Settings contains Usage, Skills Hub and Workspace tools. **53 affected frontend cases** and a final **18-case overlapping rerun** passed. The signed app was rebuilt, installed and reopened; the actual native Projects and Settings panels were visually verified. This supersedes the locked-Mac UI-inspection limitation for the shell; native Git mutations and provider qualification were not exercised during that check.
+
+## Integrated component — project and conversation interface
+
+The September 22 screenshot-guided pass adds a light project-first sidebar with nested conversations, project identity above the composer, contextual welcome, closed-by-default agent inspector, and a read-only Usage view. Missing token/session/model usage remains explicitly unavailable. Normal native startup requests the encrypted workspace automatically once; backup/recovery and signing diagnostics are advanced actions. New chats do not display a previous conversation's team as their own.
+
+[Verification](verification/project-chat-interface-20260922.md): **99/99 frontend tests across 11 files in a single final run**, TypeScript/Vite, and browser checks at the native minimum size passed. The earlier packaging attempt was blocked; the subsequent Source Control build succeeded and includes this interface in the installed September 22 bundle. No Xcode agreement was accepted by the agent. Live coding and provider execution qualification are unchanged.
+
+## Integrated component — workspace UI
 
 [Projects, Changes and workspace tools](workspace-ui.md) now share one conversation-first shell and a neutral visual system. Projects has folder rows and an inline add form; Changes has a file sidebar, staged/working filters and a highlighted patch viewer. Workspace tools is a searchable directory. Connections separates provider accounts from runtime diagnostics, while Context/Workspace emphasizes objectives and observed status. Navigation preserves unsent drafts and destination focus. Empty worker placeholders no longer imply a mandatory two-worker team.
 

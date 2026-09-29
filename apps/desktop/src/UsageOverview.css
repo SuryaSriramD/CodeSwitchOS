@@ -1,0 +1,73 @@
+.usage-overview { --usage-border: var(--ui-border); --usage-muted: var(--ui-muted); --usage-text: var(--ui-text); width: 100%; max-width: 1050px; min-width: 0; color: var(--usage-text); }
+.usage-overview p, .usage-overview h2, .usage-overview h3, .usage-overview h4 { margin: 0; }
+.usage-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 28px; }
+.usage-eyebrow { font-size: 9px; font-weight: 600; letter-spacing: 1.4px; color: var(--ui-subtle); }
+.usage-heading h1 { font-size: 29px; font-weight: 550; letter-spacing: -.8px; line-height: 1.3; margin: 6px 0 7px; color: var(--usage-text); }
+.usage-heading p { font-size: 12px; color: var(--usage-muted); }
+.usage-heading p strong { font-weight: 500; color: var(--ui-muted); }
+.usage-source-badge { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--usage-border); border-radius: 6px; padding: 6px 9px; color: var(--ui-muted); font-size: 10px; white-space: nowrap; background: var(--ui-bg); }
+.usage-source-badge > span { width: 5px; height: 5px; border-radius: 50%; background: var(--ui-raised); }
+.usage-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--usage-border); margin-bottom: 23px; }
+.usage-tabs { display: flex; gap: 24px; }
+.usage-overview .usage-tabs button { display: flex; gap: 7px; align-items: center; padding: 0 1px 13px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--ui-muted); background: transparent; font-size: 12px; }
+.usage-overview .usage-tabs button[aria-selected="true"] { color: var(--ui-text); border-bottom-color: var(--ui-border); }
+.usage-period { display: flex; gap: 2px; background: var(--ui-raised); border: 1px solid var(--ui-border); padding: 3px; border-radius: 6px; margin-bottom: 10px; }
+.usage-overview .usage-period button { min-width: 34px; padding: 4px 8px; font-size: 10px; line-height: 1.4; background: transparent; color: var(--ui-muted); border: 0; border-radius: 4px; }
+.usage-overview .usage-period button[aria-pressed="true"] { color: var(--ui-text); background: var(--ui-selected); box-shadow: 0 1px 3px var(--ui-shadow-color); }
+.usage-overview button:focus-visible, .usage-overview summary:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 3px; }
+.usage-status-note { margin: 0 0 20px !important; padding: 11px 14px; border: 1px solid var(--ui-border); border-radius: 7px; background: var(--ui-surface); font-size: 11px; line-height: 1.6; color: var(--ui-warning); }
+.usage-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.usage-metric { min-width: 0; padding: 18px 17px 16px; border: 1px solid var(--usage-border); border-radius: 9px; background: var(--ui-bg); }
+.usage-metric-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--ui-muted); }
+.usage-metric-title svg { color: var(--ui-subtle); flex-shrink: 0; }
+.usage-value { display: block; font-size: 28px; line-height: 1.2; font-weight: 550; letter-spacing: -.8px; color: var(--ui-text); margin: 15px 0 9px; font-variant-numeric: tabular-nums; }
+.usage-metric p { font-size: 9px; line-height: 1.6; color: var(--ui-muted); }
+.usage-coverage { display: flex; align-items: flex-start; gap: 7px; margin: 15px 1px 25px; color: var(--ui-muted); }
+.usage-coverage svg { flex-shrink: 0; margin-top: 2px; }
+.usage-coverage p { font-size: 10px; line-height: 1.7; color: var(--ui-muted); }
+.usage-activity-card, .usage-models-card { background: var(--ui-bg); border: 1px solid var(--usage-border); border-radius: 10px; min-width: 0; overflow: hidden; }
+.usage-activity-card { padding: 23px; }
+.usage-activity-card > header, .usage-models-card > header { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; color: var(--ui-subtle); }
+.usage-activity-card h3, .usage-models-card h3 { color: var(--ui-text); font-size: 13px; font-weight: 550; letter-spacing: -.1px; }
+.usage-activity-card header p, .usage-models-card header p { font-size: 10px; color: var(--ui-muted); margin-top: 6px; line-height: 1.6; }
+.usage-activity-card header p strong { color: var(--ui-muted); font-weight: 500; }
+.usage-calendar-labels { display: flex; justify-content: space-between; margin: 30px 0 8px 31px; color: var(--ui-muted); font-size: 9px; }
+.usage-calendar-layout { display: flex; gap: 11px; }
+.usage-weekdays { width: 20px; flex-shrink: 0; display: grid; grid-template-rows: repeat(7, 14px); row-gap: 4px; align-items: center; color: var(--ui-subtle); font-size: 8px; }
+.usage-calendar { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 14px); grid-auto-columns: 13px; gap: 4px; width: 100%; min-width: 0; overflow-x: auto; padding-bottom: 3px; }
+.usage-day { display: block; min-width: 0; height: 14px; border: 1px solid var(--ui-border); border-radius: 3px; background: var(--ui-raised); }
+.usage-day.level-1 { border-color: var(--ui-border); background: var(--ui-raised); }
+.usage-day.level-2 { border-color: var(--ui-border); background: var(--ui-success-bg); }
+.usage-day.level-3 { border-color: var(--ui-border); background: var(--ui-success-bg); }
+.usage-day.level-4 { border-color: var(--ui-border); background: var(--ui-success-bg); }
+.usage-day.outside { border-color: transparent; background: transparent; }
+.usage-calendar-footer { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 15px; color: var(--ui-subtle); font-size: 9px; }
+.usage-legend { display: flex; align-items: center; gap: 4px; }
+.usage-legend .usage-day { width: 11px; height: 11px; border-radius: 2px; }
+.usage-legend > span:first-child { margin-right: 3px; }
+.usage-legend > span:last-child { margin-left: 3px; }
+.usage-no-activity { margin-top: 16px !important; font-size: 10px; color: var(--ui-muted); }
+.usage-daily-totals { border-top: 1px solid var(--ui-border); margin-top: 18px; padding-top: 12px; font-size: 10px; color: var(--ui-muted); }
+.usage-daily-totals summary { cursor: pointer; }
+.usage-daily-totals ul { list-style: none; margin: 12px 0 0; padding: 0; max-height: 190px; overflow: auto; }
+.usage-daily-totals li { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; border-top: 1px solid var(--ui-border); font-variant-numeric: tabular-nums; }
+.usage-activity-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 35px 18px 18px; text-align: center; color: var(--ui-subtle); min-height: 190px; }
+.usage-activity-empty p { font-size: 12px; color: var(--ui-muted); }
+.usage-activity-empty span { font-size: 10px; color: var(--ui-subtle); max-width: 330px; line-height: 1.6; }
+.usage-record-footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin: 18px 1px 0; }
+.usage-record-footer p { max-width: 590px; color: var(--ui-muted); font-size: 10px; line-height: 1.75; }
+.usage-overview .usage-record-footer button { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; background: transparent; color: var(--ui-muted); border: 0; padding: 3px 0; font-size: 10px; }
+.usage-read-error { margin-top: 12px !important; font-size: 11px; color: var(--ui-danger); line-height: 1.6; }
+.usage-models-card > header { padding: 21px 23px; }
+.usage-model-table { overflow-x: auto; }
+.usage-model-table table { width: 100%; border-collapse: collapse; }
+.usage-model-table th { padding: 12px 20px; border-top: 1px solid var(--ui-border); border-bottom: 1px solid var(--ui-border); background: var(--ui-surface); color: var(--ui-muted); text-align: right; font-size: 10px; font-weight: 500; white-space: nowrap; }
+.usage-model-table th:first-child { text-align: left; }
+.usage-model-table td { padding: 0; }
+.usage-model-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 49px 22px; color: var(--ui-subtle); }
+.usage-model-empty h4 { color: var(--ui-muted); font-size: 13px; font-weight: 500; margin: 15px 0 8px; }
+.usage-model-empty p { max-width: 380px; color: var(--ui-muted); font-size: 11px; line-height: 1.7; }
+.usage-model-footnote { color: var(--ui-muted); margin-top: 17px !important; font-size: 10px; line-height: 1.7; }
+@media (max-width: 1050px) { .usage-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 650px) { .usage-heading { align-items: flex-start; }.usage-source-badge { font-size: 9px; }.usage-heading h1 { font-size: 25px; }.usage-record-footer { flex-direction: column; gap: 10px; }.usage-activity-card { padding: 17px; }.usage-calendar { gap: 3px; }.usage-weekdays { row-gap: 3px; }.usage-metric { padding: 15px 13px; }.usage-metric-title { font-size: 10px; }.usage-metric-title svg { width: 13px; } }
+@media (max-width: 420px) { .usage-toolbar { gap: 8px; }.usage-tabs { gap: 15px; }.usage-overview .usage-tabs button { font-size: 11px; }.usage-metrics { gap: 9px; }.usage-heading { flex-wrap: wrap; gap: 12px; } }

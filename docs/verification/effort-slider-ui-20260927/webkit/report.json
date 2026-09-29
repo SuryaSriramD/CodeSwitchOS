@@ -1,0 +1,2047 @@
+{
+  "kind": "isolated-assembled-react-fixtures",
+  "browser": "webkit",
+  "started": "2026-09-27T13:26:37.695Z",
+  "cases": [
+    {
+      "scenario": "model-picker",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-BbCMuL/model-picker-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 871,
+          "y": 662.09375,
+          "width": 320,
+          "height": 147,
+          "top": 662.09375,
+          "right": 1191,
+          "bottom": 809.09375,
+          "left": 871
+        },
+        "width": 1400,
+        "height": 900,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 104.703125,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-effort",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-BbCMuL/model-effort-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 871,
+          "y": 662.09375,
+          "width": 320,
+          "height": 147,
+          "top": 662.09375,
+          "right": 1191,
+          "bottom": 809.09375,
+          "left": 871
+        },
+        "width": 1400,
+        "height": 900,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 102.515625,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-catalogue",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-BbCMuL/model-catalogue-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 831,
+          "y": 289.09375,
+          "width": 360,
+          "height": 520,
+          "top": 289.09375,
+          "right": 1191,
+          "bottom": 809.09375,
+          "left": 831
+        },
+        "width": 1400,
+        "height": 900,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "outsideShell": true,
+        "scrollHeight": 519,
+        "clientHeight": 518,
+        "buttons": [
+          {
+            "name": "Back to effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Codex",
+            "width": 160.5,
+            "height": 29
+          },
+          {
+            "name": "Claude Code",
+            "width": 160.5,
+            "height": 29
+          },
+          {
+            "name": "Provider default",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-6 Astra",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.6 Sol",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.6 Terra",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.6 Luna",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.5",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "Refresh models",
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "scrollRegions": [
+          {
+            "role": "dialog",
+            "scrollHeight": 519,
+            "clientHeight": 518
+          }
+        ]
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-unavailable",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-BbCMuL/model-unavailable-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 871,
+          "y": 606.53125,
+          "width": 320,
+          "height": 202.5625,
+          "top": 606.53125,
+          "right": 1191,
+          "bottom": 809.09375,
+          "left": 871
+        },
+        "width": 1400,
+        "height": 900,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "outsideShell": true,
+        "scrollHeight": 201,
+        "clientHeight": 201,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 66.21875,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-claude",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-BbCMuL/model-claude-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 871,
+          "y": 662.09375,
+          "width": 320,
+          "height": 147,
+          "top": 662.09375,
+          "right": 1191,
+          "bottom": 809.09375,
+          "left": 871
+        },
+        "width": 1400,
+        "height": 900,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 119.65625,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-picker",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-BbCMuL/model-picker-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 481,
+          "y": 404.09375,
+          "width": 320,
+          "height": 147,
+          "top": 404.09375,
+          "right": 801,
+          "bottom": 551.09375,
+          "left": 481
+        },
+        "width": 900,
+        "height": 640,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 104.703125,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-effort",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-BbCMuL/model-effort-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 481,
+          "y": 404.09375,
+          "width": 320,
+          "height": 147,
+          "top": 404.09375,
+          "right": 801,
+          "bottom": 551.09375,
+          "left": 481
+        },
+        "width": 900,
+        "height": 640,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 102.515625,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-catalogue",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-BbCMuL/model-catalogue-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 441,
+          "y": 31.09375,
+          "width": 360,
+          "height": 520,
+          "top": 31.09375,
+          "right": 801,
+          "bottom": 551.09375,
+          "left": 441
+        },
+        "width": 900,
+        "height": 640,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "outsideShell": true,
+        "scrollHeight": 519,
+        "clientHeight": 518,
+        "buttons": [
+          {
+            "name": "Back to effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Codex",
+            "width": 160.5,
+            "height": 29
+          },
+          {
+            "name": "Claude Code",
+            "width": 160.5,
+            "height": 29
+          },
+          {
+            "name": "Provider default",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-6 Astra",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.6 Sol",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.6 Terra",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.6 Luna",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.5",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "Refresh models",
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "scrollRegions": [
+          {
+            "role": "dialog",
+            "scrollHeight": 519,
+            "clientHeight": 518
+          }
+        ]
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-unavailable",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-BbCMuL/model-unavailable-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 481,
+          "y": 348.53125,
+          "width": 320,
+          "height": 202.5625,
+          "top": 348.53125,
+          "right": 801,
+          "bottom": 551.09375,
+          "left": 481
+        },
+        "width": 900,
+        "height": 640,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "outsideShell": true,
+        "scrollHeight": 201,
+        "clientHeight": 201,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 66.21875,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-claude",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-BbCMuL/model-claude-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 481,
+          "y": 404.09375,
+          "width": 320,
+          "height": 147,
+          "top": 404.09375,
+          "right": 801,
+          "bottom": 551.09375,
+          "left": 481
+        },
+        "width": 900,
+        "height": 640,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 119.65625,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "providerStatusCalls": 1
+    }
+  ],
+  "interactions": [],
+  "modelInteractions": [
+    {
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "checks": [
+        "Selection persists across close/reopen; Escape returns focus; outside click dismisses without stealing composer focus.",
+        "The native slider maps Home, End, arrow keys and pointer endpoints only to the supported discrete effort levels.",
+        "Portal remains within the viewport from the narrow chat column in Split mode.",
+        "The retained send request and matching synthetic receipt carry the selected model/effort exactly; selection survives completion.",
+        "Reset preserves the model, pointer-then-keyboard adjustment works, Escape dismisses immediately, and the next send carries null effort.",
+        "Discovery failure leaves Provider default usable without inventing a model choice.",
+        "Claude uses only its advertised effort range, and the model subview retains provider-switch safeguards.",
+        "Model changes remain disabled while a turn runs; Stop remains available."
+      ],
+      "splitGeometry": {
+        "rect": {
+          "x": 422.3125,
+          "y": 663.09375,
+          "width": 320,
+          "height": 147,
+          "top": 663.09375,
+          "right": 742.3125,
+          "bottom": 810.09375,
+          "left": 422.3125
+        },
+        "width": 1400,
+        "height": 900,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 102.515625,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "submitted": {
+        "projectId": "72350785-2c83-4ca7-8dc7-0b7e96283511",
+        "conversationId": "fixture-chat",
+        "commandId": "b92fa2f4-1885-4d6b-8812-cb39e4ea6109",
+        "prompt": "Verify this synthetic model and effort request.",
+        "provider": "codex",
+        "parallelEnabled": false,
+        "settings": {
+          "model": "fixture-sol",
+          "effort": "ultra"
+        },
+        "workingCopyId": "original"
+      },
+      "passed": true
+    },
+    {
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "checks": [
+        "Selection persists across close/reopen; Escape returns focus; outside click dismisses without stealing composer focus.",
+        "The native slider maps Home, End, arrow keys and pointer endpoints only to the supported discrete effort levels.",
+        "The retained send request and matching synthetic receipt carry the selected model/effort exactly; selection survives completion.",
+        "Reset preserves the model, pointer-then-keyboard adjustment works, Escape dismisses immediately, and the next send carries null effort.",
+        "Discovery failure leaves Provider default usable without inventing a model choice.",
+        "Claude uses only its advertised effort range, and the model subview retains provider-switch safeguards.",
+        "Model changes remain disabled while a turn runs; Stop remains available."
+      ],
+      "submitted": {
+        "projectId": "72350785-2c83-4ca7-8dc7-0b7e96283511",
+        "conversationId": "fixture-chat",
+        "commandId": "b5b673b4-fbdb-4aae-80a0-7b2568695a60",
+        "prompt": "Verify this synthetic model and effort request.",
+        "provider": "codex",
+        "parallelEnabled": false,
+        "settings": {
+          "model": "fixture-sol",
+          "effort": "ultra"
+        },
+        "workingCopyId": "original"
+      },
+      "passed": true
+    }
+  ],
+  "accessibility": [],
+  "pageErrors": [],
+  "passed": true
+}

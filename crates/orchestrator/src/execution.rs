@@ -22,6 +22,10 @@ pub(crate) mod checks;
 pub use checks::CheckExecutionRun;
 #[path = "execution_application.rs"]
 pub(crate) mod application;
+#[path = "direct_chat.rs"]
+pub mod direct_chat;
+#[path = "source_control/ownership.rs"]
+pub(crate) mod scm;
 
 pub(crate) const KEY: &str = "execution.authority.v1";
 const EVENTS: &str = "application:execution";
@@ -374,6 +378,10 @@ pub struct ExecutionSnapshot {
     pub last_writer_generation: u64,
     pub runs: BTreeMap<Uuid, ExecutionRun>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) scm_runs: BTreeMap<Uuid, scm::ScmExecutionRun>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) direct_chat_runs: BTreeMap<Uuid, direct_chat::DirectChatExecutionRun>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub check_runs: BTreeMap<Uuid, CheckExecutionRun>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) application_runs: BTreeMap<Uuid, application::ApplicationExecutionRun>,
@@ -618,14 +626,51 @@ impl<'a> ExecutionAuthority<'a> {
     }
 
     pub fn snapshot(&self) -> Result<ExecutionSnapshot> {
-        let Some(projection) = self.store.load_projection(KEY).map_err(persistence)? else {
+        self.snapshot_observing(|| {})
+    }
+
+    fn snapshot_observing(&self, mut after_load: impl FnMut()) -> Result<ExecutionSnapshot> {
+        // Companion reservation records and the execution projection are
+        // committed atomically, but separate observer reads can straddle that
+        // commit. Authenticate only a stable revision. In particular, do not
+        // report a forged reservation when its owner just finished normally.
+        // No dispatch lock is acquired here: mutation callers may already own it.
+        let mut changed = (0, 0);
+        for _ in 0..4 {
+            let projection = self.store.load_projection(KEY).map_err(persistence)?;
+            let expected = projection.as_ref().map_or(0, |p| p.revision);
+            after_load();
+            let result = self.authenticate_snapshot(projection.as_ref());
+            let after = self.store.load_projection(KEY).map_err(persistence)?;
+            let actual = after.as_ref().map_or(0, |p| p.revision);
+            // Compare presence and complete contents, including core instance
+            // and generation, not only its numeric revision.
+            if projection == after {
+                // Stable authentication failures stay failures. This is not an
+                // error retry or permission bypass; only a changed revision retries.
+                return result;
+            }
+            changed = (expected, actual);
+        }
+        Err(Error::StaleRevision {
+            expected: changed.0,
+            actual: changed.1,
+        })
+    }
+
+    fn authenticate_snapshot(
+        &self,
+        projection: Option<&codeswitch_storage::Projection>,
+    ) -> Result<ExecutionSnapshot> {
+        let Some(projection) = projection else {
             let empty = ExecutionSnapshot::default();
             checks::authenticate_reservations(self.store, &empty)?;
             application::authenticate_reservations(self.store, &empty)?;
+            direct_chat::authenticate_reservations(self.store, &empty)?;
             return Ok(empty);
         };
         let stored: StoredExecution =
-            serde_json::from_value(projection.value).map_err(persistence)?;
+            serde_json::from_value(projection.value.clone()).map_err(persistence)?;
         if stored.snapshot.revision != projection.revision {
             return Err(Error::Persistence(
                 "Execution authority revision is inconsistent".into(),
@@ -633,6 +678,8 @@ impl<'a> ExecutionAuthority<'a> {
         }
         checks::authenticate_reservations(self.store, &stored.snapshot)?;
         application::authenticate_reservations(self.store, &stored.snapshot)?;
+        scm::authenticate_reservations(self.store, &stored.snapshot)?;
+        direct_chat::authenticate_reservations(self.store, &stored.snapshot)?;
         Ok(stored.snapshot)
     }
 
@@ -682,6 +729,8 @@ impl<'a> ExecutionAuthority<'a> {
             run.unknown = true;
         }
         application::fence_restart(&mut next);
+        scm::fence_restart(&mut next);
+        direct_chat::fence_restart(&mut next);
         for run in next
             .supervisor_runs
             .values_mut()
@@ -857,6 +906,8 @@ fn transition(
         ExecutionOperation::RegisterSupervisor { run_id, bindings } => {
             validate_supervisor_bindings(bindings)?;
             if run_id.is_nil()
+                || state.scm_runs.contains_key(run_id)
+                || state.direct_chat_runs.contains_key(run_id)
                 || state.runs.contains_key(run_id)
                 || state.supervisor_runs.contains_key(run_id)
                 || state.check_runs.contains_key(run_id)
@@ -996,6 +1047,8 @@ fn transition(
         } => {
             validate_bindings(bindings)?;
             if run_id.is_nil()
+                || state.scm_runs.contains_key(run_id)
+                || state.direct_chat_runs.contains_key(run_id)
                 || state.runs.contains_key(run_id)
                 || state.supervisor_runs.contains_key(run_id)
                 || state.check_runs.contains_key(run_id)
@@ -1006,6 +1059,7 @@ fn transition(
                 ));
             }
             let scope = PhysicalScope::observe(root)?;
+            scm::check_git_alias(state, &scope)?;
             for held in state.unreleased_writer_leases() {
                 // A moved/replaced held root blocks new grants globally until
                 // recovery resolves it; silently adopting its new location is unsafe.

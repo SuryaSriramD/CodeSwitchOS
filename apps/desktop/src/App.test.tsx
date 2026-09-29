@@ -1,3 +1,5 @@
+import { chooseApplicationMenu } from "./app-test-navigation";
+import { StrictMode } from "react";
 import {
   act,
   fireEvent,
@@ -11,7 +13,19 @@ import { describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { createDemoApi } from "./demo";
 import planWire from "./__fixtures__/supervisor-review-selection.json";
-import type { InboxRecipient, ProductionPlanView, TeamInboxRecipients, ExperimentSigningPreflight, StartupStatus } from "@codeswitchos/shared";
+import type { CoordinatorApi, InboxRecipient, ProductionPlanView, TeamInboxRecipients, StartupStatus } from "@codeswitchos/shared";
+
+function emptyNativeProjectCatalog(api: CoordinatorApi, projectRevision: number) {
+  api.getProjectCatalog = vi.fn().mockResolvedValue({
+    revision: 0, projectRevision, selectedProjectId: null, projects: [], limit: 64, executionAvailable: false,
+  });
+}
+
+function openWorkspaceTool(name: string) {
+  chooseApplicationMenu("Settings");
+  fireEvent.click(within(screen.getByRole("region", { name: "Workbench settings" })).getByRole("button", { name: "Workspace tools" }));
+  fireEvent.click(within(screen.getByRole("region", { name: "Workspace tools directory" })).getByRole("button", { name: new RegExp(`^${name}`) }));
+}
 
 async function openProject() {
   const api = createDemoApi();
@@ -27,16 +41,8 @@ async function openProject() {
   return { api, user };
 }
 
-describe("signing diagnostics before encrypted startup", () => {
-  const compatible: ExperimentSigningPreflight = {
-    state: "metadataCompatibleUnverified",
-    reasons: [],
-    readOnly: true,
-    keychainAcceptanceObserved: false,
-    executionAvailable: false,
-  };
-
-  it("allows only explicit single-flight inspection while storage is waiting, including after navigation", async () => {
+describe("automatic native startup", () => {
+  it("keeps startup waiting without presenting or invoking signing diagnostics", async () => {
     const api = createDemoApi();
     Object.defineProperty(api, "transport", { value: "native" });
     let releaseStartup!: (status: StartupStatus) => void;
@@ -44,73 +50,108 @@ describe("signing diagnostics before encrypted startup", () => {
     api.getSnapshot = vi.fn();
     api.providerReadiness = vi.fn().mockResolvedValue([]);
     api.retryStartup = vi.fn();
-    let finish!: (result: ExperimentSigningPreflight) => void;
-    api.inspectExperimentSigning = vi.fn(() => new Promise<ExperimentSigningPreflight>(resolve => { finish = resolve; }));
+    api.inspectExperimentSigning = vi.fn();
     const mounted = render(<App initialView="workspace" api={api} />);
     try {
       expect(screen.getByText("Checking startup status…")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Inspect signing setup" })).not.toBeInTheDocument();
+      chooseApplicationMenu("Connections");
+      expect(screen.queryByRole("region", { name: "Signing setup inspection" })).not.toBeInTheDocument();
       expect(api.inspectExperimentSigning).not.toHaveBeenCalled();
-      const inspect = screen.getByRole("button", { name: "Inspect signing setup" });
-      fireEvent.click(inspect);
-      fireEvent.click(inspect);
-      fireEvent.click(screen.getByRole("button", { name: "Connections" }));
-      expect(screen.getByRole("button", { name: "Inspecting signing setup…" })).toBeDisabled();
-      expect(api.inspectExperimentSigning).toHaveBeenCalledExactlyOnceWith();
-      await act(async () => finish(compatible));
-      expect(screen.getByRole("heading", { name: "Metadata compatible; Keychain access unverified" })).toBeInTheDocument();
-      expect(screen.getByText("Checking startup status…")).toBeInTheDocument();
       expect(api.providerReadiness).not.toHaveBeenCalled();
       expect(api.getSnapshot).not.toHaveBeenCalled();
       expect(api.retryStartup).not.toHaveBeenCalled();
     } finally {
       mounted.unmount();
-      await act(async () => { releaseStartup?.({ phase: "failed", attempt: 1, error: "Synthetic startup stopped" }); finish?.(compatible); });
+      await act(async () => releaseStartup?.({ phase: "failed", attempt: 1, error: "Synthetic startup stopped" }));
     }
   });
 
-  it("keeps failed-startup inspection independent of database retry and preserves a verified result after read failure", async () => {
-    const api = createDemoApi();
-    Object.defineProperty(api, "transport", { value: "native" });
-    api.getStartupStatus = vi.fn().mockResolvedValue({ phase: "failed", attempt: 1, error: "Storage unavailable" });
-    api.getSnapshot = vi.fn();
-    api.retryStartup = vi.fn();
-    api.inspectExperimentSigning = vi.fn().mockResolvedValueOnce(compatible).mockRejectedValueOnce(new Error("private native detail"));
-    render(<App initialView="workspace" api={api} />);
-    await screen.findByRole("heading", { name: "Workspace is unavailable" });
-    expect(api.inspectExperimentSigning).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", { name: "Inspect signing setup" }));
-    await userEvent.click(screen.getByRole("button", { name: "Inspect signing setup" }));
-    expect(screen.getByRole("heading", { name: "Metadata compatible; Keychain access unverified" })).toBeInTheDocument();
-    expect(screen.getByText(/Signing inspection could not be verified/)).toBeInTheDocument();
-    expect(screen.queryByText("private native detail")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Retry startup" })).toBeEnabled();
-    expect(api.getSnapshot).not.toHaveBeenCalled();
-    expect(api.retryStartup).not.toHaveBeenCalled();
-  });
-
-  it("discards a startup-panel reply after storage opens without automatically inspecting again", async () => {
-    const api = createDemoApi();
-    const initialized = { ...(await api.getSnapshot()), storage: "encrypted" as const };
-    Object.defineProperty(api, "transport", { value: "native" });
-    let ready!: (status: StartupStatus) => void;
-    let inspected!: (result: ExperimentSigningPreflight) => void;
-    api.getStartupStatus = vi.fn(() => new Promise<StartupStatus>(resolve => { ready = resolve; }));
-    api.getSnapshot = vi.fn().mockResolvedValue(initialized);
-    api.inspectExperimentSigning = vi.fn(() => new Promise<ExperimentSigningPreflight>(resolve => { inspected = resolve; }));
-    const mounted = render(<App initialView="workspace" api={api} />);
+  it("opens the verified cold choice once by default and loads state only after ready", async () => {
+    const { fixture, choice, deferred } = await import("./offline-backup-test-fixtures");
+    const f = fixture(), pending = deferred<StartupStatus>(); f.setStartup(choice());
+    const initialized = { ...(await f.api.getSnapshot()), storage: "encrypted" as const };
+    emptyNativeProjectCatalog(f.api, initialized.revision);
+    f.api.retryStartup = vi.fn(() => pending.promise);
+    f.api.getSnapshot = vi.fn().mockResolvedValue(initialized);
+    f.api.providerReadiness = vi.fn().mockResolvedValue([]);
+    f.api.inspectExperimentSigning = vi.fn();
+    const mounted = render(<StrictMode><App api={f.api} /></StrictMode>);
     try {
-      fireEvent.click(screen.getByRole("button", { name: "Inspect signing setup" }));
-      await act(async () => ready({ phase: "ready", attempt: 1, error: null }));
+      await waitFor(() => expect(f.api.retryStartup).toHaveBeenCalledOnce());
+      expect(await screen.findByText("Opening your local workspace…")).toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: "Choose how to open CodeSwitchOS" })).not.toBeInTheDocument();
       expect(screen.queryByRole("region", { name: "Signing setup inspection" })).not.toBeInTheDocument();
-      await act(async () => inspected(compatible));
-      fireEvent.click(screen.getByRole("button", { name: "Connections" }));
-      expect(screen.getAllByRole("region", { name: "Signing setup inspection" })).toHaveLength(1);
-      expect(screen.getByText("No signing inspection has been requested.")).toBeInTheDocument();
-      expect(screen.queryByRole("heading", { name: "Metadata compatible; Keychain access unverified" })).not.toBeInTheDocument();
-      expect(api.inspectExperimentSigning).toHaveBeenCalledTimes(1);
+      expect(f.api.getSnapshot).not.toHaveBeenCalled();
+      expect(f.api.providerReadiness).not.toHaveBeenCalled();
+      const ready: StartupStatus = { phase: "ready", attempt: 1, error: null };
+      f.setStartup(ready);
+      await act(async () => pending.resolve(ready));
+      await within(screen.getByRole("main")).findByRole("button", { name: "Open folder" });
+      expect(f.api.retryStartup).toHaveBeenCalledOnce();
+      expect(f.api.getSnapshot).toHaveBeenCalledOnce();
+      expect(f.api.providerReadiness).toHaveBeenCalledOnce();
+      expect(f.api.inspectExperimentSigning).not.toHaveBeenCalled();
+      expect(f.api.enterOfflineBackup).not.toHaveBeenCalled();
     } finally {
       mounted.unmount();
-      await act(async () => { ready?.({ phase: "ready", attempt: 1, error: null }); inspected?.(compatible); });
+      await act(async () => pending.resolve({ phase: "failed", attempt: 1, error: "Synthetic cleanup" }));
+    }
+  });
+
+  it("does not retry a failed automatic open until the user explicitly retries", async () => {
+    const { fixture, choice } = await import("./offline-backup-test-fixtures");
+    const f = fixture(); f.setStartup(choice());
+    const initialized = { ...(await f.api.getSnapshot()), storage: "encrypted" as const };
+    emptyNativeProjectCatalog(f.api, initialized.revision);
+    const failed: StartupStatus = { phase: "failed", attempt: 1, error: "Storage unavailable" };
+    const ready: StartupStatus = { phase: "ready", attempt: 2, error: null };
+    f.api.retryStartup = vi.fn().mockImplementationOnce(async () => { f.setStartup(failed); return failed; })
+      .mockImplementationOnce(async () => { f.setStartup(ready); return ready; });
+    f.api.getSnapshot = vi.fn().mockResolvedValue(initialized);
+    f.api.providerReadiness = vi.fn().mockResolvedValue([]);
+    f.api.inspectExperimentSigning = vi.fn();
+    render(<App api={f.api} />);
+    await screen.findByRole("heading", { name: "Workspace is unavailable" });
+    expect(f.api.retryStartup).toHaveBeenCalledOnce();
+    expect(f.api.getSnapshot).not.toHaveBeenCalled();
+    expect(f.api.providerReadiness).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Inspect signing setup" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Refresh startup status" }));
+    await screen.findByRole("heading", { name: "Workspace is unavailable" });
+    expect(f.api.retryStartup).toHaveBeenCalledOnce();
+    await userEvent.click(screen.getByRole("button", { name: "Retry startup" }));
+    await within(screen.getByRole("main")).findByRole("button", { name: "Open folder" });
+    expect(f.api.retryStartup).toHaveBeenCalledTimes(2);
+    expect(f.api.getSnapshot).toHaveBeenCalledOnce();
+    expect(f.api.inspectExperimentSigning).not.toHaveBeenCalled();
+  });
+
+  it("recovers startup status while the automatic open reply hangs without replaying the action", async () => {
+    const { fixture, choice, deferred } = await import("./offline-backup-test-fixtures");
+    const f = fixture(), pending = deferred<StartupStatus>(); f.setStartup(choice());
+    const initialized = { ...(await f.api.getSnapshot()), storage: "encrypted" as const };
+    emptyNativeProjectCatalog(f.api, initialized.revision);
+    f.api.retryStartup = vi.fn(() => pending.promise);
+    f.api.getSnapshot = vi.fn().mockResolvedValue(initialized);
+    f.api.providerReadiness = vi.fn().mockResolvedValue([]);
+    const mounted = render(<App api={f.api} />);
+    try {
+      await waitFor(() => expect(f.api.retryStartup).toHaveBeenCalledOnce());
+      const refresh = await screen.findByRole("button", { name: "Refresh startup status" });
+      const ready: StartupStatus = { phase: "ready", attempt: 1, error: null };
+      f.setStartup(ready);
+      await userEvent.click(refresh);
+      await within(screen.getByRole("main")).findByRole("button", { name: "Open folder" });
+      expect(f.api.retryStartup).toHaveBeenCalledOnce();
+      expect(f.api.getSnapshot).toHaveBeenCalledOnce();
+      await act(async () => pending.reject(new Error("Original open reply lost")));
+      expect(within(screen.getByRole("main")).getByRole("button", { name: "Open folder" })).toBeInTheDocument();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      expect(f.api.retryStartup).toHaveBeenCalledOnce();
+    } finally {
+      mounted.unmount();
+      await act(async () => pending.resolve({ phase: "ready", attempt: 1, error: null }));
     }
   });
 
@@ -329,7 +370,7 @@ describe("project coordination UI", () => {
     await user.click(
       screen.getByRole("button", { name: "Advance simulation" }),
     );
-    await user.click(screen.getByRole("button", { name: "Evidence" }));
+    openWorkspaceTool("Evidence");
     await user.type(
       screen.getByRole("textbox", { name: "Search evidence" }),
       "contract artifact",
@@ -367,6 +408,7 @@ describe("project coordination UI", () => {
     };
     const user = userEvent.setup();
     Object.defineProperty(api, "transport", { value: "native" });
+    emptyNativeProjectCatalog(api, initialized.revision);
     api.getSnapshot = vi.fn().mockResolvedValue(initialized);
     api.getStartupStatus = vi
       .fn()
@@ -409,8 +451,8 @@ describe("project coordination UI", () => {
       screen.queryByRole("button", { name: "Create simulation project" }),
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Retry startup" }));
-    await screen.findByRole("button", { name: "Register local project" });
-    expect(screen.getByText("Encrypted local state")).toBeInTheDocument();
+    await within(screen.getByRole("main")).findByRole("button", { name: "Open folder" });
+    expect(screen.getByRole("region", { name: "New conversation" })).toBeVisible();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(api.retryStartup).toHaveBeenCalledTimes(2);
     expect(api.getSnapshot).toHaveBeenCalledTimes(1);
@@ -447,10 +489,9 @@ describe("project coordination UI", () => {
         screen.getByText("Checking startup status…"),
       ).toBeInTheDocument();
       expect(api.providerReadiness).not.toHaveBeenCalled();
-      fireEvent.click(screen.getByRole("button", { name: "Capabilities" }));
-      expect(
-        screen.getByRole("heading", { name: "Capability readiness" }),
-      ).toBeInTheDocument();
+      chooseApplicationMenu("Settings");
+      expect(screen.getByRole("region", { name: "Workbench settings" })).toBeVisible();
+      expect(screen.getByRole("complementary", { name: "Workspace tool" })).toBeVisible();
       await act(async () => {
         await vi.advanceTimersByTimeAsync(2000);
       });
@@ -466,9 +507,9 @@ describe("project coordination UI", () => {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(500);
       });
-      fireEvent.click(screen.getByRole("button", { name: "Workspace" }));
+      openWorkspaceTool("Workspace");
       expect(
-        screen.getByRole("button", { name: "Register local project" }),
+        within(screen.getByRole("main")).getByRole("button", { name: "Open folder" }),
       ).toBeInTheDocument();
       await act(async () => {
         await vi.advanceTimersByTimeAsync(2000);
@@ -535,10 +576,9 @@ describe("project coordination UI", () => {
       },
     ]);
     Object.defineProperty(api, "transport", { value: "native" });
-    const user = userEvent.setup();
     render(<App initialView="workspace" api={api} />);
-    await screen.findByRole("button", { name: "Use an example project" });
-    await user.click(screen.getByRole("button", { name: "Connections" }));
+    await within(screen.getByRole("main")).findByRole("button", { name: "Open folder" });
+    chooseApplicationMenu("Connections");
     expect(screen.getAllByText("Execution unavailable")).toHaveLength(2);
     expect(screen.getByText("2.fixture")).toBeInTheDocument();
     const card = screen
@@ -587,9 +627,9 @@ describe("native team workspace application placement", () => {
     expect(f.api.previewTeamContext).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Compile shared context preview" }));
     await waitFor(() => expect(f.api.previewTeamContext).toHaveBeenCalledWith(expect.objectContaining({ recipient: f.roster.recipients[0], expectedTeamRevision: f.plan.team!.revision })));
-    fireEvent.click(screen.getByRole("button", { name: "Workspace" }));
+    openWorkspaceTool("Workspace");
     await screen.findByRole("heading", { name: "Selected conversation team" });
-    fireEvent.click(screen.getByRole("button", { name: "Context" }));
+    openWorkspaceTool("Shared context");
     await screen.findByRole("combobox", { name: "Production context recipient" });
     expect(screen.queryByRole("button", { name: "Compile shared context preview" })).not.toBeInTheDocument();
   });
@@ -620,7 +660,7 @@ describe("worker tool scope application placement", () => {
       projectName: "Actual selected project", conversationTitle: "Original conversation", assignmentTitle: "Original parser assignment",
       current: null, saveAvailable: true, revokeAvailable: false, unavailableReason: null, qualificationAvailable: false, executionAvailable: false });
     render(<App initialView="workspace" api={f.api} />); await screen.findByRole("heading", { name: f.plan.team!.objective });
-    fireEvent.click(screen.getByRole("button", { name: "Worker turns" }));
+    openWorkspaceTool("Worker turns");
     const inspect = await screen.findByRole("button", { name: "Inspect tool scope" });
     expect(f.api.getWorkerToolScopeContext).not.toHaveBeenCalled(); fireEvent.click(inspect);
     await screen.findByRole("checkbox", { name: "Consider command requests for individual review" });
@@ -635,7 +675,7 @@ describe("explicit cold startup choices", () => {
   it("offers workspace or offline entry without opening storage or probing providers", async () => {
     const { fixture, choice } = await import("./offline-backup-test-fixtures");
     const f = fixture(); f.setStartup(choice()); f.api.getSnapshot = vi.fn(); f.api.providerReadiness = vi.fn();
-    render(<App initialView="workspace" api={f.api} />);
+    render(<App startupMode="recovery" initialView="workspace" api={f.api} />);
     await screen.findByRole("heading", { name: "Choose how to open CodeSwitchOS" });
     expect(f.api.retryStartup).not.toHaveBeenCalled(); expect(f.api.enterOfflineBackup).not.toHaveBeenCalled();
     expect(f.api.getSnapshot).not.toHaveBeenCalled(); expect(f.api.providerReadiness).not.toHaveBeenCalled();
@@ -648,15 +688,15 @@ describe("explicit cold startup choices", () => {
     const { fixture, choice } = await import("./offline-backup-test-fixtures");
     const f = fixture(); f.setStartup(choice()); const initial = await f.api.getSnapshot();
     f.api.getSnapshot = vi.fn().mockResolvedValue({ ...initial, storage: "encrypted" }); f.api.providerReadiness = vi.fn().mockResolvedValue([]);
-    render(<App initialView="workspace" api={f.api} />);
+    render(<App startupMode="recovery" initialView="workspace" api={f.api} />);
     await userEvent.click(await screen.findByRole("button", { name: "Open workspace" }));
-    await screen.findByRole("button", { name: "Register local project" });
+    await within(screen.getByRole("main")).findByRole("button", { name: "Open folder" });
     expect(f.api.retryStartup).toHaveBeenCalledOnce(); expect(f.api.getSnapshot).toHaveBeenCalledOnce(); expect(f.api.providerReadiness).toHaveBeenCalledOnce();
     expect(f.api.enterOfflineBackup).not.toHaveBeenCalled();
   });
   it("returns focus to startup choices only after explicit successful offline exit", async () => {
     const { fixture } = await import("./offline-backup-test-fixtures");
-    const f = fixture(); render(<App initialView="workspace" api={f.api} />);
+    const f = fixture(); render(<App startupMode="recovery" initialView="workspace" api={f.api} />);
     const leave = await screen.findByRole("button", { name: "Return to startup choices" });
     await waitFor(() => expect(leave).toBeEnabled()); await userEvent.click(leave);
     const heading = await screen.findByRole("heading", { name: "Choose how to open CodeSwitchOS" });
@@ -665,7 +705,7 @@ describe("explicit cold startup choices", () => {
   it("recovers a lost entry reply without releasing its physical request or opening workspace", async () => {
     const { fixture, choice, maintenance, deferred } = await import("./offline-backup-test-fixtures");
     const f = fixture(), pending = deferred<StartupStatus>(); f.setStartup(choice()); f.api.enterOfflineBackup = vi.fn(() => pending.promise);
-    f.api.getSnapshot = vi.fn(); f.api.providerReadiness = vi.fn(); const mounted = render(<App initialView="workspace" api={f.api} />);
+    f.api.getSnapshot = vi.fn(); f.api.providerReadiness = vi.fn(); const mounted = render(<App startupMode="recovery" initialView="workspace" api={f.api} />);
     try {
       fireEvent.click(await screen.findByRole("button", { name: "Offline backup / recovery" }));
       f.setStartup(maintenance()); fireEvent.click(screen.getByRole("button", { name: "Refresh startup status" }));
@@ -679,7 +719,7 @@ describe("explicit cold startup choices", () => {
   it("recovers a lost leave reply through independent startup refresh while retaining its physical wait", async () => {
     const { fixture, choice, deferred } = await import("./offline-backup-test-fixtures");
     const f = fixture(), pending = deferred<StartupStatus>(); f.api.leaveOfflineBackup = vi.fn(() => pending.promise);
-    const mounted = render(<App initialView="workspace" api={f.api} />);
+    const mounted = render(<App startupMode="recovery" initialView="workspace" api={f.api} />);
     try {
       const leave = await screen.findByRole("button", { name: "Return to startup choices" });
       await waitFor(() => expect(leave).toBeEnabled()); fireEvent.click(leave);

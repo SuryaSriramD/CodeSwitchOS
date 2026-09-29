@@ -1,4 +1,5 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { chooseApplicationMenu } from "./app-test-navigation";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RecoveryStatus, StartupRecoveryView } from "@codeswitchos/shared";
@@ -39,8 +40,11 @@ describe("saved history recovery", () => {
   it("opens the native recovery view through application navigation", async () => {
     const api = native();
     render(<App initialView="workspace" api={api} />);
-    await screen.findByRole("button", { name: "Use an example project" });
-    await userEvent.click(screen.getByRole("button", { name: "Recovery" }));
+    await screen.findByRole("button", { name: "Application menu" });
+  chooseApplicationMenu("Settings");
+    await userEvent.click(within(screen.getByRole("region", { name: "Workbench settings" })).getByRole("button", { name: "Workspace tools" }));
+    const tools = await screen.findByRole("region", { name: "Workspace tools directory" });
+    await userEvent.click(within(tools).getByRole("button", { name: /^Recovery/ }));
     await screen.findByRole("heading", { name: "Saved history checked" });
     expect(screen.getByRole("heading", { name: "Saved work recovery" })).toBeInTheDocument();
     expect(api.retryRecovery).not.toHaveBeenCalled();

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fieldnotes · Task board</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Project information">
+        <a class="brand" href="./" aria-label="Fieldnotes home"><span class="brand-mark" aria-hidden="true">f.</span>fieldnotes</a>
+        <div class="sidebar-heading">YOUR SPACE</div>
+        <div class="project-link" aria-current="page"><span class="project-icon" aria-hidden="true">↗</span> Launch week <span class="project-dot" aria-hidden="true"></span></div>
+        <div class="sidebar-note"><span class="note-label">A little focus goes a long way.</span><p>Make room for the work that matters.</p></div>
+        <div class="profile"><span class="avatar" aria-hidden="true">JL</span><div>Jamie Lee<small>Personal workspace</small></div></div>
+      </aside>
+
+      <main>
+        <header class="topbar"><span>Workspace <span class="breadcrumb-divider" aria-hidden="true">/</span> <strong>Launch week</strong></span><span class="local-label"><span aria-hidden="true"></span> Local project</span></header>
+        <div class="board-content">
+          <div class="eyebrow">MAKE SOMETHING GOOD</div>
+          <section class="board-heading" aria-labelledby="board-title"><div><h1 id="board-title">Small steps.<br />A great launch.</h1><p>Your team's next chapter, one task at a time.</p></div><div class="progress-card"><span class="progress-label">LAUNCH PROGRESS</span><strong id="progress-value">0 of 0</strong><div class="progress-track" aria-hidden="true"><div id="progress-fill"></div></div><span class="progress-caption">Good things take a few checkmarks.</span></div></section>
+
+          <section class="task-board" aria-labelledby="task-heading">
+            <div class="board-toolbar"><h2 id="task-heading">Your tasks <span id="task-total" class="count-badge">0</span></h2><div class="filter-group" role="group" aria-label="Filter tasks"><button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="open" aria-pressed="false">Open</button><button type="button" data-filter="done" aria-pressed="false">Done</button></div></div>
+            <p id="result-summary" class="visually-hidden" role="status" aria-live="polite"></p>
+            <ul id="task-list" class="task-list" aria-label="Tasks"></ul>
+            <p id="empty-state" class="empty-state" hidden>No tasks to show. A little breathing room.</p>
+          </section>
+          <footer class="board-footer"><span class="footer-spark" aria-hidden="true">✳</span> A clear list. A calmer day.</footer>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

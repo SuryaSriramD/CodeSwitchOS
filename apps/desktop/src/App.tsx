@@ -1,3 +1,4 @@
+import { ExtensionsPanel } from "./features/extensions/ExtensionsPanel";
 import { WorkspaceTools } from "./WorkspaceTools";
 import { OfflineBackup } from "./OfflineBackup";
 import { offlineOwner, offlineMutationBusy, offlineVersion, subscribeOffline } from "./offline-backup-owner";
@@ -7,9 +8,33 @@ import { IntegrationCandidates } from "./IntegrationCandidates";
 import { SkillsHub } from "./SkillsHub";
 import { WorkspaceRecovery } from "./WorkspaceRecovery";
 import { ProjectDiff } from "./ProjectDiff";
-import { Projects } from "./Projects";
+import { Projects, useProjectFolder } from "./Projects";
+import { ProjectPicker } from "./ProjectPicker";
 import { ConversationWorkspace } from "./ConversationWorkspace";
-import { ConversationSidebar } from "./ConversationSidebar";
+import { DirectConversation } from "./DirectConversation";
+import { IntegratedWorkspace } from "./IntegratedWorkspace";
+import { UnsavedEditorGuard } from "./UnsavedEditorGuard";
+import { directChatOwner, directChatPromptTooLong } from "./direct-chat-owner";
+import { createIdeApi, useIdeWorkspace, IdeExplorer, IdeSearch, IdeWorkbench } from "./features/ide";
+import { DevelopmentPanel } from "./features/development/DevelopmentPanel";
+import { createDirectChatApi, type DirectChatApi, type DirectConversationSummary } from "./direct-chat-api";
+import { CodexDemo } from "./CodexDemo";
+import { createCodexDemoApi } from "./codex-demo-api";
+import { ProjectNavigation } from "./ProjectNavigation";
+import { EmptyConversation } from "./EmptyConversation";
+import { UsageOverview } from "./UsageOverview";
+import { activityTitles, type Activity as WorkbenchActivity } from "./workbench-types";
+import { WorkspaceHeader } from "./WorkspaceHeader";
+import { WorkbenchMenu } from "./WorkbenchMenu";
+import { AppNavigationRail } from "./AppNavigationRail";
+import { AppearanceSettings } from "./AppearanceSettings";
+import { initializeAppearance } from "./appearance";
+import { useNativeAppearance } from "./useNativeAppearance";
+import { useWorkbenchLayout } from "./useWorkbenchLayout";
+import { PanelResizeHandle } from "./PanelResizeHandle";
+import { SourceControl, SourceControlDiff } from "./SourceControl";
+import { useAutomaticWorkspaceStartup } from "./useAutomaticWorkspaceStartup";
+import { consumeStartupMode, requestRecoveryOnNextLaunch, type StartupMode } from "./startup-mode";
 import {
   useCallback,
   useEffect,
@@ -19,15 +44,16 @@ import {
   useSyncExternalStore,
   type FormEvent,
   type ReactNode,
+  type CSSProperties,
 } from "react";
 import {
   Activity,
+  BarChart3,
   ArrowDown,
   ArrowRight,
   Asterisk,
   BookOpen,
   Box,
-  Braces,
   Check,
   CheckCheck,
   ChevronRight,
@@ -40,7 +66,6 @@ import {
   GitBranch,
   Layers,
   LockKeyhole,
-  MessageSquare,
   Network,
   Play,
   Plus,
@@ -64,6 +89,8 @@ import type {
   ProviderReadiness,
   StartupStatus,
   TeamSession,
+  ScmDiff,
+  ScmStatus,
 } from "@codeswitchos/shared";
 
 import { Connections } from "./Connections";
@@ -78,8 +105,11 @@ import { WorkerTurns } from "./WorkerTurns";
 import { WorkerLaunches } from "./WorkerLaunches";
 
 type View = "skills"
+  | "saved-work"
+  | "codex-demo"
   | "conversation"
   | "tools"
+  | "usage"
   | "project-diff"
   | "projects"
   | "workspace"
@@ -119,7 +149,32 @@ function Badge({
   return <span className={`badge ${tone}`}>{children}</span>;
 }
 
-export function App({ api, initialView = "conversation" }: { api: CoordinatorApi; initialView?: View }) {
+const directSelectionKey = "codeswitchos.direct-conversation-selection.v1";
+function readDirectSelection(): Record<string, string | null> {
+  try {
+    const value = JSON.parse(localStorage.getItem(directSelectionKey) ?? "{}");
+    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+    return Object.fromEntries(Object.entries(value).filter(([key, id]) => key.length <= 64 && (id === null || typeof id === "string" && id.length <= 64)).slice(-64)) as Record<string, string | null>;
+  } catch { return {}; }
+}
+
+export function App({ api, initialView = "conversation", startupMode: requestedStartupMode, directChatApi }: { api: CoordinatorApi; initialView?: View; startupMode?: StartupMode; directChatApi?: DirectChatApi }) {
+  initializeAppearance();
+  const nativeAppearanceError = useNativeAppearance(api.transport === "native");
+  const demoApi = useMemo(() => createCodexDemoApi(api.transport === "native"), [api]);
+  const chatApi = useMemo(() => directChatApi ?? createDirectChatApi(api.transport === "native"), [api, directChatApi]);
+  const [directSelection, setDirectSelection] = useState(readDirectSelection);
+  const [directCatalogs, setDirectCatalogs] = useState<Record<string, DirectConversationSummary[]>>({});
+  const [reviewCopy, setReviewCopy] = useState<{projectId:string;copyId:string}|null>(null);
+  const [snapshotChoice, setSnapshotChoice] = useState<{projectId:string;resolve:(accepted:boolean)=>void}|null>(null);
+  const [snapshotSaving,setSnapshotSaving] = useState(false);
+  useEffect(() => { try { localStorage.setItem(directSelectionKey, JSON.stringify(directSelection)); } catch { /* Selection is an optional preference. */ } }, [directSelection]);
+  useEffect(() => { setDirectCatalogs({}); }, [api]);
+  const [startupMode] = useState(() => requestedStartupMode ?? consumeStartupMode());
+  const [recoveryRequested, setRecoveryRequested] = useState<boolean | null>(null);
+  const [newChat, setNewChat] = useState(false);
+  const [showProjectSetup, setShowProjectSetup] = useState(false);
+  const [projectPickerOpen, setProjectPickerOpen] = useState(false);
   const activeApi = useRef(api);
   activeApi.current = api;
   const offline = useMemo(() => offlineOwner(api), [api]);
@@ -127,6 +182,38 @@ export function App({ api, initialView = "conversation" }: { api: CoordinatorApi
   const startupHeading = useRef<HTMLHeadingElement>(null);
   const [contextTarget, setContextTarget] = useState<TeamContextTarget | null>(null);
   const [snapshot, setSnapshot] = useState<AppSnapshot | null>(null);
+  const directProjectId = snapshot?.project?.id ?? null;
+  const directConversationId = directProjectId ? directSelection[directProjectId] ?? null : null;
+  const titleScope = useMemo(() => ({ api: chatApi, projectId: directProjectId, conversationId: directConversationId }), [chatApi, directProjectId, directConversationId]);
+  const [selectedTitle, setSelectedTitle] = useState<{ scope: typeof titleScope; title: string } | null>(null);
+  useEffect(() => {
+    if (!titleScope.projectId || !titleScope.conversationId || !titleScope.api.catalogue) return;
+    let current = true;
+    void titleScope.api.catalogue({ projectIds: [titleScope.projectId], conversationId: titleScope.conversationId, limit: 1 }).then(page => {
+      const summary = page.conversations.find(item => item.projectId === titleScope.projectId && item.id === titleScope.conversationId);
+      if (current && summary) setSelectedTitle({ scope: titleScope, title: summary.title });
+    }).catch(() => { /* The sidebar exposes catalogue recovery; never start a provider just to resolve a title. */ });
+    return () => { current = false; };
+  }, [titleScope]);
+  const selectedProjectRef=useRef(directProjectId);selectedProjectRef.current=directProjectId;
+  useEffect(()=>{if(snapshotChoice&&snapshotChoice.projectId!==directProjectId){snapshotChoice.resolve(false);setSnapshotChoice(null);}},[directProjectId,snapshotChoice]);
+  const directCatalog = directProjectId ? directCatalogs[directProjectId] ?? [] : [];
+  const acceptDirectCatalog = useCallback((catalog: DirectConversationSummary[]) => {
+    if (directProjectId && activeApi.current === api) setDirectCatalogs(previous => ({ ...previous, [directProjectId]: catalog }));
+  }, [api, directProjectId]);
+  const selectProjectConversation = (projectId: string, conversationId: string | null) => {
+    setDirectSelection(previous => ({ ...previous, [projectId]: conversationId }));
+    setView("conversation");
+    if (window.innerWidth < 1100) layout.setSidebarOpen(false);
+  };
+  const selectDirectConversation = (conversationId: string | null) => {
+    if (directProjectId) selectProjectConversation(directProjectId, conversationId);
+  };
+  const acceptCreatedConversation = useCallback((conversationId: string) => {
+    if (directProjectId && activeApi.current === api) {
+      setDirectSelection(previous => ({ ...previous, [directProjectId]: conversationId }));
+    }
+  }, [api, directProjectId]);
   const [readiness, setReadiness] = useState<ProviderReadiness[]>([]);
   const [readinessError, setReadinessError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -136,6 +223,131 @@ export function App({ api, initialView = "conversation" }: { api: CoordinatorApi
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [view, setView] = useState<View>(initialView);
+  const layout = useWorkbenchLayout();
+  const fileLinkContext = useMemo(() => ({ projectId: directProjectId, conversationId: directConversationId, view, layout: layout.editorLayout,
+    selectedTool: layout.selected, api, chatApi }), [directProjectId, directConversationId, view, layout.editorLayout, layout.selected, api, chatApi]);
+  const currentFileLinkContext = useRef(fileLinkContext);
+  currentFileLinkContext.current = fileLinkContext;
+  const fileLinkIntent = useRef(0);
+  useEffect(()=>{
+    const open=(event:Event)=>{
+      const detail=(event as CustomEvent<{projectId?:string;conversationId?:string}>).detail;
+      if(detail?.projectId!==selectedProjectRef.current || !detail?.conversationId || detail.conversationId.length>160)return;
+      setDirectSelection(previous=>({...previous,[detail.projectId!]:detail.conversationId!}));
+      setView("conversation");layout.setEditorLayout("chat");
+      if(window.innerWidth<1100)layout.setSidebarOpen(false);
+    };
+    window.addEventListener("codeswitch-open-conversation",open);
+    return()=>window.removeEventListener("codeswitch-open-conversation",open);
+  },[layout.setEditorLayout,layout.setSidebarOpen]);
+  const ideApi = useMemo(() => createIdeApi(api.transport === "native"), [api]);
+  const revealEditor = useCallback(() => {
+    setView("conversation");
+    layout.select(null);
+    if (layout.editorLayout === "chat") layout.setEditorLayout("split");
+    if (window.innerWidth < 1100) layout.setSidebarOpen(false);
+  }, [layout.editorLayout, layout.setEditorLayout, layout.select, layout.setSidebarOpen]);
+  const synchronizingCopy = useRef<string|null>(null);
+  const acceptEditorCopy = useCallback((binding:{projectId:string;workingCopyId:string}) => {
+    const key=`${binding.projectId}:${binding.workingCopyId}`;
+    if(synchronizingCopy.current && synchronizingCopy.current!==key)return;
+    setReviewCopy(previous=>previous?.projectId===binding.projectId&&previous.copyId===binding.workingCopyId?previous:{projectId:binding.projectId,copyId:binding.workingCopyId});
+  },[]);
+  const ideWorkspace = useIdeWorkspace({ api: ideApi, projectId: snapshot?.project?.id ?? null,
+    projectRevision: snapshot?.revision ?? 0, runtimeReady: api.transport !== "native" || startup?.phase === "ready",
+    onOpenFile: revealEditor, onWorkingCopyChange: acceptEditorCopy });
+  useEffect(() => {
+    if(reviewCopy && reviewCopy.projectId===snapshot?.project?.id && ideWorkspace.workingCopy?.workingCopyId!==reviewCopy.copyId) {
+      const key=`${reviewCopy.projectId}:${reviewCopy.copyId}`;
+      synchronizingCopy.current=key;
+      void ideWorkspace.selectWorkingCopy(reviewCopy.copyId).finally(()=>{if(synchronizingCopy.current===key)synchronizingCopy.current=null;});
+    }
+  }, [ideWorkspace, reviewCopy, snapshot?.project?.id, snapshot?.revision]);
+  const [visitedActivities, setVisitedActivities] = useState<WorkbenchActivity[]>(layout.selected ? [layout.selected] : []);
+  const [codeTool, setCodeTool] = useState<"explorer" | "search" | null>("explorer");
+  const [scmDiff, setScmDiff] = useState<ScmDiff | null>(null);
+  const reviewPanel = useRef<HTMLElement>(null);
+  const focusOpenedDiff = useRef(false);
+  const scmScope = useRef({ projectId: snapshot?.project?.id, revision: snapshot?.revision });
+  scmScope.current = { projectId: snapshot?.project?.id, revision: snapshot?.revision };
+  const acceptScmStatus = useCallback((status: ScmStatus | null) => {
+    if (status && (status.projectId !== scmScope.current.projectId || status.projectRevision !== scmScope.current.revision)) return;
+    setScmDiff(previous => previous && status && previous.repositoryId === status.repositoryId && previous.stateToken === status.stateToken ? previous : null);
+  }, []);
+  const acceptScmDiff = useCallback((diff: ScmDiff | null) => {
+    if (diff && (diff.projectId !== scmScope.current.projectId || diff.projectRevision !== scmScope.current.revision)) return;
+    setScmDiff(diff);
+    if (diff) {
+      focusOpenedDiff.current = true;
+    }
+  }, [layout.select]);
+  useEffect(() => {
+    if (scmDiff && view === "conversation" && focusOpenedDiff.current) {
+      focusOpenedDiff.current = false;
+      reviewPanel.current?.querySelector<HTMLButtonElement>('[aria-label="Close diff"]')?.focus();
+    }
+  }, [scmDiff, view]);
+  const closeScmDiff = () => {
+    setScmDiff(null);
+    document.querySelector<HTMLButtonElement>('.codex-workspace-header [aria-label="Changes"]')?.focus();
+  };
+  useEffect(() => { setScmDiff(null); }, [api, snapshot?.project?.id, snapshot?.revision]);
+  const openActivity = (activity: WorkbenchActivity, toggle = false) => {
+    if (activity === "projects") { layout.setSidebarOpen(true); setView("conversation"); return; }
+    if (activity === "explorer" || activity === "search") { setCodeTool(activity); revealEditor(); return; }
+    layout.select(toggle && layout.selected === activity ? null : activity);
+    layout.setEditorLayout("chat");
+    if (window.innerWidth < 1100) layout.setSidebarOpen(false);
+    setVisitedActivities(previous => previous.includes(activity) ? previous : [...previous, activity]);
+    setView("conversation");
+  };
+  const closeTool = () => {
+    layout.select(null);
+    const control = layout.selected === "extensions" ? '.app-rail-button[aria-label="Extension library"]'
+      : layout.selected === "settings" || layout.selected === "connections" ? '.workbench-menu-trigger'
+      : '.codex-workspace-header [aria-pressed="true"]';
+    document.querySelector<HTMLButtonElement>(control)?.focus();
+  };
+  const closeSidebar = () => {
+    layout.setSidebarOpen(false);
+    document.querySelector<HTMLButtonElement>('.codex-workspace-header [aria-controls="workbench-sidebar"]')?.focus();
+  };
+  const openCodexDemo = () => {
+    setView("codex-demo");
+    layout.select(null);
+  };
+  const openAppPage = (destination: View) => {
+    layout.select(null); setView(destination);
+    if (window.innerWidth < 1100) layout.setSidebarOpen(false);
+  };
+  const selectAppMenu = (action: "settings" | "connections" | "usage" | "skills" | "extensions") => {
+    if (action === "usage" || action === "skills") openAppPage(action);
+    else openActivity(action);
+  };
+  const openConversationFile = async (path: string, line?: number) => {
+    if (!directProjectId) return;
+    const projectId = directProjectId;
+    const intent = ++fileLinkIntent.current;
+    const current = () => fileLinkIntent.current === intent && currentFileLinkContext.current === fileLinkContext;
+    const conversation = directChatOwner(chatApi, { projectId, conversationId: directConversationId }).snapshot().value?.conversation;
+    const copyId = conversation?.workingCopy?.workingCopyId ?? "original";
+    if (!await ideWorkspace.selectWorkingCopy(copyId, !ideWorkspace.workingCopyRoot, current) || !current()) return;
+    const root = ideWorkspace.workingCopyRoot;
+    const relative = path.startsWith("/") && root && path.startsWith(`${root}/`) ? path.slice(root.length + 1) : path;
+    if (relative.startsWith("/") || relative.split("/").includes("..") || relative.includes("\0")) {
+      setError("This file link is outside the conversation’s working copy."); return;
+    }
+    setReviewCopy({ projectId, copyId });
+    await ideWorkspace.openFile(relative, line, current);
+  };
+  const navigateWorkbench = (destination: View) => {
+    if (destination === "projects" && api.transport === "native") setProjectPickerOpen(true);
+    else if (destination === "project-diff") openActivity("source-control");
+    else if (destination === "context") { setContextTarget(null); openActivity("context"); }
+    else if (destination === "workspace") openActivity("agents");
+    else if (destination === "connections") openActivity("connections");
+    else setView(destination);
+  };
   const mainContent = useRef<HTMLElement>(null);
   useEffect(() => {
     const main = mainContent.current;
@@ -146,7 +358,6 @@ export function App({ api, initialView = "conversation" }: { api: CoordinatorApi
       main.focus({ preventScroll: true });
     }
   }, [view]);
-  const [toolsOpen, setToolsOpen] = useState(initialView !== "conversation");
   const [conversationMounted, setConversationMounted] = useState(initialView === "conversation");
   useEffect(() => { if (view === "conversation") setConversationMounted(true); }, [view]);
   const [conversationVersion, setConversationVersion] = useState(0);
@@ -169,6 +380,30 @@ export function App({ api, initialView = "conversation" }: { api: CoordinatorApi
       previous && previous.revision > next.revision ? previous : next,
     );
   }, []);
+
+  const finishProjectOpening = (changed: boolean) => {
+    setNewChat(false);
+    if (changed) setConversationVersion(value => value + 1);
+    setProjectPickerOpen(false);
+    setView("conversation");
+    layout.setEditorLayout("chat");
+    if (window.innerWidth < 1100) layout.setSidebarOpen(false);
+  };
+  const folder = useProjectFolder({ api, snapshot, onSnapshot: acceptSnapshot,
+    onOpened: finishProjectOpening,
+    onRecoveryNeeded: () => { setProjectPickerOpen(false); setView("projects"); },
+  });
+  useEffect(() => {
+    if (api.transport !== "native" || startup?.phase !== "ready") return;
+    const open = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() === "o" && (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey) {
+        event.preventDefault();
+        if (!event.repeat) void folder.openFolder();
+      }
+    };
+    window.addEventListener("keydown", open);
+    return () => window.removeEventListener("keydown", open);
+  }, [api.transport, startup?.phase, folder.openFolder]);
 
   const refresh = useCallback(async () => {
     if (api.transport === "native" && offline.startup?.phase !== "ready") return;
@@ -250,7 +485,12 @@ export function App({ api, initialView = "conversation" }: { api: CoordinatorApi
       const accepted = await offline.startupAction(kind);
       if (activeApi.current !== api) return;
       if (offline.startup) setStartup(offline.startup);
-      if (!accepted) { setError(offline.error); setLoading(false); }
+      if (!accepted) {
+        setError(offline.error); setLoading(false);
+        // A newer status observation can supersede the open acknowledgement.
+        // Read its current outcome without repeating the startup operation.
+        if (!offline.error) setStartupPoll(previous => previous + 1);
+      }
       else if (offline.startup?.phase === "failed") {
         setError(offline.startup.error ?? "Encrypted storage could not open. Retry startup.");
         setLoading(false);
@@ -261,6 +501,7 @@ export function App({ api, initialView = "conversation" }: { api: CoordinatorApi
     } finally { busyRef.current = false; if (activeApi.current === api) setBusy(false); }
   };
   const retryStartup = () => startupAction("open");
+  const automaticStartup = useAutomaticWorkspaceStartup({ owner: offline, mode: startupMode, onOpen: () => startupAction("open") });
 
 
   useEffect(() => {
@@ -300,6 +541,7 @@ export function App({ api, initialView = "conversation" }: { api: CoordinatorApi
     setError(null);
     try {
       acceptSnapshot(await operation());
+      setNewChat(false);
     } catch (failure) {
       setError(asMessage(failure));
     } finally {
@@ -316,8 +558,12 @@ export function App({ api, initialView = "conversation" }: { api: CoordinatorApi
   );
   const team = snapshot?.team;
   const titles: Record<View, string> = {
-    conversation: "Conversation",
+    "saved-work": "Saved work",
+    "codex-demo": "Codex demo",
+    conversation: directCatalog.find(item => item.id === directConversationId)?.title
+      ?? (selectedTitle?.scope === titleScope ? selectedTitle.title : directConversationId ? "Conversation" : "New chat"),
     tools: "Workspace tools",
+    usage: "Usage",
     projects: "Projects",
     skills: "Skills Hub",
     "project-diff": "Changes",
@@ -334,152 +580,65 @@ export function App({ api, initialView = "conversation" }: { api: CoordinatorApi
   };
 
   return (
-    <div className={`app-shell conversation-shell workspace-ui ${view === "conversation" ? "chat-active" : ""}`} data-view={view}>
+    <div className={`app-shell workspace-ui codex-shell ${api.transport === "native" && /Mac/.test(navigator.platform) ? "native-macos" : ""} ${view === "conversation" ? "chat-active" : ""} ${layout.sidebarOpen ? "sidebar-open" : "sidebar-closed"} ${layout.selected && view === "conversation" ? "tool-open" : ""}`}
+      style={{ "--sidebar-width": `${layout.sidebarWidth}px`, "--review-width": `${layout.reviewWidth}px` } as CSSProperties} data-view={view}>
+      <UnsavedEditorGuard dirty={ideWorkspace.dirty} onPreserveDrafts={()=>ideWorkspace.flushRecovery()} />
+      {snapshotChoice&&<div className="iw-close-backdrop"><section className="iw-close-dialog" role="alertdialog" aria-modal="true" aria-labelledby="snapshot-files-heading">
+        <h2 id="snapshot-files-heading">Include your unsaved edits?</h2>
+        <p>Agents start from files saved on disk. Save your editor changes first, or keep your drafts and use the saved files.</p>
+        <div><button type="button" disabled={snapshotSaving} autoFocus onClick={()=>{snapshotChoice.resolve(false);setSnapshotChoice(null);}}>Keep editing</button>
+        <button type="button" disabled={snapshotSaving} onClick={()=>{snapshotChoice.resolve(selectedProjectRef.current===snapshotChoice.projectId);setSnapshotChoice(null);}}>Use saved files</button>
+        <button type="button" disabled={snapshotSaving} onClick={()=>{const choice=snapshotChoice;setSnapshotSaving(true);void ideWorkspace.saveProjectFiles(choice.projectId).then(saved=>{if(saved&&selectedProjectRef.current===choice.projectId){choice.resolve(true);setSnapshotChoice(null);}}).finally(()=>setSnapshotSaving(false));}}>{snapshotSaving?"Saving…":"Save All"}</button></div>
+      </section></div>}
       <a className="skip-link" href="#main-content">
         Skip to workspace
       </a>
-      <aside className="sidebar" aria-label="Main navigation">
-        <div className="brand">
-          <span className="brand-mark">
-            <Braces size={22} strokeWidth={2.3} />
-          </span>
-          <span>
-            CodeSwitch<span className="brand-os">OS</span>
-          </span>
-        </div>
-        <div className="sidebar-section-label">
-          PROJECT
-        </div>
-        <button
-          className="project-switcher"
-          title={
-            snapshot?.project?.rootPath ?? "Create a local simulation project"
-          }
-          onClick={() => setView("projects")}
-        >
-          <span className="project-glyph">
-            <Folder size={18} />
-          </span>
-          <span>
-            <strong>{snapshot?.project?.name ?? "Your first project"}</strong>
-            <small>
-              {snapshot?.project ? "Local project" : "Choose a project"}
-            </small>
-          </span>
-          <ChevronRight size={15} className="muted-icon" />
-        </button>
-        <nav className="nav-list">
-          {(
-            [
-              ["conversation", MessageSquare, "Conversation"],
-              ["workspace", Layers, "Workspace"],
-              ["projects", Folder, "Projects"],
-              ["plan", FileCheck2, "Plan review"],
-              ["evidence", Activity, "Evidence"],
-              ["context", Braces, "Context"],
-              ["connections", Network, "Connections"],
-              ["recovery", RefreshCw, "Recovery"],
-              ["approvals", LockKeyhole, "Tool requests"],
-              ["worker-turns", FileCheck2, "Worker turns"],
-              ["managed-workspaces", Database, "Managed workspaces"],
-              ["project-diff", GitBranch, "Changes"],
-              ["capabilities", ShieldCheck, "Capabilities"],
-            ] as const
-          ).map(([key, Icon, label]) => (
-            <button
-              key={key}
-              hidden={!toolsOpen && !["conversation", "projects", "project-diff", "context"].includes(key)}
-              aria-label={label}
-              aria-current={view === key ? "page" : undefined}
-              className={`nav-item nav-${key} ${view === key ? "active" : ""}`}
-              onClick={() => { if (key === "context") setContextTarget(null); setView(key); }}
-            >
-              <Icon size={17} />
-              <span>{key === "project-diff" ? "Changes" : label}</span>
-              {key === "evidence" && !!snapshot?.events.length && (
-                <span className="nav-count">{snapshot.events.length}</span>
-              )}
-            </button>
-          ))}
-          <button className={`nav-item workspace-tools-toggle ${!["conversation", "projects", "project-diff", "context", "skills", "connections"].includes(view) ? "active" : ""}`}
-            aria-current={view === "tools" ? "page" : undefined}
-            onClick={() => { setToolsOpen(false); setView("tools"); }}>
-            <Layers size={17} /><span>Workspace tools</span>
-          </button>
-        </nav>
-        {snapshot && api.transport === "native" && <ConversationSidebar
-          api={api} projectId={snapshot.project?.id ?? null} projectRevision={snapshot.revision}
-          onSelected={changed => { if (changed) setConversationVersion(value => value + 1); setView("conversation"); }}
-          onManage={() => setView("plan")} />}
-        <div className="sidebar-section-label agents-label legacy-demo-team">
-          DEMO TEAM <Users size={12} />
-        </div>
-        {team ? (
-          <div className="sidebar-team legacy-demo-team">
-            {[team.supervisor, ...team.workers].map((agent) => (
-              <div key={agent.id} className={`sidebar-agent ${agent.role}`}>
-                <span className={`status-dot ${agent.status}`} />
-                <span>{agent.name}</span>
-                <span className="agent-provider-initial">
-                  {agent.provider === "claude" ? "Cl" : "Cx"}
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="sidebar-empty legacy-demo-team">
-            Your supervisor and workers
-            <br />
-            will appear here.
-          </p>
-        )}
-        <div className="sidebar-bottom">
-          {!toolsOpen && <button className={`nav-item ${view === "connections" ? "active" : ""}`} aria-label="Connections" aria-current={view === "connections" ? "page" : undefined} onClick={() => setView("connections")}><Network size={16} /><span>Connections</span></button>}
-          <button className={`nav-item ${view === "skills" ? "active" : ""}`} aria-label="Skills Hub" aria-current={view === "skills" ? "page" : undefined} onClick={() => setView("skills")}><BookOpen size={16} /><span>Skills Hub</span></button>
-          <div className="storage-note">
-            <span className="status-dot working" />
-            <span>
-              {!snapshot
-                ? "Waiting for local state"
-                : snapshot.storage === "encrypted"
-                  ? "Encrypted local state"
-                  : "Preview · memory only"}
-            </span>
-          </div>
-          <div className="version-row">
-            <span>Development build</span>
-            <span>v0.1</span>
-          </div>
-        </div>
+        <WorkspaceHeader title={titles[view]} subtitle={snapshot?.project?.name}
+          sidebarOpen={layout.sidebarOpen} onToggleSidebar={layout.toggleSidebar} activeTool={layout.selected}
+          editorLayout={layout.editorLayout} onCode={() => {
+            setView("conversation"); layout.select(null);
+            layout.setEditorLayout(layout.editorLayout === "chat" ? "split" : "chat");
+            if (window.innerWidth < 1100) layout.setSidebarOpen(false);
+          }} onTool={tool => openActivity(tool, true)}>
+          {view !== "conversation" && <button className="shell-icon-button" aria-label="Refresh workspace" title="Refresh workspace"
+            disabled={busy || loading} onClick={() => void refresh()}><RefreshCw size={16} /></button>}
+        </WorkspaceHeader>
+      <AppNavigationRail selected={layout.selected === "extensions" && view === "conversation" ? "extensions" : view === "conversation" || view === "projects" || view === "skills" ? view : null}
+        onSelect={destination => {
+          if (destination === "extensions") { openActivity("extensions", true); return; }
+          if (destination === "conversation") { setView("conversation"); layout.select(null); if (window.innerWidth < 1100) layout.setSidebarOpen(false); return; }
+          openAppPage(destination);
+        }}><WorkbenchMenu compact onSelect={selectAppMenu} disabled={busy} /></AppNavigationRail>
+      {layout.sidebarOpen && <button className="codex-sidebar-backdrop" aria-label="Close project drawer" onClick={closeSidebar} />}
+      <aside id="workbench-sidebar" className="sidebar codex-project-sidebar" aria-label="Main navigation" hidden={!layout.sidebarOpen}
+        onKeyDown={event => { if (event.key === "Escape") closeSidebar(); }}>
+        {snapshot ? <ProjectNavigation api={api} snapshot={snapshot} onSnapshot={acceptSnapshot} newChat={newChat} disabled={busy}
+          onOpened={finishProjectOpening} chatApi={chatApi} selectedConversationId={directConversationId}
+          onSelectConversation={selectProjectConversation}
+          onNewChat={() => selectDirectConversation(null)}
+          onOpenFolder={api.transport === "native" ? () => void folder.openFolder() : undefined}
+          onManageProjects={() => openAppPage("projects")} onManageConversations={() => openAppPage("plan")}
+          directConversations={!chatApi.catalogue ? <section aria-label="Saved conversations" className="compact-conversation-list"><ul className="conversation-list">
+            {directCatalog.map(conversation => <li key={conversation.id}><button type="button"
+              className={`conversation-list-item${directConversationId === conversation.id ? " selected" : ""}`}
+              aria-current={directConversationId === conversation.id ? "page" : undefined}
+              onClick={() => selectDirectConversation(conversation.id)}>{conversation.title}</button></li>)}
+            </ul>{!directCatalog.length && <p className="pn-note">Your chats will appear here.</p>}</section> : undefined}
+          />
+          : <p className="sidebar-conversation-note">Opening your projects…</p>}
+        <PanelResizeHandle label="Sidebar width" width={layout.sidebarWidth} min={224} max={400} onResize={width => layout.resize("sidebar", width)} />
       </aside>
-
       <div className="workspace-shell">
-        <header className="topbar">
-          <div className="breadcrumb">
-            <Folder size={14} />
-            <span>{snapshot?.project?.name ?? "Workspace"}</span>
-            <ChevronRight size={13} />
-            <strong>{titles[view]}</strong>
-          </div>
-          <div className="topbar-right">
-            <button className="icon-button" aria-label="Refresh workspace" title="Refresh workspace"
-              disabled={busy || loading} onClick={() => { void refresh(); }}>
-              <RefreshCw size={16} />
-            </button>
-            <span className="local-label">
-              <LockKeyhole size={12} />
-              Local-first
-            </span>
-            <Badge tone="neutral">{api.transport === "native" ? "Local workspace" : "Preview"}</Badge>
-          </div>
-        </header>
+
         <main ref={mainContent} id="main-content" className="main-content" tabIndex={-1}>
-          {!["conversation", "projects", "project-diff"].includes(view) && <div className="page-heading">
+          {folder.error && view !== "projects" && !projectPickerOpen && <div className="projects-alert" role="alert"><TriangleAlert size={16} aria-hidden /><p>{folder.error}</p></div>}
+          {!["conversation", "projects", "project-diff", "usage", "codex-demo"].includes(view) && <div className="page-heading">
             <div>
               <div className="eyebrow">{["projects", "connections", "skills"].includes(view) ? "YOUR WORKSPACE" : "PROJECT WORKSPACE"}</div>
               <h1>{titles[view]}</h1>
               <p>{({
                 tools: "Everything you need to inspect, configure and manage your work.",
+                usage: "Recorded activity and available usage for this project.",
                 projects: "Your code, conversations and project history, together.",
                 "project-diff": "Explore changed files and review the work in your project.",
                 context: "See the project knowledge available to each agent.",
@@ -493,11 +652,13 @@ export function App({ api, initialView = "conversation" }: { api: CoordinatorApi
                 "worker-turns": "Inspect prepared input, activity and execution controls.",
                 "managed-workspaces": "Manage the working directories used by agent tasks.",
                 capabilities: "Understand what is available in this build.",
+                "codex-demo": "Try a real task in a disposable sample project.",
+                "saved-work": "Earlier team conversations and their saved plans.",
               } as Partial<Record<View, string>>)[view]}</p>
             </div>
-            {view !== "tools" && <button className="button secondary page-tools-link" onClick={() => { setToolsOpen(false); setView("tools"); }}><Layers size={14} />All tools</button>}
+            {view !== "tools" && <button className="button secondary page-tools-link" onClick={() => setView("tools")}><Layers size={14} />All tools</button>}
           </div>}
-          {api.transport === "browser-preview" && view !== "conversation" && <div className="simulation-notice">
+          {api.transport === "browser-preview" && view !== "conversation" && view !== "usage" && <div className="simulation-notice">
             <Box size={15} /><p><strong>Browser preview</strong><span>Sample data stays in memory. No provider inference or repository changes. Native tools require the desktop app.</span></p>
           </div>}
 
@@ -527,14 +688,15 @@ export function App({ api, initialView = "conversation" }: { api: CoordinatorApi
             </div>
           )}
 
-          {api.transport === "native" && (loading || !snapshot) && (
-            <SigningSetup api={api} browser={false} />
-          )}
           {api.transport === "native" && !snapshot && startup?.phase !== "choice" && startup?.phase !== "maintenance" && (
             <button className="button" onClick={() => setStartupPoll(previous => previous + 1)}>Refresh startup status</button>
           )}
 
-          {api.transport === "native" && startup?.phase === "choice" ? (
+          {api.transport === "native" && startup?.phase === "choice" && automaticStartup !== "manual" ? (
+            <div className="loading-state" role="status"><RefreshCw className="spin" size={22} /><p>Opening your local workspace…</p>
+              <button className="button secondary" onClick={() => setStartupPoll(previous => previous + 1)}>Refresh startup status</button>
+            </div>
+          ) : api.transport === "native" && startup?.phase === "choice" ? (
             <section className="empty-panel" aria-labelledby="startup-choice-heading">
               <h2 id="startup-choice-heading" ref={startupHeading} tabIndex={-1}>Choose how to open CodeSwitchOS</h2>
               <p>Open the local workspace, or keep it closed for offline database and blob backup or recovery.</p>
@@ -585,13 +747,26 @@ export function App({ api, initialView = "conversation" }: { api: CoordinatorApi
               >
                 Retry startup
               </button>
+              {api.transport === "native" && <>
+                <button className="button secondary" onClick={() => setRecoveryRequested(requestRecoveryOnNextLaunch())}>Open recovery on next launch</button>
+                {recoveryRequested !== null && <p role="status">{recoveryRequested ? "Quit CodeSwitchOS and reopen it to use offline recovery." : "The recovery preference could not be saved."}</p>}
+              </>}
             </div>
           ) : (
             <>
-              {view === "tools" && <WorkspaceTools onNavigate={destination => { if (destination === "context") setContextTarget(null); setView(destination); }} />}
+              {view === "tools" && <><WorkspaceTools onNavigate={destination => { if (destination === "context") setContextTarget(null); setView(destination); }} />
+                {api.transport === "native" && <details className="advanced-tools-section startup-maintenance"><summary>Advanced startup and recovery</summary>
+                  <p>Keep the local database closed on the next launch to access offline backup and recovery.</p>
+                  <button className="button secondary" onClick={() => setRecoveryRequested(requestRecoveryOnNextLaunch())}>Open recovery on next launch</button>
+                  {recoveryRequested !== null && <p role="status">{recoveryRequested ? "Recovery is selected for the next launch. Quit CodeSwitchOS and reopen it when you are ready." : "The startup preference could not be saved."}</p>}
+                  <SigningSetup api={api} browser={false} />
+                </details>}
+              </>}
+              {view === "usage" && <UsageOverview api={api} snapshot={snapshot} />}
+              {view === "codex-demo" && <CodexDemo api={demoApi} onBack={() => setView("conversation")} />}
               {view === "skills" && <SkillsHub api={api} projectId={snapshot.project?.id ?? null} projectRevision={snapshot.revision} projectName={snapshot.project?.name ?? "No project selected"} />}
               {view === "projects" && <div className="project-catalog"><Projects
-                api={api} snapshot={snapshot} onSnapshot={acceptSnapshot} onOpened={() => setView("conversation")}
+                api={api} snapshot={snapshot} onSnapshot={acceptSnapshot} onOpened={finishProjectOpening}
               /></div>}
               {view === "plan" && (<>
                 <nav className="section-nav" aria-label="Plan review sections"><a href="#saved-plan">Saved plan</a><a href="#project-checks">Project checks</a></nav>
@@ -601,7 +776,7 @@ export function App({ api, initialView = "conversation" }: { api: CoordinatorApi
                   projectId={snapshot.project?.id ?? null}
                   projectRevision={snapshot.revision}
                   initialDraft={planDraft && planDraft.projectId === snapshot.project?.id ? planDraft : undefined}
-                  onOpenWorkspace={() => setView("conversation")}
+                  onOpenWorkspace={() => { setNewChat(false); setConversationVersion(value => value + 1); setView("saved-work"); }}
                 /></div>
                 <div id="project-checks" className="plan-checks-section"><ProjectChecks api={api} projectId={snapshot.project?.id ?? null} projectRevision={snapshot.revision} projectName={snapshot.project?.name ?? "No project selected"} /></div>
               </>)}
@@ -620,18 +795,48 @@ export function App({ api, initialView = "conversation" }: { api: CoordinatorApi
                 <IntegrationCandidates api={api} projectId={snapshot.project?.id ?? null} projectRevision={snapshot.revision} />
               </>}
               {view === "managed-workspaces" && <ManagedWorkspaces api={api} projectId={snapshot.project?.id ?? null} />}
-              {(view === "conversation" || conversationMounted) && snapshot.project && <div className="conversation-route" hidden={view !== "conversation"}><ConversationWorkspace
+              {(view === "conversation" || conversationMounted) && snapshot.project && <div className="conversation-route" hidden={view !== "conversation"}>
+                <IntegratedWorkspace layout={layout.editorLayout} codePercent={layout.codePercent}
+                  onLayout={layout.setEditorLayout} onResize={layout.setCodePercent}
+                  codeTools={<div className="code-tool-switcher" role="group" aria-label="File tools">
+                    <button type="button" aria-pressed={codeTool === "explorer"} onClick={() => setCodeTool(codeTool === "explorer" ? null : "explorer")}><Folder size={14} />Explorer</button>
+                    <button type="button" aria-pressed={codeTool === "search"} onClick={() => setCodeTool(codeTool === "search" ? null : "search")}><Search size={14} />Search</button>
+                  </div>}
+                  code={<div className={`code-workspace-content ${codeTool ? "with-file-tools" : ""}`}>
+                    <aside className="code-file-tools" aria-label="Editor files" hidden={!codeTool}>
+                      <div hidden={codeTool !== "explorer"}><IdeExplorer workspace={ideWorkspace} active={codeTool === "explorer" && layout.editorLayout !== "chat" && view === "conversation"} /></div>
+                      <div hidden={codeTool !== "search"}><IdeSearch workspace={ideWorkspace} /></div>
+                    </aside>
+                    <IdeWorkbench workspace={ideWorkspace} visible={view === "conversation" && layout.editorLayout !== "chat"} />
+                  </div>}
+                  conversation={<DirectConversation
+                    api={chatApi} project={snapshot.project} conversationId={directConversationId} active={view === "conversation" && layout.editorLayout !== "code"}
+                    preferredWorkingCopyId={reviewCopy?.projectId === snapshot.project.id ? reviewCopy.copyId
+                      : ideWorkspace.workingCopy?.projectId === snapshot.project.id ? ideWorkspace.workingCopy.workingCopyId : undefined}
+                    onConversationCreated={acceptCreatedConversation} onCatalog={acceptDirectCatalog}
+                    onChooseWorkingCopy={() => openActivity("source-control")}
+                    onOpenFile={(path, line) => void openConversationFile(path, line)}
+                    onChooseProject={() => navigateWorkbench("projects")} onChanges={copyId=>{if(directProjectId)setReviewCopy({projectId:directProjectId,copyId:copyId??"original"});openActivity("source-control");}}
+                    beforeSend={async()=>{if(!directProjectId)return false;if(!ideWorkspace.dirtyCountForProject(directProjectId))return true;return new Promise<boolean>(resolve=>setSnapshotChoice({projectId:directProjectId,resolve}));}}
+                    />} />
+              </div>}
+              {view === "saved-work" && snapshot.project && <div className="conversation-route"><ConversationWorkspace
                 key={`${snapshot.project.id}:${conversationVersion}`}
-                api={api} snapshot={snapshot} busy={busy} active={view === "conversation"} onAction={perform} onNavigate={setView}
+                api={api} snapshot={snapshot} busy={busy} newChat={newChat} active onAction={perform} onNavigate={navigateWorkbench}
+                onOpenAgents={() => openActivity("agents")}
+                onRefresh={() => void refresh()}
+                onReturnToConversation={() => setNewChat(false)}
                 onDraftPlan={draft => {
                   setPlanDraft({ ...draft, id: crypto.randomUUID(), projectId: snapshot.project!.id });
                   setView("plan");
                 }}
-                onOpenContext={target => { setContextTarget(target); setView("context"); }}
+                onOpenContext={target => { setContextTarget(target); openActivity("context"); }}
               /></div>}
               {(view === "workspace" || (view === "conversation" && !snapshot.project)) && (
                 <>
-                  {!snapshot.project ? (
+                  {!snapshot.project && (api.transport === "native" || (view === "conversation" && !showProjectSetup)) ? <EmptyConversation actionLabel={api.transport === "native" ? "Open folder" : "Choose project"} choosing={folder.choosing} onChooseProject={() => {
+                    if (api.transport === "native") void folder.openFolder(); else setShowProjectSetup(true);
+                  }} /> : !snapshot.project ? (
                     <Onboarding
                       busy={busy}
                       native={api.transport === "native"}
@@ -949,25 +1154,65 @@ export function App({ api, initialView = "conversation" }: { api: CoordinatorApi
             </>
           )}
         </main>
-        <footer className="statusbar">
-          <span>
-            <span className="status-dot working" />
-            {busy
-              ? "Updating workspace…"
-              : snapshot
-                ? "Coordinator ready"
-                : "Coordinator unavailable"}
-          </span>
-          <span>
-            {snapshot ? `Revision ${snapshot.revision}` : "No state loaded"}
-            <span className="status-separator">·</span>
-            {snapshot?.storage === "encrypted"
-              ? "Encrypted local persistence"
-              : "No persistent browser storage"}
-
-          </span>
-        </footer>
       </div>
+      {layout.selected && view === "conversation" && <button className="codex-tool-backdrop" aria-label="Close tool drawer" onClick={closeTool} />}
+      <aside className="codex-tool-pane" aria-label="Workspace tool" hidden={!layout.selected || view !== "conversation"}
+        onKeyDown={event => { if (event.key === "Escape") closeTool(); }}>
+        <header className="workbench-sidebar-heading"><strong>{layout.selected ? activityTitles[layout.selected] : "Workspace"}</strong>
+          <button className="icon-button" aria-label="Close tool panel" title="Close tool panel" onClick={closeTool}><X size={15} /></button></header>
+        {visitedActivities.includes("source-control") && <div className="workbench-tool-panel" hidden={layout.selected !== "source-control"}>
+          <div hidden={!!scmDiff}><SourceControl api={api} projectId={snapshot?.project?.id ?? null} projectRevision={snapshot?.revision ?? 0}
+            preferredWorkingCopyId={reviewCopy?.projectId===snapshot?.project?.id?reviewCopy?.copyId:undefined}
+            onWorkingCopyChange={copyId=>{if(snapshot?.project)setReviewCopy({projectId:snapshot.project.id,copyId});}}
+            active={layout.selected === "source-control" && view === "conversation"} onDiff={acceptScmDiff} onStatus={acceptScmStatus} /></div>
+          {scmDiff && <section ref={reviewPanel} aria-label="Source Control file review" onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); closeScmDiff(); } }}><SourceControlDiff diff={scmDiff} onClose={closeScmDiff} /></section>}
+        </div>}
+        {snapshot && visitedActivities.some(activity => activity === "agents" || activity === "context") && <div className="workbench-tool-panel workbench-context-panel" hidden={layout.selected !== "agents" && layout.selected !== "context"}>
+          {!["saved-work", "workspace", "plan", "context"].includes(view) ? <DevelopmentPanel
+              projectId={snapshot.project?.id ?? ""} mode={layout.selected === "context" ? "context" : "tasks"}
+              onOpenConversation={selectDirectConversation}
+              native={api.transport === "native" && !!snapshot.project} active={layout.selected === "agents" || layout.selected === "context"}
+              onUseContext={note => {
+                if (!directProjectId || note.projectId !== directProjectId) return;
+                const owner = directChatOwner(chatApi, { projectId: directProjectId, conversationId: directConversationId });
+                const draft = [owner.snapshot().draft, note.text].filter(Boolean).join("\n\n");
+                if (directChatPromptTooLong(draft)) { setError("This note would make the message too long. Shorten the draft before adding it."); return; }
+                owner.setDraft(draft); setView("conversation");
+                if (layout.editorLayout === "code") layout.setEditorLayout("split");
+                if (window.innerWidth < 1100) layout.select(null);
+              }} /> : newChat ? <p className="workbench-panel-note">This new conversation has no agents or shared updates yet.</p>
+            : api.transport === "native" ? <><NativeTeamWorkspace api={api} projectId={snapshot.project?.id ?? null} projectRevision={snapshot.revision}
+                mode={layout.selected === "context" ? "context" : "workspace"} target={contextTarget}
+                onNavigate={setView} onOpenContext={target => { setContextTarget(target); openActivity("context"); }} />
+                {layout.selected === "context" && <ImportedHistoryContext api={api} snapshot={snapshot} />}</>
+            : layout.selected === "context" ? <ContextPreview api={api} snapshot={snapshot} />
+              : <section aria-label="Conversation agents" className="workbench-agent-list">
+                <p className="workbench-panel-note">{snapshot.team ? "Preview agents · no model calls" : "No agents are assigned to this conversation yet."}</p>
+                {snapshot.team && [snapshot.team.supervisor, ...snapshot.team.workers].map(agent => <article key={agent.id}>
+                  <h3>{agent.name}</h3><span>{providerName(agent.provider)} · {agent.status}</span><p>{agent.currentTask}</p>
+                </article>)}
+              </section>}
+        </div>}
+        {visitedActivities.includes("connections") && snapshot && <div className="workbench-tool-panel workbench-connections-panel" hidden={layout.selected !== "connections"}>
+          <Connections api={api} readiness={readiness} error={readinessError} onRefresh={() => void refreshReadiness()} browser={api.transport === "browser-preview"} />
+        </div>}
+        {visitedActivities.includes("extensions") && <div className="workbench-tool-panel" hidden={layout.selected !== "extensions"}><ExtensionsPanel native={api.transport === "native"} workspace={ideWorkspace} /></div>}
+        {layout.selected === "settings" && <section className="workbench-tool-panel workbench-settings" aria-label="Workbench settings">
+          <AppearanceSettings nativeError={nativeAppearanceError} />
+          <h3>Workspace</h3><p>Choose a tool without losing your conversation draft.</p>
+          <button className="nav-item" onClick={() => openAppPage("usage")}><BarChart3 size={16} />Usage</button>
+          <button className="nav-item" onClick={() => openAppPage("skills")}><BookOpen size={16} />Skills Hub</button>
+          <button className="nav-item" onClick={() => openAppPage("tools")}><Layers size={16} />Workspace tools</button>
+          {api.transport === "native" && <button className="nav-item" onClick={openCodexDemo}><Play size={16} />Codex demo</button>}
+          <details><summary>Advanced</summary><button className="nav-item" onClick={() => openAppPage("saved-work")}><BookOpen size={16} />Saved team history</button></details>
+          <h3>Layout</h3><p>Drag panel edges or focus an edge and use the arrow keys to resize. Layout is saved on this device.</p>
+          <button className="button secondary" onClick={layout.reset}>Reset panel layout</button>
+        </section>}
+        <PanelResizeHandle label="Tool panel width" width={layout.reviewWidth} min={300} max={680} reverse onResize={width => layout.resize("review", width)} />
+      </aside>
+      {projectPickerOpen && snapshot && <ProjectPicker api={api} snapshot={snapshot} onSnapshot={acceptSnapshot}
+        onOpened={finishProjectOpening} onClose={() => setProjectPickerOpen(false)}
+        onManage={() => { setProjectPickerOpen(false); setView("projects"); }} />}
     </div>
   );
 }

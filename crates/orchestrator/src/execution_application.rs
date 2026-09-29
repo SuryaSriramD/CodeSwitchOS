@@ -327,6 +327,8 @@ pub(crate) fn reserve(
         || !hex_digest(&r.manifest_digest)
         || !hex_digest(&r.immutable_digest)
         || next.application_runs.len() >= MAX_RUNS
+        || next.scm_runs.contains_key(&r.id)
+        || next.direct_chat_runs.contains_key(&r.id)
         || next.runs.contains_key(&r.id)
         || next.supervisor_runs.contains_key(&r.id)
         || next.check_runs.contains_key(&r.id)
@@ -338,6 +340,7 @@ pub(crate) fn reserve(
     }
     ensure_dispatch_unused(&next, r.dispatch_id)?;
     r.scope.verify()?;
+    scm::check_git_alias(&next, &r.scope)?;
     for lease in next.unreleased_writer_leases() {
         lease.scope.verify()?;
         if r.scope.overlaps(&lease.scope) {

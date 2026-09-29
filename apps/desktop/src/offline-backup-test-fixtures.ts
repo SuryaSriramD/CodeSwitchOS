@@ -21,6 +21,8 @@ export function fixture() {
     const retained = new Map<string, NonNullable<OfflineStatus["operation"]>>();
     const api: CoordinatorApi & OfflineBackupApi = {
         ...createDemoApi(), transport: "native",
+        startOfflineRecoveryOperation: vi.fn(async request => ({ requestId: request.requestId, operation: request.operation, phase: "succeeded" as const, message: "Synthetic recovery complete" })),
+        getOfflineRecoveryStatus: vi.fn(async request => ({ requestId: request.requestId, operation: request.operation, phase: "succeeded" as const, message: "Synthetic recovery complete" })),
         getStartupStatus: vi.fn(async () => structuredClone(startup)),
         retryStartup: vi.fn(async () => ({ phase: "ready" as const, attempt: 1, error: null, maintenanceId: null, maintenanceBusy: false })),
         enterOfflineBackup: vi.fn(async () => { startup = maintenance(); return startup; }),

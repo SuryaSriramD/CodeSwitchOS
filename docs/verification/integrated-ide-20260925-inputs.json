@@ -1,0 +1,21 @@
+{
+  "description": "Integrated workbench source snapshot; does not assert full-repository qualification",
+  "sha256": {
+    "apps/desktop/src/App.tsx": "831640276ab42ae4d7d9b7429bb92de0d2b6b5380cf8c199490d58c40096f52d",
+    "apps/desktop/src/IntegratedWorkspace.tsx": "9272521db6f1c1f1251456abfe6dc030ec9ec398f8e57dfc73a5cd9af83a6b7c",
+    "apps/desktop/src/UnsavedEditorGuard.tsx": "e3ea9a5c87948fabb66e6343d5424591f613ce90788903317cd175b441e5e891",
+    "apps/desktop/src/features/ide/workspace.ts": "5179f502d0357c5adb63cbda6001023c186ef79d931e738dee5216d3ae8f0ca4",
+    "apps/desktop/src/features/ide/MonacoEditor.tsx": "483a0ae77a9c09cbbfafc0eada4a5e7f2aa317ff4ec03dd143f316238b233056",
+    "apps/desktop/src/features/development/DevelopmentPanel.tsx": "6cae9c90d19fec50efa213d16f79c369ef7b50886b9d113d62e565b0b28f145d",
+    "apps/desktop/src-tauri/src/ide_workspace.rs": "ec5abdb47d167446e23acec7e1eb5b4c69fabb87d31f5b12e2995d53f9f368b7",
+    "apps/desktop/src-tauri/src/editor_lifecycle.rs": "dd92dc08923d252e4dcf4d07cf46d4fecc5bf415a42dc9cc739be8cf8c89345b",
+    "apps/desktop/src-tauri/src/development.rs": "71457cb63024039e01a8f6d9e392aba125d189c7bd5fc348790a0051957d7417",
+    "apps/desktop/src-tauri/capabilities/main.json": "708717c74b37ade37d7af596635f416c4bfbd07a8c3bf0119e1aed642ecca806"
+  },
+  "installed": {
+    "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS.app",
+    "binarySha256": "a68f474460cc742926499a320e6ec0f1d13c50741f3a6c70323d0025099ba049",
+    "runnerSha256": "553de123b3a7cd5877ff853d2d547ff0df9281e3cd9fdf3f17971538420a894b",
+    "strictSignatureVerified": true
+  }
+}

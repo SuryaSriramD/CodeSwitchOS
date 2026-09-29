@@ -442,6 +442,7 @@ mod tests {
             _inbox_owner: None,
             application_directory: directory.path().to_owned(),
             workspace_root: directory.path().join("workspaces"),
+            _selected_store_lock: None,
             _application_lock: lock,
         };
         startup.start(|| Ok(runtime)).unwrap();

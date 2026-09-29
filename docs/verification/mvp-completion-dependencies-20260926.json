@@ -1,0 +1,230 @@
+{
+  "desktopVersion": "0.1.0",
+  "packages": {
+    "@codeswitchos/shared": {
+      "declared": "workspace:*",
+      "installed": "0.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-api": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-configuration-service-override": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-css-default-extension": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-css-language-features-default-extension": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-editor-service-override": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-extensions-service-override": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-files-service-override": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-html-default-extension": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-html-language-features-default-extension": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-json-default-extension": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-json-language-features-default-extension": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-languages-service-override": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-model-service-override": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-notifications-service-override": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-output-service-override": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-rust-default-extension": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-textmate-service-override": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-theme-defaults-default-extension": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-theme-service-override": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@codingame/monaco-vscode-typescript-basics-default-extension": {
+      "declared": "37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "@tauri-apps/api": {
+      "declared": "^2.10.1",
+      "installed": "2.11.1",
+      "group": "dependencies"
+    },
+    "@xterm/addon-fit": {
+      "declared": "^0.11.0",
+      "installed": "0.11.0",
+      "group": "dependencies"
+    },
+    "@xterm/xterm": {
+      "declared": "^6.0.0",
+      "installed": "6.0.0",
+      "group": "dependencies"
+    },
+    "lucide-react": {
+      "declared": "^0.577.0",
+      "installed": "0.577.0",
+      "group": "dependencies"
+    },
+    "monaco-editor": {
+      "declared": "npm:@codingame/monaco-vscode-editor-api@37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "react": {
+      "declared": "^19.2.4",
+      "installed": "19.3.0",
+      "group": "dependencies"
+    },
+    "react-dom": {
+      "declared": "^19.2.4",
+      "installed": "19.3.0",
+      "group": "dependencies"
+    },
+    "typescript": {
+      "declared": "^5.9.3",
+      "installed": "5.9.3",
+      "group": "dependencies"
+    },
+    "vscode": {
+      "declared": "npm:@codingame/monaco-vscode-extension-api@37.1.0",
+      "installed": "37.1.0",
+      "group": "dependencies"
+    },
+    "vscode-oniguruma": {
+      "declared": "2.0.1",
+      "installed": "2.0.1",
+      "group": "dependencies"
+    },
+    "vscode-textmate": {
+      "declared": "9.3.2",
+      "installed": "9.3.2",
+      "group": "dependencies"
+    },
+    "@tauri-apps/cli": {
+      "declared": "^2.10.1",
+      "installed": "2.11.4",
+      "group": "devDependencies"
+    },
+    "@testing-library/jest-dom": {
+      "declared": "^6.9.1",
+      "installed": "6.10.0",
+      "group": "devDependencies"
+    },
+    "@testing-library/react": {
+      "declared": "^16.3.2",
+      "installed": "16.3.3",
+      "group": "devDependencies"
+    },
+    "@testing-library/user-event": {
+      "declared": "^14.6.1",
+      "installed": "14.6.7",
+      "group": "devDependencies"
+    },
+    "@types/node": {
+      "declared": "^25.5.0",
+      "installed": "25.9.6",
+      "group": "devDependencies"
+    },
+    "@types/react": {
+      "declared": "^19.2.14",
+      "installed": "19.3.0",
+      "group": "devDependencies"
+    },
+    "@types/react-dom": {
+      "declared": "^19.2.3",
+      "installed": "19.3.0",
+      "group": "devDependencies"
+    },
+    "@vitejs/plugin-react": {
+      "declared": "^6.0.1",
+      "installed": "6.1.1",
+      "group": "devDependencies"
+    },
+    "jsdom": {
+      "declared": "^28.1.0",
+      "installed": "28.1.0",
+      "group": "devDependencies"
+    },
+    "vite": {
+      "declared": "^8.0.0",
+      "installed": "8.3.0",
+      "group": "devDependencies"
+    },
+    "vitest": {
+      "declared": "^4.1.0",
+      "installed": "4.1.11",
+      "group": "devDependencies"
+    }
+  },
+  "pnpmLockSha256": "54c37d09a6d383a392dfce6687dd7eb76076a20d8ae0684afd1cf3d40e12480a",
+  "cargoLockSha256": "200316d642b8552b375efe86124ff5d636b589b6b3c5a2e182b301b972ea9c3b",
+  "bundledTools": {
+    "typescript": "5.9.3",
+    "jsDebug": "1.140.0"
+  },
+  "extensions": {
+    "esbenp.prettier-vscode": "12.4.0",
+    "redhat.vscode-yaml": "1.24.0"
+  }
+}

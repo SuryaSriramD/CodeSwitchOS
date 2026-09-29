@@ -1,0 +1,30 @@
+[
+  {
+    "name": "ModelPicker, DirectConversation, AppDirectChat and AppWorkbench: 56 tests",
+    "status": "passed"
+  },
+  {
+    "name": "TypeScript typecheck",
+    "status": "passed"
+  },
+  {
+    "name": "Eight model/effort/discovery/Claude browser scenarios at 1400x900 and 900x640",
+    "status": "passed"
+  },
+  {
+    "name": "Two browser journeys: keyboard/focus, narrow Split geometry, retained exact synthetic settings and running controls",
+    "status": "passed"
+  },
+  {
+    "name": "Signed build and strict signature verification",
+    "status": "passed"
+  },
+  {
+    "name": "Installed real model catalogue, selection, preserved preferences and focus/dismissal",
+    "status": "passed"
+  },
+  {
+    "name": "Live Codex or Claude coding turn on this visual-only update",
+    "status": "not-run"
+  }
+]

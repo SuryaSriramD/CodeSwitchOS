@@ -25,6 +25,9 @@ if (process.platform === 'darwin' && !environment.MACOSX_DEPLOYMENT_TARGET) {
 // Resolve once so staging and Tauri's nested Cargo invocation share one target directory.
 if (environment.CARGO_TARGET_DIR) environment.CARGO_TARGET_DIR = resolve(environment.CARGO_TARGET_DIR);
 try {
+  if (command === 'tauri' && ['dev', 'build'].some(action => args.includes(action))) {
+    await import('./prepare-ide-services.mjs');
+  }
   await prepareRunner({ command, args, root: fileURLToPath(new URL('../', import.meta.url)), cwd: process.cwd(), environment });
 } catch (error) {
   process.stderr.write(`Private runner preparation failed: ${error.message}\n`);

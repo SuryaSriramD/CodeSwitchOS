@@ -1,0 +1,1 @@
+{"scopeName":"source.codeswitch-demo","patterns":[{"name":"keyword.control.csdemo","match":"\\b(hello|world)\\b"},{"name":"invalid.illegal.csdemo","match":"\\bERROR\\b"}]}

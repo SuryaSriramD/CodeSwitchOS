@@ -34,23 +34,36 @@ use codeswitch_orchestrator::{
     Actor, AppSnapshot, Command, EvidenceEvent, Operation, Provider,
 };
 use codeswitch_providers::{ConnectionObservation, ProviderKind};
-use codeswitch_storage::{app_key, BlobStore, Store};
+use codeswitch_storage::{BlobStore, Store};
 use fs2::FileExt;
 use serde::Serialize;
 use std::sync::{atomic::AtomicBool, Arc, Mutex};
-use tauri::{Manager, State};
-use zeroize::Zeroizing;
+use tauri::{Emitter, Manager, State};
 
 mod conversations;
+mod application_profile;
+mod codex_demo;
+mod direct_chat;
+mod ide_workspace;
+mod development;
+mod git_workspaces;
+mod editor_recovery;
+mod extensions;
+mod peer_integration;
+mod editor_lifecycle;
 mod experiment_broker;
 mod experiment_controls;
 mod integration_candidates;
 mod learning_hub;
 mod native_export_save;
 mod offline_backup;
+mod offline_recovery;
+mod learning_evaluation;
 mod project_diff;
+mod source_control;
 mod project_history;
 mod projects;
+mod projects_folder;
 mod provider_history;
 mod signing_setup;
 mod skills_hub;
@@ -204,6 +217,7 @@ struct DesktopRuntime {
     _inbox_owner: Option<InboxIngestionOwner>,
     application_directory: std::path::PathBuf,
     workspace_root: std::path::PathBuf,
+    _selected_store_lock: Option<std::fs::File>,
     _application_lock: std::fs::File,
 }
 
@@ -952,10 +966,8 @@ fn open_service(
     recovery: Arc<RecoveryJob>,
     ingestion: InboxIngestion,
 ) -> Result<DesktopRuntime, String> {
-    let directory = app
-        .path()
-        .app_data_dir()
-        .map_err(|error| error.to_string())?;
+    let ownership_directory = application_profile::ownership_directory(app)?;
+    let directory = ownership_directory.clone();
     std::fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
     #[cfg(unix)]
     {
@@ -975,18 +987,22 @@ fn open_service(
         "CodeSwitchOS is already using this application store. Close the other instance first."
             .to_string()
     })?;
+    // Hold the base lock before resolving the authenticated active-store pointer.
+    // All detached jobs clone this lock, so recovery cannot swap stores beneath them.
+    let key = application_profile::key(app,may_create_application_key(&directory)?)
+        .map_err(|error| format!("Encrypted storage could not unlock: {error}"))?;
+    let directory = application_profile::resolve_directory(&ownership_directory, &key)?;
+    let selected_store_lock = if directory != ownership_directory {
+        let lock = std::fs::OpenOptions::new().create(true).truncate(false).read(true).write(true)
+            .open(directory.join("application.lock")).map_err(|e| e.to_string())?;
+        lock.try_lock_exclusive().map_err(|_| "The selected restored store is in use by another process.")?;
+        Some(lock)
+    } else { None };
     let database = directory.join("projects.db");
-    let key = Zeroizing::new(
-        app_key(
-            "dev.codeswitchos.desktop",
-            "database-v1",
-            may_create_application_key(&directory)?,
-        )
-        .map_err(|error| format!("Encrypted storage could not unlock: {error}"))?,
-    );
-    let service = Store::open(&database, &key)
-        .map(CoordinatorService::new)
+    let store = Store::open(&database, &key)
         .map_err(|error| format!("Encrypted storage could not open: {error}"))?;
+    let service = CoordinatorService::new_for_application(store, directory.join("workspaces"))
+        .map_err(|error| format!("Application working-copy binding could not open: {error}"))?;
     // BlobStore derives a distinct key; neither key leaves the core. Open it
     // while the same application lock and database key are still held.
     let blobs = BlobStore::open(directory.join("blobs"), &key)
@@ -1021,6 +1037,7 @@ fn open_service(
         _inbox_owner: Some(inbox_owner),
         application_directory: directory.clone(),
         workspace_root: directory.join("workspaces"),
+        _selected_store_lock: selected_store_lock,
         _application_lock: application_lock,
     })
 }
@@ -1028,7 +1045,7 @@ fn open_service(
 fn may_create_application_key(directory: &std::path::Path) -> Result<bool, String> {
     // Existing encrypted blobs are storage too. A missing database must not
     // permit a replacement key that would strand a surviving capture archive.
-    for name in ["projects.db", "blobs"] {
+    for name in ["projects.db", "blobs", "active-store.enc", "restored-stores"] {
         match std::fs::symlink_metadata(directory.join(name)) {
             Ok(_) => return Ok(false),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
@@ -1045,11 +1062,36 @@ fn may_create_application_key(directory: &std::path::Path) -> Result<bool, Strin
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let mut context = tauri::generate_context!();
+    let recovery_launch = application_profile::configure_launch(context.config_mut(), std::env::args())
+        .expect("CodeSwitchOS launch options are invalid");
+    // The extension host has its own local-only CSP. Its trusted bootstrap may
+    // evaluate pinned browser entries in workers; the application document may not.
+    let main_window = context.config().app.windows.first().cloned().expect("Main window configuration missing");
+    context.config_mut().app.windows[0].create = false;
     tauri::Builder::default()
-        .setup(|app| {
-            let startup = Arc::new(Startup::new());
+        .setup(move |app| {
+            tauri::WebviewWindowBuilder::from_config(app, &main_window)?
+                .on_web_resource_request(|request, response| {
+                    if request.uri().path() == "/editor-extension-host.html" {
+                        *response.body_mut() = std::borrow::Cow::Borrowed(include_bytes!("../../public/editor-extension-host.html"));
+                        response.headers_mut().insert("Content-Security-Policy", tauri::http::HeaderValue::from_static(include_str!("../../public/editor-extension-host.csp")));
+                        response.headers_mut().insert("Content-Type", tauri::http::HeaderValue::from_static("text/html; charset=utf-8"));
+                    }
+                }).build()?;
+            if let Some(profile)=application_profile::name().map_err(std::io::Error::other)? {
+                if let Some(window)=app.get_webview_window("main") {window.set_title(&format!("CodeSwitchOS — Verification ({profile})"))?;}
+            }
+            let startup = application_profile::startup_for_launch(recovery_launch)
+                .map_err(std::io::Error::other)?;
             let recovery = RecoveryJob::new();
             let ingestion = InboxIngestion::new();
+            app.manage(Arc::new(codex_demo::DemoBroker::default()));
+            app.manage(Arc::new(direct_chat::DirectChatBroker::default()));
+            app.manage(Arc::new(direct_chat::ClaudeLoginBroker::default()));
+            app.manage(Arc::new(ide_workspace::IdeWorkspaceBroker::default()));
+            app.manage(Arc::new(ide_workspace::IdeServiceBroker::default()));
+            app.manage(editor_lifecycle::EditorLifecycle::default());
             app.manage(DesktopState {
                 offline_backup: Arc::new(offline_backup::OfflineBackupBroker::default()),
                 history: Arc::new(project_history::HistoryBroker::default()),
@@ -1074,6 +1116,68 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            editor_lifecycle::register_editor_lifecycle,
+            editor_lifecycle::set_editor_dirty,
+            editor_lifecycle::confirm_editor_exit,
+            ide_workspace::ide_resolve_working_copy,
+            ide_workspace::ide_list_directory,
+            ide_workspace::ide_read_file,
+            ide_workspace::ide_save_file,
+            ide_workspace::ide_change_entry,
+            ide_workspace::ide_watch_start,
+            ide_workspace::ide_watch_read,
+            ide_workspace::ide_watch_stop,
+            editor_recovery::editor_recovery_open,
+            editor_recovery::editor_recovery_checkpoint,
+            git_workspaces::get_git_history,
+            git_workspaces::get_git_commit_files,
+            git_workspaces::get_git_commit_diff,
+            git_workspaces::get_git_worktree_records,
+            ide_workspace::ide_search,
+            ide_workspace::ide_git_history,
+            ide_workspace::ide_worktrees,
+            ide_workspace::ide_terminal_start,
+            ide_workspace::ide_terminal_read,
+            ide_workspace::ide_terminal_write,
+            ide_workspace::ide_terminal_resize,
+            ide_workspace::ide_terminal_stop,
+            ide_workspace::ide_service_start,
+            ide_workspace::ide_service_request,
+            ide_workspace::ide_service_stop,
+            peer_integration::get_peer_integrations,
+            peer_integration::prepare_peer_integration,
+            peer_integration::get_peer_integration_file,
+            peer_integration::apply_peer_integration,
+            development::get_development_graph,
+            development::update_development_graph,
+            development::get_development_context,
+            development::get_project_activity,
+            development::set_project_concurrency,
+            direct_chat::get_direct_chat_status,
+            direct_chat::auth::start_claude_login,
+            direct_chat::auth::get_claude_login_status,
+            direct_chat::auth::cancel_claude_login,
+            direct_chat::auth::open_claude_login_browser,
+            direct_chat::auth::submit_claude_login_code,
+            direct_chat::get_direct_chat_models,
+            direct_chat::get_direct_chat_catalogue,
+            direct_chat::send_direct_chat_message,
+            direct_chat::stop_direct_chat_turn,
+            direct_chat::reply_direct_chat_request,
+            codex_demo::get_codex_demo_status,
+            codex_demo::start_codex_demo,
+            codex_demo::stop_codex_demo,
+            learning_evaluation::prepare_learning_evaluation,
+            learning_evaluation::get_learning_evaluations,
+            learning_evaluation::run_learning_evaluation,
+            learning_evaluation::stop_learning_evaluation,
+            learning_evaluation::run_learning_evaluation_checks,
+            learning_evaluation::promote_learning_evaluation,
+            learning_evaluation::rollback_learning_evaluation,
+            offline_recovery::start_offline_recovery_operation,
+            offline_recovery::get_offline_recovery_status,
+            offline_recovery::list_restored_directory,
+            offline_recovery::read_restored_file,
             offline_backup::enter_offline_backup,
             offline_backup::leave_offline_backup,
             offline_backup::start_offline_backup_operation,
@@ -1161,10 +1265,27 @@ pub fn run() {
             conversations::get_conversation_catalog,
             conversations::change_conversation,
             conversations::get_conversation_receipt,
+            projects_folder::choose_local_project_folder,
             projects::get_project_catalog,
             projects::open_local_project,
             projects::get_project_open_receipt,
             projects::get_project_evidence,
+            source_control::get_source_control_status,
+            extensions::inspect_local_extension,
+            extensions::install_local_extension,
+            extensions::list_local_extensions,
+            extensions::change_local_extension,
+            extensions::get_extension_runtime,
+            extensions::read_extension_asset,
+            extensions::choose_local_extension,
+            direct_chat::preview_direct_chat_continuation,
+            direct_chat::create_direct_chat_continuation,
+            direct_chat::get_direct_chat_skills,
+            peer_integration::run_peer_integration_checks,
+            peer_integration::stop_peer_integration_checks,
+            source_control::get_source_control_diff,
+            source_control::start_source_control_operation,
+            source_control::get_source_control_operation,
             project_diff::get_project_diff,
             project_diff::get_project_file_diff,
             get_snapshot,
@@ -1244,10 +1365,23 @@ pub fn run() {
             connect_provider,
             disconnect_provider
         ])
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("CodeSwitchOS could not start its desktop runtime")
         .run(|app, event| {
+            if let tauri::RunEvent::ExitRequested { api, .. } = &event {
+                if app.state::<editor_lifecycle::EditorLifecycle>().should_prevent_exit() {
+                    api.prevent_exit();
+                    let _ = app.emit("codeswitch-editor-close-requested", ());
+                }
+            }
             if matches!(event, tauri::RunEvent::Exit) {
+                app.state::<Arc<codex_demo::DemoBroker>>().shutdown();
+                app.state::<Arc<direct_chat::DirectChatBroker>>().shutdown();
+                app.state::<Arc<direct_chat::ClaudeLoginBroker>>().shutdown();
+                learning_evaluation::stop_all_learning_checks();
+                peer_integration::stop_all_checks();
+                app.state::<Arc<ide_workspace::IdeWorkspaceBroker>>().shutdown();
+                app.state::<Arc<ide_workspace::IdeServiceBroker>>().shutdown();
                 app.state::<DesktopState>().experiment.shutdown();
                 app.state::<DesktopState>().candidates.shutdown();
                 app.state::<DesktopState>().worker_tool_scope.shutdown();

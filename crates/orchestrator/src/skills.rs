@@ -20,6 +20,9 @@ mod bundle;
 mod directory;
 #[path = "skills_inspection.rs"]
 mod inspection;
+#[path = "skills_conversation.rs"]
+mod conversation;
+pub use conversation::ConversationSkill;
 #[path = "skills_ledger.rs"]
 mod ledger;
 #[cfg(unix)]

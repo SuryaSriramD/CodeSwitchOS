@@ -1,0 +1,565 @@
+use super::*;
+use codeswitch_orchestrator::{Actor, Command, Operation};
+use codeswitch_storage::Store;
+use std::os::unix::fs::{symlink, PermissionsExt};
+
+pub(super) struct Fixture {
+    _dir: tempfile::TempDir,
+    pub(super) root: PathBuf,
+    pub(super) backend: Backend,
+    pub(super) scope: Scope,
+}
+impl Fixture {
+    pub(super) fn new() -> Self {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("project");
+        std::fs::create_dir(&root).unwrap();
+        let root = root.canonicalize().unwrap();
+        let service = Arc::new(CoordinatorService::new(
+            Store::open(dir.path().join("state.db"), &[71; 32]).unwrap(),
+        ));
+        let session = Arc::new(service.begin_execution_lifecycle().unwrap());
+        let state = service
+            .execute(Command {
+                command_id: Uuid::new_v4().to_string(),
+                expected_revision: 0,
+                actor: Actor::User,
+                operation: Operation::CreateProject {
+                    name: "In-app IDE fixture".into(),
+                    root_path: root.to_string_lossy().into_owned(),
+                },
+            })
+            .unwrap();
+        let scope = Scope {
+            expected_project_id: state.project.unwrap().id.parse().unwrap(),
+            expected_project_revision: state.revision,
+            working_copy: None,
+        };
+        let lock = File::create(dir.path().join("application.lock")).unwrap();
+        Self {
+            _dir: dir,
+            root,
+            backend: Backend {
+                service,
+                session,
+                _lock: lock,
+            },
+            scope,
+        }
+    }
+    pub(super) fn backend(&self) -> Backend {
+        Backend {
+            service: Arc::clone(&self.backend.service),
+            session: Arc::clone(&self.backend.session),
+            _lock: self.backend._lock.try_clone().unwrap(),
+        }
+    }
+}
+
+#[test]
+fn file_save_detects_external_changes_preserves_permissions_and_does_not_follow_symlinks() {
+    let f = Fixture::new();
+    let path = f.root.join("file.ts");
+    std::fs::write(&path, "const old = 1;\n").unwrap();
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let original = read_file(&f.root, f.scope.expected_project_id, "file.ts".into()).unwrap();
+    std::fs::write(&path, "external change\n").unwrap();
+    let request = SaveRequest {
+        scope: f.scope.clone(),
+        path: "file.ts".into(),
+        content: "new draft\n".into(),
+        expected_version: original.version,
+    };
+    assert!(save_file(&f.root, request)
+        .unwrap_err()
+        .contains("changed on disk"));
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "external change\n");
+    let current = read_file(&f.root, f.scope.expected_project_id, "file.ts".into()).unwrap();
+    let result = save_file(
+        &f.root,
+        SaveRequest {
+            scope: f.scope.clone(),
+            path: "file.ts".into(),
+            content: "new draft\n".into(),
+            expected_version: current.version,
+        },
+    )
+    .unwrap();
+    assert_eq!(result.content, "new draft\n");
+    assert_eq!(std::fs::metadata(&path).unwrap().mode() & 0o777, 0o755);
+    let outside = f._dir.path().join("outside");
+    std::fs::write(&outside, "private").unwrap();
+    symlink(&outside, f.root.join("link")).unwrap();
+    assert!(read_file(&f.root, f.scope.expected_project_id, "link".into()).is_err());
+    for bad in ["../outside", "/etc/passwd", ".git/config"] {
+        assert!(read_file(&f.root, f.scope.expected_project_id, bad.into()).is_err());
+    }
+}
+
+#[test]
+fn pinned_parent_descriptor_remains_safe_when_replaced_with_outside_symlink() {
+    let f = Fixture::new();
+    let nested = f.root.join("src");
+    std::fs::create_dir(&nested).unwrap();
+    std::fs::write(nested.join("a"), "inside").unwrap();
+    let outside = f._dir.path().join("outside");
+    std::fs::create_dir(&outside).unwrap();
+    std::fs::write(outside.join("a"), "outside").unwrap();
+    let (dir, name) = parent(&f.root, "src/a").unwrap();
+    std::fs::rename(&nested, f.root.join("moved")).unwrap();
+    symlink(&outside, &nested).unwrap();
+    assert_eq!(read_text(&dir, &name).unwrap(), "inside");
+    assert!(read_file(&f.root, f.scope.expected_project_id, "src/a".into()).is_err());
+    assert!(save_file(
+        &f.root,
+        SaveRequest {
+            scope: f.scope.clone(),
+            path: "src/a".into(),
+            content: "bad".into(),
+            expected_version: version("outside")
+        }
+    )
+    .is_err());
+    assert_eq!(
+        std::fs::read_to_string(outside.join("a")).unwrap(),
+        "outside"
+    );
+}
+
+#[test]
+fn special_binary_and_large_files_are_rejected_without_blocking() {
+    let f = Fixture::new();
+    std::fs::write(f.root.join("binary"), [0, 1, 2]).unwrap();
+    std::fs::write(f.root.join("large"), vec![b'x'; FILE_LIMIT + 1]).unwrap();
+    let fifo = CString::new(f.root.join("fifo").as_os_str().as_bytes()).unwrap();
+    assert_eq!(unsafe { libc::mkfifo(fifo.as_ptr(), 0o600) }, 0);
+    let start = Instant::now();
+    for name in ["binary", "large", "fifo"] {
+        assert!(read_file(&f.root, f.scope.expected_project_id, name.into()).is_err());
+    }
+    assert!(start.elapsed() < Duration::from_secs(1));
+}
+
+#[test]
+fn search_skips_symlink_and_generated_trees_and_reports_bounded_results() {
+    assert_eq!(search_column("😀 Needle", "needle", false), Some(4));
+    assert_eq!(search_column("İX", "x", false), Some(2));
+    assert_eq!(search_column("😀 Needle", "Needle", true), Some(4));
+    let f = Fixture::new();
+    std::fs::create_dir(f.root.join("src")).unwrap();
+    std::fs::write(f.root.join("src/a.ts"), "line\nNeedle here\n").unwrap();
+    std::fs::create_dir(f.root.join("node_modules")).unwrap();
+    std::fs::write(f.root.join("node_modules/a"), "needle").unwrap();
+    let outside = f._dir.path().join("outside");
+    std::fs::write(&outside, "needle").unwrap();
+    symlink(&outside, f.root.join("escaped")).unwrap();
+    let request = SearchRequest {
+        scope: f.scope.clone(),
+        query: "needle".into(),
+        case_sensitive: false,
+    };
+    let found = search(&f.root, &request).unwrap();
+    assert_eq!(found.matches.len(), 1);
+    assert_eq!(found.matches[0].path, "src/a.ts");
+    assert_eq!(found.matches[0].line, 2);
+    assert_eq!(found.matches[0].column, 1);
+    std::fs::write(f.root.join("many"), "needle\n".repeat(SEARCH_MATCHES + 1)).unwrap();
+    let found = search(&f.root, &request).unwrap();
+    assert_eq!(found.matches.len(), SEARCH_MATCHES);
+    assert!(found.truncated);
+}
+
+#[test]
+fn editor_write_gate_rejects_active_writers_and_stale_project_scope() {
+    let f = Fixture::new();
+    let writer = f
+        .backend
+        .service
+        .reserve_direct_chat_writer(
+            &f.backend.session,
+            f.scope.expected_project_id,
+            f.scope.expected_project_revision,
+            Uuid::new_v4(),
+        )
+        .unwrap();
+    let write = || {
+        f.backend.service.with_project_file_write(
+            &f.backend.session,
+            f.scope.expected_project_id,
+            f.scope.expected_project_revision,
+            |root| {
+                assert_eq!(root, f.root);
+                Ok(42)
+            },
+        )
+    };
+    assert!(write().is_err());
+    f.backend.finish(&writer, true).unwrap();
+    assert_eq!(write().unwrap(), 42);
+    let mut stale = f.scope.clone();
+    stale.expected_project_revision += 1;
+    assert!(f.backend.root(&stale).is_err());
+    let mut wrong = f.scope.clone();
+    wrong.expected_project_id = Uuid::new_v4();
+    assert!(f.backend.root(&wrong).is_err());
+    // Synchronous saves do not consume persistent reservation slots.
+    for _ in 0..10 {
+        assert_eq!(write().unwrap(), 42);
+    }
+}
+
+#[test]
+fn editor_gate_excludes_new_agent_admission_until_atomic_save_finishes() {
+    let f = Fixture::new();
+    let (entered, enter) = std::sync::mpsc::channel();
+    let (release, released) = std::sync::mpsc::channel();
+    let backend = f.backend();
+    let scope = f.scope.clone();
+    let saver = std::thread::spawn(move || {
+        backend.service.with_project_file_write(
+            &backend.session,
+            scope.expected_project_id,
+            scope.expected_project_revision,
+            |_| {
+                entered.send(()).unwrap();
+                released.recv().unwrap();
+                Ok(())
+            },
+        )
+    });
+    enter.recv_timeout(Duration::from_secs(3)).unwrap();
+    let backend = f.backend();
+    let scope = f.scope.clone();
+    let (reserved, result) = std::sync::mpsc::channel();
+    let contender = std::thread::spawn(move || {
+        let writer = backend.reserve(&scope).unwrap();
+        reserved.send(()).unwrap();
+        backend.finish(&writer, true).unwrap();
+    });
+    assert!(result.recv_timeout(Duration::from_millis(100)).is_err());
+    release.send(()).unwrap();
+    saver.join().unwrap().unwrap();
+    result.recv_timeout(Duration::from_secs(3)).unwrap();
+    contender.join().unwrap();
+}
+
+#[test]
+fn pty_retains_output_reuses_session_scopes_input_and_releases_writer_on_stop() {
+    let f = Fixture::new();
+    let broker = IdeWorkspaceBroker::default();
+    let mut cmd = CommandBuilder::new("/bin/sh");
+    cmd.args([
+        "-c",
+        "printf 'fixture-ready\\n'; read value; printf 'received:%s\\n' \"$value\"; sleep 30",
+    ]);
+    let first = broker
+        .start_command(
+            f.backend(),
+            TerminalStart {
+                scope: f.scope.clone(),
+                rows: 24,
+                cols: 80,
+            },
+            cmd,
+        )
+        .unwrap();
+    let request = TerminalRequest {
+        project_id: f.scope.expected_project_id,
+        session_id: first.session_id,
+        after_sequence: 0,
+    };
+    let terminal = broker.session(&request).unwrap();
+    let second = broker
+        .start(
+            f.backend(),
+            TerminalStart {
+                scope: f.scope.clone(),
+                rows: 30,
+                cols: 100,
+            },
+        )
+        .unwrap();
+    assert_eq!(first.session_id, second.session_id);
+    assert!(f
+        .backend
+        .service
+        .reserve_direct_chat_writer(
+            &f.backend.session,
+            f.scope.expected_project_id,
+            f.scope.expected_project_revision,
+            Uuid::new_v4()
+        )
+        .is_err());
+    assert!(broker
+        .session(&TerminalRequest {
+            project_id: Uuid::new_v4(),
+            session_id: first.session_id,
+            after_sequence: 0
+        })
+        .is_err());
+    terminal
+        .pty
+        .lock()
+        .unwrap()
+        .resize(size(32, 90).unwrap())
+        .unwrap();
+    terminal
+        .input
+        .lock()
+        .unwrap()
+        .write_all(b"hello\n")
+        .unwrap();
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        let view = terminal.view(0).unwrap();
+        if view.output.contains("received:hello") {
+            let incremental = terminal.view(view.next_sequence).unwrap();
+            assert_eq!(incremental.output, "");
+            break;
+        }
+        assert!(Instant::now() < deadline, "{}", view.output);
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    terminal.stop.store(true, Ordering::SeqCst);
+    let deadline = Instant::now() + Duration::from_secs(7);
+    while terminal.active() {
+        assert!(Instant::now() < deadline);
+        std::thread::sleep(Duration::from_millis(25));
+    }
+    assert_eq!(terminal.view(0).unwrap().phase, "exited");
+    let writer = f.backend.reserve(&f.scope).unwrap();
+    f.backend.finish(&writer, true).unwrap();
+    broker.shutdown();
+}
+
+#[test]
+fn output_tail_is_bounded_and_tells_old_cursors_to_reset() {
+    let mut output = TerminalOutput {
+        chunks: VecDeque::new(),
+        bytes: 0,
+        sequence: 0,
+        phase: "running".into(),
+        message: None,
+    };
+    for _ in 0..300 {
+        output.append("x".repeat(8192));
+    }
+    assert!(output.bytes <= OUTPUT_LIMIT);
+    assert!(output.chunks.front().unwrap().0 > 1);
+    assert_eq!(output.sequence, 300);
+}
+
+#[test]
+fn git_history_handles_packed_repositories_and_linked_worktrees() {
+    let f = Fixture::new();
+    let repo = git2::Repository::init(&f.root).unwrap();
+    repo.config()
+        .unwrap()
+        .set_str("core.hooksPath", "/dev/null")
+        .unwrap();
+    std::fs::write(f.root.join("a.txt"), "fixture\n").unwrap();
+    let mut index = repo.index().unwrap();
+    index.add_path(Path::new("a.txt")).unwrap();
+    let tree_id = index.write_tree().unwrap();
+    let tree = repo.find_tree(tree_id).unwrap();
+    let sig = git2::Signature::now("IDE fixture", "fixture@example.invalid").unwrap();
+    repo.commit(Some("HEAD"), &sig, &sig, "Initial fixture", &tree, &[])
+        .unwrap();
+    for args in [
+        vec!["gc"],
+        vec!["worktree", "add", "-b", "linked", "../linked"],
+    ] {
+        let result = std::process::Command::new("/usr/bin/git")
+            .args(args)
+            .current_dir(&f.root)
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+    }
+    let original = history(&f.root, None).unwrap();
+    let linked = history(&f.root.parent().unwrap().join("linked"), None).unwrap();
+    assert_ne!(original.0, linked.0);
+    for page in [&original.1, &linked.1] {
+        assert_eq!(page.commits.len(), 1);
+        assert_eq!(page.commits[0].subject, "Initial fixture");
+        assert_eq!(page.commits[0].author, "IDE fixture");
+        assert!(page.commits[0].parents.is_empty());
+        assert!(!page.commits[0].refs.is_empty());
+        assert!(page.next_cursor.is_none());
+        assert!(!page.refs_token.is_empty());
+    }
+    let linked_root = f.root.parent().unwrap().join("linked");
+    for root in [&f.root, &linked_root] {
+        File::create(root.join("large-untracked.bin")).unwrap().set_len(65 * 1024 * 1024).unwrap();
+    }
+    // Native discovery, binding resolution and the history read must all avoid
+    // full status, whose dirty-content limit these sparse fixtures exceed.
+    let copies = bound_worktrees(&f.backend, &f.scope).unwrap();
+    assert_eq!(copies.working_copies.len(), 2);
+    for copy in copies.working_copies {
+        let copy_id = copy.working_copy_id.unwrap();
+        let resolved = f.backend.service.resolve_working_copy(&f.backend.session, f.scope.expected_project_id, &copy_id).unwrap();
+        let scope = Scope { working_copy: Some(resolved.binding), ..f.scope.clone() };
+        let page = bound_history(&f.backend, &GitHistoryRequest { scope: scope.clone(), cursor: None }).unwrap();
+        assert_eq!(page.page.commits.len(), 1);
+        assert_eq!(page.working_copy.working_copy_id, copy_id);
+        assert_eq!(bound_worktrees(&f.backend, &scope).unwrap().working_copies.len(), 2);
+    }
+}
+
+#[test]
+fn git_history_pages_are_bound_to_repository_state_and_working_copy_generation() {
+    let f = Fixture::new();
+    let repo = git2::Repository::init(&f.root).unwrap();
+    let sig = git2::Signature::now("History fixture", "fixture@example.invalid").unwrap();
+    let tree = repo.find_tree(repo.treebuilder(None).unwrap().write().unwrap()).unwrap();
+    let empty = bound_history(&f.backend, &GitHistoryRequest { scope: f.scope.clone(), cursor: None }).unwrap();
+    assert!(empty.page.commits.is_empty());
+    assert!(empty.page.next_cursor.is_none());
+    for number in 0..102 {
+        let parents = repo.head().ok().map(|head| head.peel_to_commit().unwrap()).into_iter().collect::<Vec<_>>();
+        repo.commit(Some("HEAD"), &sig, &sig, &format!("Commit {number}"), &tree, &parents.iter().collect::<Vec<_>>()).unwrap();
+    }
+    let first = bound_history(&f.backend, &GitHistoryRequest { scope: f.scope.clone(), cursor: None }).unwrap();
+    assert_eq!(first.project_id, f.scope.expected_project_id);
+    assert_eq!(first.working_copy.working_copy_id, "original");
+    assert!(!first.working_copy.root_generation.is_empty());
+    assert_eq!(first.page.commits.len(), 100);
+    assert_eq!(first.page.commits[0].subject, "Commit 101");
+    assert_eq!(first.page.commits[0].parents, vec![first.page.commits[1].id.clone()]);
+    let request = GitHistoryRequest {
+        scope: Scope { working_copy: Some(first.working_copy.clone()), ..f.scope.clone() },
+        cursor: first.page.next_cursor.clone(),
+    };
+    assert_eq!(request.cursor.as_ref().unwrap().offset, 100);
+    let second = bound_history(&f.backend, &request).unwrap();
+    assert_eq!(second.repository_id, first.repository_id);
+    assert_eq!(second.page.refs_token, first.page.refs_token);
+    assert_eq!(second.page.commits.iter().map(|commit| commit.subject.as_str()).collect::<Vec<_>>(), ["Commit 1", "Commit 0"]);
+    assert!(second.page.next_cursor.is_none());
+    let serialized = serde_json::to_value(&first).unwrap();
+    assert!(serialized.get("graph").is_none());
+    assert_eq!(serialized["commits"].as_array().unwrap().len(), 100);
+    let parent = repo.head().unwrap().peel_to_commit().unwrap();
+    repo.commit(Some("HEAD"), &sig, &sig, "New commit", &tree, &[&parent]).unwrap();
+    assert!(bound_history(&f.backend, &request).unwrap_err().contains("changed"));
+    let mut wrong_scope = f.scope.clone();
+    wrong_scope.working_copy = Some(first.working_copy);
+    wrong_scope.working_copy.as_mut().unwrap().root_generation = "replaced-root".into();
+    assert!(bound_history(&f.backend, &GitHistoryRequest { scope: wrong_scope, cursor: None }).unwrap_err().contains("Working copy changed"));
+}
+
+#[test]
+fn files_and_terminals_follow_linked_and_managed_copy_bindings() {
+    let f = Fixture::new();
+    let repo = git2::Repository::init(&f.root).unwrap();
+    std::fs::write(f.root.join("same.txt"), "original\n").unwrap();
+    let mut index = repo.index().unwrap();
+    index.add_path(Path::new("same.txt")).unwrap();
+    index.write().unwrap();
+    let tree = repo.find_tree(index.write_tree().unwrap()).unwrap();
+    let signature = git2::Signature::now("Fixture", "fixture@example.invalid").unwrap();
+    repo.commit(Some("HEAD"), &signature, &signature, "baseline", &tree, &[])
+        .unwrap();
+    let linked = f._dir.path().join("linked");
+    assert!(std::process::Command::new("/usr/bin/git")
+        .args(["worktree", "add", "-b", "linked"])
+        .arg(&linked)
+        .current_dir(&f.root)
+        .output()
+        .unwrap()
+        .status
+        .success());
+    let engine = codeswitch_workspace::source_control::GitEngine::discover().unwrap();
+    let linked_id = engine.open(&linked).unwrap().id().to_string();
+    let linked = f
+        .backend
+        .service
+        .resolve_working_copy(&f.backend.session, f.scope.expected_project_id, &linked_id)
+        .unwrap();
+    let managed = f
+        .backend
+        .service
+        .create_agent_working_copies(
+            &f.backend.session,
+            f.scope.expected_project_id,
+            &f._dir.path().join("peers"),
+            1,
+        )
+        .unwrap()
+        .remove(0);
+    for copy in [&linked, &managed] {
+        let scope = Scope {
+            working_copy: Some(copy.binding.clone()),
+            ..f.scope.clone()
+        };
+        assert_eq!(f.backend.root(&scope).unwrap(), copy.root);
+        let before = read_file(&copy.root, f.scope.expected_project_id, "same.txt".into()).unwrap();
+        let request = SaveRequest {
+            scope: scope.clone(),
+            path: "same.txt".into(),
+            content: format!("{} changed\n", copy.binding.working_copy_id),
+            expected_version: before.version,
+        };
+        f.backend
+            .write(&scope, |root| {
+                save_file(root, request).map_err(codeswitch_orchestrator::Error::InvalidState)
+            })
+            .unwrap();
+        assert_eq!(
+            std::fs::read_to_string(f.root.join("same.txt")).unwrap(),
+            "original\n"
+        );
+        let writer = f
+            .backend
+            .service
+            .reserve_working_copy_writer(&f.backend.session, &copy.binding, Uuid::new_v4())
+            .unwrap();
+        assert!(f.backend.write(&scope, |_| Ok(())).is_err());
+        assert!(f.backend.reserve(&scope).is_err());
+        assert!(read_file(
+            &f.backend.root(&scope).unwrap(),
+            scope.expected_project_id,
+            "same.txt".into()
+        )
+        .is_ok());
+        f.backend.finish(&writer, true).unwrap();
+        let mut changed = scope.clone();
+        changed.working_copy.as_mut().unwrap().root_generation = "replaced".into();
+        assert!(f.backend.root(&changed).is_err());
+    }
+    let broker = IdeWorkspaceBroker::default();
+    let original = broker
+        .start_command(
+            f.backend(),
+            TerminalStart {
+                scope: f.scope.clone(),
+                rows: 24,
+                cols: 80,
+            },
+            CommandBuilder::new("/bin/cat"),
+        )
+        .unwrap();
+    let peer = broker
+        .start_command(
+            f.backend(),
+            TerminalStart {
+                scope: Scope {
+                    working_copy: Some(managed.binding.clone()),
+                    ..f.scope.clone()
+                },
+                rows: 24,
+                cols: 80,
+            },
+            CommandBuilder::new("/bin/cat"),
+        )
+        .unwrap();
+    assert_ne!(original.session_id, peer.session_id);
+    assert_eq!(peer.binding, managed.binding);
+    assert_eq!(PathBuf::from(peer.root_path), managed.root);
+    broker.shutdown();
+}

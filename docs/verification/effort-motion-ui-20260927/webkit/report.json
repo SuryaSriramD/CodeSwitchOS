@@ -1,0 +1,4198 @@
+{
+  "kind": "isolated-assembled-react-fixtures",
+  "browser": "webkit",
+  "started": "2026-09-27T15:43:13.337Z",
+  "cases": [
+    {
+      "scenario": "model-picker",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/model-picker-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 871,
+          "y": 662.09375,
+          "width": 320,
+          "height": 147,
+          "top": 662.09375,
+          "right": 1191,
+          "bottom": 809.09375,
+          "left": 871
+        },
+        "width": 1400,
+        "height": 900,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "transform": "none",
+        "opacity": "1",
+        "retainedEntryAnimations": 0,
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 104.703125,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-medium",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/model-medium-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 871,
+          "y": 662.09375,
+          "width": 320,
+          "height": 147,
+          "top": 662.09375,
+          "right": 1191,
+          "bottom": 809.09375,
+          "left": 871
+        },
+        "width": 1400,
+        "height": 900,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "transform": "none",
+        "opacity": "1",
+        "retainedEntryAnimations": 0,
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 104.703125,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-effort",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/model-effort-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 871,
+          "y": 662.09375,
+          "width": 320,
+          "height": 147,
+          "top": 662.09375,
+          "right": 1191,
+          "bottom": 809.09375,
+          "left": 871
+        },
+        "width": 1400,
+        "height": 900,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "transform": "none",
+        "opacity": "1",
+        "retainedEntryAnimations": 0,
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 102.515625,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-catalogue",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/model-catalogue-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 831,
+          "y": 289.09375,
+          "width": 360,
+          "height": 520,
+          "top": 289.09375,
+          "right": 1191,
+          "bottom": 809.09375,
+          "left": 831
+        },
+        "width": 1400,
+        "height": 900,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "transform": "none",
+        "opacity": "1",
+        "retainedEntryAnimations": 0,
+        "outsideShell": true,
+        "scrollHeight": 519,
+        "clientHeight": 518,
+        "buttons": [
+          {
+            "name": "Back to effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Codex",
+            "width": 160.5,
+            "height": 29
+          },
+          {
+            "name": "Claude Code",
+            "width": 160.5,
+            "height": 29
+          },
+          {
+            "name": "Provider default",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-6 Astra",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.6 Sol",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.6 Terra",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.6 Luna",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.5",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "Refresh models",
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "scrollRegions": [
+          {
+            "role": "dialog",
+            "scrollHeight": 519,
+            "clientHeight": 518
+          }
+        ]
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-unavailable",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/model-unavailable-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 871,
+          "y": 606.53125,
+          "width": 320,
+          "height": 202.5625,
+          "top": 606.53125,
+          "right": 1191,
+          "bottom": 809.09375,
+          "left": 871
+        },
+        "width": 1400,
+        "height": 900,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "transform": "none",
+        "opacity": "1",
+        "retainedEntryAnimations": 0,
+        "outsideShell": true,
+        "scrollHeight": 201,
+        "clientHeight": 201,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 66.21875,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-claude",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/model-claude-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 871,
+          "y": 662.09375,
+          "width": 320,
+          "height": 147,
+          "top": 662.09375,
+          "right": 1191,
+          "bottom": 809.09375,
+          "left": 871
+        },
+        "width": 1400,
+        "height": 900,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "transform": "none",
+        "opacity": "1",
+        "retainedEntryAnimations": 0,
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 119.65625,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-picker",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/model-picker-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 481,
+          "y": 404.09375,
+          "width": 320,
+          "height": 147,
+          "top": 404.09375,
+          "right": 801,
+          "bottom": 551.09375,
+          "left": 481
+        },
+        "width": 900,
+        "height": 640,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "transform": "none",
+        "opacity": "1",
+        "retainedEntryAnimations": 0,
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 104.703125,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-medium",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/model-medium-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 481,
+          "y": 404.09375,
+          "width": 320,
+          "height": 147,
+          "top": 404.09375,
+          "right": 801,
+          "bottom": 551.09375,
+          "left": 481
+        },
+        "width": 900,
+        "height": 640,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "transform": "none",
+        "opacity": "1",
+        "retainedEntryAnimations": 0,
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 104.703125,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-effort",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/model-effort-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 481,
+          "y": 404.09375,
+          "width": 320,
+          "height": 147,
+          "top": 404.09375,
+          "right": 801,
+          "bottom": 551.09375,
+          "left": 481
+        },
+        "width": 900,
+        "height": 640,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "transform": "none",
+        "opacity": "1",
+        "retainedEntryAnimations": 0,
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 102.515625,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-catalogue",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/model-catalogue-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 441,
+          "y": 31.09375,
+          "width": 360,
+          "height": 520,
+          "top": 31.09375,
+          "right": 801,
+          "bottom": 551.09375,
+          "left": 441
+        },
+        "width": 900,
+        "height": 640,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "transform": "none",
+        "opacity": "1",
+        "retainedEntryAnimations": 0,
+        "outsideShell": true,
+        "scrollHeight": 519,
+        "clientHeight": 518,
+        "buttons": [
+          {
+            "name": "Back to effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Codex",
+            "width": 160.5,
+            "height": 29
+          },
+          {
+            "name": "Claude Code",
+            "width": 160.5,
+            "height": 29
+          },
+          {
+            "name": "Provider default",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-6 Astra",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.6 Sol",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.6 Terra",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.6 Luna",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "GPT-5.5",
+            "width": 342,
+            "height": 55.78125
+          },
+          {
+            "name": "Refresh models",
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "scrollRegions": [
+          {
+            "role": "dialog",
+            "scrollHeight": 519,
+            "clientHeight": 518
+          }
+        ]
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-unavailable",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/model-unavailable-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 481,
+          "y": 348.53125,
+          "width": 320,
+          "height": 202.5625,
+          "top": 348.53125,
+          "right": 801,
+          "bottom": 551.09375,
+          "left": 481
+        },
+        "width": 900,
+        "height": 640,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "transform": "none",
+        "opacity": "1",
+        "retainedEntryAnimations": 0,
+        "outsideShell": true,
+        "scrollHeight": 201,
+        "clientHeight": 201,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 66.21875,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "model-claude",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/model-claude-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "modelGeometry": {
+        "rect": {
+          "x": 481,
+          "y": 404.09375,
+          "width": 320,
+          "height": 147,
+          "top": 404.09375,
+          "right": 801,
+          "bottom": 551.09375,
+          "left": 481
+        },
+        "width": 900,
+        "height": 640,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "transform": "none",
+        "opacity": "1",
+        "retainedEntryAnimations": 0,
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 119.65625,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "providerStatusCalls": 1
+    }
+  ],
+  "interactions": [],
+  "modelInteractions": [
+    {
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "checks": [
+        "Selection persists across close/reopen; Escape returns focus; outside click dismisses without stealing composer focus.",
+        "The native slider maps Home, End, arrow keys and pointer endpoints only to the supported discrete effort levels.",
+        "Portal remains within the viewport from the narrow chat column in Split mode.",
+        "The retained send request and matching synthetic receipt carry the selected model/effort exactly; selection survives completion.",
+        "Reset preserves the model, pointer-then-keyboard adjustment works, Escape dismisses immediately, and the next send carries null effort.",
+        "Discovery failure leaves Provider default usable without inventing a model choice.",
+        "Claude uses only its advertised effort range, and the model subview retains provider-switch safeguards.",
+        "Model changes remain disabled while a turn runs; Stop remains available."
+      ],
+      "splitGeometry": {
+        "rect": {
+          "x": 422.3125,
+          "y": 663.09375,
+          "width": 320,
+          "height": 147,
+          "top": 663.09375,
+          "right": 742.3125,
+          "bottom": 810.09375,
+          "left": 422.3125
+        },
+        "width": 1400,
+        "height": 900,
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(39, 39, 46)",
+        "transform": "none",
+        "opacity": "1",
+        "retainedEntryAnimations": 0,
+        "outsideShell": true,
+        "scrollHeight": 145,
+        "clientHeight": 145,
+        "buttons": [
+          {
+            "name": "Choose model",
+            "width": 102.515625,
+            "height": 28
+          },
+          {
+            "name": "Reset reasoning effort",
+            "width": 28,
+            "height": 28
+          },
+          {
+            "name": "Reasoning effort",
+            "width": 286,
+            "height": 40
+          }
+        ],
+        "scrollRegions": []
+      },
+      "submitted": {
+        "projectId": "72350785-2c83-4ca7-8dc7-0b7e96283511",
+        "conversationId": "fixture-chat",
+        "commandId": "99a68c0e-fece-4bd9-ad7b-475a707a2bbf",
+        "prompt": "Verify this synthetic model and effort request.",
+        "provider": "codex",
+        "parallelEnabled": false,
+        "settings": {
+          "model": "fixture-sol",
+          "effort": "ultra"
+        },
+        "workingCopyId": "original"
+      },
+      "passed": true
+    },
+    {
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "checks": [
+        "Selection persists across close/reopen; Escape returns focus; outside click dismisses without stealing composer focus.",
+        "The native slider maps Home, End, arrow keys and pointer endpoints only to the supported discrete effort levels.",
+        "The retained send request and matching synthetic receipt carry the selected model/effort exactly; selection survives completion.",
+        "Reset preserves the model, pointer-then-keyboard adjustment works, Escape dismisses immediately, and the next send carries null effort.",
+        "Discovery failure leaves Provider default usable without inventing a model choice.",
+        "Claude uses only its advertised effort range, and the model subview retains provider-switch safeguards.",
+        "Model changes remain disabled while a turn runs; Stop remains available."
+      ],
+      "submitted": {
+        "projectId": "72350785-2c83-4ca7-8dc7-0b7e96283511",
+        "conversationId": "fixture-chat",
+        "commandId": "3a503a99-44e1-478d-b07e-7df3051a67b2",
+        "prompt": "Verify this synthetic model and effort request.",
+        "provider": "codex",
+        "parallelEnabled": false,
+        "settings": {
+          "model": "fixture-sol",
+          "effort": "ultra"
+        },
+        "workingCopyId": "original"
+      },
+      "passed": true
+    }
+  ],
+  "modelMotion": [
+    {
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "checks": [
+        "Normal efforts use a stationary green partial fill and fixed ticks; Ultra alone flows and twinkles; leaving Ultra and closing stop its animations.",
+        "Reduced-motion preference produces a static Ultra appearance while effort selection remains functional."
+      ],
+      "normal": {
+        "effort": "medium",
+        "label": {
+          "color": "rgb(39, 130, 52)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 67
+        },
+        "fill": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgb(77, 180, 84)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 68
+        },
+        "track": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "spectrum": null,
+        "ticks": 6,
+        "particles": [],
+        "animations": [],
+        "maxAnimation": 0.16,
+        "maxTransition": 0.24
+      },
+      "normalScreenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/motion-medium-1400.png",
+      "highScreenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/motion-high-1400.png",
+      "ultraBefore": {
+        "effort": "ultra",
+        "label": {
+          "color": "rgb(131, 80, 196)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 40.5
+        },
+        "fill": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgb(77, 180, 84)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 268
+        },
+        "track": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "spectrum": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "0.96363",
+          "width": 286
+        },
+        "ticks": 6,
+        "particles": [
+          {
+            "transform": "matrix(0.675603, 0, 0, 0.675603, -7.610101, 2.487932)",
+            "opacity": "0.371489"
+          },
+          {
+            "transform": "matrix(0.706859, 0, 0, 0.706859, -5.913361, 1.862817)",
+            "opacity": "0.596391"
+          },
+          {
+            "transform": "matrix(0.73511, 0, 0, 0.73511, -4.379751, 1.297803)",
+            "opacity": "0.649255"
+          },
+          {
+            "transform": "matrix(0.75865, 0, 0, 0.75865, -3.101873, 0.827006)",
+            "opacity": "0.644653"
+          },
+          {
+            "transform": "matrix(0.777876, 0, 0, 0.777876, -2.058183, 0.442489)",
+            "opacity": "0.629192"
+          },
+          {
+            "transform": "matrix(0.998945, 0, 0, 0.998945, 9.942746, -3.978906)",
+            "opacity": "0.013903"
+          },
+          {
+            "transform": "matrix(0.994018, 0, 0, 0.994018, 9.675239, -3.880351)",
+            "opacity": "0.08049"
+          },
+          {
+            "transform": "matrix(0.9882, 0, 0, 0.9882, 9.359406, -3.763992)",
+            "opacity": "0.154539"
+          },
+          {
+            "transform": "matrix(0.982671, 0, 0, 0.982671, 9.059279, -3.653419)",
+            "opacity": "0.215589"
+          },
+          {
+            "transform": "matrix(0.977724, 0, 0, 0.977724, 8.790721, -3.554476)",
+            "opacity": "0.261186"
+          },
+          {
+            "transform": "matrix(0.947579, 0, 0, 0.947579, 7.154265, -2.951571)",
+            "opacity": "0.391426"
+          },
+          {
+            "transform": "matrix(0.845396, 0, 0, 0.845396, 1.607215, -0.907921)",
+            "opacity": "0.51406"
+          },
+          {
+            "transform": "matrix(0.765362, 0, 0, 0.765362, -2.737511, 0.692767)",
+            "opacity": "0.640364"
+          },
+          {
+            "transform": "matrix(0.715589, 0, 0, 0.715589, -5.439478, 1.688229)",
+            "opacity": "0.623412"
+          },
+          {
+            "transform": "matrix(0.686413, 0, 0, 0.686413, -7.023278, 2.271734)",
+            "opacity": "0.477142"
+          },
+          {
+            "transform": "matrix(0.826257, 0, 0, 0.826257, 0.568246, -0.525143)",
+            "opacity": "0.552917"
+          }
+        ],
+        "animations": [
+          {
+            "name": "effort-ultra-reveal",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 700,
+            "target": "effort-picker-spectrum"
+          },
+          {
+            "name": "effort-spectrum-flow",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 5000,
+            "target": "effort-picker-spectrum"
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 2950,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 3500,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 4050,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 4600,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 2950,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 3500,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 4050,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 4600,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 2950,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 3500,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 4050,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 4600,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          }
+        ],
+        "maxAnimation": 5,
+        "maxTransition": 0.24
+      },
+      "beforeScreenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/motion-ultra-a-1400.png",
+      "ultraAfter": {
+        "effort": "ultra",
+        "label": {
+          "color": "rgb(131, 80, 196)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 40.5
+        },
+        "fill": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgb(77, 180, 84)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 268
+        },
+        "track": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "spectrum": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "1.478104% 50%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "ticks": 6,
+        "particles": [
+          {
+            "transform": "matrix(0.812191, 0, 0, 0.812191, -0.19532, -0.24383)",
+            "opacity": "0.57952"
+          },
+          {
+            "transform": "matrix(0.833995, 0, 0, 0.833995, 0.988326, -0.67991)",
+            "opacity": "0.537393"
+          },
+          {
+            "transform": "matrix(0.848869, 0, 0, 0.848869, 1.79577, -0.977389)",
+            "opacity": "0.50696"
+          },
+          {
+            "transform": "matrix(0.859571, 0, 0, 0.859571, 2.376727, -1.191426)",
+            "opacity": "0.485518"
+          },
+          {
+            "transform": "matrix(0.867603, 0, 0, 0.867603, 2.812742, -1.352063)",
+            "opacity": "0.470187"
+          },
+          {
+            "transform": "matrix(0.695052, 0, 0, 0.695052, -6.554302, 2.098953)",
+            "opacity": "0.538756"
+          },
+          {
+            "transform": "matrix(0.664148, 0, 0, 0.664148, -8.231977, 2.717044)",
+            "opacity": "0.221784"
+          },
+          {
+            "transform": "matrix(0.653177, 0, 0, 0.653177, -8.827509, 2.936451)",
+            "opacity": "0.05044"
+          },
+          {
+            "transform": "matrix(0.650141, 0, 0, 0.650141, -8.992331, 2.997174)",
+            "opacity": "0.002168"
+          },
+          {
+            "transform": "matrix(0.999537, 0, 0, 0.999537, 9.974863, -3.990739)",
+            "opacity": "0.006035"
+          },
+          {
+            "transform": "matrix(0.650278, 0, 0, 0.650278, -8.984896, 2.994435)",
+            "opacity": "0.004288"
+          },
+          {
+            "transform": "matrix(0.961616, 0, 0, 0.961616, 7.916272, -3.232311)",
+            "opacity": "0.356264"
+          },
+          {
+            "transform": "matrix(0.88208, 0, 0, 0.88208, 3.598606, -1.641592)",
+            "opacity": "0.445182"
+          },
+          {
+            "transform": "matrix(0.807752, 0, 0, 0.807752, -0.436312, -0.155043)",
+            "opacity": "0.587308"
+          },
+          {
+            "transform": "matrix(0.752936, 0, 0, 0.752936, -3.41206, 0.941285)",
+            "opacity": "0.647335"
+          },
+          {
+            "transform": "matrix(0.968788, 0, 0, 0.968788, 8.305622, -3.375755)",
+            "opacity": "0.322916"
+          }
+        ],
+        "animations": [
+          {
+            "name": "effort-ultra-reveal",
+            "playState": "finished",
+            "currentTime": 700,
+            "duration": 700,
+            "target": "effort-picker-spectrum"
+          },
+          {
+            "name": "effort-spectrum-flow",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 5000,
+            "target": "effort-picker-spectrum"
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 2950,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 3500,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 4050,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 4600,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 2950,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 3500,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 4050,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 4600,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 2950,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 3500,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 4050,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 4600,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1134,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          }
+        ],
+        "maxAnimation": 5,
+        "maxTransition": 0.24
+      },
+      "afterScreenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/motion-ultra-b-1400.png",
+      "returnedNormal": {
+        "effort": "low",
+        "label": {
+          "color": "rgb(39, 130, 52)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 33.71875
+        },
+        "fill": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgb(77, 180, 84)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 18
+        },
+        "track": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "spectrum": null,
+        "ticks": 6,
+        "particles": [],
+        "animations": [],
+        "maxAnimation": 0.16,
+        "maxTransition": 0.24
+      },
+      "remainingAnimations": [],
+      "reducedBefore": {
+        "effort": "ultra",
+        "label": {
+          "color": "rgb(131, 80, 196)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 40.5
+        },
+        "fill": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgb(77, 180, 84)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 268
+        },
+        "track": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "spectrum": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "ticks": 6,
+        "particles": [
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          }
+        ],
+        "animations": [],
+        "maxAnimation": 0,
+        "maxTransition": 0
+      },
+      "reducedAfter": {
+        "effort": "ultra",
+        "label": {
+          "color": "rgb(131, 80, 196)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 40.5
+        },
+        "fill": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgb(77, 180, 84)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 268
+        },
+        "track": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "spectrum": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "ticks": 6,
+        "particles": [
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          }
+        ],
+        "animations": [],
+        "maxAnimation": 0,
+        "maxTransition": 0
+      },
+      "reducedScreenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/motion-reduced-1400.png",
+      "passed": true
+    },
+    {
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "checks": [
+        "Normal efforts use a stationary green partial fill and fixed ticks; Ultra alone flows and twinkles; leaving Ultra and closing stop its animations.",
+        "Reduced-motion preference produces a static Ultra appearance while effort selection remains functional."
+      ],
+      "normal": {
+        "effort": "medium",
+        "label": {
+          "color": "rgb(39, 130, 52)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 67
+        },
+        "fill": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgb(77, 180, 84)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 68
+        },
+        "track": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "spectrum": null,
+        "ticks": 6,
+        "particles": [],
+        "animations": [],
+        "maxAnimation": 0.16,
+        "maxTransition": 0.24
+      },
+      "normalScreenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/motion-medium-900.png",
+      "highScreenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/motion-high-900.png",
+      "ultraBefore": {
+        "effort": "ultra",
+        "label": {
+          "color": "rgb(131, 80, 196)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 40.5
+        },
+        "fill": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgb(77, 180, 84)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 268
+        },
+        "track": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "spectrum": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "0.962526",
+          "width": 286
+        },
+        "ticks": 6,
+        "particles": [
+          {
+            "transform": "matrix(0.675257, 0, 0, 0.675257, -7.628882, 2.494851)",
+            "opacity": "0.367535"
+          },
+          {
+            "transform": "matrix(0.706438, 0, 0, 0.706438, -5.936213, 1.871236)",
+            "opacity": "0.594785"
+          },
+          {
+            "transform": "matrix(0.734684, 0, 0, 0.734684, -4.402885, 1.306326)",
+            "opacity": "0.649098"
+          },
+          {
+            "transform": "matrix(0.758245, 0, 0, 0.758245, -3.123844, 0.8351)",
+            "opacity": "0.644872"
+          },
+          {
+            "transform": "matrix(0.777501, 0, 0, 0.777501, -2.078535, 0.449987)",
+            "opacity": "0.629585"
+          },
+          {
+            "transform": "matrix(0.998877, 0, 0, 0.998877, 9.939039, -3.977541)",
+            "opacity": "0.014817"
+          },
+          {
+            "transform": "matrix(0.993884, 0, 0, 0.993884, 9.667979, -3.877676)",
+            "opacity": "0.082274"
+          },
+          {
+            "transform": "matrix(0.98804, 0, 0, 0.98804, 9.350727, -3.760794)",
+            "opacity": "0.156446"
+          },
+          {
+            "transform": "matrix(0.982502, 0, 0, 0.982502, 9.050131, -3.650048)",
+            "opacity": "0.217285"
+          },
+          {
+            "transform": "matrix(0.977555, 0, 0, 0.977555, 8.781551, -3.551098)",
+            "opacity": "0.262592"
+          },
+          {
+            "transform": "matrix(0.947079, 0, 0, 0.947079, 7.127146, -2.94158)",
+            "opacity": "0.392111"
+          },
+          {
+            "transform": "matrix(0.844788, 0, 0, 0.844788, 1.574184, -0.895752)",
+            "opacity": "0.515306"
+          },
+          {
+            "transform": "matrix(0.764884, 0, 0, 0.764884, -2.763448, 0.702323)",
+            "opacity": "0.640709"
+          },
+          {
+            "transform": "matrix(0.71526, 0, 0, 0.71526, -5.457292, 1.694792)",
+            "opacity": "0.622598"
+          },
+          {
+            "transform": "matrix(0.686197, 0, 0, 0.686197, -7.035036, 2.276066)",
+            "opacity": "0.475352"
+          },
+          {
+            "transform": "matrix(0.825503, 0, 0, 0.825503, 0.527299, -0.510057)",
+            "opacity": "0.554404"
+          }
+        ],
+        "animations": [
+          {
+            "name": "effort-ultra-reveal",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 700,
+            "target": "effort-picker-spectrum"
+          },
+          {
+            "name": "effort-spectrum-flow",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 5000,
+            "target": "effort-picker-spectrum"
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 2950,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 3500,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 4050,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 4600,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 2950,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 3500,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 4050,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 4600,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 2950,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 3500,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 4050,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 4600,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "running",
+            "currentTime": 450,
+            "duration": 550,
+            "target": ""
+          }
+        ],
+        "maxAnimation": 5,
+        "maxTransition": 0.24
+      },
+      "beforeScreenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/motion-ultra-a-900.png",
+      "ultraAfter": {
+        "effort": "ultra",
+        "label": {
+          "color": "rgb(131, 80, 196)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 40.5
+        },
+        "fill": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgb(77, 180, 84)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 268
+        },
+        "track": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "spectrum": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "1.471181% 50%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "ticks": 6,
+        "particles": [
+          {
+            "transform": "matrix(0.811189, 0, 0, 0.811189, -0.249714, -0.22379)",
+            "opacity": "0.581307"
+          },
+          {
+            "transform": "matrix(0.833179, 0, 0, 0.833179, 0.943976, -0.66357)",
+            "opacity": "0.539051"
+          },
+          {
+            "transform": "matrix(0.848188, 0, 0, 0.848188, 1.758768, -0.963757)",
+            "opacity": "0.50835"
+          },
+          {
+            "transform": "matrix(0.85899, 0, 0, 0.85899, 2.345175, -1.179801)",
+            "opacity": "0.486658"
+          },
+          {
+            "transform": "matrix(0.867098, 0, 0, 0.867098, 2.785336, -1.341966)",
+            "opacity": "0.471125"
+          },
+          {
+            "transform": "matrix(0.694438, 0, 0, 0.694438, -6.587675, 2.111248)",
+            "opacity": "0.534967"
+          },
+          {
+            "transform": "matrix(0.663872, 0, 0, 0.663872, -8.246936, 2.722555)",
+            "opacity": "0.217738"
+          },
+          {
+            "transform": "matrix(0.653071, 0, 0, 0.653071, -8.833315, 2.93859)",
+            "opacity": "0.048719"
+          },
+          {
+            "transform": "matrix(0.650123, 0, 0, 0.650123, -8.993338, 2.997545)",
+            "opacity": "0.001881"
+          },
+          {
+            "transform": "matrix(0.999506, 0, 0, 0.999506, 9.973164, -3.990113)",
+            "opacity": "0.006448"
+          },
+          {
+            "transform": "matrix(0.650234, 0, 0, 0.650234, -8.987271, 2.99531)",
+            "opacity": "0.003609"
+          },
+          {
+            "transform": "matrix(0.961151, 0, 0, 0.961151, 7.891052, -3.223019)",
+            "opacity": "0.358008"
+          },
+          {
+            "transform": "matrix(0.881437, 0, 0, 0.881437, 3.56373, -1.628743)",
+            "opacity": "0.446205"
+          },
+          {
+            "transform": "matrix(0.80716, 0, 0, 0.80716, -0.468456, -0.1432)",
+            "opacity": "0.588321"
+          },
+          {
+            "transform": "matrix(0.75247, 0, 0, 0.75247, -3.437357, 0.950605)",
+            "opacity": "0.647513"
+          },
+          {
+            "transform": "matrix(0.968273, 0, 0, 0.968273, 8.277683, -3.365462)",
+            "opacity": "0.325744"
+          }
+        ],
+        "animations": [
+          {
+            "name": "effort-ultra-reveal",
+            "playState": "finished",
+            "currentTime": 700,
+            "duration": 700,
+            "target": "effort-picker-spectrum"
+          },
+          {
+            "name": "effort-spectrum-flow",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 5000,
+            "target": "effort-picker-spectrum"
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 2950,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 3500,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 4050,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 4600,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 2950,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 3500,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 4050,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 4600,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 2950,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 3500,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 4050,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 4600,
+            "target": ""
+          },
+          {
+            "name": "effort-particle-drift",
+            "playState": "running",
+            "currentTime": 1133,
+            "duration": 2400,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          },
+          {
+            "name": "effort-ultra-burst",
+            "playState": "finished",
+            "currentTime": 650,
+            "duration": 550,
+            "target": ""
+          }
+        ],
+        "maxAnimation": 5,
+        "maxTransition": 0.24
+      },
+      "afterScreenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/motion-ultra-b-900.png",
+      "returnedNormal": {
+        "effort": "low",
+        "label": {
+          "color": "rgb(39, 130, 52)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 33.71875
+        },
+        "fill": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgb(77, 180, 84)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 18
+        },
+        "track": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "spectrum": null,
+        "ticks": 6,
+        "particles": [],
+        "animations": [],
+        "maxAnimation": 0.16,
+        "maxTransition": 0.24
+      },
+      "remainingAnimations": [],
+      "reducedBefore": {
+        "effort": "ultra",
+        "label": {
+          "color": "rgb(131, 80, 196)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 40.5
+        },
+        "fill": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgb(77, 180, 84)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 268
+        },
+        "track": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "spectrum": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "ticks": 6,
+        "particles": [
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          }
+        ],
+        "animations": [],
+        "maxAnimation": 0,
+        "maxTransition": 0
+      },
+      "reducedAfter": {
+        "effort": "ultra",
+        "label": {
+          "color": "rgb(131, 80, 196)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 40.5
+        },
+        "fill": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgb(77, 180, 84)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 268
+        },
+        "track": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "spectrum": {
+          "color": "rgb(39, 39, 46)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundPosition": "0% 0%",
+          "transform": "none",
+          "opacity": "1",
+          "width": 286
+        },
+        "ticks": 6,
+        "particles": [
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          },
+          {
+            "transform": "none",
+            "opacity": "0.5"
+          }
+        ],
+        "animations": [],
+        "maxAnimation": 0,
+        "maxTransition": 0
+      },
+      "reducedScreenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-HsZdLo/motion-reduced-900.png",
+      "passed": true
+    }
+  ],
+  "accessibility": [],
+  "pageErrors": [],
+  "passed": true
+}

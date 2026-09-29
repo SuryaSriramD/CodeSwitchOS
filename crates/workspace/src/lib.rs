@@ -2,7 +2,9 @@
 //! These primitives do not qualify native-agent containment or authorize execution.
 
 mod helper;
+pub mod agent_copy;
 mod project_diff;
+pub mod source_control;
 pub use project_diff::{
     inspect_project_diff, inspect_project_file_diff, ProjectDiffChange, ProjectDiffContent,
     ProjectDiffEntry, ProjectDiffInspection, ProjectDiffLayer, ProjectDiffLimits, ProjectFileDiff,

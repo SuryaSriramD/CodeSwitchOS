@@ -1,0 +1,30 @@
+[
+  {
+    "name": "TypeScript typecheck",
+    "status": "passed"
+  },
+  {
+    "name": "18 picker and 45 conversation/application regressions",
+    "status": "passed"
+  },
+  {
+    "name": "Chromium: 12 screen states, 2 slider journeys, 2 motion journeys",
+    "status": "passed"
+  },
+  {
+    "name": "WebKit: 12 screen states, 2 slider journeys, 2 motion journeys",
+    "status": "passed"
+  },
+  {
+    "name": "Installed signed app: reopen, High/Ultra visual states, pointer/keyboard, reset and Escape",
+    "status": "passed"
+  },
+  {
+    "name": "New live provider execution qualification",
+    "status": "not-run"
+  },
+  {
+    "name": "Full VoiceOver journey and public release notarization",
+    "status": "not-run"
+  }
+]

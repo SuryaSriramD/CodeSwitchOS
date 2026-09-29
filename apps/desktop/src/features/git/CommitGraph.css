@@ -1,0 +1,60 @@
+.commit-graph { container-type: inline-size; min-width: 0; --graph-columns: var(--graph-width) minmax(0, 1fr) 130px 82px 64px; }
+.commit-graph-columns, .commit-graph-row { display: grid; grid-template-columns: var(--graph-columns); column-gap: 14px; align-items: center; padding: 0 18px; }
+.commit-graph-columns { height: 32px; color: var(--muted, #777d87); font-size: 10px; border-bottom: 1px solid var(--border, #e6e8eb); }
+.commit-graph-columns > :first-child { font-size: 0; }
+.commit-graph-list { list-style: none; padding: 0; margin: 0; }
+.commit-graph-list > li { margin: 0; padding: 0; }
+.commit-graph .commit-graph-row { width: 100%; height: 48px; min-height: 48px; box-sizing: border-box; border: 0; border-radius: 0; background: transparent; color: var(--text-primary, #353a43); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.commit-graph .commit-graph-row:hover { background: color-mix(in srgb, var(--muted, #7e8794) 7%, transparent); }
+.commit-graph .commit-graph-row[aria-pressed="true"] { background: color-mix(in srgb, #4988db 10%, var(--surface, white)); box-shadow: inset 2px 0 var(--ui-shadow-color); }
+.commit-graph .commit-graph-row:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.commit-graph .commit-graph-row:disabled { cursor: progress; opacity: .65; }
+.commit-graph-lines { display: block; overflow: visible; align-self: stretch; }
+.commit-graph-lines path { fill: none; stroke-width: 1.75; }
+.commit-graph-lines circle { stroke-width: 1.75; }
+.commit-graph-lines .commit-graph-head { fill: var(--surface, #fff); stroke-width: 1.5; }
+.commit-graph-message { display: flex; min-width: 0; align-items: center; gap: 9px; }
+.commit-graph-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 50px; }
+.commit-graph-refs { display: inline-flex; min-width: 0; flex-shrink: 1; gap: 4px; overflow: hidden; vertical-align: middle; }
+.commit-graph-ref { display: inline-flex; align-items: center; gap: 4px; max-width: 160px; flex-shrink: 0; border: 1px solid color-mix(in srgb, var(--ui-border) 20%, transparent); background: color-mix(in srgb, #4988db 6%, var(--surface, #fff)); color: var(--ui-link); border-radius: 4px; padding: 2px 5px; font-size: 10px; line-height: 14px; font-weight: 400; }
+.commit-graph-ref > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.commit-graph-ref svg { flex-shrink: 0; }
+.commit-graph-ref.is-current { color: var(--ui-link); background: color-mix(in srgb, #4988db 12%, var(--surface, #fff)); border-color: color-mix(in srgb, var(--ui-border) 35%, transparent); font-weight: 600; }
+.commit-graph-ref.is-tag { color: var(--ui-warning); border-color: var(--ui-border); background: var(--ui-warning-bg); }
+.commit-graph-author, .commit-graph-sha, .commit-graph-date { color: var(--muted, #7b828e); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.commit-graph-sha, .commit-summary-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }
+.commit-graph-mobile-meta { display: none; }
+.commit-graph-compact .commit-graph-row { grid-template-columns: var(--graph-width) minmax(0, 1fr); padding: 0 6px; gap: 7px; }
+.commit-graph-compact .commit-graph-author, .commit-graph-compact .commit-graph-sha, .commit-graph-compact .commit-graph-date { display: none; }
+.commit-graph-compact .commit-graph-message { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 5px; }
+.commit-graph-compact .commit-graph-subject { font-size: 11px; }
+.commit-graph-compact .commit-graph-refs { max-width: 85px; }
+.commit-graph-compact .commit-graph-ref { max-width: 75px; padding: 0 3px; font-size: 9px; }
+.commit-graph-compact .commit-graph-mobile-meta { display: flex; grid-column: 1 / -1; gap: 5px; overflow: hidden; white-space: nowrap; font-size: 9px; color: var(--muted, #7b828e); }
+.commit-summary { border-top: 1px solid var(--border, #e6e8eb); padding: 13px 18px 18px; background: var(--surface, #fff); }
+.commit-summary > header { display: flex; align-items: center; justify-content: space-between; color: var(--muted, #777d87); font-size: 11px; }
+.commit-summary > header > span { display: flex; align-items: center; gap: 7px; }
+.commit-summary .commit-summary-close { border: 0; background: transparent; color: inherit; padding: 3px; cursor: pointer; }
+.commit-summary h4 { font-size: 13px; font-weight: 500; line-height: 1.6; margin: 10px 0 8px; overflow-wrap: anywhere; }
+.commit-summary > .commit-graph-refs { display: flex; flex-wrap: wrap; }
+.commit-summary dl { display: grid; gap: 7px; margin: 12px 0 0; font-size: 11px; }
+.commit-summary dl > div { display: flex; gap: 12px; }
+.commit-summary dt { flex: 0 0 54px; color: var(--muted, #777d87); }
+.commit-summary dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
+.commit-summary-id > span + span { margin-left: 12px; }
+@container (max-width: 720px) {
+  .commit-graph-columns { grid-template-columns: var(--graph-width) minmax(0, 1fr) 74px; }
+  .commit-graph-columns > :nth-child(3), .commit-graph-columns > :nth-child(5) { display: none; }
+  .commit-graph .commit-graph-row { grid-template-columns: var(--graph-width) minmax(0, 1fr) 74px; }
+  .commit-graph-author, .commit-graph-date { display: none; }
+  .commit-graph-message { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 7px; }
+  .commit-graph-refs { max-width: 120px; }
+  .commit-graph-ref { max-width: 110px; padding: 0 4px; }
+  .commit-graph-mobile-meta { display: flex; grid-column: 1 / -1; gap: 5px; overflow: hidden; white-space: nowrap; font-size: 9px; color: var(--muted, #7b828e); }
+  .commit-graph-compact .commit-graph-row { grid-template-columns: var(--graph-width) minmax(0, 1fr); }
+}
+@container (max-width: 400px) {
+  .commit-graph .commit-graph-row, .commit-graph-columns { grid-template-columns: var(--graph-width) minmax(0, 1fr); column-gap: 7px; padding: 0 8px; }
+  .commit-graph-sha, .commit-graph-columns > :nth-child(4) { display: none; }
+  .commit-graph-refs { max-width: 80px; }
+}

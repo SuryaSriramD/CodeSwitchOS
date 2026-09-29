@@ -1,0 +1,490 @@
+{
+  "kind": "isolated-assembled-react-fixtures",
+  "browser": "webkit",
+  "started": "2026-09-27T19:31:01.526Z",
+  "cases": [],
+  "interactions": [],
+  "modelInteractions": [],
+  "modelMotion": [],
+  "claudeLoginInteractions": [],
+  "appearanceCases": [],
+  "appearanceInteractions": [],
+  "appearanceTransitions": [
+    {
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "changes": [
+        {
+          "label": "Explicit dark",
+          "records": [
+            {
+              "theme": "dark",
+              "appearance": "dark",
+              "samples": [
+                {
+                  "stage": "event",
+                  "theme": "dark",
+                  "appearance": "dark",
+                  "labels": [
+                    {
+                      "selector": ".dc-project-choice",
+                      "color": "rgb(102, 102, 110)",
+                      "expected": "rgb(179, 179, 187)",
+                      "contrast": 2.7961133876918067
+                    },
+                    {
+                      "selector": ".dc-copy-choice",
+                      "color": "rgb(102, 102, 110)",
+                      "expected": "rgb(179, 179, 187)",
+                      "contrast": 2.7961133876918067
+                    },
+                    {
+                      "selector": ".model-picker-trigger",
+                      "color": "rgb(39, 39, 43)",
+                      "expected": "rgb(237, 237, 240)",
+                      "contrast": 1.1273797762756297
+                    },
+                    {
+                      "selector": ".model-picker-label",
+                      "color": "rgb(39, 39, 43)",
+                      "expected": "rgb(237, 237, 240)",
+                      "contrast": 1.1273797762756297
+                    },
+                    {
+                      "selector": ".dc-options > summary",
+                      "color": "rgb(102, 102, 110)",
+                      "expected": "rgb(179, 179, 187)",
+                      "contrast": 2.319513096786056
+                    }
+                  ],
+                  "shadows": [
+                    {
+                      "selector": ".dc-composer-shell",
+                      "actual": "rgba(0, 0, 0, 0.094) 0px 12px 36px 0px, rgba(0, 0, 0, 0.04) 0px 2px 6px 0px",
+                      "expected": "rgba(0, 0, 0, 0.333) 0px 12px 36px 0px, rgba(0, 0, 0, 0.25) 0px 2px 6px 0px"
+                    }
+                  ]
+                },
+                {
+                  "stage": "microtask",
+                  "theme": "dark",
+                  "appearance": "dark",
+                  "labels": [
+                    {
+                      "selector": ".dc-project-choice",
+                      "color": "rgb(102, 102, 110)",
+                      "expected": "rgb(179, 179, 187)",
+                      "contrast": 2.7961133876918067
+                    },
+                    {
+                      "selector": ".dc-copy-choice",
+                      "color": "rgb(102, 102, 110)",
+                      "expected": "rgb(179, 179, 187)",
+                      "contrast": 2.7961133876918067
+                    },
+                    {
+                      "selector": ".model-picker-trigger",
+                      "color": "rgb(39, 39, 43)",
+                      "expected": "rgb(237, 237, 240)",
+                      "contrast": 1.1273797762756297
+                    },
+                    {
+                      "selector": ".model-picker-label",
+                      "color": "rgb(39, 39, 43)",
+                      "expected": "rgb(237, 237, 240)",
+                      "contrast": 1.1273797762756297
+                    },
+                    {
+                      "selector": ".dc-options > summary",
+                      "color": "rgb(102, 102, 110)",
+                      "expected": "rgb(179, 179, 187)",
+                      "contrast": 2.319513096786056
+                    }
+                  ],
+                  "shadows": [
+                    {
+                      "selector": ".dc-composer-shell",
+                      "actual": "rgba(0, 0, 0, 0.094) 0px 12px 36px 0px, rgba(0, 0, 0, 0.04) 0px 2px 6px 0px",
+                      "expected": "rgba(0, 0, 0, 0.333) 0px 12px 36px 0px, rgba(0, 0, 0, 0.25) 0px 2px 6px 0px"
+                    }
+                  ]
+                },
+                {
+                  "stage": "frame-1",
+                  "theme": "dark",
+                  "appearance": "dark",
+                  "labels": [
+                    {
+                      "selector": ".dc-project-choice",
+                      "color": "rgb(102, 102, 110)",
+                      "expected": "rgb(179, 179, 187)",
+                      "contrast": 2.7961133876918067
+                    },
+                    {
+                      "selector": ".dc-copy-choice",
+                      "color": "rgb(102, 102, 110)",
+                      "expected": "rgb(179, 179, 187)",
+                      "contrast": 2.7961133876918067
+                    },
+                    {
+                      "selector": ".model-picker-trigger",
+                      "color": "rgb(39, 39, 43)",
+                      "expected": "rgb(237, 237, 240)",
+                      "contrast": 1.1273797762756297
+                    },
+                    {
+                      "selector": ".model-picker-label",
+                      "color": "rgb(39, 39, 43)",
+                      "expected": "rgb(237, 237, 240)",
+                      "contrast": 1.1273797762756297
+                    },
+                    {
+                      "selector": ".dc-options > summary",
+                      "color": "rgb(102, 102, 110)",
+                      "expected": "rgb(179, 179, 187)",
+                      "contrast": 2.319513096786056
+                    }
+                  ],
+                  "shadows": [
+                    {
+                      "selector": ".dc-composer-shell",
+                      "actual": "rgba(0, 0, 0, 0.094) 0px 12px 36px 0px, rgba(0, 0, 0, 0.04) 0px 2px 6px 0px",
+                      "expected": "rgba(0, 0, 0, 0.333) 0px 12px 36px 0px, rgba(0, 0, 0, 0.25) 0px 2px 6px 0px"
+                    }
+                  ]
+                },
+                {
+                  "stage": "frame-2",
+                  "theme": "dark",
+                  "appearance": "dark",
+                  "labels": [
+                    {
+                      "selector": ".dc-project-choice",
+                      "color": "rgb(134, 134, 142)",
+                      "expected": "rgb(179, 179, 187)",
+                      "contrast": 4.405023292506595
+                    },
+                    {
+                      "selector": ".dc-copy-choice",
+                      "color": "rgb(134, 134, 142)",
+                      "expected": "rgb(179, 179, 187)",
+                      "contrast": 4.405023292506595
+                    },
+                    {
+                      "selector": ".model-picker-trigger",
+                      "color": "rgb(122, 122, 125)",
+                      "expected": "rgb(237, 237, 240)",
+                      "contrast": 3.0842492613615495
+                    },
+                    {
+                      "selector": ".model-picker-label",
+                      "color": "rgb(122, 122, 125)",
+                      "expected": "rgb(237, 237, 240)",
+                      "contrast": 3.0842492613615495
+                    },
+                    {
+                      "selector": ".dc-options > summary",
+                      "color": "rgb(134, 134, 142)",
+                      "expected": "rgb(179, 179, 187)",
+                      "contrast": 3.654182717908747
+                    }
+                  ],
+                  "shadows": [
+                    {
+                      "selector": ".dc-composer-shell",
+                      "actual": "rgba(0, 0, 0, 0.184) 0px 12px 36px 0px, rgba(0, 0, 0, 0.118) 0px 2px 6px 0px",
+                      "expected": "rgba(0, 0, 0, 0.333) 0px 12px 36px 0px, rgba(0, 0, 0, 0.25) 0px 2px 6px 0px"
+                    }
+                  ]
+                },
+                {
+                  "stage": "settled",
+                  "theme": "dark",
+                  "appearance": "dark",
+                  "labels": [
+                    {
+                      "selector": ".dc-project-choice",
+                      "color": "rgb(179, 179, 187)",
+                      "expected": "rgb(179, 179, 187)",
+                      "contrast": 7.638574620679467
+                    },
+                    {
+                      "selector": ".dc-copy-choice",
+                      "color": "rgb(179, 179, 187)",
+                      "expected": "rgb(179, 179, 187)",
+                      "contrast": 7.638574620679467
+                    },
+                    {
+                      "selector": ".model-picker-trigger",
+                      "color": "rgb(237, 237, 240)",
+                      "expected": "rgb(237, 237, 240)",
+                      "contrast": 11.295593855025565
+                    },
+                    {
+                      "selector": ".model-picker-label",
+                      "color": "rgb(237, 237, 240)",
+                      "expected": "rgb(237, 237, 240)",
+                      "contrast": 11.295593855025565
+                    },
+                    {
+                      "selector": ".dc-options > summary",
+                      "color": "rgb(179, 179, 187)",
+                      "expected": "rgb(179, 179, 187)",
+                      "contrast": 6.336572025811026
+                    }
+                  ],
+                  "shadows": [
+                    {
+                      "selector": ".dc-composer-shell",
+                      "actual": "rgba(0, 0, 0, 0.333) 0px 12px 36px 0px, rgba(0, 0, 0, 0.25) 0px 2px 6px 0px",
+                      "expected": "rgba(0, 0, 0, 0.333) 0px 12px 36px 0px, rgba(0, 0, 0, 0.25) 0px 2px 6px 0px"
+                    }
+                  ]
+                }
+              ],
+              "complete": true
+            }
+          ]
+        }
+      ],
+      "checks": [],
+      "error": "AssertionError [ERR_ASSERTION]: dark event updates .dc-project-choice atomically\n+ actual - expected\n\n+ 'rgb(102, 102, 110)'\n- 'rgb(179, 179, 187)'\n        ^\n",
+      "captured": [
+        {
+          "theme": "dark",
+          "appearance": "dark",
+          "samples": [
+            {
+              "stage": "event",
+              "theme": "dark",
+              "appearance": "dark",
+              "labels": [
+                {
+                  "selector": ".dc-project-choice",
+                  "color": "rgb(102, 102, 110)",
+                  "expected": "rgb(179, 179, 187)",
+                  "contrast": 2.7961133876918067
+                },
+                {
+                  "selector": ".dc-copy-choice",
+                  "color": "rgb(102, 102, 110)",
+                  "expected": "rgb(179, 179, 187)",
+                  "contrast": 2.7961133876918067
+                },
+                {
+                  "selector": ".model-picker-trigger",
+                  "color": "rgb(39, 39, 43)",
+                  "expected": "rgb(237, 237, 240)",
+                  "contrast": 1.1273797762756297
+                },
+                {
+                  "selector": ".model-picker-label",
+                  "color": "rgb(39, 39, 43)",
+                  "expected": "rgb(237, 237, 240)",
+                  "contrast": 1.1273797762756297
+                },
+                {
+                  "selector": ".dc-options > summary",
+                  "color": "rgb(102, 102, 110)",
+                  "expected": "rgb(179, 179, 187)",
+                  "contrast": 2.319513096786056
+                }
+              ],
+              "shadows": [
+                {
+                  "selector": ".dc-composer-shell",
+                  "actual": "rgba(0, 0, 0, 0.094) 0px 12px 36px 0px, rgba(0, 0, 0, 0.04) 0px 2px 6px 0px",
+                  "expected": "rgba(0, 0, 0, 0.333) 0px 12px 36px 0px, rgba(0, 0, 0, 0.25) 0px 2px 6px 0px"
+                }
+              ]
+            },
+            {
+              "stage": "microtask",
+              "theme": "dark",
+              "appearance": "dark",
+              "labels": [
+                {
+                  "selector": ".dc-project-choice",
+                  "color": "rgb(102, 102, 110)",
+                  "expected": "rgb(179, 179, 187)",
+                  "contrast": 2.7961133876918067
+                },
+                {
+                  "selector": ".dc-copy-choice",
+                  "color": "rgb(102, 102, 110)",
+                  "expected": "rgb(179, 179, 187)",
+                  "contrast": 2.7961133876918067
+                },
+                {
+                  "selector": ".model-picker-trigger",
+                  "color": "rgb(39, 39, 43)",
+                  "expected": "rgb(237, 237, 240)",
+                  "contrast": 1.1273797762756297
+                },
+                {
+                  "selector": ".model-picker-label",
+                  "color": "rgb(39, 39, 43)",
+                  "expected": "rgb(237, 237, 240)",
+                  "contrast": 1.1273797762756297
+                },
+                {
+                  "selector": ".dc-options > summary",
+                  "color": "rgb(102, 102, 110)",
+                  "expected": "rgb(179, 179, 187)",
+                  "contrast": 2.319513096786056
+                }
+              ],
+              "shadows": [
+                {
+                  "selector": ".dc-composer-shell",
+                  "actual": "rgba(0, 0, 0, 0.094) 0px 12px 36px 0px, rgba(0, 0, 0, 0.04) 0px 2px 6px 0px",
+                  "expected": "rgba(0, 0, 0, 0.333) 0px 12px 36px 0px, rgba(0, 0, 0, 0.25) 0px 2px 6px 0px"
+                }
+              ]
+            },
+            {
+              "stage": "frame-1",
+              "theme": "dark",
+              "appearance": "dark",
+              "labels": [
+                {
+                  "selector": ".dc-project-choice",
+                  "color": "rgb(102, 102, 110)",
+                  "expected": "rgb(179, 179, 187)",
+                  "contrast": 2.7961133876918067
+                },
+                {
+                  "selector": ".dc-copy-choice",
+                  "color": "rgb(102, 102, 110)",
+                  "expected": "rgb(179, 179, 187)",
+                  "contrast": 2.7961133876918067
+                },
+                {
+                  "selector": ".model-picker-trigger",
+                  "color": "rgb(39, 39, 43)",
+                  "expected": "rgb(237, 237, 240)",
+                  "contrast": 1.1273797762756297
+                },
+                {
+                  "selector": ".model-picker-label",
+                  "color": "rgb(39, 39, 43)",
+                  "expected": "rgb(237, 237, 240)",
+                  "contrast": 1.1273797762756297
+                },
+                {
+                  "selector": ".dc-options > summary",
+                  "color": "rgb(102, 102, 110)",
+                  "expected": "rgb(179, 179, 187)",
+                  "contrast": 2.319513096786056
+                }
+              ],
+              "shadows": [
+                {
+                  "selector": ".dc-composer-shell",
+                  "actual": "rgba(0, 0, 0, 0.094) 0px 12px 36px 0px, rgba(0, 0, 0, 0.04) 0px 2px 6px 0px",
+                  "expected": "rgba(0, 0, 0, 0.333) 0px 12px 36px 0px, rgba(0, 0, 0, 0.25) 0px 2px 6px 0px"
+                }
+              ]
+            },
+            {
+              "stage": "frame-2",
+              "theme": "dark",
+              "appearance": "dark",
+              "labels": [
+                {
+                  "selector": ".dc-project-choice",
+                  "color": "rgb(134, 134, 142)",
+                  "expected": "rgb(179, 179, 187)",
+                  "contrast": 4.405023292506595
+                },
+                {
+                  "selector": ".dc-copy-choice",
+                  "color": "rgb(134, 134, 142)",
+                  "expected": "rgb(179, 179, 187)",
+                  "contrast": 4.405023292506595
+                },
+                {
+                  "selector": ".model-picker-trigger",
+                  "color": "rgb(122, 122, 125)",
+                  "expected": "rgb(237, 237, 240)",
+                  "contrast": 3.0842492613615495
+                },
+                {
+                  "selector": ".model-picker-label",
+                  "color": "rgb(122, 122, 125)",
+                  "expected": "rgb(237, 237, 240)",
+                  "contrast": 3.0842492613615495
+                },
+                {
+                  "selector": ".dc-options > summary",
+                  "color": "rgb(134, 134, 142)",
+                  "expected": "rgb(179, 179, 187)",
+                  "contrast": 3.654182717908747
+                }
+              ],
+              "shadows": [
+                {
+                  "selector": ".dc-composer-shell",
+                  "actual": "rgba(0, 0, 0, 0.184) 0px 12px 36px 0px, rgba(0, 0, 0, 0.118) 0px 2px 6px 0px",
+                  "expected": "rgba(0, 0, 0, 0.333) 0px 12px 36px 0px, rgba(0, 0, 0, 0.25) 0px 2px 6px 0px"
+                }
+              ]
+            },
+            {
+              "stage": "settled",
+              "theme": "dark",
+              "appearance": "dark",
+              "labels": [
+                {
+                  "selector": ".dc-project-choice",
+                  "color": "rgb(179, 179, 187)",
+                  "expected": "rgb(179, 179, 187)",
+                  "contrast": 7.638574620679467
+                },
+                {
+                  "selector": ".dc-copy-choice",
+                  "color": "rgb(179, 179, 187)",
+                  "expected": "rgb(179, 179, 187)",
+                  "contrast": 7.638574620679467
+                },
+                {
+                  "selector": ".model-picker-trigger",
+                  "color": "rgb(237, 237, 240)",
+                  "expected": "rgb(237, 237, 240)",
+                  "contrast": 11.295593855025565
+                },
+                {
+                  "selector": ".model-picker-label",
+                  "color": "rgb(237, 237, 240)",
+                  "expected": "rgb(237, 237, 240)",
+                  "contrast": 11.295593855025565
+                },
+                {
+                  "selector": ".dc-options > summary",
+                  "color": "rgb(179, 179, 187)",
+                  "expected": "rgb(179, 179, 187)",
+                  "contrast": 6.336572025811026
+                }
+              ],
+              "shadows": [
+                {
+                  "selector": ".dc-composer-shell",
+                  "actual": "rgba(0, 0, 0, 0.333) 0px 12px 36px 0px, rgba(0, 0, 0, 0.25) 0px 2px 6px 0px",
+                  "expected": "rgba(0, 0, 0, 0.333) 0px 12px 36px 0px, rgba(0, 0, 0, 0.25) 0px 2px 6px 0px"
+                }
+              ]
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-U1MPyT/appearance-transition-failure-1400.png"
+    }
+  ],
+  "accessibility": [],
+  "pageErrors": [],
+  "passed": false,
+  "error": "AssertionError [ERR_ASSERTION]: dark event updates .dc-project-choice atomically\n+ actual - expected\n\n+ 'rgb(102, 102, 110)'\n- 'rgb(179, 179, 187)'\n        ^\n\n    at assertRecords (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/codex-ui-smoke.cjs:704:46)\n    at capture (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/codex-ui-smoke.cjs:712:127)\n    at async verifyAppearanceTransitions (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/codex-ui-smoke.cjs:714:54)\n    at async /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/codex-ui-smoke.cjs:825:51"
+}

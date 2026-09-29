@@ -1,0 +1,7 @@
+{
+  "version": "1.140.0",
+  "url": "https://github.com/microsoft/vscode-js-debug/releases/download/v1.140.0/js-debug-dap-v1.140.0.tar.gz",
+  "sha256": "27dab92937ec1ab35821ae955aac867544fe06a1b6307229049f2d789af10968",
+  "checksumSource": "GitHub release asset digest",
+  "license": "MIT"
+}

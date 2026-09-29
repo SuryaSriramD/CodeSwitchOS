@@ -1,0 +1,40 @@
+$ node --test scripts/runner-packaging.test.mjs scripts/release-evidence.test.mjs scripts/editor-host.test.mjs
+✔ primary RPC retains the real port and relays unchanged buffers with transfer lists (4.122042ms)
+✔ opaque parent origins normalize outbound addressing without weakening admission (0.962167ms)
+✔ RPC permits a full 8 MiB frame, then fails closed on an oversized frame (0.555416ms)
+✔ RPC byte-rate is shared across directions and never drops or delays excess frames (0.323167ms)
+✔ RPC frame rate uses a rolling second and admits new frames only after expiry (20.855625ms)
+✔ unexpected structured RPC data or extra transferred ports closes the boundary (0.697958ms)
+✔ ordinary controls remain limited to 512 KiB independently of RPC (1.419166ms)
+✔ trusted initialization preserves the Map and its transferred ports (0.443834ms)
+✔ nested worker ports are preserved while duplicate IDs fail closed (0.516083ms)
+✔ shutdown fences ports and handlers before ACK and ignores queued worker creation (0.885209ms)
+✔ shutdown before bootstrap is acknowledged and permanently prevents bootstrap revival (0.439375ms)
+✔ foreign windows cannot bootstrap or stop the host and pagehide stops everything (0.376584ms)
+✔ additional primary ports cannot bypass the proxy or revive a stopped host (0.30275ms)
+✔ generated artifacts match pinned bootstrap and exact inline-script CSP hash (49.63975ms)
+✔ a trusted stop remains available when the control traffic budget is saturated (1.745583ms)
+✔ malformed bootstrap and queued nested ports are closed without worker revival (0.300833ms)
+✔ real MessageChannels transfer and detach binary RPC frames in both directions (51.378167ms)
+✔ evidence detects modified, deleted and untracked source while excluding generated and documentation changes (278.439125ms)
+✔ evidence records symbolic link identity without reading its target (85.403708ms)
+✔ only desktop compilation prepares the helper; test-program arguments have no authority (3.740166ms)
+✔ workspace, desktop package identities and globs cannot bypass staging (0.465292ms)
+✔ runner target is explicit and its output never aliases the staged executable (1.892458ms)
+✔ Cargo target-directory precedence remains relative to invocation directory (0.353ms)
+✔ Tauri debug and release, Cargo shorthand and bench choose the matching profile (0.604208ms)
+✔ explicit target forms and toolchain select the helper without shell interpolation (0.456708ms)
+✔ unsupported target/profile and ambiguous Tauri pass-through fail before staging (0.394041ms)
+✔ atomic staging records the copied bytes and avoids replacing an identical helper (20.685125ms)
+✔ invalid source preserves the last staged helper and rejects a symlink source (7.949ms)
+✔ destination symlink is replaced without changing its referent (5.852083ms)
+✔ unsafe staging directory and failed replacement leave no temporary files (4.848625ms)
+✔ interrupted preparation cannot continue after a child exits successfully (1104.279625ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1377.21775

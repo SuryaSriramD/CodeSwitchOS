@@ -1,0 +1,281 @@
+[
+  {
+    "name": "@codeswitchos/desktop",
+    "version": "0.1.0",
+    "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop",
+    "private": true,
+    "dependencies": {
+      "@codeswitchos/shared": {
+        "from": "@codeswitchos/shared",
+        "version": "link:../../packages/shared",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/packages/shared"
+      },
+      "@codingame/monaco-vscode-api": {
+        "from": "@codingame/monaco-vscode-api",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-api/-/monaco-vscode-api-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-api@37.1.0/node_modules/@codingame/monaco-vscode-api"
+      },
+      "@codingame/monaco-vscode-configuration-service-override": {
+        "from": "@codingame/monaco-vscode-configuration-service-override",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-configuration-service-override/-/monaco-vscode-configuration-service-override-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-configuration-service-override@37.1.0/node_modules/@codingame/monaco-vscode-configuration-service-override"
+      },
+      "@codingame/monaco-vscode-css-default-extension": {
+        "from": "@codingame/monaco-vscode-css-default-extension",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-css-default-extension/-/monaco-vscode-css-default-extension-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-css-default-extension@37.1.0/node_modules/@codingame/monaco-vscode-css-default-extension"
+      },
+      "@codingame/monaco-vscode-css-language-features-default-extension": {
+        "from": "@codingame/monaco-vscode-css-language-features-default-extension",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-css-language-features-default-extension/-/monaco-vscode-css-language-features-default-extension-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-css-language-features-default-extension@37.1.0/node_modules/@codingame/monaco-vscode-css-language-features-default-extension"
+      },
+      "@codingame/monaco-vscode-editor-service-override": {
+        "from": "@codingame/monaco-vscode-editor-service-override",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-editor-service-override/-/monaco-vscode-editor-service-override-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-editor-service-override@37.1.0/node_modules/@codingame/monaco-vscode-editor-service-override"
+      },
+      "@codingame/monaco-vscode-extensions-service-override": {
+        "from": "@codingame/monaco-vscode-extensions-service-override",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-extensions-service-override/-/monaco-vscode-extensions-service-override-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-extensions-service-override@37.1.0/node_modules/@codingame/monaco-vscode-extensions-service-override"
+      },
+      "@codingame/monaco-vscode-files-service-override": {
+        "from": "@codingame/monaco-vscode-files-service-override",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-files-service-override/-/monaco-vscode-files-service-override-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-files-service-override@37.1.0/node_modules/@codingame/monaco-vscode-files-service-override"
+      },
+      "@codingame/monaco-vscode-html-default-extension": {
+        "from": "@codingame/monaco-vscode-html-default-extension",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-html-default-extension/-/monaco-vscode-html-default-extension-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-html-default-extension@37.1.0/node_modules/@codingame/monaco-vscode-html-default-extension"
+      },
+      "@codingame/monaco-vscode-html-language-features-default-extension": {
+        "from": "@codingame/monaco-vscode-html-language-features-default-extension",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-html-language-features-default-extension/-/monaco-vscode-html-language-features-default-extension-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-html-language-features-default-extension@37.1.0/node_modules/@codingame/monaco-vscode-html-language-features-default-extension"
+      },
+      "@codingame/monaco-vscode-json-default-extension": {
+        "from": "@codingame/monaco-vscode-json-default-extension",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-json-default-extension/-/monaco-vscode-json-default-extension-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-json-default-extension@37.1.0/node_modules/@codingame/monaco-vscode-json-default-extension"
+      },
+      "@codingame/monaco-vscode-json-language-features-default-extension": {
+        "from": "@codingame/monaco-vscode-json-language-features-default-extension",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-json-language-features-default-extension/-/monaco-vscode-json-language-features-default-extension-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-json-language-features-default-extension@37.1.0/node_modules/@codingame/monaco-vscode-json-language-features-default-extension"
+      },
+      "@codingame/monaco-vscode-languages-service-override": {
+        "from": "@codingame/monaco-vscode-languages-service-override",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-languages-service-override/-/monaco-vscode-languages-service-override-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-languages-service-override@37.1.0/node_modules/@codingame/monaco-vscode-languages-service-override"
+      },
+      "@codingame/monaco-vscode-model-service-override": {
+        "from": "@codingame/monaco-vscode-model-service-override",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-model-service-override/-/monaco-vscode-model-service-override-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-model-service-override@37.1.0/node_modules/@codingame/monaco-vscode-model-service-override"
+      },
+      "@codingame/monaco-vscode-notifications-service-override": {
+        "from": "@codingame/monaco-vscode-notifications-service-override",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-notifications-service-override/-/monaco-vscode-notifications-service-override-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-notifications-service-override@37.1.0/node_modules/@codingame/monaco-vscode-notifications-service-override"
+      },
+      "@codingame/monaco-vscode-output-service-override": {
+        "from": "@codingame/monaco-vscode-output-service-override",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-output-service-override/-/monaco-vscode-output-service-override-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-output-service-override@37.1.0/node_modules/@codingame/monaco-vscode-output-service-override"
+      },
+      "@codingame/monaco-vscode-rust-default-extension": {
+        "from": "@codingame/monaco-vscode-rust-default-extension",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-rust-default-extension/-/monaco-vscode-rust-default-extension-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-rust-default-extension@37.1.0/node_modules/@codingame/monaco-vscode-rust-default-extension"
+      },
+      "@codingame/monaco-vscode-textmate-service-override": {
+        "from": "@codingame/monaco-vscode-textmate-service-override",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-textmate-service-override/-/monaco-vscode-textmate-service-override-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-textmate-service-override@37.1.0/node_modules/@codingame/monaco-vscode-textmate-service-override"
+      },
+      "@codingame/monaco-vscode-theme-defaults-default-extension": {
+        "from": "@codingame/monaco-vscode-theme-defaults-default-extension",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-theme-defaults-default-extension/-/monaco-vscode-theme-defaults-default-extension-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-theme-defaults-default-extension@37.1.0/node_modules/@codingame/monaco-vscode-theme-defaults-default-extension"
+      },
+      "@codingame/monaco-vscode-theme-service-override": {
+        "from": "@codingame/monaco-vscode-theme-service-override",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-theme-service-override/-/monaco-vscode-theme-service-override-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-theme-service-override@37.1.0/node_modules/@codingame/monaco-vscode-theme-service-override"
+      },
+      "@codingame/monaco-vscode-typescript-basics-default-extension": {
+        "from": "@codingame/monaco-vscode-typescript-basics-default-extension",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-typescript-basics-default-extension/-/monaco-vscode-typescript-basics-default-extension-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-typescript-basics-default-extension@37.1.0/node_modules/@codingame/monaco-vscode-typescript-basics-default-extension"
+      },
+      "@tauri-apps/api": {
+        "from": "@tauri-apps/api",
+        "version": "2.11.1",
+        "resolved": "https://registry.npmjs.org/@tauri-apps/api/-/api-2.11.1.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@tauri-apps+api@2.11.1/node_modules/@tauri-apps/api"
+      },
+      "@xterm/addon-fit": {
+        "from": "@xterm/addon-fit",
+        "version": "0.11.0",
+        "resolved": "https://registry.npmjs.org/@xterm/addon-fit/-/addon-fit-0.11.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@xterm+addon-fit@0.11.0/node_modules/@xterm/addon-fit"
+      },
+      "@xterm/xterm": {
+        "from": "@xterm/xterm",
+        "version": "6.0.0",
+        "resolved": "https://registry.npmjs.org/@xterm/xterm/-/xterm-6.0.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@xterm+xterm@6.0.0/node_modules/@xterm/xterm"
+      },
+      "lucide-react": {
+        "from": "lucide-react",
+        "version": "0.577.0",
+        "resolved": "https://registry.npmjs.org/lucide-react/-/lucide-react-0.577.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/lucide-react@0.577.0_react@19.3.0/node_modules/lucide-react"
+      },
+      "monaco-editor": {
+        "from": "@codingame/monaco-vscode-editor-api",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-editor-api/-/monaco-vscode-editor-api-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-editor-api@37.1.0/node_modules/@codingame/monaco-vscode-editor-api"
+      },
+      "react": {
+        "from": "react",
+        "version": "19.3.0",
+        "resolved": "https://registry.npmjs.org/react/-/react-19.3.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/react@19.3.0/node_modules/react"
+      },
+      "react-dom": {
+        "from": "react-dom",
+        "version": "19.3.0",
+        "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/react-dom@19.3.0_react@19.3.0/node_modules/react-dom"
+      },
+      "react-markdown": {
+        "from": "react-markdown",
+        "version": "10.1.0",
+        "resolved": "https://registry.npmjs.org/react-markdown/-/react-markdown-10.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/react-markdown@10.1.0_@types+react@19.3.0_react@19.3.0/node_modules/react-markdown"
+      },
+      "remark-gfm": {
+        "from": "remark-gfm",
+        "version": "4.0.1",
+        "resolved": "https://registry.npmjs.org/remark-gfm/-/remark-gfm-4.0.1.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/remark-gfm@4.0.1/node_modules/remark-gfm"
+      },
+      "typescript": {
+        "from": "typescript",
+        "version": "5.9.3",
+        "resolved": "https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/typescript@5.9.3/node_modules/typescript"
+      },
+      "vscode": {
+        "from": "@codingame/monaco-vscode-extension-api",
+        "version": "37.1.0",
+        "resolved": "https://registry.npmjs.org/@codingame/monaco-vscode-extension-api/-/monaco-vscode-extension-api-37.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-extension-api@37.1.0/node_modules/@codingame/monaco-vscode-extension-api"
+      },
+      "vscode-oniguruma": {
+        "from": "vscode-oniguruma",
+        "version": "2.0.1",
+        "resolved": "https://registry.npmjs.org/vscode-oniguruma/-/vscode-oniguruma-2.0.1.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vscode-oniguruma@2.0.1/node_modules/vscode-oniguruma"
+      },
+      "vscode-textmate": {
+        "from": "vscode-textmate",
+        "version": "9.3.2",
+        "resolved": "https://registry.npmjs.org/vscode-textmate/-/vscode-textmate-9.3.2.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vscode-textmate@9.3.2/node_modules/vscode-textmate"
+      }
+    },
+    "devDependencies": {
+      "@tauri-apps/cli": {
+        "from": "@tauri-apps/cli",
+        "version": "2.11.4",
+        "resolved": "https://registry.npmjs.org/@tauri-apps/cli/-/cli-2.11.4.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@tauri-apps+cli@2.11.4/node_modules/@tauri-apps/cli"
+      },
+      "@testing-library/jest-dom": {
+        "from": "@testing-library/jest-dom",
+        "version": "6.10.0",
+        "resolved": "https://registry.npmjs.org/@testing-library/jest-dom/-/jest-dom-6.10.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@testing-library+jest-dom@6.10.0_@testing-library+dom@10.4.2/node_modules/@testing-library/jest-dom"
+      },
+      "@testing-library/react": {
+        "from": "@testing-library/react",
+        "version": "16.3.3",
+        "resolved": "https://registry.npmjs.org/@testing-library/react/-/react-16.3.3.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@testing-library+react@16.3.3_@testing-library+dom@10.4.2_@types+react-dom@19.3.0_@type_7c75ab20cc4ac7e43eae238a37408170/node_modules/@testing-library/react"
+      },
+      "@testing-library/user-event": {
+        "from": "@testing-library/user-event",
+        "version": "14.6.7",
+        "resolved": "https://registry.npmjs.org/@testing-library/user-event/-/user-event-14.6.7.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@testing-library+user-event@14.6.7_@testing-library+dom@10.4.2/node_modules/@testing-library/user-event"
+      },
+      "@types/node": {
+        "from": "@types/node",
+        "version": "25.9.6",
+        "resolved": "https://registry.npmjs.org/@types/node/-/node-25.9.6.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@types+node@25.9.6/node_modules/@types/node"
+      },
+      "@types/react": {
+        "from": "@types/react",
+        "version": "19.3.0",
+        "resolved": "https://registry.npmjs.org/@types/react/-/react-19.3.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react"
+      },
+      "@types/react-dom": {
+        "from": "@types/react-dom",
+        "version": "19.3.0",
+        "resolved": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@types+react-dom@19.3.0_@types+react@19.3.0/node_modules/@types/react-dom"
+      },
+      "@vitejs/plugin-react": {
+        "from": "@vitejs/plugin-react",
+        "version": "6.1.1",
+        "resolved": "https://registry.npmjs.org/@vitejs/plugin-react/-/plugin-react-6.1.1.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@vitejs+plugin-react@6.1.1_vite@8.3.0_@types+node@25.9.6_/node_modules/@vitejs/plugin-react"
+      },
+      "jsdom": {
+        "from": "jsdom",
+        "version": "28.1.0",
+        "resolved": "https://registry.npmjs.org/jsdom/-/jsdom-28.1.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/jsdom@28.1.0/node_modules/jsdom"
+      },
+      "vite": {
+        "from": "vite",
+        "version": "8.3.0",
+        "resolved": "https://registry.npmjs.org/vite/-/vite-8.3.0.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vite@8.3.0_@types+node@25.9.6/node_modules/vite"
+      },
+      "vitest": {
+        "from": "vitest",
+        "version": "4.1.11",
+        "resolved": "https://registry.npmjs.org/vitest/-/vitest-4.1.11.tgz",
+        "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest"
+      }
+    }
+  }
+]

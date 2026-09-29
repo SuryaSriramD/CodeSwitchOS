@@ -1,0 +1,13 @@
+$ node scripts/native.mjs cargo test -p codeswitch-desktop --lib direct_chat::tests::proposals_launch_once_and_parent_stop_cancels_only_its_helpers -- --nocapture
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+Private runner staged: b417af0c0d43656a5ad9124b5fb2e5634fc26c8e286e3d92362b40ea1697f155
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.75s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_desktop-758172a1df29ada7)
+
+running 1 test
+test direct_chat::tests::proposals_launch_once_and_parent_stop_cancels_only_its_helpers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 423 filtered out; finished in 8.17s
+

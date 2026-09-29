@@ -1,6 +1,7 @@
 import { SkillDirectoryImport, useSkillDirectoryBusy } from "./SkillDirectoryImport";
 import { LearningProposals } from "./LearningProposals";
 import { useEffect, useReducer, useRef, useState } from "react";
+import { FileUp, RefreshCw } from "lucide-react";
 import type {
   SkillInspection,
   SkillMutation,
@@ -55,7 +56,7 @@ export function SkillsHub({
     [selected, setSelected] = useState<string | null>(null),
     [target, setTarget] = useState<SkillTarget>({
       provider: "codex",
-      role: "worker",
+      role: "conversation",
     }),
     [inspection, setInspection] = useState<SkillInspection | null>(null),
     [error, setError] = useState<string | null>(null);
@@ -387,11 +388,17 @@ export function SkillsHub({
   }
   return (
     <section className="skills-hub" aria-label="Skills Hub registry">
-      <p>
-        Complete bundles stay in quarantine. Desired approval records your
-        choice for one project, provider and role. Effective enablement and
-        native invocation remain unavailable.
-      </p>
+      <div className="skills-intro">
+        <p>Add a skill, review its instructions, then choose it in your conversation.</p>
+        <button
+          className="skills-refresh"
+          disabled={!native || !scope || busy}
+          onClick={() => void refresh()}
+        >
+          <RefreshCw size={14} aria-hidden />
+          Refresh saved skills
+        </button>
+      </div>
       {!native && (
         <p role="status">
           Skills Hub requires the native desktop app. Browser preview does not
@@ -401,13 +408,11 @@ export function SkillsHub({
       {!projectId && (
         <p>Select a saved project to inspect its Skills registry.</p>
       )}
-      <div className="skills-actions">
-        <button
-          disabled={!native || !scope || busy}
-          onClick={() => void refresh()}
-        >
-          Refresh saved skills
-        </button>
+      <div className="skills-import-grid">
+      <section className="skills-bundle-import" aria-label="Import portable skill bundle">
+        <span className="skills-card-icon" aria-hidden><FileUp size={20} /></span>
+        <h3>Import a skill bundle</h3>
+        <p>Open a portable JSON bundle to preview its instructions and files.</p>
         <label>
           Choose portable skill bundle
           <input
@@ -440,12 +445,11 @@ export function SkillsHub({
             }}
           />
         </label>
-      </div>
-      <p>
-        Import preserves instructions, scripts, references, assets and opaque
-        provider metadata. No script, provider or MCP server is invoked.
-        Portable JSON: at most 24 MiB; decoded files: 16 MiB total.
-      </p>
+        <details>
+          <summary>Supported files and limits</summary>
+          <p>Import preserves instructions, scripts, references, assets and provider metadata. Nothing is executed. Portable JSON: at most 24 MiB; decoded files: 16 MiB total.</p>
+        </details>
+      </section>
       <SkillDirectoryImport api={api} scope={scope} disabled={busy || Boolean(owner.pending)}
         onPreview={(view, original) => {
           if (!native || !scope || !live.current.active || live.current.key !== key || live.current.api !== api || original.api !== api || !same(original.scope, scope) || owner.epoch !== original.epoch || owner.pending || owner.running || owner.checking || owner.preview !== original.previousPreview) return false;
@@ -460,6 +464,11 @@ export function SkillsHub({
           notifySkills(owner);
         }}
       />
+      </div>
+      <details className="skills-approval-help">
+        <summary>How skill approval works</summary>
+        <p>Approve an exact Skill version for Conversations and a provider, then select it explicitly in the chat composer. Approved instructions and text references guide that turn. This approval does not enable scripts, MCP servers, or additional tool permissions.</p>
+      </details>
       {(error || owner.error) && <p role="alert">{error ?? owner.error}</p>}
       {owner.pending && (
         <aside className="skills-retained">
@@ -638,7 +647,8 @@ export function SkillsHub({
                 });
               }}
             >
-              <option value="worker">Worker</option>
+              <option value="conversation">Conversations</option>
+              <option value="worker">Worker (legacy scope)</option>
               <option value="supervisor">Supervisor</option>
             </select>
           </label>
@@ -707,7 +717,7 @@ export function SkillsHub({
             Approving this exact version replaces the desired version for{" "}
             {item.reference.namespace}/{item.reference.name}, {target.provider}/
             {target.role}. Choosing an older saved version explicitly rolls back
-            desired selection. Compatibility remains unverified.
+            desired selection. {target.role==="conversation"?"Conversation invocation checks the exact approval and dependencies again before sending instructions. Other runtime prerequisites remain unsupported.":"This legacy scope does not authorize conversation invocation."}
           </p>
           <button
             disabled={

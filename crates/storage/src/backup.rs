@@ -1,6 +1,21 @@
-//! Offline encrypted database + physical blob recovery, not managed-volume backup.
+//! Offline encrypted database, blobs and private managed-copy recovery.
+#[path = "backup_activation.rs"]
+mod activation;
+#[path = "backup_retention.rs"]
+mod retention;
+pub use retention::{RestoredCopyLocation, RestoredGeneration};
+#[path = "backup_managed.rs"]
+mod managed;
+#[path = "backup_workspaces.rs"]
+mod workspaces;
 use crate::{backup_codec as codec, blobs::authenticate_backup_ciphertext, Error};
+pub use activation::{active_store_path, ActiveStore};
+pub use codec::ManagedRootKind;
 use codec::{Attempt, AttemptKind, BlobRecord, FileRecord, Identity, Manifest, Page};
+pub use managed::{
+    ManagedRootCoverage, RestoredArtifactLocation, RestoredDirectoryCursor, RestoredDirectoryEntry,
+    RestoredDirectoryPage, RestoredEntryKind, RestoredRootMapping,
+};
 use rusqlite::{backup::StepResult, Connection, OpenFlags};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -45,6 +60,8 @@ pub enum BackupError {
     LimitExceeded,
     #[error("original attempt already exists at {path}; inspect it instead of recapturing")]
     IncompleteAttempt { path: PathBuf },
+    #[error("legacy managed data exists outside workspaces; reconcile peer-integrations or learning-evaluations before backing up")]
+    UncoveredManagedData,
     #[error("destination already exists; it will not be replaced")]
     DestinationExists,
 }
@@ -145,6 +162,8 @@ pub struct BackupSummary {
     pub managed_workspace_contents_included: bool,
     pub key_recovery_included: bool,
     pub execution_available: bool,
+    pub format_version: u32,
+    pub managed_roots: Vec<ManagedRootCoverage>,
 }
 impl From<&Manifest> for BackupSummary {
     fn from(m: &Manifest) -> Self {
@@ -155,9 +174,11 @@ impl From<&Manifest> for BackupSummary {
             schema_version: m.schema_version,
             blob_count: m.blob_count,
             ciphertext_bytes: m.ciphertext_bytes,
-            managed_workspace_contents_included: false,
+            managed_workspace_contents_included: m.managed_workspace_contents_included,
             key_recovery_included: false,
             execution_available: false,
+            format_version: m.version,
+            managed_roots: managed::coverage(m),
         }
     }
 }
@@ -911,6 +932,8 @@ pub struct OfflineBackupAccess {
     budget: Budget,
     lock_id: Identity,
     lock: File,
+    // The selected database, key and lock close before releasing base activation ownership.
+    activation_owner: Option<Box<OfflineBackupAccess>>,
 }
 enum AccessWrite {
     Backup {
@@ -940,6 +963,7 @@ impl OfflineBackupAccess {
         // the deadline, clear Stop, or replace the original namespace binding.
         verify_application_lock(&root, &lock, &lock_id, &budget)?;
         Ok(Self {
+            activation_owner: None,
             source: None,
             write: None,
             root,
@@ -950,7 +974,44 @@ impl OfflineBackupAccess {
         })
     }
     fn verify(&self) -> BackupResult<()> {
+        if let Some(parent) = &self.activation_owner {
+            parent.verify()?;
+            if active_store_path(&parent.root.path, &parent.key)? != self.root.path {
+                return Err(BackupError::Drift);
+            }
+        }
         verify_application_lock(&self.root, &self.lock, &self.lock_id, &self.budget)
+    }
+    /// Retain the base activation lock while operating on a selected generation.
+    /// The original deadline and native key are retained, never reacquired/reset.
+    pub fn select_active_store(self) -> BackupResult<Self> {
+        self.verify()?;
+        let path = active_store_path(&self.root.path, &self.key)?;
+        if path == self.root.path {
+            return Ok(self);
+        }
+        let root = Directory::open(&path)?;
+        let (lock, lock_id) = acquire_application_lock(&root, &self.budget)?;
+        let key = Zeroizing::new(*self.key);
+        let budget = self.budget.clone();
+        let value = Self {
+            activation_owner: Some(Box::new(self)),
+            source: None,
+            write: None,
+            root,
+            key,
+            budget,
+            lock_id,
+            lock,
+        };
+        value.verify()?;
+        Ok(value)
+    }
+    pub fn export_recovery_key(&self, passphrase: &[u8]) -> BackupResult<Vec<u8>> {
+        self.verify()?;
+        let wrapped = crate::wrap_recovery_key(&self.key, passphrase)?;
+        self.verify()?;
+        Ok(wrapped)
     }
     pub fn write_package(
         &mut self,
@@ -1332,8 +1393,15 @@ impl OfflineBackupSource {
             codec::MAX_SMALL_ENCRYPTED,
             &self.budget,
         )?;
+        let (workspace_capture, managed_roots) = managed::capture(
+            &self.root,
+            &owner.payload,
+            &self.key,
+            request_id,
+            &self.budget,
+        )?;
         let manifest = Manifest {
-            version: 1,
+            version: 3,
             request_id,
             source_identity: self.root.id.clone(),
             attempt_sha256: hex::encode(Sha256::digest(&attempt_bytes)),
@@ -1343,11 +1411,14 @@ impl OfflineBackupSource {
             ciphertext_bytes: bytes,
             page_count: page_index,
             pages_digest: previous,
-            managed_workspace_contents_included: false,
+            managed_workspace_contents_included: managed_roots.iter().any(|r| r.archive.is_some()),
+            workspaces: None,
+            managed_roots,
             key_recovery_included: false,
             execution_available: false,
         };
         boundary("before_seal", &self.budget)?;
+        managed::verify_source(&self.root, &workspace_capture, &self.budget)?;
         // Reauthenticate every copied/source object against the paged expected bytes.
         verify_records(
             &pages,
@@ -1378,6 +1449,7 @@ impl OfflineBackupSource {
         self.verify()?;
         let destination = owner.publish(&self.budget, |payload| {
             self.verify()?;
+            managed::verify_source(&self.root, &workspace_capture, &self.budget)?;
             if catalog != blob_catalog(&self.blobs, &self.budget)?
                 || version(&self.connection, &self.budget)? != before_version
             {
@@ -1388,6 +1460,7 @@ impl OfflineBackupSource {
                 return Err(BackupError::Drift);
             }
             saved.verify(&self.key, &self.budget)?;
+            managed::verify_source(&self.root, &workspace_capture, &self.budget)?;
             self.verify()?;
             if version(&self.connection, &self.budget)? != before_version
                 || catalog != blob_catalog(&self.blobs, &self.budget)?
@@ -1605,7 +1678,21 @@ impl Package {
         recovery: bool,
     ) -> BackupResult<Self> {
         let root = Directory::open(path)?;
-        let expected: BTreeSet<String> = if recovery {
+        let manifest = codec::decode_manifest(
+            key,
+            &small(
+                &root,
+                if recovery {
+                    "recovery.enc"
+                } else {
+                    "manifest.enc"
+                },
+                codec::MAX_SMALL_ENCRYPTED,
+                budget,
+            )?,
+            &mut || budget.check(),
+        )?;
+        let mut expected: BTreeSet<String> = if recovery {
             [
                 "attempt.enc",
                 "projects.db",
@@ -1630,6 +1717,9 @@ impl Package {
             .map(str::to_owned)
             .collect()
         };
+        for (kind, _, _) in managed::archives(&manifest) {
+            expected.insert(kind.archive_name());
+        }
         if root.names(expected.len(), budget)? != expected {
             return Err(BackupError::InvalidPackage);
         }
@@ -1668,6 +1758,7 @@ impl Package {
         {
             return Err(BackupError::InvalidPackage);
         }
+        managed::validate_sources(&manifest, &attempt)?;
         let pages = root.child("pages")?;
         let blobs = root.child("blobs")?;
         Ok(Self {
@@ -1698,6 +1789,26 @@ impl Package {
         drop(connection);
         boundary("package_sql_verified", budget)?;
         verify_records(&self.pages, &self.blobs, &self.manifest, key, budget, None)?;
+        for (kind, record, v3) in managed::archives(&self.manifest) {
+            let (entries, bytes) = workspaces::verify_root(
+                &self.root,
+                key,
+                self.manifest.request_id,
+                record,
+                budget,
+                kind,
+                v3,
+            )?;
+            if v3
+                && !self.manifest.managed_roots.iter().any(|root| {
+                    root.kind == kind
+                        && root.entry_count == entries
+                        && root.plaintext_bytes == bytes
+                })
+            {
+                return Err(BackupError::InvalidPackage);
+            }
+        }
         // Exact envelope bytes and directory sets remain current after expensive reads.
         let fresh = Self::open_kind(&self.root.path, key, budget, self.recovery)?;
         if stamp(&self.root.read("projects.db")?)? != database_before {
@@ -1957,9 +2068,25 @@ fn restore_open_package(
             budget,
         )?;
     }
+    for (kind, record, _) in managed::archives(&package.manifest) {
+        if copy_file(
+            &package.root,
+            &kind.archive_name(),
+            &owner.payload,
+            32 << 30,
+            budget,
+        )? != *record
+        {
+            return Err(BackupError::Drift);
+        }
+    }
     let original_attempt = small(
         &package.root,
-        "attempt.enc",
+        if package.recovery {
+            "backup-attempt.enc"
+        } else {
+            "attempt.enc"
+        },
         codec::MAX_SMALL_ENCRYPTED,
         budget,
     )?;

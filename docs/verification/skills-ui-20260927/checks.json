@@ -1,0 +1,30 @@
+[
+  {
+    "name": "SkillsHub, SkillDirectoryImport, LearningProposals and AppSkillsHub: 79 tests",
+    "status": "passed"
+  },
+  {
+    "name": "TypeScript typecheck",
+    "status": "passed"
+  },
+  {
+    "name": "Initial, learning form and saved review at 1400x900 and 900x640: six browser scenarios",
+    "status": "passed"
+  },
+  {
+    "name": "Browser contrast, control geometry and horizontal overflow",
+    "status": "passed"
+  },
+  {
+    "name": "Signed native build, relocated bundle and strict signature verification",
+    "status": "passed"
+  },
+  {
+    "name": "Installed startup, retained project and Skills Hub screen: light cards, readable labels and import/learning controls observed",
+    "status": "passed"
+  },
+  {
+    "name": "Live Skills import/approval/learning mutation on installed build",
+    "status": "not-run"
+  }
+]

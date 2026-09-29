@@ -1,3 +1,4 @@
+import { createSourceControlApi } from "./source-control-api";
 import { createOfflineBackupApi } from "./offline-backup-api";
 import { createWorkerInputApi } from "./worker-input-api";
 import { createProjectConversationsApi } from "./project-conversations-api";
@@ -157,6 +158,7 @@ export function createDemoApi(): CoordinatorApi {
 
   return {
     transport: "browser-preview",
+    ...createSourceControlApi(null),
     ...createOfflineBackupApi(async () => { throw new Error("Offline backup and recovery require the native application and an existing application key."); }),
     ...createNativeExperimentApi(null),
     ...createProjectHistoryApi(null),
@@ -179,6 +181,7 @@ export function createDemoApi(): CoordinatorApi {
     async getWorkspaceRecovery() { throw new Error("Workspace recovery requires the native desktop app."); },
     async getWorkspaceRecoveryReceipt() { throw new Error("Workspace recovery requires the native desktop app."); },
     async cancelUnstartedWorkspace() { throw new Error("Workspace recovery requires the native desktop app."); },
+    async chooseLocalProjectFolder() { throw new Error("Choosing a local project folder requires the native desktop app."); },
     async getProjectCatalog() { throw new Error("Saved local projects require the native desktop app."); },
     async openLocalProject() { throw new Error("Saved local projects require the native desktop app."); },
     async getProjectOpenReceipt() { throw new Error("Saved local projects require the native desktop app."); },

@@ -1,0 +1,11 @@
+.project-picker-backdrop { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-start; justify-content: center; padding: min(13vh, 100px) 20px 24px; background: var(--ui-overlay); backdrop-filter: blur(3px); }
+.project-picker-dialog { width: 540px; max-width: 100%; max-height: 78dvh; display: flex; flex-direction: column; border: 1px solid var(--ui-border); border-radius: 15px; background: var(--ui-bg); color: var(--ui-link); box-shadow: 0 24px 90px var(--ui-shadow-color); outline: none; overflow: hidden; }
+.project-picker-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; padding: 22px 23px 14px; }
+.project-picker-heading h2 { margin: 0; font-size: 18px; font-weight: 550; letter-spacing: -.3px; }
+.project-picker-heading p { margin: 6px 0 0; color: var(--ui-muted); font-size: 12px; }
+.project-picker-heading .icon-button { flex: none; color: var(--ui-muted); border: 0; background: transparent; padding: 4px; }
+.project-picker-content { min-height: 0; overflow-y: auto; padding: 0 22px 16px; }
+.project-picker-footer { display: flex; flex-shrink: 0; justify-content: space-between; align-items: center; gap: 15px; padding: 13px 22px; border-top: 1px solid var(--ui-border); color: var(--ui-muted); font-size: 10px; }
+.project-picker-footer button { border: 0; background: none; color: var(--ui-link); font-size: 11px; padding: 3px 0; }
+.project-picker-dialog button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+@media (max-width: 600px) { .project-picker-backdrop { padding: 34px 14px; } .project-picker-dialog { max-height: calc(100dvh - 68px); } .project-picker-footer span { display: none; } }

@@ -1,0 +1,68 @@
+{
+  "diff": {
+    "after": "changed\n",
+    "before": "original\n",
+    "binary": false,
+    "layer": "working",
+    "patch": "diff --git a/a.txt b/a.txt\nindex 4b48dee..5ea2ed4 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-original\n+changed\n",
+    "path": "a.txt",
+    "projectId": "72350785-2c83-4ca7-8dc7-0b7e96283511",
+    "projectRevision": 1,
+    "repositoryId": "423e61fa4315215a974f118bf2c2fe9b44b752734e284371e0c8ea3062ebbc78",
+    "stateToken": "12939cb8157b7485dd8891c76adc3b6c9d9accf3e2c88357c35cdaa2fd220bb8",
+    "truncated": false
+  },
+  "operation": {
+    "finishedAt": "2026-09-22T10:27:08.253402+00:00",
+    "kind": "stage",
+    "message": "Git operation completed.",
+    "output": "",
+    "phase": "succeeded",
+    "projectId": "72350785-2c83-4ca7-8dc7-0b7e96283511",
+    "repositoryId": "423e61fa4315215a974f118bf2c2fe9b44b752734e284371e0c8ea3062ebbc78",
+    "requestId": "296501c6-0ee4-426c-b3af-d139d69eb28a",
+    "startedAt": "2026-09-22T10:27:07.506041+00:00"
+  },
+  "status": {
+    "ahead": 0,
+    "behind": 0,
+    "branch": "master",
+    "branches": [
+      {
+        "current": true,
+        "name": "master"
+      }
+    ],
+    "entries": [
+      {
+        "conflicted": false,
+        "indexStatus": ".",
+        "oldPath": null,
+        "path": "a.txt",
+        "worktreeStatus": "M"
+      }
+    ],
+    "head": "4644ec05817666b1b3a371cab7fdf716a596733d",
+    "observedAt": "2026-09-22T10:27:00.854290+00:00",
+    "pendingOperation": null,
+    "projectId": "72350785-2c83-4ca7-8dc7-0b7e96283511",
+    "projectRevision": 1,
+    "remotes": [],
+    "repositoryId": "423e61fa4315215a974f118bf2c2fe9b44b752734e284371e0c8ea3062ebbc78",
+    "rootPath": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmp0iTYB9/project",
+    "stateToken": "12939cb8157b7485dd8891c76adc3b6c9d9accf3e2c88357c35cdaa2fd220bb8",
+    "upstream": null,
+    "workingCopies": [
+      {
+        "blockedReason": null,
+        "id": "423e61fa4315215a974f118bf2c2fe9b44b752734e284371e0c8ea3062ebbc78",
+        "kind": "original",
+        "name": "Original project",
+        "path": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmp0iTYB9/project",
+        "writable": true
+      }
+    ],
+    "writable": true,
+    "writeBlockedReason": null
+  }
+}

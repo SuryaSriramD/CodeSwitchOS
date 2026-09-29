@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { chooseApplicationMenu } from "./app-test-navigation";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { App } from "./App";
 import { createDemoApi } from "./demo";
@@ -24,7 +25,8 @@ describe("Skills Hub application placement", () => {
     api.stageLearningProposal = vi.fn();
     render(<App initialView="workspace" api={api} />);
     await screen.findByRole("heading", { name: "Selected conversation team" });
-    fireEvent.click(screen.getByRole("button", { name: "Skills Hub" }));
+    chooseApplicationMenu("Settings");
+    fireEvent.click(within(screen.getByRole("region", { name: "Workbench settings" })).getByRole("button", { name: "Skills Hub" }));
     expect(
       screen.getByRole("heading", { name: "Skills Hub" }),
     ).toBeInTheDocument();
@@ -58,7 +60,8 @@ describe("Skills Hub application placement", () => {
       screen.getByRole("button", { name: "Create simulation project" }),
     );
     await screen.findByRole("textbox", { name: "Team objective" });
-    fireEvent.click(screen.getByRole("button", { name: "Skills Hub" }));
+    chooseApplicationMenu("Settings");
+    fireEvent.click(within(screen.getByRole("region", { name: "Workbench settings" })).getByRole("button", { name: "Skills Hub" }));
     expect(
       screen.getByRole("button", { name: "Refresh saved skills" }),
     ).toBeDisabled();

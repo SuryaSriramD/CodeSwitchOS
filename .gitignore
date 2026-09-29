@@ -23,3 +23,9 @@ apps/desktop/src-tauri/gen/
 
 # Per-machine macOS signing identity; Tauri merges this with tauri.conf.json.
 /apps/desktop/src-tauri/tauri.macos.conf.json
+/apps/desktop/src-tauri/resources/ide/typescript/
+/apps/desktop/src-tauri/resources/ide/js-debug/
+/apps/desktop/src-tauri/resources/ide/.js-debug-download.tar.gz
+
+# Local design reference research.
+.firecrawl/

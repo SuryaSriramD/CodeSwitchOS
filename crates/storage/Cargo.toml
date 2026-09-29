@@ -15,6 +15,7 @@ required-features = ["fault-injection"]
 
 [dependencies]
 aes-gcm = "0.10"
+argon2 = "0.5"
 chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
 hex = "0.4"
 hkdf = "0.12"

@@ -1,0 +1,856 @@
+{
+  "kind": "isolated-assembled-react-fixtures",
+  "started": "2026-09-27T08:57:29.249Z",
+  "cases": [
+    {
+      "scenario": "empty",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "empty-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 430,
+          "y": 740,
+          "width": 820,
+          "height": 136,
+          "top": 740,
+          "right": 1250,
+          "bottom": 876,
+          "left": 430
+        }
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open"
+      ],
+      "sha256": "c59c18db2d40297f97112dfb2f9eeca22e4aace8a9de5e14aae9e2165d3a2a0a"
+    },
+    {
+      "scenario": "new-project",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "new-project-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 430,
+          "y": 694.703125,
+          "width": 820,
+          "height": 164.796875,
+          "top": 694.703125,
+          "right": 1250,
+          "bottom": 859.5,
+          "left": 430
+        }
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "sha256": "11592fb4a004213b5a016cef592c6e82fa58b55e63c1a6c9e2c3e7a721b4dc1c"
+    },
+    {
+      "scenario": "populated",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "populated-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 430,
+          "y": 694.703125,
+          "width": 820,
+          "height": 164.796875,
+          "top": 694.703125,
+          "right": 1250,
+          "bottom": 859.5,
+          "left": 430
+        }
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "sha256": "181b3efe270b32dfd9465922c167ac452dda480ec7730919946259b93282fae9"
+    },
+    {
+      "scenario": "running",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "running-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 430,
+          "y": 694.703125,
+          "width": 820,
+          "height": 164.796875,
+          "top": 694.703125,
+          "right": 1250,
+          "bottom": 859.5,
+          "left": 430
+        }
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "sha256": "2539728d22c9f00faf023c4030b0d84e2711fadafd00f072de1c02cb9c930e85"
+    },
+    {
+      "scenario": "permission",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "permission-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 430,
+          "y": 694.703125,
+          "width": 820,
+          "height": 164.796875,
+          "top": 694.703125,
+          "right": 1250,
+          "bottom": 859.5,
+          "left": 430
+        }
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "sha256": "d30ecd30682094713e5841386797b36cc3fa2ef7e51bf48f1fc87b2892ba323e"
+    },
+    {
+      "scenario": "error",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "error-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 430,
+          "y": 694.703125,
+          "width": 820,
+          "height": 164.796875,
+          "top": 694.703125,
+          "right": 1250,
+          "bottom": 859.5,
+          "left": 430
+        }
+      },
+      "alerts": [
+        "The provider connection was interrupted. Your draft is preserved."
+      ],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "sha256": "8981c08ad7b2a2e41799fdbcd8711d54cc5886f1f86818519c9a4127a6e8f267"
+    },
+    {
+      "scenario": "split",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "split-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 294,
+          "y": 697.703125,
+          "width": 471,
+          "height": 164.796875,
+          "top": 697.703125,
+          "right": 765,
+          "bottom": 862.5,
+          "left": 294
+        }
+      },
+      "alerts": [
+        "",
+        ""
+      ],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_list_directory",
+        "ide_watch_start",
+        "ide_list_directory",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_list_directory",
+        "ide_read_file",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_service_start",
+        "ide_service_request",
+        "ide_service_request",
+        "ide_service_request",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_watch_read",
+        "get_extension_runtime"
+      ],
+      "sha256": "46804de69d2881b0c714df0ac94c060d50d882b38cb438337536bb10ea1a51e5"
+    },
+    {
+      "scenario": "code",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "code-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      "alerts": [
+        "",
+        ""
+      ],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_list_directory",
+        "ide_watch_start",
+        "ide_list_directory",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_list_directory",
+        "ide_read_file",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_service_start",
+        "ide_service_request",
+        "ide_service_request",
+        "ide_service_request",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_watch_read",
+        "ide_read_file",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_read_file",
+        "ide_watch_read",
+        "ide_watch_read",
+        "get_extension_runtime",
+        "ide_watch_read",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 0,
+      "sha256": "fcd82178c204cdbc68016a4aa5afffc64967d0bd57b69a692bfb59ea10b663f2"
+    },
+    {
+      "scenario": "git",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "git-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 310,
+          "y": 694.703125,
+          "width": 640,
+          "height": 164.796875,
+          "top": 694.703125,
+          "right": 950,
+          "bottom": 859.5,
+          "left": 310
+        }
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "get_git_history",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_watch_read"
+      ],
+      "sha256": "c4fc377c80330d01d4513fa4fa22a55d305ec356a0c83e5f1cb54ca2f286c8a6"
+    },
+    {
+      "scenario": "empty",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "empty-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 40,
+          "y": 489,
+          "width": 820,
+          "height": 136,
+          "top": 489,
+          "right": 860,
+          "bottom": 625,
+          "left": 40
+        }
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open"
+      ],
+      "sha256": "69725fc4d7048248b7bea480b02cb00a10d88cf6ae2ef45500b2bbca3a80d334"
+    },
+    {
+      "scenario": "new-project",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "new-project-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 40,
+          "y": 437.703125,
+          "width": 820,
+          "height": 164.796875,
+          "top": 437.703125,
+          "right": 860,
+          "bottom": 602.5,
+          "left": 40
+        }
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "sha256": "02182113bdcce1312a5469e5ba839fdcd3a53e75d5a1d77c7e087f3e56932fdd"
+    },
+    {
+      "scenario": "populated",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "populated-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 40,
+          "y": 437.703125,
+          "width": 820,
+          "height": 164.796875,
+          "top": 437.703125,
+          "right": 860,
+          "bottom": 602.5,
+          "left": 40
+        }
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "sha256": "e6571c58e078beba7fea5129026938a1884ea067ee321649b96e5aa9ad35b745"
+    },
+    {
+      "scenario": "running",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "running-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 40,
+          "y": 437.703125,
+          "width": 820,
+          "height": 164.796875,
+          "top": 437.703125,
+          "right": 860,
+          "bottom": 602.5,
+          "left": 40
+        }
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "sha256": "b94144dfb964eb878385ba71784764dd024674ee51fe7e5d49b571ea3fa85043"
+    },
+    {
+      "scenario": "permission",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "permission-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 40,
+          "y": 437.703125,
+          "width": 820,
+          "height": 164.796875,
+          "top": 437.703125,
+          "right": 860,
+          "bottom": 602.5,
+          "left": 40
+        }
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "sha256": "062d6e00b321d50626f980ef44ccac9bac6bdb9f9cdad1faea9f83f21f8d7df2"
+    },
+    {
+      "scenario": "error",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "error-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 40,
+          "y": 437.703125,
+          "width": 820,
+          "height": 164.796875,
+          "top": 437.703125,
+          "right": 860,
+          "bottom": 602.5,
+          "left": 40
+        }
+      },
+      "alerts": [
+        "The provider connection was interrupted. Your draft is preserved."
+      ],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "sha256": "d523f6c4b80a6d512390de92dfb792764d1bc1de3edf2a2083e3e7cfe0d20453"
+    },
+    {
+      "scenario": "split",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "split-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 40,
+          "y": 437.703125,
+          "width": 820,
+          "height": 164.796875,
+          "top": 437.703125,
+          "right": 860,
+          "bottom": 602.5,
+          "left": 40
+        }
+      },
+      "alerts": [
+        "",
+        ""
+      ],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_list_directory",
+        "ide_watch_start",
+        "ide_list_directory",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_list_directory",
+        "ide_read_file",
+        "ide_service_start",
+        "ide_service_request",
+        "ide_service_request",
+        "ide_service_request",
+        "ide_watch_read",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "get_extension_runtime",
+        "ide_watch_read"
+      ],
+      "sha256": "81a684c4ddf3c197eec4627aece39313572f0ad97ee33e3bfd555261cd8f6066"
+    },
+    {
+      "scenario": "code",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "code-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      "alerts": [
+        "",
+        ""
+      ],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_list_directory",
+        "ide_watch_start",
+        "ide_list_directory",
+        "ide_watch_start",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "ide_list_directory",
+        "ide_read_file",
+        "ide_service_start",
+        "ide_service_request",
+        "ide_service_request",
+        "ide_service_request",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_watch_read",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_read_file",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "ide_list_directory",
+        "get_extension_runtime",
+        "ide_watch_read",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 0,
+      "sha256": "fe15108e410fd613f97bfcf27c131254c6508f5c6b9d6fddcfcd2dd135055ada"
+    },
+    {
+      "scenario": "git",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "git-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headers": 1,
+        "rails": 0,
+        "composer": {
+          "x": 40,
+          "y": 437.703125,
+          "width": 820,
+          "height": 164.796875,
+          "top": 437.703125,
+          "right": 860,
+          "bottom": 602.5,
+          "left": 40
+        }
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "get_git_history",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "sha256": "729ab6942fb3987648bffa2eb6508f949451398e46c6f2e9405548ec5e66bd14"
+    }
+  ],
+  "pageErrors": [],
+  "passed": true,
+  "titleFollowup": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-Dw57WI/report.json"
+}

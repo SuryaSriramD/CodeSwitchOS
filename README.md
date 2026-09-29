@@ -1,10 +1,25 @@
 # CodeSwitchOS
 
-A local-first agentic coding tool for developers using Claude Code and Codex through supported subscription-backed runtimes, with a unified coding conversation and durable project context.
+**Start here:** [Product decisions and delivery tracker](PRODUCT_TRACKER.md) · [Implementation plan](IMPLEMENTATION_PLAN.md)
 
-**Current product direction:** open a project, choose a provider, and code through chat. Delegation and shared context extend that workflow when useful. A supervisor with two workers is an illustrative example, not mandatory setup or a fixed agent limit. The existing fixed-team implementation still needs a direct-session path and flexible delegation; see the [current delivery priorities](IMPLEMENTATION_PLAN.md#current-product-direction-and-delivery-priority).
+A local-first coding application that combines an integrated editor/workbench with Claude Code and Codex conversations, native Git tools, and shared project context.
 
-**Implementation is in progress.** The application includes a clearly labeled coordination simulation and an implemented production plan UI for durable selection, assignments and exact approval. The macOS app has passed new-project registration, separate simulation/production team creation, saved-plan restore, exact approval, context-preview, three diff types, switching and reopen checks. Completely empty-store onboarding remains to be verified. Live model execution, working-tree application, provider handoff, native Skills invocation and approved learning are not yet available. The full private-beta scope remains in [the implementation plan](IMPLEMENTATION_PLAN.md); progress and unverified gates are tracked in [implementation status](docs/IMPLEMENTATION_STATUS.md).
+## Current summary · 26 September 2026
+
+CodeSwitchOS remains **one React/Tauri application**. Monaco, Explorer/search, terminal, Problems/Output, language services, debugging, Git graph/worktrees and a defined local VSIX compatibility set run inside that app. The separate Code-OSS prototype was removed. Open VSX and general VS Code extension compatibility are excluded from this release.
+
+**Normal flow:** open folder → edit or chat → inspect changes/checks → commit → continue. Planning and additional agents are optional. Independent conversations share project activity through the native scheduler and durable context; no permanent model supervisor or fixed two-worker team is required. Turning Parallel agents off prevents additional task proposals, while ordinary conversations retain shared awareness. Concurrent writable agents use independent repositories from a frozen saved-files baseline, with explicit dependencies and reviewed integration.
+
+Implemented features and their verification are recorded in the [central tracker](PRODUCT_TRACKER.md):
+
+- [Editor, language services and debugging](docs/verification/editor-language-20260926.md), [Git and independent working copies](docs/verification/parallel-git-20260926.md), and [compatible extensions](docs/extensions.md).
+- [Provider sessions and shared context](docs/verification/provider-runtime-20260926.md), [reviewed learning evaluation](docs/learning-evaluation.md), and [encrypted backup/recovery](docs/verification/data-recovery-20260926.md).
+
+Real Codex broker tests passed edit/check, native-session reopen, Stop and simultaneous independent conversations with shared decisions. An [intermediate signed app](docs/verification/installed-wave1-20260926.md) passed two Codex turns and native diff/staging checks. Claude protocol fixtures pass, but its account-backed coding journey needs official sign-in. Final assembled-app, recovery-dialog, editor/plugin, accessibility/performance and release qualification remain separate gates; component tests do not establish those results.
+
+## Historical component records
+
+The dated records below retain their original scope and limitations. References to “current” builds, unavailable execution, fixed teams and old qualification totals describe their original dates, not the current architecture or delivery status. The summary above and [PRODUCT_TRACKER.md](PRODUCT_TRACKER.md) supersede them.
 
 Exact completion of the original worker turn now immediately stops further replies and requests shutdown of its persistent App Server. The original completion is saved before its Stop notice; interrupted commits recover without replaying the turn. Effects remain Unknown and workspace ownership remains reserved pending reconciliation. [Verification](docs/verification/worker-completion-component-20260918.json) reproduced the bug on baseline code and passed **147 affected Rust tests**, including ten new regressions, strict affected Rust checks and formatting. Fixtures use the actual packaged runner with a synthetic provider child. This fix is included in the current debug bundle; native qualification remains **2/17**, and the first real worker journey remains unverified.
 
@@ -24,6 +39,8 @@ The [native team workspace](docs/native-team-workspace.md) now shows the selecte
 
 ## Development
 
+Run `pnpm progress` for the central delivery board. The commands below develop the existing CodeSwitchOS application. [Workbench development](docs/ide-development.md) describes the integrated editor and native services.
+
 Prerequisites: Apple Silicon macOS 14+, Xcode command-line tools, Node.js, pnpm, and stable Rust. Install Rust using the [official installer](https://rust-lang.org/tools/install/). Desktop packaging follows [Tauri's setup](https://v2.tauri.app/start/create-project/).
 
 ```sh
@@ -34,6 +51,14 @@ pnpm desktop dev
 
 The native application stores its encrypted database in its macOS application-data directory. Its database key is held in the user's Keychain. Unlock failure is surfaced as an error; there is no plaintext fallback. Provider credentials are not imported or copied.
 
+For recovery on a fresh installation, quit the app and start directly in cold maintenance before opening a workspace:
+
+```sh
+open -n "$HOME/Applications/CodeSwitchOS.app" --args --recovery
+```
+
+This selects recovery before Keychain or database initialization. Import authenticates the recovery key against a backup and never replaces a different existing application key. [Recovery behavior and qualification](docs/verification/data-recovery-20260926.md).
+
 For a browser-only preview:
 
 ```sh
@@ -42,9 +67,11 @@ pnpm dev
 
 The browser preview uses memory and resets on reload. It is explicitly labeled and does not substitute for testing desktop persistence. The native app always uses Rust IPC.
 
-## Checks
+## Historical check records and development commands
 
-The [current assembled debug bundle](docs/verification/application-recovery-main-build-20260918.json) includes journal-aware application recovery and all earlier integrated components. TypeScript/Vite and ARM debug packaging passed with 1,061 unchanged source inputs. Package signatures, macOS 14 metadata and exact relocated bytes passed inspection. Separate component verification passed **211 distinct Rust cases and 55 frontend cases**, strict affected Rust checks, formatting and TypeScript. The initial empty desktop test filter and prematurely started build preflight are preserved; the corrected IPC run and settled-source build passed. No GUI, provider journey or full functional suite was run for packaging; the signature remains ad hoc. Native qualification remains **2/17**, and the full beta remains unfinished.
+The build records in this section predate the 26 September summary. Current acceptance is tracked in [PRODUCT_TRACKER.md](PRODUCT_TRACKER.md); the commands remain available for development.
+
+The [historical assembled debug bundle](docs/verification/application-recovery-main-build-20260918.json) includes journal-aware application recovery and all earlier integrated components. TypeScript/Vite and ARM debug packaging passed with 1,061 unchanged source inputs. Package signatures, macOS 14 metadata and exact relocated bytes passed inspection. Separate component verification passed **211 distinct Rust cases and 55 frontend cases**, strict affected Rust checks, formatting and TypeScript. The initial empty desktop test filter and prematurely started build preflight are preserved; the corrected IPC run and settled-source build passed. No GUI, provider journey or full functional suite was run for packaging; the signature remains ad hoc. Native qualification remains **2/17**, and the full beta remains unfinished.
 
 [Explicit worker answers](docs/worker-input-answers.md) and [desktop controls](docs/worker-input-answers-desktop.md) are integrated after [162 distinct Rust cases, 83 frontend cases, strict Rust checks, formatting and TypeScript](docs/verification/worker-input-answers-component-20260918.json). An explicit User answer stays bound to its original live Codex request and exact saved intent; Stop, expiry, lost replies and unexpected worker exit preserve recovery state. The opt-in profile does not enable unqualified execution. This source component is included in the current debug bundle; live-provider qualification remains 2/17.
 
@@ -125,9 +152,9 @@ Desktop compilation automatically builds and atomically stages the matching Appl
 - `crates/workspace`: independent repository snapshots and encrypted APFS lifecycle primitives.
 - `crates/runner`: private action watchdog and bounded parent-side client.
 
-The native Context view shows bounded simulation packages and a separate actual compiler preview for an approved plan and explicitly selected imported history, including source provenance and exclusions. It does not send them to a provider or advance delivery receipts. Connection controls inspect official status only when requested; connection alone does not grant execution eligibility. Details: [context compilation](docs/context-design.md), [durable delivery](docs/context-delivery-design.md), [execution authority](docs/execution-authority.md), and [managed workspace storage](docs/managed-workspace-design.md). The Rust services also support supervisor planning/review records without project writers and private duplex byte transport. Separate [synthetic dispatch fixtures](docs/dispatch-fixture-design.md) verify worker capture, streamed supervisor context and coordinator-crash recovery without model inference. Production provider execution remains unavailable.
+Native services bind file operations, provider runs, context reads and Git operations to their original project and working-copy generation. Context distinguishes observed evidence, model reports, pending delivery and provider acknowledgment. Human editor/manual-terminal ownership is coordinated with agent and Git mutations; uncertain process effects remain fenced. Provider sign-in stays in the official runtimes. See [system architecture](SYSTEM_ARCHITECTURE.md) and [current delivery status](PRODUCT_TRACKER.md).
 
-## Current implementation baseline
+## Historical implementation baseline · 17–18 September 2026
 
 The [earlier combined check](docs/verification/review-trigger-main-checks-20260917.json) passed strict workspace compilation/lint and formatting with **797 unchanged inputs**, including both components below. Their tests retain separate component evidence; the full suites and desktop bundle were not rerun.
 

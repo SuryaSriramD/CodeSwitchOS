@@ -110,11 +110,17 @@ Project awareness is shared through relevant summaries and retrievable source ma
 - Team, context, and changes can be inspected without losing the composer or current conversation position.
 - Loading, failure, draft-only, demo, and unavailable execution states are clear and accessible.
 
-### First implemented UI pass
+### Current direct conversation implementation
 
-The default page is now Conversation, with a persistent composer, a collapsible Team/context panel, and saved native conversations in the project sidebar. Workspace tools expose the earlier detailed controls. Native input prepares a separate new-task draft and opens existing explicit plan/conversation creation; it does not send a model message. The browser preview uses the existing deterministic plan/approval/activity fixture. Unsent composer text survives opening inspection views within the same project/conversation.
+The main conversation now uses [direct Codex chat](direct-chat.md): choose a project, type, and Send. Follow-ups stay in the same saved conversation. The composer exposes Stop during a turn; actual provider messages, activity, and reported token usage appear in the transcript. Project-scoped drafts survive inspection navigation. No team creation or plan review is required.
 
-The current implementation and demo still assume a supervisor and a fixed worker pair. That is an implementation gap against the clarified product direction, not a required setup for developers. Generalizing the session model and UI to direct coding with either provider remains work. Live native execution, full conversational follow-up, inline native questions/approvals, native message streaming, supported resume, and continuous peer-context delivery are not established by this shell increment.
+This first live path supports Codex through its official installed CLI and existing sign-in. Claude direct chat, mid-turn instructions, interactive tool approvals, and optional delegation remain later increments. Earlier saved teams and the prepared sample demo remain available in Settings rather than the normal conversation path.
+
+### Historical first UI pass
+
+The first shell introduced Conversation, a persistent composer, a collapsible Team/context panel, and saved native teams in the project sidebar. Native input prepared a separate new-task draft through explicit plan/conversation creation. That draft-only default is superseded by direct chat. Unsent composer text continues to survive opening inspection views within the same project/conversation.
+
+The legacy team implementation still assumes a supervisor and a fixed worker pair. It is separate from the new direct-chat model. Generalized delegation, inline native questions/approvals, provider-native session resume, and continuous peer-context delivery remain work.
 
 ### Direct coding milestones
 

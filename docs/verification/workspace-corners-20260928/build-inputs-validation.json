@@ -1,0 +1,9 @@
+{
+  "buildSource": "db803bec104e1213cf91aecbeac3adccf00d4b2ab57e8dad70df1f0c3a4e23de",
+  "finalSource": "c26aaabf1ff11201b4e4b21f37bbd6e34afa059c0045c75588c1f8a291dad7ce",
+  "changed": [
+    "scripts/codex-ui-smoke.cjs"
+  ],
+  "applicationInputs": "unchanged",
+  "note": "Only the browser verification script was updated during packaging, to account for the verified 6px workspace inset; it is not included in the application bundle."
+}

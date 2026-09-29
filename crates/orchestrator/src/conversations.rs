@@ -116,6 +116,27 @@ pub struct ConversationCatalogView {
     pub limit: usize,
     pub execution_available: bool,
 }
+/// Historical identities only. Importing this data grants no plan, task, writer,
+/// provider session, or supervisory capability.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct LegacyConversationHistory {
+    pub project_id: Uuid,
+    pub conversation_id: Uuid,
+    pub team_id: Uuid,
+    pub title: String,
+    pub objective: String,
+    pub historical_parent_agent_id: Uuid,
+    pub historical_tasks: Vec<LegacyTaskHistory>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct LegacyTaskHistory {
+    pub task_id: Uuid,
+    pub agent_id: Uuid,
+    pub title: String,
+    pub depends_on: Vec<Uuid>,
+}
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ConversationReceipt {
@@ -560,6 +581,70 @@ impl CoordinatorService {
             expected_revision: selection.revision,
         };
         Ok(Some((selection, guard, source)))
+    }
+    /// Authenticate saved conversation history without changing current selection.
+    pub fn legacy_conversation_history(
+        &self,
+        session: &CoreSession,
+        project: Uuid,
+    ) -> Result<Vec<LegacyConversationHistory>> {
+        let _gate = self.store.dispatch_guard().map_err(persistence)?;
+        self.plan_core_guard(session)?;
+        if !self
+            .project_catalog(session)?
+            .projects
+            .iter()
+            .any(|p| p.id == project.to_string())
+        {
+            return Err(invalid());
+        }
+        let catalog = current_catalog(self, project)?;
+        let selected = self.authenticated_plan_selection(project)?.map(|v| v.0);
+        let entries = if let Some(c) = &catalog {
+            c.entries.values().cloned().collect::<Vec<_>>()
+        } else if let Some(selection) = &selected {
+            vec![legacy_entry(selection, legacy_source(self, selection)?)?]
+        } else {
+            vec![]
+        };
+        let mut result = Vec::new();
+        for entry in entries {
+            let selection = if catalog.is_some() {
+                template(self, project, &entry)?.selection
+            } else {
+                selected.clone().ok_or_else(invalid)?
+            };
+            let team = PlanRegistry::new(&self.store).authenticated_snapshot(entry.team_id)?;
+            if team.as_ref().is_some_and(|t| {
+                t.project_id != project || t.conversation_id != entry.conversation_id
+            }) {
+                return Err(invalid());
+            }
+            let tasks = team
+                .as_ref()
+                .map(|t| {
+                    t.assignment_history
+                        .values()
+                        .map(|a| LegacyTaskHistory {
+                            task_id: a.id,
+                            agent_id: a.worker_id,
+                            title: a.title.clone(),
+                            depends_on: a.depends_on.clone(),
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
+            result.push(LegacyConversationHistory {
+                project_id: project,
+                conversation_id: entry.conversation_id,
+                team_id: entry.team_id,
+                title: entry.title,
+                objective: team.map(|t| t.objective).unwrap_or(selection.objective),
+                historical_parent_agent_id: selection.supervisor_id,
+                historical_tasks: tasks,
+            });
+        }
+        Ok(result)
     }
     pub fn conversation_catalog(
         &self,

@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Frontend regression",
+    "status": "passed",
+    "detail": "1,927 passed, 1 skipped; 152 files. Focused later exact-title lookup recorded separately."
+  },
+  {
+    "name": "Final title and assembled navigation regression",
+    "status": "passed",
+    "detail": "12 passed; saved Code-only title resolved by project/conversation summary without provider status."
+  },
+  {
+    "name": "Native retained chat/model regressions",
+    "status": "passed",
+    "detail": "42 passed; 6 opt-in live tests ignored in this synthetic run."
+  },
+  {
+    "name": "Native catalogue exact lookup",
+    "status": "passed",
+    "detail": "4 passed; includes beyond-first-100 lookup, isolation, cursor binding and no provider startup."
+  },
+  {
+    "name": "Real official Codex model discovery",
+    "status": "passed",
+    "detail": "Installed runtime model/list advertised per-model efforts; no prompt sent for discovery."
+  },
+  {
+    "name": "Real Codex model selection and reopening",
+    "status": "passed",
+    "detail": "gpt-6-astra/low requested, frozen and observed; edit + exit-0 check, encrypted broker reopen and same-session default reset passed."
+  },
+  {
+    "name": "Helper settings inheritance",
+    "status": "passed",
+    "detail": "Native focused frozen-settings inheritance test passed."
+  },
+  {
+    "name": "Browser visual fixtures",
+    "status": "passed",
+    "detail": "18 scenarios, 1400x900 and 900x640; Code-only title followup; actual Monaco with synthetic native/provider transport. No viewport overflow or page errors."
+  },
+  {
+    "name": "Packaging regression",
+    "status": "passed",
+    "detail": "31 passed."
+  },
+  {
+    "name": "Installed application interaction and VoiceOver",
+    "status": "blocked",
+    "detail": "macOS UI tool reports Mac locked. Unlock requested; browser fixtures and native broker are separate evidence."
+  },
+  {
+    "name": "Live Claude model/effort journey",
+    "status": "blocked",
+    "detail": "Official Claude runtime reports signed out. Default + advertised choices and launch/resume arguments verified synthetically."
+  },
+  {
+    "name": "Signed development app build",
+    "status": "passed",
+    "detail": "Frontend production build and Tauri native build succeeded; Apple Development signature passed strict relocated-bundle verification. Not notarized."
+  }
+]

@@ -23,7 +23,7 @@ macro_rules! strings {
 }
 strings!(SkillFileClass { Instruction=>"instruction", Script=>"script", Reference=>"reference", Asset=>"asset", ProviderMetadata=>"providerMetadata", Other=>"other" });
 strings!(SkillProvider { Claude=>"claude", Codex=>"codex" });
-strings!(SkillRole { Supervisor=>"supervisor", Worker=>"worker" });
+strings!(SkillRole { Supervisor=>"supervisor", Worker=>"worker", Conversation=>"conversation" });
 strings!(SkillFactBasis { Declared=>"declared", Inspected=>"inspected", Unverified=>"unverified" });
 strings!(SkillCompatibility { Unverified=>"unverified", NativeTargetUnavailable=>"nativeTargetUnavailable" });
 

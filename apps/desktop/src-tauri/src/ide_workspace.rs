@@ -1,0 +1,1254 @@
+//! In-process editor and PTY services. Paths are capabilities of the registered
+//! project; this module never opens another store or launches another app.
+use super::{DesktopRuntime, DesktopState};
+use codeswitch_orchestrator::{
+    execution::{direct_chat::DirectChatWriter, CoreSession},
+    service::CoordinatorService,
+};
+use portable_pty::{native_pty_system, CommandBuilder, MasterPty, PtySize};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::{
+    collections::{BTreeMap, VecDeque},
+    ffi::{CStr, CString},
+    fs::File,
+    io::{Read, Write},
+    os::{
+        fd::{AsRawFd, FromRawFd},
+        unix::{
+            ffi::OsStrExt,
+            fs::{MetadataExt, OpenOptionsExt},
+        },
+    },
+    path::{Component, Path, PathBuf},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc, Mutex,
+    },
+    time::{Duration, Instant},
+};
+use tauri::State;
+use uuid::Uuid;
+
+#[path = "ide_files.rs"]
+mod files;
+pub use files::*;
+#[path = "ide_watch.rs"]
+mod watch;
+pub use watch::*;
+#[path = "ide_services.rs"]
+mod services;
+pub use services::*;
+
+const FILE_LIMIT: usize = 1024 * 1024;
+const ENTRY_LIMIT: usize = 2000;
+const SEARCH_FILES: usize = 5000;
+const SEARCH_BYTES: usize = 32 * 1024 * 1024;
+const SEARCH_MATCHES: usize = 300;
+const OUTPUT_LIMIT: usize = 1024 * 1024;
+fn err(e: impl std::fmt::Display) -> String {
+    e.to_string()
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Scope {
+    pub expected_project_id: Uuid,
+    pub expected_project_revision: u64,
+    #[serde(default)]
+    pub working_copy: Option<codeswitch_orchestrator::working_copy::WorkingCopyBinding>,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PathRequest {
+    #[serde(flatten)]
+    pub scope: Scope,
+    #[serde(default)]
+    pub path: String,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SaveRequest {
+    #[serde(flatten)]
+    pub scope: Scope,
+    pub path: String,
+    pub content: String,
+    pub expected_version: String,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchRequest {
+    #[serde(flatten)]
+    pub scope: Scope,
+    pub query: String,
+    #[serde(default)]
+    pub case_sensitive: bool,
+}
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FileView {
+    project_id: Uuid,
+    path: String,
+    content: String,
+    version: String,
+}
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Entry {
+    name: String,
+    path: String,
+    kind: String,
+    size: u64,
+    version: String,
+}
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DirectoryView {
+    project_id: Uuid,
+    path: String,
+    entries: Vec<Entry>,
+    truncated: bool,
+}
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchMatch {
+    path: String,
+    line: usize,
+    column: usize,
+    text: String,
+}
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchView {
+    project_id: Uuid,
+    matches: Vec<SearchMatch>,
+    truncated: bool,
+}
+
+struct Backend {
+    service: Arc<CoordinatorService>,
+    session: Arc<CoreSession>,
+    _lock: File,
+}
+impl Backend {
+    fn open(runtime: &Arc<Mutex<DesktopRuntime>>) -> Result<Self, String> {
+        let r = runtime.lock().map_err(|_| "Workspace is unavailable")?;
+        Ok(Self {
+            service: Arc::clone(&r.service),
+            session: Arc::clone(&r.execution_session),
+            _lock: r._application_lock.try_clone().map_err(err)?,
+        })
+    }
+    fn root(&self, scope: &Scope) -> Result<PathBuf, String> {
+        Ok(self.resolve(scope)?.root)
+    }
+    fn resolve(
+        &self,
+        scope: &Scope,
+    ) -> Result<codeswitch_orchestrator::working_copy::ResolvedWorkingCopy, String> {
+        let view = self.service.project_catalog(&self.session).map_err(err)?;
+        if view.selected_project_id != Some(scope.expected_project_id)
+            || view.project_revision != scope.expected_project_revision
+        {
+            return Err(
+                "The selected project changed. Refresh the workspace and try again.".into(),
+            );
+        }
+        if scope
+            .working_copy
+            .as_ref()
+            .is_some_and(|binding| binding.project_id != scope.expected_project_id)
+        {
+            return Err("Working copy belongs to another project.".into());
+        }
+        let resolved = self
+            .service
+            .resolve_working_copy(
+                &self.session,
+                scope.expected_project_id,
+                scope
+                    .working_copy
+                    .as_ref()
+                    .map_or("original", |binding| binding.working_copy_id.as_str()),
+            )
+            .map_err(err)?;
+        if scope
+            .working_copy
+            .as_ref()
+            .is_some_and(|binding| *binding != resolved.binding)
+        {
+            return Err("Working copy changed. Reopen it before continuing.".into());
+        }
+        Ok(resolved)
+    }
+    fn reserve(&self, scope: &Scope) -> Result<DirectChatWriter, String> {
+        let resolved = self.resolve(scope)?;
+        self.service.reserve_human_working_copy_writer(&self.session, &resolved.binding, Uuid::new_v4()).map_err(|e| format!("Working-copy writes are unavailable. Wait for its agent or Git operation to finish. {e}"))
+    }
+    fn write<T>(
+        &self,
+        scope: &Scope,
+        write: impl FnOnce(&Path) -> codeswitch_orchestrator::Result<T>,
+    ) -> Result<T, String> {
+        let resolved = self.resolve(scope)?;
+        self.service
+            .with_working_copy_file_write(&self.session, &resolved.binding, write)
+            .map_err(err)
+    }
+    fn finish(&self, writer: &DirectChatWriter, settled: bool) -> Result<(), String> {
+        self.service
+            .finish_direct_chat_writer(&self.session, writer, settled)
+            .map_err(err)
+    }
+}
+
+// Open every component relative to an already-open directory descriptor, with
+// O_NOFOLLOW. Canonical-prefix checks alone would allow symlink-swap escapes.
+struct Directory(File);
+fn component(value: &std::ffi::OsStr) -> Result<CString, String> {
+    CString::new(value.as_bytes()).map_err(|_| "Invalid file name".into())
+}
+fn relative(path: &str, allow_empty: bool) -> Result<Vec<CString>, String> {
+    if path.len() > 4096 {
+        return Err("Path is too long".into());
+    }
+    let mut out = Vec::new();
+    for part in Path::new(path).components() {
+        match part {
+            Component::Normal(name) if name != ".git" => out.push(component(name)?),
+            _ => {
+                return Err(
+                    "Use a relative project path without parent traversal or Git internals".into(),
+                )
+            }
+        }
+    }
+    if out.is_empty() && !allow_empty {
+        return Err("Choose a project file".into());
+    }
+    Ok(out)
+}
+impl Directory {
+    fn root(path: &Path) -> Result<Self, String> {
+        if !path.is_absolute() {
+            return Err("Project root must be absolute".into());
+        }
+        let mut dir = Self(
+            std::fs::OpenOptions::new()
+                .read(true)
+                .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW | libc::O_CLOEXEC)
+                .open("/")
+                .map_err(err)?,
+        );
+        for part in path.components() {
+            match part {
+                Component::RootDir => {}
+                Component::Normal(name) => dir = dir.child(&component(name)?)?,
+                _ => return Err("Invalid project root".into()),
+            }
+        }
+        Ok(dir)
+    }
+    fn child(&self, name: &CStr) -> Result<Self, String> {
+        self.open(name, libc::O_RDONLY | libc::O_DIRECTORY, 0)
+            .map(Self)
+    }
+    fn open(&self, name: &CStr, flags: i32, mode: libc::mode_t) -> Result<File, String> {
+        // SAFETY: name is a NUL-terminated C string; directory owns its fd.
+        let fd = unsafe {
+            libc::openat(
+                self.0.as_raw_fd(),
+                name.as_ptr(),
+                flags | libc::O_NOFOLLOW | libc::O_CLOEXEC | libc::O_NONBLOCK,
+                mode as libc::c_uint,
+            )
+        };
+        if fd < 0 {
+            return Err(err(std::io::Error::last_os_error()));
+        }
+        Ok(unsafe { File::from_raw_fd(fd) })
+    }
+    fn at(root: &Path, parts: &[CString]) -> Result<Self, String> {
+        let mut dir = Self::root(root)?;
+        for part in parts {
+            dir = dir.child(part)?;
+        }
+        Ok(dir)
+    }
+    fn entries(&self) -> Result<Vec<(String, libc::stat)>, String> {
+        let fd = unsafe { libc::dup(self.0.as_raw_fd()) };
+        if fd < 0 {
+            return Err(err(std::io::Error::last_os_error()));
+        }
+        let stream = unsafe { libc::fdopendir(fd) };
+        if stream.is_null() {
+            unsafe {
+                libc::close(fd);
+            }
+            return Err(err(std::io::Error::last_os_error()));
+        }
+        struct Close(*mut libc::DIR);
+        impl Drop for Close {
+            fn drop(&mut self) {
+                unsafe {
+                    libc::closedir(self.0);
+                }
+            }
+        }
+        let _close = Close(stream);
+        let mut result = Vec::new();
+        loop {
+            let entry = unsafe { libc::readdir(stream) };
+            if entry.is_null() {
+                break;
+            }
+            let name = unsafe { CStr::from_ptr((*entry).d_name.as_ptr()) };
+            let Ok(text) = name.to_str() else {
+                continue;
+            };
+            if text == "." || text == ".." || text == ".git" {
+                continue;
+            }
+            let mut metadata = std::mem::MaybeUninit::<libc::stat>::uninit();
+            if unsafe {
+                libc::fstatat(
+                    self.0.as_raw_fd(),
+                    name.as_ptr(),
+                    metadata.as_mut_ptr(),
+                    libc::AT_SYMLINK_NOFOLLOW,
+                )
+            } != 0
+            {
+                continue;
+            }
+            result.push((text.to_owned(), unsafe { metadata.assume_init() }));
+            if result.len() > ENTRY_LIMIT {
+                break;
+            }
+        }
+        Ok(result)
+    }
+}
+fn parent(root: &Path, path: &str) -> Result<(Directory, CString), String> {
+    let mut parts = relative(path, false)?;
+    let name = parts.pop().unwrap();
+    Ok((Directory::at(root, &parts)?, name))
+}
+fn read_text(dir: &Directory, name: &CStr) -> Result<String, String> {
+    let file = dir.open(name, libc::O_RDONLY, 0)?;
+    let meta = file.metadata().map_err(err)?;
+    if !meta.is_file() {
+        return Err("Only regular text files can be opened".into());
+    }
+    if meta.len() > FILE_LIMIT as u64 {
+        return Err("This file exceeds the 1 MiB editor limit".into());
+    }
+    let mut bytes = Vec::new();
+    file.take(FILE_LIMIT as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(err)?;
+    if bytes.len() > FILE_LIMIT || bytes.contains(&0) {
+        return Err("Binary or oversized files cannot be edited".into());
+    }
+    String::from_utf8(bytes).map_err(|_| "Only UTF-8 text files can be edited".into())
+}
+fn version(content: &str) -> String {
+    format!("{:x}", Sha256::digest(content.as_bytes()))
+}
+fn read_file(root: &Path, project_id: Uuid, path: String) -> Result<FileView, String> {
+    let (dir, name) = parent(root, &path)?;
+    let content = read_text(&dir, &name)?;
+    let version = version(&content);
+    Ok(FileView {
+        project_id,
+        path,
+        content,
+        version,
+    })
+}
+fn save_file(root: &Path, request: SaveRequest) -> Result<FileView, String> {
+    if request.content.len() > FILE_LIMIT || request.content.contains('\0') {
+        return Err("Only UTF-8 text up to 1 MiB can be saved".into());
+    }
+    let (dir, name) = parent(root, &request.path)?;
+    let old = dir.open(&name, libc::O_RDONLY, 0)?;
+    let meta = old.metadata().map_err(err)?;
+    if !meta.is_file() || version(&read_text(&dir, &name)?) != request.expected_version {
+        return Err(
+            "File changed on disk. Reload it before saving; your draft has been kept.".into(),
+        );
+    }
+    let temporary = CString::new(format!(".codeswitch-save-{}", Uuid::new_v4())).unwrap();
+    struct Remove<'a>(&'a Directory, &'a CStr);
+    impl Drop for Remove<'_> {
+        fn drop(&mut self) {
+            unsafe {
+                libc::unlinkat(self.0 .0.as_raw_fd(), self.1.as_ptr(), 0);
+            }
+        }
+    }
+    let mut output = dir.open(
+        &temporary,
+        libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL,
+        (meta.mode() & 0o777) as libc::mode_t,
+    )?;
+    let _cleanup = Remove(&dir, &temporary);
+    // Creation obeys the process umask; restore the existing file's mode.
+    if unsafe { libc::fchmod(output.as_raw_fd(), (meta.mode() & 0o777) as libc::mode_t) } != 0 {
+        return Err(err(std::io::Error::last_os_error()));
+    }
+    output.write_all(request.content.as_bytes()).map_err(err)?;
+    output.sync_all().map_err(err)?;
+    // Re-open the path immediately before replacement. In-app writers are
+    // excluded by the shared admission gate; external editors aren't leased.
+    let check = dir
+        .open(&name, libc::O_RDONLY, 0)?
+        .metadata()
+        .map_err(err)?;
+    if check.dev() != meta.dev()
+        || check.ino() != meta.ino()
+        || version(&read_text(&dir, &name)?) != request.expected_version
+    {
+        return Err(
+            "File changed on disk. Reload it before saving; your draft has been kept.".into(),
+        );
+    }
+    if unsafe {
+        libc::renameat(
+            dir.0.as_raw_fd(),
+            temporary.as_ptr(),
+            dir.0.as_raw_fd(),
+            name.as_ptr(),
+        )
+    } != 0
+    {
+        return Err(err(std::io::Error::last_os_error()));
+    }
+    Ok(FileView {
+        project_id: request.scope.expected_project_id,
+        path: request.path,
+        version: version(&request.content),
+        content: request.content,
+    })
+}
+
+#[tauri::command]
+pub async fn ide_list_directory(
+    state: State<'_, DesktopState>,
+    request: PathRequest,
+) -> Result<DirectoryView, String> {
+    let runtime = state.startup.runtime()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = Backend::open(&runtime)?;
+        let root = backend.root(&request.scope)?;
+        let dir = Directory::at(&root, &relative(&request.path, true)?)?;
+        let mut all = dir.entries()?;
+        let truncated = all.len() > ENTRY_LIMIT;
+        all.truncate(ENTRY_LIMIT);
+        let mut entries = all
+            .into_iter()
+            .map(|(name, meta)| {
+                let kind = match meta.st_mode & libc::S_IFMT {
+                    libc::S_IFDIR => "directory",
+                    libc::S_IFREG => "file",
+                    libc::S_IFLNK => "symlink",
+                    _ => "other",
+                };
+                Entry {
+                    path: if request.path.is_empty() {
+                        name.clone()
+                    } else {
+                        format!("{}/{name}", request.path)
+                    },
+                    name,
+                    kind: kind.into(),
+                    size: meta.st_size.max(0) as u64,
+                    version: files::entry_version(&meta),
+                }
+            })
+            .collect::<Vec<_>>();
+        entries.sort_by(|a, b| {
+            (a.kind != "directory", a.name.to_lowercase())
+                .cmp(&(b.kind != "directory", b.name.to_lowercase()))
+        });
+        backend.root(&request.scope)?;
+        Ok(DirectoryView {
+            project_id: request.scope.expected_project_id,
+            path: request.path,
+            entries,
+            truncated,
+        })
+    })
+    .await
+    .map_err(err)?
+}
+#[tauri::command]
+pub async fn ide_read_file(
+    state: State<'_, DesktopState>,
+    request: PathRequest,
+) -> Result<FileView, String> {
+    let runtime = state.startup.runtime()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = Backend::open(&runtime)?;
+        let root = backend.root(&request.scope)?;
+        let view = read_file(&root, request.scope.expected_project_id, request.path)?;
+        backend.root(&request.scope)?;
+        Ok(view)
+    })
+    .await
+    .map_err(err)?
+}
+#[tauri::command]
+pub async fn ide_save_file(
+    state: State<'_, DesktopState>,
+    request: SaveRequest,
+) -> Result<FileView, String> {
+    let runtime = state.startup.runtime()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = Backend::open(&runtime)?;
+        let scope = request.scope.clone();
+        backend.write(&scope, |root| {
+            save_file(root, request).map_err(codeswitch_orchestrator::Error::InvalidState)
+        })
+    })
+    .await
+    .map_err(|_| "Save reply was interrupted. Reload the file before retrying.".to_string())?
+}
+fn search(root: &Path, request: &SearchRequest) -> Result<SearchView, String> {
+    if request.query.is_empty() || request.query.len() > 256 || request.query.contains('\n') {
+        return Err("Enter a single-line query of 1 to 256 bytes".into());
+    }
+    let query = if request.case_sensitive {
+        request.query.clone()
+    } else {
+        request.query.to_lowercase()
+    };
+    let mut pending = VecDeque::from([(String::new(), Directory::root(root)?)]);
+    let mut matches = Vec::new();
+    let mut files = 0;
+    let mut bytes = 0;
+    let started = Instant::now();
+    let mut truncated = false;
+    'scan: while let Some((prefix, dir)) = pending.pop_front() {
+        let entries = dir.entries()?;
+        truncated |= entries.len() > ENTRY_LIMIT;
+        for (name, meta) in entries.into_iter().take(ENTRY_LIMIT) {
+            if files >= SEARCH_FILES
+                || bytes >= SEARCH_BYTES
+                || matches.len() >= SEARCH_MATCHES
+                || started.elapsed() > Duration::from_secs(3)
+            {
+                truncated = true;
+                break 'scan;
+            }
+            let c = CString::new(name.as_bytes()).map_err(err)?;
+            let path = if prefix.is_empty() {
+                name.clone()
+            } else {
+                format!("{prefix}/{name}")
+            };
+            match meta.st_mode & libc::S_IFMT {
+                libc::S_IFDIR => {
+                    if !["node_modules", "target", "dist", "build", ".git", ".next"]
+                        .contains(&name.as_str())
+                    {
+                        if pending.len() >= 512 || path.matches('/').count() >= 24 {
+                            truncated = true;
+                        } else if let Ok(child) = dir.child(&c) {
+                            pending.push_back((path, child));
+                        } else {
+                            truncated = true;
+                        }
+                    }
+                }
+                libc::S_IFREG => {
+                    files += 1;
+                    let Ok(content) = read_text(&dir, &c) else {
+                        continue;
+                    };
+                    bytes += content.len();
+                    for (line, text) in content.lines().enumerate() {
+                        if let Some(column) = search_column(text, &query, request.case_sensitive) {
+                            matches.push(SearchMatch {
+                                path: path.clone(),
+                                line: line + 1,
+                                column,
+                                text: text.chars().take(500).collect(),
+                            });
+                            if matches.len() >= SEARCH_MATCHES {
+                                truncated = true;
+                                break 'scan;
+                            }
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    Ok(SearchView {
+        project_id: request.scope.expected_project_id,
+        matches,
+        truncated,
+    })
+}
+// Monaco columns count UTF-16 code units. Unicode lowercase expansion must not
+// move the selected position away from its original source character.
+fn search_column(text: &str, query: &str, case_sensitive: bool) -> Option<usize> {
+    if case_sensitive {
+        return text
+            .find(query)
+            .map(|at| text[..at].encode_utf16().count() + 1);
+    }
+    let at = text.to_lowercase().find(query)?;
+    let mut bytes = 0;
+    let mut column = 1;
+    for character in text.chars() {
+        bytes += character.to_lowercase().map(char::len_utf8).sum::<usize>();
+        if bytes > at {
+            return Some(column);
+        }
+        column += character.len_utf16();
+    }
+    None
+}
+#[tauri::command]
+pub async fn ide_search(
+    state: State<'_, DesktopState>,
+    request: SearchRequest,
+) -> Result<SearchView, String> {
+    let runtime = state.startup.runtime()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = Backend::open(&runtime)?;
+        let root = backend.root(&request.scope)?;
+        let view = search(&root, &request)?;
+        backend.root(&request.scope)?;
+        Ok(view)
+    })
+    .await
+    .map_err(err)?
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GitHistoryView {
+    project_id: Uuid,
+    working_copy: codeswitch_orchestrator::working_copy::WorkingCopyBinding,
+    repository_id: String,
+    #[serde(flatten)]
+    page: codeswitch_workspace::source_control::HistoryPage,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GitHistoryRequest {
+    #[serde(flatten)]
+    scope: Scope,
+    #[serde(default)]
+    cursor: Option<codeswitch_workspace::source_control::HistoryCursor>,
+}
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorktreesView {
+    project_id: Uuid,
+    working_copies: Vec<codeswitch_workspace::source_control::ScmWorkingCopy>,
+}
+fn history(
+    root: &Path,
+    cursor: Option<&codeswitch_workspace::source_control::HistoryCursor>,
+) -> Result<(String, codeswitch_workspace::source_control::HistoryPage), String> {
+    let engine = codeswitch_workspace::source_control::GitEngine::discover().map_err(err)?;
+    let repository = engine.open(root).map_err(err)?;
+    let page = engine.history_page(&repository, cursor, 100).map_err(err)?;
+    Ok((repository.id().to_owned(), page))
+}
+fn bound_history(backend: &Backend, request: &GitHistoryRequest) -> Result<GitHistoryView, String> {
+    let resolved = backend.resolve(&request.scope)?;
+    let (repository_id, page) = history(&resolved.root, request.cursor.as_ref())?;
+    let current = backend.resolve(&request.scope)?;
+    if current.binding != resolved.binding || current.root != resolved.root {
+        return Err("Working copy changed. Refresh history before continuing.".into());
+    }
+    Ok(GitHistoryView {
+        project_id: request.scope.expected_project_id,
+        working_copy: resolved.binding,
+        repository_id,
+        page,
+    })
+}
+#[tauri::command]
+pub async fn ide_git_history(
+    state: State<'_, DesktopState>,
+    request: GitHistoryRequest,
+) -> Result<GitHistoryView, String> {
+    let runtime = state.startup.runtime()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = Backend::open(&runtime)?;
+        bound_history(&backend, &request)
+    })
+    .await
+    .map_err(err)?
+}
+#[tauri::command]
+pub async fn ide_worktrees(
+    state: State<'_, DesktopState>,
+    request: Scope,
+) -> Result<WorktreesView, String> {
+    let runtime = state.startup.runtime()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = Backend::open(&runtime)?;
+        bound_worktrees(&backend, &request)
+    })
+    .await
+    .map_err(err)?
+}
+
+fn bound_worktrees(backend: &Backend, request: &Scope) -> Result<WorktreesView, String> {
+    let resolved = backend.resolve(request)?;
+    let working_copies = backend.service.source_control_working_copies(
+        &backend.session,
+        &codeswitch_orchestrator::source_control::ScmScope {
+            expected_project_id: request.expected_project_id,
+            expected_project_revision: request.expected_project_revision,
+            repository_id: "original".into(),
+        },
+    ).map_err(err)?;
+    let current = backend.resolve(request)?;
+    if current.binding != resolved.binding || current.root != resolved.root {
+        return Err("Working copy changed. Refresh working copies before continuing.".into());
+    }
+    Ok(WorktreesView { project_id: request.expected_project_id, working_copies })
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TerminalStart {
+    #[serde(flatten)]
+    pub scope: Scope,
+    pub rows: u16,
+    pub cols: u16,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TerminalRequest {
+    pub project_id: Uuid,
+    pub session_id: Uuid,
+    #[serde(default)]
+    pub after_sequence: u64,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TerminalWrite {
+    #[serde(flatten)]
+    pub session: TerminalRequest,
+    pub data: String,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TerminalResize {
+    #[serde(flatten)]
+    pub session: TerminalRequest,
+    pub rows: u16,
+    pub cols: u16,
+}
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TerminalView {
+    project_id: Uuid,
+    session_id: Uuid,
+    root_path: String,
+    binding: codeswitch_orchestrator::working_copy::WorkingCopyBinding,
+    phase: String,
+    output: String,
+    next_sequence: u64,
+    reset: bool,
+    message: Option<String>,
+}
+struct TerminalOutput {
+    chunks: VecDeque<(u64, String)>,
+    bytes: usize,
+    sequence: u64,
+    phase: String,
+    message: Option<String>,
+}
+impl TerminalOutput {
+    fn append(&mut self, text: String) {
+        if text.is_empty() {
+            return;
+        }
+        self.sequence += 1;
+        self.bytes += text.len();
+        self.chunks.push_back((self.sequence, text));
+        while self.bytes > OUTPUT_LIMIT {
+            if let Some((_, text)) = self.chunks.pop_front() {
+                self.bytes -= text.len();
+            } else {
+                break;
+            }
+        }
+    }
+}
+struct Terminal {
+    project_id: Uuid,
+    binding: codeswitch_orchestrator::working_copy::WorkingCopyBinding,
+    id: Uuid,
+    root: PathBuf,
+    output: Mutex<TerminalOutput>,
+    input: Mutex<Box<dyn Write + Send>>,
+    pty: Mutex<Box<dyn MasterPty + Send>>,
+    stop: AtomicBool,
+    done: AtomicBool,
+}
+impl Terminal {
+    fn view(&self, after: u64) -> Result<TerminalView, String> {
+        let output = self
+            .output
+            .lock()
+            .map_err(|_| "Terminal output is unavailable")?;
+        let reset = after > output.sequence
+            || output
+                .chunks
+                .front()
+                .is_some_and(|(n, _)| after.saturating_add(1) < *n);
+        Ok(TerminalView {
+            project_id: self.project_id,
+            session_id: self.id,
+            root_path: self.root.to_string_lossy().into_owned(),
+            binding: self.binding.clone(),
+            phase: output.phase.clone(),
+            output: output
+                .chunks
+                .iter()
+                .filter(|(n, _)| reset || *n > after)
+                .map(|(_, s)| s.as_str())
+                .collect(),
+            next_sequence: output.sequence,
+            reset,
+            message: output.message.clone(),
+        })
+    }
+    fn active(&self) -> bool {
+        !self.done.load(Ordering::SeqCst)
+    }
+}
+#[derive(Default)]
+pub struct IdeWorkspaceBroker {
+    sessions: Mutex<BTreeMap<Uuid, Arc<Terminal>>>,
+    closing: AtomicBool,
+}
+fn size(rows: u16, cols: u16) -> Result<PtySize, String> {
+    if !(2..=300).contains(&rows) || !(10..=500).contains(&cols) {
+        return Err("Terminal size is out of range".into());
+    }
+    Ok(PtySize {
+        rows,
+        cols,
+        pixel_width: 0,
+        pixel_height: 0,
+    })
+}
+fn shell() -> PathBuf {
+    std::env::var_os("SHELL")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute() && p.is_file())
+        .unwrap_or_else(|| PathBuf::from("/bin/zsh"))
+}
+impl IdeWorkspaceBroker {
+    fn session(&self, request: &TerminalRequest) -> Result<Arc<Terminal>, String> {
+        self.sessions
+            .lock()
+            .map_err(|_| "Terminal registry is unavailable")?
+            .get(&request.session_id)
+            .filter(|s| s.project_id == request.project_id)
+            .cloned()
+            .ok_or_else(|| "This terminal does not belong to the requested project".into())
+    }
+    fn start(&self, backend: Backend, request: TerminalStart) -> Result<TerminalView, String> {
+        let mut command = CommandBuilder::new(shell());
+        command.arg("-l");
+        self.start_command(backend, request, command)
+    }
+    fn start_command(
+        &self,
+        backend: Backend,
+        request: TerminalStart,
+        mut command: CommandBuilder,
+    ) -> Result<TerminalView, String> {
+        let dimensions = size(request.rows, request.cols)?;
+        let resolved = backend.resolve(&request.scope)?;
+        let root = resolved.root;
+        let mut sessions = self
+            .sessions
+            .lock()
+            .map_err(|_| "Terminal registry is unavailable")?;
+        if self.closing.load(Ordering::SeqCst) {
+            return Err("CodeSwitchOS is closing".into());
+        }
+        if let Some(existing) = sessions
+            .values()
+            .find(|s| s.binding == resolved.binding && s.active())
+        {
+            return existing.view(0);
+        }
+        sessions.retain(|_, s| s.active());
+        if sessions.len() >= 8 {
+            return Err("Stop an existing terminal before opening another".into());
+        }
+        let writer = backend.reserve(&request.scope)?;
+        let setup = (|| {
+            writer.verify().map_err(err)?;
+            let pair = native_pty_system().openpty(dimensions).map_err(err)?;
+            command.cwd(&root);
+            command.env("TERM", "xterm-256color");
+            command.env("COLORTERM", "truecolor");
+            command.env("TERM_PROGRAM", "CodeSwitchOS");
+            let reader = pair.master.try_clone_reader().map_err(err)?;
+            let input = pair.master.take_writer().map_err(err)?;
+            let child = pair.slave.spawn_command(command).map_err(err)?;
+            drop(pair.slave);
+            Ok::<_, String>((pair.master, reader, input, child))
+        })();
+        let (master, mut reader, input, mut child) = match setup {
+            Ok(pair) => pair,
+            Err(error) => {
+                backend.finish(&writer, true)?;
+                return Err(error);
+            }
+        };
+        let Some(pid) = child.process_id().map(|pid| pid as i32) else {
+            let _ = child.kill();
+            let _ = backend.finish(&writer, false);
+            return Err(
+                "Terminal process identity is unavailable; project ownership requires recovery"
+                    .into(),
+            );
+        };
+        let terminal = Arc::new(Terminal {project_id:request.scope.expected_project_id,binding:resolved.binding,id:Uuid::new_v4(),root,output:Mutex::new(TerminalOutput {chunks:VecDeque::new(),bytes:0,sequence:0,phase:"running".into(),message:Some("Local shell in this working copy. Agent and Git writes wait until this session stops.".into())}),input:Mutex::new(input),pty:Mutex::new(master),stop:AtomicBool::new(false),done:AtomicBool::new(false)});
+        // A polling fd prevents a detached child that kept the slave open from
+        // retaining our output reader forever after the owner has settled.
+        let read_fd = terminal
+            .pty
+            .lock()
+            .map_err(|_| "Terminal handle is unavailable")?
+            .as_raw_fd();
+        if let Some(fd) = read_fd {
+            // PTY reads/writes must not pin a native worker when a process stops
+            // consuming input. Duplicated master handles share these flags.
+            let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
+            if flags < 0 || unsafe { libc::fcntl(fd, libc::F_SETFL, flags | libc::O_NONBLOCK) } < 0
+            {
+                let _ = child.kill();
+                let _ = backend.finish(&writer, false);
+                return Err(
+                    "Terminal I/O could not be bounded; project ownership requires recovery".into(),
+                );
+            }
+        }
+        let output_owner = Arc::clone(&terminal);
+        std::thread::spawn(move || {
+            let mut pending = Vec::new();
+            let mut buffer = [0; 8192];
+            loop {
+                if output_owner.done.load(Ordering::SeqCst) {
+                    break;
+                }
+                if let Some(fd) = read_fd {
+                    let mut poll = libc::pollfd {
+                        fd,
+                        events: libc::POLLIN,
+                        revents: 0,
+                    };
+                    if unsafe { libc::poll(&mut poll, 1, 100) } <= 0 {
+                        continue;
+                    }
+                }
+                match reader.read(&mut buffer) {
+                    Ok(0) => break,
+                    Ok(n) => {
+                        pending.extend_from_slice(&buffer[..n]);
+                        let split = match std::str::from_utf8(&pending) {
+                            Ok(_) => pending.len(),
+                            Err(error) if error.error_len().is_none() => error.valid_up_to(),
+                            Err(_) => pending.len(),
+                        };
+                        if split > 0 {
+                            let text = String::from_utf8_lossy(&pending[..split]).into_owned();
+                            pending.drain(..split);
+                            if let Ok(mut output) = output_owner.output.lock() {
+                                output.append(text);
+                            }
+                        }
+                    }
+                    Err(error)
+                        if error.kind() == std::io::ErrorKind::WouldBlock
+                            || error.kind() == std::io::ErrorKind::Interrupted =>
+                    {
+                        continue
+                    }
+                    Err(_) => break,
+                }
+            }
+            if !pending.is_empty() {
+                if let Ok(mut output) = output_owner.output.lock() {
+                    output.append(String::from_utf8_lossy(&pending).into_owned());
+                }
+            }
+        });
+        let owner = Arc::clone(&terminal);
+        std::thread::spawn(move || {
+            let mut stopping = None;
+            let mut uncertain = false;
+            loop {
+                if owner.stop.load(Ordering::SeqCst) && stopping.is_none() {
+                    stopping = Some(Instant::now());
+                    signal_session(pid, libc::SIGHUP);
+                    if let Ok(mut output) = owner.output.lock() {
+                        output.phase = "stopping".into();
+                    }
+                }
+                if stopping.is_some_and(|t| t.elapsed() > Duration::from_millis(400)) {
+                    signal_session(pid, libc::SIGKILL);
+                }
+                // Leave the child unreaped until session cleanup is complete:
+                // its PID must not be reused as a different process identity.
+                let mut info: libc::siginfo_t = unsafe { std::mem::zeroed() };
+                let observed = unsafe {
+                    libc::waitid(
+                        libc::P_PID,
+                        pid as u32,
+                        &mut info,
+                        libc::WEXITED | libc::WNOHANG | libc::WNOWAIT,
+                    )
+                };
+                if observed < 0 {
+                    uncertain = true;
+                    break;
+                }
+                if info.si_signo != 0 {
+                    break;
+                }
+                if stopping.is_some_and(|t| t.elapsed() > Duration::from_secs(3)) {
+                    uncertain = true;
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            // Interactive job control creates extra process groups in this
+            // shell session. Stop them as well before releasing project writes.
+            let ended = Instant::now();
+            loop {
+                match session_pids(pid).map(|pids| {
+                    pids.into_iter()
+                        .filter(|process| *process != pid)
+                        .collect::<Vec<_>>()
+                }) {
+                    Ok(pids) if pids.is_empty() => break,
+                    Ok(pids) => {
+                        for process in pids {
+                            unsafe {
+                                libc::kill(process, libc::SIGKILL);
+                            }
+                        }
+                    }
+                    Err(_) => {
+                        uncertain = true;
+                        break;
+                    }
+                }
+                if ended.elapsed() > Duration::from_secs(2) {
+                    uncertain = true;
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(25));
+            }
+            if uncertain {
+                unsafe {
+                    libc::kill(pid, libc::SIGKILL);
+                }
+            }
+            // A successful waitid observation makes this wait nonblocking in
+            // normal operation. Uncertain cases retain the writer reservation.
+            if !uncertain && child.wait().is_err() {
+                uncertain = true;
+            }
+            let settled = backend.finish(&writer, !uncertain);
+            if let Ok(mut output) = owner.output.lock() {
+                output.phase = if uncertain || settled.is_err() {
+                    "unknown"
+                } else {
+                    "exited"
+                }
+                .into();
+                output.message=Some(if uncertain||settled.is_err(){"Terminal ownership could not be confirmed as ended. Project writes remain fenced for recovery."}else{"Terminal exited. Project writes are available."}.into());
+            }
+            owner.done.store(true, Ordering::SeqCst);
+        });
+        let view = terminal.view(0)?;
+        sessions.insert(terminal.id, terminal);
+        Ok(view)
+    }
+    pub fn shutdown(&self) {
+        self.closing.store(true, Ordering::SeqCst);
+        let all = self
+            .sessions
+            .lock()
+            .map(|s| s.values().cloned().collect::<Vec<_>>())
+            .unwrap_or_default();
+        for terminal in &all {
+            terminal.stop.store(true, Ordering::SeqCst);
+        }
+        let started = Instant::now();
+        while all.iter().any(|s| s.active()) && started.elapsed() < Duration::from_secs(6) {
+            std::thread::sleep(Duration::from_millis(25));
+        }
+    }
+}
+// PTY child starts a new Unix session. Session cleanup covers ordinary shell job
+// control; commands which deliberately daemonize/detach are external writers.
+fn session_pids(session: i32) -> Result<Vec<i32>, String> {
+    let output = std::process::Command::new("/bin/ps")
+        .args(["-axo", "pid="])
+        .output()
+        .map_err(err)?;
+    if !output.status.success() || output.stdout.len() > 1024 * 1024 {
+        return Err("Process ownership inspection failed".into());
+    }
+    Ok(String::from_utf8_lossy(&output.stdout)
+        .split_whitespace()
+        .filter_map(|s| s.parse::<i32>().ok())
+        .filter(|pid| *pid > 1 && unsafe { libc::getsid(*pid) } == session)
+        .collect())
+}
+fn signal_session(session: i32, signal: i32) {
+    if let Ok(pids) = session_pids(session) {
+        for pid in pids {
+            unsafe {
+                libc::kill(pid, signal);
+            }
+        }
+    }
+    unsafe {
+        libc::kill(-session, signal);
+    }
+}
+#[tauri::command]
+pub async fn ide_terminal_start(
+    state: State<'_, DesktopState>,
+    broker: State<'_, Arc<IdeWorkspaceBroker>>,
+    request: TerminalStart,
+) -> Result<TerminalView, String> {
+    let runtime = state.startup.runtime()?;
+    let broker = Arc::clone(&broker);
+    tauri::async_runtime::spawn_blocking(move || broker.start(Backend::open(&runtime)?, request))
+        .await
+        .map_err(err)?
+}
+#[tauri::command]
+pub fn ide_terminal_read(
+    broker: State<'_, Arc<IdeWorkspaceBroker>>,
+    request: TerminalRequest,
+) -> Result<TerminalView, String> {
+    broker.session(&request)?.view(request.after_sequence)
+}
+#[tauri::command]
+pub async fn ide_terminal_write(
+    broker: State<'_, Arc<IdeWorkspaceBroker>>,
+    request: TerminalWrite,
+) -> Result<(), String> {
+    if request.data.len() > 65536 {
+        return Err("Terminal input exceeds 64 KiB".into());
+    }
+    let terminal = broker.session(&request.session)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        if !terminal.active() || terminal.stop.load(Ordering::SeqCst) {
+            return Err("Terminal has stopped".into());
+        }
+        let mut input = terminal
+            .input
+            .lock()
+            .map_err(|_| "Terminal input is unavailable")?;
+        let bytes = request.data.as_bytes();
+        let mut written = 0;
+        let started = Instant::now();
+        while written < bytes.len() {
+            if started.elapsed() > Duration::from_secs(2) || terminal.stop.load(Ordering::SeqCst) {
+                return Err("Terminal input was interrupted and may be partially delivered. Inspect the terminal before sending it again.".into());
+            }
+            match input.write(&bytes[written..]) {
+                Ok(0) => return Err("Terminal input closed".into()),
+                Ok(n) => written += n,
+                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock || error.kind() == std::io::ErrorKind::Interrupted => std::thread::sleep(Duration::from_millis(10)),
+                Err(error) => return Err(err(error)),
+            }
+        }
+        input.flush().map_err(err)
+    })
+    .await
+    .map_err(err)?
+}
+#[tauri::command]
+pub fn ide_terminal_resize(
+    broker: State<'_, Arc<IdeWorkspaceBroker>>,
+    request: TerminalResize,
+) -> Result<(), String> {
+    let terminal = broker.session(&request.session)?;
+    terminal
+        .pty
+        .lock()
+        .map_err(|_| "Terminal handle is unavailable")?
+        .resize(size(request.rows, request.cols)?)
+        .map_err(err)?;
+    Ok(())
+}
+#[tauri::command]
+pub fn ide_terminal_stop(
+    broker: State<'_, Arc<IdeWorkspaceBroker>>,
+    request: TerminalRequest,
+) -> Result<TerminalView, String> {
+    let terminal = broker.session(&request)?;
+    terminal.stop.store(true, Ordering::SeqCst);
+    terminal.view(request.after_sequence)
+}
+
+#[cfg(test)]
+#[path = "ide_workspace_tests.rs"]
+mod tests;
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ResolveWorkingCopyRequest {
+    #[serde(flatten)]
+    pub scope: Scope,
+    pub working_copy_id: String,
+}
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorkingCopyView {
+    binding: codeswitch_orchestrator::working_copy::WorkingCopyBinding,
+    root_path: PathBuf,
+}
+#[tauri::command]
+pub async fn ide_resolve_working_copy(
+    state: State<'_, DesktopState>,
+    request: ResolveWorkingCopyRequest,
+) -> Result<WorkingCopyView, String> {
+    let runtime = state.startup.runtime()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = Backend::open(&runtime)?;
+        backend.resolve(&request.scope)?;
+        let resolved = backend
+            .service
+            .resolve_working_copy(
+                &backend.session,
+                request.scope.expected_project_id,
+                &request.working_copy_id,
+            )
+            .map_err(err)?;
+        backend.resolve(&request.scope)?;
+        Ok(WorkingCopyView {
+            binding: resolved.binding,
+            root_path: resolved.root,
+        })
+    })
+    .await
+    .map_err(err)?
+}

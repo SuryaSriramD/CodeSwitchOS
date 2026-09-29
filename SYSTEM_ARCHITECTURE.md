@@ -1,6 +1,49 @@
 # CodeSwitchOS system architecture
 
-Version 0.3 · 15 September 2026 · Supervisor-led implementation design
+Version 1.0 · 26 September 2026 · Independent agents with shared project context
+
+## Authoritative architecture
+
+CodeSwitchOS is one React/Tauri app with an embedded editor/workbench. Its native Rust scheduler coordinates independent Claude Code and Codex runs. Every ordinary managed conversation shares the project activity registry and durable brief, even when its Parallel agents switch is off. That switch only permits proposing additional agents. No permanent model supervisor or reserved supervisor process slot exists.
+
+```mermaid
+flowchart LR
+    UI[Conversation and IDE workbench] --> Native[Native admission and fair scheduler]
+    Native --> A[Independent Codex conversation]
+    Native --> B[Independent Claude conversation]
+    Native --> C[Optional additional agents]
+    A <--> Context[Encrypted project activity and delivery receipts]
+    B <--> Context
+    C <--> Context
+    A --> Original[Bound original working copy]
+    B --> Copies[Independent frozen-baseline copies]
+    C --> Copies
+    Copies --> Review[Native integration and configured checks]
+    Original --> Review
+    Review --> Apply[Reviewed apply with destination checks]
+```
+
+Runs retain original project/conversation/task/provider/copy identities. Parentage records origin only; explicit dependencies gate readiness. The default concurrency limit is three provider processes across the app, configurable one–four. Human editor/terminal sessions share ownership with version checks; concurrent writable agents receive independent repositories from an immutable saved-files baseline.
+
+Context publication, pending input, transport delivery, and provider acknowledgment are distinct. Relevant updates are sent at supported provider boundaries. The 512-entry recent projection has durable checkpoints and an encrypted evidence archive. A long command may still have updates waiting; the UI reports that state honestly.
+
+The [implementation plan](IMPLEMENTATION_PLAN.md) governs active contracts and waves. [PRODUCT_TRACKER.md](PRODUCT_TRACKER.md) records implemented behavior, remaining acceptance and installed-app evidence. Provider authentication stays in official runtimes. Open VSX is excluded.
+
+## Implemented boundaries and qualification · 26 September 2026
+
+- The embedded workbench uses Monaco/xterm and native working-copy-bound file/watch/PTY services. Project language services, Tasks/Output and Node/TypeScript debugging are separate bounded native processes. Compatible local VSIX contributions use a documented, limited host; arbitrary Node extension hosts and Open VSX are absent. [Editor evidence](docs/verification/editor-language-20260926.md) · [extension boundary](docs/extensions.md).
+- Context is automatic for ordinary conversations at supported runtime boundaries. Explicit paired learning evaluations instead pin the same frozen context for both arms; they remain visible in project activity but do not consume live peer updates. Reviewed checkpoints and approved instruction Skills add durable continuity without copying hidden provider state. [Evaluation contract](docs/learning-evaluation.md).
+- Encrypted backup includes private managed working copies. Activation publishes a new authenticated store generation, retains previous data and rejects historical managed roots outside the selected store. Read-only restored-file mapping grants no execution authority. Original/active stores cannot be trashed; inactive generations require authenticated quiescent ownership and exact directory identity. [Recovery evidence](docs/verification/data-recovery-20260926.md).
+
+Actual Codex broker tests establish simultaneous independent processes, isolated edits and acknowledged shared decisions. The intermediate signed-app coding journey is separately recorded. Claude account-backed coding and final assembled-app/editor/plugin/recovery/release qualification remain open. [Provider evidence](docs/verification/provider-runtime-20260926.md) · [installed evidence](docs/verification/installed-wave1-20260926.md) · [authoritative delivery tracker](PRODUCT_TRACKER.md).
+
+## Historical architecture references
+
+The following dated material preserves design history. Its fixed supervisor/team topology, old execution ordering, feature-status statements and qualification matrices are superseded by the architecture above and the tracker. The original examples are not mandatory product setup or current release gates.
+
+## IDE and orchestration update · 25 September 2026
+
+**Corrected direction:** integrate the IDE workbench into the existing CodeSwitchOS React/Tauri application (`apps/desktop`). Embed editor and terminal components, and connect Explorer/search, Git, language/debug services and optional agents to existing Rust services through Tauri IPC. Preserve one application identity, project state and encrypted data owner. The separate Code-OSS shell was an assistant misinterpretation and is superseded; its prototype results do not establish in-app feature completion. Open VSX stays excluded; compatible plugins require their own in-app host integration. The durable development task/context graph remains reusable, with real worker dispatch still pending. [Implementation plan](IMPLEMENTATION_PLAN.md) and [central tracker](PRODUCT_TRACKER.md) govern this correction.
 
 ## Product scope correction · 18 September 2026
 

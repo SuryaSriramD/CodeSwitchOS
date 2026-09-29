@@ -11,11 +11,15 @@ mod keychain;
 mod latest_command;
 mod projection_keys;
 mod redaction;
+mod recovery_key;
+pub use recovery_key::{wrap_recovery_key, unwrap_recovery_key};
 
-pub use backup::{
+pub use backup::{active_store_path, ActiveStore, RestoredGeneration, RestoredCopyLocation,
     inspect_backup, inspect_backup_attempt, restore_backup_to_new, BackupAttempt,
     BackupDestination, BackupError, BackupLimits, BackupOptions, BackupResult, BackupStop,
     BackupSummary, InspectedBackup, OfflineBackupAccess, OfflineBackupSource, RestoredBackup,
+    ManagedRootKind, ManagedRootCoverage, RestoredRootMapping, RestoredArtifactLocation,
+    RestoredEntryKind, RestoredDirectoryEntry, RestoredDirectoryCursor, RestoredDirectoryPage,
 };
 pub use blobs::{BlobRef, BlobStore};
 pub use dispatch_gate::{DispatchGuard, WorkspaceLifecycleGuard};
@@ -25,7 +29,7 @@ pub use inventory::{
     InventoryResourceReference, InventoryResourceSummary, InventoryScan, InventoryScanPhase,
     InventoryScanTotals, ProjectDeletionInventory,
 };
-pub use keychain::app_key;
+pub use keychain::{app_key,install_recovered_app_key};
 pub use projection_keys::ProjectionKeyPage;
 pub use redaction::{redact_text, redact_value, screen_bytes};
 

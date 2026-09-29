@@ -1,0 +1,56 @@
+.development-panel { height: 100%; min-width: 0; overflow: auto; padding: 0 12px 16px; background: var(--ui-surface); color: var(--ui-link); font-size: 12px; line-height: 1.6; }
+.development-panel * { box-sizing: border-box; }
+.development-panel [hidden] { display: none !important; }
+.development-panel button { font: inherit; cursor: pointer; border: 1px solid var(--ui-border); background: var(--ui-bg); color: var(--ui-link); padding: 6px 9px; border-radius: 6px; }
+.development-panel button:disabled { opacity: .45; cursor: not-allowed; }
+.development-panel :is(button,input,textarea,select,summary):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.development-heading { display: flex; align-items: center; justify-content: space-between; padding: 10px 0 3px; font-size: 11px; color: var(--ui-muted); }
+.development-heading button { display: flex; border: 0; background: transparent; padding: 6px; }
+.development-description { margin: 8px 0; font-size: 12px; }
+.development-hint { color: var(--ui-muted); font-size: 11px; margin: 8px 0 14px; }
+.development-add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
+.development-error { border: 1px solid var(--ui-border); background: var(--ui-danger-bg); color: var(--ui-danger); padding: 8px; border-radius: 6px; overflow-wrap: anywhere; }
+.development-notice { color: var(--ui-warning); margin: 8px 0; font-size: 11px; }
+.development-form { display: grid; gap: 10px; margin: 12px 0; }
+.development-form label { display: grid; gap: 4px; font-size: 11px; color: var(--ui-link); }
+.development-form :is(input,textarea,select) { width: 100%; min-width: 0; background: var(--ui-bg); color: var(--ui-link); border: 1px solid var(--ui-border); border-radius: 5px; padding: 7px; font: inherit; }
+.development-form textarea { resize: vertical; min-height: 66px; max-height: 250px; }
+.development-form fieldset { border: 1px solid var(--ui-border); border-radius: 5px; max-height: 160px; overflow: auto; padding: 8px; }
+.development-form legend { color: var(--ui-link); font-size: 11px; }
+.development-form .development-checkbox { display: flex; gap: 7px; align-items: center; padding: 3px 0; overflow-wrap: anywhere; }
+.development-checkbox input { flex: none; width: 13px; }
+.development-form-actions { display: flex; gap: 7px; justify-content: flex-end; }
+.development-form button[type="submit"] { color: var(--ui-text); background: var(--ui-selected); border-color: var(--ui-border); }
+.development-empty { padding: 24px 4px; margin: 0; color: var(--ui-muted); font-size: 12px; text-align: center; }
+.development-empty svg { margin: 0 auto; }
+.development-tasks { list-style: none; padding: 0; margin: 14px -5px; }
+.development-tasks li { border-bottom: 1px solid var(--ui-border); }
+.development-tasks summary { display: flex; gap: 6px; align-items: center; cursor: pointer; list-style: none; padding: 10px 5px; }
+.development-tasks summary::-webkit-details-marker { display: none; }
+.development-tasks summary > svg { flex: none; transform: rotate(-90deg); color: var(--ui-muted); }
+.development-tasks details[open] summary > svg { transform: none; }
+.development-tasks summary strong { font-weight: 500; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.development-status { flex: none; color: var(--ui-muted); font-size: 9px; }
+.development-status.status-completed { color: var(--ui-success); }
+.development-status.status-failed, .development-status.status-recoveryRequired { color: var(--ui-danger); }
+.development-task-detail { padding: 0 7px 12px 23px; font-size: 11px; }
+.development-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; }
+.development-task-detail dl { display: grid; gap: 2px; margin: 10px 0; }
+.development-task-detail dt { font-size: 10px; color: var(--ui-muted); }
+.development-task-detail dd { margin: 0 0 6px; overflow-wrap: anywhere; }
+.development-stop { display: flex; gap: 5px; align-items: center; font-size: 10px !important; }
+.development-context { list-style: none; padding: 0; margin: 18px 0 0; }
+.development-context li { border-top: 1px solid var(--ui-border); padding: 12px 0; font-size: 11px; }
+.development-context header { display: flex; align-items: center; justify-content: space-between; }
+.development-context header strong { font-weight: 500; }
+.development-context header span, .development-context small, .development-context time { color: var(--ui-subtle); font-size: 10px; }
+.development-panel .development-use-context { display: block; margin-top: 7px; font-size: 10px; padding: 4px 7px; }
+.project-activity { border-bottom: 1px solid var(--border-color, #ddd); margin-bottom: 16px; padding-bottom: 12px; }
+.activity-concurrency { display: flex; gap: 12px; align-items: center; justify-content: space-between; font-size: 12px; }
+.activity-concurrency select { padding: 4px 8px; border-radius: 6px; color: inherit; background: transparent; }
+.activity-delivery { font-size: 11px; color: var(--text-secondary, #667085); }
+.project-activity summary strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.activity-refresh { margin: 8px 0 12px; font-size: 11px !important; }
+.development-task-notes { padding: 10px 0; }
+.development-task-notes > summary { cursor: pointer; color: var(--ui-link); }

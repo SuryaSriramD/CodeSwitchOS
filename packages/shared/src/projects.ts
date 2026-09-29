@@ -13,7 +13,9 @@ export interface OpenProjectRequest {
   expectedProjectId: string | null;
   expectedProjectRevision: number;
   expectedCatalogRevision: number;
-  operation: { kind: "register"; name: string; rootPath: string } | { kind: "select"; projectId: string };
+  operation: { kind: "register"; name: string; rootPath: string } | { kind: "select"; projectId: string } |
+    /** Remove a non-selected project from the list, preserving its files and saved history. */
+    { kind: "remove"; projectId: string };
 }
 export interface ProjectOpenReceipt {
   commandId: string;
@@ -33,3 +35,10 @@ export interface ProjectEvidenceView {
   projectRevision: number;
   events: EvidenceEvent[];
 }
+
+/** Read-only native folder choice; registration remains an explicit openLocalProject request. */
+export interface ChooseLocalProjectFolderRequest {
+  expectedProjectId: string | null;
+  expectedProjectRevision: number;
+}
+export interface LocalProjectFolderSelection { name: string; rootPath: string; }

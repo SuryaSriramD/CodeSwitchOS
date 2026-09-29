@@ -77,14 +77,26 @@ export function validateOfflineRequest(value: unknown): OfflineRequest {
     return structuredClone(value) as OfflineRequest;
 }
 function summary(value: unknown): OfflineSummary {
-    const r = object(value, ["requestId", "databaseBytes", "databaseSha256", "schemaVersion", "blobCount", "ciphertextBytes", "managedWorkspaceContentsIncluded", "keyRecoveryIncluded", "executionAvailable"]);
+    const r = object(value, ["requestId", "databaseBytes", "databaseSha256", "schemaVersion", "blobCount", "ciphertextBytes", "managedWorkspaceContentsIncluded", "keyRecoveryIncluded", "executionAvailable"], ["formatVersion", "managedRoots"]);
     uuid(r.requestId);
     integer(r.databaseBytes, 2 ** 40, 1);
     integer(r.schemaVersion);
     integer(r.blobCount, 1000000);
     integer(r.ciphertextBytes, 2 ** 46);
-    if (typeof r.databaseSha256 !== "string" || !/^[0-9a-f]{64}$/.test(r.databaseSha256) || r.managedWorkspaceContentsIncluded !== false || r.keyRecoveryIncluded !== false || r.executionAvailable !== false)
+    if (typeof r.databaseSha256 !== "string" || !/^[0-9a-f]{64}$/.test(r.databaseSha256) || typeof r.managedWorkspaceContentsIncluded !== "boolean" || r.keyRecoveryIncluded !== false || r.executionAvailable !== false)
         return bad();
+    if (r.formatVersion !== undefined || r.managedRoots !== undefined) {
+        const version = integer(r.formatVersion, 3, 1);
+        if (!Array.isArray(r.managedRoots) || r.managedRoots.length > 3) return bad();
+        const seen = new Set<string>();
+        for (const item of r.managedRoots) {
+            const root = object(item, ["kind", "included", "entryCount", "plaintextBytes", "archiveBytes"]);
+            if (!["workspaces", "peer-integrations", "learning-evaluations"].includes(root.kind as string) || seen.has(root.kind as string)) return bad();
+            seen.add(root.kind as string); bool(root.included); integer(root.entryCount); integer(root.plaintextBytes); integer(root.archiveBytes);
+            if (!root.included && (root.entryCount !== 0 || root.plaintextBytes !== 0 || root.archiveBytes !== 0)) return bad();
+        }
+        if (version === 3 && seen.size !== 3) return bad();
+    }
     return value as OfflineSummary;
 }
 function selection(value: unknown, session: string): OfflineSelection {

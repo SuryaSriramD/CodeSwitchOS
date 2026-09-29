@@ -1,0 +1,30 @@
+[
+  {
+    "name": "78 scoped frontend tests (sign-in, conversations, models and shell)",
+    "status": "passed"
+  },
+  {
+    "name": "TypeScript",
+    "status": "passed"
+  },
+  {
+    "name": "13 native authentication process tests and cache invalidation regression",
+    "status": "passed"
+  },
+  {
+    "name": "Chromium: eight screens, two auth journeys, no page errors",
+    "status": "passed"
+  },
+  {
+    "name": "WebKit: eight screens, two auth journeys, no page errors",
+    "status": "passed"
+  },
+  {
+    "name": "Installed app retained login progresses from waiting to connected, without CLI instructions",
+    "status": "passed"
+  },
+  {
+    "name": "Official account completion, automatic status/model refresh and reopening",
+    "status": "passed"
+  }
+]

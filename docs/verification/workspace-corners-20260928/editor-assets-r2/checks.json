@@ -1,0 +1,27 @@
+[
+  {
+    "name": "TypeScript, production frontend build, native packaging and development signing",
+    "status": "passed",
+    "detail": "pnpm desktop build --debug --config /tmp/codeswitch-codex-signing-config.json completed."
+  },
+  {
+    "name": "Packaged editor assets regression",
+    "status": "passed",
+    "detail": "The new checker rejected the prior bundle's inlined dark_plus.json and light_plus.json. The corrected full production build emits and references all 10 unchanged built-in theme files and includes. An isolated Vite build also confirms ordinary app assets retain their default inlining."
+  },
+  {
+    "name": "Production WebKit theme fetches under unchanged Tauri CSP",
+    "status": "passed",
+    "detail": "Before: both Modern theme include chains failed with data: connect-src violations. After: all six local files returned 200 and zero CSP violations. See before.json and after.json. This is asset retrieval, not installed Monaco rendering."
+  },
+  {
+    "name": "Existing composer, appearance and corner regression evidence",
+    "status": "passed",
+    "detail": "Carried forward from c26aaabf1ff1: 95 focused tests, both-engine appearance scenes/continuity, atomic palette changes and 28 corner scenes. These were not rerun because this follow-up changes only asset emission and its build check. Native c26 corner/composer/palette observations are retained separately in native-checks-c26.json."
+  },
+  {
+    "name": "Installed follow-up, dark Monaco rendering and quit/reopen",
+    "status": "blocked",
+    "detail": "Mac locked during verification. Follow-up is built and signed; final installation and native acceptance require unlock."
+  }
+]

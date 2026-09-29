@@ -1,6 +1,8 @@
 use super::*;
 #[path = "backup_access_tests.rs"]
 mod access;
+#[path = "backup_v3_tests.rs"]
+mod v3;
 use crate::{BlobStore, CommitInventory, NewEvent, Store};
 use serde_json::json;
 use std::{
@@ -1414,4 +1416,459 @@ fn staged_recovery_lock_symlink_is_rejected_without_touching_external_file() {
     assert!(!destination.exists());
     assert!(f.anchor(request).join("payload/projects.db").is_file());
     assert_eq!(fs::read(external).unwrap(), b"not an application lock");
+}
+
+#[test]
+fn managed_archive_encrypts_nested_binary_executable_symlink_and_activates_new_store() {
+    let fixture = Fixture::new();
+    let working = fixture.app.join("workspaces");
+    private(&working);
+    private(&working.join("peer"));
+    fs::write(
+        working.join("peer/secret.txt"),
+        b"private agent draft never plaintext in package",
+    )
+    .unwrap();
+    fs::write(
+        working.join("peer/binary.bin"),
+        vec![0x9a; 1024 * 1024 + 29],
+    )
+    .unwrap();
+    fs::write(working.join("peer/check"), b"#!/bin/sh\nexit 0\n").unwrap();
+    fs::set_permissions(
+        working.join("peer/check"),
+        fs::Permissions::from_mode(0o755),
+    )
+    .unwrap();
+    symlink("secret.txt", working.join("peer/link")).unwrap();
+    let package = fixture.package();
+    let summary = inspect_backup(&package, &KEY, BackupOptions::default()).unwrap();
+    assert!(summary.managed_workspace_contents_included);
+    let ciphertext = fs::read(package.join("workspaces.enc")).unwrap();
+    assert!(!ciphertext
+        .windows(b"secret.txt".len())
+        .any(|w| w == b"secret.txt"));
+    assert!(!ciphertext
+        .windows(25)
+        .any(|w| w == b"private agent draft never "));
+    let restored = fixture.base.join("restored");
+    restore_backup_to_new(
+        &package,
+        &restored,
+        &KEY,
+        Uuid::new_v4(),
+        BackupOptions::default(),
+    )
+    .unwrap();
+    assert!(!restored.join("workspaces").exists());
+    let original = fs::read(fixture.app.join("projects.db")).unwrap();
+    let access =
+        OfflineBackupAccess::open_existing_key(&fixture.app, BackupOptions::default(), || {
+            Ok(Zeroizing::new(KEY))
+        })
+        .unwrap();
+    let request = Uuid::new_v4();
+    let active = access.activate_restored(&restored, request).unwrap();
+    assert_eq!(
+        active_store_path(&fixture.app, &KEY).unwrap(),
+        active.directory
+    );
+    assert_eq!(
+        access.activate_restored(&restored, request).unwrap(),
+        active
+    );
+    assert_eq!(
+        fs::read(active.directory.join("workspaces/peer/secret.txt")).unwrap(),
+        b"private agent draft never plaintext in package"
+    );
+    assert_eq!(
+        fs::read(active.directory.join("workspaces/peer/binary.bin")).unwrap(),
+        vec![0x9a; 1024 * 1024 + 29]
+    );
+    assert_eq!(
+        fs::read_link(active.directory.join("workspaces/peer/link")).unwrap(),
+        PathBuf::from("secret.txt")
+    );
+    assert_eq!(
+        fs::metadata(active.directory.join("workspaces/peer/check"))
+            .unwrap()
+            .mode()
+            & 0o777,
+        0o700
+    );
+    assert_eq!(fs::read(fixture.app.join("projects.db")).unwrap(), original);
+    assert!(restored.join("projects.db").exists());
+    drop(access);
+    let store = Store::open(active.directory.join("projects.db"), &KEY).unwrap();
+    assert_eq!(
+        store.load_projection("saved").unwrap().unwrap().value["status"],
+        "unknown"
+    );
+    mutate(&fixture.app.join("active-store.enc"));
+    assert!(active_store_path(&fixture.app, &KEY).is_err());
+}
+#[test]
+fn managed_archive_tampering_or_source_drift_never_produces_usable_recovery() {
+    let fixture = Fixture::new();
+    private(&fixture.app.join("workspaces"));
+    fs::write(fixture.app.join("workspaces/draft"), b"before").unwrap();
+    let path = fixture.app.join("workspaces/draft");
+    let hook = once_at("before_seal", move || {
+        fs::write(&path, b"changed during backup").unwrap()
+    });
+    let target = fixture.base.join("incomplete");
+    assert!(fixture
+        .owner()
+        .write_package(Uuid::new_v4(), &target)
+        .is_err());
+    hook.assert_ran();
+    drop(hook);
+    assert!(!target.exists());
+    let package = fixture.package();
+    mutate(&package.join("workspaces.enc"));
+    assert!(inspect_backup(&package, &KEY, BackupOptions::default()).is_err());
+    let target = fixture.base.join("not-restored");
+    assert!(restore_backup_to_new(
+        &package,
+        &target,
+        &KEY,
+        Uuid::new_v4(),
+        BackupOptions::default()
+    )
+    .is_err());
+    assert!(!target.exists());
+}
+#[test]
+fn old_v1_restore_can_be_activated_without_managed_content_or_original_store_replacement() {
+    let fixture = Fixture::new();
+    let package = fixture.package();
+    v3::rewrite_manifest(&package, |manifest| {
+        manifest.version = 1;
+        manifest.managed_roots.clear();
+    });
+    assert_eq!(
+        inspect_backup(&package, &KEY, BackupOptions::default())
+            .unwrap()
+            .format_version,
+        1
+    );
+    let restored = fixture.base.join("restored");
+    restore_backup_to_new(
+        &package,
+        &restored,
+        &KEY,
+        Uuid::new_v4(),
+        BackupOptions::default(),
+    )
+    .unwrap();
+    let access =
+        OfflineBackupAccess::open_existing_key(&fixture.app, BackupOptions::default(), || {
+            Ok(Zeroizing::new(KEY))
+        })
+        .unwrap();
+    let active = access.activate_restored(&restored, Uuid::new_v4()).unwrap();
+    assert!(!active.managed_workspaces);
+    assert!(fixture.app.join("projects.db").exists());
+    assert!(active.directory.join("projects.db").exists());
+    assert!(!active.directory.join("workspaces").exists());
+}
+#[test]
+fn selected_backup_owner_retains_base_activation_and_selected_store_locks() {
+    let fixture = Fixture::new();
+    let package = fixture.package();
+    let restored = fixture.base.join("restored");
+    restore_backup_to_new(
+        &package,
+        &restored,
+        &KEY,
+        Uuid::new_v4(),
+        BackupOptions::default(),
+    )
+    .unwrap();
+    let access =
+        OfflineBackupAccess::open_existing_key(&fixture.app, BackupOptions::default(), || {
+            Ok(Zeroizing::new(KEY))
+        })
+        .unwrap();
+    let active = access.activate_restored(&restored, Uuid::new_v4()).unwrap();
+    drop(access);
+    let selected =
+        OfflineBackupAccess::open_existing_key(&fixture.app, BackupOptions::default(), || {
+            Ok(Zeroizing::new(KEY))
+        })
+        .unwrap()
+        .select_active_store()
+        .unwrap();
+    assert!(matches!(
+        OfflineBackupAccess::open_existing_key(&fixture.app, BackupOptions::default(), || panic!(
+            "base key callback must not run without its lock"
+        )),
+        Err(BackupError::Busy)
+    ));
+    assert!(matches!(
+        OfflineBackupAccess::open_existing_key(
+            &active.directory,
+            BackupOptions::default(),
+            || panic!("selected key callback must not run without its lock")
+        ),
+        Err(BackupError::Busy)
+    ));
+    drop(selected);
+    assert!(
+        OfflineBackupAccess::open_existing_key(&fixture.app, BackupOptions::default(), || Ok(
+            Zeroizing::new(KEY)
+        ))
+        .is_ok()
+    );
+}
+#[test]
+fn activation_interruption_keeps_original_selected_and_exact_prepared_retry_is_verified() {
+    let fixture = Fixture::new();
+    private(&fixture.app.join("workspaces"));
+    fs::write(fixture.app.join("workspaces/draft"), b"retained").unwrap();
+    let package = fixture.package();
+    let restored = fixture.base.join("restored");
+    restore_backup_to_new(
+        &package,
+        &restored,
+        &KEY,
+        Uuid::new_v4(),
+        BackupOptions::default(),
+    )
+    .unwrap();
+    let stop = BackupStop::new();
+    let observed = stop.clone();
+    let request = Uuid::new_v4();
+    let owner = OfflineBackupAccess::open_existing_key(
+        &fixture.app,
+        BackupOptions {
+            stop,
+            ..Default::default()
+        },
+        || Ok(Zeroizing::new(KEY)),
+    )
+    .unwrap();
+    let hook = once_at("activation_before_selection", move || observed.cancel());
+    assert!(owner.activate_restored(&restored, request).is_err());
+    hook.assert_ran();
+    drop(hook);
+    drop(owner);
+    assert_eq!(active_store_path(&fixture.app, &KEY).unwrap(), fixture.app);
+    assert!(fixture.app.join("projects.db").exists());
+    let access =
+        OfflineBackupAccess::open_existing_key(&fixture.app, BackupOptions::default(), || {
+            Ok(Zeroizing::new(KEY))
+        })
+        .unwrap();
+    let active = access.activate_restored(&restored, request).unwrap();
+    assert_eq!(
+        active_store_path(&fixture.app, &KEY).unwrap(),
+        active.directory
+    );
+}
+#[test]
+fn edited_prepared_working_copy_is_not_activated_from_an_old_receipt() {
+    let fixture = Fixture::new();
+    private(&fixture.app.join("workspaces"));
+    fs::write(fixture.app.join("workspaces/draft"), b"retained").unwrap();
+    let package = fixture.package();
+    let restored = fixture.base.join("restored");
+    restore_backup_to_new(
+        &package,
+        &restored,
+        &KEY,
+        Uuid::new_v4(),
+        BackupOptions::default(),
+    )
+    .unwrap();
+    let request = Uuid::new_v4();
+    let changed = fixture
+        .app
+        .join("restored-stores")
+        .join(request.to_string())
+        .join("workspaces/draft");
+    let hook = once_at("activation_before_selection", move || {
+        fs::write(&changed, b"external edit").unwrap()
+    });
+    let owner =
+        OfflineBackupAccess::open_existing_key(&fixture.app, BackupOptions::default(), || {
+            Ok(Zeroizing::new(KEY))
+        })
+        .unwrap();
+    assert!(owner.activate_restored(&restored, request).is_err());
+    hook.assert_ran();
+    drop(hook);
+    assert!(owner.activate_restored(&restored, request).is_err());
+    assert_eq!(active_store_path(&fixture.app, &KEY).unwrap(), fixture.app);
+}
+
+#[test]
+fn restored_inspection_maps_saved_copy_without_original_machine_and_never_follows_links() {
+    let f = Fixture::new();
+    private(&f.app.join("workspaces"));
+    private(&f.app.join("workspaces/peers"));
+    private(&f.app.join("workspaces/peers/agent-demo"));
+    fs::write(
+        f.app.join("workspaces/peers/agent-demo/file.ts"),
+        b"const recovered = true;\n",
+    )
+    .unwrap();
+    symlink(
+        "/etc/passwd",
+        f.app.join("workspaces/peers/agent-demo/outside"),
+    )
+    .unwrap();
+    let catalog = json!({"revision":1,"copies":[{"id":"agent:demo","projectId":PROJECT,"root":f.app.join("workspaces/peers/agent-demo")}]});
+    {
+        let store = Store::open(f.app.join("projects.db"), &KEY).unwrap();
+        store
+            .commit(
+                "project.managed-agent-copies.v1",
+                0,
+                "catalog",
+                &catalog,
+                &[],
+            )
+            .unwrap();
+    }
+    let package = f.package();
+    let restored = f.base.join("restored");
+    restore_backup_to_new(
+        &package,
+        &restored,
+        &KEY,
+        Uuid::new_v4(),
+        BackupOptions::default(),
+    )
+    .unwrap();
+    let owner = OfflineBackupAccess::open_existing_key(&f.app, BackupOptions::default(), || {
+        Ok(Zeroizing::new(KEY))
+    })
+    .unwrap();
+    let active = owner.activate_restored(&restored, Uuid::new_v4()).unwrap();
+    let view = owner.inspect_restored_generation(active.id).unwrap();
+    assert!(view.active);
+    assert_eq!(
+        view.copies[0].restored_root,
+        Some(active.directory.join("workspaces/peers/agent-demo"))
+    );
+    assert_eq!(
+        owner
+            .read_restored_managed_file(active.id, "peers/agent-demo/file.ts")
+            .unwrap(),
+        b"const recovered = true;\n"
+    );
+    assert!(owner
+        .read_restored_managed_file(active.id, "peers/agent-demo/outside")
+        .is_err());
+    assert!(owner
+        .read_restored_managed_file(active.id, "../projects.db")
+        .is_err());
+    let store = Store::open(active.directory.join("projects.db"), &KEY).unwrap();
+    assert_eq!(
+        store
+            .load_projection("project.managed-agent-copies.v1")
+            .unwrap()
+            .unwrap()
+            .value,
+        catalog
+    );
+}
+#[test]
+fn retention_keeps_active_original_and_uncertain_stores_but_trashes_settled_inactive_generation() {
+    let f = Fixture::new();
+    let package = f.package();
+    let restored = f.base.join("restored");
+    restore_backup_to_new(
+        &package,
+        &restored,
+        &KEY,
+        Uuid::new_v4(),
+        BackupOptions::default(),
+    )
+    .unwrap();
+    let owner = OfflineBackupAccess::open_existing_key(&f.app, BackupOptions::default(), || {
+        Ok(Zeroizing::new(KEY))
+    })
+    .unwrap();
+    let older = owner.activate_restored(&restored, Uuid::new_v4()).unwrap();
+    let active = owner.activate_restored(&restored, Uuid::new_v4()).unwrap();
+    let trash = f.base.join("trash");
+    private(&trash);
+    assert!(owner
+        .trash_restored_generation(active.id, Uuid::new_v4(), &trash, |_| panic!(
+            "active store must not reach predicate"
+        ))
+        .is_err());
+    assert!(owner
+        .trash_restored_generation(Uuid::nil(), Uuid::new_v4(), &trash, |_| panic!(
+            "original store cannot be selected"
+        ))
+        .is_err());
+    assert!(owner
+        .trash_restored_generation(older.id, Uuid::new_v4(), &trash, |store| {
+            assert!(store.load_projection("saved").unwrap().is_some());
+            Ok(false)
+        })
+        .is_err());
+    assert!(older.directory.exists());
+    let moved = owner
+        .trash_restored_generation(older.id, Uuid::new_v4(), &trash, |_| Ok(true))
+        .unwrap();
+    assert!(!older.directory.exists());
+    assert!(moved.join("projects.db").is_file());
+    assert!(f.app.join("projects.db").is_file());
+    assert_eq!(active_store_path(&f.app, &KEY).unwrap(), active.directory);
+}
+#[test]
+fn retention_rechecks_exact_directory_before_trash_after_owner_predicate() {
+    let f = Fixture::new();
+    let package = f.package();
+    let restored = f.base.join("restored");
+    restore_backup_to_new(
+        &package,
+        &restored,
+        &KEY,
+        Uuid::new_v4(),
+        BackupOptions::default(),
+    )
+    .unwrap();
+    let owner = OfflineBackupAccess::open_existing_key(&f.app, BackupOptions::default(), || {
+        Ok(Zeroizing::new(KEY))
+    })
+    .unwrap();
+    let older = owner.activate_restored(&restored, Uuid::new_v4()).unwrap();
+    owner.activate_restored(&restored, Uuid::new_v4()).unwrap();
+    let original = older.directory.clone();
+    let retained = f.base.join("retained-original");
+    let moved = retained.clone();
+    let hook = once_at("retention_before_trash", move || {
+        fs::rename(&original, &moved).unwrap();
+        private(&original);
+        fs::write(original.join("do-not-trash"), b"replacement").unwrap();
+    });
+    let trash = f.base.join("trash");
+    private(&trash);
+    assert!(owner
+        .trash_restored_generation(older.id, Uuid::new_v4(), &trash, |_| Ok(true))
+        .is_err());
+    hook.assert_ran();
+    assert!(retained.join("projects.db").exists());
+    assert!(older.directory.join("do-not-trash").exists());
+    assert_eq!(fs::read_dir(trash).unwrap().count(), 0);
+}
+#[test]
+fn newly_appearing_managed_roots_refuse_publication() {
+    for kind in ManagedRootKind::ALL {
+        let f = Fixture::new();
+        let root = f.app.join(kind.directory_name());
+        let hook = once_at("before_seal", move || private(&root));
+        assert!(matches!(
+            f.owner()
+                .write_package(Uuid::new_v4(), f.base.join("must-not-publish")),
+            Err(BackupError::Drift)
+        ));
+        hook.assert_ran();
+        assert!(!f.base.join("must-not-publish").exists());
+    }
 }

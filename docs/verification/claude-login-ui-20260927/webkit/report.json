@@ -1,0 +1,1561 @@
+{
+  "kind": "isolated-assembled-react-fixtures",
+  "browser": "webkit",
+  "started": "2026-09-27T16:05:32.146Z",
+  "cases": [
+    {
+      "scenario": "claude-login-signed-out",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-FzWWBo/claude-login-signed-out-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "get_claude_login_status",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "claude-login-waiting",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-FzWWBo/claude-login-waiting-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "get_claude_login_status",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "start_claude_login"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "claude-login-failed",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-FzWWBo/claude-login-failed-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "alerts": [
+        "Could not connect to Claude. Check your connection and try again."
+      ],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "get_claude_login_status",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "start_claude_login"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "claude-login-completed",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-FzWWBo/claude-login-completed-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "get_claude_login_status",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "start_claude_login",
+        "ide_watch_read",
+        "get_claude_login_status",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 2
+    },
+    {
+      "scenario": "claude-login-signed-out",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-FzWWBo/claude-login-signed-out-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "get_claude_login_status",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "claude-login-waiting",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-FzWWBo/claude-login-waiting-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "get_claude_login_status",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "start_claude_login"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "claude-login-failed",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-FzWWBo/claude-login-failed-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "alerts": [
+        "Could not connect to Claude. Check your connection and try again."
+      ],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "get_claude_login_status",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "start_claude_login"
+      ],
+      "providerStatusCalls": 1
+    },
+    {
+      "scenario": "claude-login-completed",
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "screenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-FzWWBo/claude-login-completed-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "alerts": [],
+      "nativeCalls": [
+        "editor_recovery_open",
+        "ide_watch_start",
+        "ide_watch_start",
+        "get_claude_login_status",
+        "ide_watch_stop",
+        "ide_list_directory",
+        "ide_watch_stop",
+        "ide_watch_start",
+        "start_claude_login",
+        "ide_watch_read",
+        "get_claude_login_status",
+        "ide_watch_read"
+      ],
+      "providerStatusCalls": 2
+    }
+  ],
+  "interactions": [],
+  "modelInteractions": [],
+  "modelMotion": [],
+  "claudeLoginInteractions": [
+    {
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "checks": [
+        "signed-out and Refresh do not launch login; draft remains editable and send stays disabled",
+        "explicit sign-in and browser retry reuse the native login without exposing authorization URLs",
+        "manual code completion refreshes provider/models, preserves draft, enables send, and never sends automatically",
+        "cancellation preserves draft and permits a new explicit sign-in after the previous process settles",
+        "polled failure is actionable, preserves the draft and never replays login"
+      ],
+      "connectedScreenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-FzWWBo/claude-login-connected-1400.png",
+      "geometry": {
+        "width": 1400,
+        "height": 900,
+        "documentWidth": 1400,
+        "documentHeight": 900,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 856,
+          "top": 44,
+          "right": 46,
+          "bottom": 900,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1400,
+          "height": 44,
+          "top": 0,
+          "right": 1400,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 326,
+          "y": 44,
+          "width": 1074,
+          "height": 856,
+          "top": 44,
+          "right": 1400,
+          "bottom": 900,
+          "left": 326
+        },
+        "sidebar": {
+          "x": 46,
+          "y": 44,
+          "width": 280,
+          "height": 856,
+          "top": 44,
+          "right": 326,
+          "bottom": 900,
+          "left": 46
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 483,
+          "y": 741.09375,
+          "width": 760,
+          "height": 119,
+          "top": 741.09375,
+          "right": 1243,
+          "bottom": 860.09375,
+          "left": 483
+        },
+        "toolbarControls": [
+          {
+            "name": "Hide project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 71.90625,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 91.734375,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 81.4375,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 86.234375,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "calls": [
+        {
+          "operation": "status"
+        },
+        {
+          "operation": "start",
+          "commandId": "c7b7fc0a-92c7-42ec-a227-e3f9d736d8fc"
+        },
+        {
+          "operation": "cancel",
+          "id": "fixture-login-1"
+        },
+        {
+          "operation": "start",
+          "commandId": "81abf917-51ef-4d05-875b-d78de794bd00"
+        },
+        {
+          "operation": "status"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "viewport": {
+        "width": 900,
+        "height": 640
+      },
+      "checks": [
+        "signed-out and Refresh do not launch login; draft remains editable and send stays disabled",
+        "explicit sign-in and browser retry reuse the native login without exposing authorization URLs",
+        "manual code completion refreshes provider/models, preserves draft, enables send, and never sends automatically",
+        "cancellation preserves draft and permits a new explicit sign-in after the previous process settles",
+        "polled failure is actionable, preserves the draft and never replays login"
+      ],
+      "connectedScreenshot": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-FzWWBo/claude-login-connected-900.png",
+      "geometry": {
+        "width": 900,
+        "height": 640,
+        "documentWidth": 900,
+        "documentHeight": 640,
+        "headerTitle": "Add a subtract function",
+        "headers": 1,
+        "legacyRails": 0,
+        "appRails": 1,
+        "rail": {
+          "x": 0,
+          "y": 44,
+          "width": 46,
+          "height": 596,
+          "top": 44,
+          "right": 46,
+          "bottom": 640,
+          "left": 0
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 44,
+          "top": 0,
+          "right": 900,
+          "bottom": 44,
+          "left": 0
+        },
+        "workspace": {
+          "x": 46,
+          "y": 44,
+          "width": 854,
+          "height": 596,
+          "top": 44,
+          "right": 900,
+          "bottom": 640,
+          "left": 46
+        },
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "sidebarRadius": "14px",
+        "composer": {
+          "x": 93,
+          "y": 483.09375,
+          "width": 760,
+          "height": 119,
+          "top": 483.09375,
+          "right": 853,
+          "bottom": 602.09375,
+          "left": 93
+        },
+        "toolbarControls": [
+          {
+            "name": "Show project sidebar",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Code",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Changes",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Agents",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          },
+          {
+            "name": "Context",
+            "visible": true,
+            "width": 30,
+            "height": 30
+          }
+        ],
+        "railControls": [
+          {
+            "name": "Chats",
+            "title": "Chats",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Project library",
+            "title": "Project library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Skills library",
+            "title": "Skills library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Extension library",
+            "title": "Extension library",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          },
+          {
+            "name": "Application menu",
+            "title": "Application menu",
+            "visible": true,
+            "width": 36,
+            "height": 36
+          }
+        ]
+      },
+      "calls": [
+        {
+          "operation": "status"
+        },
+        {
+          "operation": "start",
+          "commandId": "1b5e167f-447c-48f7-90e4-eaccdfb0082f"
+        },
+        {
+          "operation": "cancel",
+          "id": "fixture-login-1"
+        },
+        {
+          "operation": "start",
+          "commandId": "84e60089-0f9a-4ca3-9242-d4994e8a9468"
+        },
+        {
+          "operation": "status"
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "accessibility": [],
+  "pageErrors": [],
+  "passed": true
+}

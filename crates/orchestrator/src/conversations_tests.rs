@@ -1025,3 +1025,47 @@ fn secrets_are_redacted_before_conversation_and_plan_records_are_persisted() {
             .duplicate
     );
 }
+
+#[test]
+fn legacy_history_exports_original_identity_without_changing_selection_or_execution() {
+    let f = Fixture::new();
+    let first = f.create("Saved coding objective");
+    let second = f.create("Another saved objective");
+    let before = f.list();
+    let rows = f
+        .service
+        .legacy_conversation_history(&f.session, f.project)
+        .unwrap();
+    assert_eq!(rows.len(), 2);
+    let imported = rows
+        .iter()
+        .find(|r| r.conversation_id == first.conversation_id)
+        .unwrap();
+    assert_eq!(imported.team_id, first.team_id);
+    assert_eq!(imported.title, "Saved coding objective");
+    assert!(!imported.objective.is_empty());
+    assert_eq!(
+        f.list().selected_conversation_id,
+        Some(second.conversation_id)
+    );
+    assert_eq!(f.list().revision, before.revision);
+    assert!(f
+        .service
+        .project_activity(&f.session, f.project)
+        .unwrap()
+        .runs
+        .is_empty());
+    register(
+        &f.service,
+        &f.session,
+        f.dir.path().join("different-project"),
+        "Different",
+    );
+    assert_eq!(
+        f.service
+            .legacy_conversation_history(&f.session, f.project)
+            .unwrap()
+            .len(),
+        2
+    );
+}

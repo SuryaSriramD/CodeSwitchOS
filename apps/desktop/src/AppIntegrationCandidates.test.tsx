@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { chooseApplicationMenu } from "./app-test-navigation";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { App } from "./App";
 import { createDemoApi } from "./demo";
@@ -13,7 +14,10 @@ describe("candidate placement beside the original project diff", () => {
     api.getIntegrationCandidateInputs = vi.fn().mockResolvedValue(inputs());
     render(<App initialView="workspace" api={api} />);
     await screen.findByRole("heading", { name: "Selected conversation team" });
-    fireEvent.click(screen.getByRole("button", { name: "Changes" }));
+    chooseApplicationMenu("Settings");
+    fireEvent.click(within(screen.getByRole("region", { name: "Workbench settings" })).getByRole("button", { name: "Workspace tools" }));
+    const tools = await screen.findByRole("region", { name: "Workspace tools directory" });
+    fireEvent.click(within(tools).getByRole("button", { name: /^Changes/ }));
     expect(screen.getByRole("heading", { name: "Integration candidates" })).toBeInTheDocument();
     expect(api.getIntegrationCandidateInputs).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Refresh candidate inputs" }));

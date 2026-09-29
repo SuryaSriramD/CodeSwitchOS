@@ -1,0 +1,19 @@
+AssertionError [ERR_ASSERTION]: dark event updates .dc-project-choice atomically
++ actual - expected
+
++ 'rgb(102, 102, 110)'
+- 'rgb(179, 179, 187)'
+        ^
+
+    at assertRecords (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/codex-ui-smoke.cjs:704:46)
+    at capture (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/codex-ui-smoke.cjs:712:127)
+    at async verifyAppearanceTransitions (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/codex-ui-smoke.cjs:714:54)
+    at async /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/codex-ui-smoke.cjs:825:51 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'rgb(102, 102, 110)',
+  expected: 'rgb(179, 179, 187)',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+FAIL /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-U1MPyT/report.json

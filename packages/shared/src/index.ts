@@ -1,3 +1,5 @@
+export * from "./source-control";
+import type { SourceControlApi } from "./source-control";
 export * from "./offline-backup";
 import type { OfflineBackupApi } from "./offline-backup";
 export * from "./worker-input";
@@ -35,7 +37,7 @@ export * from "./supervisor-instructions";
 import type { SupervisorInstructionsRequest, SupervisorInstructionsPage } from "./supervisor-instructions";
 import type { WorkspaceRecoveryRequest, WorkspaceRecoveryPage, CancelUnstartedWorkspaceRequest, WorkspaceRecoveryReceiptView } from "./workspace-recovery";
 export * from "./workspace-recovery";
-import type { ProjectCatalogView, OpenProjectRequest, ProjectOpenReceipt, ProjectEvidenceRequest, ProjectEvidenceView } from "./projects";
+import type { ChooseLocalProjectFolderRequest, LocalProjectFolderSelection, ProjectCatalogView, OpenProjectRequest, ProjectOpenReceipt, ProjectEvidenceRequest, ProjectEvidenceView } from "./projects";
 export * from "./projects";
 import type { ProjectDiffRequest, ProjectFileDiffRequest, ProjectDiffView, ProjectFileDiffView } from "./project-diff";
 export * from "./project-diff";
@@ -780,7 +782,7 @@ export interface ApprovalHistoryPage {
 }
 
 /** No execution fallback: a native command failure must remain visible. */
-export interface CoordinatorApi extends Partial<OfflineBackupApi>, WorkerInputApi, ProjectConversationsApi, SupervisorDispatchApi, IntegrationCandidatesApi, DependencyInputsApi, NativeExperimentApi, ProjectHistoryApi, ProjectHistorySaveApi, SkillsHubApi {
+export interface CoordinatorApi extends SourceControlApi, Partial<OfflineBackupApi>, WorkerInputApi, ProjectConversationsApi, SupervisorDispatchApi, IntegrationCandidatesApi, DependencyInputsApi, NativeExperimentApi, ProjectHistoryApi, ProjectHistorySaveApi, SkillsHubApi {
   getProjectCheckCatalog(request: ProjectCheckCatalogRequest): Promise<ProjectCheckCatalogView>;
   changeProjectCheckCatalog(request: ProjectCheckMutationRequest): Promise<ProjectCheckReceipt>;
   getProjectCheckReceipt(request: ProjectCheckReceiptRequest): Promise<ProjectCheckReceipt | null>;
@@ -795,6 +797,7 @@ export interface CoordinatorApi extends Partial<OfflineBackupApi>, WorkerInputAp
   getWorkspaceRecovery(request: WorkspaceRecoveryRequest): Promise<WorkspaceRecoveryPage>;
   getWorkspaceRecoveryReceipt(request: CancelUnstartedWorkspaceRequest): Promise<WorkspaceRecoveryReceiptView>;
   cancelUnstartedWorkspace(request: CancelUnstartedWorkspaceRequest): Promise<WorkspaceRecoveryReceiptView>;
+  chooseLocalProjectFolder(request: ChooseLocalProjectFolderRequest): Promise<LocalProjectFolderSelection | null>;
   getProjectCatalog(): Promise<ProjectCatalogView>;
   openLocalProject(request: OpenProjectRequest): Promise<ProjectOpenReceipt>;
   getProjectOpenReceipt(request: OpenProjectRequest): Promise<ProjectOpenReceipt | null>;
@@ -878,3 +881,4 @@ export interface CoordinatorApi extends Partial<OfflineBackupApi>, WorkerInputAp
     expectedRevision: number,
   ): Promise<ConnectionRegistry>;
 }
+export type { WorkingCopyBinding, DocumentRef } from "./working-copy";

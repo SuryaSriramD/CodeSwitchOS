@@ -946,3 +946,46 @@ fn local_check_rejects_directory_replacement_after_successful_native_preflight()
     assert_eq!(f.backend.0.lock().unwrap().verify_calls, calls);
     assert!(moved.join("fixture.txt").exists());
 }
+
+#[test]
+fn source_control_catalog_uses_registered_managed_allocation_and_keeps_original_independent() {
+    use crate::source_control::ScmScope;
+    let f = Fixture::new();
+    let binding = archived_binding(&f);
+    let volume = f.mounted();
+    let prepared = f.prepare(&volume, &binding);
+    register_archived_fixture(&f, &prepared);
+    reserve_fixture(&f, prepared.root());
+    let service = crate::service::CoordinatorService::new(
+        Store::open(f._directory.path().join("store.db"), &[13; 32]).unwrap(),
+    );
+    let scope = ScmScope {
+        expected_project_id: binding.project_id.parse().unwrap(),
+        expected_project_revision: service.snapshot().unwrap().revision,
+        repository_id: "original".into(),
+    };
+    let original = service.source_control_status(&f.session, &scope).unwrap();
+    assert!(
+        original.writable,
+        "Independent agent metadata must not lock the user's original"
+    );
+    let managed = original
+        .git
+        .working_copies
+        .iter()
+        .find(|copy| copy.kind == "agent")
+        .unwrap();
+    assert!(!managed.writable);
+    assert_eq!(Path::new(&managed.path), prepared.root());
+    let agent = service
+        .source_control_status(
+            &f.session,
+            &ScmScope {
+                repository_id: managed.id.clone(),
+                ..scope
+            },
+        )
+        .unwrap();
+    assert!(!agent.writable);
+    assert_eq!(Path::new(&agent.git.root_path), prepared.root());
+}

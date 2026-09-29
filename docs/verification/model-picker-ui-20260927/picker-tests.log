@@ -1,0 +1,10 @@
+Captured terminal output from the completed targeted test run.
+Command: NODE_OPTIONS=--no-experimental-webstorage pnpm --filter @codeswitchos/desktop exec vitest run src/ModelPicker.test.tsx --maxWorkers=2
+Exit code: 0
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  18:33:54
+   Duration  29.69s (transform 128ms, setup 3.75s, import 1.98s, tests 897ms, environment 21.23s)

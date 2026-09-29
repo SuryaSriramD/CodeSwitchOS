@@ -1,0 +1,19 @@
+$ node scripts/native.mjs cargo test -p codeswitch-desktop --lib direct_chat::models::tests::installed_model_discovery_uses_official_metadata_without_turns -- --ignored --nocapture
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+Private runner staged: b417af0c0d43656a5ad9124b5fb2e5634fc26c8e286e3d92362b40ea1697f155
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.56s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_desktop-758172a1df29ada7)
+
+running 1 test
+Codex model=gpt-6-astra default=true efforts=["low", "medium", "high", "xhigh", "max", "ultra"] defaultEffort=Some("low")
+Codex model=gpt-5.6-sol default=false efforts=["low", "medium", "high", "xhigh", "max", "ultra"] defaultEffort=Some("medium")
+Codex model=gpt-5.6-terra default=false efforts=["low", "medium", "high", "xhigh", "max", "ultra"] defaultEffort=Some("medium")
+Codex model=gpt-5.6-luna default=false efforts=["low", "medium", "high", "xhigh", "max"] defaultEffort=Some("medium")
+Codex model=gpt-5.5 default=false efforts=["low", "medium", "high", "xhigh"] defaultEffort=Some("xhigh")
+Claude not qualified: Sign in through the official Claude Code app using `claude auth login`, then refresh. This connection does not switch to API billing.
+test direct_chat::models::tests::installed_model_discovery_uses_official_metadata_without_turns ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 423 filtered out; finished in 0.79s
+

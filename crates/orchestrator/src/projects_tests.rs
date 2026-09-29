@@ -44,6 +44,11 @@ impl Fixture {
             operation: ProjectOpenOperation::Select { project_id: id },
         }
     }
+    fn remove(&self, id: Uuid) -> OpenProjectRequest {
+        let mut request = self.select(id);
+        request.operation = ProjectOpenOperation::Remove { project_id: id };
+        request
+    }
     fn simulate(&self, objective: &str) -> AppSnapshot {
         self.service
             .execute(Command {
@@ -58,6 +63,278 @@ impl Fixture {
             })
             .unwrap()
     }
+}
+
+#[test]
+fn removal_preserves_files_history_and_restores_identity_when_folder_reopens() {
+    let f = Fixture::new();
+    let first_request = f.register("First");
+    let first = f.service.open_project(&f.session, &first_request).unwrap();
+    let before = f.simulate("Keep the original project conversation");
+    let root = f.dir.path().join("First");
+    std::fs::write(root.join("keep.txt"), "User source remains intact").unwrap();
+    let second = f
+        .service
+        .open_project(&f.session, &f.register("Second"))
+        .unwrap();
+    let request = f.remove(first.project_id);
+    let removed = f.service.open_project(&f.session, &request).unwrap();
+    assert_eq!(removed.project_id, second.project_id);
+    let catalog = f.service.project_catalog(&f.session).unwrap();
+    assert_eq!(catalog.projects.len(), 1);
+    assert_eq!(catalog.selected_project_id, Some(second.project_id));
+    assert_eq!(
+        std::fs::read_to_string(root.join("keep.txt")).unwrap(),
+        "User source remains intact"
+    );
+    assert!(f
+        .service
+        .open_project(&f.session, &f.select(first.project_id))
+        .is_err());
+    // A current authority check still works after the no-selection-change write.
+    assert!(authenticated_current_project(&f.service.store, second.project_id).is_ok());
+    let restored = f
+        .service
+        .open_project(&f.session, &f.register("First"))
+        .unwrap();
+    assert_eq!(restored.project_id, first.project_id);
+    let after = f.service.snapshot().unwrap();
+    assert_eq!(json(&after.team).unwrap(), json(&before.team).unwrap());
+    assert_eq!(json(&after.events).unwrap(), json(&before.events).unwrap());
+    assert_eq!(
+        f.service
+            .project_catalog(&f.session)
+            .unwrap()
+            .projects
+            .len(),
+        2
+    );
+    // Retrying the original removal acknowledges its saved result; it must not
+    // remove the restored project or navigate away from it.
+    assert!(
+        f.service
+            .open_project(&f.session, &request)
+            .unwrap()
+            .duplicate
+    );
+    assert!(
+        f.service
+            .project_open_receipt(&f.session, &request)
+            .unwrap()
+            .unwrap()
+            .duplicate
+    );
+    assert_eq!(
+        f.service.snapshot().unwrap().revision,
+        restored.project_revision
+    );
+    assert_eq!(
+        f.service
+            .project_catalog(&f.session)
+            .unwrap()
+            .projects
+            .len(),
+        2
+    );
+}
+
+#[test]
+fn removal_of_missing_folder_is_allowed_but_current_or_stale_removal_is_rejected() {
+    let f = Fixture::new();
+    let first = f
+        .service
+        .open_project(&f.session, &f.register("First"))
+        .unwrap();
+    assert!(f
+        .service
+        .open_project(&f.session, &f.remove(first.project_id))
+        .is_err());
+    let second = f
+        .service
+        .open_project(&f.session, &f.register("Second"))
+        .unwrap();
+    let stale = f.remove(first.project_id);
+    f.service
+        .open_project(&f.session, &f.select(second.project_id))
+        .unwrap();
+    assert!(f.service.open_project(&f.session, &stale).is_err());
+    std::fs::remove_dir(f.dir.path().join("First")).unwrap();
+    f.service
+        .open_project(&f.session, &f.remove(first.project_id))
+        .unwrap();
+    assert_eq!(
+        f.service
+            .project_catalog(&f.session)
+            .unwrap()
+            .projects
+            .len(),
+        1
+    );
+}
+
+#[test]
+fn removal_requires_background_terminal_or_agent_writer_to_release_ownership() {
+    let f = Fixture::new();
+    let first = f
+        .service
+        .open_project(&f.session, &f.register("First"))
+        .unwrap();
+    git2::Repository::init(f.dir.path().join("First")).unwrap();
+    let writer = f
+        .service
+        .reserve_direct_chat_writer(
+            &f.session,
+            first.project_id,
+            first.project_revision,
+            Uuid::new_v4(),
+        )
+        .unwrap();
+    f.service
+        .open_project(&f.session, &f.register("Second"))
+        .unwrap();
+    let error = f
+        .service
+        .open_project(&f.session, &f.remove(first.project_id))
+        .unwrap_err();
+    assert!(error
+        .to_string()
+        .contains("Stop this project's terminal or agent"));
+    assert_eq!(
+        f.service
+            .project_catalog(&f.session)
+            .unwrap()
+            .projects
+            .len(),
+        2
+    );
+    f.service
+        .finish_direct_chat_writer(&f.session, &writer, true)
+        .unwrap();
+    f.service
+        .open_project(&f.session, &f.remove(first.project_id))
+        .unwrap();
+    assert_eq!(
+        f.service
+            .project_catalog(&f.session)
+            .unwrap()
+            .projects
+            .len(),
+        1
+    );
+}
+
+#[test]
+fn external_worker_ownership_is_bound_to_its_project_even_after_the_team_stops() {
+    use crate::execution::{
+        ConnectionBinding, ExecutionCommand, ExecutionOperation, RunBindings, SupervisorBinding,
+    };
+    use crate::plans::{PlanActor, PlanCommand, PlanOperation, PlanRegistry};
+    use codeswitch_providers::ProviderKind;
+    let f = Fixture::new();
+    let first = f
+        .service
+        .open_project(&f.session, &f.register("First"))
+        .unwrap();
+    let second = f
+        .service
+        .open_project(&f.session, &f.register("Second"))
+        .unwrap();
+    let reserve = |project, name: &str| {
+        let team = Uuid::new_v4();
+        let plans = PlanRegistry::new(&f.service.store);
+        plans
+            .execute(
+                &f.session,
+                &PlanCommand {
+                    command_id: Uuid::new_v4().to_string(),
+                    expected_revision: 0,
+                    team_id: team,
+                    actor: PlanActor::User,
+                    operation: PlanOperation::Register {
+                        project_id: project,
+                        conversation_id: Uuid::new_v4(),
+                        supervisor_id: Uuid::new_v4(),
+                        supervisor_provider: ProviderKind::Codex,
+                        objective: "External worker ownership".into(),
+                    },
+                },
+            )
+            .unwrap();
+        let root = f.dir.path().join(name);
+        std::fs::create_dir(&root).unwrap();
+        let core = ExecutionAuthority::new(&f.service.store);
+        core.execute(
+            &f.session,
+            &ExecutionCommand {
+                command_id: Uuid::new_v4().to_string(),
+                expected_revision: core.snapshot().unwrap().revision,
+                operation: ExecutionOperation::ReserveWriter {
+                    run_id: Uuid::new_v4(),
+                    root,
+                    bindings: RunBindings {
+                        assignment_id: Uuid::new_v4(),
+                        assignment_generation: 1,
+                        policy_revision: 1,
+                        runner_instance: Uuid::new_v4(),
+                        connection: ConnectionBinding {
+                            id: Uuid::new_v4(),
+                            generation: 1,
+                            provider: ProviderKind::Codex,
+                            account_fingerprint: "a".repeat(64),
+                            runtime_version: "test".into(),
+                            configuration_digest: "b".repeat(64),
+                        },
+                        supervisor: Some(SupervisorBinding {
+                            team_id: team,
+                            generation: 1,
+                            approved_plan_revision: 1,
+                        }),
+                    },
+                },
+            },
+        )
+        .unwrap();
+        plans
+            .execute(
+                &f.session,
+                &PlanCommand {
+                    command_id: Uuid::new_v4().to_string(),
+                    expected_revision: 1,
+                    team_id: team,
+                    actor: PlanActor::User,
+                    operation: PlanOperation::Stop,
+                },
+            )
+            .unwrap();
+    };
+    // A writer in another project's external working copy is not a blocker.
+    reserve(second.project_id, "external-second-worker");
+    f.service
+        .open_project(&f.session, &f.remove(first.project_id))
+        .unwrap();
+    f.service
+        .open_project(&f.session, &f.register("First"))
+        .unwrap();
+    f.service
+        .open_project(&f.session, &f.select(second.project_id))
+        .unwrap();
+    // Stopping a team does not settle its already-held writer reservation.
+    reserve(first.project_id, "external-first-worker");
+    let error = f
+        .service
+        .open_project(&f.session, &f.remove(first.project_id))
+        .unwrap_err();
+    assert!(error
+        .to_string()
+        .contains("Stop this project's terminal or agent"));
+    assert_eq!(
+        f.service
+            .project_catalog(&f.session)
+            .unwrap()
+            .projects
+            .len(),
+        2
+    );
 }
 
 #[test]
@@ -516,6 +793,7 @@ fn pre_inventory_catalog_ack_recovers_unchanged_without_reclassifying_legacy_row
         command_id: request.command_id.clone(),
         request_digest: digest(&request).unwrap(),
         projects: BTreeMap::from([(project.id.clone(), project.clone())]),
+        removed_projects: BTreeMap::new(),
         receipt: receipt.clone(),
         archived_digest: None,
     };

@@ -1,0 +1,1252 @@
+//! Official Claude Code native conversation transport.
+use super::*;
+
+pub fn claude_account(tools: &Tools, program: &Path) -> Result<String> {
+    claude_account_with_stop(tools, program, &AtomicBool::new(false))
+}
+
+pub fn claude_account_with_stop(tools: &Tools, program: &Path, stop: &AtomicBool) -> Result<String> {
+    let output = super::super::run_child(
+        tools,
+        program,
+        &tools.home,
+        &["auth".into(), "status".into(), "--json".into()],
+        Duration::from_secs(8),
+        16384,
+        stop,
+        |_| Ok(()),
+    )?;
+    let v: Value = serde_json::from_slice(&output.stdout)
+        .map_err(|_| "Claude account status was unavailable")?;
+    if output.code != Some(0)
+        || output.uncertain
+        || v["loggedIn"] != true
+        || v["authMethod"] != "claude.ai"
+        || v["apiProvider"] != "firstParty"
+    {
+        return Err("Sign in through the official Claude Code app using `claude auth login`, then refresh. This connection does not switch to API billing.".into());
+    }
+    if v["email"].as_str().is_none_or(str::is_empty) {
+        return Err(
+            "Claude did not report an account identity. Check its sign-in before continuing."
+                .into(),
+        );
+    }
+    Ok(account_hash(
+        &json!({"email":v["email"],"orgId":v["orgId"],"authMethod":v["authMethod"]}),
+    ))
+}
+
+struct ClaudeRequest {
+    wire_id: String,
+    input: Value,
+    tool_use_id: Option<String>,
+    questions: Vec<InputQuestion>,
+}
+fn permission_response(request_id: &str, response: Value) -> Value {
+    json!({"type":"control_response","response":{"subtype":"success","request_id":request_id,"response":response}})
+}
+fn questions(input: &Value) -> Result<Vec<InputQuestion>> {
+    let raw = input["questions"]
+        .as_array()
+        .ok_or("Claude returned invalid questions")?;
+    let values = raw
+        .iter()
+        .enumerate()
+        .map(|(index, value)| {
+            let options = value["options"].as_array().map(|items| {
+                items
+                    .iter()
+                    .map(|item| codeswitch_providers::session::InputQuestionOption {
+                        label: item["label"].as_str().unwrap_or_default().into(),
+                        description: item["description"].as_str().unwrap_or_default().into(),
+                    })
+                    .collect()
+            });
+            InputQuestion {
+                id: format!("question-{index}"),
+                header: value["header"].as_str().unwrap_or("Question").into(),
+                question: value["question"].as_str().unwrap_or_default().into(),
+                is_other: true,
+                is_secret: false,
+                options,
+            }
+        })
+        .collect::<Vec<_>>();
+    validate_input_questions(&values)
+        .map_err(|_| "Claude's questions exceed the supported review limits")?;
+    let unique = values
+        .iter()
+        .map(|question| question.question.as_str())
+        .collect::<std::collections::BTreeSet<_>>();
+    if unique.len() != values.len() {
+        return Err("Claude returned duplicate question text".into());
+    }
+    Ok(values)
+}
+/// In-process SDK MCP server: the CLI transports JSON-RPC, while the host retains
+/// project/run authority. No renderer-provided project root or request ID is trusted.
+#[derive(Default)]
+struct ClaudeMcp {
+    calls: BTreeMap<String, (Value, Value)>,
+}
+impl ClaudeMcp {
+    fn handle(
+        &mut self,
+        data: &Value,
+        active: bool,
+        namespace: &str,
+        project_tool: &mut impl FnMut(&str, &Value) -> Result<Value>,
+    ) -> Result<Value> {
+        let message = &data["message"];
+        let rpc_id = message.get("id").cloned().unwrap_or(Value::Null);
+        let failure = |code: i32, text: &str| json!({"jsonrpc":"2.0","id":rpc_id,"error":{"code":code,"message":text}});
+        if data["server_name"] != "codeswitchos" {
+            return Ok(failure(-32601, "Unknown native project server"));
+        }
+        if !message.is_object()
+            || message["jsonrpc"] != "2.0"
+            || serde_json::to_vec(message)
+                .map_err(|_| "Invalid MCP request")?
+                .len()
+                > 32 * 1024
+        {
+            return Ok(failure(
+                -32600,
+                "Invalid or oversized native project request",
+            ));
+        }
+        let method = message["method"].as_str().unwrap_or_default();
+        if rpc_id.is_null() {
+            return if matches!(
+                method,
+                "notifications/initialized" | "notifications/cancelled"
+            ) {
+                Ok(json!({"jsonrpc":"2.0","result":{}}))
+            } else {
+                Ok(failure(
+                    -32600,
+                    "Native project request identity is missing",
+                ))
+            };
+        }
+        if !rpc_id.is_string() && !rpc_id.is_i64() && !rpc_id.is_u64() {
+            return Ok(failure(-32600, "Invalid native project request identity"));
+        }
+        let key = serde_json::to_string(&rpc_id).map_err(|_| "Invalid MCP request identity")?;
+        if key.len() > 256 {
+            return Ok(failure(
+                -32600,
+                "Native project request identity is too long",
+            ));
+        }
+        if let Some((original, response)) = self.calls.get(&key) {
+            if original != message {
+                return Err(
+                    "Claude reused a native project request identity for different input".into(),
+                );
+            }
+            return Ok(response.clone());
+        }
+        if self.calls.len() >= 256 {
+            return Ok(failure(
+                -32000,
+                "Native project request limit reached for this turn",
+            ));
+        }
+        let result = match method {
+            "initialize" => {
+                let requested = message["params"]["protocolVersion"]
+                    .as_str()
+                    .unwrap_or("2024-11-05");
+                let version = if ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"]
+                    .contains(&requested)
+                {
+                    requested
+                } else {
+                    "2024-11-05"
+                };
+                json!({"protocolVersion":version,"capabilities":{"tools":{}},"serverInfo":{"name":"codeswitchos","version":"0.1.0"}})
+            }
+            "ping" => json!({}),
+            "tools/list" => {
+                let mut definitions = dynamic_tools();
+                for definition in definitions
+                    .as_array_mut()
+                    .ok_or("Invalid native tool catalog")?
+                {
+                    definition
+                        .as_object_mut()
+                        .ok_or("Invalid native tool definition")?
+                        .remove("type");
+                }
+                json!({"tools":definitions})
+            }
+            "tools/call" => {
+                let name = message["params"]["name"].as_str().unwrap_or_default();
+                let mut arguments = message["params"]["arguments"].clone();
+                let result = if !active {
+                    Err("Native project tools require an active user turn".into())
+                } else if ![
+                    "read_project_activity",
+                    "read_context",
+                    "propose_parallel_tasks",
+                ]
+                .contains(&name)
+                {
+                    Err("Unknown native project tool".into())
+                } else if !arguments.is_object() {
+                    Err("Native project arguments must be an object".into())
+                } else if arguments.get("_nativeRequestId").is_some() {
+                    Err("Native request identity cannot be supplied in tool arguments".into())
+                } else {
+                    if name == "propose_parallel_tasks" {
+                        arguments["_nativeRequestId"] = json!(account_hash(
+                            &json!({"nativeSessionTurn":namespace,"mcpRequest":rpc_id})
+                        ));
+                    }
+                    project_tool(name, &arguments)
+                };
+                let (failed, mut text) = match result {
+                    Ok(value) => (
+                        false,
+                        serde_json::to_string(&value)
+                            .map_err(|_| "Native project result could not be encoded")?,
+                    ),
+                    Err(error) => (true, error),
+                };
+                if text.len() > 128 * 1024 {
+                    text = "Native project result exceeds this turn's result limit; request a smaller context page.".into();
+                    json!({"content":[{"type":"text","text":text}],"isError":true})
+                } else {
+                    json!({"content":[{"type":"text","text":text}],"isError":failed})
+                }
+            }
+            _ => return Ok(failure(-32601, "Unsupported native project method")),
+        };
+        let response = json!({"jsonrpc":"2.0","id":rpc_id,"result":result});
+        self.calls.insert(key, (message.clone(), response.clone()));
+        Ok(response)
+    }
+}
+#[cfg(test)]
+#[allow(clippy::too_many_arguments)]
+pub fn run_claude(
+    tools: &Tools, root: &Path, prompt: &str, native: Option<&NativeSession>, stop: &AtomicBool,
+    effect: impl FnMut(Effect) -> Result<()>, replies: impl FnMut() -> Result<Vec<(String, RequestReply)>>,
+    project_tool: impl FnMut(&str, &Value) -> Result<Value>,
+) -> Result<Outcome> {
+    run_claude_with_settings(tools, root, prompt, native, &super::super::models::ModelSettings::default(), stop, effect, replies, project_tool)
+}
+#[allow(clippy::too_many_arguments)]
+pub fn run_claude_with_settings(
+    tools: &Tools,
+    root: &Path,
+    prompt: &str,
+    native: Option<&NativeSession>,
+    settings: &super::super::models::ModelSettings,
+    stop: &AtomicBool,
+    mut effect: impl FnMut(Effect) -> Result<()>,
+    mut replies: impl FnMut() -> Result<Vec<(String, RequestReply)>>,
+    mut project_tool: impl FnMut(&str, &Value) -> Result<Value>,
+) -> Result<Outcome> {
+    let program = ChatProvider::Claude
+        .program(tools)
+        .ok_or("Claude Code is unavailable")?;
+    let account = claude_account(tools, &program)?;
+    if let Some(session) = native {
+        session.validate(ChatProvider::Claude, root, &account)?;
+    }
+    let id = native
+        .map(|s| s.id.clone())
+        .unwrap_or_else(|| Uuid::new_v4().to_string());
+    let input_id = Uuid::new_v4().to_string();
+    let init_id = Uuid::new_v4().to_string();
+    let interrupt_id = Uuid::new_v4().to_string();
+    let mut args = [
+        "--print",
+        "--input-format",
+        "stream-json",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--include-partial-messages",
+        "--replay-user-messages",
+        "--permission-mode",
+        "acceptEdits",
+        "--permission-prompts",
+        "host",
+        "--permission-prompt-tool",
+        "stdio",
+        "--restricted",
+        "--tools",
+        "Read,Glob,Grep,Edit,Write,Bash,AskUserQuestion",
+        "--allowedTools",
+        "mcp__codeswitchos__read_project_activity,mcp__codeswitchos__read_context,mcp__codeswitchos__propose_parallel_tasks",
+        "--settings",
+        "{\"permissions\":{\"ask\":[\"Bash\"]}}",
+        "--safe-mode",
+        "--disable-slash-commands",
+        "--no-chrome",
+        "--setting-sources",
+        "",
+        "--strict-mcp-config",
+        "--mcp-config",
+        "{\"mcpServers\":{\"codeswitchos\":{\"type\":\"sdk\",\"name\":\"codeswitchos\"}}}",
+        if native.is_some() {
+            "--resume"
+        } else {
+            "--session-id"
+        },
+        &id,
+    ]
+    .map(OsString::from)
+    .to_vec();
+    if let Some(model) = &settings.model { args.extend(["--model".into(), model.into()]); }
+    if let Some(effort) = &settings.effort { args.extend(["--effort".into(), effort.into()]); }
+    let mut runner = NativeRunner::spawn_duplex(&command_spec(tools, program, root, args))
+        .map_err(|_| "Claude could not start")?;
+    let mut queue = VecDeque::from([frame(
+        json!({"type":"control_request","request_id":init_id,"request":{"subtype":"initialize","hooks":null}}),
+        false,
+        None,
+    )]);
+    let mut decoder = JsonLineDecoder::default();
+    let mut mcp = ClaudeMcp::default();
+    let mcp_namespace = format!("{id}:{input_id}");
+    let mut pending = BTreeMap::<String, ClaudeRequest>::new();
+    let mut tool_uses = BTreeMap::<String, (String, String)>::new();
+    let mut messages = BTreeMap::<String, String>::new();
+    let mut current_message = None::<String>;
+    let mut initialized = false;
+    let mut observed_session = false;
+    let mut submitted = false;
+    let mut acknowledged = false;
+    let mut completed = false;
+    let mut failed = false;
+    let mut stopped = false;
+    let mut protocol_ok = true;
+    let mut error = None;
+    let mut stderr = Vec::new();
+    let mut interrupt_at = None;
+    let deadline = Instant::now() + tools.timeout;
+    let execution = (|| -> Result<()> {
+        loop {
+            if Instant::now() >= deadline {
+                return Err(
+                    "Claude response timed out. Review its project changes before continuing."
+                        .into(),
+                );
+            }
+            if stop.load(Ordering::Acquire) && interrupt_at.is_none() {
+                stopped = true;
+                interrupt_at = Some(Instant::now());
+                if queue.front().is_some_and(|f| f.offset > 0) {
+                    return Err("Claude input was interrupted during a partial write. Its outcome requires review.".into());
+                }
+                queue.clear();
+                if initialized {
+                    queue.push_back(frame(json!({"type":"control_request","request_id":interrupt_id,"request":{"subtype":"interrupt"}}),false,None));
+                } else {
+                    break;
+                }
+            }
+            if interrupt_at.is_some_and(|at| at.elapsed() > Duration::from_millis(750)) {
+                break;
+            }
+            if !stopped {
+                for (app_id, reply) in replies()? {
+                    let Some(request) = pending.get(&app_id) else {
+                        effect(Effect::Resolved(app_id))?;
+                        continue;
+                    };
+                    let response = match reply {
+                        RequestReply::Approval { decision } => {
+                            if decision == ApprovalDecision::ApproveOnce {
+                                json!({"behavior":"allow","updatedInput":request.input})
+                            } else {
+                                json!({"behavior":"deny","message":"The developer declined this request."})
+                            }
+                        }
+                        RequestReply::Questions { answers } => {
+                            let mut input = request.input.clone();
+                            let mut mapped = serde_json::Map::new();
+                            for question in &request.questions {
+                                let answer = answers
+                                    .get(&question.id)
+                                    .ok_or("An answer does not match this Claude request")?;
+                                mapped.insert(question.question.clone(), json!(answer));
+                            }
+                            input["answers"] = Value::Object(mapped);
+                            json!({"behavior":"allow","updatedInput":input})
+                        }
+                    };
+                    queue.push_back(frame(
+                        permission_response(&request.wire_id, response),
+                        false,
+                        Some(app_id),
+                    ));
+                }
+            }
+            if let Some(next) = queue.front_mut() {
+                let end = (next.offset + 16 * 1024).min(next.bytes.len());
+                match runner.try_write_stdin(&next.bytes[next.offset..end]) {
+                    Ok(0) => return Err("Claude input closed before delivery completed".into()),
+                    Ok(count) => {
+                        next.offset += count;
+                        if next.delivery {
+                            submitted = true;
+                        }
+                    }
+                    Err(error)
+                        if matches!(
+                            error.kind(),
+                            std::io::ErrorKind::WouldBlock | std::io::ErrorKind::Interrupted
+                        ) => {}
+                    Err(_) => return Err("Claude input delivery could not be confirmed".into()),
+                }
+                if next.offset == next.bytes.len() {
+                    let sent = queue.pop_front().expect("queued frame");
+                    if sent.delivery {
+                        effect(Effect::Delivered(false))?;
+                    }
+                    if let Some(request) = sent.request {
+                        effect(Effect::RequestWritten(request))?;
+                    }
+                }
+            }
+            let exited = runner
+                .poll()
+                .map_err(|_| "Claude process observation failed")?
+                .is_some();
+            for chunk in runner.take_stream_chunks() {
+                if chunk.stream == ProcessStream::Stderr {
+                    if stderr.len() < 8192 {
+                        stderr.extend_from_slice(
+                            &chunk.bytes[..chunk.bytes.len().min(8192 - stderr.len())],
+                        );
+                    }
+                    continue;
+                }
+                for bytes in decoder
+                    .push(&chunk.bytes)
+                    .map_err(|_| "Claude progress exceeded its frame limit")?
+                {
+                    let value: Value = serde_json::from_slice(&bytes)
+                        .map_err(|_| "Claude returned malformed progress")?;
+                    if value
+                        .get("session_id")
+                        .and_then(Value::as_str)
+                        .is_some_and(|seen| seen != id)
+                    {
+                        return Err("Claude progress belongs to a different session".into());
+                    }
+                    match value["type"].as_str() {
+                        Some("control_response") => {
+                            let response = &value["response"];
+                            if response["request_id"] == init_id {
+                                if initialized || response["subtype"] != "success" {
+                                    return Err(
+                                        "Claude initialization was rejected or repeated".into()
+                                    );
+                                }
+                                initialized = true;
+                                queue.push_back(frame(json!({"type":"user","session_id":id,"uuid":input_id,"message":{"role":"user","content":prompt}}),true,None));
+                            } else if response["request_id"] != interrupt_id {
+                                return Err("Claude replied to an unknown host request".into());
+                            }
+                        }
+                        Some("system") if value["subtype"] == "init" => {
+                            if !initialized {
+                                return Err(
+                                    "Claude began before initializing its host transport".into()
+                                );
+                            }
+                            effect(Effect::Session(
+                                NativeSession::new(
+                                    id.clone(),
+                                    ChatProvider::Claude,
+                                    root,
+                                    account.clone(),
+                                )?
+                                .with_model(value["model"].as_str())?,
+                            ))?;
+                            effect(Effect::Settings { model: observed_setting(value.get("model"))?, effort: observed_setting(value.get("effort"))? })?;
+                            observed_session = true;
+                        }
+                        Some("user") => {
+                            if value["uuid"] == input_id {
+                                if value["message"]["content"] != prompt {
+                                    return Err("Claude acknowledged different input".into());
+                                }
+                                acknowledged = true;
+                                effect(Effect::Delivered(true))?;
+                            }
+                            if let Some(blocks) = value["message"]["content"].as_array() {
+                                for block in blocks {
+                                    if block["type"] == "tool_result" {
+                                        if let Some(tool_id) = block["tool_use_id"].as_str() {
+                                            let matching = pending
+                                                .iter()
+                                                .filter(|(_, request)| {
+                                                    request.tool_use_id.as_deref() == Some(tool_id)
+                                                })
+                                                .map(|(id, _)| id.clone())
+                                                .collect::<Vec<_>>();
+                                            for request in matching {
+                                                pending.remove(&request);
+                                                effect(Effect::Resolved(request))?;
+                                            }
+                                            if let Some((name, path)) = tool_uses.remove(tool_id) {
+                                                if block["is_error"] != true
+                                                    && ["Edit", "Write"].contains(&name.as_str())
+                                                {
+                                                    if let Some(path) =
+                                                        relative_changed_path(root, &path)
+                                                    {
+                                                        effect(Effect::FilesChanged {
+                                                            text: format!("{name}: {path}"),
+                                                            paths: vec![path],
+                                                        })?;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Some("stream_event") => {
+                            let event = &value["event"];
+                            match event["type"].as_str() {
+                                Some("message_start") => {
+                                    let key = event["message"]["id"]
+                                        .as_str()
+                                        .ok_or("Claude streamed a message without identity")?;
+                                    valid_id(key)?;
+                                    current_message = Some(key.into());
+                                    messages.entry(key.into()).or_default();
+                                }
+                                Some("content_block_delta")
+                                    if event["delta"]["type"] == "text_delta" =>
+                                {
+                                    let key = current_message.as_ref().ok_or(
+                                        "Claude streamed text before its message identity",
+                                    )?;
+                                    let text =
+                                        messages.get_mut(key).ok_or("Unknown Claude message")?;
+                                    text.push_str(
+                                        event["delta"]["text"]
+                                            .as_str()
+                                            .ok_or("Invalid Claude text delta")?,
+                                    );
+                                    if text.len() > MAX_EVENT_TEXT {
+                                        return Err(
+                                            "Claude response exceeds the display limit".into()
+                                        );
+                                    }
+                                    effect(Effect::StreamMessage {
+                                        id: key.clone(),
+                                        text: text.clone(),
+                                        complete: false,
+                                    })?;
+                                }
+                                _ => {}
+                            }
+                        }
+                        Some("assistant") => {
+                            if let Some(blocks) = value["message"]["content"].as_array() {
+                                let text = blocks
+                                    .iter()
+                                    .filter(|block| block["type"] == "text")
+                                    .filter_map(|block| block["text"].as_str())
+                                    .collect::<Vec<_>>()
+                                    .join("\n");
+                                if !text.is_empty() {
+                                    let key = value["message"]["id"]
+                                        .as_str()
+                                        .map(str::to_owned)
+                                        .or_else(|| current_message.clone())
+                                        .unwrap_or_else(|| Uuid::new_v4().to_string());
+                                    valid_id(&key)?;
+                                    if text.len() > MAX_EVENT_TEXT {
+                                        return Err(
+                                            "Claude response exceeds the display limit".into()
+                                        );
+                                    }
+                                    messages.insert(key.clone(), text.clone());
+                                    effect(Effect::StreamMessage {
+                                        id: key,
+                                        text,
+                                        complete: true,
+                                    })?;
+                                }
+                                for block in blocks {
+                                    if block["type"] == "tool_use" {
+                                        let name = block["name"].as_str().unwrap_or("Tool");
+                                        let path = block["input"]["file_path"]
+                                            .as_str()
+                                            .or_else(|| block["input"]["path"].as_str())
+                                            .unwrap_or("");
+                                        if let Some(tool_id) = block["id"].as_str() {
+                                            tool_uses
+                                                .insert(tool_id.into(), (name.into(), path.into()));
+                                        }
+                                        effect(Effect::Event(
+                                            DemoEventKind::Status,
+                                            format!("{name} {path}"),
+                                        ))?;
+                                    }
+                                }
+                            }
+                        }
+                        Some("control_request") => {
+                            if value["request"]["subtype"] == "mcp_message" {
+                                let wire_id = value["request_id"]
+                                    .as_str()
+                                    .ok_or("Claude MCP request identity is missing")?;
+                                valid_id(wire_id)?;
+                                let response = mcp.handle(
+                                    &value["request"],
+                                    initialized && submitted && !stopped,
+                                    &mcp_namespace,
+                                    &mut project_tool,
+                                )?;
+                                queue.push_back(frame(
+                                    permission_response(wire_id, json!({"mcp_response":response})),
+                                    false,
+                                    None,
+                                ));
+                                continue;
+                            }
+                            if !initialized || !submitted {
+                                return Err(
+                                    "Claude requested tool access before an active user turn"
+                                        .into(),
+                                );
+                            }
+                            let wire_id = value["request_id"]
+                                .as_str()
+                                .ok_or("Claude permission request has no identity")?;
+                            valid_id(wire_id)?;
+                            if pending.len() >= 8
+                                || pending.values().any(|request| request.wire_id == wire_id)
+                            {
+                                return Err(
+                                    "Claude repeated or exceeded pending permission requests"
+                                        .into(),
+                                );
+                            }
+                            let data = &value["request"];
+                            if data["subtype"] != "can_use_tool" {
+                                queue.push_back(frame(permission_response(wire_id,json!({"behavior":"deny","message":"This control request is not supported by CodeSwitchOS."})),false,None));
+                                continue;
+                            }
+                            let name = data["tool_name"]
+                                .as_str()
+                                .ok_or("Claude requested an unnamed tool")?;
+                            let input = &data["input"];
+                            if !input.is_object()
+                                || serde_json::to_vec(input)
+                                    .map_err(|_| "Invalid tool input")?
+                                    .len()
+                                    > 32 * 1024
+                            {
+                                return Err("Claude tool details exceed the review limit".into());
+                            }
+                            let (kind, text, questions) = match name {
+                                "AskUserQuestion" => (
+                                    "questions",
+                                    "Claude needs your input".into(),
+                                    questions(input)?,
+                                ),
+                                "Bash" => (
+                                    "command",
+                                    input["command"]
+                                        .as_str()
+                                        .ok_or("Claude requested an invalid command")?
+                                        .to_owned(),
+                                    vec![],
+                                ),
+                                "Edit" | "Write" => (
+                                    "file",
+                                    format!(
+                                        "{name}: {}",
+                                        serde_json::to_string_pretty(input)
+                                            .map_err(|_| "Invalid edit details")?
+                                    ),
+                                    vec![],
+                                ),
+                                _ => {
+                                    queue.push_back(frame(permission_response(wire_id,json!({"behavior":"deny","message":"This tool is not enabled for the coding session."})),false,None));
+                                    continue;
+                                }
+                            };
+                            let app_id = Uuid::new_v4().to_string();
+                            effect(Effect::Request(PendingRequest {
+                                id: app_id.clone(),
+                                kind: kind.into(),
+                                text,
+                                questions: questions.clone(),
+                                state: RequestState::Awaiting,
+                                response: None,
+                                command_id: None,
+                            }))?;
+                            pending.insert(
+                                app_id,
+                                ClaudeRequest {
+                                    wire_id: wire_id.into(),
+                                    input: input.clone(),
+                                    tool_use_id: data["tool_use_id"].as_str().map(str::to_owned),
+                                    questions,
+                                },
+                            );
+                        }
+                        Some("control_cancel_request") => {
+                            let wire_id = value["request_id"]
+                                .as_str()
+                                .ok_or("Claude canceled an unnamed request")?;
+                            let ids = pending
+                                .iter()
+                                .filter(|(_, request)| request.wire_id == wire_id)
+                                .map(|(id, _)| id.clone())
+                                .collect::<Vec<_>>();
+                            for app_id in ids {
+                                if queue.iter().any(|frame| {
+                                    frame.request.as_ref() == Some(&app_id) && frame.offset > 0
+                                }) {
+                                    return Err("Claude canceled a partially delivered answer; inspect the turn before retrying".into());
+                                }
+                                queue.retain(|frame| frame.request.as_ref() != Some(&app_id));
+                                pending.remove(&app_id);
+                                effect(Effect::Resolved(app_id))?;
+                            }
+                        }
+                        Some("result") => {
+                            if completed || failed {
+                                return Err("Claude repeated its result".into());
+                            }
+                            failed = value["is_error"] == true || value["subtype"] != "success";
+                            completed = !failed;
+                            if failed {
+                                error = Some(
+                                    value["result"]
+                                        .as_str()
+                                        .map(str::to_owned)
+                                        .or_else(|| {
+                                            value["errors"].as_array().map(|errors| {
+                                                errors
+                                                    .iter()
+                                                    .filter_map(Value::as_str)
+                                                    .collect::<Vec<_>>()
+                                                    .join("\n")
+                                            })
+                                        })
+                                        .unwrap_or("Claude could not finish this response".into()),
+                                );
+                            }
+                            let usage = &value["usage"];
+                            if let (Some(input), Some(output)) = (
+                                usage["input_tokens"].as_u64(),
+                                usage["output_tokens"].as_u64(),
+                            ) {
+                                effect(Effect::Usage(DemoUsage {
+                                    input_tokens: input,
+                                    output_tokens: output,
+                                    cached_input_tokens: usage["cache_read_input_tokens"]
+                                        .as_u64()
+                                        .unwrap_or(0),
+                                }))?;
+                            }
+                        }
+                        Some(
+                            "system" | "rate_limit_event" | "tool_progress" | "tool_use_summary"
+                            | "auth_status",
+                        ) => {}
+                        _ => return Err("Claude returned unsupported progress".into()),
+                    }
+                }
+            }
+            if completed || failed || exited {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        Ok(())
+    })();
+    if let Err(failure) = execution {
+        protocol_ok = false;
+        error = Some(failure);
+    }
+    if decoder.finish().is_err() && !stopped {
+        protocol_ok = false;
+        error = Some("Claude closed an incomplete progress frame".into());
+    }
+    if submitted && !acknowledged && !stopped {
+        protocol_ok = false;
+        error=Some("Claude did not acknowledge the exact user input. Its delivery cannot be replayed safely.".into());
+    }
+    if submitted && !completed && !failed && !stopped {
+        protocol_ok = false;
+    }
+    for app_id in pending.keys() {
+        let _ = effect(Effect::Resolved(app_id.clone()));
+    }
+    runner.close_stdin();
+    let cleanup = runner.stop_with_stream(Duration::from_millis(100), &mut |_| Ok(()));
+    let settled = (protocol_ok || !submitted)
+        && cleanup.is_ok_and(|result| result.stream.is_some_and(|stream| stream.complete));
+    if !completed && !stopped && error.is_none() {
+        error = Some(format!(
+            "Claude ended before completing its response. {}",
+            safe(&stderr, 2048)
+        ));
+    }
+    Ok(Outcome {
+        completed: completed && observed_session && acknowledged,
+        stopped,
+        settled,
+        error,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{cell::RefCell, os::unix::fs::PermissionsExt};
+    struct Fixture {
+        _dir: tempfile::TempDir,
+        root: PathBuf,
+        tools: Tools,
+    }
+    impl Fixture {
+        fn new(mode: &str) -> Self {
+            let dir = tempfile::tempdir().unwrap();
+            let root = dir.path().join("project");
+            fs::create_dir(&root).unwrap();
+            let root = root.canonicalize().unwrap();
+            let bin = dir.path().join(".local/bin");
+            fs::create_dir_all(&bin).unwrap();
+            let program = bin.join("claude");
+            fs::write(
+                &program,
+                format!("#!/usr/bin/python3\nMODE={mode:?}\n{CLI}"),
+            )
+            .unwrap();
+            fs::set_permissions(&program, fs::Permissions::from_mode(0o700)).unwrap();
+            let tools = Tools {
+                codex: None,
+                git: Some("/usr/bin/git".into()),
+                home: dir.path().into(),
+                path: "/usr/bin:/bin".into(),
+                timeout: Duration::from_secs(5),
+            };
+            Self {
+                _dir: dir,
+                root,
+                tools,
+            }
+        }
+    }
+    #[test]
+    fn selected_settings_reach_claude_launch_and_resume_without_fabricated_observation() {
+        let f = Fixture::new("simple");
+        let settings = super::super::super::models::ModelSettings { model:Some("fixture-claude".into()), effort:Some("high".into()) };
+        let mut session = None;
+        for resume in [false, true] {
+            let prior = session.clone();
+            let mut observed = None;
+            let outcome = run_claude_with_settings(&f.tools, &f.root, "Fixture message", prior.as_ref(), &settings, &AtomicBool::new(false), |effect| {
+                match effect { Effect::Session(value) => session = Some(value), Effect::Settings {model, effort} => observed = Some((model, effort)), _=>{} }
+                Ok(())
+            }, || Ok(vec![]), |_,_| Ok(json!({}))).unwrap();
+            assert!(outcome.completed, "{:?}", outcome.error);
+            let args:Vec<String> = serde_json::from_slice(&fs::read(f.root.join("launch-args.json")).unwrap()).unwrap();
+            assert!(args.windows(2).any(|a| a == ["--model", "fixture-claude"]));
+            assert!(args.windows(2).any(|a| a == ["--effort", "high"]));
+            assert_eq!(args.iter().any(|a| a == "--resume"), resume);
+            assert_eq!(observed, Some((Some("fixture-claude".into()),Some("high".into()))));
+        }
+    }
+    const CLI: &str = r#"
+import sys,json,pathlib,subprocess,select
+if '--version' in sys.argv: print('2.1.278 (Claude Code)');sys.exit(0)
+if 'auth' in sys.argv:
+ print(json.dumps({'loggedIn':True,'authMethod':'claude.ai','apiProvider':'firstParty','email':'fixture@example.test'}));sys.exit(0)
+pathlib.Path('launch-args.json').write_text(json.dumps(sys.argv))
+def send(value):print(json.dumps(value),flush=True)
+init=json.loads(sys.stdin.readline());assert init['request']['subtype']=='initialize'
+def mcp(rpc_id,method,params):
+ wire='mcp-'+str(rpc_id)
+ send({'type':'control_request','request_id':wire,'request':{'subtype':'mcp_message','server_name':'codeswitchos','message':{'jsonrpc':'2.0','id':rpc_id,'method':method,'params':params}}})
+ reply=json.loads(sys.stdin.readline())['response'];assert reply['request_id']==wire
+ return reply['response']['mcp_response']
+if MODE=='mcp':
+ assert mcp(1,'initialize',{'protocolVersion':'2025-06-18'})['result']['serverInfo']['name']=='codeswitchos'
+ assert len(mcp(2,'tools/list',{})['result']['tools'])==3
+send({'type':'control_response','response':{'subtype':'success','request_id':init['request_id'],'response':{}}})
+user=json.loads(sys.stdin.readline());sid=user['session_id'];pathlib.Path('session-id').write_text(sid)
+assert user['type']=='user'
+send({'type':'system','subtype':'init','session_id':sid,'model':sys.argv[sys.argv.index('--model')+1] if '--model' in sys.argv else 'fixture-claude','effort':sys.argv[sys.argv.index('--effort')+1] if '--effort' in sys.argv else None})
+if MODE=='wrong-echo':user['message']['content']='wrong input'
+send(user)
+if MODE=='mcp':
+ assert not mcp(3,'tools/call',{'name':'read_project_activity','arguments':{}})['result']['isError']
+ proposal={'name':'propose_parallel_tasks','arguments':{'tasks':[{'id':'worker','objective':'Fixture only','dependsOn':[]}]}}
+ assert not mcp(4,'tools/call',proposal)['result']['isError']
+ assert not mcp(4,'tools/call',proposal)['result']['isError']
+ assert mcp(5,'tools/call',{'name':'propose_parallel_tasks','arguments':{'_nativeRequestId':'spoof','tasks':[]}})['result']['isError']
+if MODE in ['approve','decline','cancel','stop']:
+ tool={'command':'printf approved > approved.txt','description':'Write the disposable fixture marker'}
+ send({'type':'assistant','session_id':sid,'message':{'id':'message-tools','content':[{'type':'tool_use','id':'tool-command','name':'Bash','input':tool}]}})
+ send({'type':'control_request','request_id':'permission-command','request':{'subtype':'can_use_tool','tool_name':'Bash','input':tool,'tool_use_id':'tool-command'}})
+ if MODE=='cancel':
+  send({'type':'control_cancel_request','request_id':'permission-command'})
+  if select.select([sys.stdin],[],[],.15)[0]:
+   line=sys.stdin.readline()
+   if line:pathlib.Path('unexpected-answer').write_text(line)
+ elif MODE=='stop':
+  request=json.loads(sys.stdin.readline());assert request['request']['subtype']=='interrupt'
+  send({'type':'control_response','response':{'subtype':'success','request_id':request['request_id'],'response':{}}});sys.exit(0)
+ else:
+  reply=json.loads(sys.stdin.readline());assert reply['response']['request_id']=='permission-command';decision=reply['response']['response'];assert decision['behavior']==('allow' if MODE=='approve' else 'deny')
+  if decision['behavior']=='allow':assert decision['updatedInput']==tool;subprocess.run(tool['command'],shell=True,check=True)
+  send({'type':'user','session_id':sid,'message':{'content':[{'type':'tool_result','tool_use_id':'tool-command','content':'done'}]}})
+if MODE=='approve':
+ question={'questions':[{'question':'Which mode?','header':'Mode','options':[{'label':'Fast','description':'Quick'}],'multiSelect':False}]}
+ send({'type':'control_request','request_id':'permission-question','request':{'subtype':'can_use_tool','tool_name':'AskUserQuestion','input':question,'tool_use_id':'tool-question'}})
+ reply=json.loads(sys.stdin.readline())['response'];assert reply['request_id']=='permission-question';assert reply['response']['updatedInput']['questions']==question['questions'];assert reply['response']['updatedInput']['answers']=={'Which mode?':'Fast'}
+ pathlib.Path('edited.txt').write_text('changed')
+ send({'type':'assistant','session_id':sid,'message':{'id':'message-edit','content':[{'type':'tool_use','id':'tool-edit','name':'Write','input':{'file_path':str(pathlib.Path('edited.txt').absolute()),'content':'changed'}}]}})
+ send({'type':'user','session_id':sid,'message':{'content':[{'type':'tool_result','tool_use_id':'tool-edit','content':'saved'}]}})
+send({'type':'stream_event','session_id':sid,'event':{'type':'message_start','message':{'id':'message-final'}}})
+send({'type':'stream_event','session_id':sid,'event':{'type':'content_block_delta','delta':{'type':'text_delta','text':'Finished.'}}})
+send({'type':'assistant','session_id':sid,'message':{'id':'message-final','content':[{'type':'text','text':'Finished.'}]}})
+send({'type':'result','session_id':sid,'subtype':'success','is_error':False,'usage':{'input_tokens':5,'output_tokens':3}})
+"#;
+    #[test]
+    fn duplex_approvals_questions_edits_and_resume_have_exact_receipts() {
+        let fixture = Fixture::new("approve");
+        let replies = RefCell::new(vec![]);
+        let mut observed = None;
+        let mut delivered = vec![];
+        let mut written = 0;
+        let mut changed = vec![];
+        let mut completed_text = 0;
+        let result = run_claude(
+            &fixture.tools,
+            &fixture.root,
+            "Do the fixture",
+            None,
+            &AtomicBool::new(false),
+            |event| {
+                match event {
+                    Effect::Request(request) => {
+                        replies.borrow_mut().push((
+                            request.id,
+                            if request.kind == "questions" {
+                                RequestReply::Questions {
+                                    answers: BTreeMap::from([("question-0".into(), "Fast".into())]),
+                                }
+                            } else {
+                                RequestReply::Approval {
+                                    decision: ApprovalDecision::ApproveOnce,
+                                }
+                            },
+                        ));
+                    }
+                    Effect::Session(session) => observed = Some(session),
+                    Effect::Delivered(value) => delivered.push(value),
+                    Effect::RequestWritten(_) => written += 1,
+                    Effect::FilesChanged { paths, .. } => changed.extend(paths),
+                    Effect::StreamMessage { complete: true, .. } => completed_text += 1,
+                    _ => {}
+                }
+                Ok(())
+            },
+            || Ok(std::mem::take(&mut *replies.borrow_mut())),
+            |_, _| Err("Project tools not requested by this fixture".into()),
+        )
+        .unwrap();
+        assert!(result.completed && result.settled, "{:?}", result.error);
+        assert_eq!(delivered, vec![false, true]);
+        assert_eq!(written, 2);
+        assert_eq!(changed, vec!["edited.txt"]);
+        assert_eq!(completed_text, 1);
+        assert_eq!(
+            fs::read_to_string(fixture.root.join("approved.txt")).unwrap(),
+            "approved"
+        );
+        let session = observed.unwrap();
+        let resumed = run_claude(
+            &fixture.tools,
+            &fixture.root,
+            "Continue fixture",
+            Some(&session),
+            &AtomicBool::new(false),
+            |event| {
+                if let Effect::Request(request) = event {
+                    replies.borrow_mut().push((
+                        request.id,
+                        if request.kind == "questions" {
+                            RequestReply::Questions {
+                                answers: BTreeMap::from([("question-0".into(), "Fast".into())]),
+                            }
+                        } else {
+                            RequestReply::Approval {
+                                decision: ApprovalDecision::ApproveOnce,
+                            }
+                        },
+                    ));
+                }
+                Ok(())
+            },
+            || Ok(std::mem::take(&mut *replies.borrow_mut())),
+            |_, _| Err("Project tools not requested by this fixture".into()),
+        )
+        .unwrap();
+        assert!(resumed.completed);
+        assert_eq!(
+            fs::read_to_string(fixture.root.join("session-id")).unwrap(),
+            session.id
+        );
+    }
+    #[test]
+    fn declined_command_does_not_execute_and_canceled_request_is_never_replied_to() {
+        for mode in ["decline", "cancel"] {
+            let fixture = Fixture::new(mode);
+            let replies = RefCell::new(vec![]);
+            let mut resolved = 0;
+            let result = run_claude(
+                &fixture.tools,
+                &fixture.root,
+                "Fixture",
+                None,
+                &AtomicBool::new(false),
+                |event| {
+                    match event {
+                        Effect::Request(request) if mode == "decline" => {
+                            replies.borrow_mut().push((
+                                request.id,
+                                RequestReply::Approval {
+                                    decision: ApprovalDecision::Decline,
+                                },
+                            ))
+                        }
+                        Effect::Resolved(_) => resolved += 1,
+                        _ => {}
+                    }
+                    Ok(())
+                },
+                || Ok(std::mem::take(&mut *replies.borrow_mut())),
+                |_, _| Err("Project tools not requested by this fixture".into()),
+            )
+            .unwrap();
+            assert!(result.completed && result.settled, "{:?}", result.error);
+            assert!(!fixture.root.join("approved.txt").exists());
+            assert!(!fixture.root.join("unexpected-answer").exists());
+            assert_eq!(resolved, 1);
+        }
+    }
+    #[test]
+    fn stop_interrupts_pending_permission_without_sending_approval() {
+        let fixture = Fixture::new("stop");
+        let stop = AtomicBool::new(false);
+        let result = run_claude(
+            &fixture.tools,
+            &fixture.root,
+            "Fixture",
+            None,
+            &stop,
+            |event| {
+                if matches!(event, Effect::Request(_)) {
+                    stop.store(true, Ordering::Release);
+                }
+                Ok(())
+            },
+            || Ok(vec![]),
+            |_, _| Err("Project tools not requested by this fixture".into()),
+        )
+        .unwrap();
+        assert!(result.stopped && result.settled, "{:?}", result.error);
+        assert!(!fixture.root.join("approved.txt").exists());
+    }
+    #[test]
+    fn changed_echo_does_not_confirm_delivery_or_release_as_success() {
+        let fixture = Fixture::new("wrong-echo");
+        let mut confirmed = false;
+        let result = run_claude(
+            &fixture.tools,
+            &fixture.root,
+            "Fixture",
+            None,
+            &AtomicBool::new(false),
+            |event| {
+                if matches!(event, Effect::Delivered(true)) {
+                    confirmed = true;
+                }
+                Ok(())
+            },
+            || Ok(vec![]),
+            |_, _| Err("Project tools not requested by this fixture".into()),
+        )
+        .unwrap();
+        assert!(!result.completed && !result.settled && !confirmed);
+    }
+    #[test]
+    fn sdk_mcp_initializes_and_binds_project_calls_to_native_request_identity() {
+        let fixture = Fixture::new("mcp");
+        let mut calls = vec![];
+        let result = run_claude(
+            &fixture.tools,
+            &fixture.root,
+            "Fixture",
+            None,
+            &AtomicBool::new(false),
+            |_| Ok(()),
+            || Ok(vec![]),
+            |name, arguments| {
+                calls.push((name.to_owned(), arguments.clone()));
+                Ok(json!({"accepted":true}))
+            },
+        )
+        .unwrap();
+        assert!(result.completed && result.settled, "{:?}", result.error);
+        assert_eq!(
+            calls.len(),
+            2,
+            "Exact repeated MCP request returns cached response, spoofed input never executes"
+        );
+        assert_eq!(calls[0].0, "read_project_activity");
+        assert_eq!(calls[1].0, "propose_parallel_tasks");
+        let request_id = calls[1].1["_nativeRequestId"].as_str().unwrap();
+        assert_eq!(request_id.len(), 64);
+        assert_ne!(request_id, "spoof");
+    }
+    #[test]
+    fn sdk_mcp_rejects_foreign_server_inactive_calls_and_changed_identity_reuse() {
+        let mut mcp = ClaudeMcp::default();
+        let mut calls = 0;
+        let mut callback = |_: &str, _: &Value| {
+            calls += 1;
+            Ok(json!({}))
+        };
+        let mut request = json!({"server_name":"codeswitchos","message":{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_project_activity","arguments":{}}}});
+        assert_eq!(
+            mcp.handle(&request, false, "namespace", &mut callback)
+                .unwrap()["result"]["isError"],
+            true
+        );
+        request["message"]["id"] = json!(2);
+        request["server_name"] = json!("foreign");
+        assert!(mcp
+            .handle(&request, true, "namespace", &mut callback)
+            .unwrap()
+            .get("error")
+            .is_some());
+        request["server_name"] = json!("codeswitchos");
+        assert_eq!(
+            mcp.handle(&request, true, "namespace", &mut callback)
+                .unwrap()["result"]["isError"],
+            false
+        );
+        request["message"]["params"]["name"] = json!("read_context");
+        assert!(mcp
+            .handle(&request, true, "namespace", &mut callback)
+            .is_err());
+        assert_eq!(calls, 1);
+    }
+    #[test]
+    #[ignore = "Uses the signed-in Claude subscription in a disposable local project"]
+    fn installed_claude_edits_checks_resumes_and_stops() {
+        let fixture = tempfile::tempdir().unwrap();
+        let root = fixture.path().canonicalize().unwrap();
+        let tools = Tools {
+            codex: None,
+            git: Some("/usr/bin/git".into()),
+            home: PathBuf::from(std::env::var_os("HOME").unwrap()),
+            path: std::env::var_os("PATH").unwrap_or_default(),
+            timeout: Duration::from_secs(120),
+        };
+        let mut native = None;
+        for (number, verb) in [(42, "Create"), (43, "Change")] {
+            let allowed = format!("/usr/bin/grep -x {number} answer.txt");
+            let prompt=format!("This is an authorized disposable CodeSwitchOS integration fixture. Work only in your current working directory. {verb} answer.txt so its entire content is the number {number} followed by one newline, using Write or Edit. Then invoke Bash with exactly this command, no other command: {allowed}. A host approval callback will approve that exact command. Do not read or modify any other files. When it passes, say DEMO_OK.");
+            let replies = RefCell::new(vec![]);
+            let mut approved = 0;
+            let mut delivery = false;
+            let session = native.clone();
+            let result = run_claude(
+                &tools,
+                &root,
+                &prompt,
+                session.as_ref(),
+                &AtomicBool::new(false),
+                |event| {
+                    match event {
+                        Effect::Session(session) => native = Some(session),
+                        Effect::Request(request) => {
+                            let decision =
+                                if request.kind == "command" && request.text.trim() == allowed {
+                                    approved += 1;
+                                    ApprovalDecision::ApproveOnce
+                                } else {
+                                    ApprovalDecision::Decline
+                                };
+                            replies
+                                .borrow_mut()
+                                .push((request.id, RequestReply::Approval { decision }));
+                        }
+                        Effect::Delivered(true) => delivery = true,
+                        _ => {}
+                    }
+                    Ok(())
+                },
+                || Ok(std::mem::take(&mut *replies.borrow_mut())),
+                |_, _| Err("Project tools not requested by this fixture".into()),
+            )
+            .unwrap();
+            assert!(
+                result.completed && result.settled,
+                "Claude turn {number}: {:?}",
+                result.error
+            );
+            assert!(delivery);
+            assert!(
+                approved > 0,
+                "Actual shell operation must reach host approval"
+            );
+            assert_eq!(
+                fs::read_to_string(root.join("answer.txt")).unwrap(),
+                format!("{number}\n")
+            );
+            let encoded = serde_json::to_vec(native.as_ref().unwrap()).unwrap();
+            native = Some(serde_json::from_slice(&encoded).unwrap());
+        }
+        let stop = AtomicBool::new(false);
+        let session = native.clone();
+        let result = run_claude(
+            &tools,
+            &root,
+            "Use Bash to run exactly /bin/sleep 30. Do not use any other tool or modify files.",
+            session.as_ref(),
+            &stop,
+            |event| {
+                if let Effect::Request(request) = event {
+                    assert_eq!(request.kind, "command");
+                    stop.store(true, Ordering::Release);
+                }
+                Ok(())
+            },
+            || Ok(vec![]),
+            |_, _| Err("Project tools not requested by this fixture".into()),
+        )
+        .unwrap();
+        assert!(
+            result.stopped && result.settled,
+            "Stop result: {:?}",
+            result.error
+        );
+        assert_eq!(fs::read_to_string(root.join("answer.txt")).unwrap(), "43\n");
+    }
+}

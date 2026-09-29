@@ -1,0 +1,13 @@
+{
+  "scripts/prepare-editor-host.mjs": "59edca3923b1187507b312981eb628373fcdb21df2a238b287c417767aa0716a",
+  "scripts/editor-host.test.mjs": "ead8bf4499785396c65df24c255f03b4e498c7d6ddb60de1114574f8b2a85932",
+  "scripts/editor-browser-smoke.cjs": "8c92d1c4143ffdadc2f71f47a6f6f058a3852fd8bf714cedf924bf01cac3b2b7",
+  "apps/desktop/public/editor-extension-host.html": "8918430aad90db61851b3c5b68e82f1e662d833b2085d7ce242351fdf133eb31",
+  "apps/desktop/public/editor-extension-host.csp": "0b41b1763ab92550309f70328f084e3e6a7fbc5775a5b42b0ddb4d4998678e1c",
+  "apps/desktop/src/features/ide/editor-services.ts": "281cda68a33683ebc2b3fc16eedc3561d139405ceb4e42643905759067f5c575",
+  "apps/desktop/src/features/ide/editor-filesystem.ts": "9bc105e71a0afdeba3dfa4d734e6b02dc13fa47e11f0af400ef1255d8ca19fe9",
+  "apps/desktop/src/features/extensions/worker-boundary.ts": "6d2caab515781d590b651112ed93db3afe8b5e95321a4abce7e4e418ab11eb6d",
+  "apps/desktop/src/features/extensions/runtime.ts": "046af571dd06eb7ba24e698ca35928a5991bcb7a64e842e71bf1ec7db335f217",
+  "apps/desktop/src/features/extensions/yaml-schema-adapter.cjs": "405de566a05d0f8b8ebbd40075fd52b76e209c49d794503d60e9ed08e16c99ef",
+  "apps/desktop/src-tauri/tauri.conf.json": "288e78dc90b8867e06a926b2a5daefb838031d45d34523c4971d60e534c48bad"
+}

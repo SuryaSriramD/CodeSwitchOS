@@ -1,0 +1,10 @@
+Captured populated 1400
+Captured git 1400
+Captured populated 900
+Captured git 900
+4:05:41 PM [vite] (client) [console.warn] Error: Trying to add a disposable to a DisposableStore that has already been disposed of. The added object will be leaked!
+    at DisposableStore.add (http://127.0.0.1:54192/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-spmrIf/vite-cache/deps/event-DTtE_nzX.js?v=6a62e6fe:1918:81)
+    at SuggestModel._waitForInlineCompletionsAndTrigger (http://127.0.0.1:54192/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-spmrIf/vite-cache/deps/monaco-vscode-extensions-service-override-CVRQYp_l.js?v=6a62e6fe:30110:9)
+    at http://127.0.0.1:54192/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-spmrIf/vite-cache/deps/monaco-vscode-extensions-service-override-CVRQYp_l.js?v=6a62e6fe:30082:39
+    at http://127.0.0.1:54192/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-spmrIf/vite-cache/deps/workingCopyService.service-DcYXFUJX.js?v=6a62e6fe:3183:4
+PASS /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-codex-ui-GAnT8g/report.json

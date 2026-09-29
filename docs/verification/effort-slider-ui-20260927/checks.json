@@ -1,0 +1,30 @@
+[
+  {
+    "name": "ModelPicker, DirectConversation, AppDirectChat and AppWorkbench: 60 tests on final source",
+    "status": "passed"
+  },
+  {
+    "name": "TypeScript typecheck",
+    "status": "passed"
+  },
+  {
+    "name": "Chromium: ten visual scenarios and two slider interaction journeys",
+    "status": "passed"
+  },
+  {
+    "name": "WebKit: ten visual scenarios and two slider interaction journeys",
+    "status": "passed"
+  },
+  {
+    "name": "Signed build and strict signature verification",
+    "status": "passed"
+  },
+  {
+    "name": "Installed real Codex effort slider, reset, model subview and restored original preference",
+    "status": "passed"
+  },
+  {
+    "name": "Live Codex or Claude coding turn on this visual-only update",
+    "status": "not-run"
+  }
+]

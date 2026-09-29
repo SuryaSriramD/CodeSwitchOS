@@ -1,0 +1,11 @@
+file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/check-packaged-editor-assets.mjs:48
+  throw new Error(`Packaged editor themes cannot load under the application CSP:\n${failures.join('\n')}\nDo not inline registered editor resources or relax connect-src to data:.`);
+        ^
+
+Error: Packaged editor themes cannot load under the application CSP:
+light_plus.json: missing an unchanged, externally referenced production asset
+dark_plus.json: missing an unchanged, externally referenced production asset
+Do not inline registered editor resources or relax connect-src to data:.
+    at file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/check-packaged-editor-assets.mjs:48:9
+
+Node.js v25.5.0

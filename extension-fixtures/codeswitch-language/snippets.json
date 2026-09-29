@@ -1,0 +1,1 @@
+{"Hello task":{"prefix":"task","body":["hello ${1:world}","$0"],"description":"Create a demo task"}}

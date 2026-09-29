@@ -2,7 +2,7 @@ import type { LearningApi } from "./learning";
 export * from "./learning";
 /** Complete-bundle registry data only. Desired state is never invocation authority. */
 export type SkillProvider = "claude" | "codex";
-export type SkillRole = "supervisor" | "worker";
+export type SkillRole = "supervisor" | "worker" | "conversation";
 export type SkillFileClass =
   | "instruction"
   | "script"

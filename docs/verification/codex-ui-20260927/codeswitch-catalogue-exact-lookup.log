@@ -1,0 +1,16 @@
+$ node scripts/native.mjs cargo test -p codeswitch-desktop --lib catalogue -- --test-threads=2
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+Private runner staged: b417af0c0d43656a5ad9124b5fb2e5634fc26c8e286e3d92362b40ea1697f155
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.25s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_desktop-758172a1df29ada7)
+
+running 4 tests
+test direct_chat::models::tests::catalogue_pages_are_scoped_and_stale_cursors_do_not_skip_results ... ok
+test direct_chat::tests::exact_catalogue_lookup_finds_old_titles_without_providers_or_other_project_leaks ... ok
+test extensions::tests::legacy_enabled_catalogues_gain_one_stable_generation_without_disabling_themes ... ok
+test direct_chat::tests::catalogue_does_not_start_providers_and_model_discovery_is_shared_across_projects ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 422 filtered out; finished in 0.74s
+

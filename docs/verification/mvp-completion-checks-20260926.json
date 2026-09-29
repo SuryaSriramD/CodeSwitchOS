@@ -1,0 +1,103 @@
+[
+  {
+    "name": "Combined frontend regression",
+    "status": "passed",
+    "scope": "149 files; 1883 passed, 1 intentionally skipped. Final tail changes separately checked.",
+    "evidence": "/tmp/codeswitch-completion-frontend-qualified.log"
+  },
+  {
+    "name": "Final TypeScript check",
+    "status": "passed",
+    "evidence": "/tmp/codeswitch-completion-typecheck-qualified.log"
+  },
+  {
+    "name": "Final runtime and YAML adapter regression",
+    "status": "passed",
+    "scope": "27/27",
+    "evidence": "/tmp/codeswitch-extension-build-tail.log"
+  },
+  {
+    "name": "Parent-realm sender and runtime boundary regression",
+    "status": "passed",
+    "scope": "17/17",
+    "evidence": "/tmp/codeswitch-webkit-boundary-regression.log"
+  },
+  {
+    "name": "Packaging, source evidence and worker proxy",
+    "status": "passed",
+    "scope": "31/31",
+    "evidence": "/tmp/codeswitch-completion-packaging-qualified.log"
+  },
+  {
+    "name": "Built first-party YAML adapter asset",
+    "status": "passed",
+    "scope": "Unchanged 3272-byte same-origin .cjs asset emitted; SHA-256 405de566a05d0f8b8ebbd40075fd52b76e209c49d794503d60e9ed08e16c99ef, no data URI."
+  },
+  {
+    "name": "Bundled IDE tools",
+    "status": "passed",
+    "scope": "All four packaged host files match services-origin.json; TypeScript 5.9.3 and js-debug 1.140.0 present."
+  },
+  {
+    "name": "Installed bundle resource selection",
+    "status": "passed",
+    "scope": "4/4 native resolver regressions: bundle assets win in debug; missing bundle assets reject; unbundled dev and release paths remain supported. Installed subprocess-path check pending.",
+    "evidence": "/tmp/codeswitch-packaged-service-resources-final.log"
+  },
+  {
+    "name": "Official Codex direct coding",
+    "status": "passed",
+    "scope": "Native retained broker: two edit/check turns, compiler/temp files, Stop and same-session reopening. Not installed UI.",
+    "evidence": "/tmp/codeswitch-m1-live-codex.log"
+  },
+  {
+    "name": "Official Codex helpers and integration",
+    "status": "passed",
+    "scope": "Native retained runtime: dependent helpers, evidence acknowledgement, checks, conflict/drift refusal, reviewed apply after reopening and duplicate-apply refusal.",
+    "evidence": "/tmp/codeswitch-dg-live-helpers-final.log"
+  },
+  {
+    "name": "Official Codex controlled learning",
+    "status": "passed",
+    "scope": "One frozen comparison, exact Skill delivery/revocation, explicit promotion and rollback; no general quality claim.",
+    "evidence": "/tmp/codeswitch-dg-live-learning-final.log"
+  },
+  {
+    "name": "Language, tasks and debugging services",
+    "status": "passed",
+    "scope": "5/5 real subprocess fixtures; UI unqualified.",
+    "evidence": "/tmp/codeswitch-completion-ide-services.log"
+  },
+  {
+    "name": "Backup v3 and restored artifact inspection",
+    "status": "passed",
+    "scope": "76 backup tests, 7 native inspection and 24 recovery UI. Separate full-storage inventory deadline failure passed unchanged in isolation.",
+    "evidence": "docs/verification/backup-v3-20260926.md"
+  },
+  {
+    "name": "Real browser extension journeys",
+    "status": "passed",
+    "scope": "Chromium and WebKit: both unchanged upstream entries, formatting, YAML local schema/sibling refs/refresh and acknowledged stop/restart. Mock native IPC, not installed Wry.",
+    "evidence": "docs/verification/editor-browser-20260926.md"
+  },
+  {
+    "name": "Assembled installed-app qualification",
+    "status": "blocked",
+    "scope": "Mac locked; earlier signed Wave 1 draft recovery/external-change behavior observed. Final candidate provider/Git/extensions/language/keyboard journeys pending."
+  },
+  {
+    "name": "Claude live qualification",
+    "status": "blocked",
+    "scope": "Last official Claude status check signed out. User intention to sign in is not completed authentication."
+  },
+  {
+    "name": "Secure recovery in disposable macOS account",
+    "status": "blocked",
+    "scope": "Disposable test account required; verification profiles intentionally forbid recovery operations."
+  },
+  {
+    "name": "Developer ID, notarization and clean-machine distribution",
+    "status": "blocked",
+    "scope": "Distribution credentials unavailable; Apple Development signature does not qualify public distribution."
+  }
+]

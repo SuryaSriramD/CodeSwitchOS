@@ -16,7 +16,7 @@ use std::{
     sync::{Arc, Mutex},
     time::{Duration, Instant},
 };
-use tauri::{Manager, State};
+use tauri::State;
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
@@ -580,6 +580,7 @@ fn storage_error(error: BackupError) -> String {
         BackupError::Drift=>"The source or destination changed. Inspect the original attempt before new work.",
         BackupError::DestinationExists=>"The destination already exists. Inspect the original attempt; existing data was preserved.",
         BackupError::IncompleteAttempt{..}=>"An original attempt is incomplete. Inspect it; it was retained and was not repeated.",
+        BackupError::UncoveredManagedData=>"Legacy managed copies exist outside workspaces (peer-integrations or learning-evaluations). Reconcile those copies before backing up; an incomplete managed-copy backup was not published.",
         BackupError::LimitExceeded=>"The data exceeds the supported backup limits.",
         _=>"The encrypted data or existing application key could not be verified. Inspect the original attempt; no replacement key was created.",
     }.into()
@@ -634,7 +635,7 @@ fn execute_work(
         ..Default::default()
     };
     let mut access = OfflineBackupAccess::open_existing_key(root, options, existing_key)
-        .map_err(storage_error)?;
+        .and_then(OfflineBackupAccess::select_active_store).map_err(storage_error)?;
     let root = canonical_root.as_path();
     let check = || {
         if stop.is_cancelled() || Instant::now() >= deadline {
@@ -792,10 +793,8 @@ pub(crate) async fn start_offline_backup_operation(
     request: Request,
 ) -> Result<Status, String> {
     require_session(&state, request.session_id)?;
-    let root = app
-        .path()
-        .app_data_dir()
-        .map_err(|_| "The configured application directory is unavailable.")?;
+    let root = super::application_profile::ownership_directory(&app)?;
+    if super::application_profile::name()?.is_some() {return Err("Use the normal application for backup and restore. Verification profiles are isolated.".into());}
     let original = request.clone();
     state
         .offline_backup

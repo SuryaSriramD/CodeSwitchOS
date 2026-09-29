@@ -1,3 +1,4 @@
+import { chooseApplicationMenu, returnToConversation } from "./app-test-navigation";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { WorkspaceTools } from "./WorkspaceTools";
@@ -26,16 +27,17 @@ describe("workspace tools navigation", () => {
     const api = createDemoApi();
     await api.createProject({ name: "UI review", rootPath: "/tmp/ui-review" }, 0);
     render(<App api={api} />);
-    const input = await screen.findByRole("textbox", { name: "Message your supervisor" });
+    const input = await screen.findByRole("textbox", { name: "Message Codex" });
     fireEvent.change(input, { target: { value: "Keep my draft" } });
     screen.getByRole("main").scrollTop = 320;
-    fireEvent.click(screen.getByRole("button", { name: "Workspace tools" }));
+    chooseApplicationMenu("Settings");
+    fireEvent.click(within(screen.getByRole("region", { name: "Workbench settings" })).getByRole("button", { name: "Workspace tools" }));
     expect(screen.getByRole("main").scrollTop).toBe(0);
     expect(screen.getByRole("main")).toHaveFocus();
     const directory = screen.getByRole("region", { name: "Workspace tools directory" });
     fireEvent.click(within(directory).getByRole("button", { name: /Changes/ }));
     expect(screen.getByRole("heading", { name: "Changes", level: 1 })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Conversation" }));
-    expect(screen.getByRole("textbox", { name: "Message your supervisor" })).toHaveValue("Keep my draft");
+    returnToConversation();
+    expect(screen.getByRole("textbox", { name: "Message Codex" })).toHaveValue("Keep my draft");
   });
 });

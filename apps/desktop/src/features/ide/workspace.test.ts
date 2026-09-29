@@ -1,0 +1,453 @@
+import { describe, expect, it, vi } from "vitest";
+import type { IdeApi, IdeDirectory, IdeFile, IdeGitHistory, IdeTerminal } from "./api";
+import { IdeWorkspace } from "./workspace";
+
+function deferred<T>() { let resolve!: (value: T) => void, reject!: (error: unknown) => void; const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; }); return { resolve, reject, promise }; }
+function file(projectId = "one", content = "original", version = "v1"): IdeFile { return { projectId, path: "src/app.ts", content, version }; }
+function terminal(projectId = "one"): IdeTerminal { return { projectId, rootPath: `/projects/${projectId}`, sessionId: `shell-${projectId}`, phase: "running", output: "", nextSequence: 0, reset: false, message: null }; }
+function history(projectId = "one", ids = ["abc123"], hasMore = false): IdeGitHistory {
+  return { projectId, workingCopy: { projectId, workingCopyId: "original", rootGeneration: "original-root" }, repositoryId: `${projectId}-repository`, refsToken: "refs-current", nextCursor: hasMore ? { refsToken: "refs-current", offset: ids.length } : null,
+    commits: ids.map(id => ({ id, parents: [], subject: `Commit ${id}`, author: "Example author", authoredAt: "2026-09-26T10:00:00Z", refs: [] })) };
+}
+function fixture() {
+  const api: IdeApi = {
+    available: true,
+    listDirectory: vi.fn().mockImplementation(async request => ({ projectId: request.expectedProjectId, path: request.path, entries: [], truncated: false })),
+    readFile: vi.fn().mockImplementation(async request => ({ ...file(request.expectedProjectId), path: request.path })),
+    saveFile: vi.fn().mockImplementation(async request => ({ ...file(request.expectedProjectId, request.content, "v2"), path: request.path })),
+    search: vi.fn().mockImplementation(async request => ({ projectId: request.expectedProjectId, matches: [], truncated: false })),
+    gitHistory: vi.fn().mockImplementation(async request => ({ ...history(request.expectedProjectId), ...(request.workingCopy ? { workingCopy: request.workingCopy } : {}) })),
+    worktrees: vi.fn().mockImplementation(async request => ({ projectId: request.expectedProjectId, workingCopies: [] })),
+    startTerminal: vi.fn().mockImplementation(async request => terminal(request.expectedProjectId)),
+    readTerminal: vi.fn().mockImplementation(async request => terminal(request.projectId)),
+    writeTerminal: vi.fn().mockResolvedValue(undefined), resizeTerminal: vi.fn().mockResolvedValue(undefined),
+    stopTerminal: vi.fn().mockImplementation(async request => ({ ...terminal(request.projectId), phase: "exited" })),
+  };
+  const workspace = new IdeWorkspace(api); workspace.bind("one", 4);
+  return { api, workspace };
+}
+
+describe("embedded IDE project authority and buffers", () => {
+  it("ignores a late file and directory response after switching projects", async () => {
+    const { api, workspace } = fixture(), read = deferred<IdeFile>(), directory = deferred<IdeDirectory>();
+    vi.mocked(api.readFile).mockReturnValueOnce(read.promise); vi.mocked(api.listDirectory).mockReturnValueOnce(directory.promise);
+    const open = workspace.openFile("src/app.ts"), load = workspace.loadDirectory();
+    workspace.bind("two", 7);
+    read.resolve(file("one")); directory.resolve({ projectId: "one", path: "", entries: [{ name: "private.txt", path: "private.txt", kind: "file", size: 4 }], truncated: false });
+    await Promise.all([open, load]);
+    expect(workspace.documents).toEqual([]); expect(workspace.directory).toBeNull(); expect(workspace.error).toBeNull();
+    await workspace.openFile("src/app.ts");
+    expect(workspace.activeDocument?.projectId).toBe("two");
+    expect(api.readFile).toHaveBeenLastCalledWith({ expectedProjectId: "two", expectedProjectRevision: 7, path: "src/app.ts" });
+  });
+
+  it("retains independent dirty buffers when returning to a project", async () => {
+    const { workspace } = fixture();
+    await workspace.openFile("src/app.ts"); workspace.editFile("src/app.ts", "one's unsaved code");
+    workspace.bind("two", 7); await workspace.openFile("src/app.ts");
+    expect(workspace.activeDocument?.content).toBe("original"); workspace.editFile("src/app.ts", "two's unsaved code");
+    workspace.bind("one", 5); expect(workspace.activeDocument?.content).toBe("one's unsaved code");
+    expect(workspace.dirtyCount).toBe(1); expect(workspace.activeDocument?.savedContent).toBe("original");
+    workspace.bind("two", 8); expect(workspace.activeDocument?.content).toBe("two's unsaved code");
+  });
+
+  it("keeps edits made while save is in flight dirty and advances the disk version", async () => {
+    const { api, workspace } = fixture(), saved = deferred<IdeFile>();
+    await workspace.openFile("src/app.ts"); workspace.editFile("src/app.ts", "first edit");
+    vi.mocked(api.saveFile).mockReturnValueOnce(saved.promise);
+    const save = workspace.saveFile("src/app.ts"); workspace.editFile("src/app.ts", "second edit");
+    expect(api.saveFile).toHaveBeenCalledExactlyOnceWith({ expectedProjectId: "one", expectedProjectRevision: 4, path: "src/app.ts", content: "first edit", expectedVersion: "v1" });
+    saved.resolve(file("one", "first edit", "v2")); await save;
+    expect(workspace.activeDocument).toMatchObject({ content: "second edit", savedContent: "first edit", version: "v2", saving: false });
+    await workspace.saveFile("src/app.ts");
+    expect(api.saveFile).toHaveBeenLastCalledWith(expect.objectContaining({ content: "second edit", expectedVersion: "v2" }));
+    expect(workspace.dirty).toBe(false);
+  });
+
+  it("preserves a draft on external changes and rejected optimistic save, then reloads only explicitly", async () => {
+    const { api, workspace } = fixture(); await workspace.openFile("src/app.ts"); workspace.editFile("src/app.ts", "my edit");
+    vi.mocked(api.readFile).mockResolvedValue(file("one", "external edit", "v2"));
+    await workspace.refreshActiveFile();
+    expect(workspace.activeDocument).toMatchObject({ content: "my edit", version: "v1", diskChanged: true });
+    vi.mocked(api.saveFile).mockRejectedValueOnce(new Error("File changed since it was opened. Reload first."));
+    expect(await workspace.saveFile("src/app.ts")).toBe(false);
+    expect(workspace.activeDocument?.content).toBe("my edit"); expect(workspace.activeDocument?.error).toMatch(/File changed/);
+    workspace.requestReload("src/app.ts"); expect(workspace.activeDocument?.content).toBe("my edit");
+    await workspace.reloadFile("src/app.ts");
+    expect(workspace.activeDocument).toMatchObject({ content: "external edit", version: "v2", diskChanged: false, error: null });
+  });
+
+  it("does not replace a completed save with an older background read", async () => {
+    const { api, workspace } = fixture(), staleRead = deferred<IdeFile>();
+    await workspace.openFile("src/app.ts"); vi.mocked(api.readFile).mockReturnValueOnce(staleRead.promise);
+    const refresh = workspace.refreshActiveFile();
+    workspace.editFile("src/app.ts", "newly saved"); await workspace.saveFile("src/app.ts");
+    staleRead.resolve(file("one", "original", "v1")); await refresh;
+    expect(workspace.activeDocument).toMatchObject({ content: "newly saved", savedContent: "newly saved", version: "v2" });
+  });
+
+  it("does not let a successful save-and-close in another project close this project's same named file", async () => {
+    const { api, workspace } = fixture(), saved = deferred<IdeFile>();
+    await workspace.openFile("src/app.ts"); workspace.editFile("src/app.ts", "saved in one");
+    vi.mocked(api.saveFile).mockReturnValueOnce(saved.promise); const save = workspace.saveAndClose("src/app.ts");
+    workspace.bind("two", 8); await workspace.openFile("src/app.ts");
+    saved.resolve(file("one", "saved in one", "v2")); await save;
+    expect(workspace.activeDocument?.projectId).toBe("two"); expect(workspace.documents).toHaveLength(1);
+    workspace.bind("one", 5); expect(workspace.activeDocument?.savedContent).toBe("saved in one");
+  });
+
+  it("rejects wrong-project reads and save confirmations without losing the original buffer", async () => {
+    const { api, workspace } = fixture(); vi.mocked(api.readFile).mockResolvedValueOnce(file("other"));
+    await workspace.openFile("src/app.ts"); expect(workspace.documents).toHaveLength(0); expect(workspace.error).toMatch(/another project/);
+    await workspace.openFile("src/app.ts"); workspace.editFile("src/app.ts", "my changes");
+    vi.mocked(api.saveFile).mockResolvedValueOnce(file("other", "my changes", "v2"));
+    expect(await workspace.saveFile("src/app.ts")).toBe(false);
+    expect(workspace.activeDocument).toMatchObject({ content: "my changes", savedContent: "original", version: "v1" });
+  });
+
+  it("keeps a human terminal in its original project and lets the native gate decide whether saves can join it", async () => {
+    const { api, workspace } = fixture(); await workspace.openFile("src/app.ts"); workspace.editFile("src/app.ts", "my edit");
+    await workspace.startTerminal(); expect(workspace.terminalOwnsProject).toBe(true);
+    await workspace.saveFile("src/app.ts"); expect(api.saveFile).toHaveBeenCalledOnce();
+    workspace.bind("two", 8);
+    expect(workspace.terminal).toBeNull(); expect(workspace.terminalOwnsProject).toBe(false);
+    expect(api.stopTerminal).not.toHaveBeenCalled();
+    workspace.bind("one", 4);
+    expect(workspace.terminal?.sessionId).toBe("shell-one"); expect(workspace.terminalOwnsProject).toBe(true);
+    await workspace.stopTerminal(); expect(workspace.terminalOwnsProject).toBe(false);
+    workspace.editFile("src/app.ts", "after terminal exit"); await workspace.saveFile("src/app.ts"); expect(api.saveFile).toHaveBeenCalledTimes(2);
+  });
+
+  it("retains a terminal whose start finishes after switching projects without surfacing it in the new project", async () => {
+    const { api, workspace } = fixture(), start = deferred<IdeTerminal>();
+    vi.mocked(api.startTerminal).mockReturnValueOnce(start.promise);
+    const pending = workspace.startTerminal(); workspace.bind("two", 8); start.resolve(terminal("one")); await pending;
+    expect(api.stopTerminal).not.toHaveBeenCalled();
+    expect(workspace.terminal).toBeNull();
+    workspace.bind("one", 4);
+    expect(workspace.terminal).toMatchObject({ projectId: "one", sessionId: "shell-one", phase: "running" });
+    expect(workspace.terminalStarting).toBe(false); expect(workspace.terminalOwnsProject).toBe(true);
+  });
+
+  it("keeps independent project terminals and stops only the explicitly selected session", async () => {
+    const { api, workspace } = fixture();
+    await workspace.startTerminal(); workspace.bind("two", 8); await workspace.startTerminal();
+    expect(workspace.terminal).toMatchObject({ projectId: "two", sessionId: "shell-two", phase: "running" });
+    await workspace.stopTerminal();
+    expect(api.stopTerminal).toHaveBeenCalledExactlyOnceWith({ projectId: "two", sessionId: "shell-two" });
+    workspace.bind("one", 4);
+    expect(workspace.terminal).toMatchObject({ projectId: "one", sessionId: "shell-one", phase: "running" });
+    expect(workspace.terminalOwnsProject).toBe(true);
+    await workspace.stopTerminal(); expect(workspace.terminalOwnsProject).toBe(false);
+  });
+
+  it("settles terminal startup when the same project's revision changes in flight", async () => {
+    const { api, workspace } = fixture(), start = deferred<IdeTerminal>();
+    vi.mocked(api.startTerminal).mockReturnValueOnce(start.promise); const pending = workspace.startTerminal();
+    workspace.bind("one", 5); await workspace.startTerminal();
+    expect(api.startTerminal).toHaveBeenCalledOnce();
+    start.resolve(terminal("one")); await pending;
+    expect(workspace.terminalStarting).toBe(false); expect(workspace.terminalOwnsProject).toBe(true);
+    expect(api.stopTerminal).not.toHaveBeenCalled();
+  });
+
+  it("settles rejected terminal startup after a same-project revision change", async () => {
+    const { api, workspace } = fixture(), start = deferred<IdeTerminal>();
+    vi.mocked(api.startTerminal).mockReturnValueOnce(start.promise); const pending = workspace.startTerminal();
+    workspace.bind("one", 5); start.reject(new Error("Project revision changed")); await pending;
+    expect(workspace.terminalStarting).toBe(false); expect(workspace.terminalError).toBe("Project revision changed");
+    await workspace.startTerminal(); expect(workspace.terminalOwnsProject).toBe(true);
+  });
+
+  it("does not display results for a superseded search term", async () => {
+    const { api, workspace } = fixture(), search = deferred<Awaited<ReturnType<IdeApi["search"]>>>();
+    vi.mocked(api.search).mockReturnValueOnce(search.promise); workspace.setSearchQuery("before"); const pending = workspace.search(false);
+    workspace.setSearchQuery("after"); search.resolve({ projectId: "one", matches: [{ path: "src/app.ts", line: 1, column: 1, text: "before" }], truncated: false }); await pending;
+    expect(workspace.searchResult).toBeNull(); expect(workspace.searchLoading).toBe(false);
+  });
+
+  it("requires an explicit discard for dirty tabs and does not auto-start shells", async () => {
+    const { api, workspace } = fixture(); await workspace.openFile("src/app.ts"); workspace.editFile("src/app.ts", "dirty");
+    workspace.requestClose("src/app.ts"); expect(workspace.closePending).toBe("src/app.ts"); expect(workspace.documents).toHaveLength(1);
+    workspace.cancelClose(); expect(workspace.documents).toHaveLength(1);
+    workspace.setTerminalVisible(true); expect(api.startTerminal).not.toHaveBeenCalled();
+    workspace.closeFile("src/app.ts"); expect(workspace.documents).toHaveLength(0);
+  });
+  it("refreshes inactive open files while preserving dirty buffers", async () => {
+    const { api, workspace } = fixture();
+    await workspace.openFile("src/a.ts"); workspace.editFile("src/a.ts", "my draft"); await workspace.openFile("src/b.ts");
+    vi.mocked(api.readFile).mockImplementation(async request => ({ projectId: "one", path: request.path, content: "external", version: "v3" }));
+    await workspace.refreshFiles();
+    expect(workspace.documents.find(file => file.path === "src/a.ts")).toMatchObject({ content: "my draft", diskChanged: true });
+    expect(workspace.documents.find(file => file.path === "src/b.ts")).toMatchObject({ content: "external", version: "v3", diskChanged: false });
+  });
+
+  it("refuses folder mutations containing dirty buffers and reconciles a late rename only in its original project", async () => {
+    const { api, workspace } = fixture();
+    api.changeEntry = vi.fn().mockImplementation(async request => ({ projectId: request.expectedProjectId, commandId: request.commandId, path: request.operation.path, destination: "lib" }));
+    await workspace.openFile("src/app.ts"); workspace.editFile("src/app.ts", "draft");
+    expect(await workspace.changeEntry({ kind: "rename", path: "src", destination: "lib", expectedVersion: "v1" })).toBe(false);
+    expect(api.changeEntry).not.toHaveBeenCalled(); await workspace.saveAll();
+    const response = deferred<Awaited<ReturnType<NonNullable<IdeApi["changeEntry"]>>>>(); let request: Parameters<NonNullable<IdeApi["changeEntry"]>>[0];
+    vi.mocked(api.changeEntry).mockImplementationOnce(value => { request = value; return response.promise; });
+    const pending = workspace.changeEntry({ kind: "rename", path: "src", destination: "lib", expectedVersion: "v1" });
+    workspace.bind("two", 7); await workspace.openFile("src/app.ts");
+    response.resolve({ projectId: "one", commandId: request!.commandId, path: "src", destination: "lib" }); await pending;
+    expect(workspace.activeDocument?.path).toBe("src/app.ts"); workspace.bind("one", 5); expect(workspace.activeDocument?.path).toBe("lib/app.ts");
+  });
+
+  it("restores only an exact working-copy generation and keeps other recovered text available", async () => {
+    const { api, workspace } = fixture();
+    const binding = { projectId: "one", workingCopyId: "original", rootGeneration: "current" };
+    api.watchStart = vi.fn().mockResolvedValue({ watchId: "watch", binding, sequence: 0, changes: [], rescan: false, error: null });
+    workspace.recoverableDrafts = ["current", "replaced-root"].map(rootGeneration => ({ binding: { ...binding, rootGeneration }, path: "src/recovered.ts", content: "saved draft " + rootGeneration, baseContent: "original", baseVersion: "v1", selectionLine: 3 }));
+    await workspace.startWatching();
+    expect(workspace.activeDocument).toMatchObject({ content: "saved draft current", recovered: true, selectionLine: 3 });
+    expect(workspace.recoverableDrafts).toHaveLength(1); expect(workspace.recoverableDrafts[0].binding.rootGeneration).toBe("replaced-root");
+    workspace.stopWatching();
+  });
+
+  it("applies cross-file rename to buffers together and rejects changed source without partial edits", async () => {
+    const { api, workspace } = fixture(); await workspace.openFile("src/app.ts");
+    const changes = ["src/app.ts", "src/other.ts"].map(path => ({ path, content: "original", hash: "hash", edits: [{ start: 0, length: 8, text: "renamed" }] }));
+    vi.mocked(api.readFile).mockResolvedValueOnce({ ...file(), path: "src/other.ts", content: "external" });
+    expect(await workspace.applyLanguageEdits(changes)).toBe(false); expect(workspace.activeDocument?.content).toBe("original"); expect(workspace.documents).toHaveLength(1);
+    expect(await workspace.applyLanguageEdits(changes)).toBe(true); expect(workspace.documents.map(file => file.content)).toEqual(["renamed", "renamed"]); expect(api.saveFile).not.toHaveBeenCalled();
+  });
+
+});
+
+describe("structured repository history", () => {
+  it("loads history without discovering working copies and publishes it while a catalogue read is pending", async () => {
+    const { api, workspace } = fixture(), copies = deferred<Awaited<ReturnType<IdeApi["worktrees"]>>>();
+    await workspace.refreshHistory();
+    expect(api.worktrees).not.toHaveBeenCalled();
+    vi.mocked(api.worktrees).mockReturnValueOnce(copies.promise);
+    const catalogue = workspace.refreshWorkingCopies();
+    await workspace.refreshHistory();
+    expect(workspace.history?.commits[0].id).toBe("abc123");
+    expect(workspace.historyLoading).toBe(false);
+    expect(workspace.workingCopiesLoading).toBe(true);
+    copies.reject(new Error("Unavailable worktree mount")); await catalogue;
+    expect(workspace.workingCopiesError).toBe("Unavailable worktree mount");
+    expect(workspace.historyError).toBeNull();
+    expect(workspace.history?.commits[0].id).toBe("abc123");
+  });
+
+  it("keeps catalogue results and errors independent of failed history", async () => {
+    const { api, workspace } = fixture();
+    const copies = [{ id: "copy", workingCopyId: "original", name: "Original", path: "/projects/one", kind: "original" as const, writable: true, blockedReason: null }];
+    vi.mocked(api.worktrees).mockResolvedValueOnce({ projectId: "one", workingCopies: copies });
+    vi.mocked(api.gitHistory).mockRejectedValueOnce(new Error("History read failed"));
+    await Promise.all([workspace.refreshHistory(), workspace.refreshWorkingCopies()]);
+    expect(workspace.workingCopies).toEqual(copies);
+    expect(workspace.workingCopiesError).toBeNull();
+    expect(workspace.workingCopiesLoading).toBe(false);
+    expect(workspace.historyError).toBe("History read failed");
+  });
+
+  it("ignores catalogue replies after a copy switch and rejects a crossed-project catalogue", async () => {
+    const { api, workspace } = fixture(), pending = deferred<Awaited<ReturnType<IdeApi["worktrees"]>>>();
+    vi.mocked(api.worktrees).mockReturnValueOnce(pending.promise);
+    const loading = workspace.refreshWorkingCopies();
+    workspace.bind("one", 4, { projectId: "one", workingCopyId: "agent:peer", rootGeneration: "peer-root" });
+    await workspace.refreshWorkingCopies();
+    pending.reject(new Error("Old catalogue failure")); await loading;
+    expect(workspace.workingCopiesError).toBeNull(); expect(workspace.workingCopiesLoading).toBe(false);
+    vi.mocked(api.worktrees).mockResolvedValueOnce({ projectId: "other", workingCopies: [] });
+    await workspace.refreshWorkingCopies();
+    expect(workspace.workingCopiesError).toMatch(/another project/);
+  });
+
+  it("appends structured commits using the exact working copy and native cursor", async () => {
+    const { api, workspace } = fixture(), first = history("one", ["latest", "middle"], true), older = history("one", ["oldest"]);
+    vi.mocked(api.gitHistory).mockResolvedValueOnce(first).mockResolvedValueOnce(older);
+    await workspace.refreshHistory();
+    expect(workspace.history).toEqual(first);
+    await workspace.loadOlderHistory();
+    expect(api.gitHistory).toHaveBeenLastCalledWith({ expectedProjectId: "one", expectedProjectRevision: 4, workingCopy: first.workingCopy, cursor: first.nextCursor });
+    expect(workspace.history?.commits.map(commit => commit.id)).toEqual(["latest", "middle", "oldest"]);
+    expect(workspace.history?.nextCursor).toBeNull();
+    await workspace.loadOlderHistory();
+    expect(api.gitHistory).toHaveBeenCalledTimes(2);
+    expect(workspace.historyError).toBeNull();
+  });
+
+  it.each(["project", "copy", "generation", "repository", "refs", "duplicate", "cursor"])("rejects an older page with a mismatched %s without replacing visible commits", async mismatch => {
+    const { api, workspace } = fixture(), first = history("one", ["latest"], true), older = history("one", ["oldest"]);
+    workspace.bind("one", 4, first.workingCopy);
+    if (mismatch === "project") older.projectId = "other";
+    if (mismatch === "copy") older.workingCopy.workingCopyId = "agent:other";
+    if (mismatch === "generation") older.workingCopy.rootGeneration = "replaced-root";
+    if (mismatch === "repository") older.repositoryId = "other-repository";
+    if (mismatch === "refs") older.refsToken = "new-refs";
+    if (mismatch === "duplicate") older.commits[0].id = "latest";
+    if (mismatch === "cursor") older.nextCursor = { refsToken: older.refsToken, offset: 100 };
+    vi.mocked(api.gitHistory).mockResolvedValueOnce(first).mockResolvedValueOnce(older);
+    await workspace.refreshHistory(); await workspace.loadOlderHistory();
+    expect(workspace.history).toBe(first);
+    expect(workspace.historyError).toBeTruthy();
+    expect(workspace.historyLoadingMore).toBe(false);
+  });
+
+  it("ignores an old page after the working copy changes within the same project", async () => {
+    const { api, workspace } = fixture(), first = history("one", ["latest"], true), pending = deferred<IdeGitHistory>();
+    vi.mocked(api.gitHistory).mockResolvedValueOnce(first).mockReturnValueOnce(pending.promise);
+    await workspace.refreshHistory(); const loading = workspace.loadOlderHistory();
+    workspace.bind("one", 4, { projectId: "one", workingCopyId: "agent:peer", rootGeneration: "peer-root" });
+    await workspace.refreshHistory();
+    pending.resolve(history("one", ["oldest"])); await loading;
+    expect(workspace.history?.workingCopy.workingCopyId).toBe("agent:peer");
+    expect(workspace.history?.commits.map(commit => commit.id)).toEqual(["abc123"]);
+    expect(workspace.historyError).toBeNull(); expect(workspace.historyLoadingMore).toBe(false);
+  });
+
+  it("supersedes an in-flight older page when refreshing history", async () => {
+    const { api, workspace } = fixture(), first = history("one", ["latest"], true), pending = deferred<IdeGitHistory>(), refreshed = history("one", ["new-latest"]);
+    refreshed.refsToken = "refreshed-refs";
+    vi.mocked(api.gitHistory).mockResolvedValueOnce(first).mockReturnValueOnce(pending.promise).mockResolvedValueOnce(refreshed);
+    await workspace.refreshHistory(); const loading = workspace.loadOlderHistory(); await workspace.refreshHistory();
+    pending.resolve(history("one", ["oldest"])); await loading;
+    expect(workspace.history).toBe(refreshed); expect(workspace.historyError).toBeNull(); expect(workspace.historyLoadingMore).toBe(false);
+  });
+
+  it("clears a first-page result belonging to a different working-copy generation", async () => {
+    const { api, workspace } = fixture();
+    workspace.bind("one", 4, { projectId: "one", workingCopyId: "original", rootGeneration: "new-root" });
+    vi.mocked(api.gitHistory).mockResolvedValueOnce(history());
+    await workspace.refreshHistory();
+    expect(workspace.history).toBeNull(); expect(workspace.historyError).toMatch(/another working copy/);
+  });
+});
+
+describe("working-copy editor ownership",()=>{
+  const original={projectId:"one",workingCopyId:"original",rootGeneration:"original-root"};
+  const peer={projectId:"one",workingCopyId:"agent:peer",rootGeneration:"peer-root"};
+  it("retains same-named dirty buffers and routes saves to their exact working copy",async()=>{
+    const {workspace,api}=fixture(),saved=deferred<IdeFile>();
+    workspace.bind("one",4,original);await workspace.openFile("src/app.ts");workspace.editFile("src/app.ts","original draft");
+    vi.mocked(api.saveFile).mockReturnValueOnce(saved.promise);const save=workspace.saveAndClose("src/app.ts");
+    workspace.bind("one",4,peer);await workspace.openFile("src/app.ts");workspace.editFile("src/app.ts","peer draft");
+    saved.resolve(file("one","original draft","v2"));await save;
+    expect(workspace.activeDocument?.content).toBe("peer draft");expect(workspace.documents).toHaveLength(1);
+    expect(api.saveFile).toHaveBeenCalledWith(expect.objectContaining({workingCopy:original,content:"original draft"}));
+    await workspace.saveFile("src/app.ts");expect(api.saveFile).toHaveBeenLastCalledWith(expect.objectContaining({workingCopy:peer,content:"peer draft"}));
+    workspace.bind("one",4,original);expect(workspace.activeDocument?.content).toBe("original draft");expect(workspace.activeDocument?.saving).toBe(false);
+  });
+  it("ignores stale copy reads and late working-copy selection responses",async()=>{
+    const {workspace,api}=fixture(),read=deferred<IdeFile>(),resolved=deferred<{binding:typeof peer;rootPath:string}>();
+    workspace.bind("one",4,original);vi.mocked(api.readFile).mockReturnValueOnce(read.promise);const open=workspace.openFile("src/app.ts");
+    workspace.bind("one",4,peer);read.resolve(file());await open;expect(workspace.documents).toEqual([]);
+    api.resolveWorkingCopy=vi.fn().mockReturnValueOnce(resolved.promise);const select=workspace.selectWorkingCopy("original");
+    workspace.bind("two",5);resolved.resolve({binding:original,rootPath:"/original"});expect(await select).toBe(false);expect(workspace.projectId).toBe("two");
+  });
+  it("keeps terminal sessions in each copy and refuses a mismatched terminal binding",async()=>{
+    const {workspace,api}=fixture();workspace.bind("one",4,original);
+    vi.mocked(api.startTerminal).mockResolvedValueOnce({...terminal(),binding:original,sessionId:"original-shell"});await workspace.startTerminal();
+    workspace.bind("one",4,peer);expect(workspace.terminal).toBeNull();
+    vi.mocked(api.startTerminal).mockResolvedValueOnce({...terminal(),binding:original});await workspace.startTerminal();expect(workspace.terminalError).toMatch(/another working copy/);expect(workspace.terminal).toBeNull();
+    vi.mocked(api.startTerminal).mockResolvedValueOnce({...terminal(),binding:peer,sessionId:"peer-shell"});await workspace.startTerminal();
+    workspace.bind("one",4,original);expect(workspace.terminal?.sessionId).toBe("original-shell");workspace.bind("one",4,peer);expect(workspace.terminal?.sessionId).toBe("peer-shell");
+  });
+  it("never adopts old-root drafts into a replacement folder with the same copy ID",async()=>{
+    const {workspace}=fixture();workspace.bind("one",4,original);await workspace.openFile("src/app.ts");workspace.editFile("src/app.ts","old folder draft");
+    workspace.bind("one",4,{...original,rootGeneration:"replacement"});expect(workspace.documents).toEqual([]);expect(workspace.dirty).toBe(true);
+    workspace.bind("one",4,original);expect(workspace.activeDocument?.content).toBe("old folder draft");
+  });
+});
+
+it("Save All across a project preserves each hidden buffer's exact working-copy scope",async()=>{
+ const {workspace,api}=fixture();const original={projectId:"one",workingCopyId:"original",rootGeneration:"a"},peer={projectId:"one",workingCopyId:"agent:peer",rootGeneration:"b"};
+ workspace.bind("one",4,original);await workspace.openFile("src/app.ts");workspace.editFile("src/app.ts","original changed");
+ workspace.bind("one",4,peer);await workspace.openFile("src/app.ts");workspace.editFile("src/app.ts","peer changed");
+ expect(await workspace.saveProjectFiles("one")).toBe(true);
+ expect(api.saveFile).toHaveBeenCalledWith(expect.objectContaining({workingCopy:original,content:"original changed"}));expect(api.saveFile).toHaveBeenCalledWith(expect.objectContaining({workingCopy:peer,content:"peer changed"}));expect(workspace.dirty).toBe(false);expect(workspace.workingCopy).toEqual(peer);
+});
+
+it("retains a draft created before the initial native copy binding arrives",async()=>{
+ const {workspace,api}=fixture();await workspace.openFile("src/app.ts");workspace.editFile("src/app.ts","early original draft");
+ const original={projectId:"one",workingCopyId:"original",rootGeneration:"a"},peer={projectId:"one",workingCopyId:"agent:peer",rootGeneration:"b"};
+ api.resolveWorkingCopy=vi.fn().mockImplementation(async request=>({binding:request.workingCopyId==="original"?original:peer,rootPath:"/fixture"}));
+ expect(await workspace.selectWorkingCopy("agent:peer")).toBe(true);expect(workspace.documents).toEqual([]);
+ expect(await workspace.selectWorkingCopy("original")).toBe(true);expect(workspace.activeDocument?.content).toBe("early original draft");expect(workspace.activeDocument?.binding).toEqual(original);
+});
+
+describe("conversation file-link intent", () => {
+  const resolvedCopy = (id = "agent:peer") => ({ binding: { projectId: "one", workingCopyId: id, rootGeneration: `generation-${id}` }, rootPath: `/managed/${id}` });
+
+  it("does not adopt a late copy selection after navigating to another chat in the same project", async () => {
+    const { api, workspace } = fixture(), result = deferred<ReturnType<typeof resolvedCopy>>();
+    api.resolveWorkingCopy = vi.fn().mockReturnValue(result.promise);
+    workspace.onWorkingCopyChange = vi.fn();
+    const before = workspace.snapshot(); let intent = 1;
+    const pending = workspace.selectWorkingCopy("agent:peer", false, () => intent === 1);
+    intent = 2; result.resolve(resolvedCopy());
+    expect(await pending).toBe(false);
+    expect(workspace.workingCopy).toBeNull(); expect(workspace.workingCopyRoot).toBeNull();
+    expect(workspace.onWorkingCopyChange).not.toHaveBeenCalled(); expect(workspace.error).toBeNull();
+    expect(workspace.snapshot()).toBe(before);
+  });
+
+  it("cancels original-buffer binding before requesting a peer when its chat intent expires", async () => {
+    const { api, workspace } = fixture(), result = deferred<ReturnType<typeof resolvedCopy>>();
+    await workspace.openFile("src/app.ts"); workspace.editFile("src/app.ts", "keep my draft");
+    api.resolveWorkingCopy = vi.fn().mockReturnValue(result.promise); let current = true;
+    const pending = workspace.selectWorkingCopy("agent:peer", false, () => current);
+    current = false; result.resolve(resolvedCopy("original"));
+    expect(await pending).toBe(false); expect(api.resolveWorkingCopy).toHaveBeenCalledTimes(1);
+    expect(workspace.workingCopy).toBeNull(); expect(workspace.activeDocument).toMatchObject({ content: "keep my draft", binding: undefined });
+    expect(workspace.error).toBeNull();
+  });
+
+  it("silently cancels rejected copy discovery after a newer chat selection", async () => {
+    const { api, workspace } = fixture(), result = deferred<ReturnType<typeof resolvedCopy>>();
+    api.resolveWorkingCopy = vi.fn().mockReturnValue(result.promise); let current = true;
+    const pending = workspace.selectWorkingCopy("agent:peer", false, () => current);
+    current = false; result.reject(new Error("Old copy failure"));
+    expect(await pending).toBe(false); expect(workspace.error).toBeNull();
+  });
+
+  it("ignores a late same-copy file response after chat or layout navigation", async () => {
+    const { api, workspace } = fixture(), read = deferred<IdeFile>();
+    workspace.onOpenFile = vi.fn(); vi.mocked(api.readFile).mockReturnValueOnce(read.promise); let current = true;
+    const pending = workspace.openFile("src/app.ts", 12, () => current), beforeReply = workspace.snapshot();
+    current = false; read.resolve(file()); await pending;
+    expect(workspace.documents).toEqual([]); expect(workspace.onOpenFile).not.toHaveBeenCalled();
+    expect(workspace.error).toBeNull(); expect(workspace.snapshot()).toBe(beforeReply);
+    await workspace.openFile("src/app.ts"); expect(workspace.activeDocument?.path).toBe("src/app.ts");
+  });
+
+  it("lets a new intent open the same path before a cancelled read settles", async () => {
+    const { api, workspace } = fixture(), oldRead = deferred<IdeFile>(), newRead = deferred<IdeFile>();
+    workspace.onOpenFile = vi.fn(); let intent = 1;
+    vi.mocked(api.readFile).mockReturnValueOnce(oldRead.promise).mockReturnValueOnce(newRead.promise);
+    const old = workspace.openFile("src/app.ts", 12, () => intent === 1);
+    intent = 2; const next = workspace.openFile("src/app.ts", 30, () => intent === 2);
+    expect(api.readFile).toHaveBeenCalledTimes(2);
+    oldRead.resolve(file("one", "stale")); await old;
+    // The obsolete read must not remove the new intent's pending-read identity.
+    await workspace.openFile("src/app.ts", 30, () => intent === 2); expect(api.readFile).toHaveBeenCalledTimes(2);
+    newRead.resolve(file("one", "current")); await next;
+    expect(workspace.activeDocument).toMatchObject({ content: "current", selectionLine: 30 });
+    expect(workspace.onOpenFile).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not select existing buffers, change lines, or resolve copies for an expired intent", async () => {
+    const { api, workspace } = fixture(); await workspace.openFile("src/app.ts", 3); await workspace.openFile("src/other.ts", 4);
+    workspace.onOpenFile = vi.fn(); api.resolveWorkingCopy = vi.fn(); const before = workspace.snapshot();
+    await workspace.openFile("src/app.ts", 90, () => false);
+    expect(await workspace.selectWorkingCopy("agent:peer", false, () => false)).toBe(false);
+    expect(workspace.activeDocument?.path).toBe("src/other.ts");
+    expect(workspace.documents.find(document => document.path === "src/app.ts")?.selectionLine).toBe(3);
+    expect(api.resolveWorkingCopy).not.toHaveBeenCalled(); expect(workspace.onOpenFile).not.toHaveBeenCalled();
+    expect(workspace.snapshot()).toBe(before);
+  });
+
+  it("does not show an obsolete read failure after returning to the same chat identity", async () => {
+    const { api, workspace } = fixture(), read = deferred<IdeFile>();
+    vi.mocked(api.readFile).mockReturnValueOnce(read.promise); let intent = 1;
+    const pending = workspace.openFile("src/app.ts", 1, () => intent === 1);
+    intent = 3; read.reject(new Error("Reply from chat before navigation")); await pending;
+    expect(workspace.documents).toEqual([]); expect(workspace.error).toBeNull();
+  });
+});

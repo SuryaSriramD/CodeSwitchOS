@@ -1,3 +1,4 @@
+import { createSourceControlApi } from "./source-control-api";
 import { createOfflineBackupApi } from "./offline-backup-api";
 import { createWorkerInputApi } from "./worker-input-api";
 import { createProjectConversationsApi } from "./project-conversations-api";
@@ -19,6 +20,7 @@ import type {
   ManagedRuntimeProbeView,
   WorkspaceRecoveryPage,
   WorkspaceRecoveryReceiptView,
+  LocalProjectFolderSelection,
   ProjectCatalogView,
   ProjectOpenReceipt,
   ProjectEvidenceView,
@@ -77,6 +79,7 @@ export function createCoordinatorApi(): CoordinatorApi {
     });
   return {
     transport: "native",
+    ...createSourceControlApi(invoke),
     ...createOfflineBackupApi(invoke),
     ...createNativeExperimentApi(invoke),
     ...createProjectHistoryApi(invoke),
@@ -99,6 +102,7 @@ export function createCoordinatorApi(): CoordinatorApi {
     getWorkspaceRecovery: (request) => invoke<WorkspaceRecoveryPage>("get_workspace_recovery", { request }),
     getWorkspaceRecoveryReceipt: (request) => invoke<WorkspaceRecoveryReceiptView>("get_workspace_recovery_receipt", { request }),
     cancelUnstartedWorkspace: (request) => invoke<WorkspaceRecoveryReceiptView>("cancel_unstarted_workspace", { request }),
+    chooseLocalProjectFolder: request => invoke<LocalProjectFolderSelection | null>("choose_local_project_folder", { request }),
     getProjectCatalog: () => invoke<ProjectCatalogView>("get_project_catalog"),
     openLocalProject: (request) => invoke<ProjectOpenReceipt>("open_local_project", { request }),
     getProjectOpenReceipt: (request) => invoke<ProjectOpenReceipt | null>("get_project_open_receipt", { request }),

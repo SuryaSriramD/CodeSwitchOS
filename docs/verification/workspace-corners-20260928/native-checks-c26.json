@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Installed c26aaabf1ff1 candidate with strict development-signature verification and previous bundle preserved",
+    "status": "passed",
+    "detail": "Installed at /Users/suryasriramduvvuri/Applications/CodeSwitchOS.app. Previous bundle is in the matching release directory as previous-installed.app."
+  },
+  {
+    "name": "Native chat and Settings outer workspace corners",
+    "status": "passed",
+    "detail": "CUA screenshots showed top-right/bottom-right rounding and the outer inset in dark chat and Light/Dark Settings; the sidebar retained its left corners."
+  },
+  {
+    "name": "Native atomic System-Dark to Light to Dark appearance switching",
+    "status": "passed",
+    "detail": "Readable project/model labels, backgrounds, borders and shadows updated together; Appearance selector confirmed Light and then Dark."
+  },
+  {
+    "name": "Native composer footer and dark effort popup",
+    "status": "passed",
+    "detail": "Project and working-copy controls were aligned in the footer. The dark Ultra popup opened and dismissed with Escape, retaining Codex/GPT-6-Astra/Ultra. No prompt was submitted."
+  },
+  {
+    "name": "Native default editor follows Dark appearance",
+    "status": "failed",
+    "detail": "README.md was opened without editing. Monaco stayed white. Extensions confirmed Follow appearance and reported failure loading extension-file://vscode.theme-defaults/extension/themes/dark_modern.json. A packaged-asset correction is required."
+  },
+  {
+    "name": "Final quit/reopen with Dark retained",
+    "status": "blocked",
+    "detail": "The Mac locked during the read-only editor check. No quit/reopen acceptance is claimed for this candidate."
+  }
+]
