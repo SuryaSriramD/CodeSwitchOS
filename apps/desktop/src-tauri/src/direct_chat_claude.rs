@@ -498,6 +498,10 @@ pub fn run_claude_with_settings(
                                                 effect(Effect::Resolved(request))?;
                                             }
                                             if let Some((name, path)) = tool_uses.remove(tool_id) {
+                                                if name == "Bash" {
+                                                    let output = block["content"].as_str().map(str::to_owned).unwrap_or_else(|| block["content"].to_string());
+                                                    effect(Effect::CommandCompleted { command: path.clone(), output: safe(output.as_bytes(), MAX_EVENT_TEXT), exit_code: block.get("exit_code").and_then(Value::as_i64).or_else(|| block.get("exitCode").and_then(Value::as_i64)) })?;
+                                                }
                                                 if block["is_error"] != true
                                                     && ["Edit", "Write"].contains(&name.as_str())
                                                 {
@@ -587,6 +591,7 @@ pub fn run_claude_with_settings(
                                         let path = block["input"]["file_path"]
                                             .as_str()
                                             .or_else(|| block["input"]["path"].as_str())
+                                            .or_else(|| block["input"]["command"].as_str())
                                             .unwrap_or("");
                                         if let Some(tool_id) = block["id"].as_str() {
                                             tool_uses
