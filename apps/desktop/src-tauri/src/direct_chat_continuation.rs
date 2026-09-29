@@ -200,26 +200,47 @@ impl HandoffRecord {
             && self.digest == request.digest
     }
 }
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+/// Availability is native build capability, not persisted user policy or renderer input.
+const FAILOVER_UNAVAILABLE: &str = "Automatic failover is unavailable: this build has no qualified source containment receipt or authorized, spending-admitted read-only verifier.";
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
 pub struct FailoverPolicy {
     pub enabled: bool,
     pub revision: u64,
     pub max_automatic_attempts: u8,
+    pub unavailable_reason: Option<String>,
 }
 impl Default for FailoverPolicy {
     fn default() -> Self {
-        Self {
-            enabled: false,
-            revision: 0,
+        SavedFailoverPolicy::default().status()
+    }
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(super) struct SavedFailoverPolicy {
+    enabled: bool,
+    revision: u64,
+    max_automatic_attempts: u8,
+}
+impl Default for SavedFailoverPolicy {
+    fn default() -> Self {
+        Self { enabled: false, revision: 0, max_automatic_attempts: 1 }
+    }
+}
+impl SavedFailoverPolicy {
+    pub(super) fn status(&self) -> FailoverPolicy {
+        FailoverPolicy {
+            enabled: self.enabled,
+            revision: self.revision,
             max_automatic_attempts: 1,
+            unavailable_reason: Some(FAILOVER_UNAVAILABLE.into()),
         }
     }
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct PolicyRecord {
-    pub policy: FailoverPolicy,
+    pub policy: SavedFailoverPolicy,
     receipts: BTreeMap<String, PolicyReceipt>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -227,7 +248,34 @@ pub(super) struct PolicyRecord {
 struct PolicyReceipt {
     enabled: bool,
     expected_revision: u64,
-    result: FailoverPolicy,
+    result: SavedFailoverPolicy,
+}
+fn apply_policy(record: &mut PolicyRecord, request: &PolicyRequest, unavailable: Option<&str>) -> Result<FailoverPolicy> {
+    if let Some(saved) = record.receipts.get(&request.command_id) {
+        if saved.enabled != request.enabled || saved.expected_revision != request.expected_revision {
+            return Err("Policy command identity names a different request".into());
+        }
+        return Ok(saved.result.status());
+    }
+    if request.enabled {
+        if let Some(reason) = unavailable { return Err(reason.into()); }
+    }
+    if record.policy.revision != request.expected_revision {
+        return Err("The project failover policy changed. Refresh it before saving.".into());
+    }
+    if record.receipts.len() >= MAX_RECEIPTS {
+        return Err("Retained policy command history is full".into());
+    }
+    record.policy = SavedFailoverPolicy {
+        enabled: request.enabled,
+        revision: record.policy.revision.checked_add(1).ok_or("Policy revision exhausted")?,
+        max_automatic_attempts: 1,
+    };
+    let result = record.policy.clone();
+    record.receipts.insert(request.command_id.clone(), PolicyReceipt {
+        enabled: request.enabled, expected_revision: request.expected_revision, result: result.clone(),
+    });
+    Ok(result.status())
 }
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -849,41 +897,15 @@ impl ChatService {
                 {
                     return Err("Policy command identity names a different request".into());
                 }
-                return Ok(saved.result.clone());
+                return Ok(saved.result.status());
             }
         }
         let record = inner
             .journal
             .failover_policies
-            .entry(request.project_id)
-            .or_insert_with(|| PolicyRecord {
-                policy: FailoverPolicy::default(),
-                receipts: BTreeMap::new(),
-            });
-        if record.policy.revision != request.expected_revision {
-            return Err("The project failover policy changed. Refresh it before saving.".into());
-        }
-        if record.receipts.len() >= MAX_RECEIPTS {
-            return Err("Retained policy command history is full".into());
-        }
-        record.policy = FailoverPolicy {
-            enabled: request.enabled,
-            revision: record
-                .policy
-                .revision
-                .checked_add(1)
-                .ok_or("Policy revision exhausted")?,
-            max_automatic_attempts: 1,
-        };
-        let result = record.policy.clone();
-        record.receipts.insert(
-            request.command_id,
-            PolicyReceipt {
-                enabled: request.enabled,
-                expected_revision: request.expected_revision,
-                result: result.clone(),
-            },
-        );
+            .entry(request.project_id.clone())
+            .or_default();
+        let result = apply_policy(record, &request, Some(FAILOVER_UNAVAILABLE))?;
         self.save(&mut inner)?;
         Ok(result)
     }

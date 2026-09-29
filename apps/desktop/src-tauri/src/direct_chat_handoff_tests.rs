@@ -96,3 +96,28 @@ fn legacy_checkpoint_deserializes_without_verified_authority() {
     assert!(checkpoint.handoff_id.is_none());
     assert!(checkpoint.verified_account.is_none());
 }
+
+#[test]
+fn unavailable_policy_refuses_arming_and_preserves_exact_receipts() {
+    let mut record = PolicyRecord::default();
+    let enable = PolicyRequest { project_id: Uuid::new_v4().to_string(), command_id: Uuid::new_v4().to_string(), enabled: true, expected_revision: 0 };
+    assert!(apply_policy(&mut record, &enable, Some(FAILOVER_UNAVAILABLE)).is_err());
+    assert_eq!(record.policy.revision, 0);
+    assert!(record.receipts.is_empty());
+    // Pure transition fixture represents a formerly qualified build's retained receipt.
+    let accepted = apply_policy(&mut record, &enable, None).unwrap();
+    let disable = PolicyRequest { command_id: Uuid::new_v4().to_string(), enabled: false, expected_revision: 1, ..enable.clone() };
+    assert!(!apply_policy(&mut record, &disable, Some(FAILOVER_UNAVAILABLE)).unwrap().enabled);
+    let retry = apply_policy(&mut record, &enable, Some(FAILOVER_UNAVAILABLE)).unwrap();
+    assert_eq!(retry.revision, accepted.revision);
+    assert!(retry.enabled);
+    assert!(retry.unavailable_reason.is_some());
+    assert_eq!(record.policy.revision, 2);
+    let conflict = PolicyRequest { enabled: false, ..enable.clone() };
+    assert!(apply_policy(&mut record, &conflict, None).is_err());
+    let stale = PolicyRequest { command_id: Uuid::new_v4().to_string(), ..disable };
+    assert!(apply_policy(&mut record, &stale, Some(FAILOVER_UNAVAILABLE)).is_err());
+    let stored = serde_json::to_value(&record).unwrap();
+    assert!(stored["policy"].get("unavailableReason").is_none());
+    assert!(serde_json::to_value(record.policy.status()).unwrap()["unavailableReason"].is_string());
+}

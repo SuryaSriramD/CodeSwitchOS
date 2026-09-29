@@ -1753,7 +1753,7 @@ fn snapshot(inner: &Inner, request: &StatusRequest) -> Result<Status> {
             .journal
             .failover_policies
             .get(&request.project_id)
-            .map(|record| record.policy.clone())
+            .map(|record| record.policy.status())
             .unwrap_or_default(),
     );
     status.conversation = if let Some(command_id) = &request.command_id {
