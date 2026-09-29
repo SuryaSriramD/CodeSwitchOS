@@ -1,8 +1,8 @@
 //! Application-owned workspace snapshots and encrypted APFS volume lifecycle.
 //! These primitives do not qualify native-agent containment or authorize execution.
 
-mod helper;
 pub mod agent_copy;
+mod helper;
 mod project_diff;
 pub mod source_control;
 pub use project_diff::{

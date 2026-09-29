@@ -15,13 +15,13 @@ mod types;
 pub use types::*;
 #[path = "skills_bundle.rs"]
 mod bundle;
+#[path = "skills_conversation.rs"]
+mod conversation;
 #[cfg(unix)]
 #[path = "skills_directory.rs"]
 mod directory;
 #[path = "skills_inspection.rs"]
 mod inspection;
-#[path = "skills_conversation.rs"]
-mod conversation;
 pub use conversation::ConversationSkill;
 #[path = "skills_ledger.rs"]
 mod ledger;

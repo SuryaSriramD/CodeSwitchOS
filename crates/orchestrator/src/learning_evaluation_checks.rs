@@ -41,7 +41,9 @@ impl CoordinatorService {
         let captured = (|| {
             self.verify_managed_root(output.source_root())?;
             if output.source_root() != writer.root_path {
-                return Err(invalid("Captured output belongs to a different evaluation copy."));
+                return Err(invalid(
+                    "Captured output belongs to a different evaluation copy.",
+                ));
             }
             if !output.verify_source().map_err(fail)?.is_clean() {
                 return Err(invalid("Evaluation output changed after capture."));

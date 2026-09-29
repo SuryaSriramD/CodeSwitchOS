@@ -75,37 +75,87 @@ pub struct RestoredFileResponse {
     binary: bool,
 }
 fn inspected_id(request: &RestoredReadRequest) -> Result<Uuid, String> {
-    let held = REQUESTS.lock().map_err(|_| "Recovery inspection unavailable")?;
-    let (original, status) = held.get(&request.request_id).ok_or("Inspect a restored generation first")?;
-    if original.session_id != request.session_id || original.operation != RecoveryOperation::InspectRestored || status.phase != "succeeded" {
+    let held = REQUESTS
+        .lock()
+        .map_err(|_| "Recovery inspection unavailable")?;
+    let (original, status) = held
+        .get(&request.request_id)
+        .ok_or("Inspect a restored generation first")?;
+    if original.session_id != request.session_id
+        || original.operation != RecoveryOperation::InspectRestored
+        || status.phase != "succeeded"
+    {
         return Err("This request has no completed restored-data inspection".into());
     }
-    let generation = status.inspection.as_ref().ok_or("Inspect a restored generation first")?;
-    if !generation.root_mappings.iter().any(|mapping| mapping.kind == request.kind) {
+    let generation = status
+        .inspection
+        .as_ref()
+        .ok_or("Inspect a restored generation first")?;
+    if !generation
+        .root_mappings
+        .iter()
+        .any(|mapping| mapping.kind == request.kind)
+    {
         return Err("This managed folder is absent from the inspected generation".into());
     }
     Ok(generation.id)
 }
 #[tauri::command]
-pub async fn list_restored_directory(app: tauri::AppHandle, state: State<'_, DesktopState>, request: RestoredReadRequest) -> Result<RestoredPageResponse, String> {
+pub async fn list_restored_directory(
+    app: tauri::AppHandle,
+    state: State<'_, DesktopState>,
+    request: RestoredReadRequest,
+) -> Result<RestoredPageResponse, String> {
     require(&state, request.session_id)?;
     let id = inspected_id(&request)?;
-    let guard = state.startup.acquire_maintenance_operation(request.session_id)?;
-    let root = app.path().app_data_dir().map_err(|_| "Application directory unavailable")?;
+    let guard = state
+        .startup
+        .acquire_maintenance_operation(request.session_id)?;
+    let root = app
+        .path()
+        .app_data_dir()
+        .map_err(|_| "Application directory unavailable")?;
     tauri::async_runtime::spawn_blocking(move || {
         let _guard = guard;
         let owner = open_owner(&root)?;
-        let page = owner.list_restored_root_directory(id, request.kind, &request.relative_path, request.cursor.as_ref()).map_err(|_| "The recovered directory changed or could not be authenticated. Refresh the folder.")?;
-        Ok(RestoredPageResponse { session_id: request.session_id, request_id: request.request_id, generation_id: id, page })
-    }).await.map_err(|_| "Recovered directory inspection was interrupted")?
+        let page = owner
+            .list_restored_root_directory(
+                id,
+                request.kind,
+                &request.relative_path,
+                request.cursor.as_ref(),
+            )
+            .map_err(|_| {
+                "The recovered directory changed or could not be authenticated. Refresh the folder."
+            })?;
+        Ok(RestoredPageResponse {
+            session_id: request.session_id,
+            request_id: request.request_id,
+            generation_id: id,
+            page,
+        })
+    })
+    .await
+    .map_err(|_| "Recovered directory inspection was interrupted")?
 }
 #[tauri::command]
-pub async fn read_restored_file(app: tauri::AppHandle, state: State<'_, DesktopState>, request: RestoredReadRequest) -> Result<RestoredFileResponse, String> {
+pub async fn read_restored_file(
+    app: tauri::AppHandle,
+    state: State<'_, DesktopState>,
+    request: RestoredReadRequest,
+) -> Result<RestoredFileResponse, String> {
     require(&state, request.session_id)?;
-    if request.cursor.is_some() { return Err("A file preview does not accept a directory cursor".into()); }
+    if request.cursor.is_some() {
+        return Err("A file preview does not accept a directory cursor".into());
+    }
     let id = inspected_id(&request)?;
-    let guard = state.startup.acquire_maintenance_operation(request.session_id)?;
-    let root = app.path().app_data_dir().map_err(|_| "Application directory unavailable")?;
+    let guard = state
+        .startup
+        .acquire_maintenance_operation(request.session_id)?;
+    let root = app
+        .path()
+        .app_data_dir()
+        .map_err(|_| "Application directory unavailable")?;
     tauri::async_runtime::spawn_blocking(move || {
         let _guard = guard;
         let owner = open_owner(&root)?;
@@ -595,8 +645,12 @@ fn review_restored(
         owner.trash_restored_generation(id,request,&trash,|store|codeswitch_orchestrator::project_activity::storage_retention_is_quiescent(&store).map_err(|_|codeswitch_storage::BackupError::InvalidPackage)).map_err(|_|"This generation was retained because its ownership is unfinished, uncertain, active, or changed. Reconcile the original work before trying again.")?;
         return Ok(Some(format!("Inactive restored generation {id} moved to system Trash. Original and active data remain retained.")));
     }
-    let mut held = REQUESTS.lock().map_err(|_| "Recovery inspection unavailable")?;
-    let (_, status) = held.get_mut(&request).ok_or("Original inspection request unavailable")?;
+    let mut held = REQUESTS
+        .lock()
+        .map_err(|_| "Recovery inspection unavailable")?;
+    let (_, status) = held
+        .get_mut(&request)
+        .ok_or("Original inspection request unavailable")?;
     status.inspection = Some(generation);
     Ok(Some("Restored files verified. Browse the recovered folders below; saved execution remains inactive.".into()))
 }

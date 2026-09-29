@@ -664,38 +664,84 @@ fn metadata_history_and_worktrees_never_request_status_or_hash_dirty_files() {
     )).unwrap();
     fs::set_permissions(&wrapper, fs::Permissions::from_mode(0o700)).unwrap();
     let reader = GitEngine::with_executable(wrapper).unwrap();
-    assert!(reader.history_page(&f.repo, None, 100).unwrap().commits.is_empty());
+    assert!(reader
+        .history_page(&f.repo, None, 100)
+        .unwrap()
+        .commits
+        .is_empty());
     assert_eq!(reader.list_working_copies(&f.repo).unwrap().len(), 1);
-    f.write("tracked.txt", "baseline\n"); f.commit();
+    f.write("tracked.txt", "baseline\n");
+    f.commit();
     let linked = f._temp.path().join("linked");
-    git(&f.root, &["worktree", "add", "-b", "linked", linked.to_str().unwrap()]);
+    git(
+        &f.root,
+        &["worktree", "add", "-b", "linked", linked.to_str().unwrap()],
+    );
     git(&f.root, &["gc", "--prune=now"]);
     // Sparse fixtures exceed full-status inspection limits without allocating
     // or hashing their content. Both copies must remain inspectable.
     for root in [&f.root, &linked] {
-        fs::OpenOptions::new().write(true).create_new(true).open(root.join("large-untracked.bin")).unwrap().set_len(MAX_FILE as u64 + 1).unwrap();
+        fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(root.join("large-untracked.bin"))
+            .unwrap()
+            .set_len(MAX_FILE as u64 + 1)
+            .unwrap();
         fs::write(root.join("tracked.txt"), "dirty content\n").unwrap();
         let repo = reader.open(root).unwrap();
-        assert_eq!(reader.history_page(&repo, None, 100).unwrap().commits.len(), 1);
+        assert_eq!(
+            reader.history_page(&repo, None, 100).unwrap().commits.len(),
+            1
+        );
         assert_eq!(reader.list_working_copies(&repo).unwrap().len(), 2);
     }
-    assert!(matches!(f.engine.status(&f.repo), Err(ScmError::OutputLimit)));
-    assert!(matches!(reader.status(&f.repo), Err(ScmError::GitFailed(message)) if message.contains("full status forbidden")));
+    assert!(matches!(
+        f.engine.status(&f.repo),
+        Err(ScmError::OutputLimit)
+    ));
+    assert!(
+        matches!(reader.status(&f.repo), Err(ScmError::GitFailed(message)) if message.contains("full status forbidden"))
+    );
 }
 
 #[test]
 fn metadata_history_keeps_detached_shallow_and_unborn_ref_history() {
     let f = Fixture::new();
-    f.write("file.txt", "first\n"); f.commit();
-    f.write("file.txt", "second\n"); f.commit();
+    f.write("file.txt", "first\n");
+    f.commit();
+    f.write("file.txt", "second\n");
+    f.commit();
     let clone = f._temp.path().join("shallow");
-    git(f._temp.path(), &["clone", "--depth=1", &format!("file://{}", f.root.display()), clone.to_str().unwrap()]);
+    git(
+        f._temp.path(),
+        &[
+            "clone",
+            "--depth=1",
+            &format!("file://{}", f.root.display()),
+            clone.to_str().unwrap(),
+        ],
+    );
     git(&clone, &["checkout", "--detach"]);
     let repo = f.engine.open(&clone).unwrap();
-    assert_eq!(f.engine.history_page(&repo, None, 100).unwrap().commits.len(), 1);
+    assert_eq!(
+        f.engine
+            .history_page(&repo, None, 100)
+            .unwrap()
+            .commits
+            .len(),
+        1
+    );
     // An unborn checkout can still inspect commits retained by other refs.
     git(&f.root, &["checkout", "--orphan", "new-branch"]);
-    assert_eq!(f.engine.history_page(&f.repo, None, 100).unwrap().commits.len(), 2);
+    assert_eq!(
+        f.engine
+            .history_page(&f.repo, None, 100)
+            .unwrap()
+            .commits
+            .len(),
+        2
+    );
 }
 
 #[test]

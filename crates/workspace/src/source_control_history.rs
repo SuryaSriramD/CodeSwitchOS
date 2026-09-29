@@ -74,9 +74,16 @@ impl GitEngine {
             return Err(ScmError::OutputLimit);
         }
         let has_head = match head.code {
-            Some(0) => { oid(line(&head.stdout)?.as_str())?; true }
+            Some(0) => {
+                oid(line(&head.stdout)?.as_str())?;
+                true
+            }
             Some(1) if head.stdout.is_empty() => false,
-            _ => return Err(ScmError::GitFailed(String::from_utf8_lossy(&head.stderr).into_owned())),
+            _ => {
+                return Err(ScmError::GitFailed(
+                    String::from_utf8_lossy(&head.stderr).into_owned(),
+                ))
+            }
         };
         let mut digest = Sha256::new();
         digest_part(&mut digest, &refs);
@@ -100,15 +107,17 @@ impl GitEngine {
         let skip = format!("--skip={offset}");
         let count = format!("-n{}", limit + 1);
         let mut args = vec![
-                "log",
-                "--all",
-                "--topo-order",
-                "-z",
-                "--format=%H%x00%P%x00%an%x00%aI%x00%s%x00%D",
-                &skip,
-                &count,
+            "log",
+            "--all",
+            "--topo-order",
+            "-z",
+            "--format=%H%x00%P%x00%an%x00%aI%x00%s%x00%D",
+            &skip,
+            &count,
         ];
-        if has_head { args.push("HEAD"); }
+        if has_head {
+            args.push("HEAD");
+        }
         args.push("--");
         let data = self.read(repo.root(), &args)?;
         let mut fields = data.split(|b| *b == 0).collect::<Vec<_>>();

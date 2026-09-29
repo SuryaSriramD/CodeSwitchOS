@@ -134,19 +134,39 @@ fn reserve(
 #[test]
 fn metadata_catalogue_ignores_dirty_content_but_retains_agent_ownership_and_scope() {
     let f = Fixture::new();
-    std::fs::File::create(f.root.join("large-untracked.bin")).unwrap().set_len(65 * 1024 * 1024).unwrap();
-    assert!(f.service.source_control_status(&f.session, &f.scope).is_err());
-    let copies = f.service.source_control_working_copies(&f.session, &f.scope).unwrap();
+    std::fs::File::create(f.root.join("large-untracked.bin"))
+        .unwrap()
+        .set_len(65 * 1024 * 1024)
+        .unwrap();
+    assert!(f
+        .service
+        .source_control_status(&f.session, &f.scope)
+        .is_err());
+    let copies = f
+        .service
+        .source_control_working_copies(&f.session, &f.scope)
+        .unwrap();
     assert_eq!(copies.len(), 1);
     assert!(copies[0].writable);
     assert_eq!(copies[0].working_copy_id.as_deref(), Some("original"));
     reserve(&f.service.store, &f.session, &f.root).unwrap();
-    let owned = f.service.source_control_working_copies(&f.session, &f.scope).unwrap();
+    let owned = f
+        .service
+        .source_control_working_copies(&f.session, &f.scope)
+        .unwrap();
     assert_eq!(owned.len(), 1);
     assert!(!owned[0].writable);
-    assert!(owned[0].blocked_reason.as_deref().unwrap().contains("owns this copy"));
-    let mut stale = f.scope.clone(); stale.expected_project_revision += 1;
-    assert!(f.service.source_control_working_copies(&f.session, &stale).is_err());
+    assert!(owned[0]
+        .blocked_reason
+        .as_deref()
+        .unwrap()
+        .contains("owns this copy"));
+    let mut stale = f.scope.clone();
+    stale.expected_project_revision += 1;
+    assert!(f
+        .service
+        .source_control_working_copies(&f.session, &stale)
+        .is_err());
 }
 
 #[test]

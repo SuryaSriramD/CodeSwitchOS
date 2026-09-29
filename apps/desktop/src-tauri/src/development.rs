@@ -38,18 +38,42 @@ struct Backend {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct ConcurrencyRequest { limit: usize }
-
-#[tauri::command]
-pub async fn get_project_activity(state: State<'_, DesktopState>, request: GraphRequest) -> Result<codeswitch_orchestrator::project_activity::ProjectActivityView, String> {
-    let runtime=state.startup.runtime()?;
-    tauri::async_runtime::spawn_blocking(move || {let owner=backend(&runtime)?;owner.service.project_activity(&owner.session,request.project_id).map_err(|e|e.to_string())}).await.map_err(|_|"Project activity could not be read".to_string())?
+pub struct ConcurrencyRequest {
+    limit: usize,
 }
 
 #[tauri::command]
-pub async fn set_project_concurrency(state: State<'_, DesktopState>, request: ConcurrencyRequest) -> Result<(), String> {
-    let runtime=state.startup.runtime()?;
-    tauri::async_runtime::spawn_blocking(move || {let owner=backend(&runtime)?;owner.service.set_project_concurrency_limit(&owner.session,request.limit).map_err(|e|e.to_string())}).await.map_err(|_|"Concurrency preference could not be saved".to_string())?
+pub async fn get_project_activity(
+    state: State<'_, DesktopState>,
+    request: GraphRequest,
+) -> Result<codeswitch_orchestrator::project_activity::ProjectActivityView, String> {
+    let runtime = state.startup.runtime()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let owner = backend(&runtime)?;
+        owner
+            .service
+            .project_activity(&owner.session, request.project_id)
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|_| "Project activity could not be read".to_string())?
+}
+
+#[tauri::command]
+pub async fn set_project_concurrency(
+    state: State<'_, DesktopState>,
+    request: ConcurrencyRequest,
+) -> Result<(), String> {
+    let runtime = state.startup.runtime()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let owner = backend(&runtime)?;
+        owner
+            .service
+            .set_project_concurrency_limit(&owner.session, request.limit)
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|_| "Concurrency preference could not be saved".to_string())?
 }
 
 fn backend(runtime: &Arc<Mutex<DesktopRuntime>>) -> Result<Backend, String> {

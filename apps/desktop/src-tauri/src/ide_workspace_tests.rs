@@ -394,7 +394,10 @@ fn git_history_handles_packed_repositories_and_linked_worktrees() {
     }
     let linked_root = f.root.parent().unwrap().join("linked");
     for root in [&f.root, &linked_root] {
-        File::create(root.join("large-untracked.bin")).unwrap().set_len(65 * 1024 * 1024).unwrap();
+        File::create(root.join("large-untracked.bin"))
+            .unwrap()
+            .set_len(65 * 1024 * 1024)
+            .unwrap();
     }
     // Native discovery, binding resolution and the history read must all avoid
     // full status, whose dirty-content limit these sparse fixtures exceed.
@@ -402,12 +405,32 @@ fn git_history_handles_packed_repositories_and_linked_worktrees() {
     assert_eq!(copies.working_copies.len(), 2);
     for copy in copies.working_copies {
         let copy_id = copy.working_copy_id.unwrap();
-        let resolved = f.backend.service.resolve_working_copy(&f.backend.session, f.scope.expected_project_id, &copy_id).unwrap();
-        let scope = Scope { working_copy: Some(resolved.binding), ..f.scope.clone() };
-        let page = bound_history(&f.backend, &GitHistoryRequest { scope: scope.clone(), cursor: None }).unwrap();
+        let resolved = f
+            .backend
+            .service
+            .resolve_working_copy(&f.backend.session, f.scope.expected_project_id, &copy_id)
+            .unwrap();
+        let scope = Scope {
+            working_copy: Some(resolved.binding),
+            ..f.scope.clone()
+        };
+        let page = bound_history(
+            &f.backend,
+            &GitHistoryRequest {
+                scope: scope.clone(),
+                cursor: None,
+            },
+        )
+        .unwrap();
         assert_eq!(page.page.commits.len(), 1);
         assert_eq!(page.working_copy.working_copy_id, copy_id);
-        assert_eq!(bound_worktrees(&f.backend, &scope).unwrap().working_copies.len(), 2);
+        assert_eq!(
+            bound_worktrees(&f.backend, &scope)
+                .unwrap()
+                .working_copies
+                .len(),
+            2
+        );
     }
 }
 
@@ -416,41 +439,95 @@ fn git_history_pages_are_bound_to_repository_state_and_working_copy_generation()
     let f = Fixture::new();
     let repo = git2::Repository::init(&f.root).unwrap();
     let sig = git2::Signature::now("History fixture", "fixture@example.invalid").unwrap();
-    let tree = repo.find_tree(repo.treebuilder(None).unwrap().write().unwrap()).unwrap();
-    let empty = bound_history(&f.backend, &GitHistoryRequest { scope: f.scope.clone(), cursor: None }).unwrap();
+    let tree = repo
+        .find_tree(repo.treebuilder(None).unwrap().write().unwrap())
+        .unwrap();
+    let empty = bound_history(
+        &f.backend,
+        &GitHistoryRequest {
+            scope: f.scope.clone(),
+            cursor: None,
+        },
+    )
+    .unwrap();
     assert!(empty.page.commits.is_empty());
     assert!(empty.page.next_cursor.is_none());
     for number in 0..102 {
-        let parents = repo.head().ok().map(|head| head.peel_to_commit().unwrap()).into_iter().collect::<Vec<_>>();
-        repo.commit(Some("HEAD"), &sig, &sig, &format!("Commit {number}"), &tree, &parents.iter().collect::<Vec<_>>()).unwrap();
+        let parents = repo
+            .head()
+            .ok()
+            .map(|head| head.peel_to_commit().unwrap())
+            .into_iter()
+            .collect::<Vec<_>>();
+        repo.commit(
+            Some("HEAD"),
+            &sig,
+            &sig,
+            &format!("Commit {number}"),
+            &tree,
+            &parents.iter().collect::<Vec<_>>(),
+        )
+        .unwrap();
     }
-    let first = bound_history(&f.backend, &GitHistoryRequest { scope: f.scope.clone(), cursor: None }).unwrap();
+    let first = bound_history(
+        &f.backend,
+        &GitHistoryRequest {
+            scope: f.scope.clone(),
+            cursor: None,
+        },
+    )
+    .unwrap();
     assert_eq!(first.project_id, f.scope.expected_project_id);
     assert_eq!(first.working_copy.working_copy_id, "original");
     assert!(!first.working_copy.root_generation.is_empty());
     assert_eq!(first.page.commits.len(), 100);
     assert_eq!(first.page.commits[0].subject, "Commit 101");
-    assert_eq!(first.page.commits[0].parents, vec![first.page.commits[1].id.clone()]);
+    assert_eq!(
+        first.page.commits[0].parents,
+        vec![first.page.commits[1].id.clone()]
+    );
     let request = GitHistoryRequest {
-        scope: Scope { working_copy: Some(first.working_copy.clone()), ..f.scope.clone() },
+        scope: Scope {
+            working_copy: Some(first.working_copy.clone()),
+            ..f.scope.clone()
+        },
         cursor: first.page.next_cursor.clone(),
     };
     assert_eq!(request.cursor.as_ref().unwrap().offset, 100);
     let second = bound_history(&f.backend, &request).unwrap();
     assert_eq!(second.repository_id, first.repository_id);
     assert_eq!(second.page.refs_token, first.page.refs_token);
-    assert_eq!(second.page.commits.iter().map(|commit| commit.subject.as_str()).collect::<Vec<_>>(), ["Commit 1", "Commit 0"]);
+    assert_eq!(
+        second
+            .page
+            .commits
+            .iter()
+            .map(|commit| commit.subject.as_str())
+            .collect::<Vec<_>>(),
+        ["Commit 1", "Commit 0"]
+    );
     assert!(second.page.next_cursor.is_none());
     let serialized = serde_json::to_value(&first).unwrap();
     assert!(serialized.get("graph").is_none());
     assert_eq!(serialized["commits"].as_array().unwrap().len(), 100);
     let parent = repo.head().unwrap().peel_to_commit().unwrap();
-    repo.commit(Some("HEAD"), &sig, &sig, "New commit", &tree, &[&parent]).unwrap();
-    assert!(bound_history(&f.backend, &request).unwrap_err().contains("changed"));
+    repo.commit(Some("HEAD"), &sig, &sig, "New commit", &tree, &[&parent])
+        .unwrap();
+    assert!(bound_history(&f.backend, &request)
+        .unwrap_err()
+        .contains("changed"));
     let mut wrong_scope = f.scope.clone();
     wrong_scope.working_copy = Some(first.working_copy);
     wrong_scope.working_copy.as_mut().unwrap().root_generation = "replaced-root".into();
-    assert!(bound_history(&f.backend, &GitHistoryRequest { scope: wrong_scope, cursor: None }).unwrap_err().contains("Working copy changed"));
+    assert!(bound_history(
+        &f.backend,
+        &GitHistoryRequest {
+            scope: wrong_scope,
+            cursor: None
+        }
+    )
+    .unwrap_err()
+    .contains("Working copy changed"));
 }
 
 #[test]

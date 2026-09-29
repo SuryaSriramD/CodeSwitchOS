@@ -704,19 +704,25 @@ pub async fn ide_worktrees(
 
 fn bound_worktrees(backend: &Backend, request: &Scope) -> Result<WorktreesView, String> {
     let resolved = backend.resolve(request)?;
-    let working_copies = backend.service.source_control_working_copies(
-        &backend.session,
-        &codeswitch_orchestrator::source_control::ScmScope {
-            expected_project_id: request.expected_project_id,
-            expected_project_revision: request.expected_project_revision,
-            repository_id: "original".into(),
-        },
-    ).map_err(err)?;
+    let working_copies = backend
+        .service
+        .source_control_working_copies(
+            &backend.session,
+            &codeswitch_orchestrator::source_control::ScmScope {
+                expected_project_id: request.expected_project_id,
+                expected_project_revision: request.expected_project_revision,
+                repository_id: "original".into(),
+            },
+        )
+        .map_err(err)?;
     let current = backend.resolve(request)?;
     if current.binding != resolved.binding || current.root != resolved.root {
         return Err("Working copy changed. Refresh working copies before continuing.".into());
     }
-    Ok(WorktreesView { project_id: request.expected_project_id, working_copies })
+    Ok(WorktreesView {
+        project_id: request.expected_project_id,
+        working_copies,
+    })
 }
 
 #[derive(Deserialize)]

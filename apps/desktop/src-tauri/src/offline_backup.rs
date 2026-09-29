@@ -635,7 +635,8 @@ fn execute_work(
         ..Default::default()
     };
     let mut access = OfflineBackupAccess::open_existing_key(root, options, existing_key)
-        .and_then(OfflineBackupAccess::select_active_store).map_err(storage_error)?;
+        .and_then(OfflineBackupAccess::select_active_store)
+        .map_err(storage_error)?;
     let root = canonical_root.as_path();
     let check = || {
         if stop.is_cancelled() || Instant::now() >= deadline {
@@ -794,7 +795,9 @@ pub(crate) async fn start_offline_backup_operation(
 ) -> Result<Status, String> {
     require_session(&state, request.session_id)?;
     let root = super::application_profile::ownership_directory(&app)?;
-    if super::application_profile::name()?.is_some() {return Err("Use the normal application for backup and restore. Verification profiles are isolated.".into());}
+    if super::application_profile::name()?.is_some() {
+        return Err("Use the normal application for backup and restore. Verification profiles are isolated.".into());
+    }
     let original = request.clone();
     state
         .offline_backup

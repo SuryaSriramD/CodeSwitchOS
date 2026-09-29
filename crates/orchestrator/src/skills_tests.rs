@@ -1300,51 +1300,197 @@ fn original_scope_receipt_is_required_after_unrelated_import_and_relabel_rejects
 }
 
 fn approve_conversation(f: &Fixture, reference: &SkillVersionRef) -> SkillScopeRequest {
-    let target = SkillTarget { provider: SkillProvider::Codex, role: SkillRole::Conversation };
-    let report = f.service.skills().inspect(&f.session, &f.scope(), reference, &target).unwrap();
-    let request = SkillScopeRequest { command_id: Uuid::new_v4(), scope: f.scope(), expected_registry_revision: f.rev(), reference: reference.clone(), target, inspection_digest: report.inspection_digest, desired_enabled: true };
-    f.service.skills().change_scope(&f.session, &request).unwrap();
+    let target = SkillTarget {
+        provider: SkillProvider::Codex,
+        role: SkillRole::Conversation,
+    };
+    let report = f
+        .service
+        .skills()
+        .inspect(&f.session, &f.scope(), reference, &target)
+        .unwrap();
+    let request = SkillScopeRequest {
+        command_id: Uuid::new_v4(),
+        scope: f.scope(),
+        expected_registry_revision: f.rev(),
+        reference: reference.clone(),
+        target,
+        inspection_digest: report.inspection_digest,
+        desired_enabled: true,
+    };
+    f.service
+        .skills()
+        .change_scope(&f.session, &request)
+        .unwrap();
     request
 }
 #[test]
 fn conversation_skill_requires_exact_approval_and_preserves_original_project() {
     let f = Fixture::new();
     let (reference, _) = f.import(&package("conversation"));
-    let writer = f.service.reserve_direct_chat_writer(&f.session, f.project, f.scope().expected_project_revision, Uuid::new_v4()).unwrap();
-    assert!(f.service.skills().prepare_conversation_skill(&f.session, &writer, &reference, SkillProvider::Codex, &f.blobs).is_err());
+    let writer = f
+        .service
+        .reserve_direct_chat_writer(
+            &f.session,
+            f.project,
+            f.scope().expected_project_revision,
+            Uuid::new_v4(),
+        )
+        .unwrap();
+    assert!(f
+        .service
+        .skills()
+        .prepare_conversation_skill(
+            &f.session,
+            &writer,
+            &reference,
+            SkillProvider::Codex,
+            &f.blobs
+        )
+        .is_err());
     let approval = approve_conversation(&f, &reference);
-    let prepared = f.service.skills().prepare_conversation_skill(&f.session, &writer, &reference, SkillProvider::Codex, &f.blobs).unwrap();
+    let prepared = f
+        .service
+        .skills()
+        .prepare_conversation_skill(
+            &f.session,
+            &writer,
+            &reference,
+            SkillProvider::Codex,
+            &f.blobs,
+        )
+        .unwrap();
     assert!(prepared.instruction_text.contains("Review the project."));
-    assert_eq!(prepared.instruction_sha256, sha(prepared.instruction_text.as_bytes()));
+    assert_eq!(
+        prepared.instruction_sha256,
+        sha(prepared.instruction_text.as_bytes())
+    );
     assert_eq!(prepared.scope_command_id, approval.command_id);
-    assert!(f.service.skills().prepare_conversation_skill(&f.session, &writer, &reference, SkillProvider::Claude, &f.blobs).is_err());
-    let disable = SkillScopeRequest { command_id: Uuid::new_v4(), expected_registry_revision: f.rev(), desired_enabled: false, ..approval };
-    f.service.skills().change_scope(&f.session, &disable).unwrap();
-    assert!(f.service.skills().prepare_conversation_skill(&f.session, &writer, &reference, SkillProvider::Codex, &f.blobs).is_err());
+    assert!(f
+        .service
+        .skills()
+        .prepare_conversation_skill(
+            &f.session,
+            &writer,
+            &reference,
+            SkillProvider::Claude,
+            &f.blobs
+        )
+        .is_err());
+    let disable = SkillScopeRequest {
+        command_id: Uuid::new_v4(),
+        expected_registry_revision: f.rev(),
+        desired_enabled: false,
+        ..approval
+    };
+    f.service
+        .skills()
+        .change_scope(&f.session, &disable)
+        .unwrap();
+    assert!(f
+        .service
+        .skills()
+        .prepare_conversation_skill(
+            &f.session,
+            &writer,
+            &reference,
+            SkillProvider::Codex,
+            &f.blobs
+        )
+        .is_err());
     approve_conversation(&f, &reference);
     f.register("other-project");
-    let prepared = f.service.skills().prepare_conversation_skill(&f.session, &writer, &reference, SkillProvider::Codex, &f.blobs).unwrap();
+    let prepared = f
+        .service
+        .skills()
+        .prepare_conversation_skill(
+            &f.session,
+            &writer,
+            &reference,
+            SkillProvider::Codex,
+            &f.blobs,
+        )
+        .unwrap();
     assert_eq!(prepared.project_id, f.project);
-    f.service.finish_direct_chat_writer(&f.session, &writer, true).unwrap();
-    assert!(f.service.skills().prepare_conversation_skill(&f.session, &writer, &reference, SkillProvider::Codex, &f.blobs).is_err());
+    f.service
+        .finish_direct_chat_writer(&f.session, &writer, true)
+        .unwrap();
+    assert!(f
+        .service
+        .skills()
+        .prepare_conversation_skill(
+            &f.session,
+            &writer,
+            &reference,
+            SkillProvider::Codex,
+            &f.blobs
+        )
+        .is_err());
 }
 #[test]
 fn conversation_skill_dependencies_require_individual_approval_and_scripts_reject() {
     let f = Fixture::new();
     let (dependency, _) = f.import(&package("dependency"));
     let mut b = package("dependent");
-    b.sidecar.dependencies.push(SkillDependency::Skill { reference: dependency.clone() });
+    b.sidecar.dependencies.push(SkillDependency::Skill {
+        reference: dependency.clone(),
+    });
     let (reference, _) = f.import(&b);
     approve_conversation(&f, &reference);
-    let writer = f.service.reserve_direct_chat_writer(&f.session, f.project, f.scope().expected_project_revision, Uuid::new_v4()).unwrap();
-    assert!(f.service.skills().prepare_conversation_skill(&f.session, &writer, &reference, SkillProvider::Codex, &f.blobs).is_err());
+    let writer = f
+        .service
+        .reserve_direct_chat_writer(
+            &f.session,
+            f.project,
+            f.scope().expected_project_revision,
+            Uuid::new_v4(),
+        )
+        .unwrap();
+    assert!(f
+        .service
+        .skills()
+        .prepare_conversation_skill(
+            &f.session,
+            &writer,
+            &reference,
+            SkillProvider::Codex,
+            &f.blobs
+        )
+        .is_err());
     approve_conversation(&f, &dependency);
-    let resolved = f.service.skills().prepare_conversation_skill(&f.session, &writer, &reference, SkillProvider::Codex, &f.blobs).unwrap();
+    let resolved = f
+        .service
+        .skills()
+        .prepare_conversation_skill(
+            &f.session,
+            &writer,
+            &reference,
+            SkillProvider::Codex,
+            &f.blobs,
+        )
+        .unwrap();
     assert_eq!(resolved.dependency_versions, vec![dependency]);
     let mut scripted = package("scripts");
-    scripted.files.push(file("scripts/check.sh", SkillFileClass::Script, 0o755, b"exit 0\n"));
+    scripted.files.push(file(
+        "scripts/check.sh",
+        SkillFileClass::Script,
+        0o755,
+        b"exit 0\n",
+    ));
     let (reference, _) = f.import(&scripted);
     approve_conversation(&f, &reference);
-    assert!(f.service.skills().prepare_conversation_skill(&f.session, &writer, &reference, SkillProvider::Codex, &f.blobs).is_err());
-    f.service.finish_direct_chat_writer(&f.session, &writer, true).unwrap();
+    assert!(f
+        .service
+        .skills()
+        .prepare_conversation_skill(
+            &f.session,
+            &writer,
+            &reference,
+            SkillProvider::Codex,
+            &f.blobs
+        )
+        .is_err());
+    f.service
+        .finish_direct_chat_writer(&f.session, &writer, true)
+        .unwrap();
 }

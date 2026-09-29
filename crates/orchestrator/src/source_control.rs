@@ -293,7 +293,8 @@ impl CoordinatorService {
             });
         }
         let engine = GitEngine::discover().map_err(git_error)?;
-        let (repository, copies) = catalog::resolve(self, session, &engine, &project, &request.scope)?;
+        let (repository, copies) =
+            catalog::resolve(self, session, &engine, &project, &request.scope)?;
         if copies
             .iter()
             .any(|copy| copy.id == repository.id() && copy.blocked_reason.is_some())
