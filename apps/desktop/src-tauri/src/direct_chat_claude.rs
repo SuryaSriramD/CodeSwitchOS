@@ -875,7 +875,7 @@ mod tests {
     }
     const CLI: &str = r#"
 import sys,json,pathlib,subprocess,select
-if '--version' in sys.argv: print('2.1.278 (Claude Code)');sys.exit(0)
+if '--version' in sys.argv: print('2.1.283 (Claude Code)');sys.exit(0)
 if 'auth' in sys.argv:
  print(json.dumps({'loggedIn':True,'authMethod':'claude.ai','apiProvider':'firstParty','email':'fixture@example.test'}));sys.exit(0)
 pathlib.Path('launch-args.json').write_text(json.dumps(sys.argv))

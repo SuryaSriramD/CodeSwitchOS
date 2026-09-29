@@ -37,7 +37,7 @@ impl ChatProvider {
     pub fn version(self) -> &'static str {
         match self {
             Self::Codex => "0.153.4",
-            Self::Claude => "2.1.278",
+            Self::Claude => "2.1.283",
         }
     }
     pub fn program(self, tools: &Tools) -> Option<PathBuf> {
