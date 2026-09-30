@@ -1,0 +1,189 @@
+use super::*;
+use serde_json::json;
+
+const KEY: [u8; 32] = [87; 32];
+
+fn legacy_store(path: &Path) -> Store {
+    let store = Store::open(path, &KEY).unwrap();
+    store
+        .commit(
+            "direct-chat",
+            0,
+            "saved-conversation",
+            &json!({"conversation":"retained", "nativeSessionId":"historical-only"}),
+            &[NewEvent::new(
+                "project",
+                "check",
+                json!({"output":"cobalt passed"}),
+            )],
+        )
+        .unwrap();
+    store
+        .lock()
+        .unwrap()
+        .execute_batch("DROP TABLE storage_format_versions; PRAGMA user_version = 3;")
+        .unwrap();
+    store
+}
+
+#[test]
+fn v3_migration_preserves_receipts_search_and_blobs_and_reopens_idempotently() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("history.db");
+    let old = legacy_store(&path);
+    let receipt = old
+        .load_command_evidence("direct-chat", "saved-conversation")
+        .unwrap();
+    let blobs = BlobStore::open(dir.path().join("blobs"), &KEY).unwrap();
+    let reference = blobs.put(b"immutable checkpoint evidence").unwrap();
+    let before_blob = fs::read(
+        dir.path()
+            .join("blobs")
+            .join(format!("{}.blob", reference.hash)),
+    )
+    .unwrap();
+    drop(old);
+    for _ in 0..2 {
+        let current = Store::open(&path, &KEY).unwrap();
+        assert_eq!(
+            current
+                .lock()
+                .unwrap()
+                .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
+                .unwrap(),
+            4
+        );
+        assert_eq!(
+            current
+                .load_command_evidence("direct-chat", "saved-conversation")
+                .unwrap(),
+            receipt
+        );
+        assert_eq!(
+            current
+                .search_kind("project", "check", "cobalt", 10)
+                .unwrap()
+                .len(),
+            1
+        );
+        assert_eq!(
+            blobs.get(&reference).unwrap(),
+            b"immutable checkpoint evidence"
+        );
+        assert_eq!(
+            fs::read(
+                dir.path()
+                    .join("blobs")
+                    .join(format!("{}.blob", reference.hash))
+            )
+            .unwrap(),
+            before_blob
+        );
+    }
+}
+
+#[test]
+fn v3_backup_is_unchanged_and_only_restored_destination_gets_v4() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("old.db");
+    let old = legacy_store(&path);
+    let receipt = old
+        .load_command_evidence("direct-chat", "saved-conversation")
+        .unwrap();
+    let backup = dir.path().join("before-upgrade.backup");
+    old.backup_to(&backup).unwrap();
+    drop(old);
+    let before = Sha256::digest(fs::read(&backup).unwrap());
+    let restored = Store::restore_from(&backup, dir.path().join("restored.db"), &KEY).unwrap();
+    assert_eq!(
+        restored
+            .load_command_evidence("direct-chat", "saved-conversation")
+            .unwrap(),
+        receipt
+    );
+    assert_eq!(
+        restored
+            .lock()
+            .unwrap()
+            .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
+            .unwrap(),
+        4
+    );
+    assert_eq!(Sha256::digest(fs::read(&backup).unwrap()), before);
+    assert_eq!(
+        open_keyed(&backup, &KEY, true)
+            .unwrap()
+            .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
+            .unwrap(),
+        3
+    );
+}
+
+#[test]
+fn damaged_format_marker_refuses_open_and_restore_without_creating_destination() {
+    let dir = tempfile::tempdir().unwrap();
+    for version in [None, Some(1), Some(3)] {
+        let path = dir.path().join(format!("bad-{version:?}.db"));
+        let store = Store::open(&path, &KEY).unwrap();
+        if let Some(version) = version {
+            store
+                .lock()
+                .unwrap()
+                .execute("UPDATE storage_format_versions SET version = ?1", [version])
+                .unwrap();
+        } else {
+            store
+                .lock()
+                .unwrap()
+                .execute("DELETE FROM storage_format_versions", [])
+                .unwrap();
+        }
+        drop(store);
+        assert!(matches!(
+            Store::open(&path, &KEY),
+            Err(Error::IntegrityFailed)
+        ));
+        let target = dir.path().join(format!("destination-{version:?}.db"));
+        assert!(Store::restore_from(&path, &target, &KEY).is_err());
+        assert!(!target.exists());
+    }
+}
+
+#[test]
+fn failed_v4_migration_keeps_v3_header_and_conversation_receipts() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("interrupted.db");
+    let store = legacy_store(&path);
+    let receipt = store
+        .load_command_evidence("direct-chat", "saved-conversation")
+        .unwrap();
+    // A conflicting unexpected object makes migration fail inside its transaction.
+    store
+        .lock()
+        .unwrap()
+        .execute(
+            "CREATE VIEW storage_format_versions AS SELECT 0 AS version",
+            [],
+        )
+        .unwrap();
+    drop(store);
+    assert!(Store::open(&path, &KEY).is_err());
+    let connection = open_keyed(&path, &KEY, false).unwrap();
+    assert_eq!(
+        connection
+            .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
+            .unwrap(),
+        3
+    );
+    connection
+        .execute("DROP VIEW storage_format_versions", [])
+        .unwrap();
+    drop(connection);
+    let recovered = Store::open(&path, &KEY).unwrap();
+    assert_eq!(
+        recovered
+            .load_command_evidence("direct-chat", "saved-conversation")
+            .unwrap(),
+        receipt
+    );
+}

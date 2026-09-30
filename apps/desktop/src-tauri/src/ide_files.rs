@@ -39,8 +39,8 @@ pub struct EntryChangeView {
     pub path: String,
     pub destination: Option<String>,
 }
-static RECEIPTS: OnceLock<Mutex<BTreeMap<Uuid, (String, Result<EntryChangeView, String>)>>> =
-    OnceLock::new();
+type EntryReceipt = (String, Result<EntryChangeView, String>);
+static RECEIPTS: OnceLock<Mutex<BTreeMap<Uuid, EntryReceipt>>> = OnceLock::new();
 
 pub(super) fn entry_version(meta: &libc::stat) -> String {
     version(&format!(

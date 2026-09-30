@@ -40,33 +40,33 @@ use serde::Serialize;
 use std::sync::{atomic::AtomicBool, Arc, Mutex};
 use tauri::{Emitter, Manager, State};
 
-mod conversations;
 mod application_profile;
 mod codex_demo;
-mod direct_chat;
-mod ide_workspace;
+mod conversations;
 mod development;
-mod git_workspaces;
-mod editor_recovery;
-mod extensions;
-mod peer_integration;
+mod direct_chat;
 mod editor_lifecycle;
+mod editor_recovery;
 mod experiment_broker;
 mod experiment_controls;
+mod extensions;
+mod git_workspaces;
+mod ide_workspace;
 mod integration_candidates;
+mod learning_evaluation;
 mod learning_hub;
 mod native_export_save;
 mod offline_backup;
 mod offline_recovery;
-mod learning_evaluation;
+mod peer_integration;
 mod project_diff;
-mod source_control;
 mod project_history;
 mod projects;
 mod projects_folder;
 mod provider_history;
 mod signing_setup;
 mod skills_hub;
+mod source_control;
 mod startup;
 mod workspace_recovery;
 use startup::{Startup, StartupStatus};
@@ -989,15 +989,23 @@ fn open_service(
     })?;
     // Hold the base lock before resolving the authenticated active-store pointer.
     // All detached jobs clone this lock, so recovery cannot swap stores beneath them.
-    let key = application_profile::key(app,may_create_application_key(&directory)?)
+    let key = application_profile::key(app, may_create_application_key(&directory)?)
         .map_err(|error| format!("Encrypted storage could not unlock: {error}"))?;
     let directory = application_profile::resolve_directory(&ownership_directory, &key)?;
     let selected_store_lock = if directory != ownership_directory {
-        let lock = std::fs::OpenOptions::new().create(true).truncate(false).read(true).write(true)
-            .open(directory.join("application.lock")).map_err(|e| e.to_string())?;
-        lock.try_lock_exclusive().map_err(|_| "The selected restored store is in use by another process.")?;
+        let lock = std::fs::OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .read(true)
+            .write(true)
+            .open(directory.join("application.lock"))
+            .map_err(|e| e.to_string())?;
+        lock.try_lock_exclusive()
+            .map_err(|_| "The selected restored store is in use by another process.")?;
         Some(lock)
-    } else { None };
+    } else {
+        None
+    };
     let database = directory.join("projects.db");
     let store = Store::open(&database, &key)
         .map_err(|error| format!("Encrypted storage could not open: {error}"))?;
@@ -1045,7 +1053,12 @@ fn open_service(
 fn may_create_application_key(directory: &std::path::Path) -> Result<bool, String> {
     // Existing encrypted blobs are storage too. A missing database must not
     // permit a replacement key that would strand a surviving capture archive.
-    for name in ["projects.db", "blobs", "active-store.enc", "restored-stores"] {
+    for name in [
+        "projects.db",
+        "blobs",
+        "active-store.enc",
+        "restored-stores",
+    ] {
         match std::fs::symlink_metadata(directory.join(name)) {
             Ok(_) => return Ok(false),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
@@ -1063,11 +1076,18 @@ fn may_create_application_key(directory: &std::path::Path) -> Result<bool, Strin
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut context = tauri::generate_context!();
-    let recovery_launch = application_profile::configure_launch(context.config_mut(), std::env::args())
-        .expect("CodeSwitchOS launch options are invalid");
+    let recovery_launch =
+        application_profile::configure_launch(context.config_mut(), std::env::args())
+            .expect("CodeSwitchOS launch options are invalid");
     // The extension host has its own local-only CSP. Its trusted bootstrap may
     // evaluate pinned browser entries in workers; the application document may not.
-    let main_window = context.config().app.windows.first().cloned().expect("Main window configuration missing");
+    let main_window = context
+        .config()
+        .app
+        .windows
+        .first()
+        .cloned()
+        .expect("Main window configuration missing");
     context.config_mut().app.windows[0].create = false;
     tauri::Builder::default()
         .setup(move |app| {
@@ -1280,6 +1300,9 @@ pub fn run() {
             extensions::choose_local_extension,
             direct_chat::preview_direct_chat_continuation,
             direct_chat::create_direct_chat_continuation,
+            direct_chat::verify_direct_chat_continuation,
+            direct_chat::cancel_direct_chat_continuation,
+            direct_chat::set_direct_chat_failover_policy,
             direct_chat::get_direct_chat_skills,
             peer_integration::run_peer_integration_checks,
             peer_integration::stop_peer_integration_checks,

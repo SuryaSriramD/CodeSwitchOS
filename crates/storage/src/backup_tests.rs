@@ -944,7 +944,7 @@ fn non_utf8_source_or_destination_ancestor_is_rejected_without_lossy_binding() {
 fn legacy_schema_source_is_not_migrated_and_restored_store_migrates_only_on_later_open() {
     let f = Fixture::new();
     let connection = crate::open_keyed(&f.app.join("projects.db"), &KEY, false).unwrap();
-    connection.execute_batch("DROP TABLE data_inventory_references; DROP TABLE data_inventory_records; DROP TABLE data_inventory_commits;").unwrap();
+    connection.execute_batch("DROP TABLE storage_format_versions; DROP TABLE data_inventory_references; DROP TABLE data_inventory_records; DROP TABLE data_inventory_commits;").unwrap();
     connection.pragma_update(None, "user_version", 2).unwrap();
     drop(connection);
     let package = f.package();
@@ -986,7 +986,7 @@ fn legacy_schema_source_is_not_migrated_and_restored_store_migrates_only_on_late
             .unwrap()
             .query_row("PRAGMA user_version", [], |r| r.get::<_, u64>(0))
             .unwrap(),
-        3
+        crate::SCHEMA_VERSION as u64
     );
 }
 #[test]

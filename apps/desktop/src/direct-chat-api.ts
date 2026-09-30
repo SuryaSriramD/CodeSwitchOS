@@ -56,6 +56,7 @@ export interface DirectChatConversation extends DirectChatSummary {
   checkpoint?:{sourceConversationId:string;sourceProvider:ChatProvider;targetProvider:ChatProvider;digest:string;omittedTurns:number}|null;
 }
 export interface DirectChatStatus {
+  failoverPolicy?: FailoverPolicy;
   runtimeAvailable: boolean;
   signedIn: boolean;
   runtimeVersion: string | null;
@@ -66,7 +67,16 @@ export interface DirectChatStatus {
   capabilities?: { fileEditing: boolean; commands: boolean; inlineRequests: boolean; nativeResume: boolean; detail: string | null };
 }
 export interface DirectChatScope { projectId: string; conversationId: string | null; }
-export interface ContinuationPreview { sourceConversationId:string; sourceProvider:ChatProvider; targetProvider:ChatProvider; content:string; digest:string; omittedTurns:number; workingCopyId:string; }
+export interface FailoverPolicy { enabled: boolean; revision: number; maxAutomaticAttempts: 1; unavailableReason?: string | null; }
+export interface ContinuationRequest { projectId: string; conversationId: string; targetProvider: ChatProvider; digest: string; commandId: string; }
+export interface ContinuationPreview {
+  sourceConversationId: string; sourceProvider: ChatProvider; targetProvider: ChatProvider;
+  content: string; digest: string; omittedTurns: number; workingCopyId: string;
+  schemaVersion?: number; handoffId?: string | null;
+  verification?: { state: "required" | "running" | "verified" | "disagreed" | "cancelled" | "unavailable" | "recoveryRequired"; reason: string | null; commandId: string | null };
+  omissions?: string[]; blockedReasons?: string[];
+  activation?: { commandId: string; conversationId: string } | null;
+}
 export interface DirectChatApi {
   claudeLogin?: ClaudeLoginApi;
   status(request: DirectChatScope & { commandId?: string; provider?: ChatProvider }): Promise<DirectChatStatus>;
@@ -76,7 +86,10 @@ export interface DirectChatApi {
   stop(request: { projectId: string; conversationId: string; turnId: string }): Promise<DirectChatStatus>;
   skills?(request:{projectId:string;provider:ChatProvider}):Promise<{reference:SkillVersionRef;unavailableReason:string|null}[]>;
   previewContinuation?(request:{projectId:string;conversationId:string;targetProvider:ChatProvider}):Promise<ContinuationPreview>;
-  createContinuation?(request:{projectId:string;conversationId:string;targetProvider:ChatProvider;digest:string;commandId:string}):Promise<DirectChatStatus>;
+  createContinuation?(request:ContinuationRequest):Promise<DirectChatStatus>;
+  verifyContinuation?(request:ContinuationRequest):Promise<ContinuationPreview>;
+  cancelContinuation?(request:ContinuationRequest):Promise<ContinuationPreview>;
+  setFailoverPolicy?(request:{projectId:string;commandId:string;enabled:boolean;expectedRevision:number}):Promise<FailoverPolicy>;
   reply?(request: { projectId: string; conversationId: string; turnId: string; requestId: string; commandId: string; response: DirectRequestReply }): Promise<DirectChatStatus>;
 }
 
@@ -102,6 +115,9 @@ export function createDirectChatApi(native: boolean): DirectChatApi {
     skills:request=>invoke("get_direct_chat_skills",{request}),
     previewContinuation:request=>invoke<ContinuationPreview>("preview_direct_chat_continuation",{request}),
     createContinuation:request=>invoke<DirectChatStatus>("create_direct_chat_continuation",{request}),
+    verifyContinuation:request=>invoke<ContinuationPreview>("verify_direct_chat_continuation",{request}),
+    cancelContinuation:request=>invoke<ContinuationPreview>("cancel_direct_chat_continuation",{request}),
+    setFailoverPolicy:request=>invoke<FailoverPolicy>("set_direct_chat_failover_policy",{request}),
     reply: request => invoke<DirectChatStatus>("reply_direct_chat_request", { request }),
   };
 }

@@ -298,10 +298,10 @@ fn migration_and_restore_preserve_legacy_receipts_without_inventing_inventory() 
             .unwrap();
         let proof = old.load_command_evidence("old", "legacy").unwrap();
         // The ordinary API still writes the original v2 row/fingerprint bytes.
-        // Drop only empty v3 additions to construct a populated old schema.
+        // Drop later format/inventory additions to construct a populated old schema.
         drop(old);
         let c = open_keyed(&path, &key, false).unwrap();
-        c.execute_batch("DROP TABLE data_inventory_references; DROP TABLE data_inventory_records; DROP TABLE data_inventory_commits;")
+        c.execute_batch("DROP TABLE storage_format_versions; DROP TABLE data_inventory_references; DROP TABLE data_inventory_records; DROP TABLE data_inventory_commits;")
             .unwrap();
         c.pragma_update(None, "user_version", 2).unwrap();
         proof

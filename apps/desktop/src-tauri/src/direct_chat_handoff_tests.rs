@@ -413,6 +413,9 @@ fn retained_native_replies_precede_editor_revalidation() {
             .commands
             .insert(create.command_id.clone(), "create".into());
         record.activated_conversation = Some(destination.clone());
+        let receipt = record.preview().activation.unwrap();
+        assert_eq!(receipt.command_id, create.command_id);
+        assert_eq!(receipt.conversation_id, destination);
     }
     let replay = f
         .service

@@ -4,10 +4,10 @@ use codeswitch_storage::Store;
 use fs2::FileExt;
 use std::{fs, os::unix::fs::PermissionsExt};
 
-#[path = "direct_chat_qualification_tests.rs"]
-mod qualification;
 #[path = "direct_chat_provider_acceptance_tests.rs"]
 mod provider_acceptance;
+#[path = "direct_chat_qualification_tests.rs"]
+mod qualification;
 
 struct Fixture {
     _temp: tempfile::TempDir,
@@ -537,19 +537,30 @@ sys.exit(0 if signed_in else 1)
     assert!(f.status(None, None).signed_in);
     let codex_inspected = f.service.inner.lock().unwrap().inspected[&ChatProvider::Codex];
     let request = || StatusRequest {
-        project_id: f.project.clone(), conversation_id: None, command_id: None,
+        project_id: f.project.clone(),
+        conversation_id: None,
+        command_id: None,
         provider: ChatProvider::Claude,
     };
     assert!(!f.service.status(request()).unwrap().signed_in);
     fs::write(f._temp.path().join("connected"), "fixture sign-in complete").unwrap();
-    assert!(!f.service.status(request()).unwrap().signed_in, "pre-login status is still cached");
+    assert!(
+        !f.service.status(request()).unwrap().signed_in,
+        "pre-login status is still cached"
+    );
     let broker = DirectChatBroker {
         service: Mutex::new(Some(Arc::clone(&f.service))),
         lifecycle: Arc::clone(&f.service.lifecycle),
     };
     broker.invalidate_provider(ChatProvider::Claude).unwrap();
-    assert!(f.service.status(request()).unwrap().signed_in, "login refresh must bypass the 30-second signed-out cache");
-    assert_eq!(f.service.inner.lock().unwrap().inspected[&ChatProvider::Codex], codex_inspected);
+    assert!(
+        f.service.status(request()).unwrap().signed_in,
+        "login refresh must bypass the 30-second signed-out cache"
+    );
+    assert_eq!(
+        f.service.inner.lock().unwrap().inspected[&ChatProvider::Codex],
+        codex_inspected
+    );
 }
 
 #[test]
@@ -742,13 +753,24 @@ fn installed_codex_edits_checks_resumes_after_reopen_and_stops() {
         .iter()
         .any(|e| e.kind == DemoEventKind::Command && e.text.contains("unittest")));
     for marker in ["BUILD_TOOL_OK", "TMP_WRITE_OK"] {
-        assert!(first.turns[0].events.iter().any(|e| e.kind == DemoEventKind::Command
-            && e.text.starts_with("Observed command exit: 0\n") && e.text.contains(marker)),
-            "The real provider command must successfully produce {marker}");
+        assert!(
+            first.turns[0]
+                .events
+                .iter()
+                .any(|e| e.kind == DemoEventKind::Command
+                    && e.text.starts_with("Observed command exit: 0\n")
+                    && e.text.contains(marker)),
+            "The real provider command must successfully produce {marker}"
+        );
     }
-    let compiled = std::process::Command::new(f.root.join("build_probe")).output().unwrap();
+    let compiled = std::process::Command::new(f.root.join("build_probe"))
+        .output()
+        .unwrap();
     assert!(compiled.status.success());
-    assert_eq!(String::from_utf8(compiled.stdout).unwrap().trim(), "BUILD_TOOL_OK");
+    assert_eq!(
+        String::from_utf8(compiled.stdout).unwrap().trim(),
+        "BUILD_TOOL_OK"
+    );
     let native_id = first.native_session.as_ref().unwrap().id.clone();
     let reopened = Arc::new(
         ChatService::open(
@@ -838,12 +860,22 @@ fn proposals_launch_once_and_parent_stop_cancels_only_its_helpers() {
     init_git(&f.root);
     let mut request = f.request("Parent delegate fixture", None);
     request.parallel_enabled = true;
-    request.settings = Some(ModelSettings { model: Some("fixture-model".into()), effort: Some("high".into()) });
+    request.settings = Some(ModelSettings {
+        model: Some("fixture-model".into()),
+        effort: Some("high".into()),
+    });
     let parent = f.service.send(request).unwrap().conversation.unwrap();
     f.until(|| {
-        let current = f.status(Some(parent.id.clone()), None).conversation.unwrap();
-        assert!(current.turns[0].phase.active(), "Proposal fixture ended before its receipts: {:?}; replies: {:?}",
-            current.turns[0].error, fs::read_to_string(f.root.join("proposal-answers.jsonl")));
+        let current = f
+            .status(Some(parent.id.clone()), None)
+            .conversation
+            .unwrap();
+        assert!(
+            current.turns[0].phase.active(),
+            "Proposal fixture ended before its receipts: {:?}; replies: {:?}",
+            current.turns[0].error,
+            fs::read_to_string(f.root.join("proposal-answers.jsonl"))
+        );
         fs::read_to_string(f.root.join("proposal-answers.jsonl"))
             .ok()
             .filter(|s| s.lines().count() == 2)
@@ -875,12 +907,24 @@ fn proposals_launch_once_and_parent_stop_cancels_only_its_helpers() {
         .all(|r| r.working_copy.working_copy_id != "original" && !r.parallel_enabled));
     assert!(helpers.iter().any(|r| !r.depends_on.is_empty()));
     for helper in &helpers {
-        let conversation = f.status(Some(helper.conversation_id.clone()), None).conversation.unwrap();
-        assert_eq!(conversation.turns[0].requested_settings, parent.turns[0].launch_settings);
-        assert_eq!(conversation.turns[0].launch_settings, parent.turns[0].launch_settings);
+        let conversation = f
+            .status(Some(helper.conversation_id.clone()), None)
+            .conversation
+            .unwrap();
+        assert_eq!(
+            conversation.turns[0].requested_settings,
+            parent.turns[0].launch_settings
+        );
+        assert_eq!(
+            conversation.turns[0].launch_settings,
+            parent.turns[0].launch_settings
+        );
     }
     let independent = f.start("An independent task");
-    assert_eq!(independent.turns[0].requested_settings, ModelSettings::default());
+    assert_eq!(
+        independent.turns[0].requested_settings,
+        ModelSettings::default()
+    );
     let independent_root = independent.working_copy_root.as_ref().unwrap();
     f.until(|| independent_root.join("owned-pid").exists().then_some(()));
     f.service
@@ -891,7 +935,12 @@ fn proposals_launch_once_and_parent_stop_cancels_only_its_helpers() {
         })
         .unwrap();
     let stopped = f.wait(&parent.id);
-    assert_eq!(stopped.turns[0].phase, Phase::Stopped, "{:?}", stopped.turns[0].error);
+    assert_eq!(
+        stopped.turns[0].phase,
+        Phase::Stopped,
+        "{:?}",
+        stopped.turns[0].error
+    );
     for helper in helpers {
         assert_eq!(
             f.wait(&helper.conversation_id).turns[0].phase,
@@ -988,8 +1037,9 @@ fn installed_codex_acknowledges_an_automatic_context_boundary() {
 }
 
 #[test]
-fn cross_provider_checkpoint_is_reviewed_scoped_idempotent_and_never_auto_runs() {
+fn cross_provider_checkpoint_retains_review_but_never_promotes_group_cleanup_to_authority() {
     let f = Fixture::new("success");
+    init_git(&f.root);
     let source = f.start("Preserve this product decision");
     let source = f.wait(&source.id);
     let preview = f
@@ -1001,6 +1051,26 @@ fn cross_provider_checkpoint_is_reviewed_scoped_idempotent_and_never_auto_runs()
         })
         .unwrap();
     assert!(preview.content.contains("Preserve this product decision"));
+    assert_eq!(preview.schema_version, 2);
+    assert!(preview.handoff_id.is_some());
+    assert_eq!(
+        preview.verification.state,
+        continuation::VerificationState::Required
+    );
+    assert!(preview
+        .blocked_reasons
+        .iter()
+        .any(|reason| reason.contains("descendant-settlement")));
+    let repeated = f
+        .service
+        .continuation_preview(continuation::PreviewRequest {
+            project_id: f.project.clone(),
+            conversation_id: source.id.clone(),
+            target_provider: ChatProvider::Claude,
+        })
+        .unwrap();
+    assert_eq!(repeated.digest, preview.digest);
+    assert_eq!(repeated.handoff_id, preview.handoff_id);
     let request = continuation::CreateRequest {
         project_id: f.project.clone(),
         conversation_id: source.id.clone(),
@@ -1008,47 +1078,66 @@ fn cross_provider_checkpoint_is_reviewed_scoped_idempotent_and_never_auto_runs()
         digest: preview.digest,
         command_id: Uuid::new_v4().to_string(),
     };
-    let next = f
-        .service
-        .create_continuation(request.clone())
-        .unwrap()
-        .conversation
-        .unwrap();
-    assert_eq!(next.provider, ChatProvider::Claude);
-    assert!(next.native_session.is_none());
-    assert!(next.turns.is_empty());
-    assert_eq!(next.working_copy, source.working_copy);
-    assert_eq!(
-        f.service
+    for _ in 0..2 {
+        assert!(f
+            .service
             .create_continuation(request.clone())
-            .unwrap()
+            .unwrap_err()
+            .contains("verified checkpoint"));
+    }
+    let mut verify = request.clone();
+    verify.command_id = Uuid::new_v4().to_string();
+    assert!(f
+        .service
+        .verify_continuation(verify)
+        .unwrap_err()
+        .contains("settlement"));
+    assert_eq!(
+        f.service.inner.lock().unwrap().journal.conversations.len(),
+        1
+    );
+    assert_eq!(
+        f.status(Some(source.id.clone()), None)
             .conversation
             .unwrap()
+            .native_session
+            .as_ref()
+            .unwrap()
             .id,
-        next.id
+        source.native_session.as_ref().unwrap().id
     );
-    let prompt = prompt_context(Some(&next), "Continue implementation").unwrap();
-    assert!(prompt.contains("reviewed_cross_provider_checkpoint"));
-    assert!(prompt.contains("Preserve this product decision"));
     assert_eq!(
         fs::read_to_string(f.root.join("calls")).unwrap(),
         "x",
-        "checkpoint creation must not invoke a provider"
+        "capturing, re-reading and refusing activation must not invoke a provider"
     );
     let mut changed = request.clone();
     changed.digest = "0".repeat(64);
     assert!(f.service.create_continuation(changed).is_err());
-    let mut stale = request;
-    stale.command_id = Uuid::new_v4().to_string();
+    let mut cancel = request;
+    cancel.command_id = Uuid::new_v4().to_string();
+    let cancelled = f.service.cancel_continuation(cancel.clone()).unwrap();
+    assert_eq!(
+        cancelled.verification.state,
+        continuation::VerificationState::Cancelled
+    );
+    assert_eq!(
+        f.service.cancel_continuation(cancel).unwrap().digest,
+        cancelled.digest
+    );
     f.service
         .send(f.request("A newer product decision", Some(source.id.clone())))
         .unwrap();
     f.wait(&source.id);
-    assert!(f
+    let fresh = f
         .service
-        .create_continuation(stale)
-        .unwrap_err()
-        .contains("changed after review"));
+        .continuation_preview(continuation::PreviewRequest {
+            project_id: f.project.clone(),
+            conversation_id: source.id,
+            target_provider: ChatProvider::Claude,
+        })
+        .unwrap();
+    assert_ne!(fresh.digest, cancelled.digest);
 }
 
 fn import_conversation_skill(f: &Fixture) -> codeswitch_orchestrator::skills::SkillVersionRef {
@@ -1416,12 +1505,12 @@ mod evaluation_admission_tests {
     impl LearningFixture<'_> {
         pub(super) fn stage(&self, previous: Option<LearningCandidateRef>) -> LearningCandidateRef {
             let revision = self.service.snapshot().unwrap().revision;
-            let prepared=self.service.preview_project_history(&self.session,&HistoryPreviewRequest{expected_project_id:self.project,expected_project_revision:revision,format:HistoryInputFormat::Text,file_name:"evidence.txt".into(),content:format!("User observed that an explicit output format made this task easier to verify. This is historical input, not a measured improvement. Evidence {}",Uuid::new_v4())}).unwrap();
+            let prepared=self.service.preview_project_history(self.session,&HistoryPreviewRequest{expected_project_id:self.project,expected_project_revision:revision,format:HistoryInputFormat::Text,file_name:"evidence.txt".into(),content:format!("User observed that an explicit output format made this task easier to verify. This is historical input, not a measured improvement. Evidence {}",Uuid::new_v4())}).unwrap();
             let preview = prepared.view();
             let history = self
                 .service
                 .get_project_history(
-                    &self.session,
+                    self.session,
                     &HistoryListRequest {
                         expected_project_id: self.project,
                         expected_project_revision: revision,
@@ -1433,7 +1522,7 @@ mod evaluation_admission_tests {
                 .unwrap();
             self.service
                 .import_project_history(
-                    &self.session,
+                    self.session,
                     &HistoryImportRequest {
                         command_id: Uuid::new_v4(),
                         expected_project_id: self.project,
@@ -1444,13 +1533,13 @@ mod evaluation_admission_tests {
                         document_ids: vec![preview.documents[0].document_id],
                     },
                     Some(&prepared),
-                    &self.blobs,
+                    self.blobs,
                 )
                 .unwrap();
             let read = self
                 .service
                 .read_project_history(
-                    &self.session,
+                    self.session,
                     &HistoryReadRequest {
                         expected_project_id: self.project,
                         expected_project_revision: revision,
@@ -1459,7 +1548,7 @@ mod evaluation_admission_tests {
                         after: 0,
                         limit: 1,
                     },
-                    &self.blobs,
+                    self.blobs,
                 )
                 .unwrap();
             let scope = LearningScope {
@@ -1489,7 +1578,7 @@ mod evaluation_admission_tests {
             let prepared = self
                 .service
                 .learning()
-                .prepare_user(&self.session, &draft, None, &self.blobs)
+                .prepare_user(self.session, &draft, None, self.blobs)
                 .unwrap();
             let view = prepared.view();
             let request = StageLearningRequest {
@@ -1501,7 +1590,7 @@ mod evaluation_admission_tests {
             };
             self.service
                 .learning()
-                .stage_user(&self.session, &request, Some(&prepared), &self.blobs)
+                .stage_user(self.session, &request, Some(&prepared), self.blobs)
                 .unwrap();
             view.reference
         }
@@ -1511,7 +1600,7 @@ mod evaluation_admission_tests {
                 let catalog = self
                     .service
                     .project_check_catalog(
-                        &self.session,
+                        self.session,
                         &ProjectCheckCatalogRequest {
                             expected_project_id: self.project,
                             expected_project_revision: revision,
@@ -1529,7 +1618,7 @@ mod evaluation_admission_tests {
             let id = Uuid::new_v4();
             self.service
                 .change_project_check_catalog(
-                    &self.session,
+                    self.session,
                     &request(ProjectCheckOperation::Propose {
                         check_id: id,
                         expected_definition_revision: 0,
@@ -1551,7 +1640,7 @@ mod evaluation_admission_tests {
             let catalog = self
                 .service
                 .project_check_catalog(
-                    &self.session,
+                    self.session,
                     &ProjectCheckCatalogRequest {
                         expected_project_id: self.project,
                         expected_project_revision: self.service.snapshot().unwrap().revision,
@@ -1561,7 +1650,7 @@ mod evaluation_admission_tests {
             let check = &catalog.checks[0];
             self.service
                 .change_project_check_catalog(
-                    &self.session,
+                    self.session,
                     &request(ProjectCheckOperation::Approve {
                         check_id: id,
                         definition_revision: check.version.revision,
@@ -1600,9 +1689,9 @@ mod evaluation_admission_tests {
                 )
                 .unwrap()
         };
-        let original_head=fs::read(f.root.join(".git/HEAD")).unwrap();
-        let original_index=fs::read(f.root.join(".git/index")).unwrap();
-        let original_readme=fs::read(f.root.join("README.md")).unwrap();
+        let original_head = fs::read(f.root.join(".git/HEAD")).unwrap();
+        let original_index = fs::read(f.root.join(".git/index")).unwrap();
+        let original_readme = fs::read(f.root.join("README.md")).unwrap();
         let view = prepare();
         native
             .service
@@ -1668,22 +1757,98 @@ mod evaluation_admission_tests {
                 .error
                 .unwrap()
                 .contains("immutable"));
-            let grant=native.service.evaluation_run_grant(&native.session,fixture.project,view.id,arm).unwrap();
-            let session=completed.native_session.as_ref().unwrap();
-            native.service.record_evaluation_provider_evidence(&native.session,&native.blobs,&grant,EvaluationProviderEvidence{runtime:Some(session.runtime_version.clone()),model:session.model.clone(),output:completed.turns[0].events.iter().map(|e|e.text.as_str()).collect::<Vec<_>>().join("\n")}).unwrap();
+            let grant = native
+                .service
+                .evaluation_run_grant(&native.session, fixture.project, view.id, arm)
+                .unwrap();
+            let session = completed.native_session.as_ref().unwrap();
+            native
+                .service
+                .record_evaluation_provider_evidence(
+                    &native.session,
+                    &native.blobs,
+                    &grant,
+                    EvaluationProviderEvidence {
+                        runtime: Some(session.runtime_version.clone()),
+                        model: session.model.clone(),
+                        output: completed.turns[0]
+                            .events
+                            .iter()
+                            .map(|e| e.text.as_str())
+                            .collect::<Vec<_>>()
+                            .join("\n"),
+                    },
+                )
+                .unwrap();
         }
-        for arm in [EvaluationArm::Baseline,EvaluationArm::Candidate]{
-            let owner=native.service.begin_learning_evaluation_checks(&native.session,&native.blobs,fixture.project,view.id,arm,&f._temp.path().join("evaluation-checks")).unwrap();
-            let stop=AtomicBool::new(false);let results=owner.checks.iter().map(|check|crate::peer_integration::run_reviewed_check(check,&owner.root,&stop,||native.service.learning_evaluation_check_preflight(&native.session,&owner,check).map_err(|e|e.to_string()))).collect::<Vec<_>>();
-            assert!(results.iter().all(|r|r.passed&&r.exit_code==Some(0)&&r.output.contains("fixture artifacts verified")),"{}",serde_json::to_string(&results).unwrap());
-            let reviewed=native.service.finish_learning_evaluation_checks(&native.session,&owner,results,true).unwrap();
-            if arm==EvaluationArm::Candidate{assert_eq!(reviewed.phase,"evaluated");}
+        for arm in [EvaluationArm::Baseline, EvaluationArm::Candidate] {
+            let owner = native
+                .service
+                .begin_learning_evaluation_checks(
+                    &native.session,
+                    &native.blobs,
+                    fixture.project,
+                    view.id,
+                    arm,
+                    &f._temp.path().join("evaluation-checks"),
+                )
+                .unwrap();
+            let stop = AtomicBool::new(false);
+            let results = owner
+                .checks
+                .iter()
+                .map(|check| {
+                    crate::peer_integration::run_reviewed_check(check, &owner.root, &stop, || {
+                        native
+                            .service
+                            .learning_evaluation_check_preflight(&native.session, &owner, check)
+                            .map_err(|e| e.to_string())
+                    })
+                })
+                .collect::<Vec<_>>();
+            assert!(
+                results.iter().all(|r| r.passed
+                    && r.exit_code == Some(0)
+                    && r.output.contains("fixture artifacts verified")),
+                "{}",
+                serde_json::to_string(&results).unwrap()
+            );
+            let reviewed = native
+                .service
+                .finish_learning_evaluation_checks(&native.session, &owner, results, true)
+                .unwrap();
+            if arm == EvaluationArm::Candidate {
+                assert_eq!(reviewed.phase, "evaluated");
+            }
         }
-        assert!(native.service.active_learning_context(&native.session,fixture.project).unwrap().is_empty());
-        let selected=native.service.promote_learning_evaluation(&native.session,fixture.project,view.id,&view.review_digest).unwrap();
-        assert!(selected.selected.is_some());assert!(native.service.active_learning_context(&native.session,fixture.project).unwrap().contains("exact expected task output"));
-        let restored=native.service.rollback_learning_evaluation(&native.session,fixture.project,selected.revision).unwrap();assert!(restored.selected.is_none());
-        assert_eq!(fs::read(f.root.join(".git/HEAD")).unwrap(),original_head);assert_eq!(fs::read(f.root.join(".git/index")).unwrap(),original_index);assert_eq!(fs::read(f.root.join("README.md")).unwrap(),original_readme);
+        assert!(native
+            .service
+            .active_learning_context(&native.session, fixture.project)
+            .unwrap()
+            .is_empty());
+        let selected = native
+            .service
+            .promote_learning_evaluation(
+                &native.session,
+                fixture.project,
+                view.id,
+                &view.review_digest,
+            )
+            .unwrap();
+        assert!(selected.selected.is_some());
+        assert!(native
+            .service
+            .active_learning_context(&native.session, fixture.project)
+            .unwrap()
+            .contains("exact expected task output"));
+        let restored = native
+            .service
+            .rollback_learning_evaluation(&native.session, fixture.project, selected.revision)
+            .unwrap();
+        assert!(restored.selected.is_none());
+        assert_eq!(fs::read(f.root.join(".git/HEAD")).unwrap(), original_head);
+        assert_eq!(fs::read(f.root.join(".git/index")).unwrap(), original_index);
+        assert_eq!(fs::read(f.root.join("README.md")).unwrap(), original_readme);
         assert!(!f.root.join("received-prompt.txt").exists());
         let unknown = prepare();
         let grant = native
@@ -1706,24 +1871,53 @@ mod evaluation_admission_tests {
 #[test]
 fn selected_models_efforts_are_retained_sent_and_reset_on_resume() {
     let f = Fixture::new("complete");
-    let selection = ModelSettings { model: Some("fixture-model".into()), effort: Some("high".into()) };
+    let selection = ModelSettings {
+        model: Some("fixture-model".into()),
+        effort: Some("high".into()),
+    };
     let mut request = f.request("Selected model turn", None);
     request.settings = Some(selection.clone());
-    let first = f.service.send(request.clone()).unwrap().conversation.unwrap();
+    let first = f
+        .service
+        .send(request.clone())
+        .unwrap()
+        .conversation
+        .unwrap();
     let first = f.wait(&first.id);
-    assert_eq!(first.turns[0].phase, Phase::Completed, "{:?}", first.turns[0].error);
+    assert_eq!(
+        first.turns[0].phase,
+        Phase::Completed,
+        "{:?}",
+        first.turns[0].error
+    );
     assert_eq!(first.settings, selection);
     assert_eq!(first.turns[0].requested_settings, selection);
     assert_eq!(first.turns[0].launch_settings, selection);
-    assert_eq!(first.turns[0].effective_model.as_deref(), Some("fixture-model"));
+    assert_eq!(
+        first.turns[0].effective_model.as_deref(),
+        Some("fixture-model")
+    );
     assert_eq!(first.turns[0].effective_effort.as_deref(), Some("high"));
-    let args: serde_json::Value = serde_json::from_slice(&fs::read(f.root.join("turn-settings.json")).unwrap()).unwrap();
-    assert_eq!(args["model"], "fixture-model"); assert_eq!(args["effort"], "high");
+    let args: serde_json::Value =
+        serde_json::from_slice(&fs::read(f.root.join("turn-settings.json")).unwrap()).unwrap();
+    assert_eq!(args["model"], "fixture-model");
+    assert_eq!(args["effort"], "high");
     let replay = f.service.send(request.clone()).unwrap();
     assert_eq!(replay.conversation.unwrap().turns.len(), 1);
     request.settings.as_mut().unwrap().effort = Some("low".into());
-    assert!(f.service.send(request).unwrap().error.unwrap().contains("different request"));
-    let second = f.service.send(f.request("Use provider default", Some(first.id.clone()))).unwrap().conversation.unwrap();
+    assert!(f
+        .service
+        .send(request)
+        .unwrap()
+        .error
+        .unwrap()
+        .contains("different request"));
+    let second = f
+        .service
+        .send(f.request("Use provider default", Some(first.id.clone())))
+        .unwrap()
+        .conversation
+        .unwrap();
     let second = f.wait(&second.id);
     assert_eq!(second.turns.len(), 2);
     assert_eq!(second.settings, ModelSettings::default());
@@ -1731,46 +1925,100 @@ fn selected_models_efforts_are_retained_sent_and_reset_on_resume() {
     assert_eq!(turn.launch_settings.effort.as_deref(), Some("low"));
     assert_eq!(turn.requested_settings, ModelSettings::default());
     assert_eq!(turn.effective_effort.as_deref(), Some("low"));
-    let args: serde_json::Value = serde_json::from_slice(&fs::read(f.root.join("turn-settings.json")).unwrap()).unwrap();
+    let args: serde_json::Value =
+        serde_json::from_slice(&fs::read(f.root.join("turn-settings.json")).unwrap()).unwrap();
     assert_eq!(args["effort"], "low");
     assert_eq!(fs::read_to_string(f.root.join("calls")).unwrap(), "xx");
 }
 #[test]
 fn catalogue_does_not_start_providers_and_model_discovery_is_shared_across_projects() {
     let f = Fixture::new("complete");
-    let catalogue = f.service.catalogue(models::CatalogueRequest { conversation_id: None, project_ids: None, query: None, cursor: None, limit: None }).unwrap();
+    let catalogue = f
+        .service
+        .catalogue(models::CatalogueRequest {
+            conversation_id: None,
+            project_ids: None,
+            query: None,
+            cursor: None,
+            limit: None,
+        })
+        .unwrap();
     assert!(catalogue.conversations.is_empty());
     assert!(!f.service.tools.home.join("methods").exists());
-    let get = || f.service.models(models::ModelsRequest { provider:ChatProvider::Codex, refresh:false }).unwrap();
+    let get = || {
+        f.service
+            .models(models::ModelsRequest {
+                provider: ChatProvider::Codex,
+                refresh: false,
+            })
+            .unwrap()
+    };
     assert_eq!(get().models.len(), 1);
     assert_eq!(get().models.len(), 1);
     let methods = fs::read_to_string(f.service.tools.home.join("methods")).unwrap();
     assert_eq!(methods.lines().filter(|m| *m == "model/list").count(), 1);
-    assert!(!methods.contains("thread/start")); assert!(!methods.contains("turn/start"));
+    assert!(!methods.contains("thread/start"));
+    assert!(!methods.contains("turn/start"));
     let mut request = f.request("Unavailable model", None);
-    request.settings = Some(ModelSettings { model: Some("missing".into()), effort: None });
-    assert!(f.service.send(request).unwrap().error.unwrap().contains("no longer available"));
+    request.settings = Some(ModelSettings {
+        model: Some("missing".into()),
+        effort: None,
+    });
+    assert!(f
+        .service
+        .send(request)
+        .unwrap()
+        .error
+        .unwrap()
+        .contains("no longer available"));
     assert!(!f.root.join("calls").exists());
 }
 
 #[test]
 #[ignore = "controlled actual Codex model selection and same-session default-reset qualification"]
 fn installed_selected_model_edit_check_and_default_reset_after_reopen() {
-    assert_eq!(std::env::var("CODESWITCH_VERIFY_LIVE_CODEX").as_deref(), Ok("1"));
+    assert_eq!(
+        std::env::var("CODESWITCH_VERIFY_LIVE_CODEX").as_deref(),
+        Ok("1")
+    );
     let mut f = Fixture::new("unused");
     init_git(&f.root);
     Arc::get_mut(&mut f.service).unwrap().tools = Tools::discover();
     let wait = |service: &Arc<ChatService>, id: &str| {
         let deadline = Instant::now() + Duration::from_secs(120);
         loop {
-            let c = service.snapshot(&StatusRequest { project_id:f.project.clone(), conversation_id:Some(id.into()), command_id:None, provider:ChatProvider::Codex }).unwrap().conversation.unwrap();
-            if !c.turns.last().unwrap().phase.active() && !service.inner.lock().unwrap().active.contains_key(&c.turns.last().unwrap().id) { return c }
-            if Instant::now() >= deadline { service.lifecycle.shutdown(); panic!("Selected-model fixture timed out: {:?}", c.turns.last()) }
+            let c = service
+                .snapshot(&StatusRequest {
+                    project_id: f.project.clone(),
+                    conversation_id: Some(id.into()),
+                    command_id: None,
+                    provider: ChatProvider::Codex,
+                })
+                .unwrap()
+                .conversation
+                .unwrap();
+            if !c.turns.last().unwrap().phase.active()
+                && !service
+                    .inner
+                    .lock()
+                    .unwrap()
+                    .active
+                    .contains_key(&c.turns.last().unwrap().id)
+            {
+                return c;
+            }
+            if Instant::now() >= deadline {
+                service.lifecycle.shutdown();
+                panic!("Selected-model fixture timed out: {:?}", c.turns.last())
+            }
             std::thread::sleep(Duration::from_millis(100));
         }
     };
     let mut request = f.request("In this disposable fixture, write model-selection.txt containing exactly MODEL_SELECTION_OK followed by a newline. Run python3 -c 'from pathlib import Path; assert Path(\"model-selection.txt\").read_text() == \"MODEL_SELECTION_OK\\n\"; print(\"MODEL_CHECK_OK\")'. Report the actual check result. Do not install dependencies, access network, change Git configuration, commit, or delegate.", None);
-    request.settings = Some(ModelSettings { model:Some("gpt-6-astra".into()), effort:Some("low".into()) });
+    request.settings = Some(ModelSettings {
+        model: Some("gpt-6-astra".into()),
+        effort: Some("low".into()),
+    });
     let sent = f.service.send(request.clone()).unwrap();
     assert!(sent.error.is_none(), "{:?}", sent.error);
     let first = wait(&f.service, &sent.conversation.unwrap().id);
@@ -1780,11 +2028,34 @@ fn installed_selected_model_edit_check_and_default_reset_after_reopen() {
     assert_eq!(turn.launch_settings, turn.requested_settings);
     assert_eq!(turn.effective_model.as_deref(), Some("gpt-6-astra"));
     assert_eq!(turn.effective_effort.as_deref(), Some("low"));
-    assert_eq!(fs::read_to_string(f.root.join("model-selection.txt")).unwrap(), "MODEL_SELECTION_OK\n");
-    assert!(turn.events.iter().any(|e| e.kind == DemoEventKind::Command && e.text.starts_with("Observed command exit: 0\n") && e.text.contains("MODEL_CHECK_OK")));
+    assert_eq!(
+        fs::read_to_string(f.root.join("model-selection.txt")).unwrap(),
+        "MODEL_SELECTION_OK\n"
+    );
+    assert!(turn.events.iter().any(|e| e.kind == DemoEventKind::Command
+        && e.text.starts_with("Observed command exit: 0\n")
+        && e.text.contains("MODEL_CHECK_OK")));
     let session = first.native_session.as_ref().unwrap().id.clone();
-    let reopened = Arc::new(ChatService::open(Backend { service:Arc::clone(&f.service.backend.service), session:Arc::clone(&f.service.backend.session), _application_lock:File::open(f._temp.path().join("application.lock")).unwrap(), workspace_root:f._temp.path().join("workspaces"), blobs:Arc::clone(&f.service.backend.blobs) }, Tools::discover(), Arc::default()).unwrap());
-    let followup = reopened.send(f.request("Reply with MODEL_SETTINGS_RESUME_OK. Do not run tools or modify any files.", Some(first.id.clone()))).unwrap();
+    let reopened = Arc::new(
+        ChatService::open(
+            Backend {
+                service: Arc::clone(&f.service.backend.service),
+                session: Arc::clone(&f.service.backend.session),
+                _application_lock: File::open(f._temp.path().join("application.lock")).unwrap(),
+                workspace_root: f._temp.path().join("workspaces"),
+                blobs: Arc::clone(&f.service.backend.blobs),
+            },
+            Tools::discover(),
+            Arc::default(),
+        )
+        .unwrap(),
+    );
+    let followup = reopened
+        .send(f.request(
+            "Reply with MODEL_SETTINGS_RESUME_OK. Do not run tools or modify any files.",
+            Some(first.id.clone()),
+        ))
+        .unwrap();
     assert!(followup.error.is_none(), "{:?}", followup.error);
     let second = wait(&reopened, &first.id);
     let turn = second.turns.last().unwrap();
@@ -1795,40 +2066,73 @@ fn installed_selected_model_edit_check_and_default_reset_after_reopen() {
     assert_eq!(turn.effective_model.as_deref(), Some("gpt-6-astra"));
     assert_eq!(turn.effective_effort.as_deref(), Some("low"));
     assert_eq!(second.native_session.unwrap().id, session);
-    assert!(turn.events.iter().any(|e| e.kind == DemoEventKind::Message && e.text.contains("MODEL_SETTINGS_RESUME_OK")));
+    assert!(turn
+        .events
+        .iter()
+        .any(|e| e.kind == DemoEventKind::Message && e.text.contains("MODEL_SETTINGS_RESUME_OK")));
     println!("Actual Codex model selection: gpt-6-astra/low requested, frozen at admission and observed from runtime; file edit and observed exit-0 MODEL_CHECK_OK. Reopened encrypted broker, resumed same provider session, default reset resolved gpt-6-astra/low and observed; second response confirmed. No normal project catalogue or credentials changed.");
 }
 
 #[test]
 fn exact_catalogue_lookup_finds_old_titles_without_providers_or_other_project_leaks() {
     let f = Fixture::new("unused");
-    let make = |index, project_id:String| Conversation {
-        id:Uuid::new_v4().to_string(), project_id, title:format!("Saved conversation {index}"), updated_at:index,
-        turns:vec![], provider:ChatProvider::Codex, native_session:None, working_copy:None, working_copy_root:None,
-        checkpoint:None, legacy_history:None, settings:ModelSettings::default(),
+    let make = |index, project_id: String| Conversation {
+        id: Uuid::new_v4().to_string(),
+        project_id,
+        title: format!("Saved conversation {index}"),
+        updated_at: index,
+        turns: vec![],
+        provider: ChatProvider::Codex,
+        native_session: None,
+        working_copy: None,
+        working_copy_root: None,
+        checkpoint: None,
+        legacy_history: None,
+        settings: ModelSettings::default(),
     };
     let old = make(0, f.project.clone());
     let foreign = make(999, Uuid::new_v4().to_string());
     {
         let mut inner = f.service.inner.lock().unwrap();
-        inner.journal.conversations = (1..=103).map(|index| make(index, f.project.clone())).collect();
+        inner.journal.conversations = (1..=103)
+            .map(|index| make(index, f.project.clone()))
+            .collect();
         inner.journal.conversations.push(old.clone());
         inner.journal.conversations.push(foreign.clone());
         f.service.save(&mut inner).unwrap();
     }
-    let request = |conversation_id:Option<String>, cursor:Option<String>, limit| models::CatalogueRequest {
-        conversation_id, project_ids:Some(vec![f.project.clone()]), query:None, cursor, limit:Some(limit),
-    };
+    let request =
+        |conversation_id: Option<String>, cursor: Option<String>, limit| models::CatalogueRequest {
+            conversation_id,
+            project_ids: Some(vec![f.project.clone()]),
+            query: None,
+            cursor,
+            limit: Some(limit),
+        };
     let initial = f.service.catalogue(request(None, None, 100)).unwrap();
-    assert_eq!(initial.conversations.len(),100);
+    assert_eq!(initial.conversations.len(), 100);
     assert!(!initial.conversations.iter().any(|c| c.id == old.id));
-    let selected = f.service.catalogue(request(Some(old.id.clone()), None, 1)).unwrap();
-    assert_eq!(selected.conversations.len(),1);
-    assert_eq!(selected.conversations[0].title,old.title);
+    let selected = f
+        .service
+        .catalogue(request(Some(old.id.clone()), None, 1))
+        .unwrap();
+    assert_eq!(selected.conversations.len(), 1);
+    assert_eq!(selected.conversations[0].title, old.title);
     assert!(selected.next_cursor.is_none());
-    assert!(f.service.catalogue(request(Some(foreign.id), None, 1)).unwrap().conversations.is_empty());
-    assert!(f.service.catalogue(request(Some("malformed".into()), None, 1)).is_err());
-    assert!(f.service.catalogue(request(Some(old.id), initial.next_cursor, 100)).is_err());
+    assert!(f
+        .service
+        .catalogue(request(Some(foreign.id), None, 1))
+        .unwrap()
+        .conversations
+        .is_empty());
+    assert!(f
+        .service
+        .catalogue(request(Some("malformed".into()), None, 1))
+        .is_err());
+    assert!(f
+        .service
+        .catalogue(request(Some(old.id), initial.next_cursor, 100))
+        .is_err());
     assert!(!f.service.tools.home.join("methods").exists());
     assert!(!f.root.join("calls").exists());
     assert!(f.service.inner.lock().unwrap().runtime.is_empty());

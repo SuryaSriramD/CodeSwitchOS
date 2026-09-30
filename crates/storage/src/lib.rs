@@ -10,16 +10,17 @@ mod inventory;
 mod keychain;
 mod latest_command;
 mod projection_keys;
-mod redaction;
 mod recovery_key;
-pub use recovery_key::{wrap_recovery_key, unwrap_recovery_key};
+mod redaction;
+pub use recovery_key::{unwrap_recovery_key, wrap_recovery_key};
 
-pub use backup::{active_store_path, ActiveStore, RestoredGeneration, RestoredCopyLocation,
-    inspect_backup, inspect_backup_attempt, restore_backup_to_new, BackupAttempt,
-    BackupDestination, BackupError, BackupLimits, BackupOptions, BackupResult, BackupStop,
-    BackupSummary, InspectedBackup, OfflineBackupAccess, OfflineBackupSource, RestoredBackup,
-    ManagedRootKind, ManagedRootCoverage, RestoredRootMapping, RestoredArtifactLocation,
-    RestoredEntryKind, RestoredDirectoryEntry, RestoredDirectoryCursor, RestoredDirectoryPage,
+pub use backup::{
+    active_store_path, inspect_backup, inspect_backup_attempt, restore_backup_to_new, ActiveStore,
+    BackupAttempt, BackupDestination, BackupError, BackupLimits, BackupOptions, BackupResult,
+    BackupStop, BackupSummary, InspectedBackup, ManagedRootCoverage, ManagedRootKind,
+    OfflineBackupAccess, OfflineBackupSource, RestoredArtifactLocation, RestoredBackup,
+    RestoredCopyLocation, RestoredDirectoryCursor, RestoredDirectoryEntry, RestoredDirectoryPage,
+    RestoredEntryKind, RestoredGeneration, RestoredRootMapping,
 };
 pub use blobs::{BlobRef, BlobStore};
 pub use dispatch_gate::{DispatchGuard, WorkspaceLifecycleGuard};
@@ -29,7 +30,7 @@ pub use inventory::{
     InventoryResourceReference, InventoryResourceSummary, InventoryScan, InventoryScanPhase,
     InventoryScanTotals, ProjectDeletionInventory,
 };
-pub use keychain::{app_key,install_recovered_app_key};
+pub use keychain::{app_key, install_recovered_app_key};
 pub use projection_keys::ProjectionKeyPage;
 pub use redaction::{redact_text, redact_value, screen_bytes};
 
@@ -65,7 +66,7 @@ use uuid::Uuid;
 use zeroize::Zeroizing;
 
 pub type Result<T> = std::result::Result<T, Error>;
-const SCHEMA_VERSION: i64 = 3;
+const SCHEMA_VERSION: i64 = 4;
 const MAX_PAGE_SIZE: usize = 1_000;
 const MAX_COMMIT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_DEPENDENT_PROJECTIONS: usize = 64;
@@ -1074,7 +1075,7 @@ fn migrate(connection: &mut Connection) -> Result<()> {
         });
     }
     if version == SCHEMA_VERSION {
-        return Ok(());
+        return verify_schema(connection);
     }
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     // Re-read inside the write transaction so concurrent first-open attempts cannot race migration.
@@ -1094,7 +1095,11 @@ fn migrate(connection: &mut Connection) -> Result<()> {
     if locked_version < 3 {
         transaction.execute_batch(include_str!("schema_v3.sql"))?;
     }
+    if locked_version < 4 {
+        transaction.execute_batch(include_str!("schema_v4.sql"))?;
+    }
     transaction.pragma_update(None, "user_version", SCHEMA_VERSION)?;
+    verify_schema(&transaction)?;
     transaction.commit()?;
     Ok(())
 }
@@ -1122,6 +1127,18 @@ fn verify_schema(connection: &Connection) -> Result<()> {
         connection.prepare("SELECT record_kind,record_id,origin_command_id,content_hash,ownership_json FROM data_inventory_records LIMIT 0")?;
         connection.prepare("SELECT record_kind,record_id,resource_kind,resource_id,reference_json FROM data_inventory_references LIMIT 0")?;
         connection.prepare("SELECT command_id,base_request_hash,inventory_json,projection_bindings_json FROM data_inventory_commits LIMIT 0")?;
+    }
+    if found >= 4 {
+        let journal_version: Option<i64> = connection
+            .query_row(
+                "SELECT version FROM storage_format_versions WHERE format = 'direct_chat_journal'",
+                [],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if journal_version != Some(2) {
+            return Err(Error::IntegrityFailed);
+        }
     }
     Ok(())
 }
@@ -1222,6 +1239,8 @@ fn private_file(path: &Path) -> Result<()> {
 
 #[cfg(test)]
 mod command_evidence_tests;
+#[cfg(test)]
+mod migration_tests;
 #[cfg(test)]
 mod search_ranking_tests;
 #[cfg(test)]

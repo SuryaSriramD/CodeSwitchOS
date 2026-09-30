@@ -106,6 +106,9 @@
 .dc-options-menu .dc-provider p { margin: 6px 0; }
 .dc-options-menu .dc-provider small { color: var(--ui-subtle, #9298a0); }
 .dc-parallel-choice input { width: 14px; height: 14px; }
+.dc-failover { padding: 8px; border-top: 1px solid var(--ui-border, #dfe5e1); border-bottom: 1px solid var(--ui-border, #dfe5e1); }
+.dc-failover .dc-parallel-choice { display: flex; align-items: center; gap: 8px; }
+.dc-failover small, .dc-failover p { display: block; margin: 7px 0 0; color: var(--ui-muted, #69717b); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .dc-send { display: flex; align-items: center; justify-content: center; border: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--ui-primary, #303137); color: var(--ui-primary-ink, white); flex: none; }
 .dc-send:hover:enabled { opacity: .85; }
 .dc-send:active:enabled { opacity: .72; }

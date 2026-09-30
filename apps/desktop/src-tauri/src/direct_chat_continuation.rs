@@ -99,6 +99,13 @@ pub struct Preview {
     pub verification: Verification,
     pub omissions: Vec<String>,
     pub blocked_reasons: Vec<String>,
+    pub activation: Option<ActivationReceipt>,
+}
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ActivationReceipt {
+    pub command_id: String,
+    pub conversation_id: String,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -203,6 +210,15 @@ impl HandoffRecord {
             verification: self.verification.clone(),
             omissions: self.omissions.clone(),
             blocked_reasons: self.blocked_reasons.clone(),
+            activation: self.activated_conversation.as_ref().and_then(|id| {
+                self.commands
+                    .iter()
+                    .find(|(_, kind)| kind.as_str() == "create")
+                    .map(|(command, _)| ActivationReceipt {
+                        command_id: command.clone(),
+                        conversation_id: id.clone(),
+                    })
+            }),
         }
     }
     fn matches(&self, request: &CreateRequest) -> bool {

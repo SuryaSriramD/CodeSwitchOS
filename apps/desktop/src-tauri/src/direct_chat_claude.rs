@@ -252,6 +252,7 @@ pub fn run_claude(
         project_tool,
     )
 }
+#[cfg(test)]
 #[allow(clippy::too_many_arguments)]
 pub fn run_claude_with_settings(
     tools: &Tools,

@@ -357,7 +357,7 @@ fn manifest_valid(value: &Manifest) -> BackupResult<()> {
     {
         return Err(BackupError::LimitExceeded);
     }
-    if !matches!(value.version, 1 | 2 | 3)
+    if !matches!(value.version, 1..=3)
         || (value.version == 1 && value.workspaces.is_some())
         || (value.version < 3 && !value.managed_roots.is_empty())
         || (value.version == 3 && value.workspaces.is_some())

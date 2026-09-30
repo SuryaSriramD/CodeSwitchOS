@@ -349,9 +349,11 @@ fn actual_v2_archive_still_reads_activates_and_supports_inspection() {
     let captured = workspaces::capture_root(
         &Directory::open(&f.app).unwrap(),
         &Directory::open(&package).unwrap(),
-        &KEY,
-        manifest.request_id,
-        &budget,
+        workspaces::ArchiveContext {
+            key: &KEY,
+            request: manifest.request_id,
+            budget: &budget,
+        },
         ManagedRootKind::Workspaces,
         false,
         workspaces::CaptureLimits::default(),
@@ -480,9 +482,11 @@ fn remaining_aggregate_capture_budget_stops_before_excess_content_is_written() {
         workspaces::capture_root(
             &root,
             &target,
-            &KEY,
-            Uuid::new_v4(),
-            &budget,
+            workspaces::ArchiveContext {
+                key: &KEY,
+                request: Uuid::new_v4(),
+                budget: &budget
+            },
             ManagedRootKind::Workspaces,
             true,
             limits
@@ -499,9 +503,11 @@ fn remaining_aggregate_capture_budget_stops_before_excess_content_is_written() {
         workspaces::capture_root(
             &root,
             &target,
-            &KEY,
-            Uuid::new_v4(),
-            &budget,
+            workspaces::ArchiveContext {
+                key: &KEY,
+                request: Uuid::new_v4(),
+                budget: &budget
+            },
             ManagedRootKind::Workspaces,
             true,
             limits

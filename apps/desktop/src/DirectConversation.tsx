@@ -6,6 +6,7 @@ import "./DirectConversation.css";
 import { ConversationMarkdown } from "./ConversationMarkdown";
 import { ConversationSkills } from "./ConversationSkills";
 import { ConversationContinuation } from "./ConversationContinuation";
+import { ConversationFailover } from "./ConversationFailover";
 import { ModelPicker } from "./ModelPicker";
 import { ClaudeSignIn } from "./ClaudeSignIn";
 
@@ -21,6 +22,7 @@ interface Props {
   onOpenFile?: (path: string, line?: number) => void;
   onChanges?: (workingCopyId?: string) => void;
   beforeSend?: () => Promise<boolean>;
+  beforeHandoff?: () => Promise<boolean>;
   preferredWorkingCopyId?:string|null;
   writeBlockReason?: string;
 }
@@ -78,7 +80,7 @@ function Turn({ turn, provider, busy, onReply, onChanges, onOpenFile }: { turn: 
   </section>;
 }
 
-export function DirectConversation({ api, project, conversationId, active = true, onConversationCreated, onCatalog, onChooseProject, onChanges, beforeSend, writeBlockReason, preferredWorkingCopyId, onChooseWorkingCopy, onOpenFile }: Props) {
+export function DirectConversation({ api, project, conversationId, active = true, onConversationCreated, onCatalog, onChooseProject, onChanges, beforeSend, beforeHandoff, writeBlockReason, preferredWorkingCopyId, onChooseWorkingCopy, onOpenFile }: Props) {
   const owner = useMemo(() => directChatOwner(api, { projectId: project?.id ?? "", conversationId }), [api, project?.id, conversationId]);
   const currentOwner = useRef({ owner, active, preferredWorkingCopyId });
   currentOwner.current = { owner, active, preferredWorkingCopyId };
@@ -194,9 +196,10 @@ export function DirectConversation({ api, project, conversationId, active = true
             <summary aria-label="Conversation options" title="Conversation options"><MoreHorizontal size={19} aria-hidden /></summary>
             <div className="dc-options-menu">
               <label className="dc-parallel-choice" title="Allow optional task delegation. Workers inherit this message’s provider and model settings."><input type="checkbox" checked={parallelEnabled} disabled={controlsDisabled} onChange={e => owner.setParallelEnabled(e.target.checked)} />Parallel agents</label>
+              {project&&<ConversationFailover key={project.id} api={api} projectId={project.id} policy={value?.failoverPolicy} disabled={controlsDisabled} onChanged={()=>void owner.refresh()} />}
               {project&&<ConversationSkills key={`${project.id}:${provider}`} api={api} projectId={project.id} provider={provider} value={selectedSkill} disabled={controlsDisabled} onChange={owner.setSkill}/>}
               <details className="dc-provider"><summary>Connection<ChevronDown size={12} aria-hidden /></summary><div><strong>{providerLabel}</strong><p>{connection}</p>{value?.runtimeVersion && <small>{value.runtimeVersion}</small>}{value?.capabilities?.detail && <p>{value.capabilities.detail}</p>}</div></details>
-      {project&&conversation&&(!!conversation.turns.length||!!conversation.legacyHistory)&&<ConversationContinuation key={`${project.id}:${conversation.id}`} api={api} projectId={project.id} conversationId={conversation.id} provider={provider} disabled={controlsDisabled} onCreated={next=>{
+      {project&&conversation&&(!!conversation.turns.length||!!conversation.legacyHistory)&&<ConversationContinuation key={`${project.id}:${conversation.id}`} api={api} projectId={project.id} conversationId={conversation.id} provider={provider} disabled={controlsDisabled} beforeHandoff={beforeHandoff} onCreated={next=>{
         if(currentOwner.current.owner!==owner||!currentOwner.current.active||!next.conversation)return;
         directChatOwner(api,{projectId:project.id,conversationId:next.conversation.id}).adopt(next);
         callbacks.current.onCatalog?.(next.conversations);callbacks.current.onConversationCreated(next.conversation.id);

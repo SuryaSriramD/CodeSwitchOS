@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createRef } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { UnsavedEditorGuard } from "./UnsavedEditorGuard";
+import { UnsavedEditorGuard, type EditorLifecycleBarrier } from "./UnsavedEditorGuard";
 
 const native = vi.hoisted(() => ({
   invoke: vi.fn(), isTauri: vi.fn(), close: vi.fn(), unlisten: vi.fn(),
@@ -83,5 +84,44 @@ describe("native editor quit protection", () => {
     native.isTauri.mockReturnValue(false);
     render(<UnsavedEditorGuard dirty />);
     expect(native.invoke).not.toHaveBeenCalled();
+  });
+
+  it("waits for the exact native clean acknowledgment before fresh handoff", async () => {
+    const syncRef = createRef<EditorLifecycleBarrier>(); let dirty = true;
+    const view = render(<UnsavedEditorGuard syncRef={syncRef} dirty />);
+    await waitFor(() => expect(native.invoke).toHaveBeenCalledWith("set_editor_dirty", { request: { generation: 3, sequence: 2, dirty: true } }));
+    let release!: () => void; const held = new Promise<void>(resolve => { release = resolve; });
+    native.invoke.mockImplementation(async (command, args) => {
+      if (command === "set_editor_dirty" && !args.request.dirty) await held;
+    });
+    dirty = false; view.rerender(<UnsavedEditorGuard syncRef={syncRef} dirty={false} />);
+    let settled = false;
+    const admission = syncRef.current!.confirmSaved(() => dirty).then(value => { settled = true; return value; });
+    await waitFor(() => expect(native.invoke).toHaveBeenCalledWith("set_editor_dirty", { request: { generation: 3, sequence: 3, dirty: false } }));
+    expect(settled).toBe(false);
+    await act(async () => release());
+    expect(await admission).toBe(true);
+    expect(native.invoke).toHaveBeenLastCalledWith("set_editor_dirty", { request: { generation: 3, sequence: 4, dirty: false } });
+  });
+
+  it("rejects handoff when any project gains a draft during clean acknowledgment", async () => {
+    const syncRef = createRef<EditorLifecycleBarrier>(); let dirty = false;
+    render(<UnsavedEditorGuard syncRef={syncRef} dirty={false} />);
+    await waitFor(() => expect(native.invoke).toHaveBeenCalledWith("set_editor_dirty", { request: { generation: 3, sequence: 2, dirty: false } }));
+    let release!: () => void; const held = new Promise<void>(resolve => { release = resolve; });
+    native.invoke.mockImplementation(async () => { await held; });
+    const admission = syncRef.current!.confirmSaved(() => dirty);
+    await waitFor(() => expect(native.invoke).toHaveBeenCalledWith("set_editor_dirty", { request: { generation: 3, sequence: 3, dirty: false } }));
+    dirty = true;
+    await act(async () => release());
+    expect(await admission).toBe(false);
+  });
+
+  it("does not grant handoff after a failed native clean acknowledgment", async () => {
+    const syncRef = createRef<EditorLifecycleBarrier>();
+    render(<UnsavedEditorGuard syncRef={syncRef} dirty={false} />);
+    await waitFor(() => expect(native.invoke).toHaveBeenCalledWith("set_editor_dirty", { request: { generation: 3, sequence: 2, dirty: false } }));
+    native.invoke.mockRejectedValueOnce(new Error("Native editor reply lost"));
+    await expect(syncRef.current!.confirmSaved(() => false)).rejects.toThrow("Native editor reply lost");
   });
 });

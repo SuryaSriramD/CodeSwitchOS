@@ -18,6 +18,10 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Node 25's experimental storage can shadow jsdom's browser Storage with
+    // an unusable object when no --localstorage-file was supplied. Tests must
+    // use jsdom's isolated storage, never a host-persisted browser substitute.
+    execArgv: process.allowedNodeEnvironmentFlags.has("--no-experimental-webstorage") ? ["--no-experimental-webstorage"] : [],
     setupFiles: ["./src/test-setup.ts"],
     restoreMocks: true,
     clearMocks: true,

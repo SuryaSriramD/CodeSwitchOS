@@ -275,16 +275,26 @@ impl Default for CaptureLimits {
         }
     }
 }
+#[derive(Clone, Copy)]
+pub(super) struct ArchiveContext<'a> {
+    pub key: &'a [u8; 32],
+    pub request: Uuid,
+    pub budget: &'a Budget,
+}
+
 pub(super) fn capture_root(
     root: &Directory,
     target: &Directory,
-    key: &[u8; 32],
-    request: Uuid,
-    budget: &Budget,
+    context: ArchiveContext<'_>,
     kind: ManagedRootKind,
     v3: bool,
     limits: CaptureLimits,
 ) -> BackupResult<Option<Capture>> {
+    let ArchiveContext {
+        key,
+        request,
+        budget,
+    } = context;
     root.verify()?;
     let path = root.path.join(kind.directory_name());
     match fs::symlink_metadata(&path) {
@@ -415,15 +425,18 @@ pub(super) fn capture_root(
 }
 fn walk(
     package: &Directory,
-    key: &[u8; 32],
-    request: Uuid,
+    context: ArchiveContext<'_>,
     expected: &FileRecord,
-    budget: &Budget,
     destination: Option<&Directory>,
     compare: bool,
     kind: ManagedRootKind,
     v3: bool,
 ) -> BackupResult<(u64, u64)> {
+    let ArchiveContext {
+        key,
+        request,
+        budget,
+    } = context;
     if expected.bytes > MAX_BYTES {
         return Err(BackupError::LimitExceeded);
     }
@@ -686,57 +699,49 @@ pub(super) fn verify_root(
     v3: bool,
 ) -> BackupResult<(u64, u64)> {
     walk(
-        package, key, request, expected, budget, None, false, kind, v3,
-    )
-}
-pub(super) fn extract_root(
-    package: &Directory,
-    key: &[u8; 32],
-    request: Uuid,
-    expected: &FileRecord,
-    budget: &Budget,
-    target: &Directory,
-    kind: ManagedRootKind,
-    v3: bool,
-) -> BackupResult<()> {
-    verify_root(package, key, request, expected, budget, kind, v3)?;
-    let target = target.create_dir(kind.directory_name())?;
-    walk(
         package,
-        key,
-        request,
+        ArchiveContext {
+            key,
+            request,
+            budget,
+        },
         expected,
-        budget,
-        Some(&target),
+        None,
         false,
         kind,
         v3,
     )
-    .map(|_| ())
+}
+pub(super) fn extract_root(
+    package: &Directory,
+    context: ArchiveContext<'_>,
+    expected: &FileRecord,
+    target: &Directory,
+    kind: ManagedRootKind,
+    v3: bool,
+) -> BackupResult<()> {
+    verify_root(
+        package,
+        context.key,
+        context.request,
+        expected,
+        context.budget,
+        kind,
+        v3,
+    )?;
+    let target = target.create_dir(kind.directory_name())?;
+    walk(package, context, expected, Some(&target), false, kind, v3).map(|_| ())
 }
 pub(super) fn verify_extracted_root(
     package: &Directory,
-    key: &[u8; 32],
-    request: Uuid,
+    context: ArchiveContext<'_>,
     expected: &FileRecord,
-    budget: &Budget,
     target: &Directory,
     kind: ManagedRootKind,
     v3: bool,
 ) -> BackupResult<()> {
     let target = target.child(kind.directory_name())?;
-    walk(
-        package,
-        key,
-        request,
-        expected,
-        budget,
-        Some(&target),
-        true,
-        kind,
-        v3,
-    )
-    .map(|_| ())
+    walk(package, context, expected, Some(&target), true, kind, v3).map(|_| ())
 }
 
 /// Inspection never follows old absolute paths or creates execution bindings.

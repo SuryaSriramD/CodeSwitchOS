@@ -159,10 +159,12 @@ impl OfflineBackupAccess {
             for (kind, archive, v3) in managed::archives(&manifest) {
                 workspaces::extract_root(
                     &verified.root,
-                    &self.key,
-                    manifest.request_id,
+                    workspaces::ArchiveContext {
+                        key: &self.key,
+                        request: manifest.request_id,
+                        budget: &self.budget,
+                    },
                     archive,
-                    &self.budget,
                     &target,
                     kind,
                     v3,
@@ -213,10 +215,12 @@ impl OfflineBackupAccess {
         for (kind, archive, v3) in managed::archives(&fresh.manifest) {
             workspaces::verify_extracted_root(
                 &fresh.root,
-                &self.key,
-                fresh.manifest.request_id,
+                workspaces::ArchiveContext {
+                    key: &self.key,
+                    request: fresh.manifest.request_id,
+                    budget: &self.budget,
+                },
                 archive,
-                &self.budget,
                 &target,
                 kind,
                 v3,

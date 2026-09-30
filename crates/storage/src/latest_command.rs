@@ -132,7 +132,7 @@ mod tests {
             .unwrap();
         {
             let c = store.lock().unwrap();
-            c.execute_batch("DROP TABLE data_inventory_references; DROP TABLE data_inventory_records; DROP TABLE data_inventory_commits; DROP INDEX commands_projection_revision; PRAGMA user_version=1;")
+            c.execute_batch("DROP TABLE storage_format_versions; DROP TABLE data_inventory_references; DROP TABLE data_inventory_records; DROP TABLE data_inventory_commits; DROP INDEX commands_projection_revision; PRAGMA user_version=1;")
                 .unwrap();
         }
         store.backup_to(&backup).unwrap();

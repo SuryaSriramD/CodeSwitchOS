@@ -202,9 +202,11 @@ pub(super) fn capture(
         let capture = workspaces::capture_root(
             root,
             target,
-            key,
-            request,
-            budget,
+            workspaces::ArchiveContext {
+                key,
+                request,
+                budget,
+            },
             kind,
             true,
             workspaces::CaptureLimits {

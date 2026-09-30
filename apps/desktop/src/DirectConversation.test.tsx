@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DirectConversation } from "./DirectConversation";
-import { createDirectChatApi, type ClaudeLoginStatus, type DirectChatApi, type DirectChatConversation, type DirectChatStatus, type DirectChatTurn } from "./direct-chat-api";
+import { createDirectChatApi, type ClaudeLoginStatus, type ContinuationPreview, type DirectChatApi, type DirectChatConversation, type DirectChatStatus, type DirectChatTurn } from "./direct-chat-api";
 
 const project = { id: "project-a", name: "Fieldnotes", rootPath: "/projects/fieldnotes" };
 const turn = (fields: Partial<DirectChatTurn> = {}): DirectChatTurn => ({ id: "turn-1", commandId: "prior-command", prompt: "Fix the filter",
@@ -226,20 +226,25 @@ describe("provider sessions and inline controls", () => {
   });
 });
 
-it("reviews a cross-provider checkpoint without running an agent or losing the source draft", async () => {
-  const source={...conversation(),provider:"codex" as const};const api={...apiFor(withConversation(source)),previewContinuation:vi.fn().mockResolvedValue({sourceConversationId:source.id,sourceProvider:"codex",targetProvider:"claude",content:"Reviewed saved reference",digest:"d".repeat(64),omittedTurns:0,workingCopyId:"original"}),createContinuation:vi.fn()};
-  const next={...conversation([]),id:"claude-continuation",provider:"claude" as const};api.createContinuation.mockResolvedValue(withConversation(next));
+it("verifies a reviewed cross-provider checkpoint without sending a coding turn or losing the source draft", async () => {
+  const checkpoint:ContinuationPreview={schemaVersion:2,handoffId:"handoff-a",sourceConversationId:"conversation-a",sourceProvider:"codex",targetProvider:"claude",content:"Reviewed saved reference",digest:"d".repeat(64),omittedTurns:0,workingCopyId:"original",verification:{state:"required",reason:null,commandId:null}};
+  const source={...conversation(),provider:"codex" as const};const api={...apiFor(withConversation(source)),previewContinuation:vi.fn().mockResolvedValue(checkpoint),verifyContinuation:vi.fn().mockResolvedValue({...checkpoint,verification:{state:"verified",reason:null,commandId:"verified-a"}}),createContinuation:vi.fn()};
+  const next={...conversation([]),id:"claude-continuation",provider:"claude" as const,checkpoint:{sourceConversationId:source.id,sourceProvider:"codex" as const,targetProvider:"claude" as const,digest:checkpoint.digest,omittedTurns:0}};api.createContinuation.mockResolvedValue(withConversation(next));
   const props=propsFor(api);render(<DirectConversation {...props} conversationId={source.id}/>);await ready();await userEvent.type(input(),"Keep this draft");
   await openOptions(); await userEvent.click(screen.getByRole("button",{name:"Continue with Claude Code"}));
   await screen.findByRole("heading",{name:"Continue with Claude Code"});expect(api.send).not.toHaveBeenCalled();
-  await userEvent.click(screen.getByRole("button",{name:"Create continuation"}));
+  expect(screen.queryByRole("button",{name:"Create continuation"})).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button",{name:"Verify checkpoint"}));
+  await userEvent.click(await screen.findByRole("button",{name:"Create continuation"}));
   await waitFor(()=>expect(props.onConversationCreated).toHaveBeenCalledWith(next.id));
   expect(api.createContinuation).toHaveBeenCalledWith({projectId:project.id,conversationId:source.id,targetProvider:"claude",digest:"d".repeat(64),commandId:expect.any(String)});
   expect(input()).toHaveValue("Keep this draft");expect(api.send).not.toHaveBeenCalled();
 });
 it("retries the same reviewed continuation receipt after a lost creation reply", async () => {
-  const api={...apiFor(withConversation({...conversation(),provider:"codex" as const})),previewContinuation:vi.fn().mockResolvedValue({sourceConversationId:"conversation-a",sourceProvider:"codex",targetProvider:"claude",content:"Reference",digest:"e".repeat(64),omittedTurns:0,workingCopyId:"original"}),createContinuation:vi.fn().mockRejectedValue(new Error("lost reply"))};
+  const checkpoint:ContinuationPreview={schemaVersion:2,handoffId:"handoff-a",sourceConversationId:"conversation-a",sourceProvider:"codex",targetProvider:"claude",content:"Reference",digest:"e".repeat(64),omittedTurns:0,workingCopyId:"original",verification:{state:"required",reason:null,commandId:null}};
+  const api={...apiFor(withConversation({...conversation(),provider:"codex" as const})),previewContinuation:vi.fn().mockResolvedValue(checkpoint),verifyContinuation:vi.fn().mockResolvedValue({...checkpoint,verification:{state:"verified",reason:null,commandId:"verified-a"}}),createContinuation:vi.fn().mockRejectedValue(new Error("lost reply"))};
   render(<DirectConversation {...propsFor(api)} conversationId="conversation-a"/>);await ready();await openOptions(); await userEvent.click(screen.getByRole("button",{name:"Continue with Claude Code"}));
+  await userEvent.click(await screen.findByRole("button",{name:"Verify checkpoint"}));
   await userEvent.click(await screen.findByRole("button",{name:"Create continuation"}));await screen.findByText("lost reply");
   await userEvent.click(screen.getByRole("button",{name:"Create continuation"}));await waitFor(()=>expect(api.createContinuation).toHaveBeenCalledTimes(2));
   expect(api.createContinuation.mock.calls[1][0]).toEqual(api.createContinuation.mock.calls[0][0]);

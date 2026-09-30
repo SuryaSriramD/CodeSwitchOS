@@ -13,7 +13,7 @@ import { ProjectPicker } from "./ProjectPicker";
 import { ConversationWorkspace } from "./ConversationWorkspace";
 import { DirectConversation } from "./DirectConversation";
 import { IntegratedWorkspace } from "./IntegratedWorkspace";
-import { UnsavedEditorGuard } from "./UnsavedEditorGuard";
+import { UnsavedEditorGuard, type EditorLifecycleBarrier } from "./UnsavedEditorGuard";
 import { directChatOwner, directChatPromptTooLong } from "./direct-chat-owner";
 import { createIdeApi, useIdeWorkspace, IdeExplorer, IdeSearch, IdeWorkbench } from "./features/ide";
 import { DevelopmentPanel } from "./features/development/DevelopmentPanel";
@@ -166,8 +166,11 @@ export function App({ api, initialView = "conversation", startupMode: requestedS
   const [directSelection, setDirectSelection] = useState(readDirectSelection);
   const [directCatalogs, setDirectCatalogs] = useState<Record<string, DirectConversationSummary[]>>({});
   const [reviewCopy, setReviewCopy] = useState<{projectId:string;copyId:string}|null>(null);
-  const [snapshotChoice, setSnapshotChoice] = useState<{projectId:string;resolve:(accepted:boolean)=>void}|null>(null);
+  const [snapshotChoice, setSnapshotChoice] = useState<{projectId:string;handoff?:boolean;resolve:(accepted:boolean)=>void}|null>(null);
   const [snapshotSaving,setSnapshotSaving] = useState(false);
+  const [snapshotError, setSnapshotError] = useState<string | null>(null);
+  const editorLifecycle = useRef<EditorLifecycleBarrier>(null);
+  useEffect(() => { setSnapshotError(null); }, [snapshotChoice]);
   useEffect(() => { try { localStorage.setItem(directSelectionKey, JSON.stringify(directSelection)); } catch { /* Selection is an optional preference. */ } }, [directSelection]);
   useEffect(() => { setDirectCatalogs({}); }, [api]);
   const [startupMode] = useState(() => requestedStartupMode ?? consumeStartupMode());
@@ -582,13 +585,15 @@ export function App({ api, initialView = "conversation", startupMode: requestedS
   return (
     <div className={`app-shell workspace-ui codex-shell ${api.transport === "native" && /Mac/.test(navigator.platform) ? "native-macos" : ""} ${view === "conversation" ? "chat-active" : ""} ${layout.sidebarOpen ? "sidebar-open" : "sidebar-closed"} ${layout.selected && view === "conversation" ? "tool-open" : ""}`}
       style={{ "--sidebar-width": `${layout.sidebarWidth}px`, "--review-width": `${layout.reviewWidth}px` } as CSSProperties} data-view={view}>
-      <UnsavedEditorGuard dirty={ideWorkspace.dirty} onPreserveDrafts={()=>ideWorkspace.flushRecovery()} />
+      <UnsavedEditorGuard syncRef={editorLifecycle} dirty={ideWorkspace.dirty} onPreserveDrafts={()=>ideWorkspace.flushRecovery()} />
       {snapshotChoice&&<div className="iw-close-backdrop"><section className="iw-close-dialog" role="alertdialog" aria-modal="true" aria-labelledby="snapshot-files-heading">
-        <h2 id="snapshot-files-heading">Include your unsaved edits?</h2>
-        <p>Agents start from files saved on disk. Save your editor changes first, or keep your drafts and use the saved files.</p>
+        <h2 id="snapshot-files-heading">{snapshotChoice.handoff?"Save changes before switching providers":"Include your unsaved edits?"}</h2>
+        <p>{snapshotChoice.handoff?"All open editor drafts must be saved before switching providers. Save this project's changes here, or keep editing to save drafts in other projects. Your drafts stay in their original workspaces.":"Agents start from files saved on disk. Save your editor changes first, or keep your drafts and use the saved files."}</p>
+        {snapshotChoice.handoff&&ideWorkspace.dirty&&!ideWorkspace.dirtyCountForProject(snapshotChoice.projectId)&&<p role="status">Other projects have unsaved drafts. Choose Keep editing, open those projects, and save their changes before trying again.</p>}
+        {snapshotError&&<p role="alert">{snapshotError}</p>}
         <div><button type="button" disabled={snapshotSaving} autoFocus onClick={()=>{snapshotChoice.resolve(false);setSnapshotChoice(null);}}>Keep editing</button>
-        <button type="button" disabled={snapshotSaving} onClick={()=>{snapshotChoice.resolve(selectedProjectRef.current===snapshotChoice.projectId);setSnapshotChoice(null);}}>Use saved files</button>
-        <button type="button" disabled={snapshotSaving} onClick={()=>{const choice=snapshotChoice;setSnapshotSaving(true);void ideWorkspace.saveProjectFiles(choice.projectId).then(saved=>{if(saved&&selectedProjectRef.current===choice.projectId){choice.resolve(true);setSnapshotChoice(null);}}).finally(()=>setSnapshotSaving(false));}}>{snapshotSaving?"Saving…":"Save All"}</button></div>
+        {!snapshotChoice.handoff&&<button type="button" disabled={snapshotSaving} onClick={()=>{snapshotChoice.resolve(selectedProjectRef.current===snapshotChoice.projectId);setSnapshotChoice(null);}}>Use saved files</button>}
+        <button type="button" disabled={snapshotSaving||!!(snapshotChoice.handoff&&ideWorkspace.dirty&&!ideWorkspace.dirtyCountForProject(snapshotChoice.projectId))} onClick={()=>{const choice=snapshotChoice;setSnapshotSaving(true);setSnapshotError(null);void ideWorkspace.saveProjectFiles(choice.projectId).then(saved=>{if(saved&&selectedProjectRef.current===choice.projectId){if(choice.handoff&&ideWorkspace.dirty)return;choice.resolve(true);setSnapshotChoice(null);}}).catch(error=>setSnapshotError(error instanceof Error?error.message:String(error))).finally(()=>setSnapshotSaving(false));}}>{snapshotSaving?"Saving…":snapshotChoice.handoff?"Save project files":"Save All"}</button></div>
       </section></div>}
       <a className="skip-link" href="#main-content">
         Skip to workspace
@@ -818,6 +823,13 @@ export function App({ api, initialView = "conversation", startupMode: requestedS
                     onOpenFile={(path, line) => void openConversationFile(path, line)}
                     onChooseProject={() => navigateWorkbench("projects")} onChanges={copyId=>{if(directProjectId)setReviewCopy({projectId:directProjectId,copyId:copyId??"original"});openActivity("source-control");}}
                     beforeSend={async()=>{if(!directProjectId)return false;if(!ideWorkspace.dirtyCountForProject(directProjectId))return true;return new Promise<boolean>(resolve=>setSnapshotChoice({projectId:directProjectId,resolve}));}}
+                    beforeHandoff={async()=>{
+                      if(!directProjectId)return false;
+                      if(ideWorkspace.dirty&&!await new Promise<boolean>(resolve=>setSnapshotChoice({projectId:directProjectId,handoff:true,resolve})))return false;
+                      if(selectedProjectRef.current!==directProjectId)return false;
+                      if(!editorLifecycle.current)throw new Error("Editor protection is still connecting. Try again.");
+                      return editorLifecycle.current.confirmSaved(()=>ideWorkspace.dirty);
+                    }}
                     />} />
               </div>}
               {view === "saved-work" && snapshot.project && <div className="conversation-route"><ConversationWorkspace

@@ -549,7 +549,7 @@ mod tests {
         write_new_key(&path, &bytes).unwrap();
         assert_eq!(read_key(&path).unwrap(), bytes);
         assert_eq!(std::fs::metadata(&path).unwrap().mode() & 0o777, 0o600);
-        assert!(write_new_key(&path, &vec![99; 84]).is_err());
+        assert!(write_new_key(&path, &[99; 84]).is_err());
         assert_eq!(std::fs::read(&path).unwrap(), bytes);
         symlink(&path, root.join("link")).unwrap();
         assert!(read_key(&root.join("link")).is_err());

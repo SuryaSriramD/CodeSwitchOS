@@ -49,7 +49,9 @@ function openEvidence() {
 }
 async function switchProject() {
   showProjectSidebar();
-  fireEvent.click(await screen.findByRole("button", { name: "Open project Second" }));
+  const destination = await screen.findByRole("button", { name: "Open project Second" });
+  await waitFor(() => expect(destination).toBeEnabled());
+  fireEvent.click(destination);
   await waitFor(() => expect(screen.getByRole("button", { name: "Choose project" })).toHaveTextContent("Second"));
   expect(screen.getByRole("region", { name: "Project conversation" })).toBeVisible();
   openEvidence();

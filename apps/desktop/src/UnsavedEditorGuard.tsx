@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 interface DraftOwner { generation: Promise<number>; sequence: number; tail: Promise<void>; }
+export interface EditorLifecycleBarrier { confirmSaved(readDirty: () => boolean): Promise<boolean>; }
 
-export function UnsavedEditorGuard({ dirty, onPreserveDrafts }: { dirty: boolean; onPreserveDrafts?: () => Promise<boolean> }) {
+export function UnsavedEditorGuard({ dirty, onPreserveDrafts, syncRef }: { dirty: boolean; onPreserveDrafts?: () => Promise<boolean>; syncRef?: Ref<EditorLifecycleBarrier> }) {
   const hasDraft = useRef(dirty), allowClose = useRef(false);
   const owner = useRef<DraftOwner | null>(null);
   const publish = useRef<((value: boolean) => void) | null>(null);
@@ -43,6 +44,21 @@ export function UnsavedEditorGuard({ dirty, onPreserveDrafts }: { dirty: boolean
     return () => { disposed = true; listeners.forEach(stop => stop()); if (owner.current === state) { owner.current = null; publish.current = null; } };
   }, []);
   useEffect(() => { publish.current?.(dirty); }, [dirty]);
+  useImperativeHandle(syncRef, () => ({ async confirmSaved(readDirty) {
+    if (readDirty()) return false;
+    if (!isTauri()) return true;
+    const state = owner.current;
+    if (!state || !publish.current) throw new Error("Editor protection is still connecting. Try again.");
+    // Publish the actual workspace owner's current state, including changes
+    // that have not reached this component's next render yet.
+    publish.current(false);
+    for (;;) {
+      const acknowledged = state.tail;
+      await acknowledged;
+      if (owner.current !== state || readDirty()) return false;
+      if (state.tail === acknowledged) return true;
+    }
+  } }), []);
   if (!requested) return dirty && error ? <p className="iw-close-error" role="alert">{error}</p> : null;
   return <div className="iw-close-backdrop"><section className="iw-close-dialog" role="alertdialog" aria-modal="true" aria-labelledby="unsaved-editor-heading">
     <h2 id="unsaved-editor-heading">Keep your unsaved changes?</h2>
