@@ -1,0 +1,9 @@
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.28s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_orchestrator-65572b30cf044a2e)
+
+running 1 test
+test native_check_runtime::tests::admission_diagnostics_clear_on_retry_and_preserve_rejections ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1283 filtered out; finished in 0.01s
+

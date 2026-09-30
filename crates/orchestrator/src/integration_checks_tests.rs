@@ -797,9 +797,22 @@ fn actual_execution_timeout_records_interruption_without_rearming() {
     let r = finish_integration(&mut prepared);
     let request = check_request(&r, vec![pin]);
     let mut checks = prepared.begin_checks_user(&request, &runtime).unwrap();
+    let timing = crate::integration_checks::hooks::timing::begin_for_test();
     let start = Instant::now();
     let record = drive(&mut checks);
-    assert!(start.elapsed() < Duration::from_secs(8));
+    let elapsed = start.elapsed();
+    let timing = timing.finish();
+    assert!(
+        elapsed < Duration::from_secs(8),
+        "elapsed_ms={}; outcome={:?}; reason={:?}; timing={}",
+        elapsed.as_millis(),
+        record.results.first().map(|result| &result.outcome),
+        record
+            .results
+            .first()
+            .and_then(|result| result.reason.as_ref()),
+        serde_json::to_string(&timing).expect("serialize bounded timing report")
+    );
     assert_eq!(record.claim.as_ref().unwrap().max_runtime_ms, 1000);
     assert_eq!(
         record.results[0].reason,

@@ -1,0 +1,9 @@
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.67s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_orchestrator-65572b30cf044a2e)
+
+running 1 test
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1283 filtered out; finished in 14.66s
+

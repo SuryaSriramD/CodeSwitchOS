@@ -70,12 +70,20 @@ fn run(
     let mut prepared = owner(f, &command, &volume, VolumeOperationOptions::default());
     let record = finish_integration(&mut prepared);
     let request = check_request(&record, pins);
+    crate::native_check_runtime::diagnostics::reset();
     let mut checks = if let Some(selected) = &selected {
         prepared
             .begin_selected_checks_user(&request, &selected.binding, &runtime)
             .unwrap()
     } else {
-        prepared.begin_checks_user(&request, &runtime).unwrap()
+        prepared
+            .begin_checks_user(&request, &runtime)
+            .unwrap_or_else(|_| {
+                panic!(
+                    "begin_checks_user failed; runtime_rejection={:?}",
+                    crate::native_check_runtime::diagnostics::first()
+                )
+            })
     };
     checks.advance().unwrap(); // original reservation
     checks.advance().unwrap(); // exact single launch claim

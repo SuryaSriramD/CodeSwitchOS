@@ -1,0 +1,96 @@
+{
+  "recordedAt": "2026-09-30T18:17:56.791867+00:00",
+  "scope": "Diagnostic-only changes; preserves original native failures and does not establish clean assembled suite. Serial runs, no concurrent native build or performance workload.",
+  "results": [
+    {
+      "name": "timeout",
+      "command": [
+        "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin/node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-features",
+        "--lib",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+        "--",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 29.161,
+      "log": "docs/verification/core-beta-20260930/native-diagnostics-timeout.log"
+    },
+    {
+      "name": "competing-connections",
+      "command": [
+        "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin/node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-features",
+        "--lib",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::competing_encrypted_connections_keep_one_route_and_trigger_membership",
+        "--",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 16.877,
+      "log": "docs/verification/core-beta-20260930/native-diagnostics-competing-connections.log"
+    },
+    {
+      "name": "final-clippy",
+      "command": [
+        "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin/node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--locked",
+        "-p",
+        "codeswitch-orchestrator",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 6.615,
+      "log": "docs/verification/core-beta-20260930/native-diagnostics-final-clippy.log"
+    },
+    {
+      "name": "final-format",
+      "command": [
+        "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin/node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 5.174,
+      "log": "docs/verification/core-beta-20260930/native-diagnostics-final-format.log"
+    }
+  ],
+  "review": "Independent read-only review found no changed production decisions/errors/deadlines. Added pre-admission reset so earlier non-runtime failures cannot inherit stale categories.",
+  "regression": {
+    "log": "docs/verification/core-beta-20260930/native-diagnostics-regression.log",
+    "passed": 1,
+    "failed": 0,
+    "scope": "Cancellation remains Permission; successful verification clears prior category; metadata drift and revocation remain Permission with current rejection category."
+  },
+  "sourceHashes": {
+    "crates/orchestrator/src/native_check_runtime.rs": "f2924e45edf2d8d7057a8d2774500c8ba8ac8e5b8ec893cca762038c81596bfe",
+    "crates/orchestrator/src/team_check_inbox_tests.rs": "5e1313239daada641dc9af3d431923cdec90c2fc725332691ebe5d5c7b553144",
+    "crates/orchestrator/src/integration_checks_tests.rs": "a26e488761458fbce9eedee1c77171bc611b0a532d5b208d1af15d890d3062f8"
+  }
+}

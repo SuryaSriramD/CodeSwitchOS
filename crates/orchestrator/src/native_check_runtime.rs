@@ -24,6 +24,57 @@ use std::{
 };
 use uuid::Uuid;
 
+#[cfg(test)]
+pub(crate) mod diagnostics {
+    use std::cell::Cell;
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub(crate) enum Rejection {
+        Cancelled,
+        Revoked,
+        Expired,
+        Unqualified,
+        PathChanged,
+        MetadataChanged,
+        FileTooLarge,
+        ReadDeadline,
+        LengthChanged,
+        HashChanged,
+        Io,
+    }
+
+    thread_local! {
+        static FIRST: Cell<Option<Rejection>> = const { Cell::new(None) };
+    }
+
+    pub(crate) fn reset() {
+        FIRST.with(|first| first.set(None));
+    }
+    pub(crate) fn record(reason: Rejection) {
+        FIRST.with(|first| {
+            if first.get().is_none() {
+                first.set(Some(reason));
+            }
+        });
+    }
+    pub(crate) fn first() -> Option<Rejection> {
+        FIRST.with(Cell::get)
+    }
+}
+
+// Preserve predicate evaluation and short-circuit order. Only tests retain a
+// bounded rejection category; paths, file bytes and error strings are excluded.
+macro_rules! rejected {
+    ($condition:expr, $reason:ident) => {{
+        let rejected = $condition;
+        #[cfg(test)]
+        if rejected {
+            diagnostics::record(diagnostics::Rejection::$reason);
+        }
+        rejected
+    }};
+}
+
 #[derive(Clone)]
 struct FileSeal {
     path: PathBuf,
@@ -58,9 +109,15 @@ impl FileSeal {
             )
     }
     fn verify(&self, stop: &VolumeCancellation) -> Result<()> {
-        if stop.is_cancelled()
-            || self.path.canonicalize().map_err(error)? != self.path
-            || !self.matches(&fs::symlink_metadata(&self.path).map_err(error)?)
+        if rejected!(stop.is_cancelled(), Cancelled)
+            || rejected!(
+                self.path.canonicalize().map_err(error)? != self.path,
+                PathChanged
+            )
+            || rejected!(
+                !self.matches(&fs::symlink_metadata(&self.path).map_err(error)?),
+                MetadataChanged
+            )
         {
             return Err(unavailable());
         }
@@ -70,9 +127,12 @@ impl FileSeal {
         // Synthetic evidence must still describe actual measured bytes. This
         // bounded FD observation is not an atomic executable/loader seal.
         const MAX_FILE_BYTES: u64 = 128 * 1024 * 1024;
-        if self.length > MAX_FILE_BYTES
-            || stop.is_cancelled()
-            || self.path.canonicalize().map_err(error)? != self.path
+        if rejected!(self.length > MAX_FILE_BYTES, FileTooLarge)
+            || rejected!(stop.is_cancelled(), Cancelled)
+            || rejected!(
+                self.path.canonicalize().map_err(error)? != self.path,
+                PathChanged
+            )
         {
             return Err(unavailable());
         }
@@ -82,14 +142,19 @@ impl FileSeal {
             .custom_flags(libc::O_NOFOLLOW | libc::O_CLOEXEC)
             .open(&self.path)
             .map_err(error)?;
-        if !self.matches(&file.metadata().map_err(error)?) {
+        if rejected!(
+            !self.matches(&file.metadata().map_err(error)?),
+            MetadataChanged
+        ) {
             return Err(unavailable());
         }
         let mut h = Sha256::new();
         let mut length = 0u64;
         let mut bytes = [0u8; 64 * 1024];
         loop {
-            if stop.is_cancelled() || Instant::now() >= deadline {
+            if rejected!(stop.is_cancelled(), Cancelled)
+                || rejected!(Instant::now() >= deadline, ReadDeadline)
+            {
                 return Err(unavailable());
             }
             let count = file.read(&mut bytes).map_err(error)?;
@@ -99,16 +164,29 @@ impl FileSeal {
             length = length
                 .checked_add(count as u64)
                 .filter(|n| *n <= self.length)
-                .ok_or_else(unavailable)?;
+                .ok_or_else(|| {
+                    #[cfg(test)]
+                    diagnostics::record(diagnostics::Rejection::LengthChanged);
+                    unavailable()
+                })?;
             h.update(&bytes[..count]);
         }
-        if stop.is_cancelled()
-            || Instant::now() >= deadline
-            || length != self.length
-            || format!("{:x}", h.finalize()) != self.hash
-            || !self.matches(&file.metadata().map_err(error)?)
-            || !self.matches(&fs::symlink_metadata(&self.path).map_err(error)?)
-            || self.path.canonicalize().map_err(error)? != self.path
+        if rejected!(stop.is_cancelled(), Cancelled)
+            || rejected!(Instant::now() >= deadline, ReadDeadline)
+            || rejected!(length != self.length, LengthChanged)
+            || rejected!(format!("{:x}", h.finalize()) != self.hash, HashChanged)
+            || rejected!(
+                !self.matches(&file.metadata().map_err(error)?),
+                MetadataChanged
+            )
+            || rejected!(
+                !self.matches(&fs::symlink_metadata(&self.path).map_err(error)?),
+                MetadataChanged
+            )
+            || rejected!(
+                self.path.canonicalize().map_err(error)? != self.path,
+                PathChanged
+            )
         {
             return Err(unavailable());
         }
@@ -152,13 +230,13 @@ impl QualifiedCheckRuntime {
         self.revoked.store(true, Ordering::Release);
     }
     pub(crate) fn verify(&self, stop: &VolumeCancellation) -> Result<()> {
-        if stop.is_cancelled()
-            || self.revoked.load(Ordering::Acquire)
-            || Instant::now() >= self.expires
+        if rejected!(stop.is_cancelled(), Cancelled)
+            || rejected!(self.revoked.load(Ordering::Acquire), Revoked)
+            || rejected!(Instant::now() >= self.expires, Expired)
         {
             return Err(unavailable());
         }
-        if !self.synthetic {
+        if rejected!(!self.synthetic, Unqualified) {
             return Err(unavailable());
         } // No real producer exists yet.
         #[cfg(not(test))]
@@ -175,6 +253,8 @@ impl QualifiedCheckRuntime {
         }
     }
     pub(crate) fn verify_bytes(&self, stop: &VolumeCancellation) -> Result<()> {
+        #[cfg(test)]
+        diagnostics::reset();
         self.verify(stop)?;
         self.helper.verify_bytes(stop)?;
         for program in self.programs.values() {
@@ -274,5 +354,51 @@ fn unavailable() -> Error {
     Error::Permission(QualifiedCheckRuntime::production_unavailable_reason().into())
 }
 fn error(_: impl std::fmt::Display) -> Error {
+    #[cfg(test)]
+    diagnostics::record(diagnostics::Rejection::Io);
     unavailable()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn admission_diagnostics_clear_on_retry_and_preserve_rejections() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("fixture");
+        fs::write(&path, b"fixed fixture").unwrap();
+        let runtime = QualifiedCheckRuntime::fixture(&path, &[&path], BTreeMap::new());
+        let cancelled = VolumeCancellation::default();
+        cancelled.cancel();
+        assert!(matches!(
+            runtime.verify_bytes(&cancelled),
+            Err(Error::Permission(_))
+        ));
+        assert_eq!(
+            diagnostics::first(),
+            Some(diagnostics::Rejection::Cancelled)
+        );
+
+        let active = VolumeCancellation::default();
+        runtime.verify_bytes(&active).unwrap();
+        assert_eq!(diagnostics::first(), None);
+
+        fs::write(&path, b"changed fixture length").unwrap();
+        assert!(matches!(
+            runtime.verify_bytes(&active),
+            Err(Error::Permission(_))
+        ));
+        assert_eq!(
+            diagnostics::first(),
+            Some(diagnostics::Rejection::MetadataChanged)
+        );
+
+        runtime.revoke();
+        assert!(matches!(
+            runtime.verify_bytes(&active),
+            Err(Error::Permission(_))
+        ));
+        assert_eq!(diagnostics::first(), Some(diagnostics::Rejection::Revoked));
+    }
 }

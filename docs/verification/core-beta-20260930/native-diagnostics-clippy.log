@@ -1,0 +1,16 @@
+    Checking password-hash v0.5.0
+    Checking blake2 v0.10.6
+    Checking objc2 v0.6.4
+    Checking git2 v0.20.4
+    Checking rusqlite v0.37.0
+    Checking codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Checking serde_spanned v0.6.9
+    Checking toml_datetime v0.6.3
+    Checking toml_edit v0.20.2
+    Checking argon2 v0.5.3
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking toml v0.8.2
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 41.85s
