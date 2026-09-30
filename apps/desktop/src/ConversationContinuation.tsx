@@ -55,9 +55,15 @@ export function ConversationContinuation({ api, projectId, conversationId, provi
     if (action.current) return;
     const operation = ++epoch.current; action.current = "preview"; setBusy("preview"); setError(null);
     try {
-      if (!await editorReady(operation)) return;
+      const scope = { projectId, conversationId, targetProvider: target };
+      let value = await api.continuationReceipt?.(scope);
       if (!current(operation)) return;
-      const value = await api.previewContinuation!({ projectId, conversationId, targetProvider: target }); validate(value);
+      if (!value) {
+        if (!await editorReady(operation)) return;
+        if (!current(operation)) return;
+        value = await api.previewContinuation!(scope);
+      }
+      validate(value);
       if (current(operation)) {
         const retainedId = value.verification?.commandId;
         // A retained command reads its original result; a new identity could

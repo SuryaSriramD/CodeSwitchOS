@@ -51,13 +51,13 @@ it("recovers a running verification after remount using its retained command", a
   await inspect(); await userEvent.click(screen.getByRole("button", { name: "Verify checkpoint" }));
   const original = api.verifyContinuation.mock.calls[0][0];
   first.unmount();
-  api.previewContinuation.mockResolvedValue(checkpoint({ verification: { state: "running", reason: null, commandId: original.commandId } }));
-  render(<ConversationContinuation {...propsFor(api)} beforeHandoff={beforeHandoff} />); await inspect();
   beforeHandoff.mockResolvedValue(false);
+  const continuationReceipt = vi.fn().mockResolvedValue(checkpoint({ verification: { state: "running", reason: null, commandId: original.commandId } }));
+  render(<ConversationContinuation {...propsFor({ ...api, continuationReceipt })} beforeHandoff={beforeHandoff} />); await inspect();
   await userEvent.click(screen.getByRole("button", { name: "Refresh verification" }));
   await screen.findByRole("button", { name: "Create continuation" });
   expect(api.verifyContinuation.mock.calls[1][0]).toEqual(original);
-  expect(beforeHandoff).toHaveBeenCalledTimes(3);
+  expect(beforeHandoff).toHaveBeenCalledTimes(2);
   expect(api.createContinuation).not.toHaveBeenCalled();
   await act(async () => pending.resolve(checkpoint({ verification: { state: "verified", reason: null, commandId: original.commandId } })));
 });
@@ -78,14 +78,15 @@ it("opens the original activation receipt after remount without creating another
   await userEvent.click(await screen.findByRole("button", { name: "Create continuation" }));
   await screen.findByText("Activation reply lost");
   const original = api.createContinuation.mock.calls[0][0]; first.unmount();
-  api.previewContinuation.mockResolvedValue(checkpoint({ activation: { commandId: original.commandId, conversationId: "destination-a" }, verification: { state: "recoveryRequired", reason: "Saved history grants no execution authority", commandId: "verification-a" } }));
+  const continuationReceipt = vi.fn().mockResolvedValue(checkpoint({ activation: { commandId: original.commandId, conversationId: "destination-a" }, verification: { state: "recoveryRequired", reason: "Saved history grants no execution authority", commandId: "verification-a" } }));
   api.createContinuation.mockResolvedValue({ conversation: { id: "destination-a", projectId: "project-a", provider: "claude", checkpoint: checkpoint() } });
-  render(<ConversationContinuation {...props} beforeHandoff={beforeHandoff} />); await inspect();
   beforeHandoff.mockResolvedValue(false);
+  render(<ConversationContinuation {...props} api={{ ...api, continuationReceipt }} beforeHandoff={beforeHandoff} />); await inspect();
   await userEvent.click(screen.getByRole("button", { name: "Open continuation" }));
   await waitFor(() => expect(props.onCreated).toHaveBeenCalledOnce());
   expect(api.createContinuation.mock.calls[1][0]).toEqual(original);
-  expect(beforeHandoff).toHaveBeenCalledTimes(4);
+  expect(beforeHandoff).toHaveBeenCalledTimes(3);
+  expect(api.previewContinuation).toHaveBeenCalledOnce();
   expect(api.verifyContinuation).toHaveBeenCalledOnce();
 });
 

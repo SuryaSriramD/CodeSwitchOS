@@ -414,6 +414,37 @@ fn denial_policy(source: &Conversation) -> DenialPolicy {
     policy
 }
 impl ChatService {
+    /// Read retained action identities without capturing files or admitting any
+    /// execution. Drafts and later source/file drift must not hide a lost reply.
+    pub(super) fn continuation_receipt(&self, request: PreviewRequest) -> Result<Option<Preview>> {
+        uuid(&request.project_id)?;
+        uuid(&request.conversation_id)?;
+        self.project(&request.project_id, true)?;
+        let inner = self
+            .inner
+            .lock()
+            .map_err(|_| "Conversation history is unavailable")?;
+        if !inner.journal.conversations.iter().any(|source| {
+            source.id == request.conversation_id
+                && source.project_id == request.project_id
+                && source.provider != request.target_provider
+        }) {
+            return Err("Source conversation is not in this project or provider".into());
+        }
+        Ok(inner
+            .journal
+            .handoffs
+            .values()
+            .filter(|record| {
+                record.project_id == request.project_id
+                    && record.source_id == request.conversation_id
+                    && record.target_provider == request.target_provider
+                    && (record.activated_conversation.is_some()
+                        || (record.reusable() && record.verification.command_id.is_some()))
+            })
+            .max_by_key(|record| (record.source_updated_at, &record.id))
+            .map(HandoffRecord::preview))
+    }
     pub(super) fn continuation_preview(&self, request: PreviewRequest) -> Result<Preview> {
         uuid(&request.project_id)?;
         uuid(&request.conversation_id)?;

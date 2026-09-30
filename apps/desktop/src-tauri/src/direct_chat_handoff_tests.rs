@@ -419,9 +419,36 @@ fn retained_native_replies_precede_editor_revalidation() {
     }
     let replay = f
         .service
-        .create_continuation_guarded(create, Err("dirty".into()))
+        .create_continuation_guarded(create.clone(), Err("dirty".into()))
         .unwrap();
     assert_eq!(replay.conversation.unwrap().id, destination);
+    // Public read-only discovery must retain the receipt even after repository
+    // and source drift; it neither captures a new checkpoint nor restores authority.
+    std::fs::write(f._temp.path().join("project/new-draft.txt"), "later edit").unwrap();
+    {
+        let mut inner = f.service.inner.lock().unwrap();
+        let source = inner
+            .journal
+            .conversations
+            .iter_mut()
+            .find(|c| c.id == f.source.id)
+            .unwrap();
+        source.updated_at += 1;
+        source.turns[0].prompt.push_str("; newer context");
+    }
+    let recovered = f
+        .service
+        .continuation_receipt(PreviewRequest {
+            project_id: f.source.project_id.clone(),
+            conversation_id: f.source.id.clone(),
+            target_provider: ChatProvider::Claude,
+        })
+        .unwrap()
+        .unwrap();
+    let activation = recovered.activation.unwrap();
+    assert_eq!(activation.command_id, create.command_id);
+    assert_eq!(activation.conversation_id, destination);
+    assert_eq!(f.service.inner.lock().unwrap().journal.handoffs.len(), 1);
     assert_eq!(
         f.service.inner.lock().unwrap().journal.conversations.len(),
         2

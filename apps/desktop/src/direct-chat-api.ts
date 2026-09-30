@@ -86,6 +86,7 @@ export interface DirectChatApi {
   stop(request: { projectId: string; conversationId: string; turnId: string }): Promise<DirectChatStatus>;
   skills?(request:{projectId:string;provider:ChatProvider}):Promise<{reference:SkillVersionRef;unavailableReason:string|null}[]>;
   previewContinuation?(request:{projectId:string;conversationId:string;targetProvider:ChatProvider}):Promise<ContinuationPreview>;
+  continuationReceipt?(request:{projectId:string;conversationId:string;targetProvider:ChatProvider}):Promise<ContinuationPreview | null>;
   createContinuation?(request:ContinuationRequest):Promise<DirectChatStatus>;
   verifyContinuation?(request:ContinuationRequest):Promise<ContinuationPreview>;
   cancelContinuation?(request:ContinuationRequest):Promise<ContinuationPreview>;
@@ -114,6 +115,7 @@ export function createDirectChatApi(native: boolean): DirectChatApi {
     stop: request => invoke<DirectChatStatus>("stop_direct_chat_turn", { request }),
     skills:request=>invoke("get_direct_chat_skills",{request}),
     previewContinuation:request=>invoke<ContinuationPreview>("preview_direct_chat_continuation",{request}),
+    continuationReceipt:request=>invoke<ContinuationPreview | null>("read_direct_chat_continuation_receipt",{request}),
     createContinuation:request=>invoke<DirectChatStatus>("create_direct_chat_continuation",{request}),
     verifyContinuation:request=>invoke<ContinuationPreview>("verify_direct_chat_continuation",{request}),
     cancelContinuation:request=>invoke<ContinuationPreview>("cancel_direct_chat_continuation",{request}),

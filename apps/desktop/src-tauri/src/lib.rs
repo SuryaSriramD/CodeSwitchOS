@@ -1299,6 +1299,7 @@ pub fn run() {
             extensions::read_extension_asset,
             extensions::choose_local_extension,
             direct_chat::preview_direct_chat_continuation,
+            direct_chat::read_direct_chat_continuation_receipt,
             direct_chat::create_direct_chat_continuation,
             direct_chat::verify_direct_chat_continuation,
             direct_chat::cancel_direct_chat_continuation,

@@ -2034,6 +2034,20 @@ mod tests;
 #[path = "direct_chat_continuation.rs"]
 mod continuation;
 #[tauri::command]
+pub async fn read_direct_chat_continuation_receipt(
+    state: State<'_, DesktopState>,
+    broker: State<'_, Arc<DirectChatBroker>>,
+    request: continuation::PreviewRequest,
+) -> Result<Option<continuation::Preview>> {
+    let runtime = state.startup.runtime()?;
+    let broker = Arc::clone(broker.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        broker.open(&runtime)?.continuation_receipt(request)
+    })
+    .await
+    .map_err(|_| "Continuation receipt lookup was interrupted")?
+}
+#[tauri::command]
 pub async fn preview_direct_chat_continuation(
     state: State<'_, DesktopState>,
     editor: State<'_, super::editor_lifecycle::EditorLifecycle>,
