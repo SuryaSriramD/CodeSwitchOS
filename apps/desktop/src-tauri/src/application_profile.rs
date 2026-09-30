@@ -64,10 +64,11 @@ pub(crate) fn configure_launch(
 /// No storage/account callbacks run until the user explicitly leaves recovery.
 pub(crate) fn startup_for_launch<T: Send + 'static>(
     recovery: bool,
+    backup: &crate::offline_backup::OfflineBackupBroker,
 ) -> Result<std::sync::Arc<crate::startup::Startup<T>>, String> {
     let startup = std::sync::Arc::new(crate::startup::Startup::new());
     if recovery {
-        startup.enter_maintenance()?;
+        backup.enter_maintenance(&startup)?;
     }
     Ok(startup)
 }
@@ -161,7 +162,8 @@ mod tests {
             config.app.windows[0].url,
             tauri::WebviewUrl::App(PathBuf::from("index.html?startup=recovery"))
         );
-        let startup = startup_for_launch::<()>(recovery).unwrap();
+        let backup = crate::offline_backup::OfflineBackupBroker::default();
+        let startup = startup_for_launch::<()>(recovery, &backup).unwrap();
         let calls = Arc::new(AtomicUsize::new(0));
         let callback = Arc::clone(&calls);
         assert!(startup
@@ -188,11 +190,14 @@ mod tests {
         );
         assert_eq!(config.app.windows[0].url, original);
         assert_eq!(
-            startup_for_launch::<()>(false)
-                .unwrap()
-                .status()
-                .unwrap()
-                .phase,
+            startup_for_launch::<()>(
+                false,
+                &crate::offline_backup::OfflineBackupBroker::default()
+            )
+            .unwrap()
+            .status()
+            .unwrap()
+            .phase,
             crate::startup::StartupPhase::Choice
         );
         for args in [

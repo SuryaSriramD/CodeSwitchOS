@@ -361,6 +361,16 @@ impl Outcome {
     }
 }
 impl OfflineBackupBroker {
+    pub(crate) fn enter_maintenance<T: Send + 'static>(
+        &self,
+        startup: &Arc<Startup<T>>,
+    ) -> Result<StartupStatus, String> {
+        let _mode = self.mode.lock().map_err(|_| UNAVAILABLE)?;
+        let status = startup.enter_maintenance()?;
+        self.enter(status.maintenance_id.ok_or(UNAVAILABLE)?)?;
+        Ok(status)
+    }
+
     fn enter(&self, id: Uuid) -> Result<(), String> {
         let mut held = self.inner.lock().map_err(|_| UNAVAILABLE)?;
         if held.as_ref().is_some_and(|s| s.id == id) {
@@ -752,12 +762,7 @@ fn require_session(state: &DesktopState, id: Uuid) -> Result<(), String> {
 pub(crate) async fn enter_offline_backup(
     state: State<'_, DesktopState>,
 ) -> Result<StartupStatus, String> {
-    let _mode = state.offline_backup.mode.lock().map_err(|_| UNAVAILABLE)?;
-    let status = state.startup.enter_maintenance()?;
-    state
-        .offline_backup
-        .enter(status.maintenance_id.ok_or(UNAVAILABLE)?)?;
-    Ok(status)
+    state.offline_backup.enter_maintenance(&state.startup)
 }
 #[tauri::command]
 pub(crate) async fn leave_offline_backup(

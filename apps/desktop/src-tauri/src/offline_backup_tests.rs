@@ -20,6 +20,44 @@ const KEY: [u8; 32] = [208; 32];
 const PROJECT: &str = "00000000-0000-4000-8000-000000000208";
 const PAYLOAD: &[u8] = b"original unindexed encrypted blob\n";
 
+#[test]
+fn cold_recovery_initializes_matching_broker_and_reentry_preserves_receipt() {
+    let broker = Arc::new(OfflineBackupBroker::default());
+    let startup = crate::application_profile::startup_for_launch::<()>(true, &broker).unwrap();
+    let session = startup.status().unwrap().maintenance_id.unwrap();
+    assert!(!session.is_nil());
+    let empty = broker.status(session, None).unwrap();
+    assert_eq!(empty, Session::new(session).view(None).unwrap());
+    assert!(broker.status(Uuid::new_v4(), None).is_err());
+    let request = Request {
+        session_id: session,
+        request_id: Uuid::new_v4(),
+        operation: Operation::ChoosePackage {},
+    };
+    broker
+        .start(&startup, request.clone(), |_, _| {
+            Ok(Outcome::result(ResultView::Cancelled))
+        })
+        .unwrap();
+    let receipt = finished(&broker, session, request.request_id);
+    assert_eq!(
+        broker.enter_maintenance(&startup).unwrap().maintenance_id,
+        Some(session)
+    );
+    assert_eq!(broker.status(session, None).unwrap(), receipt);
+}
+
+#[test]
+fn ordinary_launch_does_not_create_a_backup_session() {
+    let broker = OfflineBackupBroker::default();
+    let startup = crate::application_profile::startup_for_launch::<()>(false, &broker).unwrap();
+    assert_eq!(
+        startup.status().unwrap().phase,
+        crate::startup::StartupPhase::Choice
+    );
+    assert!(broker.inner.lock().unwrap().is_none());
+}
+
 struct Fixture {
     _temporary: tempfile::TempDir,
     base: PathBuf,

@@ -1102,7 +1102,8 @@ pub fn run() {
             if let Some(profile)=application_profile::name().map_err(std::io::Error::other)? {
                 if let Some(window)=app.get_webview_window("main") {window.set_title(&format!("CodeSwitchOS — Verification ({profile})"))?;}
             }
-            let startup = application_profile::startup_for_launch(recovery_launch)
+            let offline_backup = Arc::new(offline_backup::OfflineBackupBroker::default());
+            let startup = application_profile::startup_for_launch(recovery_launch, &offline_backup)
                 .map_err(std::io::Error::other)?;
             let recovery = RecoveryJob::new();
             let ingestion = InboxIngestion::new();
@@ -1113,7 +1114,7 @@ pub fn run() {
             app.manage(Arc::new(ide_workspace::IdeServiceBroker::default()));
             app.manage(editor_lifecycle::EditorLifecycle::default());
             app.manage(DesktopState {
-                offline_backup: Arc::new(offline_backup::OfflineBackupBroker::default()),
+                offline_backup,
                 history: Arc::new(project_history::HistoryBroker::default()),
                 provider_history: Arc::new(provider_history::ProviderHistoryBroker::default()),
                 skills: Arc::new(skills_hub::SkillsBroker::default()),
