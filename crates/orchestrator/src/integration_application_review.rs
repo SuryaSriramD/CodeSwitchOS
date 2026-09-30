@@ -613,7 +613,7 @@ impl SavedApplicationReview {
     ) -> Result<ApplicationReviewPage> {
         self.authenticate(service, session)?;
         let entries = &self.decoded.manifest.changes;
-        if after > entries.len() || (after != 0 && !after.is_multiple_of(PAGE_SIZE)) {
+        if after > entries.len() || (after != 0 && after % PAGE_SIZE != 0) {
             return Err(invalid());
         }
         let end = after.saturating_add(PAGE_SIZE).min(entries.len());

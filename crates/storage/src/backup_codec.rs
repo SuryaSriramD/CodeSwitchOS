@@ -515,6 +515,21 @@ pub(super) fn decode_page(
     Ok(value)
 }
 
+pub(super) fn encode_activation<T: Serialize>(
+    key: &[u8; 32],
+    value: &T,
+    check: &mut dyn FnMut() -> BackupResult<()>,
+) -> BackupResult<Vec<u8>> {
+    encode(key, Kind::Activation, value, check)
+}
+pub(super) fn decode_activation<T: DeserializeOwned>(
+    key: &[u8; 32],
+    value: &[u8],
+    check: &mut dyn FnMut() -> BackupResult<()>,
+) -> BackupResult<T> {
+    decode(key, Kind::Activation, value, check)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -974,19 +989,4 @@ mod tests {
             decode_attempt(&KEY, &b, &mut || Ok(())).unwrap()
         );
     }
-}
-
-pub(super) fn encode_activation<T: Serialize>(
-    key: &[u8; 32],
-    value: &T,
-    check: &mut dyn FnMut() -> BackupResult<()>,
-) -> BackupResult<Vec<u8>> {
-    encode(key, Kind::Activation, value, check)
-}
-pub(super) fn decode_activation<T: DeserializeOwned>(
-    key: &[u8; 32],
-    value: &[u8],
-    check: &mut dyn FnMut() -> BackupResult<()>,
-) -> BackupResult<T> {
-    decode(key, Kind::Activation, value, check)
 }
