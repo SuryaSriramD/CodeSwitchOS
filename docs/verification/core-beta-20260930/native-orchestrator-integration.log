@@ -1,0 +1,504 @@
+$ node scripts/native.mjs cargo test -p codeswitch-orchestrator --all-features --test '*' -- --test-threads=1
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.97s
+     Running tests/admission.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/admission-74d3fbd57d90c209)
+
+running 147 tests
+test acknowledgment_expiry_before_admission_or_submission_never_reaches_transport ... ok
+test acknowledgments_are_exact_to_subject_project_profile_policy_and_payload ... ok
+test an_active_assignment_cannot_take_another_slot_through_a_different_workspace ... ok
+test approval_desktop::desktop_owner_routes_real_approve_deny_stop_and_keeps_only_redacted_history ... ok
+test approval_desktop::general_stop_cancels_actual_helper_without_an_approval_and_retains_unknown_effects ... ok
+test approval_desktop::history_pagination_filters_bounded_pages_and_fences_old_core_cursors ... ok
+test concurrent_exact_duplicate_admissions_mint_only_one_transport_permit ... ok
+test concurrent_store_handles_cannot_oversubscribe_shared_account_or_project_budget ... ok
+test duplicate_profile_observation_never_unrevokes_its_current_record ... ok
+test duplicate_settings_return_exact_historical_receipts_without_restoring_old_limits ... ok
+test failed_transport_keeps_claimed_reservation_until_execution_resolves_and_reconciles ... ok
+test managed::a_path_only_admission_service_cannot_claim_a_managed_permit_or_recreate_its_receipt ... ok
+test managed::claimed_managed_writes_recheck_current_plan_account_profile_policy_capacity_and_core ... ok
+test managed::claimed_write_guard_blocks_separate_store_revocation_until_the_bounded_write_finishes ... ok
+test managed::delivered_context_does_not_allow_an_unclaimed_managed_turn_to_submit ... ok
+test managed::managed_admission_claim_and_each_delivery_phase_retain_exact_workspace_authority ... ok
+test managed::managed_claimed_writes_reject_replaced_directory_missing_mount_and_shared_cancellation ... ok
+test managed::managed_prepare_requires_exact_project_assignment_workspace_and_physical_writer_scope ... ok
+test managed::managed_workspace_revision_changes_fence_prepare_admit_claim_and_claimed_writes ... ok
+test managed::managed_wrapper_rejects_another_store_or_supervisor_subject ... ok
+test managed::native_preflight_allows_database_progress_and_rechecks_revocation_before_claim_or_write ... ok
+test native_approvals::buffered_native_invalidation_after_user_decision_is_polled_before_reply_preparation_or_write ... ok
+test native_approvals::decision_poll_persistence_failure_stops_before_any_response_and_retains_resolution ... ok
+test native_approvals::failed_initial_request_commit_retains_inspected_identity_and_records_interrupted_request ... ok
+test native_approvals::lost_written_ack_preserves_exact_late_facts_without_resending_approved_effect ... ok
+test native_approvals::managed_user_approve_deny_and_stop_preserve_separate_delivery_and_effect_facts ... ok
+test native_approvals::managed_wait_expiry_and_account_revocation_stop_without_native_reply ... ok
+test native_approvals::opt_in_does_not_supply_a_missing_qualified_tool_ceiling ... ok
+test native_dispatch::changed_launch_command_or_policy_cannot_enter_managed_dispatch ... ok
+test native_dispatch::completed_persistent_turn_invalidates_pending_approval_without_post_completion_reply ... ok
+test native_dispatch::completion_before_commit_recovers_exact_observation_then_original_stop ... ok
+test native_dispatch::completion_lost_ack_recovers_exact_observation_then_original_stop ... ok
+test native_dispatch::completion_stop_before_commit_recovers_without_replaying_the_turn ... ok
+test native_dispatch::completion_stop_lost_ack_recovers_without_replaying_the_turn ... ok
+test native_dispatch::context_reads::actual_original_worker_reads_later_peer_detail_old_cursor_and_fresh_head_without_new_turn ... ok
+test native_dispatch::context_reads::stop_before_original_read_request_never_queues_context_or_releases_writer ... ok
+test native_dispatch::context_reads::uncertain_read_preparation_stops_original_owner_and_retains_exact_history_without_reply ... ok
+test native_dispatch::core_restart_preserves_native_receipts_but_cannot_replay_the_claimed_turn ... ok
+test native_dispatch::input_answers::actual_native_resolution_invalidates_original_answer_before_any_write ... ok
+test native_dispatch::input_answers::answer_intent_failure_or_lost_ack_stops_before_response_and_preserves_exact_lookup ... ok
+test native_dispatch::input_answers::authentic_child_exit_invalidates_pending_input_and_retains_stop_commit_until_ack ... ok
+test native_dispatch::input_answers::claimed_or_queued_persistence_failure_never_replays_or_delivers_answer ... ok
+test native_dispatch::input_answers::legacy_profile_question_still_stops_without_registering_an_answer_owner ... ok
+test native_dispatch::input_answers::missing_or_mismatched_original_user_intent_blocks_real_owner_before_send ... ok
+test native_dispatch::input_answers::opted_profile_secret_oversized_or_ambiguous_request_remains_stop_only ... ok
+test native_dispatch::input_answers::original_account_or_profile_revocation_after_user_intent_prevents_reply ... ok
+test native_dispatch::input_answers::original_managed_answer_wire_and_restart_history_are_actual_typed_data_only ... ok
+test native_dispatch::input_answers::original_request_deadline_expires_without_renewal_or_default_answer ... ok
+test native_dispatch::input_answers::queued_first_reply_does_not_hide_a_later_original_request_expiry ... ok
+test native_dispatch::input_answers::retained_registry_routes_explicit_user_answer_and_recovers_exact_command_without_requeue ... ok
+test native_dispatch::input_answers::stopped_ledger_commit_retains_pending_obligation_until_original_ack ... ok
+test native_dispatch::input_answers::two_original_requests_require_fresh_ledger_revision_and_deliver_once_each ... ok
+test native_dispatch::input_answers::written_fact_failure_retries_original_full_write_observation_without_replay ... ok
+test native_dispatch::managed_native_turn_persists_actual_delivery_without_promoting_success ... ok
+test native_dispatch::native_approval_is_recorded_redacted_and_stopped_without_acceptance_or_tool_effects ... ok
+test native_dispatch::persistent_completed_provider_turn_stops_original_owner_without_watchdog_expiry ... ok
+test native_dispatch::persistent_failed_provider_turn_remains_unknown_and_stops_original_owner ... ok
+test native_dispatch::persistent_interrupted_provider_turn_remains_unknown_and_stops_original_owner ... ok
+test native_dispatch::questions::bounded_large_question_reports_full_content_unavailable_instead_of_clipped_options ... ok
+test native_dispatch::questions::original_question_reaches_pump_trigger_and_scoped_read_without_answer_or_release ... ok
+test native_dispatch::questions::question_observation_before_commit_and_lost_ack_retry_same_owner_without_native_replay ... ok
+test native_dispatch::questions::sensitive_question_is_visible_as_unavailable_without_retaining_secret_or_answer ... ok
+test native_dispatch::revoked_managed_native_turn_stops_before_any_model_input_and_never_requeues ... ok
+test native_dispatch::user_stop_after_completion_keeps_the_original_completion_stop_and_effect_uncertainty ... ok
+test native_dispatch_recovery::acceptance_before_full_write_stays_queued_and_uses_acceptance_revision_identity ... ok
+test native_dispatch_recovery::altered_manifest_prior_acceptance_or_saved_cursor_cannot_be_blessed_by_recovery ... ok
+test native_dispatch_recovery::exact_late_delivery_facts_after_unknown_do_not_restore_authority_and_reject_wrong_bindings ... ok
+test native_dispatch_recovery::failed_input_commit_and_context_sync_retry_before_terminal_without_losing_observations ... ok
+test native_dispatch_recovery::helper_loss_without_terminal_marks_unknown_and_preserves_the_unresolved_reservation ... ok
+test native_dispatch_recovery::interrupted_terminal_commit_retains_candidate_and_uncertain_ack_reuses_exact_receipt ... ok
+test native_dispatch_recovery::missing_native_command_receipt_cannot_be_replaced_by_projection_flags ... ok
+test native_dispatch_recovery::new_core_recovers_committed_gaps_in_bounded_pages_without_native_replay_or_authority ... ok
+test native_dispatch_recovery::new_core_recovery_preserves_existing_live_delivery_and_concurrent_retries_commit_once ... ok
+test native_worker::approval_registry_finishes_a_persistent_completed_child_and_preserves_actual_input_receipts ... ok
+test native_worker::bridge_general_stop_after_admission_needs_no_tool_prompt ... ok
+test native_worker::bridge_rechecks_account_and_exact_configuration_before_any_model_input ... ok
+test native_worker::bridge_rejects_missing_or_foreign_exact_frame_consent_without_sending_input ... ok
+test native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects ... ok
+test native_worker::bridge_stop_is_available_during_silent_handshake_and_before_or_after_preview ... ok
+test native_worker::delayed_startup_notification_rejects_consent_wait_and_keeps_original_frame ... ok
+test native_worker::pinned_startup_suppression_allows_preparation_without_sending_model_input ... ok
+test native_worker::prepared_bridge_retains_exact_frame_for_fresh_acknowledgment_and_one_submission ... ok
+test native_worker::retained_before_commit_failure_keeps_exact_pending_observation_without_replay ... ok
+test native_worker::retained_completed_turn_is_terminal_evidence_without_writer_release ... ok
+test native_worker::retained_expired_confirmation_keeps_original_owner_without_input_or_rearm ... ok
+test native_worker::retained_lost_ack_keeps_exact_pending_observation_without_replay ... ok
+test native_worker::setup_history_rejects_latest_projection_tampering_and_keeps_original_receipts ... ok
+test native_worker::startup_notification_despite_opt_out_rejects_setup_without_retry_or_turn ... ok
+test plan_revocation_cannot_commit_between_the_transport_claim_and_submission ... ok
+test previously_minted_permit_rechecks_current_authority_before_transport ... ok
+test profile_expiry_is_rechecked_at_admission_and_before_transport ... ok
+test profile_for_another_physical_worker_directory_and_replaced_directories_are_rejected ... ok
+test reconciled_attempts_still_count_toward_a_reduced_total_account_limit ... ok
+test reconciliation_duplicate_is_a_receipt_and_cannot_release_another_attempt ... ok
+test reconnecting_the_same_subscription_account_does_not_reset_its_usage ... ok
+test reduced_project_or_account_limits_fence_existing_permits_and_keep_reservations ... ok
+test revoked_plan_account_profile_policy_or_core_prevents_fresh_admission ... ok
+test startup_recovery::altered_scheduler_cursor_cannot_claim_completion_without_original_receipt ... ok
+test startup_recovery::bounded_issue_samples_do_not_stop_later_valid_records ... ok
+test startup_recovery::completed_context_checkpoint_corruption_is_an_issue_not_completed_or_retry_forever ... ok
+test startup_recovery::empty_startup_is_bounded_idempotent_and_delayed_receipts_refresh_current_view ... ok
+test startup_recovery::interrupt_approvals_before_context_then_recover_child_commit_without_scheduler_ack ... ok
+test startup_recovery::retained_page_receipt_follows_a_concurrent_later_checkpoint_instead_of_livelocking ... ok
+test startup_recovery::second_core_resumes_native_page_after_ack_gap_without_rescanning_original_receipts ... ok
+test startup_recovery::separate_store_owners_converge_without_duplicate_historical_facts ... ok
+test supervisor_and_worker_admission_atomically_reserve_consume_and_dispatch_then_submit_exactly_once ... ok
+test tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts ... ok
+test tool_approvals::approval_projection_revision_dispatch_and_admission_tampering_fail_closed ... ok
+test tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope ... ok
+test tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply ... ok
+test tool_approvals::changed_qualified_workspace_revision_blocks_enrollment_before_any_ceiling_is_written ... ok
+test tool_approvals::committed_claim_with_lost_ack_never_returns_a_replacement_permit ... ok
+test tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent ... ok
+test tool_approvals::deny_needs_no_positive_ceiling_and_stop_never_prepares_a_native_response ... ok
+test tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope ... ok
+test tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision ... ok
+test tool_approvals::legacy_exact_policy_serialization_and_command_receipt_digest_remain_compatible ... ok
+test tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority ... ok
+test tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority ... ok
+test tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms ... ok
+test tool_approvals::observed_request_bound_and_elapsed_deadline_cannot_be_reset_by_reinspection ... ok
+test tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims ... ok
+test tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once ... ok
+test tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty ... ok
+test tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser ... ok
+test tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect ... ok
+test tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent ... ok
+test tool_approvals::restarted_core_interrupts_requests_and_never_remints_claim_or_replays_response ... ok
+test tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt ... ok
+test tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply ... ok
+test tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply ... ok
+test unknown_charges_require_a_fresh_directed_ack_and_never_allow_unattended_inference ... ok
+test unrelated_or_changed_input_cannot_be_admitted_or_submitted_under_queued_context ... ok
+test worker_context_reads::another_original_worker_request_or_store_cannot_choose_reader_scope ... ok
+test worker_context_reads::current_core_plan_profile_and_managed_workspace_fences_prevent_new_samples ... ok
+test worker_context_reads::failed_original_submit_returns_no_reader_and_does_not_restore_permit ... ok
+test worker_context_reads::invented_cursor_and_unwritten_snapshot_handle_are_refused_without_sampling ... ok
+test worker_context_reads::legacy_profile_or_missing_original_team_seal_cannot_mint_read_owner ... ok
+test worker_context_reads::original_user_exclusion_is_not_reintroduced_by_fresh_snapshot ... ok
+test worker_context_reads::post_start_recent_page_contains_new_peer_sources_without_startup_or_delivery_mutation ... ok
+test worker_context_reads::replaced_startup_seal_is_rejected_without_rebinding_original_reader ... ok
+test worker_turn_desktop::bounded_confirmation_expiry_never_acknowledges_or_sends_a_model_turn ... ok
+test worker_turn_desktop::changed_authority_after_review_cannot_turn_queued_user_intent_into_inference ... ok
+test worker_turn_desktop::confirmation_rejects_foreign_store_and_renderer_authority_fields ... ok
+test worker_turn_desktop::confirmation_stop_remains_available_before_consent_and_during_a_promptless_turn ... ok
+test worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request ... ok
+test worker_turn_desktop::retained_confirmation_records_exact_user_ack_then_one_native_frame_and_retries_receipt ... ok
+
+test result: ok. 147 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 114.44s
+
+     Running tests/backup_recovery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/backup_recovery-bad798d4cc43114f)
+
+running 2 tests
+test restored_capture_and_original_receipts_survive_without_reviving_uncertain_execution ... ok
+test restoring_missing_capture_bytes_preserves_the_original_unresolved_evidence ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/capture_archive.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/capture_archive-57dd0afbeaab4887)
+
+running 39 tests
+test a_second_prepare_cannot_recreate_an_unstaged_intent_or_publish_a_fenced_preparation ... ok
+test binary_capture_streams_across_chunks_and_preserves_both_historical_digests ... ok
+test capture_process_crash_child ... ok
+test commit_retry_uses_same_publication_and_restarted_core_must_prepare_again ... ok
+test concurrent_duplicate_publications_commit_once_and_changed_source_never_recaptures_original_command ... ok
+test concurrent_store_handles_cannot_select_two_captures_at_one_revision ... ok
+test corrupt_pending_archive_is_never_selected_or_recaptured_and_manifest_remains_audit_evidence ... ok
+test duplicate_reopens_exact_history_without_source_access_or_reselecting ... ok
+test failed_project_projection_read_does_not_terminalize_a_published_intent ... ok
+test failure_between_authenticated_precheck_and_decoder_preserves_original_publication ... ok
+test interrupted_later_chunk_requires_a_new_explicit_capture_and_authenticates_reused_chunks ... ok
+test inventory::discarded_final_ack_reopens_exact_mapping_without_source_access_or_new_writes ... ok
+test inventory::exact_legacy_publication_retry_remains_unmapped_and_does_not_reselect_or_reread ... ok
+test inventory::fabricated_pending_head_without_original_intent_receipt_cannot_be_new_owned_progress ... ok
+test inventory::fenced_publication_retains_stage_references_without_final_selection_or_receipt ... ok
+test inventory::final_commit_owns_exact_capture_selection_journal_event_and_original_commands ... ok
+test inventory::intent_owns_original_project_rows_but_pending_index_is_application_owned ... ok
+test inventory::legacy_incomplete_intent_maps_only_new_interruption_and_never_recaptures ... ok
+test inventory::legacy_staged_recovery_attributes_only_new_final_commit_with_exact_archive_bytes ... ok
+test inventory::missing_legacy_staged_blob_retains_references_in_new_interruption_without_backfill ... ok
+test inventory::modified_intent_head_is_not_used_to_attribute_a_new_stage_or_interruption ... ok
+test inventory::modified_staged_head_cannot_publish_or_reclassify_its_copied_archive ... ok
+test inventory::new_capture_after_legacy_selection_maps_only_new_records ... ok
+test inventory::ordinary_project_revision_and_catalog_navigation_both_supply_authenticated_source ... ok
+test inventory::selected_capture_with_no_original_publication_event_cannot_seed_new_owned_intent ... ok
+test inventory::shaped_current_project_without_original_domain_events_cannot_acquire_ownership ... ok
+test inventory::staged_manifest_owns_expected_chunks_before_their_physical_publication ... ok
+test inventory::substituted_selected_publication_rejects_new_intent_even_at_matching_selection_revision ... ok
+test inventory::supersession_and_repeated_archive_retain_exact_old_and_shared_chunk_references ... ok
+test malformed_requests_fail_before_source_or_blob_io_and_capture_limits_are_enforced ... ok
+test pending_discovery_is_bounded_and_interruption_releases_capacity_without_source_io ... ok
+test pending_metadata_is_bound_to_original_command_and_current_core ... ok
+test process_restart_recovers_last_durable_chunk_without_source_or_new_selection ... ok
+test process_restart_settles_incomplete_capture_and_requires_new_user_command ... ok
+test project_revision_and_core_changes_after_publication_leave_no_metadata_event_outbox_or_receipt ... ok
+test published_but_uncommitted_blobs_have_a_recoverable_journal_not_a_selected_baseline ... ok
+test selected_observations_bind_full_digest_even_when_baseline_content_id_is_unchanged ... ok
+test tampering_missing_chunks_wrong_key_and_manifest_changes_fail_closed ... ok
+test whole_binary_entries_are_screened_before_any_chunk_is_published_without_rewriting ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 207.68s
+
+     Running tests/capture_desktop.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/capture_desktop-567c353183dbe252)
+
+running 4 tests
+test changed_request_stale_selection_and_old_core_cannot_capture_again ... ok
+test deferred_commit_keeps_published_bytes_and_historical_retry_returns_current_selection ... ok
+test expected_project_mismatch_and_later_project_switch_reject_before_selecting ... ok
+test reopened_metadata_exposes_only_summary_and_does_not_claim_archive_authentication ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/connections.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/connections-8e4d26234ffea1b4)
+
+running 6 tests
+test account_replacement_preserves_old_binding_evidence_and_disconnect_is_app_only ... ok
+test both_provider_bindings_remain_separate ... ok
+test concurrent_identical_commands_across_store_handles_return_one_receipt ... ok
+test connecting_does_not_create_project_history_or_enable_execution ... ok
+test preview_identity_version_authentication_and_freshness_are_rechecked ... ok
+test stale_nonuser_and_duplicate_requests_cannot_rebind_accounts ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/context.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/context-75015c2794e354c9)
+
+running 8 tests
+test a_new_team_does_not_relabel_previous_conversation_evidence ... ok
+test approved_execution_cannot_reuse_draft_or_legacy_context_bindings ... ok
+test compilation_is_stable_bound_to_inputs_and_never_implies_delivery ... ok
+test exact_size_and_exclusion_decisions_preserve_required_context ... ok
+test foreign_unauthorized_stale_duplicate_and_fabricated_evidence_is_rejected ... ok
+test initial_planning_has_explicit_phase_without_fabricated_approval_or_workspace ... ok
+test preview_uses_committed_snapshot_and_does_not_change_evidence_or_receipts ... ok
+test redaction_and_unicode_bytes_apply_before_provider_bound_output ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/context_delivery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/context_delivery-3e462aebc2f93263)
+
+running 15 tests
+test changed_requests_backward_transitions_and_stale_targets_do_not_commit ... ok
+test exact_dispatch_input_and_separate_acceptance_and_acknowledgment_are_required ... ok
+test execution_phase_is_enforced_and_live_context_cannot_import_simulation_evidence ... ok
+test existing_worker_records_and_receipts_remain_separate_from_supervisor_context ... ok
+test observation_bound_fails_without_losing_prior_incremental_receipts ... ok
+test preview_does_not_persist_and_queued_package_survives_encrypted_reopen_unchanged ... ok
+test profiles_without_separate_acceptance_report_only_the_acknowledgment_they_observed ... ok
+test racing_core_restart_cannot_commit_context_after_its_fence ... ok
+test recovery_history_stays_immutable_after_execution_is_reconciled_and_released ... ok
+test restarted_core_fences_old_observations_and_persists_uncertainty_without_inferred_delivery ... ok
+test run_bindings_and_pre_dispatch_order_cannot_be_bypassed_even_by_simulation_input ... ok
+test separate_store_different_observations_compete_without_double_advancing ... ok
+test separate_store_duplicate_queue_and_observation_races_keep_original_receipts ... ok
+test unknown_execution_retains_late_exact_facts_without_clearing_recovery ... ok
+test unsupported_and_partial_acknowledgment_never_advance_whole_manifest_status ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.59s
+
+     Running tests/coordination.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/coordination-7361349f1698b060)
+
+running 6 tests
+test empty_team_accepts_a_draft_and_requires_exact_user_confirmation ... ok
+test older_delivery_after_recovery_cannot_lower_context_watermark ... ok
+test rejected_mutation_leaves_previous_state_unchanged ... ok
+test six_role_combinations_complete_a_clearly_labeled_simulation ... ok
+test supervisor_recovery_fences_late_commands_and_preserves_worker_state ... ok
+test untrusted_text_cannot_change_authority ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/execution.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/execution-66bb54f25a42ff63)
+
+running 10 tests
+test command_mutation_stale_revision_and_invalid_bindings_never_commit ... ok
+test dispatch_receipts_are_idempotent_and_unknown_actions_cannot_be_replayed ... ok
+test duplicate_startups_do_not_double_fence_and_old_startup_receipts_cannot_mint_authority ... ok
+test overlapping_roots_symlink_aliases_and_parent_aliases_are_rejected ... ok
+test prepared_actions_survive_restart_and_require_observed_nonexecution_before_release ... ok
+test reopen_fences_sessions_preserves_bindings_and_keeps_unknown_writer_reserved ... ok
+test replacing_or_moving_a_reserved_root_cannot_reuse_its_authority ... ok
+test separate_store_duplicate_races_return_the_same_receipt_without_new_effects ... ok
+test separate_store_handles_compete_for_one_global_workspace_reservation ... ok
+test stale_writer_generations_and_mismatched_observed_proofs_do_not_release ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/managed_workspace.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/managed_workspace-9feab0f36d4212c8)
+
+running 11 tests
+test changed_enrollment_revision_fences_existing_handles_before_repository_effects ... ok
+test competing_store_handles_admit_only_one_mount_command ... ok
+test completed_receipts_reopen_actual_baseline_without_repeating_effects_or_replacing_identity ... ok
+test interrupted_materialization_observes_baseline_or_absence_without_replay_or_early_unfencing ... ok
+test mount_rejects_missing_or_changed_enrolled_key_and_untrusted_authority_before_unlock ... ok
+test mounted_handle_creates_independent_repositories_from_one_captured_baseline ... ok
+test native_managed_apfs_repositories_roundtrip ... ignored, Creates and mounts one app-owned 256 MiB encrypted APFS image with a synthetic in-memory key; never accesses Keychain
+test occupied_paths_wrong_snapshot_and_directory_replacement_never_overwrite_output ... ok
+test old_mount_receipt_cannot_bypass_missing_key_or_changed_volume_identity ... ok
+test read_only_baseline_reopen_rejects_git_redirects_hardlinks_index_and_extra_files ... ok
+test uncertain_mount_recovery_observes_once_but_absence_cannot_prove_helper_quiescence ... ok
+
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.43s
+
+     Running tests/native_transport.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/native_transport-aca9826956fb44ab)
+
+running 29 tests
+test approval_busy_retry_is_unclaimed_and_exact_reply_requires_guard_then_retains_late_receipt ... ok
+test approval_frame_from_identical_foreign_session_or_already_claimed_request_cannot_queue ... ok
+test approval_native_resolution_or_completion_before_remaining_write_fences_without_calling_guard ... ok
+test approval_protocol_support_cannot_bypass_independent_current_authority ... ok
+test attach_rejects_a_runner_after_polling_even_before_any_output ... ok
+test authority_revocation_between_chunks_sends_no_remaining_bytes ... ok
+test dynamic_read_authority_refusal_delivers_no_reply_and_cannot_be_retried ... ok
+test dynamic_read_reply_uses_original_chunks_and_ack_without_new_turn_or_acceptance ... ok
+test explicit_cancel_stops_an_active_synthetic_child_without_claiming_success ... ok
+test helper_backpressure_retries_only_the_refused_range ... ok
+test input_answers::current_authority_refusal_cannot_be_replaced_by_protocol_input_answer_support ... ok
+test input_answers::observed_resolution_before_remaining_answer_chunk_fences_without_authority_callback ... ok
+test input_answers::original_large_numeric_request_id_and_exact_answer_map_survive_actual_pipe ... ok
+test input_answers::original_string_request_busy_retry_writes_exact_answers_and_continues_same_turn ... ok
+test input_answers::previously_claimed_answer_cannot_gain_another_transport_claim ... ok
+test input_answers::stop_after_complete_write_retains_matching_late_input_receipt_without_resend ... ok
+test input_answers::stop_before_remaining_answer_chunk_prevents_new_bytes_and_keeps_original_deadline ... ok
+test input_answers::supervisor_scope_cannot_queue_a_worker_input_answer ... ok
+test malformed_or_truncated_provider_output_fences_and_retains_terminal_evidence ... ok
+test model_transport_rejects_all_non_model_runner_purposes_before_protocol_input ... ok
+test model_transport_still_accepts_both_legacy_model_scopes ... ok
+test polling_never_sends_queued_input_and_every_chunk_needs_its_own_guard ... ok
+test project_writer_cannot_queue_a_supervisor_read_profile_turn ... ok
+test retained_attach_rejection_keeps_original_polled_runner_and_deadline ... ok
+test retained_attach_rejection_preserves_excluded_scope_without_protocol_input ... ok
+test runner_failure_after_cancel_is_observable_once_and_never_restores_input ... ok
+test second_action_and_start_turn_control_bypass_are_rejected_before_writes ... ok
+test split_json_utf8_and_delayed_receipts_preserve_early_acceptance_and_exact_input ... ok
+test two_outstanding_reads_deliver_serial_frames_before_provider_emits_completions ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.81s
+
+     Running tests/persistence.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/persistence-204f239b4edc3fc9)
+
+running 6 tests
+test acknowledged_state_survives_reopen_and_duplicate_command_has_no_new_effects ... ok
+test command_identity_cannot_be_reused_with_different_input ... ok
+test concurrent_duplicate_requests_return_one_committed_response ... ok
+test identical_redacted_text_does_not_hide_a_different_request ... ok
+test known_secrets_are_redacted_before_durable_state ... ok
+test rejected_commands_do_not_commit_or_publish_events ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/plans.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/plans-b8773ba52c11ea34)
+
+running 29 tests
+test a_racing_broker_selection_change_cannot_commit_a_later_guarded_plan ... ok
+test binding_helpers_check_identity_provider_phase_and_return_transaction_guards ... ok
+test broker_guards_fence_new_effects_and_duplicate_receipts ... ok
+test concurrent_revision_and_approval_cannot_approve_replacement_draft ... ok
+test durable_receipt_is_exact_historical_data_and_changed_command_identity_is_rejected ... ok
+test empty_team_accepts_supervisor_draft_and_exact_user_approval_with_stable_assignments ... ok
+test evidence_text_cannot_mint_actor_authority_and_stale_supervisor_is_rejected ... ok
+test exact_revision_and_hash_are_both_required_and_no_implicit_approval_occurs ... ok
+test inconsistent_persisted_approval_and_assignment_history_fail_closed ... ok
+test invalid_assignment_graphs_and_identity_aliases_do_not_modify_plan ... ok
+test inventory::every_fresh_plan_transition_keeps_exact_project_ownership_and_historical_commands ... ok
+test inventory::ignored_reply_and_actual_store_reopen_recover_one_original_receipt_and_inventory ... ok
+test inventory::legacy_exact_retry_is_unchanged_unmapped_then_only_new_mutation_gets_ownership ... ok
+test inventory::missing_original_plan_receipt_and_mismatched_event_project_are_not_blessed ... ok
+test inventory::multiple_teams_and_projects_remain_disjoint_and_no_plan_text_becomes_a_resource ... ok
+test inventory::new_registration_maps_exact_plan_projection_command_and_original_event_without_resources ... ok
+test inventory::simultaneous_duplicate_registration_has_one_ownership_commit_and_immutable_event ... ok
+test inventory::stale_guard_before_commit_leaves_no_inventory_and_exact_command_can_later_commit ... ok
+test inventory::supervisor_proposal_maps_the_authenticated_team_project_and_foreign_actor_adds_nothing ... ok
+test inventory::valid_shaped_relabel_and_rollback_cannot_become_new_owned_plan_history ... ok
+test known_secrets_are_screened_before_hash_approval_receipts_and_event_persistence ... ok
+test material_revision_revokes_old_approval_and_changes_only_changed_assignment_generation ... ok
+test objective_revision_invalidates_draft_approval_and_planning_bindings ... ok
+test removed_then_reintroduced_assignment_receives_fresh_generation ... ok
+test restart_fences_old_commands_and_receipts_without_replaying_mutations ... ok
+test restart_racing_plan_commit_cannot_authorize_any_old_core_follow_up ... ok
+test separate_store_concurrent_duplicates_commit_one_revision_and_return_one_receipt ... ok
+test stop_and_replace_fence_new_runs_and_require_a_new_exact_approval ... ok
+test supervisor_cannot_self_approve_change_objective_stop_or_replace_supervisor ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.09s
+
+     Running tests/project_diff_desktop.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/project_diff_desktop-9812dff26ed9cdfb)
+
+running 3 tests
+test reads_registered_project_without_persisting_events_and_file_requests_have_no_paths ... ok
+test stale_inspection_unknown_entry_and_repository_redirect_do_not_leak_raw_errors ... ok
+test wrong_project_stale_selection_and_old_core_are_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/qualification_canary_contract.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/qualification_canary_contract-1ed19490e97343cc)
+
+running 1 test
+test fixed_canary_reads_real_boundary_fixture_and_preserves_its_pristine_tree ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/qualification_fixture_contract.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/qualification_fixture_contract-a84d8992361851e3)
+
+running 1 test
+test reserved_manifest_matches_the_fixed_physical_fixture_contract ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/supervisor_context_delivery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/supervisor_context_delivery-32c19c64010541c3)
+
+running 10 tests
+test concurrent_restart_guards_supervisor_queue_commit ... ok
+test dispatch_before_queue_and_unavailable_acknowledgment_remain_explicit ... ok
+test exact_logical_identity_phase_and_root_roster_cannot_be_replaced ... ok
+test initial_planning_and_review_queue_without_a_worker_or_physical_workspace ... ok
+test restart_fences_delivery_and_reconciliation_preserves_exact_history ... ok
+test separate_store_duplicate_supervisor_queue_race_has_one_package_and_original_receipts ... ok
+test supervisor_acceptance_after_manifest_acknowledgment_is_separate_and_not_repeatable ... ok
+test supervisor_dispatch_and_observation_bindings_are_exact_and_receipts_are_historical ... ok
+test supervisor_observations_require_exact_bytes_and_qualified_receipts ... ok
+test unknown_supervisor_outcome_does_not_turn_historical_inclusion_into_acceptance ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+
+     Running tests/supervisor_execution.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/supervisor_execution-676425ea1127c7af)
+
+running 11 tests
+test concurrent_registration_and_dispatch_duplicates_preserve_original_receipt_once ... ok
+test initial_planning_accepts_draft_zero_without_a_workspace_or_writer_generation ... ok
+test legacy_worker_projection_and_receipt_keep_their_original_serialized_shape ... ok
+test prepared_supervisor_survives_restart_as_unsubmitted_and_needs_nonexecution_proof ... ok
+test result_and_close_proofs_must_match_exact_supervisor_attempt_and_dispatch ... ok
+test same_team_waits_for_stop_and_reconciliation_but_independent_worker_is_unchanged ... ok
+test separate_store_handles_admit_only_one_supervisor_for_the_team ... ok
+test sqlcipher_reopen_fences_supervisor_and_requires_resolution_before_new_generation ... ok
+test supervisor_authority_requires_complete_phase_specific_bindings ... ok
+test supervisor_lineage_cannot_regress_or_rebind_a_team_after_closing ... ok
+test worker_and_supervisor_authority_and_dispatch_identities_cannot_cross_scopes ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+     Running tests/workspace_observation.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/workspace_observation-e75ad5b1bc1aab57)
+
+running 27 tests
+test corrupt_archive_is_rejected_after_intent_without_observing_edited_contents ... ok
+test current_core_and_held_root_are_rechecked_before_commit ... ok
+test different_store_or_changed_command_cannot_adopt_a_live_stage ... ok
+test edited_evidence_is_immutable_encrypted_and_does_not_restore_execution ... ok
+test encrypted_details_and_inline_summary_must_agree_on_reopen ... ok
+test existing_unadmitted_writer_and_mutation_intent_exclude_observation ... ok
+test failed_commit_keeps_exact_stage_for_explicit_retry_without_reobserving ... ok
+test inspection_after_core_restart_preserves_edits_without_recreating_execution_handle ... ok
+test inspection_authenticates_baseline_metadata_before_publishing_dirty_facts ... ok
+test inspection_cannot_read_under_an_unreleased_writer_or_mutation_fence ... ok
+test inspection_requires_original_root_and_settled_preparation_identity ... ok
+test inventory::authentic_historical_receipt_and_reference_inventory_survive_real_reopen ... ok
+test inventory::exact_intent_stage_and_final_rows_have_only_original_project_and_direct_blob ... ok
+test inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills ... ok
+test inventory::failed_blob_write_retains_expected_reference_and_blocks_reobservation ... ok
+test inventory::lost_prepared_owner_keeps_real_blob_reference_without_publication_or_restart_authority ... ok
+test inventory::navigating_to_another_project_does_not_relabel_prepared_observation ... ok
+test inventory::occupied_evidence_key_refuses_before_blob_write ... ok
+test inventory::replaced_latest_head_removes_only_its_old_resource_edge ... ok
+test inventory::storage_failure_retry_maps_original_bytes_once_without_tree_read ... ok
+test inventory::substituted_expected_or_intent_row_rejects_final_mapping ... ok
+test inventory::unavailable_original_capture_refuses_new_final_inventory_but_keeps_staged_ref ... ok
+test inventory::unclassified_existing_intent_is_not_backfilled_or_reobserved ... ok
+test latest_projection_cannot_substitute_for_the_exact_command_and_event_evidence ... ok
+test losing_stage_blocks_old_command_reobservation_across_core_restart ... ok
+test lost_ack_retry_does_not_read_changed_tree_or_append_another_event ... ok
+test transient_storage_path_failure_preserves_the_same_prepared_evidence ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.97s
+
+     Running tests/workspace_storage.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/workspace_storage-fcb17032b2f087b2)
+
+running 13 tests
+test an_existing_image_without_enrollment_does_not_trigger_any_key_lookup ... ok
+test conflicting_ids_cross_volume_reuse_and_stale_revisions_do_not_repeat_effects ... ok
+test create_intent_without_an_observed_effect_is_never_redispatched ... ok
+test dedicated_key_and_create_intents_are_durable_before_effects_and_receipts_are_exact ... ok
+test interrupted_create_with_a_completed_effect_reconciles_without_another_create ... ok
+test interrupted_key_enrollment_reuses_the_same_app_key_after_store_reopen ... ok
+test invalid_authority_and_key_namespaces_fail_before_external_access ... ok
+test invalid_or_cancelled_helper_options_do_not_enroll_a_key ... ok
+test missing_or_changed_keys_after_creation_are_never_regenerated ... ok
+test observation_recovery_never_creates_a_key_or_volume_after_key_unavailability ... ok
+test production_volume_backend_inspects_only_valid_app_owned_roots_without_creating_images ... ok
+test separate_store_handles_share_exact_receipts_and_cas_exclusion ... ok
+test uncertain_outcomes_have_stable_receipts_and_recovery_supersedes_old_commands ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+

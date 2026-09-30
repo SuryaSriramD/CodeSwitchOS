@@ -1,0 +1,590 @@
+{
+  "files": [
+    {
+      "path": "apps/desktop/dist/assets/2026-dark-qiLbQYTP.json",
+      "bytes": 16294,
+      "sha256": "92dd9103e77a20a1be246931abb2f829cfcdb3eb3fa143f603fc02dc5c89d327"
+    },
+    {
+      "path": "apps/desktop/dist/assets/2026-light-DqTQ034p.json",
+      "bytes": 16328,
+      "sha256": "e3c667f557d2cf1e7185b2ec371ae743043bf7996175669ba23987700debd5be"
+    },
+    {
+      "path": "apps/desktop/dist/assets/JSON.tmLanguage-D2NcFuh4.json",
+      "bytes": 3924,
+      "sha256": "e0f398297881c13909fa5d30e7e5e7632defabb4e8d60dfd5ba94d0bf09e8898"
+    },
+    {
+      "path": "apps/desktop/dist/assets/JSONC.tmLanguage-DGdrviQG.json",
+      "bytes": 4190,
+      "sha256": "8d271fb168bef199f8568264b0c920e9af0c505006674bbcd6b7f8ee109cbda9"
+    },
+    {
+      "path": "apps/desktop/dist/assets/JSONL.tmLanguage-BoxZBohb.json",
+      "bytes": 4092,
+      "sha256": "97637ab48aef1b6c314a53ab074c84559cee4be71fb2d9994df78875ec65e70c"
+    },
+    {
+      "path": "apps/desktop/dist/assets/MonacoEditor-Cu6FQt0k.js",
+      "bytes": 8796,
+      "sha256": "5afe4ec2bbed37256e6773e54c70f585e4e7693ce43da29984692cdc4afba363"
+    },
+    {
+      "path": "apps/desktop/dist/assets/README-CIoHKTix.md",
+      "bytes": 463,
+      "sha256": "8e4b0b15c79dea798a79a314dc0d3d894821c4da959737ab93469b72a320e344"
+    },
+    {
+      "path": "apps/desktop/dist/assets/README-CzMQyhuL.md",
+      "bytes": 485,
+      "sha256": "feb72f87e9b92c6600c843011241eba94329afbebe91ddcb9e109b4a4463bd11"
+    },
+    {
+      "path": "apps/desktop/dist/assets/README-KarpEYzP.md",
+      "bytes": 284,
+      "sha256": "eb4cb0f084fc44d2f4feb7fbe767bc10b04619ea8734e10c60e736bac05fa78e"
+    },
+    {
+      "path": "apps/desktop/dist/assets/TerminalPane-BrP-ENHg.css",
+      "bytes": 3939,
+      "sha256": "0e5386f16cb4be78a2fe911e014a810da76ea2db47d8c8b2a966516b2fd5270b"
+    },
+    {
+      "path": "apps/desktop/dist/assets/TerminalPane-CIeNw8Hn.js",
+      "bytes": 335150,
+      "sha256": "2ffec156d38c4411fe1d08db88679a37217e60c3d555a357f4daa854ba70d31e"
+    },
+    {
+      "path": "apps/desktop/dist/assets/TypeScript.tmLanguage-B8aV4xMT.json",
+      "bytes": 193979,
+      "sha256": "5422ec4b90f842fd729a43e95a5d31e41382c94623fb3c93e127e4ef582998c9"
+    },
+    {
+      "path": "apps/desktop/dist/assets/TypeScriptReact.tmLanguage-Ii5i6L-Z.json",
+      "bytes": 189082,
+      "sha256": "6873461fb8e634046ee0cfafb41aa8ccdf87ec2f8c201bf2cac0a941e058280a"
+    },
+    {
+      "path": "apps/desktop/dist/assets/__vite-browser-external-2W3EstLn.js",
+      "bytes": 103,
+      "sha256": "ef2c9f2a4d6ac427ec5ec3377c0141c1a4bfb1efcff8e3076d89b2c016062507"
+    },
+    {
+      "path": "apps/desktop/dist/assets/_commonjsHelpers-DMmVv2OA.js",
+      "bytes": 115,
+      "sha256": "efa4a7eb391b3840a270b7d535718b21e062fe6ff87f3a70c5e7543595611666"
+    },
+    {
+      "path": "apps/desktop/dist/assets/codicon-JMFgPw1r.ttf",
+      "bytes": 152736,
+      "sha256": "7f8ca3f24941bbec04dc5adb0e3e65a8e50cf9a0c76ac12af5a2e74acccda3ab"
+    },
+    {
+      "path": "apps/desktop/dist/assets/css-BicvIF3O.png",
+      "bytes": 3719,
+      "sha256": "9b0ac847f0440c4f04fc25ce73fb0030ac4cc697f95e7b3ca0a179fd8e3048fb"
+    },
+    {
+      "path": "apps/desktop/dist/assets/css.tmLanguage-CTvkaWsh.json",
+      "bytes": 65566,
+      "sha256": "1fe1c50fe650f7fe07b381012d624080955170e376cf7ffc66170d783de7e436"
+    },
+    {
+      "path": "apps/desktop/dist/assets/cssClientMain-BuiVBdoN.js",
+      "bytes": 431380,
+      "sha256": "ff99677f530682acb0c3ae1d0bbabd34aff7e7311695f242b54f55d377ee87f8"
+    },
+    {
+      "path": "apps/desktop/dist/assets/cssClientMain.js-Cq3asFz8.map",
+      "bytes": 1685524,
+      "sha256": "53066960f2b911ddf88425ac9058b83099da943382670120f56f8dadb301265d"
+    },
+    {
+      "path": "apps/desktop/dist/assets/cssServerMain-CudRZKeg.js",
+      "bytes": 1204639,
+      "sha256": "944a54284b465c4570bb4318993f4500b442072f8bd79fcc634b8d1a4f9d950e"
+    },
+    {
+      "path": "apps/desktop/dist/assets/cssServerMain.js-CBuntauj.map",
+      "bytes": 3812867,
+      "sha256": "15449451d8bb8e1fe003d155378ae3bcfd40cf397c10a1cbc73900c11f1443d7"
+    },
+    {
+      "path": "apps/desktop/dist/assets/dark_modern-DydW_e0I.json",
+      "bytes": 4853,
+      "sha256": "f2e055acb4f8f0759f1a792bd61a812287801c8e459e0fc99ec498a0e0fb7e76"
+    },
+    {
+      "path": "apps/desktop/dist/assets/dark_plus-YQg0TuhL.json",
+      "bytes": 3684,
+      "sha256": "88f5b662378cbe39473a4a8d916a1b4ec580f85858876eaec440288aee2852df"
+    },
+    {
+      "path": "apps/desktop/dist/assets/dark_vs-BIqif8kw.json",
+      "bytes": 6591,
+      "sha256": "48d299a08cecbd88c4dd34a44402f512e1858e52be8b9664e580757b48cd2710"
+    },
+    {
+      "path": "apps/desktop/dist/assets/diff_wasm_bg-c6YkaZRL-c6YkaZRL.wasm",
+      "bytes": 118889,
+      "sha256": "cf44cc0cfb929a2cb714e181b73d3c8964af74593ce07dfdfaf0fb1d4824d241"
+    },
+    {
+      "path": "apps/desktop/dist/assets/dist-iAHEtmrl.js",
+      "bytes": 41167,
+      "sha256": "694f8d37201698cb0f6fc62710a106a2a16f4781f6345ea42354521d1f7a41e5"
+    },
+    {
+      "path": "apps/desktop/dist/assets/document-dark-CeETA3tx.svg",
+      "bytes": 278,
+      "sha256": "3474bd9226be00d329ba651057444f2fc0f0df5ede26f176f51bead50083124d"
+    },
+    {
+      "path": "apps/desktop/dist/assets/document-light-BYtfmGo8.svg",
+      "bytes": 278,
+      "sha256": "fe60a7c8bbc276600bf8697605d7c5542a6997e7ba0443682ad573d139b9eda4"
+    },
+    {
+      "path": "apps/desktop/dist/assets/editor-DCget82f.css",
+      "bytes": 14632,
+      "sha256": "1affab413f3e8269da79b2bf0d8a791eb698d2abfc49842328b64c601ef59e55"
+    },
+    {
+      "path": "apps/desktop/dist/assets/editor-services-Aq2WOj79.js",
+      "bytes": 573715,
+      "sha256": "615396e5bf1e3c9aa6a0e49d0d9c83adf2a5cdd58a3d8c6e121cc95c15727515"
+    },
+    {
+      "path": "apps/desktop/dist/assets/editor-services-CR7_uRvH.css",
+      "bytes": 116748,
+      "sha256": "97c5042a2e14d6b029aa20a87590f479c610f5b1f1a83fe7f1b32b680732d95e"
+    },
+    {
+      "path": "apps/desktop/dist/assets/editor.api-Clo-UY4h.js",
+      "bytes": 90687,
+      "sha256": "09cc8878cb7b79adc832701fef02b287934ed3ddf4903669902cf1cf05cde615"
+    },
+    {
+      "path": "apps/desktop/dist/assets/editor.worker-CR7rLpnZ.js",
+      "bytes": 418807,
+      "sha256": "bba9ee6e0292cb6d3d8de405837820eb126169f2b59d0a2e8bcb4eeec45d2dba"
+    },
+    {
+      "path": "apps/desktop/dist/assets/extensionHost.worker-DAF3eyPA.js",
+      "bytes": 2708187,
+      "sha256": "d25c20faad446bd0d5b9eabfb01d4efda537bfc957d95f3358e8e8ac07e2985c"
+    },
+    {
+      "path": "apps/desktop/dist/assets/folder-dark-DgQYmLbD.svg",
+      "bytes": 615,
+      "sha256": "6365d927127541e6cd98b13df65980685eef899b7eb611fbe79fd1ccb02dfa4d"
+    },
+    {
+      "path": "apps/desktop/dist/assets/folder-light-C8i86m2y.svg",
+      "bytes": 615,
+      "sha256": "fbe648051eacd0a815ffb1d9003e86d433e996b1eb42d881801441d235cb0b19"
+    },
+    {
+      "path": "apps/desktop/dist/assets/folder-open-dark-Cp0CloCc.svg",
+      "bytes": 494,
+      "sha256": "d46ae85658b5aaf5a580a03dc045a930daa990ed1da372397e9034be4ab3dadd"
+    },
+    {
+      "path": "apps/desktop/dist/assets/folder-open-light-HHVb9DXJ.svg",
+      "bytes": 494,
+      "sha256": "55ca135078b564760fd88af41b8e51570d2af1c7bdfc48903e65a2ce30a67231"
+    },
+    {
+      "path": "apps/desktop/dist/assets/hc_black-DwOBT0fh.json",
+      "bytes": 7162,
+      "sha256": "fe5af17e0d44c688c0382debfc887c163f68d66b02619b515fde0786019a5b39"
+    },
+    {
+      "path": "apps/desktop/dist/assets/hc_light-Dk5vmw25.json",
+      "bytes": 8857,
+      "sha256": "3caf90fec56a6650dcbc5b82d65c6115f506fc895299fb0757a9d0b949ec49db"
+    },
+    {
+      "path": "apps/desktop/dist/assets/html-CW_J8lQ9.code-snippets",
+      "bytes": 218,
+      "sha256": "f2eed9094e45d22847be4117922920e6b06f472ead675f1017476e5bfb73274b"
+    },
+    {
+      "path": "apps/desktop/dist/assets/html-D5WXO_p4.png",
+      "bytes": 2336,
+      "sha256": "36f673c701547326166c832c8e2dde7d6328ef5d8b3f731fd0c68ab1535fdce2"
+    },
+    {
+      "path": "apps/desktop/dist/assets/html-derivative.tmLanguage-CpR09-9A.json",
+      "bytes": 1190,
+      "sha256": "5719f42419d8c1fe551fcd4b80ac4a1795cc1ddd76bf9069a9b46f78abee0638"
+    },
+    {
+      "path": "apps/desktop/dist/assets/html.tmLanguage-DqURBG9A.json",
+      "bytes": 60401,
+      "sha256": "a042290a8410d18c90577111b755caa272b296a432a3b66cf6c6770abb74af7a"
+    },
+    {
+      "path": "apps/desktop/dist/assets/htmlClientMain-CXEGZC_9.js",
+      "bytes": 429468,
+      "sha256": "98fec97f310968bcb0a7312a5029963be6404d034fb2882810a931e09d3800f4"
+    },
+    {
+      "path": "apps/desktop/dist/assets/htmlClientMain.js-BK5JWFLU.map",
+      "bytes": 1671158,
+      "sha256": "1ef753d8cffc4a9dc3413420d29167281dea498420b43ed74b8388b353d23724"
+    },
+    {
+      "path": "apps/desktop/dist/assets/htmlServerMain-B1-NVA7V.js",
+      "bytes": 8240698,
+      "sha256": "fd4a428a0fcb874834684d411690c7018fc2e31299233fd2ce9b921d650db62e"
+    },
+    {
+      "path": "apps/desktop/dist/assets/htmlServerMain.js-Bt_TE6rI.map",
+      "bytes": 23010125,
+      "sha256": "eb51d2dcbc8635a4e9cd28accd83209b155c161022c89714f42fd73dbcfcaf38"
+    },
+    {
+      "path": "apps/desktop/dist/assets/iconv-lite-umd-DxnEYQOY.js",
+      "bytes": 296938,
+      "sha256": "f077746b4f5ef56131f341bca8386f523584c14bc2a231ac46d7edda8e55c3fb"
+    },
+    {
+      "path": "apps/desktop/dist/assets/index-DRO9Zghy.js",
+      "bytes": 1483139,
+      "sha256": "38601310e561154d7e210d2b02cbbb3673923cdc5e95e57b5b826ac49329aaea"
+    },
+    {
+      "path": "apps/desktop/dist/assets/index-HVsqwTDV.css",
+      "bytes": 224557,
+      "sha256": "d24fe82e8a92509d39f4cd2aa335c0074d9749d00920d34e250b8df81046886a"
+    },
+    {
+      "path": "apps/desktop/dist/assets/jquery.d.ts-Cx5rfY9T.txt",
+      "bytes": 152000,
+      "sha256": "a7643a906bd7427edcb32bdabd4e5006ab32ea8becb2f2e24e280cbe04e3805e"
+    },
+    {
+      "path": "apps/desktop/dist/assets/jschardet-Dsf46BhQ.js",
+      "bytes": 333374,
+      "sha256": "6c49245718580fd2e019e4d8b95905b9c69cbc3c1456cf0ae051f23a3e904018"
+    },
+    {
+      "path": "apps/desktop/dist/assets/jsdoc.js.injection.tmLanguage-TJfYgiXq.json",
+      "bytes": 302,
+      "sha256": "620b02d2cbfd4de4dfa27c61dcb715701d54b155246a1babb4b42f2c7e787531"
+    },
+    {
+      "path": "apps/desktop/dist/assets/jsdoc.ts.injection.tmLanguage-Ct8jw1Dt.json",
+      "bytes": 298,
+      "sha256": "e807df82897392decd0cd8484ae32b92e098f4a5dac93e9db90225c58f9a7270"
+    },
+    {
+      "path": "apps/desktop/dist/assets/json-F4a7qlmH.png",
+      "bytes": 4433,
+      "sha256": "72f3075e8e1f12974f37ea044b30d61f31ac6ea58ffdffbc78f060501916fca2"
+    },
+    {
+      "path": "apps/desktop/dist/assets/jsonClientMain-CoY8Lmop.js",
+      "bytes": 439230,
+      "sha256": "6201c86e4b1a6a6d85892e02f6d03e7d444a1b9b959b08c797d0a7fd89696e8f"
+    },
+    {
+      "path": "apps/desktop/dist/assets/jsonClientMain.js-CM-PVQ71.map",
+      "bytes": 1670377,
+      "sha256": "4558fc2b9eaadf78282a5942deb93575d1d7589aea145942425b59f092ba2e4e"
+    },
+    {
+      "path": "apps/desktop/dist/assets/jsonServerMain-Bzb5E34v.js",
+      "bytes": 325707,
+      "sha256": "76ce04140343204aa58c1c5f436c4d118ecdbe9763f5f77c6734c2e22636b884"
+    },
+    {
+      "path": "apps/desktop/dist/assets/jsonServerMain.js-BAsKSnlG.map",
+      "bytes": 1408528,
+      "sha256": "a753417f2bd4bce9b45e4d92c893bf7414f8126e479db35665148051bb7935bc"
+    },
+    {
+      "path": "apps/desktop/dist/assets/keyboard-dark-CXi4y3l7.svg",
+      "bytes": 1186,
+      "sha256": "63a90612315e7d3f817e64a0c4d47487558486c066864779d6b17230fc068395"
+    },
+    {
+      "path": "apps/desktop/dist/assets/keyboard-light-DH8QSYnt.svg",
+      "bytes": 1186,
+      "sha256": "7f949b9913ddd198a9b217e7dffc602bb1fcb643660f1f869cec298440f00512"
+    },
+    {
+      "path": "apps/desktop/dist/assets/language-configuration-5QcgvEi2.json",
+      "bytes": 639,
+      "sha256": "db7d5ab4dd484bc014a7d51de7b3fce354b1ad54b1bc51bcbb10f32af017612a"
+    },
+    {
+      "path": "apps/desktop/dist/assets/language-configuration-AYr678gn.json",
+      "bytes": 1620,
+      "sha256": "2d868c2fc6da98c62c9db3626f4e5968360870244726a1def1553bcdb019f954"
+    },
+    {
+      "path": "apps/desktop/dist/assets/language-configuration-GOxsK7ai.json",
+      "bytes": 2721,
+      "sha256": "8481e77aa40ba99173988a8319b766ef9cce5f250183f01711e54f7a03baf6df"
+    },
+    {
+      "path": "apps/desktop/dist/assets/language-configuration-GvE0WBxg.json",
+      "bytes": 767,
+      "sha256": "1be14c058d3f742bbb3f80948880cf561d8046bb696305b1c2ac0f44a3e24161"
+    },
+    {
+      "path": "apps/desktop/dist/assets/language-configuration-t80Ob8XV.json",
+      "bytes": 840,
+      "sha256": "49b58544ad4dfb437b829570e717bd5132dde0d5a93ea00208666e81c6b9c961"
+    },
+    {
+      "path": "apps/desktop/dist/assets/light_modern-89Ez36F-.json",
+      "bytes": 5806,
+      "sha256": "bff1bef698686095f55199bcc2a039f09f38de5921130f9f13550571702deb96"
+    },
+    {
+      "path": "apps/desktop/dist/assets/light_plus-CR7lrV3l.json",
+      "bytes": 3725,
+      "sha256": "bf64f3ec2a80788fad115086bd10fd4136dd1d760ec478f4107756f098d101ea"
+    },
+    {
+      "path": "apps/desktop/dist/assets/light_vs-DB2mgluZ.json",
+      "bytes": 7488,
+      "sha256": "f4fb0539e796bc657d6668ab7a701d9dbc75d0a3c96d199ea2250d3bcf3abe14"
+    },
+    {
+      "path": "apps/desktop/dist/assets/main-Db95Pfi8.js",
+      "bytes": 60703,
+      "sha256": "c08e359b54f2fad17c3e40e33f6be4ea02b85591f8f52ded27624fc2bc528988"
+    },
+    {
+      "path": "apps/desktop/dist/assets/main2-CWVd-Hyp.js",
+      "bytes": 11293,
+      "sha256": "6b78623a3e0bf3001371689e568334ee4daea79d0f20eaac448ebed7d9a7b3aa"
+    },
+    {
+      "path": "apps/desktop/dist/assets/onig-Du5pRr7Y.wasm",
+      "bytes": 466610,
+      "sha256": "fd885c2d12e5951e59d761ebd4a006e06254b1491fd6f530c92b69fb4d8d77d9"
+    },
+    {
+      "path": "apps/desktop/dist/assets/opacity-background-Cexw1zdd.png",
+      "bytes": 173,
+      "sha256": "f4b465b0c59dd075ea94d4170ea73d2e1a99dd0877cabe24cbe18f0b9c30375a"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package-20meZadg.json",
+      "bytes": 1495,
+      "sha256": "1188ab40303da2345797c509f81c87c3e168249e50009bdec24a1ea28b515bb4"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package-6rGv8QKC.json",
+      "bytes": 5123,
+      "sha256": "1b67f8d1fe5ba13029a2573f847df515805afe760bc85f9ddd2549537ef8cec6"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package-BDMA2Fkc.json",
+      "bytes": 3517,
+      "sha256": "6f8e666d1c6d177439a03b0c94c05b101ff1eb97c673cbddfc855e0c1b12430d"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package-BNyh1Xff.json",
+      "bytes": 1320,
+      "sha256": "053502df0e3599d9937f58184dda3784f5d3df2b2bc3fa3c7db7cf25ae2e9299"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package-Bd9ztjLk.json",
+      "bytes": 3602,
+      "sha256": "e0bc7874c8fae8a8e8e5cb13fe813d355c7ff444b0a8aecf10006dd5e4bde551"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package-BikXXtlG.json",
+      "bytes": 17016,
+      "sha256": "c8e0b79937b8faf5905d73543e3780798f6ed0ec2110ba953cb02bc7d84ddbfb"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package-CRemlmqM.json",
+      "bytes": 1842,
+      "sha256": "6df3ed7d55d66db89c2c55ca612367098093a6d207ba743e6e0ea6d2dbadfcda"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package-DkvJbrcA.json",
+      "bytes": 740,
+      "sha256": "89c6d5ccc0a41361d7e5714ca36671f5262d8f516a4d73cfb9a0d97b7ca3b31b"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package-Oa69Bl7D.json",
+      "bytes": 573,
+      "sha256": "611d667bd28e5b95b70922524799572cd2cebf89fff2f0668c7cab37968ef943"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package.nls-40tL9NuP.json",
+      "bytes": 117,
+      "sha256": "53c7eb046865106aa09cf501aa2c734fcebc3ae3f31567152c923dfd82a0e108"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package.nls-BZnGtmwn.json",
+      "bytes": 127,
+      "sha256": "1a79bbae059ffeecdf42cb319db235c49fbca6cdeb7e195792b4a782c4460ff4"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package.nls-CxG4tUem.json",
+      "bytes": 119,
+      "sha256": "d70b0b7169c72369f647b6b0d22ddd9db8fb5596ed328598341930e6fabee0b6"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package.nls-D3LZ7xtv.json",
+      "bytes": 545,
+      "sha256": "8eba17a4db2c6db687367cec5553292732a1afcac56b472c00b4018a4af69486"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package.nls-DWl3-HHt.json",
+      "bytes": 133,
+      "sha256": "41b7c46e677fc644b51cd3be05b5a63207049aa640afde258bf848f5bb1e53a6"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package.nls-Db09FI87.json",
+      "bytes": 150,
+      "sha256": "0af60a023adc60ad9660b0d5e31ba3632669cb7cdb29b3c480779367960cf861"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package.nls-RWSW-Dji.json",
+      "bytes": 4074,
+      "sha256": "4b38df9afaf4b93a920e57b3a9821e4742fe826df592522e183d67ac869a30b3"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package.nls-X7x_xveC.json",
+      "bytes": 2380,
+      "sha256": "1b592703b5efbc7aeca1cd84dd7712fe78e533bdc7ff7152749c26f1ac6516a3"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package.nls-kkSYcXfv.json",
+      "bytes": 11120,
+      "sha256": "beddb25e780f4fb18c7d3c85670feb2b1268ee893d79fd580ddd9806bb0e3110"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package.schema-B03SXX1Z.json",
+      "bytes": 722,
+      "sha256": "873dff27f2aa1a4557792f6d2e38bf38e59e2ae9f0229e45433fc6159b42501e"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package.schema-DWZLyujc.json",
+      "bytes": 1145,
+      "sha256": "21c70cf077e0e5fd55a43558629a9a8f64afcde4d85a0cc635aa31045cff67ff"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package2-BWZ9hMs_.json",
+      "bytes": 1154,
+      "sha256": "9f89ec8214ef426f93002d427f1669027f41bece3a2f7f23787df45d58e237c4"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package2-DpBh5SlO.json",
+      "bytes": 1035,
+      "sha256": "f8c2698d8bf5f2e2c74cf42f2bef804882f6ec85d59980afdfab371ac4097354"
+    },
+    {
+      "path": "apps/desktop/dist/assets/package2-GQYr0IXM.json",
+      "bytes": 951,
+      "sha256": "59dd0d594c896043bf64e95eb1b9bdc94c64c543cb317d2a6a934318172bb054"
+    },
+    {
+      "path": "apps/desktop/dist/assets/rolldown-runtime-hePW80VL.js",
+      "bytes": 716,
+      "sha256": "580ad8c58061a4dde99bde0a56905e382f0568516ee2f5b84dbfb52085709021"
+    },
+    {
+      "path": "apps/desktop/dist/assets/root-folder-dark-BQkXJXa0.svg",
+      "bytes": 1061,
+      "sha256": "b9446aeab9a9bb5bba35fa8006c0a21df10d3bed81b562c9e76375587771fb76"
+    },
+    {
+      "path": "apps/desktop/dist/assets/root-folder-light-CHvQO6yJ.svg",
+      "bytes": 1061,
+      "sha256": "2f1ba95f67dc8276dc8278c5d25ffe52c38c124c6baa1f4e6215e282d9e1e0c2"
+    },
+    {
+      "path": "apps/desktop/dist/assets/root-folder-open-dark-CcrfpuiJ.svg",
+      "bytes": 930,
+      "sha256": "977c34af793459042b0542d4d09581b507c186d1dae097b4bb78e751df89241c"
+    },
+    {
+      "path": "apps/desktop/dist/assets/root-folder-open-light-CJAqL7kI.svg",
+      "bytes": 930,
+      "sha256": "0a90227998066677b2a7df08042652099ae915fd1fee3b4ae025d6ad669a6dcf"
+    },
+    {
+      "path": "apps/desktop/dist/assets/runtime-DE5cQMe_.js",
+      "bytes": 6714,
+      "sha256": "7c75d56f6119f8331d806bfaad3d9425aa68c0274e30a6e46c668589e29f3d1b"
+    },
+    {
+      "path": "apps/desktop/dist/assets/rust.tmLanguage-DTyCCW7C.json",
+      "bytes": 17839,
+      "sha256": "8e3eb56a36d72b349c01b2a1e6935358ab56eed585b945e3c7fda3226fbaef37"
+    },
+    {
+      "path": "apps/desktop/dist/assets/services-D1D4INT9.css",
+      "bytes": 226235,
+      "sha256": "7ba582faac13a0ecd5ac0fb20fe6c471e2df53b1f648f03429b9f73ac1b85964"
+    },
+    {
+      "path": "apps/desktop/dist/assets/services-D6SMs7i-.js",
+      "bytes": 7192059,
+      "sha256": "bf2ee33ebb08fe9d0e52610e785841a97b336c074a190976561d8b39fcbd2147"
+    },
+    {
+      "path": "apps/desktop/dist/assets/snippets.tmLanguage-Bt1Bw9n-.json",
+      "bytes": 252441,
+      "sha256": "86702a6be211a3826f98d1ced5104395445f2f9b4cb114ce6ca13d9d408b2e29"
+    },
+    {
+      "path": "apps/desktop/dist/assets/typescript-BgDXb0oW.code-snippets",
+      "bytes": 5041,
+      "sha256": "1340ce36096ce54f1e45b2833a18331b7b414a211e17cfb890c7bdf4c2703367"
+    },
+    {
+      "path": "apps/desktop/dist/assets/vs_minimal-icon-theme-DW5B3o2D.json",
+      "bytes": 1094,
+      "sha256": "094f60e4a100bf99bc0c4f3c2802536d41644e3bf901d7feab7c3225c55985df"
+    },
+    {
+      "path": "apps/desktop/dist/assets/webWorkerExtensionHostIframe-Cln55oZg.html",
+      "bytes": 3862,
+      "sha256": "a48e095faa0acd38215ace076fd98ec7e7d263354061f46774680e6d1c431328"
+    },
+    {
+      "path": "apps/desktop/dist/assets/worker-BI9XOTqz.js",
+      "bytes": 338065,
+      "sha256": "a4a5337e1ea201d74cedf901361ad1b0f4bddfa91bccb5d8eef2aad173e0cdc9"
+    },
+    {
+      "path": "apps/desktop/dist/assets/worker-CGBhuT75.js",
+      "bytes": 34461,
+      "sha256": "a906aea988ec0c870d400ea0b60995dc5db5e10f7c2cc4a2dbc4a656ee3dcfac"
+    },
+    {
+      "path": "apps/desktop/dist/assets/yaml-schema-adapter-Dsl0Ezne.cjs",
+      "bytes": 3272,
+      "sha256": "405de566a05d0f8b8ebbd40075fd52b76e209c49d794503d60e9ed08e16c99ef"
+    },
+    {
+      "path": "apps/desktop/dist/editor-extension-host.csp",
+      "bytes": 197,
+      "sha256": "0b41b1763ab92550309f70328f084e3e6a7fbc5775a5b42b0ddb4d4998678e1c"
+    },
+    {
+      "path": "apps/desktop/dist/editor-extension-host.html",
+      "bytes": 13834,
+      "sha256": "8918430aad90db61851b3c5b68e82f1e662d833b2085d7ce242351fdf133eb31"
+    },
+    {
+      "path": "apps/desktop/dist/index.html",
+      "bytes": 941,
+      "sha256": "7ce296d62221e074e7f61329eb1b9178240d311f830ff283fb83e22f1ac250d9"
+    }
+  ],
+  "sha256": "5e639f85759798ce9c4449fdfd00824e8f0b4262c84fddda80b689a27aee76de"
+}

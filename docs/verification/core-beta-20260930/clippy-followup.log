@@ -1,0 +1,36 @@
+$ node scripts/native.mjs cargo clippy --workspace --all-targets --all-features -- -D warnings
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.41s
+Private runner staged: 7ac5add27dd873ca50d0ce626e587220886c13a1233b87747b76bec8bc4c87fc
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error: items after a test module
+   --> crates/storage/src/backup_codec.rs:519:1
+    |
+519 |   mod tests {
+    |   ^^^^^^^^^
+...
+979 | / pub(super) fn encode_activation<T: Serialize>(
+980 | |     key: &[u8; 32],
+981 | |     value: &T,
+982 | |     check: &mut dyn FnMut() -> BackupResult<()>,
+983 | | ) -> BackupResult<Vec<u8>> {
+    | |__________________________^
+...
+986 | / pub(super) fn decode_activation<T: DeserializeOwned>(
+987 | |     key: &[u8; 32],
+988 | |     value: &[u8],
+989 | |     check: &mut dyn FnMut() -> BackupResult<()>,
+990 | | ) -> BackupResult<T> {
+    | |____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#items_after_test_module
+    = note: `-D clippy::items-after-test-module` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::items_after_test_module)]`
+    = help: move the items to before the test module was defined
+
+error: could not compile `codeswitch-storage` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+[ELIFECYCLE] Command failed with exit code 101.

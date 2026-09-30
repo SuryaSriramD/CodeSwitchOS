@@ -1,0 +1,94 @@
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+(node:23510) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/AppProjects.test.tsx (12 tests | 12 failed) 6ms
+     × opens project chat from code layout, closes the small-window drawer, and restores each project's draft 2ms
+     × opens the native folder picker directly once and preserves the conversation draft on cancellation 0ms
+     × opens a chosen folder automatically with one retained registration request 0ms
+     × uses Command-O for the direct picker and leaves the draft intact after cancel 0ms
+     × keeps the compact recent-project chooser over chat and restores the draft after Escape 0ms
+     × opens the native welcome folder action directly without a manual path form 0ms
+     × hides resolved old-project results while the new project's scoped search is pending 0ms
+     × drops an old in-flight search after switching even when it resolves after the new results 1ms
+     × hides resolved search results on query or revision change before replacement replies 0ms
+     × rejects a response that claims a different project without displaying its evidence 0ms
+     × preserves the newer selected snapshot when an old workspace refresh arrives 0ms
+     × offers project navigation in preview without suggesting a native registration 0ms
+(node:24683) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/LearningProposals.test.tsx (44 tests | 44 failed) 18ms
+     × mounts without automatic reads, preparation or staging 2ms
+     × authors a memory proposal only after explicit original evidence selection 0ms
+     × retires matching preparation on direct ACK and cannot stage it again after Finish 0ms
+     × recovers a never-settling save by exact receipt and retires the consumed preparation 0ms
+     × remount keeps the original recovery identity without reconstructing a consumed preview 0ms
+     × late original save success cannot replace a newer prepared proposal 0ms
+     × an old receipt lookup cannot clear a different already prepared candidate 0ms
+     × absence status never settles an unresolved original save 0ms
+     × rejects old absence during retry and cannot finish after the retry reply fails 0ms
+     × independent status succeeds while the receipt lookup never settles 1ms
+     × independent receipt lookup succeeds while save status never settles 0ms
+     × late failed save and status handlers cannot regress the recovered terminal receipt 0ms
+     × recovers a lost reservation ACK with the original read ID without allocating another ticket 1ms
+     × unknown reservation remains unknown and does not dispatch or create a replacement read 0ms
+     × discarding an unstarted reservation fences its late ACK before any data call 0ms
+     × terminal status recovers a never-settling read and permits the next explicit read 0ms
+     × retired terminal status ends waiting without inventing the missing cached result 0ms
+     × status absence preserves a pending read and its exact identity 2ms
+     × primary read rejection does not claim completion while recovery is unresolved 3ms
+     × recovery rejection does not claim completion while the primary read is unresolved 1ms
+     × primary read success retires an unresolved recovery and late errors cannot affect a later read 0ms
+     × recovered read success fences late primary success and failure handlers 0ms
+     × navigation and remount preserve pending read identity and original project label 1ms
+     × historical proposal pagination after navigation retains the original project and cursor 0ms
+     × wrong project cannot stage or retry the original preparation 0ms
+     × selecting bundle B without previewing it cannot prepare previously previewed A 0ms
+     × pending replacement file invalidates the old bundle and failed reading cannot restore it 0ms
+     × late A file bytes cannot replace the explicitly chosen B file 0ms
+     × complete B preview binds prepare to B and includes every declared procedure field 0ms
+     × New proposal requires a new bundle choice even when old preview data remains 0ms
+     × complete skill patch requires and preserves an explicitly selected saved baseline 0ms
+     × receipt-only recovery resolves a never-settling save without inventing native worker completion 0ms
+     × late original success after receipt-only recovery cannot consume a newer preparation 0ms
+     × late original and status errors after receipt-only recovery cannot regress a newer preparation 0ms
+     × browser mode keeps all proposal reads and writes unavailable 0ms
+     × distinguishes same-version proposals and routes inspect to the selected original receipt 0ms
+     × distinguishes same-version proposals and routes history to the selected original receipt 0ms
+     × distinguishes same-version proposals and routes recover to the selected original receipt 0ms
+     × distinguishes original versions in history without inventing proposal titles 0ms
+     × returns focused Finish recovery to the stable learning heading after exact saved evidence 0ms
+     × returns focused Discard unstarted read to the stable learning heading without dispatch 0ms
+     × keeps focus on Finish when the owner refuses removal after the button rendered 0ms
+     × keeps focus on Discard when the owner refuses removal after the button rendered 0ms
+     × preserves keyboard focus while background receipt recovery updates the save 0ms
+(node:26211) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/App.test.tsx (23 tests | 23 failed) 20ms
+     × keeps startup waiting without presenting or invoking signing diagnostics 6ms
+     × opens the verified cold choice once by default and loads state only after ready 1ms
+     × does not retry a failed automatic open until the user explicitly retries 0ms
+     × recovers startup status while the automatic open reply hangs without replaying the action 0ms
+     × does not expose the native startup diagnostic in browser preview 0ms
+     × lets the user discard an unapproved draft and start a new objective 1ms
+     × keeps a newer committed plan when an earlier refresh response arrives late 0ms
+     × keeps workers idle until the user confirms the exact simulated plan 0ms
+     × keeps queued context stale, separates materialization, and fences stop after active recovery 0ms
+     × searches evidence and combines the search with kind filtering 0ms
+     × retries failed native initialization explicitly without a browser storage fallback 1ms
+     × keeps navigation responsive during unlock, polls without overlap and loads state only when ready 0ms
+     × discards a startup reply after unmount without polling or loading a snapshot 0ms
+     × labels installed runtimes as separate from execution eligibility 0ms
+     × replaces native simulation controls with the selected production team 1ms
+     × connects an exact roster recipient to Context while preserving imported-history inspection 1ms
+     × keeps the browser simulation explicitly labeled and independent of production reads 0ms
+     × connects the selected project to explicit scope choices without preparing a turn 1ms
+     × offers workspace or offline entry without opening storage or probing providers 0ms
+     × opens only on the explicit workspace action and probes only after Ready 0ms
+     × returns focus to startup choices only after explicit successful offline exit 0ms
+     × recovers a lost entry reply without releasing its physical request or opening workspace 0ms
+     × recovers a lost leave reply through independent startup refresh while retaining its physical wait 0ms
+undefined
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL] Command failed with exit code 130: vitest run '--maxWorkers=1'

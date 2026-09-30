@@ -1,0 +1,163 @@
+{
+  "recordedAt": "2026-09-30T17:11:45.445321+00:00",
+  "status": "passed",
+  "scope": "Existing unchanged Vite development-source harness with actual pinned Prettier12.4.0/YAML1.24.0 archives. Source-browser regressions only; dist fingerprints are separate neighboring build evidence. No production-dist execution, native/Tauri asset admission, installed app, provider, Keychain, signature or distribution acceptance.",
+  "runs": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "runtime": {
+        "node": "v24.18.0",
+        "platform": "darwin",
+        "architecture": "arm64",
+        "playwright": {
+          "module": "/Volumes/HD-B1/HD-Projects/FSapp/web/node_modules/playwright-core",
+          "version": "1.63.0"
+        },
+        "browserVersion": "153.0.8010.12"
+      },
+      "sourceSha256": "8d37e8cc43995dc9900446bd951359c87bf15dad8ad743936c1ebe7b959cd672",
+      "sourceIdentitySha256": "4153f0f23fe720884611f40b68f3ddfc6d322ab75ed8882ffa8a0a37ec64770c",
+      "git": {
+        "commit": "690d00b40d25f138eef59c2df0880a8ffc4e4df0",
+        "branch": "codex/core-beta",
+        "dirty": []
+      },
+      "sourceUnchanged": true,
+      "phaseCount": 9,
+      "phaseNames": [
+        "initial",
+        "bind_json",
+        "json_diagnostics",
+        "register_packages",
+        "prettier_format",
+        "yaml_activate",
+        "yaml_diagnostics",
+        "schema_refresh",
+        "stop_restart"
+      ],
+      "pageExceptions": 0,
+      "unexpectedRequests": 0,
+      "consoleWarnings": 5,
+      "consoleErrors": 2,
+      "distSha256": "5e639f85759798ce9c4449fdfd00824e8f0b4262c84fddda80b689a27aee76de",
+      "distFiles": 117,
+      "distUnchanged": true,
+      "evidence": [
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-chromium/report.json",
+          "sha256": "3617dd203d8ed28092d1d6eaba2d305de40eea8700d5f045357cd2628fe61c9a"
+        },
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-chromium/execution-receipt.json",
+          "sha256": "1d563b5bd0a650fef669b13762a22827be7edd2d1625305d35bac26e9576d217"
+        },
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-chromium/console.log",
+          "sha256": "59bcd4b587e838afe827d4cb8b6a6a52c464123a9cd2f9e27852ebef162a4694"
+        },
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-chromium/source-before.json",
+          "sha256": "6fb9c68cfbcfe640862359c1cdcdd71f1743ec46c25069cbcb8edf3f07d4050f"
+        },
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-chromium/source-after.json",
+          "sha256": "5f9510a07f35c9776c74fdc70c78e21b29cf135e08e4eda77f6bde133f4a35ac"
+        },
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-chromium/dist-before.json",
+          "sha256": "3567f6b7958ac9c1801359715ab419c1344de2ef32b4a5357d4575c816a4bfb9"
+        },
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-chromium/dist-after.json",
+          "sha256": "3567f6b7958ac9c1801359715ab419c1344de2ef32b4a5357d4575c816a4bfb9"
+        },
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-chromium/editor.png",
+          "sha256": "ec6cef7951537e067b2c10213eaa4a8e4b75bc849e34335bc77d66aed9d9d137"
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "runtime": {
+        "node": "v24.18.0",
+        "platform": "darwin",
+        "architecture": "arm64",
+        "playwright": {
+          "module": "/Volumes/HD-B1/HD-Projects/FSapp/web/node_modules/playwright-core",
+          "version": "1.63.0"
+        },
+        "browserVersion": "26.6"
+      },
+      "sourceSha256": "8d37e8cc43995dc9900446bd951359c87bf15dad8ad743936c1ebe7b959cd672",
+      "sourceIdentitySha256": "4153f0f23fe720884611f40b68f3ddfc6d322ab75ed8882ffa8a0a37ec64770c",
+      "git": {
+        "commit": "690d00b40d25f138eef59c2df0880a8ffc4e4df0",
+        "branch": "codex/core-beta",
+        "dirty": []
+      },
+      "sourceUnchanged": true,
+      "phaseCount": 9,
+      "phaseNames": [
+        "initial",
+        "bind_json",
+        "json_diagnostics",
+        "register_packages",
+        "prettier_format",
+        "yaml_activate",
+        "yaml_diagnostics",
+        "schema_refresh",
+        "stop_restart"
+      ],
+      "pageExceptions": 0,
+      "unexpectedRequests": 0,
+      "consoleWarnings": 0,
+      "consoleErrors": 2,
+      "distSha256": "5e639f85759798ce9c4449fdfd00824e8f0b4262c84fddda80b689a27aee76de",
+      "distFiles": 117,
+      "distUnchanged": true,
+      "evidence": [
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-webkit/report.json",
+          "sha256": "2bbb15a5c54e5d1658d7ba9376e3f80479662f34a399c76e63bfe2657f98df8b"
+        },
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-webkit/execution-receipt.json",
+          "sha256": "5fe980064cae91b1150d0905630f000cdbf5e982745c45cea78322e1b0833131"
+        },
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-webkit/console.log",
+          "sha256": "d4190445c284a2eb61d588f81c5d096652922245c079e3c26072819a4d995366"
+        },
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-webkit/source-before.json",
+          "sha256": "25862a860e4639f2c7ee4e1b95186952b02d1db2769cbcc4786de6e2c83b89d3"
+        },
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-webkit/source-after.json",
+          "sha256": "aae249a899da0907317226535b0f5cad9a78bec013181fa0b5829132aa429363"
+        },
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-webkit/dist-before.json",
+          "sha256": "3567f6b7958ac9c1801359715ab419c1344de2ef32b4a5357d4575c816a4bfb9"
+        },
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-webkit/dist-after.json",
+          "sha256": "3567f6b7958ac9c1801359715ab419c1344de2ef32b4a5357d4575c816a4bfb9"
+        },
+        {
+          "path": "docs/verification/core-beta-20260930/editor-browser-webkit/editor.png",
+          "sha256": "6e73d9cce7159237a24c10009d211503ad01b981b66dd25671a8b882c2065df8"
+        }
+      ]
+    }
+  ],
+  "observations": [
+    "Engines executed serially with Node24.18.0 and cached Playwright1.63.0 Chromium1243/WebKit2359 executables. No browser or VSIX download.",
+    "All nine unchanged functional phases passed in both engines, including exact Prettier output, invalid JSON/YAML diagnostics, schema refresh and acknowledged worker stop/restart.",
+    "Existing Vite HMR/localnetwork/CSP and iframe-sandbox diagnostics in Chromium and screenshot stylesheet-CSP diagnostics in WebKit remain in full reports; no assertions, limits or exclusions changed.",
+    "Temporary extracted package and Vite caches remain at receipt paths for explicit later cleanup; durable evidence was copied into this repository."
+  ]
+}

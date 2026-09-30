@@ -1,0 +1,14 @@
+test_add (test_calculator.CalculatorTests) ... FAIL
+
+======================================================================
+FAIL: test_add (test_calculator.CalculatorTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-core-beta-20260930-do37udhh/codex/test_calculator.py", line 6, in test_add
+    self.assertEqual(add(2, 3), 5)
+AssertionError: -1 != 5
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

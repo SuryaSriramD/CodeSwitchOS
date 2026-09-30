@@ -1,0 +1,24 @@
+{
+  "candidate": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20260930-1fdef02/candidate/CodeSwitchOS.app",
+  "manifest": "docs/verification/core-beta-20260930/candidate-artifact-final.json",
+  "previous": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20260930-1fdef02/previous/CodeSwitchOS.app",
+  "installedStillUnchanged": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS.app",
+  "normalStoreMigrated": false,
+  "authenticatedPreUpgradeBackupCreated": false,
+  "fixtures": "docs/verification/core-beta-20260930/installed-fixtures.json",
+  "pendingInstalledSteps": [
+    "Unlock Mac; old installed app is open in cold recovery.",
+    "In old app return to startup choices, explicitly enter offline backup to initialize its broker; create and inspect an authenticated backup through native controls. No restore or activation is needed.",
+    "Quit old app and confirm actual process settlement.",
+    "Launch exact staged candidate with core-beta-20260930-codex debug profile and use disposable codex fixture.",
+    "Complete observed edit/check/follow-up/permission/Stop/diff/stage/commit/reopen native-session journey.",
+    "Repeat the same candidate with core-beta-20260930-claude profile and disposable claude fixture.",
+    "Revalidate cold recovery fix using authorized recovery acceptance context; debug verification profiles reject recovery. Preserve previous binary plus authenticated data backup before any normal-store migration."
+  ],
+  "limits": [
+    "Mac locked; async unlock request pending.",
+    "Original orchestrator unit run failed two fixtures; quiet reruns passed but no clean assembled-run claim.",
+    "Do not overwrite immutable attestation evidence; record later checks separately or create a fresh final manifest.",
+    "No push, remote publication, new credential export or normal-store migration performed."
+  ]
+}

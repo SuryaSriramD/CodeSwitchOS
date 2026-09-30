@@ -1,0 +1,30 @@
+$ node scripts/native.mjs cargo test --workspace -- --test-threads=4
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.59s
+Private runner staged: 7bb56439573538fd5e5067ce07577891870c98a1982302c6ae1cbde6f170135e
+   Compiling toml_datetime v0.6.3
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling serde_spanned v0.6.9
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling toml_edit v0.20.2
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling toml v0.8.2
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+warning: function `prepared_for_launch` is never used
+  --> crates/orchestrator/tests/admission/worker_context_reads.rs:42:15
+   |
+42 | pub(super) fn prepared_for_launch(
+   |               ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `append_peer_updates` is never used
+   --> crates/orchestrator/tests/admission/worker_context_reads.rs:313:15
+    |
+313 | pub(super) fn append_peer_updates(
+    |               ^^^^^^^^^^^^^^^^^^^
+
+warning: `codeswitch-orchestrator` (test "admission") generated 2 warnings
+[ELIFECYCLE] Command failed with exit code 130.

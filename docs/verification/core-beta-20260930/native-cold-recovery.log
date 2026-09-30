@@ -1,0 +1,20 @@
+$ node scripts/native.mjs cargo test -p codeswitch-desktop --all-features --lib offline_backup::tests -- --test-threads=1
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
+Private runner staged: 7ac5add27dd873ca50d0ce626e587220886c13a1233b87747b76bec8bc4c87fc
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0599]: no method named `enter_maintenance` found for reference `&startup::Startup<T>` in the current scope
+   --> apps/desktop/src-tauri/src/offline_backup.rs:369:30
+    |
+369 |         let status = startup.enter_maintenance()?;
+    |                              ^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `leave_maintenance` with a similar name, but with different arguments
+   --> apps/desktop/src-tauri/src/startup.rs:136:5
+    |
+136 |     pub fn leave_maintenance(&self, maintenance_id: Uuid) -> Result<StartupStatus, String> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `codeswitch-desktop` (lib test) due to 1 previous error
+[ELIFECYCLE] Command failed with exit code 101.

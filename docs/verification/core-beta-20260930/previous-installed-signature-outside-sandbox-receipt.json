@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/usr/bin/codesign",
+    "--verify",
+    "--deep",
+    "--strict",
+    "/Users/suryasriramduvvuri/Applications/CodeSwitchOS.app"
+  ],
+  "scope": "Read-only existing installed bundle strict signature verification outside command sandbox; no app launch or data access",
+  "startedAt": "2026-09-30T16:47:19.413092+00:00",
+  "finishedAt": "2026-09-30T16:47:20.063349+00:00",
+  "exitCode": 0,
+  "status": "passed",
+  "evidence": "docs/verification/core-beta-20260930/previous-installed-signature-outside-sandbox.log",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

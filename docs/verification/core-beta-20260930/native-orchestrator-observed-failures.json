@@ -1,0 +1,25 @@
+{
+  "recordedAt": "2026-09-30T17:33:34.098344+00:00",
+  "scope": "Partial assembled native run at attestation preparation; original run remains active and final panic details are pending.",
+  "status": "failed",
+  "observedFailedTests": [
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::competing_encrypted_connections_keep_one_route_and_trigger_membership"
+  ],
+  "originalLog": "docs/verification/core-beta-20260930/native-workspace-authorized.log",
+  "unchangedExactReruns": [
+    {
+      "test": "actual_execution_timeout_records_interruption_without_rearming",
+      "exitCode": 0,
+      "seconds": 14.84,
+      "log": "docs/verification/core-beta-20260930/native-timeout-repro.log"
+    },
+    {
+      "test": "competing_encrypted_connections_keep_one_route_and_trigger_membership",
+      "exitCode": 0,
+      "seconds": 14.04,
+      "log": "docs/verification/core-beta-20260930/native-competing-check-repro.log"
+    }
+  ],
+  "conclusion": "Unresolved failures; neither rerun constitutes a fix or an assembled suite pass."
+}

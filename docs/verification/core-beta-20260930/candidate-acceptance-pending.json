@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Codex installed workflow",
+    "status": "blocked",
+    "scope": "Folder,model/effort,edit/check,follow-up/permission,Stop,diff/stage/commit,reopen",
+    "reason": "Mac locked; native UI automation cannot continue. Unlock requested; no installed pass claimed."
+  },
+  {
+    "name": "Claude installed workflow",
+    "status": "blocked",
+    "scope": "Same complete workflow on the same exact candidate",
+    "reason": "Mac locked; native UI automation cannot continue. Unlock requested; no installed pass claimed."
+  },
+  {
+    "name": "Cold recovery installed revalidation",
+    "status": "blocked",
+    "scope": "Verify backup controls initialize and authenticate the pre-upgrade backup before any normal-store migration",
+    "reason": "Mac locked; native UI automation cannot continue. Unlock requested; no installed pass claimed."
+  }
+]

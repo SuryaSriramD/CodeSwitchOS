@@ -1,0 +1,126 @@
+{
+  "recordedAt": "2026-09-30T16:48:24.802239+00:00",
+  "scope": "Read-only packaging/install recipe audit plus isolated Node fixture tests. No application source edits, Git mutations, native/frontend builds, application installation/launch, provider calls, or normal-store migration were performed.",
+  "observed": {
+    "packagingTests": {
+      "status": "passed",
+      "passed": 44,
+      "failed": 0,
+      "receipt": "docs/verification/core-beta-20260930/packaging-evidence-tests-receipt.json"
+    },
+    "previousInstalledBundle": {
+      "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS.app",
+      "sha256": "b97dbc436d0e63edf98a9edf48d85b5bbdd6113a1afcc154424fc8c750b80259",
+      "historicalSourceSha256": "24f11cfe80d0b11a598defacd1d34745a7767673e106914588cba1e10aaf97f5",
+      "historicalManifest": "docs/verification/workspace-corners-20260928/editor-assets-r2/installed-artifact.json",
+      "bundleBytesMatchHistoricalReceipt": true,
+      "strictSignatureInsideSandbox": "failed: CSSMERR_TP_NOT_TRUSTED",
+      "strictSignatureOutsideSandbox": "passed",
+      "receipts": [
+        "docs/verification/core-beta-20260930/previous-installed-verification-receipt.json",
+        "docs/verification/core-beta-20260930/previous-installed-signature-outside-sandbox-receipt.json"
+      ]
+    },
+    "ignoredPlatformSigningConfigExists": true,
+    "oldTemporarySigningOverrideExists": false,
+    "preUpgradeAuthenticatedBackup": "not inspected or created by this audit"
+  },
+  "candidateRecipeNotExecuted": [
+    {
+      "step": "Prepare",
+      "instruction": "Finish source integration and generated IDE/editor preparation before freezing source; use Node 24.18.0 in PATH, chosen stable signer, one native build at a time, CARGO_BUILD_JOBS=2 and CARGO_INCREMENTAL=0; wrapper uses internal Cargo target cache."
+    },
+    {
+      "step": "Snapshot",
+      "argv": [
+        "node",
+        "scripts/release-evidence.mjs",
+        "snapshot",
+        "--output",
+        "docs/verification/core-beta-20260930/candidate-source.json"
+      ],
+      "instruction": "Freeze source, Git HEAD/branch/index dirty state and observed toolchain until final attestation. Evidence files under docs may be appended without changing the source fingerprint."
+    },
+    {
+      "step": "Build debug acceptance bundle",
+      "argv": [
+        "pnpm",
+        "desktop",
+        "build",
+        "--debug",
+        "--target",
+        "aarch64-apple-darwin",
+        "--bundles",
+        "app"
+      ],
+      "expectedApp": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/aarch64-apple-darwin/debug/bundle/macos/CodeSwitchOS.app",
+      "instruction": "Wrapper prepares matching private runner and IDE resources; frontend build generates and checks editor assets. This command has NOT run in this audit. For optimized release omit --debug and use release/bundle/macos; release rejects verification-profile arguments."
+    },
+    {
+      "step": "Attest exact signed artifact",
+      "argv": [
+        "node",
+        "scripts/release-evidence.mjs",
+        "attest",
+        "--snapshot",
+        "docs/verification/core-beta-20260930/candidate-source.json",
+        "--app",
+        "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/aarch64-apple-darwin/debug/bundle/macos/CodeSwitchOS.app",
+        "--checks",
+        "docs/verification/core-beta-20260930/candidate-checks.json",
+        "--output",
+        "docs/verification/core-beta-20260930/candidate-artifact.json"
+      ],
+      "instruction": "Checks JSON must contain actual scoped statuses and evidence, not totals interpreted as release completion. Omitted installed acceptance is explicitly not-run. Attest runs strict signature verification; use host certificate access if sandbox trust verification fails."
+    },
+    {
+      "step": "Preserve and stage",
+      "instruction": "After normal quit and actual process/ownership settlement, retain previous installed bundle in a fresh candidate release directory. Copy new candidate into a new staging path using ditto with COPYFILE_DISABLE=1, verify strict signature and exact manifest digest before replacement. Never overwrite the only previous bundle."
+    },
+    {
+      "step": "Verify relocated/installed bytes",
+      "argv": [
+        "node",
+        "scripts/release-evidence.mjs",
+        "verify",
+        "--manifest",
+        "docs/verification/core-beta-20260930/candidate-artifact.json",
+        "--app",
+        "<exact staged or installed CodeSwitchOS.app path>"
+      ],
+      "instruction": "Also run codesign --verify --deep --strict on relocated/installed path; manifest verify checks bytes but does not rerun recorded signatures or behavioral checks."
+    },
+    {
+      "step": "Isolated debug provider journeys",
+      "argv": [
+        "<exact debug app>/Contents/MacOS/codeswitch-desktop",
+        "--verification-profile=core-beta-20260930-codex"
+      ],
+      "instruction": "Use distinct fresh lowercase/digit/hyphen profile for each provider and disposable repository. Profile uses separate encrypted store under verification-profiles but derives its key from the existing application Keychain master. It does not create an isolated macOS/provider account. Preserve exact profile on quit/reopen. No-argument launch opens the normal store."
+    },
+    {
+      "step": "Final installed receipt",
+      "instruction": "Record each observed provider journey with candidate applicationSha256, timestamp, exact manual method, scope, and regular repo-relative evidence files. Pass --acceptance <json> to a fresh attestation. Preserve failed/blocked/not-run outcomes separately."
+    }
+  ],
+  "rollbackAndAcceptancePrerequisites": [
+    "Before allowing a schema4 candidate to open an existing normal schema3 store, use cold native recovery in the existing app to create and authenticate a pre-upgrade backup; retain original key/recovery mechanism and previous app bundle. No normal-store migration has been exercised by this audit.",
+    "A schema3 binary must never open a migrated schema4 store. Rolling back the binary requires recovery of the authenticated compatible pre-upgrade store; binary replacement alone is insufficient.",
+    "Final release-build and recovery/activation acceptance need a designated disposable macOS account, its own Keychain/data, and the exact signed release candidate. Debug profiles are not a release recovery substitute.",
+    "The base signing identity is ad hoc. Existing ignored tauri.macos.conf.json can select local Apple Development identity. Record the actual resulting signature; this is not Developer ID/notarization/Gatekeeper acceptance.",
+    "Do not use sign-experiment-development.mjs as routine signing: it is for separate private experiment entitlements and its fixed file allowlist rejects current packaged IDE resources without a separately reviewed extension.",
+    "Verify main and runner are regular executable arm64 siblings, package IDE/editor assets exist, strict signatures pass, relocated digest matches, and invalid-argument runner probe rejects unsupported launch without starting a provider."
+  ],
+  "references": [
+    "scripts/native.mjs",
+    "scripts/runner-packaging.mjs",
+    "scripts/release-evidence.mjs",
+    "scripts/prepare-ide-services.mjs",
+    "apps/desktop/src-tauri/src/application_profile.rs",
+    "apps/desktop/src-tauri/tauri.conf.json",
+    "crates/storage/src/schema_v4.sql",
+    "docs/runner-packaging.md",
+    "docs/verification/backup-v3-20260926.md",
+    "docs/verification/core-beta-20260929.md"
+  ]
+}

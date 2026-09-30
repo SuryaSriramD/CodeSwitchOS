@@ -1,0 +1,80 @@
+{
+  "startedAt": "2026-09-30T16:45:40.114012+00:00",
+  "scope": "Node packaging, release-evidence and editor-host fixtures; no application build/install/launch or installed acceptance",
+  "command": [
+    "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin/node",
+    "--test",
+    "scripts/runner-packaging.test.mjs",
+    "scripts/release-evidence.test.mjs",
+    "scripts/editor-host.test.mjs"
+  ],
+  "cwd": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS",
+  "nodeVersion": "v24.18.0",
+  "gitCommit": "929ae4ebb16b4e4dc39abf0ef072d182607cf321",
+  "inputsBefore": [
+    {
+      "path": "scripts/runner-packaging.mjs",
+      "sha256": "ac90245d548b1447af653a01b92cb68333b66612987ec9ccee8727f061250555"
+    },
+    {
+      "path": "scripts/runner-packaging.test.mjs",
+      "sha256": "deb5ab9cf35f52b1776e6ca459cf84f76497e66653e763689a8c99312d2a3670"
+    },
+    {
+      "path": "scripts/release-evidence.mjs",
+      "sha256": "f23c35ee1ed7771b68fcab62cdf10d485ef184241c0b0ec2740d6d8f0714c4bd"
+    },
+    {
+      "path": "scripts/release-evidence.test.mjs",
+      "sha256": "6e2829c5a42fcc14e63e1119783d5bac69e992d17fbb71b99b523ee76b86837c"
+    },
+    {
+      "path": "scripts/editor-host.test.mjs",
+      "sha256": "ead8bf4499785396c65df24c255f03b4e498c7d6ddb60de1114574f8b2a85932"
+    },
+    {
+      "path": "scripts/prepare-editor-host.mjs",
+      "sha256": "59edca3923b1187507b312981eb628373fcdb21df2a238b287c417767aa0716a"
+    },
+    {
+      "path": "scripts/check-packaged-editor-assets.mjs",
+      "sha256": "146198265816b05846bf7e13a1d042fc6793e9ac2dc733825b16a4e510c0e4b5"
+    }
+  ],
+  "finishedAt": "2026-09-30T16:45:54.460174+00:00",
+  "exitCode": 0,
+  "status": "passed",
+  "inputsAfter": [
+    {
+      "path": "scripts/runner-packaging.mjs",
+      "sha256": "ac90245d548b1447af653a01b92cb68333b66612987ec9ccee8727f061250555"
+    },
+    {
+      "path": "scripts/runner-packaging.test.mjs",
+      "sha256": "deb5ab9cf35f52b1776e6ca459cf84f76497e66653e763689a8c99312d2a3670"
+    },
+    {
+      "path": "scripts/release-evidence.mjs",
+      "sha256": "f23c35ee1ed7771b68fcab62cdf10d485ef184241c0b0ec2740d6d8f0714c4bd"
+    },
+    {
+      "path": "scripts/release-evidence.test.mjs",
+      "sha256": "6e2829c5a42fcc14e63e1119783d5bac69e992d17fbb71b99b523ee76b86837c"
+    },
+    {
+      "path": "scripts/editor-host.test.mjs",
+      "sha256": "ead8bf4499785396c65df24c255f03b4e498c7d6ddb60de1114574f8b2a85932"
+    },
+    {
+      "path": "scripts/prepare-editor-host.mjs",
+      "sha256": "59edca3923b1187507b312981eb628373fcdb21df2a238b287c417767aa0716a"
+    },
+    {
+      "path": "scripts/check-packaged-editor-assets.mjs",
+      "sha256": "146198265816b05846bf7e13a1d042fc6793e9ac2dc733825b16a4e510c0e4b5"
+    }
+  ],
+  "log": "docs/verification/core-beta-20260930/packaging-evidence-tests.log",
+  "logSha256": "c262ce1ec0274a56b7312b89963b1ebd7c69213f3f7f2eebf2d88a1b7136bed4",
+  "testedInputsUnchanged": true
+}

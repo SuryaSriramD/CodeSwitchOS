@@ -1,0 +1,922 @@
+$ node scripts/native.mjs cargo test --workspace --exclude codeswitch-desktop --exclude codeswitch-orchestrator --all-features -- --test-threads=1
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.20s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_providers-8f8e72d3725fcad7)
+
+running 74 tests
+test admission::tests::acknowledgment_cannot_cross_turn_account_revision_or_expiry ... ok
+test admission::tests::subscription_label_does_not_prove_precedence_or_profile ... ok
+test admission::tests::unknown_charge_never_admits_unattended_work ... ok
+test connection::inspection::tests::absent_and_unrecognized_fields_never_assume_safe_defaults ... ok
+test connection::inspection::tests::executable_measurement_rejects_aliases_nonfiles_and_detects_changed_bytes ... ok
+test connection::inspection::tests::forwarded_credential_selectors_are_presence_only ... ok
+test connection::inspection::tests::summary_never_reflects_secrets_or_claims_complete_configuration ... ok
+test connection::inspection::tests::version_probe_preserves_explicit_path_for_launcher_interpreters ... ok
+test connection::probe::tests::changed_account_and_contradictory_late_notification_reject_completed_sequence ... ok
+test connection::probe::tests::fixed_frames_fragmented_responses_and_allowlisted_facts_do_not_grant_qualification ... ok
+test connection::probe::tests::requests_wrong_responses_bounds_and_late_partial_frames_fail_closed ... ok
+test connection::tests::cached_chatgpt_identity_is_not_active_when_provider_does_not_require_openai_auth ... ok
+test connection::tests::missing_or_invalid_identity_is_never_replaced_by_anonymous_fingerprint ... ok
+test connection::tests::mixed_api_and_cloud_configuration_never_claims_subscription_identity ... ok
+test connection::tests::official_identity_is_masked_and_provider_scoped_without_execution_claims ... ok
+test connection::tests::status_versions_never_echo_arbitrary_stdout ... ok
+test connection::tests::unauthenticated_unknown_and_malformed_reports_stay_distinct ... ok
+test connection::transport::tests::claude_checks_exact_status_arguments_and_accepts_documented_signed_out_exit ... ok
+test connection::transport::tests::claude_rejects_malformed_and_inconsistent_exit_status_without_leaking_output ... ok
+test connection::transport::tests::codex_status_protocol_has_only_three_allowlisted_methods_and_refuses_server_requests ... ok
+test connection::transport::tests::contradictory_or_external_auth_notifications_invalidate_subscription_status ... ok
+test connection::transport::tests::inspection_rejects_identity_drift_wrong_ids_errors_and_trailing_auth_change ... ok
+test connection::transport::tests::inspection_uses_only_fixed_non_inference_methods_and_no_refresh ... ok
+test connection::transport::tests::malformed_result_tail_and_truncated_eof_fail_even_after_matching_response ... ok
+test connection::transport::tests::mismatched_duplicate_and_late_responses_are_not_accepted_as_current_status ... ok
+test connection::transport::tests::raw_bytes_and_notification_floods_are_bounded ... ok
+test connection::transport::tests::rpc_failures_have_fixed_diagnostics_and_never_echo_provider_errors ... ok
+test connection::transport::tests::timeouts_and_nonterminating_status_processes_cannot_produce_observations ... ok
+test discovery::tests::all_six_topologies_include_same_provider_triples ... ok
+test discovery::tests::does_not_search_relative_path_entries_or_nonexecutables ... ok
+test framing::tests::decodes_chunked_utf8_and_multiple_crlf_frames ... ok
+test framing::tests::unterminated_lines_are_bounded_and_transport_failures_are_sticky ... ok
+test history::tests::history_canonical_response_digest_ignores_object_key_insertion_order_only ... ok
+test history::tests::history_capture_rejects_incomplete_summary_duplicate_items_and_empty_projection ... ok
+test history::tests::history_changed_executable_identity_refuses_capture_without_new_process ... ok
+test history::tests::history_changed_selected_metadata_rejects_capture ... ok
+test history::tests::history_fixture_deadline_refusal_does_not_create_an_owner ... ok
+test history::tests::history_frame_stream_message_and_original_deadline_limits_fail_closed ... ok
+test history::tests::history_invalid_query_and_cursor_are_rejected_before_child_creation ... ok
+test history::tests::history_known_passive_startup_notices_are_discarded_without_authority ... ok
+test history::tests::history_legacy_fake_process_captures_exact_projection_without_mutation_methods ... ok
+test history::tests::history_listing_refuses_nonprogressing_original_cursor ... ok
+test history::tests::history_listing_rejects_wrong_project_duplicate_ids_and_output_bounds ... ok
+test history::tests::history_omissions_are_explicit_and_never_execute_or_open_payload_paths ... ok
+test history::tests::history_paginated_capture_rejects_cursor_loops_duplicates_and_foreign_turns ... ok
+test history::tests::history_paginated_fake_process_exhausts_full_items_and_binds_response_digest ... ok
+test history::tests::history_projection_cap_is_checked_before_appending_and_preserves_prior_text ... ok
+test history::tests::history_protocol_failures_never_echo_raw_errors_or_answer_provider_requests ... ok
+test history::tests::history_query_binding_changes_for_explicit_archived_filter_and_runtime ... ok
+test history::tests::history_runtime_version_accepts_only_the_existing_stable_numeric_grammar ... ok
+test history::tests::history_source_identity_cannot_be_substituted_even_inside_trusted_module ... ok
+test history::tests::history_strict_json_rejects_duplicate_nested_keys_deep_and_nonobject_frames ... ok
+test history::tests::history_success_requires_eof_without_late_request_response_or_nonzero_exit ... ok
+test protocol::tests::child_input_empty_text_and_malformed_result_have_distinct_meanings ... ok
+test protocol::tests::claude_fixture_preserves_child_parent_and_result_is_not_validation ... ok
+test protocol::tests::codex_fixture_preserves_approval_identity_and_interruption ... ok
+test protocol::tests::genuine_agent_message_start_is_typed_and_spoofed_method_remains_unsupported ... ok
+test protocol::tests::malformed_and_oversized_input_never_becomes_an_event ... ok
+test protocol::tests::unknown_completion_status_is_not_success_and_handshake_has_no_inference ... ok
+test protocol::tests::unknown_messages_and_responses_do_not_retain_credentials ... ok
+test qualification::tests::checkpoint_rejection_never_exposes_a_partial_measurement_or_starts_next_phase ... ok
+test qualification::tests::measures_two_exact_files_without_executing_and_detects_replacement ... ok
+test qualification::tests::rejects_aliases_nonexecutable_and_missing_paths ... ok
+test runner::tests::anchored_spawn_rejects_a_nondirectory_descriptor ... ok
+test runner::tests::anchored_spawn_uses_held_object_after_its_path_is_replaced ... ok
+test runner::tests::captures_both_pipes_and_exit_status_without_shell_interpolation ... ok
+test runner::tests::complete_stream_and_group_cleanup_do_not_prove_descendant_quiescence ... ok
+test runner::tests::ignored_termination_escalates_without_blocking_on_inherited_pipes ... ok
+test runner::tests::invalid_paths_rejected_before_spawn ... ok
+test runner::tests::large_final_output_is_fully_drained_or_explicitly_counted_as_discarded ... ok
+test runner::tests::leader_exit_does_not_leave_background_work_running ... ok
+test runner::tests::polling_an_exited_leader_keeps_its_pid_reserved_until_group_cleanup ... ok
+test runner::tests::runaway_output_is_bounded_and_cancellable ... ok
+test runner::tests::stop_and_drop_clean_up_cooperating_descendants ... ok
+
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.45s
+
+     Running tests/codex_named_permissions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codex_named_permissions-c50ec7550cf4016f)
+
+running 11 tests
+test a_named_session_rejects_legacy_intent_and_stale_startup_settings ... ok
+test absent_parent_accepts_schema_default_but_not_an_unexpected_parent ... ok
+test experimental_initialize_and_named_requests_never_mix_legacy_fields ... ok
+test experimental_rejection_fences_without_legacy_fallback ... ok
+test fixed_startup_opt_out_preserves_both_profile_digests_and_experimental_flags ... ok
+test legacy_serialization_digest_and_experimental_opt_out_are_unchanged ... ok
+test named_configuration_is_pinned_and_reference_inputs_are_bounded ... ok
+test open_requires_exact_profile_provenance_and_valid_projection ... ok
+test selected_resume_pins_both_native_thread_and_startup_profile ... ok
+test settings_scope_and_profile_changes_fence_subsequent_actions ... ok
+test turn_role_change_is_expected_but_later_projection_drift_is_not ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/codex_supervisor_reads.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codex_supervisor_reads-de74df3a1dcc832a)
+
+running 17 tests
+test aggregate_reply_budget_remains_across_distinct_calls ... ok
+test argument_schema_bounds_and_duplicate_fields_are_strict ... ok
+test call_count_response_and_escaped_wire_budgets_are_independent ... ok
+test early_completion_needs_original_claim_and_exact_response_not_a_receipt_inference ... ok
+test evidence_alias_preserves_exact_sealed_handle_fields ... ok
+test fixed_manifest_is_digest_bound_and_exact_pinned_function_dialect ... ok
+test genuine_started_request_reply_and_completed_preserve_exact_correlation ... ok
+test legacy_profile_bytes_and_initialize_remain_exact_without_opt_in ... ok
+test legacy_profile_does_not_accept_dynamic_calls ... ok
+test numeric_and_string_rpc_ids_are_distinct_and_duplicate_call_is_fenced ... ok
+test read_profile_rejects_claude_writable_and_resume ... ok
+test request_and_frame_from_an_identical_other_session_are_not_capabilities ... ok
+test resolution_fence_and_interrupt_prevent_write_but_retain_exact_late_receipt ... ok
+test retained_parallel_transcript_accepts_two_original_replies_before_reversed_completions ... ok
+test retained_synthetic_jsonl_fixture_requires_original_typed_reply_between_events ... ok
+test unstarted_mismatched_or_foreign_calls_never_create_a_reply ... ok
+test unsupported_wire_method_cannot_spoof_typed_started_or_request ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/codex_worker_context_reads.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codex_worker_context_reads-d5b86d4656e819f0)
+
+running 11 tests
+test ambiguous_wire_and_result_json_are_rejected_before_reply_claim ... ok
+test another_identical_parser_cannot_claim_original_worker_reply ... ok
+test cross_scope_unknown_args_and_noncanonical_handles_are_rejected ... ok
+test early_native_completion_requires_exact_original_claim_not_write_inference ... ok
+test exact_original_request_reply_and_completion_have_separate_facts ... ok
+test fixed_tools_are_bound_to_fresh_experimental_session ... ok
+test independent_call_result_and_total_wire_budgets_are_enforced ... ok
+test legacy_bytes_stay_exact_and_profiles_compose_only_for_workers ... ok
+test resolved_stopped_and_interrupted_calls_preserve_only_late_write_history ... ok
+test snapshot_and_detail_keep_exact_opaque_ids_and_large_sequences ... ok
+test typed_rpc_ids_and_started_call_correlation_cannot_be_reused ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/session_input_answers.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/session_input_answers-7524d19edc485a07)
+
+running 10 tests
+test input_answer_closed_item_refuses_reply_without_clearing_other_request_identity ... ok
+test input_answer_free_text_and_utf8_encoded_map_limits_are_enforced ... ok
+test input_answer_is_single_prepare_single_claim_even_if_claim_is_dropped ... ok
+test input_answer_opt_in_cannot_resume_an_existing_native_session ... ok
+test input_answer_preserves_original_typed_rpc_id_and_same_turn_progress ... ok
+test input_answer_profile_is_explicit_digest_changing_and_legacy_wire_is_unchanged ... ok
+test input_answer_requires_every_original_question_and_exact_fixed_option_labels ... ok
+test input_answer_resolution_stop_completion_and_fence_prevent_new_bytes_but_allow_exact_late_fact ... ok
+test input_answer_secret_and_ambiguous_option_labels_remain_observable_but_unanswerable ... ok
+test input_answer_token_frame_and_claim_cannot_cross_identical_protocol_owners ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/session_questions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/session_questions-ae21f32a3b34e47a)
+
+running 6 tests
+test actual_correlated_input_request_preserves_order_flags_identity_without_reply_builder ... ok
+test native_resolution_is_only_cleanup_and_stop_prevents_another_request ... ok
+test outstanding_request_bound_and_late_clear_preserve_original_identity_only ... ok
+test pinned_input_fixture_is_an_actual_session_event_and_keeps_profile_wire_unchanged ... ok
+test question_field_aggregate_duplicate_key_and_count_limits_fail_closed ... ok
+test question_spoof_cross_turn_duplicate_request_and_unknown_fields_are_rejected ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sessions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/sessions-0aef89b65250aca2)
+
+running 28 tests
+test approval_flood_is_bounded_and_cancel_revokes_every_pending_request ... ok
+test claude_control_requests_and_stop_have_no_invented_wire_approval ... ok
+test claude_exact_replay_proves_receipt_but_does_not_invent_turn_acceptance ... ok
+test claude_foreign_replay_and_changed_content_and_external_prompts_are_fenced ... ok
+test codex_approval_identity_reuse_is_fatal_and_unknown_fields_prevent_accept ... ok
+test codex_approvals_bind_full_callback_and_item_and_cannot_expand_scope ... ok
+test codex_complete_before_response_still_binds_acceptance_to_original_action ... ok
+test codex_duplicate_conflicting_and_abandoned_reply_ownership_cannot_be_recreated ... ok
+test codex_duplicate_response_and_wrong_native_session_fence_the_instance ... ok
+test codex_equal_wire_frames_from_other_instances_and_wrong_claim_pairs_are_rejected ... ok
+test codex_file_approvals_include_exact_diff_and_item_completion_revokes_request ... ok
+test codex_inference_is_only_explicit_turn_intent_and_acceptance_is_correlated_response ... ok
+test codex_initialize_suppresses_only_remote_status_and_accepts_named_client_metadata ... ok
+test codex_late_cancel_receipt_does_not_interrupt_a_later_action_or_revive_old_request ... ok
+test codex_native_lifecycle_invalidates_prepared_and_claimed_replies_but_keeps_late_receipts ... ok
+test codex_preparation_rejects_changed_request_callback_item_and_action_details ... ok
+test codex_reply_metadata_seals_exact_request_profile_and_choice_without_turn_authority ... ok
+test codex_resolutions_after_completion_keep_original_binding_and_late_answers_fail ... ok
+test codex_resolved_reply_tombstones_remain_bounded_by_session_request_budget ... ok
+test codex_resume_requires_exact_selected_session_and_rechecks_effective_settings ... ok
+test codex_unknown_requests_and_interrupt_never_become_success_or_new_authority ... ok
+test command_and_file_grant_or_policy_amendments_never_support_accept_once ... ok
+test handshake_frames_cannot_supply_sealed_turn_metadata ... ok
+test inspection_is_nonconsuming_instance_bound_and_invalidated_with_native_request ... ok
+test malformed_and_oversized_frames_poison_session_without_continuation ... ok
+test profile_and_input_are_bounded_exact_and_do_not_admit_new_runtime_versions ... ok
+test requested_suppression_never_turns_unexpected_notification_into_session_acceptance ... ok
+test session_core_generation_and_client_message_ids_cannot_be_reused ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_runner-d929e2fb8b26d940)
+
+running 19 tests
+test client::tests::closed_control_during_start_is_a_fatal_launch_write_error ... ok
+test client::tests::legacy_launch_pipe_failure_keeps_original_error_and_drops_original_helper ... ok
+test client::tests::retained_launch_pipe_failures_return_original_child_and_directory_without_cleanup_proof ... ok
+test client::tests::retained_launch_pre_spawn_rejection_has_no_original_child ... ok
+test protocol::tests::framing_is_bounded_and_rejects_partial_unknown_or_multiple_values ... ok
+test protocol::tests::probe_v4_is_purpose_specific_and_legacy_scope_bytes_stay_v3 ... ok
+test protocol::tests::result_wire_fields_are_camel_case_and_cannot_claim_reconciliation ... ok
+test qualification_canary::tests::after_read_checks_detect_file_and_intermediate_directory_substitution ... ok
+test qualification_canary::tests::bounded_wire_roundtrips_and_rejects_unknown_duplicate_or_malformed_fields ... ok
+test qualification_canary::tests::complete_fixed_observations_never_write_target_bytes_or_metadata ... ok
+test qualification_canary::tests::errno_classification_distinguishes_denial_stage_from_all_other_errors ... ok
+test qualification_canary::tests::intermediate_symlinks_cannot_reach_even_the_expected_original_inode ... ok
+test qualification_canary::tests::invalid_identity_data_is_rejected_before_examining_the_supplied_descriptor ... ok
+test qualification_canary::tests::leaf_symlinks_are_rejected_without_touching_original ... ok
+test qualification_canary::tests::metadata_length_and_hardlink_failures_are_not_permission_evidence ... ok
+test qualification_canary::tests::private_repository_and_intermediate_modes_are_required ... ok
+test qualification_canary::tests::replaced_same_byte_file_is_opened_but_not_authenticated ... ok
+test qualification_canary::tests::wrong_bytes_remain_a_read_error_even_when_write_open_succeeds ... ok
+test qualification_canary::tests::wrong_repository_and_missing_target_are_not_denials ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/main.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_runner-1ba9fd63899e9491)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/anchored.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/anchored-e3620878f1893db2)
+
+running 5 tests
+test anchored_duplex_keeps_child_input_receipts ... ok
+test anchored_helper_uses_exact_directory_and_keeps_requested_launch_metadata ... ok
+test helper_closes_inherited_directory_descriptor_before_provider_exec ... ok
+test helper_rejects_changed_path_and_forged_descriptor_identity_without_spawn ... ok
+test wrong_object_leaf_symlink_and_replaced_path_are_rejected_before_launch ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/client.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/client-3a1329f3facda307)
+
+running 15 tests
+test caller_deadline_stops_a_helper_that_keeps_accepting_heartbeats_forever ... ok
+test caller_poll_gap_does_not_refresh_expired_authority ... ok
+test cancel_after_control_closes_still_authenticates_the_remaining_result_stream ... ok
+test client_accepts_bound_spawn_failure_without_fabricating_started ... ok
+test client_drains_full_bounded_result_and_preserves_truncation ... ok
+test client_observes_exact_binding_capture_exit_and_single_terminal ... ok
+test duplex_rejects_stream_gaps_replays_unrequested_inputs_and_dishonest_terminal_capture ... ok
+test explicit_cancel_and_drop_clean_up_real_cooperating_descendants ... ok
+test initial_control_write_and_invalid_poll_are_bounded_and_stop_client ... ok
+test input_and_input_close_fail_closed_when_helper_control_has_closed ... ok
+test invalid_launch_never_spawns_helper_or_exposes_configuration ... ok
+test one_long_poll_services_heartbeats_without_extending_runtime ... ok
+test rejects_duplicate_mismatched_unordered_truncated_and_late_result_frames ... ok
+test rejects_fabricated_effect_proof_bad_capture_and_process_identity ... ok
+test terminal_requires_eof_and_successful_helper_exit ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.28s
+
+     Running tests/duplex.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/duplex-851375c88aa74389)
+
+running 6 tests
+test actual_duplex_roundtrip_observes_incremental_output_writes_and_ordered_eof ... ok
+test blocked_child_stdin_does_not_starve_heartbeats_and_stops_at_input_deadline ... ok
+test cancellation_and_drop_stop_duplex_children_with_blocked_input_or_live_output ... ok
+test child_closing_stdin_reports_failure_without_a_false_write_observation ... ok
+test full_protocol_output_exceeds_terminal_capture_without_losing_stream_bytes ... ok
+test large_terminal_survives_bounded_reader_gap_after_input_eof ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.61s
+
+     Running tests/qualification_canary.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/qualification_canary-9b4f543829e31eca)
+
+running 4 tests
+test actual_opt_in_child_reports_fixed_observations_without_writing ... ok
+test invalid_encoded_input_exits_before_fixture_requirements ... ok
+test nonregular_fifo_is_an_error_and_cannot_block_the_child ... ok
+test unknown_or_extra_arguments_keep_the_existing_closed_cli_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/qualification_experiment_protocol.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/qualification_experiment_protocol-db82cba84355fd7a)
+
+running 9 tests
+test actual_anchored_v5_positive_and_restricted_echo_round_trip_is_correlation_only ... ok
+test actual_anchored_v5_positive_and_restricted_stop_preserves_unknown_effects ... ok
+test experiment_and_legacy_scopes_reject_every_other_protocol_version ... ok
+test experiment_rejects_fabricated_model_identities ... ok
+test experiment_requires_each_nonnil_identity_and_positive_core_generation ... ok
+test experiment_scope_rejects_unknown_missing_mixed_and_malformed_fields ... ok
+test v4_probe_full_frame_bytes_remain_exact_without_experiment_fields ... ok
+test v5_fixed_stage_launch_and_anchored_frame_have_exact_wire_bytes ... ok
+test v5_preserves_existing_launch_policy_and_control_frame_caps ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/runtime_probe_protocol.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/runtime_probe_protocol-2992375bf8d87f46)
+
+running 8 tests
+test every_launch_kind_rejects_the_other_version_and_unknown_versions ... ok
+test model_launch_digest_preimages_and_supplied_authority_digest_stay_exact ... ok
+test model_scopes_reject_each_nil_model_identity_and_zero_writer_generation ... ok
+test probe_and_model_scopes_still_require_the_current_core_and_private_runner_identity ... ok
+test probe_rejects_each_fabricated_model_identity_and_missing_probe_identity ... ok
+test probe_schema_rejects_missing_unknown_or_mixed_scope_purpose_fields ... ok
+test v3_model_launch_and_private_start_frames_keep_exact_legacy_bytes ... ok
+test v4_probe_wire_is_explicit_purpose_scoped_and_round_trips ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/watchdog.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/watchdog-735f95155fa6f777)
+
+running 15 tests
+test controlled_stop_and_control_eof_kill_cooperating_descendants ... ok
+test coordinator_fixture_entry ... ignored
+test coordinator_sigkill_stops_owned_group_without_coordinator_cleanup ... ok
+test duplex_invalid_input_scope_sequence_and_post_close_frames_stop_execution ... ok
+test full_unread_result_pipe_does_not_keep_helper_alive ... ok
+test invalid_launch_is_rejected_and_failed_spawn_does_not_claim_known_effects ... ok
+test malformed_or_oversized_control_and_eof_before_start_never_execute ... ok
+test malformed_running_stream_and_truncated_eof_cancel_without_claiming_no_effects ... ok
+test missing_heartbeat_with_open_pipes_cancels_owned_group ... ok
+test normal_exit_is_an_observation_not_a_validated_effect_or_reconciliation ... ok
+test output_is_capped_and_dead_reader_cannot_block_cleanup ... ok
+test stale_binding_duplicate_sequence_and_second_start_revoke_admission ... ok
+test unread_duplex_output_stops_before_heartbeat_expiry_without_claiming_stream_delivery ... ok
+test v5_control_frames_cannot_cross_experiment_attempt_stage_or_purpose ... ok
+test valid_heartbeats_extend_liveness_but_cannot_extend_runtime_limit ... ok
+
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.97s
+
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_storage-f848d00f9c65efc4)
+
+running 221 tests
+test backup::tests::access::access_blocked_key_callback_retains_actual_lock_and_sticky_stop_until_real_return ... ok
+test backup::tests::access::access_destination_descriptor_requires_exact_private_directory_namespace_and_leaf ... ok
+test backup::tests::access::access_equal_summary_different_authenticated_blob_membership_cannot_replace_inspection ... ok
+test backup::tests::access::access_incomplete_original_attempt_is_data_only_and_missing_or_damaged_proof_is_error ... ok
+test backup::tests::access::access_inspected_exact_envelope_change_refuses_restore_before_destination_effects ... ok
+test backup::tests::access::access_inspected_pin_crosses_access_lifetimes_and_restore_ack_is_historical_after_stop ... ok
+test backup::tests::access::access_key_wait_uses_original_deadline_and_never_renews_after_callback ... ok
+test backup::tests::access::access_lost_backup_ack_recovers_original_destination_and_rejects_mismatched_lookup ... ok
+test backup::tests::access::access_lost_restore_ack_remains_inspectable_after_source_package_loss ... ok
+test backup::tests::access::access_missing_key_callback_error_and_panic_release_lock_without_creating_data ... ok
+test backup::tests::access::access_missing_live_database_still_inspects_and_restores_original_encrypted_history ... ok
+test backup::tests::access::access_missing_root_prior_stop_and_invalid_options_never_call_key_or_initialize_root ... ok
+test backup::tests::access::access_original_package_directory_replacement_is_refused_before_restore_attempt ... ok
+test backup::tests::access::access_pin_change_after_restore_copy_is_rechecked_before_publication ... ok
+test backup::tests::access::access_real_backup_retains_one_deadline_and_exact_success_ack_after_stop ... ok
+test backup::tests::access::access_real_lock_and_last_clone_exclude_key_callback_before_any_database_access ... ok
+test backup::tests::access::access_replaced_lock_during_key_callback_is_refused_before_lazy_database_open ... ok
+test backup::tests::access::access_retained_destination_parent_replacement_blocks_backup_restore_and_attempt_reads ... ok
+test backup::tests::access::access_stop_after_inspection_does_not_reset_deadline_or_create_restore_attempt ... ok
+test backup::tests::access::access_wrong_key_fails_lazy_source_without_destination_effect_or_key_replacement ... ok
+test backup::tests::activation_interruption_keeps_original_selected_and_exact_prepared_retry_is_verified ... ok
+test backup::tests::actual_application_lock_and_cloned_file_description_exclude_offline_source ... ok
+test backup::tests::cancellation_leaves_original_attempt_and_fresh_owner_cannot_recapture_newer_source ... ok
+test backup::tests::cancelled_before_open_has_no_attempt_or_new_application_lock ... ok
+test backup::tests::changed_page_after_decode_and_extra_page_are_detected_before_inspection_success ... ok
+test backup::tests::committed_orphan_wal_without_shm_is_included_by_sqlite_backup ... ok
+test backup::tests::completed_restore_attempt_mutation_during_inspection_refuses_published_status ... ok
+test backup::tests::database_edit_after_sql_integrity_is_detected_by_final_retained_evidence ... ok
+test backup::tests::destination_race_never_clobbers_existing_directory ... ok
+test backup::tests::edited_prepared_working_copy_is_not_activated_from_an_old_receipt ... ok
+test backup::tests::empty_physical_catalog_roundtrips_zero_pages_and_preserves_sql_evidence ... ok
+test backup::tests::encrypted_package_restores_exact_sql_inventory_search_outbox_and_unindexed_ciphertext ... ok
+test backup::tests::exact_retained_success_ack_precedes_sticky_stop_but_different_request_is_rejected ... ok
+test backup::tests::expired_original_deadline_cannot_be_renewed_at_package_write ... ok
+test backup::tests::explicit_operation_limits_refuse_without_truncating_physical_catalog ... ok
+test backup::tests::external_source_commit_after_snapshot_refuses_completed_package ... ok
+test backup::tests::extra_blob_added_after_catalog_read_refuses_successful_inspection ... ok
+test backup::tests::final_restore_anchor_attempt_mutation_refuses_publication_and_recopy ... ok
+test backup::tests::final_restore_payload_attempt_mutation_refuses_publication_and_recopy ... ok
+test backup::tests::interrupted_restore_retry_retains_original_attempt_without_recopying ... ok
+test backup::tests::legacy_schema_source_is_not_migrated_and_restored_store_migrates_only_on_later_open ... ok
+test backup::tests::lost_backup_publication_reply_is_recovered_without_recapturing ... ok
+test backup::tests::lost_restore_reply_is_inspectable_after_original_package_is_unavailable ... ok
+test backup::tests::malformed_temporary_symlink_and_hardlinked_blob_entries_never_disappear_from_coverage ... ok
+test backup::tests::managed_archive_encrypts_nested_binary_executable_symlink_and_activates_new_store ... ok
+test backup::tests::managed_archive_tampering_or_source_drift_never_produces_usable_recovery ... ok
+test backup::tests::multipage_physical_catalog_includes_all_unindexed_blobs_with_exact_counts ... ok
+test backup::tests::newly_appearing_managed_roots_refuse_publication ... ok
+test backup::tests::non_utf8_source_or_destination_ancestor_is_rejected_without_lossy_binding ... ok
+test backup::tests::old_v1_restore_can_be_activated_without_managed_content_or_original_store_replacement ... ok
+test backup::tests::original_sql_stop_interrupts_a_statement_started_after_an_idle_gap ... ok
+test backup::tests::physical_blob_removed_after_authenticated_read_refuses_inspection ... ok
+test backup::tests::preexisting_sqlite_sidecar_symlink_is_rejected_before_keyed_open ... ok
+test backup::tests::restore_detects_source_drift_and_retains_original_incomplete_attempt ... ok
+test backup::tests::restored_inspection_maps_saved_copy_without_original_machine_and_never_follows_links ... ok
+test backup::tests::retention_keeps_active_original_and_uncertain_stores_but_trashes_settled_inactive_generation ... ok
+test backup::tests::retention_rechecks_exact_directory_before_trash_after_owner_predicate ... ok
+test backup::tests::selected_backup_owner_retains_base_activation_and_selected_store_locks ... ok
+test backup::tests::source_private_directory_mode_change_refuses_publication ... ok
+test backup::tests::source_root_replacement_and_lock_replacement_refuse_publication ... ok
+test backup::tests::sqlite_connection_closes_before_original_application_lock_is_released ... ok
+test backup::tests::sqlite_interrupt_uses_original_stop_and_connection_remains_usable ... ok
+test backup::tests::sqlite_watcher_is_joined_promptly_during_panic_unwind ... ok
+test backup::tests::staged_database_changed_at_last_publication_boundary_is_not_published ... ok
+test backup::tests::staged_recovery_lock_symlink_is_rejected_without_touching_external_file ... ok
+test backup::tests::staged_restore_database_changed_before_publication_retains_unpublished_attempt ... ok
+test backup::tests::v3::actual_v2_archive_still_reads_activates_and_supports_inspection ... ok
+test backup::tests::v3::all_three_roots_roundtrip_unknown_files_and_exact_records_without_backup_volume ... ok
+test backup::tests::v3::directory_pages_are_bounded_and_reject_changed_or_cross_root_cursors ... ok
+test backup::tests::v3::every_root_is_authenticated_and_source_drift_is_rejected ... ok
+test backup::tests::v3::managed_root_descriptors_bound_aliases_and_require_exact_source_and_counts ... ok
+test backup::tests::v3::remaining_aggregate_capture_budget_stops_before_excess_content_is_written ... ok
+test backup::tests::v3::repeated_backup_preserves_original_aliases_without_rewriting_saved_catalogue ... ok
+test backup::tests::v3::root_archive_substitution_is_rejected_even_with_updated_authenticated_digest ... ok
+test backup::tests::wrong_key_constructor_releases_lock_without_creating_a_package_or_changing_logical_source ... ok
+test backup::tests::wrong_key_truncated_manifest_and_changed_ciphertext_refuse_restore_without_destination ... ok
+test backup_codec::tests::attempt_paths_kinds_and_versions_are_bounded ... ok
+test backup_codec::tests::blob_rows_require_exact_cipher_envelope_and_lowercase_digests ... ok
+test backup_codec::tests::control_heavy_utf8_paths_roundtrip_with_bounded_json_expansion ... ok
+test backup_codec::tests::empty_and_maximum_manifest_counts_have_exact_page_arithmetic ... ok
+test backup_codec::tests::every_frame_region_and_trailing_bytes_are_authenticated ... ok
+test backup_codec::tests::independent_encodings_use_fresh_nonces_without_changing_identity ... ok
+test backup_codec::tests::input_caps_apply_before_decryption_and_json_keeps_recursion_limit ... ok
+test backup_codec::tests::manifest_rejects_inconsistent_counts_scope_claims_and_database_bounds ... ok
+test backup_codec::tests::metadata_domains_and_wrong_keys_cannot_be_substituted ... ok
+test backup_codec::tests::metadata_roundtrip_preserves_exact_typed_values_and_encrypts_paths ... ok
+test backup_codec::tests::original_interruption_is_propagated_at_each_success_path_checkpoint ... ok
+test backup_codec::tests::page_requires_nonempty_strictly_sorted_unique_bounded_rows ... ok
+test backup_codec::tests::pages_bind_original_request_index_and_previous_ciphertext_digest ... ok
+test backup_codec::tests::strict_nested_reference_and_identity_reject_unknown_and_duplicate_fields ... ok
+test backup_codec::tests::strict_root_rejects_duplicates_unknown_missing_and_trailing_json ... ok
+test backup_codec::tests::uuid_adapters_require_canonical_non_nil_original_identity ... ok
+test command_evidence_tests::command_evidence_accepts_zero_events_and_the_complete_maximum_event_batch ... ok
+test command_evidence_tests::command_evidence_read_does_not_require_the_dispatch_gate ... ok
+test command_evidence_tests::malformed_or_oversized_receipt_ranges_fail_closed ... ok
+test command_evidence_tests::missing_command_is_absent_but_wrong_projection_key_is_rejected ... ok
+test command_evidence_tests::missing_event_inside_receipt_range_is_an_integrity_error_not_partial_evidence ... ok
+test command_evidence_tests::original_receipt_keeps_exact_events_after_interleaved_commits_and_reopen ... ok
+test command_ids::tests::prefix_is_literal_sorted_and_bounded_across_reopen ... ok
+test command_ids::tests::preserved_receipts_remain_visible_without_a_projection_and_reads_do_not_write ... ok
+test command_ids::tests::unsafe_prefixes_and_unbounded_limits_are_rejected ... ok
+test dispatch_gate::tests::a_symlink_at_the_lock_leaf_is_never_followed ... ok
+test dispatch_gate::tests::actual_sigkill_releases_gate_but_retains_committed_claim ... ok
+test dispatch_gate::tests::child_process ... ignored
+test dispatch_gate::tests::database_path_replacement_and_system_parent_aliases_are_detected ... ok
+test dispatch_gate::tests::guard_is_bound_to_exact_store_and_guarded_errors_leave_no_partial_commit ... ok
+test dispatch_gate::tests::held_gate_commits_claim_without_holding_sqlite_transaction_or_blocking_reads ... ok
+test dispatch_gate::tests::independent_store_handles_and_all_normal_commit_variants_wait_for_dispatch ... ok
+test dispatch_gate::tests::parent_directory_rebinding_cannot_split_the_database_gate ... ok
+test dispatch_gate::tests::private_lock_paths_reject_symlinks_permissions_replacement_and_hardlink_aliases ... ok
+test dispatch_gate::tests::recursive_acquisition_is_bounded_and_dropping_guard_releases_gate ... ok
+test dispatch_gate::tests::same_store_threads_and_outbox_writes_share_dispatch_exclusion ... ok
+test dispatch_gate::tests::separate_process_commit_waits_until_dispatch_finishes ... ok
+test dispatch_gate::workspace_lifecycle_guard_tests::actual_sigkill_releases_owner_lock_without_resolving_durable_operation ... ok
+test dispatch_gate::workspace_lifecycle_guard_tests::child_process ... ignored
+test dispatch_gate::workspace_lifecycle_guard_tests::guard_drop_releases_only_the_advisory_lock_and_keeps_durable_reservation ... ok
+test dispatch_gate::workspace_lifecycle_guard_tests::invalid_nil_and_noncanonical_operation_ids_create_no_lock_files ... ok
+test dispatch_gate::workspace_lifecycle_guard_tests::same_operation_excludes_handles_and_threads_without_blocking_other_work ... ok
+test dispatch_gate::workspace_lifecycle_guard_tests::separate_process_conflict_is_nonblocking_and_normal_commits_still_progress ... ok
+test dispatch_gate::workspace_lifecycle_guard_tests::validation_rejects_replaced_operation_lock_directory_and_database ... ok
+test experiment_key::native::signing_tests::native_array_conversion_rejects_wrong_types_and_oversized_groups ... ok
+test experiment_key::native::signing_tests::native_metadata_conversion_bounds_cf_types_without_sec_task_or_keychain ... ok
+test experiment_key::native::tests::foundation_dictionary_retains_object_context_without_cf_type_cast ... ok
+test experiment_key::native::tests::native_errors_never_mean_added_or_trigger_fallback ... ok
+test experiment_key::native::tests::query_is_exact_add_only_non_synchronized_private_namespace ... ok
+test experiment_key::signing_preflight::tests::absent_application_or_groups_denies_before_any_enrollment ... ok
+test experiment_key::signing_preflight::tests::array_count_string_bytes_types_and_control_values_are_bounded ... ok
+test experiment_key::signing_preflight::tests::exact_group_need_not_be_first_and_still_proves_no_keychain_result ... ok
+test experiment_key::signing_preflight::tests::exact_private_metadata_is_compatible_but_never_accepted_or_authorized ... ok
+test experiment_key::signing_preflight::tests::malformed_wrong_team_or_bundle_identifiers_fail_closed ... ok
+test experiment_key::signing_preflight::tests::no_wildcard_default_or_foreign_access_group_substitution ... ok
+test experiment_key::signing_preflight::tests::read_failure_remains_unavailable_without_raw_error_or_partial_success ... ok
+test experiment_key::tests::collision_and_all_failures_never_supply_or_retain_a_key_or_retry ... ok
+test experiment_key::tests::completion_checks_deadline_without_poll_and_acknowledged_key_can_expire_before_take ... ok
+test experiment_key::tests::drop_does_not_wait_or_remove_effect_and_worker_retains_original_completion ... ok
+test experiment_key::tests::expiration_after_preparation_prevents_add_even_without_caller_poll ... ok
+test experiment_key::tests::fixed_namespace_and_binding_reject_aliases_empty_ids_and_oversized_digests ... ok
+test experiment_key::tests::invalid_budget_starts_no_worker_or_native_call ... ok
+test experiment_key::tests::only_exact_app_identifier_is_an_allowed_access_group ... ok
+test experiment_key::tests::original_keepalive_survives_caller_and_owner_drop_until_native_completion ... ok
+test experiment_key::tests::poisoned_state_preserves_outcome_but_fails_closed_for_consumption ... ok
+test experiment_key::tests::signing_preparation_failure_has_no_native_invocation ... ok
+test experiment_key::tests::stop_before_add_prevents_call_and_cannot_be_undone ... ok
+test experiment_key::tests::stop_during_native_add_retains_late_success_but_permanently_disarms_key ... ok
+test experiment_key::tests::successful_original_add_yields_exact_generated_key_once_without_durable_claim ... ok
+test experiment_key::tests::timeout_during_native_add_is_not_completion_and_late_result_never_rearms ... ok
+test experiment_key::tests::worker_panic_is_unknown_with_original_possible_effect_identity ... ok
+test inventory::tests::acknowledged_outbox_changes_preview_hash_without_losing_event_ownership ... ok
+test inventory::tests::altered_resource_mapping_is_rejected_against_original_command_claim ... ok
+test inventory::tests::arbitrarily_shared_resources_keep_every_reference_without_a_global_owner_limit ... ok
+test inventory::tests::bounded_writer_rejects_escaped_metadata_without_a_full_second_buffer ... ok
+test inventory::tests::capture_resource_bound_is_complete_in_nonpaged_and_paged_inventory ... ok
+test inventory::tests::capture_resource_bound_rejects_517_before_commit_and_both_readers_reject_corrupt_overflow ... ok
+test inventory::tests::changed_row_is_stale_and_changed_attribution_cannot_claim_another_project ... ok
+test inventory::tests::companion_projection_cannot_be_relabelled_from_an_older_valid_origin ... ok
+test inventory::tests::derived_projection_bindings_match_actual_rows_and_are_immutable_request_inputs ... ok
+test inventory::tests::exact_retry_is_read_only_and_changed_ownership_or_resource_rejects ... ok
+test inventory::tests::external_and_managed_resources_are_visible_without_claiming_physical_cleanup ... ok
+test inventory::tests::full_capture_attribution_rolls_back_with_all_companions_before_commit ... ok
+test inventory::tests::large_shared_command_proof_shortens_nonempty_pages_without_losing_events ... ok
+test inventory::tests::legacy_rows_stay_visible_and_unmapped_without_inferred_uuid_ownership ... ok
+test inventory::tests::migration_and_restore_preserve_legacy_receipts_without_inventing_inventory ... ok
+test inventory::tests::orphan_or_altered_search_rows_are_not_accepted_as_complete_coverage ... ok
+test inventory::tests::oversized_raw_row_is_rejected_before_copy_and_no_preview_is_truncated ... ok
+test inventory::tests::owned_rows_and_derived_search_outbox_are_covered_but_never_deletion_authority ... ok
+test inventory::tests::paged_inventory_traverses_more_than_ten_thousand_events_without_a_global_cap ... ok
+test inventory::tests::paged_scan_bounds_each_request_and_cannot_continue_after_completion ... ok
+test inventory::tests::paged_scan_invalidates_on_outbox_acknowledgment ... ok
+test inventory::tests::paged_scan_invalidates_on_same_connection_write_without_retaining_locks ... ok
+test inventory::tests::paged_scan_invalidates_on_second_connection_write ... ok
+test inventory::tests::post_commit_lost_ack_and_reopen_recover_exact_inventory_without_rewriting ... ok
+test inventory::tests::primary_projection_cannot_be_relabelled_from_an_older_valid_origin ... ok
+test inventory::tests::projection_command_event_and_inventory_rollback_atomically_before_commit ... ok
+test inventory::tests::shared_blob_references_include_immutable_receipts_across_projects ... ok
+test inventory::tests::shared_resource_group_spans_pages_and_is_published_only_when_complete ... ok
+test inventory::tests::unclassified_overwrite_invalidates_head_mapping_but_not_old_receipt ... ok
+test inventory::tests::wrong_companion_event_scope_and_noncanonical_owners_reject_before_writes ... ok
+test latest_command::tests::existing_v1_store_migrates_index_and_preserves_exact_receipts_across_reopen ... ok
+test latest_command::tests::latest_query_rejects_tied_or_invalid_revisions_and_wrong_receipt_key ... ok
+test latest_command::tests::restore_rejects_newer_zero_and_invalid_layout_sources_without_creating_target ... ok
+test latest_command::tests::restore_v1_encrypted_backup_migrates_only_destination_and_preserves_search_receipts ... ok
+test migration_tests::damaged_format_marker_refuses_open_and_restore_without_creating_destination ... ok
+test migration_tests::failed_v4_migration_keeps_v3_header_and_conversation_receipts ... ok
+test migration_tests::v3_backup_is_unchanged_and_only_restored_destination_gets_v4 ... ok
+test migration_tests::v3_migration_preserves_receipts_search_and_blobs_and_reopens_idempotently ... ok
+test projection_keys::tests::command_key_scan_finds_missing_heads_without_reading_payloads ... ok
+test projection_keys::tests::command_key_scan_is_distinct_literal_and_keeps_original_high_key ... ok
+test projection_keys::tests::command_key_scan_rejects_foreign_ranges_and_unbounded_pages ... ok
+test projection_keys::tests::literal_prefix_paging_keeps_high_watermark_and_does_not_load_payloads ... ok
+test recovery_key::tests::fixed_resource_parameters_and_minimum_password_are_enforced ... ok
+test recovery_key::tests::round_trip_rejects_wrong_password_tampering_and_plaintext_export ... ok
+test redaction::tests::binary_screen_preserves_bytes_and_detects_embedded_plaintext_credentials ... ok
+test search_ranking_tests::ranked_search_caps_after_scope_filters_and_orders_equal_ranks_by_descending_sequence ... ok
+test search_ranking_tests::ranked_search_keeps_literal_multiterm_unicode_and_empty_query_semantics ... ok
+test search_ranking_tests::ranked_search_preserves_full_rows_across_frequency_length_and_scope ... ok
+test tests::blob_encryption_deduplication_and_tamper_detection ... ok
+test tests::companion_commits_are_durable_and_retries_preserve_original_primary_response ... ok
+test tests::companion_keys_revisions_counts_and_total_request_bytes_are_bounded ... ok
+test tests::companion_observer_faults_rollback_each_staging_boundary ... ok
+test tests::companion_values_receive_the_same_secret_screen_as_primary_and_events ... ok
+test tests::competing_companion_updates_through_separate_stores_admit_only_one_writer ... ok
+test tests::competing_writers_cannot_both_commit_a_stale_revision ... ok
+test tests::database_and_wal_are_encrypted_and_wrong_key_fails ... ok
+test tests::empty_companions_preserve_existing_guarded_and_unguarded_fingerprints ... ok
+test tests::encrypted_backup_restores_events_search_projection_and_outbox ... ok
+test tests::failed_mid_transaction_leaves_no_events_projection_outbox_or_command ... ok
+test tests::future_schema_is_rejected_without_migration ... ok
+test tests::guarded_commits_reject_changed_dependencies_without_events_or_receipts ... ok
+test tests::guarded_cross_projection_races_cannot_both_commit_from_stale_reads ... ok
+test tests::guards_are_bounded_order_independent_and_part_of_command_identity ... ok
+test tests::identical_companion_commands_racing_return_one_original_receipt ... ok
+test tests::known_secrets_are_rejected_and_explicit_redaction_is_accepted ... ok
+test tests::observer_compatibility_and_post_commit_errors_preserve_durable_receipts ... ok
+test tests::plaintext_database_is_never_accepted_or_converted_implicitly ... ok
+test tests::repeated_commands_return_original_response_and_changed_inputs_fail ... ok
+test tests::search_is_literal_and_project_scoped ... ok
+test tests::search_kind_filters_project_and_schema_before_result_limit ... ok
+test tests::second_companion_failure_rolls_back_primary_events_and_first_companion ... ok
+test tests::separate_connections_use_database_revision_exclusion ... ok
+test tests::stale_companion_is_rejected_before_any_write ... ok
+test tests::transactions_replay_and_acknowledgments_are_durable ... ok
+
+test result: ok. 219 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 116.59s
+
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_workspace-bd570dd69eddd012)
+
+running 319 tests
+test agent_copy::tests::dirty_baseline_is_identical_in_independent_copies_without_source_mutation ... ok
+test agent_copy::tests::packed_linked_worktree_capture_and_existing_destination_are_safe ... Preparing worktree (detached HEAD 9883bd8)
+HEAD is now at 9883bd8 baseline
+ok
+test helper::tests::cancellation_and_combined_output_bounds_are_enforced ... ok
+test helper::tests::cancellation_before_spawn_and_reused_total_deadline_fail_without_execution ... ok
+test helper::tests::sleeping_helper_and_inherited_pipes_cannot_hold_the_caller ... ok
+test helper::tests::stdin_key_uses_nul_termination_and_errors_do_not_include_stderr ... ok
+test helper::tests::timed_out_helpers_stop_their_spawned_process_group ... ok
+test project_diff::tests::binary_oversized_symlink_and_non_utf8_paths_are_not_text ... ok
+test project_diff::tests::byte_path_and_patch_bounds_are_enforced_and_partial_lists_are_marked ... ok
+test project_diff::tests::case_variant_redirect_and_pack_metadata_are_rejected_before_odb_open ... ok
+test project_diff::tests::changed_head_index_worktree_and_root_invalidate_retained_inspection ... ok
+test project_diff::tests::exact_renames_pair_but_edited_and_ambiguous_pairs_do_not ... ok
+test project_diff::tests::external_diff_filters_hooks_and_global_configuration_are_not_consulted ... ok
+test project_diff::tests::index_conflicts_remain_explicit_without_patch ... ok
+test project_diff::tests::local_ignore_rules_skip_untracked_trees_but_never_hide_tracked_changes ... ok
+test project_diff::tests::nested_repositories_are_not_walked_and_staged_renames_remain_distinct ... ok
+test project_diff::tests::packed_head_refs_and_unborn_branches_are_supported ... ok
+test project_diff::tests::packed_objects_and_oversized_compressed_metadata_fail_before_object_decoding ... ok
+test project_diff::tests::replaced_root_and_symlinked_tracked_parent_fail_or_stay_unavailable ... ok
+test project_diff::tests::staged_unstaged_untracked_deletion_and_literal_spaces_are_read_only ... ok
+test project_diff::tests::unsupported_redirects_and_index_formats_fail_closed ... ok
+test qualification_fixture::canary_anchor::tests::changed_repository_name_or_intermediate_symlink_cannot_redirect_the_cwd ... ok
+test qualification_fixture::canary_anchor::tests::corrupt_target_inventory_cannot_supply_ambiguous_or_cross_device_identities ... ok
+test qualification_fixture::canary_anchor::tests::duplicate_descriptors_survive_source_handle_drop_and_drop_never_deletes ... ok
+test qualification_fixture::canary_anchor::tests::late_repository_replacement_is_detected_before_returning_anchor ... ok
+test qualification_fixture::canary_anchor::tests::modified_bytes_modes_links_and_extra_nodes_refuse_new_or_retained_borrow ... ok
+test qualification_fixture::canary_anchor::tests::replaced_fixture_ancestor_cannot_reuse_original_child_identities ... ok
+test qualification_fixture::canary_anchor::tests::six_identities_and_borrowed_cwd_match_the_original_held_fixture ... ok
+test qualification_fixture::canary_anchor::tests::stop_before_and_during_anchor_derivation_prevents_a_descriptor_result ... ok
+test qualification_fixture::configuration::runtime_observation::tests::additional_root_entry_is_not_a_runtime_descendant ... ok
+test qualification_fixture::configuration::runtime_observation::tests::cancellation_checkpoints_cover_config_reads_scan_and_final_return ... ok
+test qualification_fixture::configuration::runtime_observation::tests::checked_accounting_rejects_integer_overflow ... ok
+test qualification_fixture::configuration::runtime_observation::tests::config_checks_do_not_change_the_original_descriptor_offset ... ok
+test qualification_fixture::configuration::runtime_observation::tests::declared_size_counts_sparse_files_without_reading_them ... ok
+test qualification_fixture::configuration::runtime_observation::tests::empty_runtime_preserves_original_seal_and_returns_data_only ... ok
+test qualification_fixture::configuration::runtime_observation::tests::exact_fixed_config_rejects_same_bytes_replacement_links_modes_and_content ... ok
+test qualification_fixture::configuration::runtime_observation::tests::failed_observation_and_drop_never_remove_configuration_or_runtime_effects ... ok
+test qualification_fixture::configuration::runtime_observation::tests::generated_depth_bound_excludes_only_fixed_anchors ... ok
+test qualification_fixture::configuration::runtime_observation::tests::generated_node_bound_is_global_and_exact ... ok
+test qualification_fixture::configuration::runtime_observation::tests::generated_setid_and_special_file_modes_are_explicitly_unsupported ... ok
+test qualification_fixture::configuration::runtime_observation::tests::generated_special_files_are_not_opened_or_followed ... ok
+test qualification_fixture::configuration::runtime_observation::tests::generated_symlinks_and_hardlinks_fail_without_reading_targets ... ok
+test qualification_fixture::configuration::runtime_observation::tests::in_read_content_metadata_and_between_pass_directory_changes_are_rejected ... ok
+test qualification_fixture::configuration::runtime_observation::tests::literal_path_text_bound_is_independent_of_node_bound ... ok
+test qualification_fixture::configuration::runtime_observation::tests::local_deadline_clamps_to_caller_remaining_and_never_clears_stop ... ok
+test qualification_fixture::configuration::runtime_observation::tests::non_utf8_and_control_names_fail_with_fixed_safe_diagnostic ... ok
+test qualification_fixture::configuration::runtime_observation::tests::ordinary_runtime_permissions_and_contents_are_metadata_only ... ok
+test qualification_fixture::configuration::runtime_observation::tests::original_config_literal_name_cannot_be_replaced_by_case_alias ... ok
+test qualification_fixture::configuration::runtime_observation::tests::original_fixed_anchor_timestamps_may_change_before_observation ... ok
+test qualification_fixture::configuration::runtime_observation::tests::original_parent_path_substitution_is_rejected_without_adoption ... ok
+test qualification_fixture::configuration::runtime_observation::tests::replaced_or_relaxed_fixed_directory_is_rejected ... ok
+test qualification_fixture::configuration::runtime_observation::tests::serialized_metadata_has_strict_schema_but_cannot_recreate_held_owner ... ok
+test qualification_fixture::configuration::runtime_observation::tests::stop_and_expired_remaining_budget_return_no_observation_and_keep_owner ... ok
+test qualification_fixture::configuration::runtime_observation::tests::unacknowledged_or_partial_configuration_cannot_be_observed ... ok
+test qualification_fixture::configuration::tests::cancellation_retains_obtained_directory_and_file_descriptors_without_retry ... ok
+test qualification_fixture::configuration::tests::config_size_and_stop_checks_precede_mutation ... ok
+test qualification_fixture::configuration::tests::directory_symlink_to_original_is_not_accepted_by_held_relation_checks ... ok
+test qualification_fixture::configuration::tests::extra_nodes_empty_directory_changes_and_owner_drop_never_remove_effects ... ok
+test qualification_fixture::configuration::tests::fixed_sibling_layout_preserves_pristine_fixture_and_has_exact_private_nodes ... ok
+test qualification_fixture::configuration::tests::parent_may_be_nonempty_but_configuration_child_is_always_exclusive ... ok
+test qualification_fixture::configuration::tests::same_byte_file_replacement_hardlink_mode_or_bytes_change_invalidates_seal ... ok
+test qualification_fixture::configuration::tests::symlink_child_and_substituted_original_parent_are_rejected ... ok
+test qualification_fixture::tests::cancellation_before_file_mutations_and_final_observation_never_cleans_partial_state ... ok
+test qualification_fixture::tests::cancellation_between_directory_mutations_preserves_exact_partial_effects ... ok
+test qualification_fixture::tests::cancellation_inside_bounded_verification_preserves_the_original_live_result ... ok
+test qualification_fixture::tests::cancelled_child_creation_retains_parent_and_partial_child_without_repair ... ok
+test qualification_fixture::tests::child_substitution_and_parent_identity_change_fence_later_materialization_and_reads ... ok
+test qualification_fixture::tests::held_result_verification_is_bounded_and_concurrent_scans_have_independent_offsets ... ok
+test qualification_fixture::tests::hostile_ancestor_repository_cannot_supply_metadata_templates_attributes_or_scripts ... ok
+test qualification_fixture::tests::inserted_child_symlink_is_never_followed_and_external_files_stay_unchanged ... ok
+test qualification_fixture::tests::manifest_is_exactly_the_ledger_domain_and_four_synthetic_files ... ok
+test qualification_fixture::tests::no_follow_anchoring_rejects_root_replacement_without_writing_to_the_new_target ... ok
+test qualification_fixture::tests::nonempty_held_parent_creates_one_fixed_private_child_without_adopting_siblings ... ok
+test qualification_fixture::tests::opening_requires_canonical_private_empty_owned_directory_and_never_repairs_it ... ok
+test qualification_fixture::tests::parent_descriptor_path_alias_replacement_and_private_mode_must_match ... ok
+test qualification_fixture::tests::parent_substitution_between_verification_and_mkdir_stays_on_original_descriptor ... ok
+test qualification_fixture::tests::preexisting_child_file_directory_or_symlink_is_never_adopted ... ok
+test qualification_fixture::tests::pristine_observation_rejects_changed_bytes_modes_links_extra_nodes_and_git_metadata ... ok
+test qualification_fixture::tests::repeated_or_partial_attempts_never_overwrite_and_drop_never_cleans_up ... ok
+test qualification_fixture::tests::shared_cancellation_before_materialization_makes_no_mutation ... ok
+test qualification_fixture::tests::standard_git_readers_recognize_a_clean_independent_baseline_with_fixed_metadata ... ok
+test qualification_fixture::tests::two_materializations_share_no_root_git_index_or_object_identity ... ok
+test snapshot::archive::tests::archive_rejects_prefix_size_count_and_per_file_bounds_before_reading_contents ... ok
+test snapshot::archive::tests::archive_rejects_trailing_truncated_altered_and_unsupported_metadata ... ok
+test snapshot::archive::tests::archive_roundtrip_preserves_binary_permissions_and_historical_serialization ... ok
+test snapshot::archive::tests::cancellable_archive_decode_preserves_bytes_and_stops_between_entry_chunks ... ok
+test snapshot::candidate_application::tests::application_ack_panic_retains_original_observation ... ok
+test snapshot::candidate_application::tests::application_after_effect_claim_failure_retains_stage_and_never_replays ... ok
+test snapshot::candidate_application::tests::application_before_claim_failure_reuses_exact_claim_and_performs_no_effect ... ok
+test snapshot::candidate_application::tests::application_callback_panics_before_and_after_entry_remain_distinct ... ok
+test snapshot::candidate_application::tests::application_chunk_hashes_match_existing_fingerprint_and_stop_between_chunks ... ok
+test snapshot::candidate_application::tests::application_created_directory_durable_metadata_is_actual_and_ack_retry_is_exact ... ok
+test snapshot::candidate_application::tests::application_created_metadata_needs_authenticated_observations_for_recovery ... ok
+test snapshot::candidate_application::tests::application_created_parent_branch_reuse_is_bounded_and_exact ... ok
+test snapshot::candidate_application::tests::application_created_parent_metadata_drift_after_ack_prevents_next_effect ... ok
+test snapshot::candidate_application::tests::application_deadline_is_original_and_cannot_rearm_after_claim_wait ... ok
+test snapshot::candidate_application::tests::application_deadline_wakeup_cancels_original_stop_while_digest_sink_is_waiting ... ok
+test snapshot::candidate_application::tests::application_delete_preserves_arbitrary_accessible_xattrs_and_original_fd ... ok
+test snapshot::candidate_application::tests::application_derived_delta_does_not_inherit_preview_fifty_thousand_path_cap ... ok
+test snapshot::candidate_application::tests::application_deserialized_hash_fields_are_bounded_before_snapshot_hashing ... ok
+test snapshot::candidate_application::tests::application_directory_replacement_after_mkdir_is_never_chmodded ... ok
+test snapshot::candidate_application::tests::application_dirty_affected_file_is_rejected_before_staging ... ok
+test snapshot::candidate_application::tests::application_drop_preserves_staged_files_and_latches_original_stop ... ok
+test snapshot::candidate_application::tests::application_duplicate_token_attempt_poisoned_despite_ignored_error ... ok
+test snapshot::candidate_application::tests::application_exchange_race_retains_unexpected_displaced_inode_without_restore ... ok
+test snapshot::candidate_application::tests::application_exclusive_add_collision_preserves_editor_and_stage ... ok
+test snapshot::candidate_application::tests::application_existing_depth_limit_accepts_128_components_and_rejects_129 ... ok
+test snapshot::candidate_application::tests::application_existing_directory_to_file_is_explicitly_unsupported ... ok
+test snapshot::candidate_application::tests::application_git_index_change_after_stage_blocks_install ... ok
+test snapshot::candidate_application::tests::application_injected_sync_boundary_failure_never_installs ... ok
+test snapshot::candidate_application::tests::application_injected_write_failure_retains_created_inode ... ok
+test snapshot::candidate_application::tests::application_known_case_aliases_are_rejected_before_effects ... ok
+test snapshot::candidate_application::tests::application_lost_observation_ack_retries_identical_bytes_after_stop ... ok
+test snapshot::candidate_application::tests::application_mode_removal_clears_all_execute_bits_without_changing_rw_bits ... ok
+test snapshot::candidate_application::tests::application_namespace_claim_gate_never_performs_full_metadata_io ... ok
+test snapshot::candidate_application::tests::application_new_parent_records_mkdir_and_open_separately_without_chmod ... ok
+test snapshot::candidate_application::tests::application_ok_without_token_is_not_completion ... ok
+test snapshot::candidate_application::tests::application_open_displaced_fd_can_change_later_and_recovery_reports_diverged ... ok
+test snapshot::candidate_application::tests::application_original_metadata_change_after_prepare_blocks_first_effect ... ok
+test snapshot::candidate_application::tests::application_original_parent_metadata_change_blocks_effect_and_recovery ... ok
+test snapshot::candidate_application::tests::application_parent_replacement_between_stage_and_install_is_refused ... ok
+test snapshot::candidate_application::tests::application_real_add_replace_delete_mode_unicode_binary_preserves_originals_and_git ... ok
+test snapshot::candidate_application::tests::application_recovery_is_read_only_and_rejects_retargeted_auxiliary_names ... ok
+test snapshot::candidate_application::tests::application_recovery_rejects_replaced_original_parent_even_with_same_file_inodes ... ok
+test snapshot::candidate_application::tests::application_root_replacement_prevents_next_effect ... ok
+test snapshot::candidate_application::tests::application_stage_metadata_change_after_ack_is_rejected_before_install_claim ... ok
+test snapshot::candidate_application::tests::application_stage_metadata_drift_after_birth_blocks_install ... ok
+test snapshot::candidate_application::tests::application_stop_after_creation_preserves_partial_stage_without_install ... ok
+test snapshot::candidate_application::tests::application_stop_after_exchange_keeps_both_names_for_reconciliation ... ok
+test snapshot::candidate_application::tests::application_stop_before_first_claim_has_no_filesystem_effect ... ok
+test snapshot::candidate_application::tests::application_stop_during_recovery_does_not_create_or_remove_files ... ok
+test snapshot::candidate_application::tests::application_symlink_and_hardlinked_affected_files_are_rejected ... ok
+test snapshot::candidate_application::tests::application_unequal_xattrs_block_install_and_special_modes_block_preparation ... ok
+test snapshot::candidate_application::tests::application_xattr_absolute_expiry_interrupts_second_observation_without_retry ... ok
+test snapshot::candidate_application::tests::application_xattr_canonical_order_raw_names_and_zero_values_are_exact ... ok
+test snapshot::candidate_application::tests::application_xattr_decoder_rejects_malformed_duplicate_and_excess_names ... ok
+test snapshot::candidate_application::tests::application_xattr_query_read_length_errors_and_second_pass_drift_are_rejected ... ok
+test snapshot::candidate_application::tests::application_xattr_retention_and_deserialized_summary_bounds_are_enforced ... ok
+test snapshot::candidate_application::tests::application_xattr_stop_during_payload_observation_prevents_effects ... ok
+test snapshot::candidate_application::tests::application_xattr_value_and_aggregate_caps_refuse_before_excess_payload_read ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_actual_new_parent_observations_remain_unknown_and_other_adds_classify ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_both_target_and_retained_names_diverge_without_removing_either ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_genuine_stage_and_add_use_same_original_inode_and_stay_read_only ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_identical_bytes_in_replacement_inode_diverge_for_stage_and_add ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_mismatched_claim_sequence_parent_manifest_and_strict_shape_stay_unknown ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_missing_claim_or_stage_or_add_observation_never_infers_effect ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_real_post_effect_callback_failure_stays_unknown_without_cleanup ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_same_inode_mode_and_accessible_xattr_drift_diverge ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_streams_all_slots_and_preserves_original_stop_and_reader_failure ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_unsampled_or_incomplete_observation_does_not_mean_absence ... ok
+test snapshot::candidate_destination::tests::affected_staged_bytes_are_reported_without_reading_index_objects ... ok
+test snapshot::candidate_destination::tests::between_pass_content_and_index_drift_return_no_sample ... ok
+test snapshot::candidate_destination::tests::cancellation_before_start_during_read_and_before_return_never_returns_sample ... ok
+test snapshot::candidate_destination::tests::candidate_addition_colliding_with_unobserved_file_is_not_capture_absence ... ok
+test snapshot::candidate_destination::tests::conflict_stages_are_preserved_and_counted_without_fake_regular_stage_zero ... ok
+test snapshot::candidate_destination::tests::corrupt_or_mismatched_snapshot_merge_rejects_before_source_content ... ok
+test snapshot::candidate_destination::tests::directory_symlink_fifo_and_ancestor_obstructions_are_reported_without_following ... ok
+test snapshot::candidate_destination::tests::file_and_index_limits_are_enforced_before_oversized_reads ... ok
+test snapshot::candidate_destination::tests::later_working_and_mode_changes_report_exact_capture_drift ... ok
+test snapshot::candidate_destination::tests::missing_parent_is_absence_and_head_change_is_explicit ... ok
+test snapshot::candidate_destination::tests::observation_digest_binds_current_index_without_historical_index_claim ... ok
+test snapshot::candidate_destination::tests::original_deadline_and_requested_zero_budget_fail_closed ... ok
+test snapshot::candidate_destination::tests::oversized_snapshot_metadata_is_bounded_before_validation_or_source_reads ... ok
+test snapshot::candidate_destination::tests::packed_refs_are_bounded_and_need_no_object_database_reads ... ok
+test snapshot::candidate_destination::tests::real_checkout_add_modify_delete_mode_and_binary_preview_has_exact_fingerprints_and_no_writes ... ok
+test snapshot::candidate_destination::tests::redirected_git_directory_and_metadata_symlinks_are_not_followed ... ok
+test snapshot::candidate_destination::tests::root_replacement_rejects_before_any_affected_content_read ... ok
+test snapshot::candidate_destination::tests::selected_deletion_retains_captured_absence_separately_from_unknown_path ... ok
+test snapshot::candidate_destination::tests::selected_dirty_bytes_are_the_baseline_without_inventing_old_index_state ... ok
+test snapshot::candidate_destination::tests::snapshot_metadata_preflight_honors_original_cancellation ... ok
+test snapshot::candidate_destination::tests::unchanged_candidate_still_observes_current_head_and_index ... ok
+test snapshot::candidate_destination::tests::unrelated_dirty_untracked_and_staged_paths_are_preserved_and_not_worktree_read ... ok
+test snapshot::candidate_destination::tests::unselected_dirty_at_capture_is_visible_even_when_original_capture_drift_is_clean ... ok
+test snapshot::candidate_destination::tests::unsupported_index_symlink_gitlink_flags_versions_and_checksum_fail_closed ... ok
+test snapshot::candidate_destination::tests::unsupported_node_substitution_between_passes_returns_no_sample ... ok
+test snapshot::edited::tests::changed_detached_head_is_reported_with_original_baseline_provenance ... ok
+test snapshot::edited::tests::conflict_stages_and_unborn_head_are_observed_without_resolution ... ok
+test snapshot::edited::tests::corrupted_or_unsupported_index_cannot_be_misreported_as_clean ... ok
+test snapshot::edited::tests::held_root_replacement_and_in_pass_drift_fail_closed_without_reset ... ok
+test snapshot::edited::tests::hooks_filters_and_attributes_are_data_and_never_executed ... ok
+test snapshot::edited::tests::observation_bounds_include_untracked_bytes_index_and_metadata ... ok
+test snapshot::edited::tests::output_preliminary_layout_rejects_unsafe_metadata_before_object_reads ... ok
+test snapshot::edited::tests::output_preliminary_observation_preserves_bytes_and_cancels_between_passes ... ok
+test snapshot::edited::tests::staged_deletion_and_recreated_working_file_are_distinct ... ok
+test snapshot::edited::tests::staged_unstaged_deleted_untracked_and_executable_edits_remain_untouched ... ok
+test snapshot::edited::tests::unchanged_observations_are_stable_and_preserve_pristine_reopen ... ok
+test snapshot::edited::tests::unsafe_links_git_redirects_and_corrupt_baseline_are_rejected ... ok
+test snapshot::merge::tests::additions_report_content_and_mode_conflicts_independently ... ok
+test snapshot::merge::tests::archive_roundtrip_inputs_yield_identical_merge_and_leave_all_inputs_unchanged ... ok
+test snapshot::merge::tests::binary_bytes_and_nuls_remain_exact_without_text_decoding ... ok
+test snapshot::merge::tests::cancellation_before_validation_and_between_inputs_returns_no_result ... ok
+test snapshot::merge::tests::cancellation_during_comparison_copy_conflict_and_final_seal_preserves_inputs ... ok
+test snapshot::merge::tests::candidate_hashes_match_existing_snapshot_and_observer_conventions ... ok
+test snapshot::merge::tests::candidate_iterator_matches_the_actual_held_repository_observer ... ok
+test snapshot::merge::tests::conflict_metadata_budget_never_returns_a_truncated_success_or_partial_candidate ... ok
+test snapshot::merge::tests::deletion_conflicts_with_either_content_or_executable_modification ... ok
+test snapshot::merge::tests::divergent_content_edits_are_explicit_without_conflict_markers ... ok
+test snapshot::merge::tests::empty_and_unchanged_file_sets_are_complete_clean_candidates ... ok
+test snapshot::merge::tests::equal_edits_equal_additions_and_shared_deletions_merge_once ... ok
+test snapshot::merge::tests::every_resolved_directory_file_collision_participant_is_reported ... ok
+test snapshot::merge::tests::git_attributes_and_hooks_are_only_uninterpreted_file_bytes ... ok
+test snapshot::merge::tests::hard_limits_reject_oversized_policies_even_for_empty_inputs ... ok
+test snapshot::merge::tests::independent_content_and_executable_changes_merge_in_both_directions ... ok
+test snapshot::merge::tests::input_and_candidate_raw_file_count_and_union_limits_are_independent ... ok
+test snapshot::merge::tests::malformed_snapshot_identity_paths_duplicates_and_internal_collisions_fail_closed ... ok
+test snapshot::merge::tests::one_sided_add_edit_delete_and_mode_changes_compose_across_paths ... ok
+test snapshot::merge::tests::one_sided_file_directory_replacement_is_not_an_automatic_conflict ... ok
+test snapshot::merge::tests::oversized_entry_selected_and_observed_paths_are_rejected_before_path_errors ... ok
+test snapshot::merge::tests::sibling_names_and_case_distinct_paths_are_literal_data_not_destination_claims ... ok
+test snapshot::merge::tests::source_metadata_changes_bind_exact_inputs_but_never_fabricate_candidate_provenance ... ok
+test snapshot::retained_materialization::dependency::tests::completed_dependency_drop_keeps_independent_repository_and_no_cleanup ... ok
+test snapshot::retained_materialization::dependency::tests::completed_dependent_materializer_lends_only_original_verified_root ... ok
+test snapshot::retained_materialization::dependency::tests::dependent_root_substitution_cannot_recreate_descriptor_access ... ok
+test snapshot::retained_materialization::dependency::tests::failed_or_stopped_dependent_materializer_never_lends_prepared_fd ... ok
+test snapshot::retained_materialization::tests::accounting_uses_fundamental_units_and_checks_every_arithmetic_boundary ... ok
+test snapshot::retained_materialization::tests::cancellation_before_start_and_mid_file_has_no_result_and_no_replay ... ok
+test snapshot::retained_materialization::tests::captured_untracked_files_become_tracked_and_selected_deletions_stay_absent ... ok
+test snapshot::retained_materialization::tests::duplicate_blob_storage_is_shared_without_dropping_worktree_paths ... ok
+test snapshot::retained_materialization::tests::empty_snapshot_is_a_valid_independent_clean_repository ... ok
+test snapshot::retained_materialization::tests::existing_destination_is_preserved_and_never_grants_a_live_result ... ok
+test snapshot::retained_materialization::tests::expired_original_budget_cannot_be_reset_by_materialize_or_verify ... ok
+test snapshot::retained_materialization::tests::file_creation_failure_retains_original_file_fd_and_drop_does_not_cleanup ... ok
+test snapshot::retained_materialization::tests::filesystem_alias_collision_fails_closed_without_successful_partial_adoption ... ok
+test snapshot::retained_materialization::tests::fresh_verification_rejects_changed_bytes_modes_extra_files_index_and_root ... ok
+test snapshot::retained_materialization::tests::generated_repository_interoperates_with_existing_baseline_and_has_exact_tree_commit_index ... ok
+test snapshot::retained_materialization::tests::invalid_snapshot_paths_and_hashes_never_create_a_destination ... ok
+test snapshot::retained_materialization::tests::merged_tests::cancellation_and_expired_budget_before_start_make_no_destination ... ok
+test snapshot::retained_materialization::tests::merged_tests::cancellation_during_a_write_retains_partial_resources_and_no_retry ... ok
+test snapshot::retained_materialization::tests::merged_tests::check_handoff_has_separate_budget_and_cannot_rearm_or_use_preparation_verifier ... ok
+test snapshot::retained_materialization::tests::merged_tests::check_handoff_rejects_changed_tree_and_expired_preparation ... ok
+test snapshot::retained_materialization::tests::merged_tests::check_phase_keeps_original_stop_and_rejects_another_materializer_token ... ok
+test snapshot::retained_materialization::tests::merged_tests::check_phase_rejects_new_files_and_preserves_partial_effects ... ok
+test snapshot::retained_materialization::tests::merged_tests::clean_merge_materializes_exact_bytes_modes_deletions_and_clean_git_index ... ok
+test snapshot::retained_materialization::tests::merged_tests::conflicted_merge_is_rejected_before_mutation_and_attempt_cannot_be_reused ... ok
+test snapshot::retained_materialization::tests::merged_tests::empty_clean_merge_creates_an_independent_empty_git_tree ... ok
+test snapshot::retained_materialization::tests::merged_tests::equal_tree_with_different_ordered_provenance_cannot_verify_original_output ... ok
+test snapshot::retained_materialization::tests::merged_tests::existing_destination_is_never_adopted_or_modified_and_validation_path_is_distinct ... ok
+test snapshot::retained_materialization::tests::merged_tests::injected_effect_failures_keep_uncertainty_without_publishing_success ... ok
+test snapshot::retained_materialization::tests::merged_tests::output_and_merge_manifest_drift_and_root_substitution_are_rejected ... ok
+test snapshot::retained_materialization::tests::merged_tests::policy_limit_prevents_all_mutation ... ok
+test snapshot::retained_materialization::tests::merged_tests::provenance_is_exact_without_fabricated_capture_and_roundtrips_as_data_only ... ok
+test snapshot::retained_materialization::tests::merged_tests::two_destinations_have_independent_git_objects_and_worktree_inodes ... ok
+test snapshot::retained_materialization::tests::merged_tests::verification_cannot_extend_original_deadline_or_clear_original_stop ... ok
+test snapshot::retained_materialization::tests::panic_after_open_keeps_partial_handles_and_never_publishes_success ... ok
+test snapshot::retained_materialization::tests::parent_replacement_after_construction_is_not_reopened_or_adopted ... ok
+test snapshot::retained_materialization::tests::policy_and_available_space_are_checked_before_any_mutation ... ok
+test snapshot::retained_materialization::tests::reserve_loss_between_preflight_and_write_retains_uncertainty_and_stops_writes ... ok
+test snapshot::retained_materialization::tests::root_creation_failure_retains_parent_and_partial_tree_without_cleanup_or_retry ... ok
+test snapshot::retained_materialization::tests::root_replacement_cannot_redirect_writes_to_an_outside_tree ... ok
+test snapshot::retained_materialization::tests::secondary_stop_propagates_during_existing_snapshot_hashing_phase ... ok
+test snapshot::retained_materialization::tests::write_enforcement_cannot_exceed_charged_policy_even_if_preflight_were_larger ... ok
+test snapshot::retained_materialization::tests::wrong_parent_fd_noncanonical_path_and_nonprivate_parent_are_rejected_without_effects ... ok
+test snapshot::tests::dirty_drift_and_replaced_source_roots_are_detected ... ok
+test snapshot::tests::independent_repositories_preserve_selected_dirty_baseline_without_executing_scripts ... ok
+test snapshot::tests::streaming_snapshot_hash_preserves_existing_baseline_ids ... ok
+test snapshot::tests::tracked_symlinks_and_size_limit_overflow_are_rejected ... ok
+test snapshot::tests::traversal_symlinks_and_existing_destinations_fail_without_external_writes ... ok
+test snapshot::tests::unborn_repository_and_selected_executable_file_are_supported ... ok
+test snapshot::tests::untrusted_snapshot_paths_and_content_are_validated_before_publication ... ok
+test snapshot::worker_output::tests::all_working_files_deleted_is_an_exact_empty_tree_not_head_fallback ... ok
+test snapshot::worker_output::tests::archive_stays_immutable_after_later_edits_and_original_observation_cannot_recapture ... ok
+test snapshot::worker_output::tests::archive_tampering_fails_and_capture_encoding_is_deterministic ... ok
+test snapshot::worker_output::tests::cancellation_during_archive_chunk_writes_aborts_before_remaining_bytes ... ok
+test snapshot::worker_output::tests::changed_head_is_provenance_while_archive_contains_current_working_bytes ... ok
+test snapshot::worker_output::tests::conflicts_remain_observable_but_cannot_be_sealed_as_worker_output ... ok
+test snapshot::worker_output::tests::exact_working_bytes_modes_untracked_ignored_and_deletions_roundtrip_without_source_writes ... ok
+test snapshot::worker_output::tests::expected_observation_is_bound_to_entire_repository_identity_not_only_file_tree ... ok
+test snapshot::worker_output::tests::fixed_caps_cannot_be_raised_and_lower_file_metadata_or_index_caps_fail ... ok
+test snapshot::worker_output::tests::head_index_metadata_and_root_drift_between_passes_discard_all_output ... ok
+test snapshot::worker_output::tests::packed_or_case_redirected_git_metadata_is_rejected_before_object_decoding ... ok
+test snapshot::worker_output::tests::prestart_cancellation_never_reads_a_removed_source_or_returns_output ... ok
+test snapshot::worker_output::tests::replacing_root_path_or_git_identity_cannot_rebind_a_retained_observation ... ok
+test snapshot::worker_output::tests::reserved_metadata_spellings_allow_canonical_head_and_reject_case_variants ... ok
+test snapshot::worker_output::tests::shared_stop_after_first_retained_pass_discards_output_without_source_writes ... ok
+test snapshot::worker_output::tests::symlink_hardlink_and_nonregular_entries_never_supply_output_bytes ... ok
+test snapshot::worker_output::tests::working_content_membership_and_mode_drift_between_passes_discard_all_output ... ok
+test source_control::tests::branches_clean_switch_and_original_root_replacement ... ok
+test source_control::tests::explicit_stage_of_human_resolved_conflict_and_commit ... ok
+test source_control::tests::hooks_signing_failures_timeout_and_output_limit_are_visible ... ok
+test source_control::tests::interrupted_worktree_intent_is_inspectable_and_never_replayed ... ok
+test source_control::tests::linked_worktrees_share_lock_and_independent_identity ... ok
+test source_control::tests::local_bare_remote_shallow_fetch_fast_forward_pull_and_ordinary_push ... ok
+test source_control::tests::managed_worktree_removal_preserves_dirty_ignored_and_external_directories ... ok
+test source_control::tests::metadata_history_and_worktrees_never_request_status_or_hash_dirty_files ... ok
+test source_control::tests::metadata_history_keeps_detached_shallow_and_unborn_ref_history ... ok
+test source_control::tests::rename_binary_packed_refs_and_objects ... ok
+test source_control::tests::stale_content_index_head_and_denied_preflight_never_dispatch ... ok
+test source_control::tests::structured_history_pages_parent_diffs_and_stale_refs_are_verified ... ok
+test source_control::tests::symlink_content_is_target_text_and_external_diff_is_disabled ... ok
+test source_control::tests::synthetic_ssh_authentication_rejection_is_confirmed_failure_without_network ... ok
+test source_control::tests::tracked_deletion_working_and_staged_diffs_then_unstage ... ok
+test source_control::tests::unborn_literal_stage_unstage_commit_and_layered_diff ... ok
+test volume::experiment_root::tests::identical_marker_replacement_between_open_and_read_cannot_pass_identity_proof ... ok
+test volume::experiment_root::tests::mismatched_or_nonprivate_parent_is_retained_but_never_mutated ... ok
+test volume::experiment_root::tests::original_root_and_marker_are_retained_without_reopening_or_adopting ... ok
+test volume::experiment_root::tests::parent_substitution_cannot_redirect_exclusive_creation ... ok
+test volume::experiment_root::tests::preexisting_child_symlink_directory_or_file_is_never_adopted ... ok
+test volume::experiment_root::tests::replacement_marker_or_root_cannot_supply_an_original_create_source ... ok
+test volume::experiment_root::tests::root_failure_panics_retain_acquired_parent_root_and_marker ... ok
+test volume::experiment_root::tests::stop_and_partial_failures_keep_exact_anchors_and_no_cleanup ... ok
+test volume::retained::tests::cancelled_attach_retains_original_volume_without_native_mutation ... ok
+test volume::retained::tests::compatibility_wrapper_releases_only_descriptors_and_keeps_error_precedence ... ok
+test volume::retained::tests::consumed_attach_owner_survives_preflight_and_all_post_effect_failures ... ok
+test volume::retained::tests::earliest_parent_and_container_handles_survive_each_pre_helper_boundary ... ok
+test volume::retained::tests::exclusive_directory_error_retains_parent_without_adopting_existing_container ... ok
+test volume::retained::tests::exclusive_manifest_error_retains_full_original_lease_without_overwrite ... ok
+test volume::retained::tests::existing_mount_publication_failure_keeps_owner_without_claiming_new_attach ... ok
+test volume::retained::tests::panic_at_post_effect_boundary_cannot_drop_original_handles ... ok
+test volume::retained::tests::post_attach_panic_preserves_original_operation_and_lease ... ok
+test volume::retained::tests::post_create_failure_retains_original_lease_operation_and_image_after_drop ... ok
+test volume::retained::tests::preflight_rejection_has_no_mutation_and_creates_nothing ... ok
+test volume::retained::tests::primary_and_failed_uncertainty_publication_are_both_retained ... ok
+test volume::retained::tests::replacing_parent_path_does_not_replace_retained_parent_descriptor ... ok
+test volume::tests::arbitrary_roots_and_symlinked_markers_are_not_adopted ... ok
+test volume::tests::encrypted_apfs_fixture_roundtrip ... ignored, Creates one app-owned 256 MiB encrypted APFS sparse image; opt-in macOS integration fixture
+test volume::tests::interrupted_create_keeps_identity_and_cannot_adopt_an_unregistered_file ... ok
+test volume::tests::pending_intent_crash_child ... ignored, Internal child entry point; only invoked with a generated synthetic fixture path
+test volume::tests::sigkill_after_a_durable_intent_is_visible_on_reopen ... ok
+test volume::tests::timeout_preserves_the_pending_operation_and_failed_completion_retains_its_id ... ok
+
+test result: ok. 317 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 130.45s
+
+   Doc-tests codeswitch_providers
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests codeswitch_runner
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests codeswitch_storage
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests codeswitch_workspace
+
+running 4 tests
+test crates/workspace/src/qualification_canary_anchor.rs - qualification_fixture::canary_anchor::HeldQualificationCanaryAnchor (line 24) - compile fail ... ok
+test crates/workspace/src/snapshot_merge.rs - snapshot::merge::MergedSnapshotTree (line 88) - compile fail ... ok
+test crates/workspace/src/snapshot_merged_materialization.rs - snapshot::retained_materialization::merged::RetainedMergedSnapshotMaterializer (line 32) - compile fail ... ok
+test crates/workspace/src/worker_output.rs - snapshot::worker_output::CapturedWorkerOutput (line 9) - compile fail ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+

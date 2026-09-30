@@ -1,0 +1,43 @@
+Quiet recheck 1: worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming
+
+running 1 test
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1282 filtered out; finished in 11.49s
+
+Quiet recheck 1: worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::competing_encrypted_connections_keep_one_route_and_trigger_membership
+
+running 1 test
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::competing_encrypted_connections_keep_one_route_and_trigger_membership ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1282 filtered out; finished in 11.82s
+
+Quiet recheck 2: worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming
+
+running 1 test
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1282 filtered out; finished in 11.39s
+
+Quiet recheck 2: worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::competing_encrypted_connections_keep_one_route_and_trigger_membership
+
+running 1 test
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::competing_encrypted_connections_keep_one_route_and_trigger_membership ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1282 filtered out; finished in 11.70s
+
+Quiet recheck 3: worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming
+
+running 1 test
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1282 filtered out; finished in 10.46s
+
+Quiet recheck 3: worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::competing_encrypted_connections_keep_one_route_and_trigger_membership
+
+running 1 test
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::competing_encrypted_connections_keep_one_route_and_trigger_membership ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1282 filtered out; finished in 11.71s
+
+Completed six unchanged exact fixture rechecks with no concurrent native build or suite.

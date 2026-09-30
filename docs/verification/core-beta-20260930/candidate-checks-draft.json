@@ -1,0 +1,260 @@
+[
+  {
+    "name": "Full frontend regressions",
+    "status": "passed",
+    "scope": "2,004 passed and one skipped across 160 files on Node24.18.0",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "exec",
+      "vitest",
+      "run",
+      "--maxWorkers=1"
+    ],
+    "recordedAt": "2026-09-30T16:57:07.600000+00:00",
+    "evidence": [
+      {
+        "path": "docs/verification/core-beta-20260930/frontend-assembled.log"
+      }
+    ]
+  },
+  {
+    "name": "TypeScript",
+    "status": "passed",
+    "scope": "Desktop and shared TypeScript contracts",
+    "command": [
+      "pnpm",
+      "typecheck"
+    ],
+    "recordedAt": "2026-09-30T16:52:49.740000+00:00",
+    "evidence": [
+      {
+        "path": "docs/verification/core-beta-20260930/typecheck-receipt-discovery.log"
+      }
+    ]
+  },
+  {
+    "name": "Packaging fixtures",
+    "status": "passed",
+    "scope": "44 runner, release-evidence and editor-host fixtures",
+    "command": [
+      "node",
+      "--test",
+      "scripts/runner-packaging.test.mjs",
+      "scripts/release-evidence.test.mjs",
+      "scripts/editor-host.test.mjs"
+    ],
+    "recordedAt": "2026-09-30T16:45:54.460000+00:00",
+    "evidence": [
+      {
+        "path": "docs/verification/core-beta-20260930/packaging-evidence-tests.log"
+      }
+    ]
+  },
+  {
+    "name": "IDE services",
+    "status": "passed",
+    "scope": "Five real service/task/debugger subprocess fixtures",
+    "command": [
+      "pnpm",
+      "test:ide-services"
+    ],
+    "recordedAt": "2026-09-30T16:56:18.310000+00:00",
+    "evidence": [
+      {
+        "path": "docs/verification/core-beta-20260930/ide-services.log"
+      }
+    ]
+  },
+  {
+    "name": "Strict Rust workspace Clippy",
+    "status": "passed",
+    "scope": "All workspace targets and features; Rust1.98.1 with declared orchestrator MSRV1.85",
+    "command": [
+      "pnpm",
+      "rust",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--all-features",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "recordedAt": "2026-09-30T17:03:58.360000+00:00",
+    "evidence": [
+      {
+        "path": "docs/verification/core-beta-20260930/clippy-compatible.log"
+      }
+    ]
+  },
+  {
+    "name": "Rust formatting",
+    "status": "passed",
+    "scope": "Complete workspace",
+    "command": [
+      "pnpm",
+      "rust",
+      "fmt",
+      "--all",
+      "--check"
+    ],
+    "recordedAt": "2026-09-30T17:04:52.540000+00:00",
+    "evidence": [
+      {
+        "path": "docs/verification/core-beta-20260930/rust-format-candidate.log"
+      }
+    ]
+  },
+  {
+    "name": "Native handoff final source",
+    "status": "passed",
+    "scope": "15 native lifecycle/refusal/receipt-discovery fixtures on final source",
+    "command": [
+      "pnpm",
+      "rust",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "--all-features",
+      "--lib",
+      "direct_chat::continuation::tests",
+      "--",
+      "--test-threads=1"
+    ],
+    "recordedAt": "2026-09-30T17:06:13.500000+00:00",
+    "evidence": [
+      {
+        "path": "docs/verification/core-beta-20260930/native-handoff-final.log"
+      }
+    ]
+  },
+  {
+    "name": "Provider account and model metadata",
+    "status": "passed",
+    "scope": "No inference; Codex0.153.4 and Claude2.1.283 existing accounts and model catalogues",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_desktop-f1480712d73e5784",
+      "direct_chat::tests::provider_acceptance::installed_metadata_requires_both_qualified_provider_accounts",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "recordedAt": "2026-09-30T16:53:11.910000+00:00",
+    "evidence": [
+      {
+        "path": "docs/verification/core-beta-20260930/provider-metadata.log"
+      }
+    ]
+  },
+  {
+    "name": "Frontend production assets",
+    "status": "passed",
+    "scope": "Production frontend build and ten external theme/include asset checks",
+    "command": [
+      "pnpm",
+      "build"
+    ],
+    "recordedAt": "2026-09-30T16:59:30.300000+00:00",
+    "evidence": [
+      {
+        "path": "docs/verification/core-beta-20260930/frontend-build.log"
+      }
+    ]
+  },
+  {
+    "name": "Full native workspace suite",
+    "status": "not-run",
+    "scope": "Complete all-feature native workspace run is still in progress; desktop portion passed450 with10ignored before final receipt-only changes",
+    "reason": "Pending completion; do not infer a full pass from a partial log"
+  },
+  {
+    "name": "Chromium real-package editor browser regression",
+    "status": "passed",
+    "scope": "Unmodified Vite development-source editor-browser regression with real pinned VSIX packages. Existing harness does not execute built dist; dist inventory is recorded only as neighboring build evidence. No installed/Tauri acceptance.",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin/node",
+      "scripts/editor-browser-smoke.cjs"
+    ],
+    "recordedAt": "2026-09-30T17:08:37.176Z",
+    "evidence": [
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-chromium/report.json",
+        "sha256": "3617dd203d8ed28092d1d6eaba2d305de40eea8700d5f045357cd2628fe61c9a"
+      },
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-chromium/execution-receipt.json",
+        "sha256": "1d563b5bd0a650fef669b13762a22827be7edd2d1625305d35bac26e9576d217"
+      },
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-chromium/console.log",
+        "sha256": "59bcd4b587e838afe827d4cb8b6a6a52c464123a9cd2f9e27852ebef162a4694"
+      },
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-chromium/source-before.json",
+        "sha256": "6fb9c68cfbcfe640862359c1cdcdd71f1743ec46c25069cbcb8edf3f07d4050f"
+      },
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-chromium/source-after.json",
+        "sha256": "5f9510a07f35c9776c74fdc70c78e21b29cf135e08e4eda77f6bde133f4a35ac"
+      },
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-chromium/dist-before.json",
+        "sha256": "3567f6b7958ac9c1801359715ab419c1344de2ef32b4a5357d4575c816a4bfb9"
+      },
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-chromium/dist-after.json",
+        "sha256": "3567f6b7958ac9c1801359715ab419c1344de2ef32b4a5357d4575c816a4bfb9"
+      },
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-chromium/editor.png",
+        "sha256": "ec6cef7951537e067b2c10213eaa4a8e4b75bc849e34335bc77d66aed9d9d137"
+      }
+    ]
+  },
+  {
+    "name": "Webkit real-package editor browser regression",
+    "status": "passed",
+    "scope": "Unmodified Vite development-source editor-browser regression with real pinned VSIX packages. Existing harness does not execute built dist; dist inventory is recorded only as neighboring build evidence. No installed/Tauri acceptance.",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin/node",
+      "scripts/editor-browser-smoke.cjs"
+    ],
+    "recordedAt": "2026-09-30T17:11:02.848Z",
+    "evidence": [
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-webkit/report.json",
+        "sha256": "2bbb15a5c54e5d1658d7ba9376e3f80479662f34a399c76e63bfe2657f98df8b"
+      },
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-webkit/execution-receipt.json",
+        "sha256": "5fe980064cae91b1150d0905630f000cdbf5e982745c45cea78322e1b0833131"
+      },
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-webkit/console.log",
+        "sha256": "d4190445c284a2eb61d588f81c5d096652922245c079e3c26072819a4d995366"
+      },
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-webkit/source-before.json",
+        "sha256": "25862a860e4639f2c7ee4e1b95186952b02d1db2769cbcc4786de6e2c83b89d3"
+      },
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-webkit/source-after.json",
+        "sha256": "aae249a899da0907317226535b0f5cad9a78bec013181fa0b5829132aa429363"
+      },
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-webkit/dist-before.json",
+        "sha256": "3567f6b7958ac9c1801359715ab419c1344de2ef32b4a5357d4575c816a4bfb9"
+      },
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-webkit/dist-after.json",
+        "sha256": "3567f6b7958ac9c1801359715ab419c1344de2ef32b4a5357d4575c816a4bfb9"
+      },
+      {
+        "path": "docs/verification/core-beta-20260930/editor-browser-webkit/editor.png",
+        "sha256": "6e73d9cce7159237a24c10009d211503ad01b981b66dd25671a8b882c2065df8"
+      }
+    ]
+  }
+]

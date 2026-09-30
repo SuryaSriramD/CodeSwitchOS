@@ -1,0 +1,1 @@
+$ node scripts/native.mjs cargo fmt --all --check

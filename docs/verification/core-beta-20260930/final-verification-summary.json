@@ -1,0 +1,64 @@
+{
+  "recordedAt": "2026-09-30T17:55:33.999656+00:00",
+  "qualification": "not qualified",
+  "candidateSourceCommit": "1fdef020174bada1085dfa8847a0d934f3509bb7",
+  "bundleSha256": "84c4b64ff3db773dcba44102af913a5071e7cafead425fc80a3353c1c40c96f4",
+  "results": {
+    "frontend": {
+      "passed": 2004,
+      "skipped": 1
+    },
+    "desktopNative": {
+      "passed": 452,
+      "failed": 0,
+      "ignored": 10
+    },
+    "otherNativeCratesAndDoctests": {
+      "passed": 777,
+      "failed": 0,
+      "ignored": 5
+    },
+    "orchestratorOriginalUnits": {
+      "passed": 1280,
+      "failed": 2,
+      "ignored": 1
+    },
+    "orchestratorIntegration": {
+      "passed": 377,
+      "failed": 0,
+      "ignored": 1
+    },
+    "orchestratorFinalDoctests": {
+      "passed": 9,
+      "failed": 0
+    },
+    "quietExactReruns": {
+      "passed": 6,
+      "failed": 0,
+      "doesNotResolveOriginalFailure": true
+    },
+    "packaging": {
+      "passed": 44
+    },
+    "ideServices": {
+      "passed": 5
+    },
+    "browserRealExtensions": {
+      "chromiumPhasesPassed": 9,
+      "webkitPhasesPassed": 9,
+      "scope": "Vite source harness, not signed-app acceptance"
+    },
+    "typescript": "passed",
+    "strictClippy": "passed",
+    "formatting": "passed"
+  },
+  "installedAcceptance": "blocked: Mac locked",
+  "preUpgradeBackup": "not created",
+  "normalStoreMigrated": false,
+  "remaining": [
+    "Diagnose intermittent original native failures and obtain clean assembled acceptance evidence.",
+    "Unlock Mac, create and authenticate pre-upgrade backup, then drive both providers through exact candidate disposable profiles.",
+    "Revalidate cold recovery fix and remaining installed/release gates.",
+    "Verified handoff/failover, Connections/GitHub and searchable conversations/automatic learning remain unfinished gated milestones."
+  ]
+}

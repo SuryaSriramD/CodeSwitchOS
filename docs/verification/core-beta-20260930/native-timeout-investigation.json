@@ -1,0 +1,74 @@
+{
+  "recordedAt": "2026-09-30T17:26:33.796900+00:00",
+  "originalRun": {
+    "path": "docs/verification/core-beta-20260930/native-workspace-authorized.log",
+    "state": "complete",
+    "exitCode": 101,
+    "passed": 1280,
+    "failed": 2,
+    "ignored": 1,
+    "durationSeconds": 2922.02
+  },
+  "exactRerun": {
+    "binary": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_orchestrator-fc18b0870317ed9b",
+    "test": "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+    "args": [
+      "--exact",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exitCode": 0,
+    "passed": 1,
+    "failed": 0,
+    "durationSeconds": 14.84,
+    "log": "docs/verification/core-beta-20260930/native-timeout-repro.log"
+  },
+  "conclusion": "Two unresolved assembled-suite failures. Both unchanged isolated reruns passed; this does not establish a fix or invalidate the original failures. No assertions, deadlines, runner behavior or durable receipt semantics were altered.",
+  "updatedAt": "2026-09-30T17:43:29.709775+00:00",
+  "secondFailure": {
+    "test": "worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::competing_encrypted_connections_keep_one_route_and_trigger_membership",
+    "exactRerun": {
+      "exitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "durationSeconds": 14.04,
+      "log": "docs/verification/core-beta-20260930/native-competing-check-repro.log"
+    }
+  },
+  "finalDiagnostics": [
+    {
+      "test": "actual_execution_timeout_records_interruption_without_rearming",
+      "location": "crates/orchestrator/src/integration_checks_tests.rs:802",
+      "failure": "Elapsed time from beginning check execution through durable completion was not less than8seconds."
+    },
+    {
+      "test": "competing_encrypted_connections_keep_one_route_and_trigger_membership",
+      "location": "crates/orchestrator/src/team_check_inbox_tests.rs:78",
+      "failure": "begin_checks_user returned unavailable native runtime qualification before concurrent route threads began.",
+      "interpretation": "The test name does not establish a competing-connection race; exact seal/stop/deadline cause was not emitted."
+    }
+  ],
+  "quietRechecks": {
+    "recordedAt": "2026-09-30T17:45:48.036341+00:00",
+    "exitCode": 0,
+    "runs": 6,
+    "passed": 6,
+    "failed": 0,
+    "perRunSeconds": [
+      11.49,
+      11.82,
+      11.39,
+      11.7,
+      10.46,
+      11.71
+    ],
+    "log": "docs/verification/core-beta-20260930/native-quiet-rechecks.log",
+    "conditions": "No concurrent native build or suite; unchanged exact fixtures and existing test/helper binaries.",
+    "interpretation": "Failures are not consistently reproducible; no source fix or clean assembled-run pass is established."
+  },
+  "remainingDiagnosticCandidates": [
+    "First failure: scheduling/resource contention in the complete check lifecycle; child timeout reason assertions were not reached.",
+    "Second failure: synthetic runtime seal, stop, or bounded read checks returned unavailable before concurrency began. Current helper metadata changed during the broader verification period, making shared-helper replacement plausible but unproven.",
+    "Per-fixture60-second preparation cancellation and15-second read deadline are other possible causes. No original subreason was recorded."
+  ]
+}

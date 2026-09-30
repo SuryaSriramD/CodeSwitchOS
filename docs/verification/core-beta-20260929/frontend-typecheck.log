@@ -1,0 +1,2 @@
+$ pnpm --filter @codeswitchos/desktop typecheck
+$ tsc --noEmit

@@ -1,0 +1,91 @@
+{
+  "startedAt": "2026-09-30T17:09:17.343768+00:00",
+  "command": [
+    "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin/node",
+    "scripts/editor-browser-smoke.cjs"
+  ],
+  "selectedEnvironment": {
+    "PLAYWRIGHT_MODULE_PATH": "/Volumes/HD-B1/HD-Projects/FSapp/web/node_modules/playwright-core",
+    "PLAYWRIGHT_BROWSER": "webkit",
+    "PLAYWRIGHT_EXECUTABLE_PATH": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/webkit-2359/pw_run.sh"
+  },
+  "pathPrefix": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin",
+  "scope": "Unmodified Vite development-source editor-browser regression with real pinned VSIX packages. Existing harness does not execute built dist; dist inventory is recorded only as neighboring build evidence. No installed/Tauri acceptance.",
+  "finishedAt": "2026-09-30T17:11:02.936976+00:00",
+  "exitCode": 0,
+  "status": "passed",
+  "temporaryArtifactDirectory": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-QUaX1D",
+  "distUnchanged": true,
+  "artifacts": [
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-webkit/._console.log",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-webkit/._dist-after.json",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-webkit/._dist-before.json",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-webkit/._editor.png",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-webkit/._report.json",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-webkit/._source-after.json",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-webkit/._source-before.json",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-webkit/console.log",
+      "bytes": 14854,
+      "sha256": "d4190445c284a2eb61d588f81c5d096652922245c079e3c26072819a4d995366"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-webkit/dist-after.json",
+      "bytes": 21891,
+      "sha256": "3567f6b7958ac9c1801359715ab419c1344de2ef32b4a5357d4575c816a4bfb9"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-webkit/dist-before.json",
+      "bytes": 21891,
+      "sha256": "3567f6b7958ac9c1801359715ab419c1344de2ef32b4a5357d4575c816a4bfb9"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-webkit/editor.png",
+      "bytes": 21915,
+      "sha256": "6e73d9cce7159237a24c10009d211503ad01b981b66dd25671a8b882c2065df8"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-webkit/report.json",
+      "bytes": 25470,
+      "sha256": "2bbb15a5c54e5d1658d7ba9376e3f80479662f34a399c76e63bfe2657f98df8b"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-webkit/source-after.json",
+      "bytes": 242611,
+      "sha256": "aae249a899da0907317226535b0f5cad9a78bec013181fa0b5829132aa429363"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-webkit/source-before.json",
+      "bytes": 242611,
+      "sha256": "25862a860e4639f2c7ee4e1b95186952b02d1db2769cbcc4786de6e2c83b89d3"
+    }
+  ]
+}

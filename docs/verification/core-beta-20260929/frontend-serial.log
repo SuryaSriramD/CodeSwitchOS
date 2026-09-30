@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+ ❯ src/AppProjects.test.tsx (12 tests | 1 failed) 21985ms
+     × drops an old in-flight search after switching even when it resolves after the new results 5251ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/AppProjects.test.tsx > project navigation and scoped evidence > drops an old in-flight search after switching even when it resolves after the new results
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/AppProjects.test.tsx:173:3
+    171|   });
+    172|
+    173|   it("drops an old in-flight search after switching even when it resol…
+       |   ^
+    174|     const f = await setup(), delayed = deferred<ProjectEvidenceView>();
+    175|     f.api.getProjectEvidence = vi.fn(request => request.expectedProjec…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 159 passed (160)
+      Tests  1 failed | 1990 passed | 1 skipped (1992)
+   Start at  22:29:04
+   Duration  305.36s (transform 21.81s, setup 66.95s, import 97.48s, tests 220.76s, environment 180.47s)
+
+undefined
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL] Command failed with exit code 1: vitest run '--maxWorkers=2'

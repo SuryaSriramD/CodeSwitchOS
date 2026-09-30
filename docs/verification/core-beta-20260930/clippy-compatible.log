@@ -1,0 +1,9 @@
+$ node scripts/native.mjs cargo clippy --workspace --all-targets --all-features -- -D warnings
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.98s
+Private runner staged: 7ac5add27dd873ca50d0ce626e587220886c13a1233b87747b76bec8bc4c87fc
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 58.27s

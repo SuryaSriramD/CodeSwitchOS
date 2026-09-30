@@ -1,0 +1,53 @@
+$ node --test scripts/runner-packaging.test.mjs scripts/release-evidence.test.mjs scripts/editor-host.test.mjs
+✔ primary RPC retains the real port and relays unchanged buffers with transfer lists (2.692167ms)
+✔ opaque parent origins normalize outbound addressing without weakening admission (0.961917ms)
+✔ RPC permits a full 8 MiB frame, then fails closed on an oversized frame (0.57075ms)
+✔ RPC byte-rate is shared across directions and never drops or delays excess frames (0.202958ms)
+✔ RPC frame rate uses a rolling second and admits new frames only after expiry (10.194375ms)
+✔ unexpected structured RPC data or extra transferred ports closes the boundary (0.264625ms)
+✔ ordinary controls remain limited to 512 KiB independently of RPC (0.498ms)
+✔ trusted initialization preserves the Map and its transferred ports (0.216542ms)
+✔ nested worker ports are preserved while duplicate IDs fail closed (0.150708ms)
+✔ shutdown fences ports and handlers before ACK and ignores queued worker creation (0.166375ms)
+✔ shutdown before bootstrap is acknowledged and permanently prevents bootstrap revival (0.06875ms)
+✔ foreign windows cannot bootstrap or stop the host and pagehide stops everything (0.083ms)
+✔ additional primary ports cannot bypass the proxy or revive a stopped host (0.07675ms)
+✔ generated artifacts match pinned bootstrap and exact inline-script CSP hash (219.97525ms)
+✔ a trusted stop remains available when the control traffic budget is saturated (1.148334ms)
+✔ malformed bootstrap and queued nested ports are closed without worker revival (0.156625ms)
+✔ real MessageChannels transfer and detach binary RPC frames in both directions (19.366375ms)
+✔ evidence detects modified, deleted and untracked source while excluding generated and documentation changes (3350.315166ms)
+✔ evidence records symbolic link identity without reading its target (1705.720125ms)
+✔ schema 2 captures exact checkout, lockfiles, and declared and observed tools without remote credentials (1053.022209ms)
+✔ branch and commit changes invalidate captured identity even when source bytes are unchanged (2661.226667ms)
+✔ staged identity and renamed paths are captured without line-oriented Git parsing (2150.416542ms)
+✔ lockfile and Rust toolchain changes invalidate the source content digest (1621.564208ms)
+✔ both source captures and their provenance are validated before comparison (392.1845ms)
+✔ historical schema-1 snapshots retain source-only semantics but cannot issue new attestations (783.668125ms)
+✔ check validation requires real scope and evidence shape, without imposing suite counts (0.882167ms)
+✔ manifest verification rehashes receipts and optionally the exact application (374.733916ms)
+✔ missing, changed and uncaptured receipt files cannot substantiate manifest checks (365.801042ms)
+✔ receipt symlinks cannot escape the repository or substitute for a captured regular file (370.793375ms)
+✔ installed acceptance cannot be carried from a different candidate and signature evidence is mandatory (373.527958ms)
+✔ schema-1 manifests remain verifiable with explicit historical limitations (374.505958ms)
+✔ CLI attests an ad-hoc signed fixture and keeps unperformed installed acceptance explicit (2304.91925ms)
+✔ only desktop compilation prepares the helper; test-program arguments have no authority (0.901875ms)
+✔ workspace, desktop package identities and globs cannot bypass staging (0.142334ms)
+✔ runner target is explicit and its output never aliases the staged executable (1.031792ms)
+✔ Cargo target-directory precedence remains relative to invocation directory (0.200042ms)
+✔ Tauri debug and release, Cargo shorthand and bench choose the matching profile (0.361416ms)
+✔ explicit target forms and toolchain select the helper without shell interpolation (0.136958ms)
+✔ unsupported target/profile and ambiguous Tauri pass-through fail before staging (0.16925ms)
+✔ atomic staging records the copied bytes and avoids replacing an identical helper (13.354708ms)
+✔ invalid source preserves the last staged helper and rejects a symlink source (3.843ms)
+✔ destination symlink is replaced without changing its referent (4.926417ms)
+✔ unsafe staging directory and failed replacement leave no temporary files (4.034959ms)
+✔ interrupted preparation cannot continue after a child exits successfully (817.828167ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18073.07225

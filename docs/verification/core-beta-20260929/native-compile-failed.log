@@ -1,0 +1,23 @@
+$ node scripts/native.mjs cargo test -p codeswitch-desktop --lib --no-run
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.04s
+Private runner staged: 7ac5add27dd873ca50d0ce626e587220886c13a1233b87747b76bec8bc4c87fc
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+error[E0592]: duplicate definitions with name `file_contents`
+   --> crates/workspace/src/snapshot_archive.rs:67:5
+    |
+ 67 |     pub fn file_contents(&self) -> impl Iterator<Item = (&str, &[u8])> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ duplicate definitions for `file_contents`
+    |
+   ::: crates/workspace/src/snapshot.rs:150:5
+    |
+150 |     pub fn file_contents(&self, path: &str) -> Option<&[u8]> {
+    |     -------------------------------------------------------- other definition for `file_contents`
+
+For more information about this error, try `rustc --explain E0592`.
+error: could not compile `codeswitch-workspace` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+[ELIFECYCLE] Command failed with exit code 101.

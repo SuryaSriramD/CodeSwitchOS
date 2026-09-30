@@ -1,0 +1,9 @@
+{
+  "schema": 2,
+  "sourceSha256": "27ef56f54afd32e723e647c38e3a0efc47a222eff125cf00892b5ee89da6bf00",
+  "applicationSha256": "84c4b64ff3db773dcba44102af913a5071e7cafead425fc80a3353c1c40c96f4",
+  "evidenceFiles": 32,
+  "applicationFilesVerified": false,
+  "historicalSourceOnly": false,
+  "qualification": "Manifest integrity and referenced file hashes verified. Recorded check outcomes and historical signature results are not rerun."
+}

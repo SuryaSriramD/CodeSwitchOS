@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+ ❯ src/SourceControl.test.tsx (18 tests | 3 failed) 39497ms
+     × restores a durable unfinished operation after a fresh renderer and reads with the current revision 11073ms
+     × shows a definitive stale-state rejection and refreshes without retrying the rejected action 5851ms
+     × selects authoritative working copies and preserves separate commit drafts 5344ms
+ ❯ src/Projects.test.tsx (26 tests | 1 failed) 37460ms
+     × finishes opening a saved project when background refresh observes its selection before the receipt 13583ms
+ ❯ src/IntegrationCandidates.test.tsx (12 tests | 1 failed) 7554ms
+     × announces a background completion without moving keyboard focus 730ms

@@ -1,0 +1,29 @@
+{
+  "recordedAt": "2026-09-30T17:24:01.578937+00:00",
+  "applicationPath": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS.app",
+  "applicationSha256": "b97dbc436d0e63edf98a9edf48d85b5bbdd6113a1afcc154424fc8c750b80259",
+  "launch": [
+    "codeswitch-desktop",
+    "--recovery"
+  ],
+  "method": "Native installed application driven with CUA accessibility controls. Cold recovery was opened without normal startup or store migration.",
+  "observed": [
+    "Recovery panel was visible at startup=recovery.",
+    "Refresh operation status displayed: Operation status could not be verified. The original request is retained; refresh its status.",
+    "Choose new private destination, Create encrypted backup, Choose backup package and Inspect selected package stayed disabled.",
+    "Refresh startup status cleared the error; refreshing operation status reproduced it."
+  ],
+  "outcome": "failed",
+  "rootCause": "Cold launch entered Startup maintenance but registered an empty OfflineBackupBroker. Native status could not find the matching session.",
+  "fixCommit": "1fdef020174bada1085dfa8847a0d934f3509bb7",
+  "fixScope": "Cold launch and explicit entry now share maintenance initialization; normal store, Keychain and provider initialization remain excluded.",
+  "installedRetest": "blocked: Mac locked; user unlock requested",
+  "preUpgradeBackup": "not created; no backup data or credentials copied to repository",
+  "normalStoreMigrated": false,
+  "rollbackBundle": {
+    "path": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20260930-1fdef02/previous/CodeSwitchOS.app",
+    "strictSignature": "passed",
+    "exactByteVerification": "docs/verification/core-beta-20260930/preserved-previous-bundle.json"
+  },
+  "rollbackLimitation": "Binary rollback also requires an authenticated compatible pre-upgrade backup before normal-store migration."
+}

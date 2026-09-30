@@ -1,0 +1,29 @@
+$ node scripts/native.mjs cargo clippy --workspace --all-targets --all-features -- -D warnings
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.47s
+Private runner staged: 7ac5add27dd873ca50d0ce626e587220886c13a1233b87747b76bec8bc4c87fc
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error: casting to the same type is unnecessary (`u64` -> `u64`)
+  --> crates/orchestrator/examples/mixed_project_performance.rs:74:46
+   |
+74 |     Ok((info.f_bavail as u64).saturating_mul(info.f_frsize as u64))
+   |                                              ^^^^^^^^^^^^^^^^^^^^ help: try: `info.f_frsize`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#unnecessary_cast
+   = note: `-D clippy::unnecessary-cast` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::unnecessary_cast)]`
+
+error: manual implementation of `.is_multiple_of()`
+   --> crates/orchestrator/examples/mixed_project_performance.rs:360:16
+    |
+360 |             if run.seeded % 100 == 0 {
+    |                ^^^^^^^^^^^^^^^^^^^^^ help: replace with: `run.seeded.is_multiple_of(100)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#manual_is_multiple_of
+    = note: `-D clippy::manual-is-multiple-of` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_is_multiple_of)]`
+
+error: could not compile `codeswitch-orchestrator` (example "mixed_project_performance") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+[ELIFECYCLE] Command failed with exit code 101.

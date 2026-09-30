@@ -1,0 +1,15 @@
+$ pnpm --filter @codeswitchos/desktop test:ide-services
+$ node --test src-tauri/resources/ide/*.test.cjs
+✔ Installed Rust LSP follows modules and renames against unsaved buffers without running project hooks (485.993208ms)
+✔ TypeScript follows tsconfig aliases and changes all references against unsaved snapshots (1408.443042ms)
+✔ Named task streams output and completes with its exit code (405.752958ms)
+✔ Real js-debug hits a breakpoint, reports stack/variables and continues (1539.097459ms)
+✔ TypeScript source maps bind a source breakpoint while launching emitted JavaScript (468.120792ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4040.507292

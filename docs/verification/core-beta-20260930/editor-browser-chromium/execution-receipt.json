@@ -1,0 +1,91 @@
+{
+  "startedAt": "2026-09-30T17:07:00.380991+00:00",
+  "command": [
+    "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin/node",
+    "scripts/editor-browser-smoke.cjs"
+  ],
+  "selectedEnvironment": {
+    "PLAYWRIGHT_MODULE_PATH": "/Volumes/HD-B1/HD-Projects/FSapp/web/node_modules/playwright-core",
+    "PLAYWRIGHT_BROWSER": "chromium",
+    "PLAYWRIGHT_EXECUTABLE_PATH": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+  },
+  "pathPrefix": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin",
+  "scope": "Unmodified Vite development-source editor-browser regression with real pinned VSIX packages. Existing harness does not execute built dist; dist inventory is recorded only as neighboring build evidence. No installed/Tauri acceptance.",
+  "finishedAt": "2026-09-30T17:08:37.251280+00:00",
+  "exitCode": 0,
+  "status": "passed",
+  "temporaryArtifactDirectory": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-BWpcwZ",
+  "distUnchanged": true,
+  "artifacts": [
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-chromium/._console.log",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-chromium/._dist-after.json",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-chromium/._dist-before.json",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-chromium/._editor.png",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-chromium/._report.json",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-chromium/._source-after.json",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-chromium/._source-before.json",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-chromium/console.log",
+      "bytes": 16942,
+      "sha256": "59bcd4b587e838afe827d4cb8b6a6a52c464123a9cd2f9e27852ebef162a4694"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-chromium/dist-after.json",
+      "bytes": 21891,
+      "sha256": "3567f6b7958ac9c1801359715ab419c1344de2ef32b4a5357d4575c816a4bfb9"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-chromium/dist-before.json",
+      "bytes": 21891,
+      "sha256": "3567f6b7958ac9c1801359715ab419c1344de2ef32b4a5357d4575c816a4bfb9"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-chromium/editor.png",
+      "bytes": 7228,
+      "sha256": "ec6cef7951537e067b2c10213eaa4a8e4b75bc849e34335bc77d66aed9d9d137"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-chromium/report.json",
+      "bytes": 28115,
+      "sha256": "3617dd203d8ed28092d1d6eaba2d305de40eea8700d5f045357cd2628fe61c9a"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-chromium/source-after.json",
+      "bytes": 242611,
+      "sha256": "5f9510a07f35c9776c74fdc70c78e21b29cf135e08e4eda77f6bde133f4a35ac"
+    },
+    {
+      "path": "docs/verification/core-beta-20260930/editor-browser-chromium/source-before.json",
+      "bytes": 242611,
+      "sha256": "6fb9c68cfbcfe640862359c1cdcdd71f1743ec46c25069cbcb8edf3f07d4050f"
+    }
+  ]
+}

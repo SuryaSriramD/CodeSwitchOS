@@ -1,0 +1,29 @@
+$ node scripts/native.mjs cargo test -p codeswitch-desktop --all-features --lib direct_chat::continuation::tests -- --test-threads=1
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+Private runner staged: 7ac5add27dd873ca50d0ce626e587220886c13a1233b87747b76bec8bc4c87fc
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 54.38s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_desktop-6263f273e52d2e95)
+
+running 15 tests
+test direct_chat::continuation::tests::cleanup_and_stopped_labels_never_become_global_settlement ... ok
+test direct_chat::continuation::tests::complete_context_retains_old_constraints_and_refuses_partial_capture ... ok
+test direct_chat::continuation::tests::credentials_have_no_model_snapshot_read_path ... ok
+test direct_chat::continuation::tests::draft_denial_profile_cannot_launch_with_only_catalogue_filtering ... ok
+test direct_chat::continuation::tests::failover_defaults_off_with_one_attempt ... ok
+test direct_chat::continuation::tests::legacy_checkpoint_deserializes_without_verified_authority ... ok
+test direct_chat::continuation::tests::native_cancellation_renews_identity_without_replaying_old_request ... ok
+test direct_chat::continuation::tests::native_policy_refuses_unavailable_arming_but_retains_disable_receipt ... ok
+test direct_chat::continuation::tests::native_uncertain_cancelled_verifier_cannot_be_superseded ... ok
+test direct_chat::continuation::tests::no_launch_turn_cannot_erase_prior_uncontained_copy_effects ... ok
+test direct_chat::continuation::tests::no_runtime_start_is_the_only_current_safe_receipt_class ... ok
+test direct_chat::continuation::tests::restored_history_never_restores_verification_or_settlement_authority ... ok
+test direct_chat::continuation::tests::retained_native_replies_precede_editor_revalidation ... ok
+test direct_chat::continuation::tests::snapshot_tools_cannot_read_live_parent_paths ... ok
+test direct_chat::continuation::tests::unavailable_policy_refuses_arming_and_preserves_exact_receipts ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 445 filtered out; finished in 16.25s
+

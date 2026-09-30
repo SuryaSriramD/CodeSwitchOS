@@ -1,0 +1,37 @@
+{
+  "scope": "Read-only verification of existing September28 bundle against historical schema1 receipt; does not build, install, launch, migrate a store, qualify a new candidate, or authenticate a backup",
+  "checks": [
+    {
+      "command": [
+        "/usr/bin/codesign",
+        "--verify",
+        "--deep",
+        "--strict",
+        "/Users/suryasriramduvvuri/Applications/CodeSwitchOS.app"
+      ],
+      "startedAt": "2026-09-30T16:46:46.669396+00:00",
+      "finishedAt": "2026-09-30T16:46:46.701192+00:00",
+      "exitCode": 1,
+      "status": "failed",
+      "evidence": "docs/verification/core-beta-20260930/previous-installed-signature.log",
+      "sha256": "ba34cfc5fc26afc3a7618d80a2196fea7da6ddc4829115a0919ed2efa0e14e1d"
+    },
+    {
+      "command": [
+        "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin/node",
+        "scripts/release-evidence.mjs",
+        "verify",
+        "--manifest",
+        "docs/verification/workspace-corners-20260928/editor-assets-r2/installed-artifact.json",
+        "--app",
+        "/Users/suryasriramduvvuri/Applications/CodeSwitchOS.app"
+      ],
+      "startedAt": "2026-09-30T16:46:46.701451+00:00",
+      "finishedAt": "2026-09-30T16:46:47.221893+00:00",
+      "exitCode": 0,
+      "status": "passed",
+      "evidence": "docs/verification/core-beta-20260930/previous-installed-manifest-verification.json",
+      "sha256": "ad6ad2abd7de0d06b1403ae19066106e4e28bd71659ab668b80ad9a655bef410"
+    }
+  ]
+}

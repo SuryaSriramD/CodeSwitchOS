@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Start at  22:19:17
+   Duration  31.73s (transform 3.46s, setup 4.57s, import 7.62s, tests 7.57s, environment 11.34s)
+

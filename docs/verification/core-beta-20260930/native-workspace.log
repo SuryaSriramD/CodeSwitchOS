@@ -1,0 +1,8 @@
+$ node scripts/native.mjs cargo test --workspace --all-features -- --test-threads=1
+Preparing private runner (aarch64-apple-darwin, debug)…
+error: failed to open: /Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/.cargo-build-lock
+
+Caused by:
+  Operation not permitted (os error 1)
+Private runner preparation failed: cargo did not finish successfully (101).
+[ELIFECYCLE] Command failed with exit code 1.

@@ -1,0 +1,12 @@
+{
+  "root": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-core-beta-20260930-do37udhh",
+  "repositories": {
+    "codex": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-core-beta-20260930-do37udhh/codex",
+    "claude": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-core-beta-20260930-do37udhh/claude"
+  },
+  "purpose": "Disposable installed provider workflows; no remotes; failing initial addition test",
+  "profiles": {
+    "codex": "core-beta-20260930-codex",
+    "claude": "core-beta-20260930-claude"
+  }
+}
