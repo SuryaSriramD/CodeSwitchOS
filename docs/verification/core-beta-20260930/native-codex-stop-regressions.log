@@ -1,0 +1,14 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
+Private runner staged: 7a35721de75c0d34ea9f025a2a657434fdfca59057d0ef6a80f590adb1219b2a
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.91s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_desktop-758172a1df29ada7)
+
+running 3 tests
+test direct_chat::tests::codex_stop_tests::codex_stop_rejection_missing_terminal_and_synthetic_exit_remain_uncertain ... ok
+test direct_chat::tests::codex_stop_tests::codex_stop_retains_unknown_commands_and_cannot_reactivate_after_reopen ... ok
+test direct_chat::tests::codex_stop_tests::codex_stop_terminates_owned_command_before_releasing_writer ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 462 filtered out; finished in 14.92s
+

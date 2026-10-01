@@ -1,0 +1,17 @@
+{
+  "recordedAt": "2026-09-30T18:23:41.337412+00:00",
+  "method": "Read-only source analysis; running fixture database not accessed.",
+  "sources": [
+    "crates/orchestrator/src/project_activity.rs:835",
+    "crates/storage/src/lib.rs:818"
+  ],
+  "finding": "Each activity mutation serializes its full registry as the current projection and retains that projection in the immutable command receipt. Observed growth does not establish duplicate event publication.",
+  "scope": "Structural duplication analysis, not measured byte totals. Exact payload, SQLite/WAL/indexing and physical APFS allocation costs remain distinct.",
+  "policy": "Existing full receipt semantics remain unchanged. The earlier proposed compact-receipt format change remains unapplied.",
+  "measurementBoundaries": [
+    "Setup/publication time is separate from later read/search/Git samples.",
+    "databaseBytes sums database/WAL/SHM logical lengths, not full fixture size or physical APFS usage.",
+    "Debug benchmark on externally backed APFS cannot establish installed-app or optimized-release performance.",
+    "Setup/resource/deadline failure yields no completed performance qualification."
+  ]
+}

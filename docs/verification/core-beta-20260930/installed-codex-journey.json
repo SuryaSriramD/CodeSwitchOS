@@ -1,0 +1,38 @@
+{
+  "updatedAt": "2026-10-01T02:54:07.552706+00:00",
+  "status": "failed Stop gate; remaining independent UI checks in progress",
+  "candidateSourceCommit": "1fdef020174bada1085dfa8847a0d934f3509bb7",
+  "bundleSha256": "84c4b64ff3db773dcba44102af913a5071e7cafead425fc80a3353c1c40c96f4",
+  "profile": "core-beta-20260930-codex",
+  "repository": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-core-beta-20260930-do37udhh/codex",
+  "method": "CUA native controls on staged installed application; independent local fixture observations when listed",
+  "observations": [
+    "Cold launch displayed an empty isolated project list.",
+    "Native Open Project chooser selected the disposable codex repository. Open action lost its reply; later AX and screenshot showed codex active, no conversations and the correct canonical fixture path. No duplicate open was sent.",
+    "Selected explicit GPT-6-Astra from native-backed model catalog and moved effort from Low to Medium with keyboard. AX confirmed both.",
+    "Prepared first add-fix/negative-test/unittest request without submitting it while the performance benchmark runs.",
+    "Conversation options showed parallel agents off and automatic provider fallback disabled with the explicit missing-containment/verifier reason.",
+    "After benchmark process exited and its owned image was detached normally, sent the prepared first request once. UI showed pending message / Sending with model controls frozen.",
+    "First coding turn displayed native command exit0 / two unittest passes; independent host run matched.",
+    "Follow-up asked a plain chat naming question, waited, then implemented subtract after the answer; three tests and host-authored arithmetic expectations passed. This does not qualify the inline-question widget.",
+    "Native Allow once approved only the local probe; a separate longer probe repeated this approval successfully.",
+    "Stop failed: repeat probePID72084 remained alive as an orphan16seconds after precisely timed UI Stop; UI reported Stopped. Verified fixture PID manually terminated.",
+    "Working diffs for both calculator.py and test_calculator.py rendered in the Source Control file review.",
+    "Staged each file through Source Control; each native operation receipt reached succeeded. Staged calculator diff showed HEAD to index.",
+    "Committed the two reviewed files through Source Control with message Fix addition and add tested subtraction. UI reported succeeded and Working tree clean. Independent Git inspection confirmed commit f6d27f34582572c459eef0ec12a1866d0f344f4a and a clean tree; no remotes.",
+    "Prepared an unsent follow-up draft, then Command-Q at2026-09-30T19:27:16.184Z; owned process exited0. Relaunched same exact candidate/profile, but Mac locked before draft/session reopen could be observed."
+  ],
+  "inferenceSubmitted": true,
+  "normalStoreOpened": false,
+  "completedJourney": false,
+  "evidence": [
+    "installed-codex-first-check.json",
+    "installed-codex-followup-check.json",
+    "installed-codex-stop-before.json",
+    "installed-codex-stop-after.json",
+    "installed-codex-stop-repeat-before.json",
+    "installed-codex-stop-repeat-after.json"
+  ],
+  "fixtureCommit": "f6d27f34582572c459eef0ec12a1866d0f344f4a",
+  "reopen": "blocked: Mac locked; process relaunched but no restored UI observation"
+}

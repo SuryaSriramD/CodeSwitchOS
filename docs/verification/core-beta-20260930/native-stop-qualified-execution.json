@@ -1,0 +1,53 @@
+[
+  {
+    "name": "native-stop-format-clean",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin/node",
+      "scripts/native.mjs",
+      "cargo",
+      "fmt",
+      "--all",
+      "--check"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 8.409109791,
+    "completedAt": "2026-10-01T02:56:02.056732+00:00"
+  },
+  {
+    "name": "native-stop-clippy",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin/node",
+      "scripts/native.mjs",
+      "cargo",
+      "clippy",
+      "-p",
+      "codeswitch-desktop",
+      "--all-targets",
+      "--all-features",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 30.288452459,
+    "completedAt": "2026-10-01T02:56:32.347882+00:00"
+  },
+  {
+    "name": "native-desktop-stop-assembled",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin/node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "--lib",
+      "--all-features",
+      "--",
+      "--test-threads=1"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 219.18956595799997,
+    "completedAt": "2026-10-01T03:00:11.570488+00:00"
+  }
+]

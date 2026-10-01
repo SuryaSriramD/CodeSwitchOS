@@ -1,0 +1,14 @@
+{
+  "recordedAt": "2026-09-30T18:15:02.893312+00:00",
+  "mountpoint": "/private/tmp/codeswitch-performance-apfs-20260930",
+  "uid": 501,
+  "directoryMode": "0o700",
+  "fileMode": "0o600",
+  "directoryUid": 501,
+  "fileUid": 501,
+  "fileLinks": 1,
+  "freeBytes": 21176320000,
+  "ownershipAndModesMatch": true,
+  "minimum12GiBMet": true,
+  "scope": "New synthetic fixture only; not production managed-volume or app-store qualification."
+}

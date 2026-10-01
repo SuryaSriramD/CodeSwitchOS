@@ -1,0 +1,34 @@
+{
+  "recordedAt": "2026-09-30T18:19:46.842437+00:00",
+  "status": "failed",
+  "binary": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/examples/mixed_project_performance",
+  "output": "/private/tmp/codeswitch-performance-apfs-20260930/run1",
+  "image": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/test-results/mixed-performance-20260930-apfs.sparseimage",
+  "filesystem": "APFS, ownership enabled; image backed by external exFAT volume",
+  "debugAssertions": true,
+  "selectedEmbeddedSourcesMatch": true,
+  "mismatches": [],
+  "executableSha256": "1ee9f6fdd5c8d63be990651962b02377178e84739dbf0f06400ee9f2d2f7981c",
+  "unchangedHarness": true,
+  "publicFixtureKey": "32 bytes of 0x71; synthetic data only",
+  "scope": "Debug backend comparison and fixture correctness. Not release, installed-app, ordinary saved-chat search or checkpoint-assembly qualification.",
+  "concurrency": "No native builds, tests, other benchmarks or provider inference ran during this attempt. Installed-app recovery and folder-open inspection occurred during fixture setup. Measurement phase was never reached.",
+  "exitCode": 1,
+  "completedAt": "2026-09-30T19:03:47.123129+00:00",
+  "result": {
+    "completedMetrics": [],
+    "databaseBytes": 3793883136,
+    "desktopGatesProven": false,
+    "elapsedNs": 2701609982833,
+    "error": "fixture deadline exceeded between synchronous API calls",
+    "phase": "setup",
+    "seededNativeActivityEvents": 9918,
+    "status": "failed"
+  },
+  "cleanup": {
+    "normalDetachExitCode": 0,
+    "verifiedVolumeUuid": "BDDA5910-588B-4550-9C4D-C2AE1657C249",
+    "fixtureImagePreserved": true,
+    "forcedDetach": false
+  }
+}

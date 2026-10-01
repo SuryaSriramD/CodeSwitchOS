@@ -1,0 +1,14 @@
+{
+  "observedAt": "2026-09-30T19:05:32.988623+00:00",
+  "command": [
+    "/usr/bin/python3",
+    "-m",
+    "unittest",
+    "-v"
+  ],
+  "repository": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-core-beta-20260930-do37udhh/codex",
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": "test_add (test_calculator.CalculatorTests) ... ok\ntest_add_negative_numbers (test_calculator.CalculatorTests) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+  "method": "Independent shell observation after installed Codex first turn settled; native UI activity independently displayed command exit0 and same two tests."
+}

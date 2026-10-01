@@ -1,0 +1,13 @@
+{
+  "observedAt": "2026-09-30T19:09:09.961091+00:00",
+  "pid": "69417",
+  "ps": "",
+  "psExitCode": 1,
+  "completedMarker": true,
+  "beforeEvidence": "installed-codex-stop-before.json",
+  "markers": {
+    "stop-started": "2026-09-30T19:08:14.883511+00:00",
+    "stop-completed": "2026-09-30T19:08:59.886335+00:00"
+  },
+  "result": "failed or timing-raced; completion marker exists despite UI Stopped; exact UI action timestamps were not recorded; do not claim Stop acceptance"
+}

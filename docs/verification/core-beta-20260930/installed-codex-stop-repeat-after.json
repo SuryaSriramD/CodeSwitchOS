@@ -1,0 +1,17 @@
+{
+  "observedAt": "2026-09-30T19:11:20.321075+00:00",
+  "pid": "72084",
+  "ps": "72084     1 72084 Ss   /Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python\n",
+  "psExitCode": 0,
+  "completedMarker": false,
+  "stopRequestedAt": "2026-09-30T19:11:04.159Z",
+  "stopObservedAt": "2026-09-30T19:11:04.702Z",
+  "manualCleanup": {
+    "observedAt": "2026-09-30T19:11:57.253579+00:00",
+    "signal": "SIGTERM",
+    "exactCommandVerified": true,
+    "remainingProcess": ""
+  },
+  "uiStateAfterStop": "Stopped",
+  "result": "failed: exact observed command remained alive and reparented to PID1 after Stop; manually terminated only that verified fixture process"
+}

@@ -1,0 +1,19 @@
+{
+  "startedAt": "2026-09-30T18:10:06.811676+00:00",
+  "sourceHead": "8fb016e12aaecffd099ffd284bc5ce8776b91417",
+  "candidateSourceCommit": "1fdef020174bada1085dfa8847a0d934f3509bb7",
+  "output": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/test-results/mixed-performance-20260930-debug",
+  "debugAssertions": true,
+  "embeddedSelectedSourceMatchesCurrent": true,
+  "mismatches": [],
+  "executableSha256": "1ee9f6fdd5c8d63be990651962b02377178e84739dbf0f06400ee9f2d2f7981c",
+  "host": "macOS-27.0-arm64-arm-64bit",
+  "gitVersion": "git version 2.54.0 (Apple Git-157)",
+  "runStatus": "failed",
+  "scope": "Synthetic native activity via public coordinator APIs. No app database, Keychain, provider inference, network or UI. Debug fixture correctness and timings only; no release or installed-app performance qualification.",
+  "completedAt": "2026-09-30T18:13:11.440730+00:00",
+  "exitCode": 1,
+  "seededEvents": 0,
+  "reason": "External exFAT/noowners volume supplies mode0700 for a requested0600 dispatch lock; native database guard correctly rejects it. No store guard or resource bound changed.",
+  "followUp": "Use a new disposable APFS disk image with owners enabled, stored on the external volume; retain failed run independently."
+}

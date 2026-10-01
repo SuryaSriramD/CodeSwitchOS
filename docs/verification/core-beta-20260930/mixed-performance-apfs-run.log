@@ -1,0 +1,20 @@
+seeded 500/10000 native activity events; database 77 MiB
+seeded 1000/10000 native activity events; database 224 MiB
+seeded 1500/10000 native activity events; database 376 MiB
+seeded 2000/10000 native activity events; database 535 MiB
+seeded 2500/10000 native activity events; database 696 MiB
+seeded 3000/10000 native activity events; database 864 MiB
+seeded 3500/10000 native activity events; database 1034 MiB
+seeded 4000/10000 native activity events; database 1209 MiB
+seeded 4500/10000 native activity events; database 1389 MiB
+seeded 5000/10000 native activity events; database 1573 MiB
+seeded 5500/10000 native activity events; database 1762 MiB
+seeded 6000/10000 native activity events; database 1955 MiB
+seeded 6500/10000 native activity events; database 2152 MiB
+seeded 7000/10000 native activity events; database 2354 MiB
+seeded 7500/10000 native activity events; database 2560 MiB
+seeded 8000/10000 native activity events; database 2770 MiB
+seeded 8500/10000 native activity events; database 2986 MiB
+seeded 9000/10000 native activity events; database 3208 MiB
+seeded 9500/10000 native activity events; database 3431 MiB
+mixed project performance fixture failed: fixture deadline exceeded between synchronous API calls

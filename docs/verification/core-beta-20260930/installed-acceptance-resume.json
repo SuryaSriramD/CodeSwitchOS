@@ -4,21 +4,27 @@
   "previous": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20260930-1fdef02/previous/CodeSwitchOS.app",
   "installedStillUnchanged": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS.app",
   "normalStoreMigrated": false,
-  "authenticatedPreUpgradeBackupCreated": false,
+  "authenticatedPreUpgradeBackupCreated": true,
   "fixtures": "docs/verification/core-beta-20260930/installed-fixtures.json",
   "pendingInstalledSteps": [
-    "Unlock Mac; old installed app is open in cold recovery.",
-    "In old app return to startup choices, explicitly enter offline backup to initialize its broker; create and inspect an authenticated backup through native controls. No restore or activation is needed.",
-    "Quit old app and confirm actual process settlement.",
-    "Launch exact staged candidate with core-beta-20260930-codex debug profile and use disposable codex fixture.",
-    "Complete observed edit/check/follow-up/permission/Stop/diff/stage/commit/reopen native-session journey.",
-    "Repeat the same candidate with core-beta-20260930-claude profile and disposable claude fixture.",
-    "Revalidate cold recovery fix using authorized recovery acceptance context; debug verification profiles reject recovery. Preserve previous binary plus authenticated data backup before any normal-store migration."
+    "After unlock, inspect already-running candidate core-beta-20260930-codex profile for retained draft, conversation, copy and model/effort; do not relaunch a second copy.",
+    "Old candidate 1fdef02 failed Stop despite successful edit/check/follow-up/inline permission/diff/commit. Keep that failure. Source repair 03c0677 passed automated checks; fresh candidate build approval is pending.",
+    "Complete both provider journeys against the same repaired candidate, preserving uncertain command outcomes.",
+    "Complete remaining release/recovery acceptance in the designated disposable macOS account; debug verification profiles reject recovery."
   ],
   "limits": [
-    "Mac locked; async unlock request pending.",
+    "Backup independently inspected; original normal workspace reopened intact before candidate testing. Mac locked again before candidate reopen acceptance; latest UI observation returned cgWindowNotFound while the owned candidate process remained running.",
     "Original orchestrator unit run failed two fixtures; quiet reruns passed but no clean assembled-run claim.",
     "Do not overwrite immutable attestation evidence; record later checks separately or create a fresh final manifest.",
     "No push, remote publication, new credential export or normal-store migration performed."
-  ]
+  ],
+  "preUpgradeBackupEvidence": "docs/verification/core-beta-20260930/preupgrade-backup-created.json",
+  "separateBackupInspectionConfirmed": true,
+  "preUpgradeBackupInspectionEvidence": "docs/verification/core-beta-20260930/preupgrade-backup-inspected.json",
+  "updatedAt": "2026-10-01T12:51:58.695458+00:00",
+  "candidateColdRecoveryAccepted": true,
+  "candidateColdRecoveryEvidence": "docs/verification/core-beta-20260930/candidate-cold-recovery-accepted.json",
+  "codexJourneyEvidence": "docs/verification/core-beta-20260930/installed-codex-journey.json",
+  "sourceRepairCommit": "03c0677",
+  "freshRepairCandidate": "Not built: automatic permission review timed out twice; explicit approval pending."
 }

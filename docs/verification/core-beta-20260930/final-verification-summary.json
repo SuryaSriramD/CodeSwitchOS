@@ -52,13 +52,40 @@
     "strictClippy": "passed",
     "formatting": "passed"
   },
-  "installedAcceptance": "blocked: Mac locked",
-  "preUpgradeBackup": "not created",
+  "installedAcceptance": "failed Codex Stop gate: confirmed orphan command while UI Stopped; edit/check/follow-up/one-time permission/diff/stage/commit passed. Reopen and Claude UI journeys await unlocked Mac.",
+  "preUpgradeBackup": "created and separately inspected/authenticated through old installed app; no restore or normal-store migration",
   "normalStoreMigrated": false,
   "remaining": [
     "Diagnose intermittent original native failures and obtain clean assembled acceptance evidence.",
-    "Unlock Mac, create and authenticate pre-upgrade backup, then drive both providers through exact candidate disposable profiles.",
-    "Revalidate cold recovery fix and remaining installed/release gates.",
+    "After unlock, complete both provider journeys through a freshly attested candidate containing the Stop repair; keep the old candidate failure.",
+    "Complete remaining installed/release gates, including restore/activation qualification.",
     "Verified handoff/failover, Connections/GitHub and searchable conversations/automatic learning remain unfinished gated milestones."
-  ]
+  ],
+  "updatedAt": "2026-10-01T12:51:58.695458+00:00",
+  "preUpgradeBackupEvidence": "docs/verification/core-beta-20260930/preupgrade-backup-created.json",
+  "preUpgradeBackupInspectionEvidence": "docs/verification/core-beta-20260930/preupgrade-backup-inspected.json",
+  "candidateColdRecoveryEvidence": "docs/verification/core-beta-20260930/candidate-cold-recovery-accepted.json",
+  "mixedPerformance": "Failed unchanged 45-minute setup limit at 9,918 events and 3,793,883,136 logical database bytes; no timing metrics.",
+  "codexJourneyEvidence": "docs/verification/core-beta-20260930/installed-codex-journey.json",
+  "sourceRepairVerification": {
+    "desktopLibAllFeatures": {
+      "passed": 461,
+      "failed": 0,
+      "ignored": 10
+    },
+    "focusedStop": {
+      "passed": 9
+    },
+    "strictDesktopClippy": "passed",
+    "formatting": "passed",
+    "frontendAppStartup": {
+      "passed": 28
+    },
+    "typescript": "passed",
+    "installedRepair": "not-run; a fresh exact candidate is required",
+    "earlierNegativeFixtureTimeout": "retained; host sleep overlapped suite but causality unproven",
+    "evidence": "docs/verification/core-beta-20260930/native-stop-qualified-execution.json",
+    "commit": "03c0677",
+    "freshCandidate": "not-started; automatic permission review timed out twice; explicit approval pending"
+  }
 }

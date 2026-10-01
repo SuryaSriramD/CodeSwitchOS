@@ -1,0 +1,47 @@
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_codex_stop_tests.rs:181:
+         let f = Fixture::held(mode);
+         let chat = f.start("Wait");
+         f.until(|| f.root.join("calls").exists().then_some(()));
+-        f.service.stop(StopRequest { project_id: f.project.clone(), conversation_id: chat.id.clone(), turn_id: chat.turns[0].id.clone() }).unwrap();
++        f.service
++            .stop(StopRequest {
++                project_id: f.project.clone(),
++                conversation_id: chat.id.clone(),
++                turn_id: chat.turns[0].id.clone(),
++            })
++            .unwrap();
+         assert_eq!(f.wait(&chat.id).turns[0].phase, Phase::Stopped, "{mode}");
+-        assert!(fs::read_to_string(f.root.join("methods")).unwrap().contains("thread/backgroundTerminals/list\n"));
++        assert!(fs::read_to_string(f.root.join("methods"))
++            .unwrap()
++            .contains("thread/backgroundTerminals/list\n"));
+     }
+ }
+ 
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_provider.rs:620:
+                             }
+                             continue;
+                         }
+-                        if interrupt_requested && v["id"].as_u64() == Some(9) && v.get("error").is_some() {
++                        if interrupt_requested
++                            && v["id"].as_u64() == Some(9)
++                            && v.get("error").is_some()
++                        {
+                             if interrupt_acknowledged || interrupt_rejection.is_some() {
+                                 return Err("Codex repeated its interrupt reply".into());
+                             }
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_provider.rs:628:
+                             // This reply alone grants nothing: keep draining for
+                             // the matching completed turn, command exits and an
+                             // empty cleanup listing. Other RPC errors still fail.
+-                            interrupt_rejection = Some(safe(v.pointer("/error/message").and_then(Value::as_str).unwrap_or("Codex rejected the interrupt request").as_bytes(), MAX_EVENT_TEXT));
++                            interrupt_rejection = Some(safe(
++                                v.pointer("/error/message")
++                                    .and_then(Value::as_str)
++                                    .unwrap_or("Codex rejected the interrupt request")
++                                    .as_bytes(),
++                                MAX_EVENT_TEXT,
++                            ));
+                             continue;
+                         }
+                         if let Some(message) = v.pointer("/error/message").and_then(Value::as_str) {

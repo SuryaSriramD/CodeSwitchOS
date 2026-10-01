@@ -1,0 +1,10 @@
+{
+  "completedMetrics": [],
+  "databaseBytes": 3793883136,
+  "desktopGatesProven": false,
+  "elapsedNs": 2701609982833,
+  "error": "fixture deadline exceeded between synchronous API calls",
+  "phase": "setup",
+  "seededNativeActivityEvents": 9918,
+  "status": "failed"
+}

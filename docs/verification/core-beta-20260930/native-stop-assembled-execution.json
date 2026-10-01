@@ -1,0 +1,16 @@
+[
+  {
+    "name": "native-stop-format-check",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/toolchains/node-v24.18.0-darwin-arm64/bin/node",
+      "scripts/native.mjs",
+      "cargo",
+      "fmt",
+      "--all",
+      "--check"
+    ],
+    "exitCode": 1,
+    "elapsedSeconds": 6.862410708,
+    "completedAt": "2026-10-01T02:52:37.861891+00:00"
+  }
+]

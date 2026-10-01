@@ -1,0 +1,2 @@
+created: /Volumes/HD-B1/HD-Projects/CodeSwitchOS/test-results/mixed-performance-20260930-apfs.sparseimagehdiutil: WARNING: 'hdiutil create -size -volname ...' is deprecated. Please use 'diskutil image create from/blank -size --volumeName ...' instead.
+

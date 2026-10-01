@@ -1,0 +1,7 @@
+{
+  "observedAt": "2026-09-30T19:10:53.260285+00:00",
+  "pid": "72084",
+  "ps": "72084 71705 72084 Ss   /Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python\n",
+  "completedMarker": false,
+  "startedAt": "2026-09-30T19:10:35.964334+00:00"
+}

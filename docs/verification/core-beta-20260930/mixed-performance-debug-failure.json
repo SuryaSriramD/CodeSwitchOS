@@ -1,0 +1,10 @@
+{
+  "completedMetrics": [],
+  "databaseBytes": 0,
+  "desktopGatesProven": false,
+  "elapsedNs": 89020088375,
+  "error": "database dispatch gate path, ownership or physical identity changed",
+  "phase": "setup",
+  "seededNativeActivityEvents": 0,
+  "status": "failed"
+}

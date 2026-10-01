@@ -1,0 +1,10 @@
+{
+  "recordedAt": "2026-10-01T12:51:58.695458+00:00",
+  "sourceCommit": "03c0677",
+  "status": "not-started",
+  "requestedAction": "Build and development-sign the reviewed Stop repair using the existing cache and signer; stage a separate candidate, preserving the normal app and previous artifacts.",
+  "approvalOutcome": "Automatic permission review timed out twice, including one allowed retry. No unsafe-action finding was returned. Explicit user approval requested before another attempt.",
+  "sourceVerification": "461 desktop tests passed, ten ignored; nine focused Stop cases passed; strict desktop Clippy, formatting, TypeScript and 28 App/startup cases passed.",
+  "normalAppReplaced": false,
+  "normalStoreMigrated": false
+}

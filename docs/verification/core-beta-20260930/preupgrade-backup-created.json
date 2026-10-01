@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-09-30T18:09:25.153675+00:00",
+  "method": "Native installed application driven with CUA accessibility controls; receipt fields observed in the completed backup result. Record contains metadata only, not decrypted contents or keys.",
+  "applicationPath": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS.app",
+  "applicationSha256": "b97dbc436d0e63edf98a9edf48d85b5bbdd6113a1afcc154424fc8c750b80259",
+  "entry": "Cold recovery failed as previously recorded. Returning to startup choices and explicitly entering Offline backup/recovery initialized the old application broker.",
+  "backupPath": "/Users/suryasriramduvvuri/Library/Application Support/CodeSwitchOS Backups/preupgrade-20260930-24f11cfe80d0/backup",
+  "creationStatus": "succeeded",
+  "publicationAuthentication": "Successful creation verifies the exact saved package before publication and returning the observed summary. This does not qualify restore/activation/reopen.",
+  "observedReceipt": {
+    "schemaVersion": 3,
+    "encryptedDatabaseBytes": 1654784,
+    "physicalBlobs": 2,
+    "encryptedBlobBytes": 286,
+    "managedWorkingCopyEntries": 0,
+    "managedWorkingCopyBytes": 0,
+    "combinedAgentResults": "not present",
+    "learningEvaluations": "not present",
+    "databaseSha256": "00d75752030316ac04bddd546227fcd1b80c961d0389962f98cbdf662e074c6a",
+    "requestId": "66f89ab6-1667-4a8a-ac8d-d4abf46692f5",
+    "sessionId": "76da05da-2cf2-4fef-a8f8-e21ce0dcf24e",
+    "operation": "backup",
+    "statusRevision": 4
+  },
+  "separateInspection": {
+    "status": "not confirmed",
+    "observation": "Native chooser displayed the correct backup folder. The Open action returned a computer-control timeout; no completed inspection receipt was observed. Subsequent computer-control call explicitly reported the Mac locked. Recover current status before retrying."
+  },
+  "normalStoreMigrated": false,
+  "keyExported": false,
+  "restoreAttempted": false,
+  "candidateInstalledAcceptance": "not started",
+  "priorColdFailure": "docs/verification/core-beta-20260930/installed-recovery-observation.json",
+  "implementationEvidence": [
+    "crates/storage/src/backup.rs:1449",
+    "apps/desktop/src-tauri/src/offline_backup.rs:669"
+  ],
+  "limitations": [
+    "No wrong-password/cancel, restore, activation, reopen or disposable-account acceptance claimed.",
+    "Preserve original package and previous app bundle; never open schema4 data with schema3 binary."
+  ]
+}

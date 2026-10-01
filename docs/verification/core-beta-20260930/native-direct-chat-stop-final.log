@@ -1,0 +1,15 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.40s
+Private runner staged: 7a35721de75c0d34ea9f025a2a657434fdfca59057d0ef6a80f590adb1219b2a
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0509]: cannot move out of type `direct_chat::tests::Fixture`, which implements the `Drop` trait
+  --> apps/desktop/src-tauri/src/direct_chat_codex_stop_tests.rs:20:28
+   |
+20 |             let retained = fixture._temp.keep();
+   |                            ^^^^^^^^^^^^^
+   |                            |
+   |                            cannot move out of here
+   |                            move occurs because `fixture._temp` has type `TempDir`, which does not implement the `Copy` trait
+
+For more information about this error, try `rustc --explain E0509`.
+error: could not compile `codeswitch-desktop` (lib test) due to 1 previous error

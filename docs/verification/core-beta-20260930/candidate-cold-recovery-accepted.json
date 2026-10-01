@@ -1,0 +1,22 @@
+{
+  "recordedAt": "2026-09-30T18:55:10.285128+00:00",
+  "applicationPath": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20260930-1fdef02/candidate/CodeSwitchOS.app",
+  "bundleSha256": "84c4b64ff3db773dcba44102af913a5071e7cafead425fc80a3353c1c40c96f4",
+  "sourceCommit": "1fdef020174bada1085dfa8847a0d934f3509bb7",
+  "launch": [
+    "codeswitch-desktop",
+    "--recovery"
+  ],
+  "method": "CUA native controls on exact staged candidate.",
+  "status": "passed",
+  "observed": [
+    "Cold startup displayed recovery with Choose new private destination and Choose backup package enabled without re-entering maintenance.",
+    "Refresh operation status completed without the previous unavailable-session error.",
+    "Inspect active operation reported: No operation was retained when this session was inspected. No native worker was running at this observation.",
+    "Quit through native Command-Q; owned launch process exited0 before isolated test profile launch."
+  ],
+  "normalStoreOpenedByCandidate": false,
+  "normalStoreMigrated": false,
+  "restoreAttempted": false,
+  "scope": "Cold-recovery broker/session initialization only. Separate pre-upgrade backup creation and inspection were performed in the old installed app; no candidate restore/activation acceptance claimed."
+}

@@ -1,6 +1,6 @@
 # Mixed native project performance fixture
 
-Status: implementation prepared; **not yet compiled or executed**. No performance result or desktop acceptance gate is claimed by this document. The shared native build must finish and its owner must release the build lease before compiling or running this fixture.
+Status: debug fixture compiled and attempted on 30 September. The first external-volume run failed before any activity event because exFAT could not preserve the required private dispatch-lock mode. The failure is retained; the unchanged retry on a disposable ownership-enabled APFS image failed its 45-minute setup limit at 9,918 events, before any timed metric. No performance threshold or desktop acceptance gate is claimed. [Current evidence](core-beta-20260930.md).
 
 `crates/orchestrator/examples/mixed_project_performance.rs` is an opt-in companion to the existing homogeneous simulation benchmark. It does not replace or reinterpret the earlier results in `docs/backend-performance.md`.
 
@@ -44,6 +44,8 @@ Native handoff/checkpoint assembly is deferred to the handoff implementation own
 
 ## Reproduce after the build lease is available
 
+Use a filesystem with actual Unix ownership and permissions for the fixture database. The external source volume is exFAT/noowners and cannot supply the required private lock mode; do not relax the database guard. Use a fresh APFS sparse image with owners enabled when this volume must hold the fixture data. Record the image-backed filesystem in measurement evidence.
+
 Use the existing shared native target cache. First compile only the example; this does not execute its fixture:
 
 ```sh
@@ -54,16 +56,20 @@ CARGO_TARGET_DIR="$HOME/Library/Caches/CodeSwitchOS/cargo-target" \
 
 A debug run is useful for fixture correctness. Retain `debugAssertions: true` in its report; do not compare it to optimized release numbers. For optimized timing, use the same command with `--release` and retain its compiler/build log and `rustc -Vv`, macOS version and hardware details. Do not compile multiple native tasks concurrently.
 
-The fixture must receive an explicit opt-in and a new absolute output directory. Example for an already built debug binary and the external volume:
+The fixture must receive an explicit opt-in and a new absolute output directory. Example for an already built debug binary and a prepared disposable APFS mount:
 
 ```sh
 CODESWITCH_VERIFY_MIXED_PERFORMANCE=1 \
   "$HOME/Library/Caches/CodeSwitchOS/cargo-target/debug/examples/mixed_project_performance" \
-  --output /Volumes/HD-B1/HD-Projects/CodeSwitchOS-performance-NEW-RUN
+  --output /private/tmp/codeswitch-performance-apfs-NEW-MOUNT/run-NEW-RUN
 ```
 
-Replace `NEW-RUN` with a fresh name; it must not exist. The harness refuses to reuse or erase directories. No shell, network, hook, credential helper or model is needed to seed the local Git commits; libgit2 creates them. Reads use the installed native Git engine. Record any `CODESWITCHOS_GIT` override and the observed `git --version` with run evidence.
+Replace `NEW-MOUNT` with the prepared mount and `NEW-RUN` with a fresh name; the output directory must not exist. The harness refuses to reuse or erase directories. No shell, network, hook, credential helper or model is needed to seed the local Git commits; libgit2 creates them. Reads use the installed native Git engine. Record any `CODESWITCHOS_GIT` override and the observed `git --version` with run evidence.
 
 The real activity API retains full original command response projections. Ten thousand durable mutations may produce several GiB of fixture data; retaining those receipts is intentional. The chosen output volume needs **at least 12 GiB available**. The harness checks remaining space every 100 publications and each run boundary, stops below 2 GiB free or at a 10 GiB database/WAL limit, and never deletes a cache, app database or partial result. This limit is not a storage footprint success target. It preserves a diagnosable failure if command receipt growth exceeds the budget. Setup has a 45-minute deadline and the full run a 60-minute deadline, checked between synchronous calls; a single blocking call cannot be preempted.
 
 Retain `provenance.json`, `samples.jsonl`, `report.json` or `failure.json`, compile/run logs, and the fixture directory. Provenance records selected **compile-time source hashes**, executable SHA-256, architecture, OS family and debug/release status. It is deliberately not described as a complete reproducible-build attestation. A threshold miss writes a report and exits nonzero. A correctness, resource or setup failure writes available partial metrics and exits nonzero. Record failed runs as failures; do not delete or substitute their samples.
+
+## 30 September unchanged APFS retry
+
+The debug fixture ran on an ownership-enabled APFS sparse image backed by the external volume after validating private modes and free space. It failed the unchanged 45-minute setup deadline at 9,918 native activity events and 3,793,883,136 bytes across database files. No timed metric completed, so this establishes setup cost, not a project-open, search or Git latency result. No native build/test, other benchmark or provider inference ran concurrently; installed-app recovery and folder-open inspection occurred during setup. The owned image was normally detached and preserved. [Failure receipt](core-beta-20260930/mixed-performance-apfs-failure.json), [execution and cleanup](core-beta-20260930/mixed-performance-apfs-execution.json).
