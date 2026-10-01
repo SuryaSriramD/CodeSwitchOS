@@ -4,6 +4,8 @@ use codeswitch_storage::Store;
 use fs2::FileExt;
 use std::{fs, os::unix::fs::PermissionsExt};
 
+#[path = "direct_chat_codex_stop_tests.rs"]
+mod codex_stop_tests;
 #[path = "direct_chat_provider_acceptance_tests.rs"]
 mod provider_acceptance;
 #[path = "direct_chat_qualification_tests.rs"]
@@ -147,15 +149,20 @@ impl Fixture {
 // Synthetic native protocol, no model/authentication calls. The real process
 // owner, pipes, encrypted store, scheduler and writer leases remain exercised.
 const CODEX: &str = r#"
-import json,sys,os,pathlib,time
+import json,sys,os,pathlib,time,subprocess
+child=None
+delayed_interrupt=None
 if '--version' in sys.argv: print('codex-cli 0.153.4');sys.exit(0)
 if 'login' in sys.argv:
  print('Logged in using ChatGPT' if MODE!='signedout' else 'Not signed in',file=sys.stderr);sys.exit(1 if MODE=='signedout' else 0)
 def send(v): print(json.dumps(v),flush=True)
 def done(status='completed'):
  send({'method':'turn/completed','params':{'threadId':'fixture-session','turn':{'id':'fixture-turn','status':status}}})
+def command_event(method,id,command,**extra):
+ send({'method':method,'params':{'threadId':'fixture-session','turnId':'fixture-turn','item':{'id':id,'type':'commandExecution','command':command,**extra}}})
 def success():
- send({'method':'item/completed','params':{'threadId':'fixture-session','turnId':'fixture-turn','item':{'type':'commandExecution','command':'fixture check','aggregatedOutput':'3 checks passed'}}})
+ command_event('item/started','check-1','fixture check',status='inProgress')
+ command_event('item/completed','check-1','fixture check',status='completed',exitCode=0,aggregatedOutput='3 checks passed')
  send({'method':'item/completed','params':{'threadId':'fixture-session','turnId':'fixture-turn','item':{'type':'fileChange','changes':[{'path':'hello.txt'}]}}})
  send({'method':'item/completed','params':{'threadId':'fixture-session','turnId':'fixture-turn','item':{'type':'agentMessage','text':'Completed the requested change.'}}})
  send({'method':'thread/tokenUsage/updated','params':{'threadId':'fixture-session','turnId':'fixture-turn','tokenUsage':{'last':{'inputTokens':8,'outputTokens':5,'cachedInputTokens':2}}}})
@@ -173,13 +180,17 @@ for line in sys.stdin:
   pathlib.Path('turn-settings.json').write_text(json.dumps(p))
   pathlib.Path('received-prompt.txt').write_text(p['input'][0]['text']);pathlib.Path('calls').open('a').write('x');pathlib.Path('owned-pid').write_text(str(os.getpid()))
   send({'id':mid,'result':{'turn':{'id':'fixture-turn'}}})
-  if MODE=='proposal':
+  if MODE.startswith('stop-command'):
+   child=subprocess.Popen([sys.executable,'-c',"import pathlib,os,time,signal; signal.alarm(15); pathlib.Path('fixture-child-started').write_text(str(os.getpid()));\nwhile not pathlib.Path('fixture-child-release').exists(): time.sleep(.01)\n"],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+   command_event('item/started','owned-command','fixture owned command',status='inProgress',processId='fixture-command-session')
+  elif MODE=='proposal':
    if 'Parent delegate fixture' in p['input'][0]['text']:
     send({'id':'proposal-1','method':'item/tool/call','params':{'tool':'propose_parallel_tasks','callId':'proposal-call','threadId':'fixture-session','turnId':'fixture-turn','arguments':{'_nativeRequestId':'model-cannot-set-this','tasks':[{'id':'code','objective':'Child code task'},{'id':'tests','objective':'Child tests task','dependsOn':['code']}]}}})
   elif MODE in ('boundary','boundary-reject'):
    deadline=time.time()+5
    while not pathlib.Path('release-boundary').exists() and time.time()<deadline:time.sleep(.01)
-   send({'method':'item/completed','params':{'threadId':'fixture-session','turnId':'fixture-turn','item':{'type':'commandExecution','command':'fixture boundary','aggregatedOutput':'completed'}}})
+   command_event('item/started','boundary-1','fixture boundary',status='inProgress')
+   command_event('item/completed','boundary-1','fixture boundary',status='completed',exitCode=0,aggregatedOutput='completed')
   elif MODE=='malformed': print('malformed',flush=True)
   elif MODE in ('context','context-wrong-scope'):
    args={} if MODE=='context' else {'projectId':'other-project'}
@@ -188,13 +199,34 @@ for line in sys.stdin:
    if MODE=='approval': method='item/commandExecution/requestApproval';p={'command':'fixture check','cwd':str(pathlib.Path.cwd()),'itemId':'fixture-item'}
    else:method='item/tool/requestUserInput';p={'itemId':'fixture-item','questions':[{'id':'database','header':'Database','question':'Which database?','isOther':True,'isSecret':False,'options':[{'label':'SQLite','description':'Local database'}]}]}
    p.update(threadId='fixture-session',turnId='fixture-turn');send({'id':'decision-1','method':method,'params':p})
-  elif MODE!='hold':success()
+  elif MODE not in ('hold','hold-ack-late','hold-complete-first','hold-reject-first'):success()
  elif method=='turn/steer':
   pathlib.Path('steer.json').write_text(json.dumps(v))
   if MODE=='boundary-reject':send({'id':mid,'error':{'code':-32600,'message':'Turn already ended'}})
   else:send({'id':mid,'result':{'turnId':p['expectedTurnId']}})
   success()
- elif method=='turn/interrupt':send({'id':mid,'result':{}});done('interrupted')
+ elif method=='turn/interrupt':
+  if MODE in ('hold-complete-first','hold-reject-first'):
+   if MODE=='hold-complete-first':done()
+   send({'id':mid,'error':{'code':-32600,'message':'no active turn to interrupt'}})
+   if MODE=='hold-reject-first':done()
+   continue
+  elif MODE=='hold-ack-late':delayed_interrupt=mid
+  else:send({'id':mid,'result':{}})
+  if MODE!='stop-command-no-terminal':done('interrupted')
+ elif method=='thread/backgroundTerminals/list':
+  data=[]
+  if child is not None and child.poll() is None and MODE!='stop-command-missing':data=[{'itemId':'owned-command','processId':'fixture-command-session','command':'fixture owned command','cwd':str(pathlib.Path.cwd())}]
+  send({'id':mid,'result':{'data':data,'nextCursor':None}})
+  if delayed_interrupt is not None:
+   time.sleep(.25);send({'id':delayed_interrupt,'result':{}});delayed_interrupt=None
+ elif method=='thread/backgroundTerminals/terminate':
+  assert p=={'threadId':'fixture-session','processId':'fixture-command-session'}
+  if MODE=='stop-command-rejected':send({'id':mid,'result':{'terminated':False}})
+  else:
+   child.terminate();code=child.wait(timeout=3)
+   command_event('item/completed','owned-command','fixture owned command',status='failed',exitCode=(-1 if MODE=='stop-command-synthetic' else 128-code if code<0 else code),aggregatedOutput='Fixture child reaped')
+   send({'id':mid,'result':{'terminated':True}})
  elif mid=='proposal-1':
   file=pathlib.Path('proposal-answers.jsonl');file.open('a').write(json.dumps(v)+'\n')
   if len(file.read_text().splitlines())==1:

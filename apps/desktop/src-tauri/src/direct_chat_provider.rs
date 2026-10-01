@@ -20,6 +20,9 @@ use std::{
 };
 use uuid::Uuid;
 
+#[path = "direct_chat_codex_stop.rs"]
+mod codex_stop;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ChatProvider {
@@ -431,6 +434,14 @@ pub(super) fn run_codex_profile(
     let mut error = None;
     let mut stderr = Vec::new();
     let mut interrupt_at = None;
+    let mut interrupt_requested = false;
+    let mut interrupt_acknowledged = false;
+    let mut interrupt_rejection = None;
+    let mut terminal_turn = false;
+    let mut premature_completion = false;
+    let mut commands = codex_stop::Commands::default();
+    let mut cleanup: Option<codex_stop::Cleanup> = None;
+    let mut cleanup_poll = Instant::now();
     let deadline = Instant::now() + tools.timeout;
     let mut protocol_ok = true;
     let mut submitted = false;
@@ -456,12 +467,31 @@ pub(super) fn run_codex_profile(
                 if let (Some(thread), Some(turn)) = (&thread_id, &turn_id) {
                     queue.clear();
                     queue.push_back(frame(json!({"id":9,"method":"turn/interrupt","params":{"threadId":thread,"turnId":turn}}), false, None));
+                    interrupt_requested = true;
                 } else {
                     break;
                 }
             }
-            if interrupt_at.is_some_and(|at| at.elapsed() > Duration::from_millis(750)) {
+            if interrupt_at.is_some_and(|at| at.elapsed() > Duration::from_secs(5)) {
+                error = Some("Codex command cleanup could not be confirmed. The project remains held for recovery.".into());
                 break;
+            }
+            if interrupt_at.is_some() && terminal_turn && queue.is_empty() {
+                let drain = cleanup.get_or_insert_with(Default::default);
+                if drain.confirmed_empty() && !commands.active() {
+                    if !interrupt_requested || interrupt_acknowledged || completed {
+                        break;
+                    }
+                } else if Instant::now() >= cleanup_poll {
+                    if let Some(next) = drain.next(
+                        thread_id
+                            .as_deref()
+                            .ok_or("Cleanup has no native conversation")?,
+                    ) {
+                        queue.push_back(next);
+                        cleanup_poll = Instant::now() + Duration::from_millis(100);
+                    }
+                }
             }
             if !stopped {
                 for (id, reply) in replies()? {
@@ -590,9 +620,35 @@ pub(super) fn run_codex_profile(
                             }
                             continue;
                         }
+                        if interrupt_requested
+                            && v["id"].as_u64() == Some(9)
+                            && v.get("error").is_some()
+                        {
+                            if interrupt_acknowledged || interrupt_rejection.is_some() {
+                                return Err("Codex repeated its interrupt reply".into());
+                            }
+                            // Normal completion can win the race with Stop.
+                            // This reply alone grants nothing: keep draining for
+                            // the matching completed turn, command exits and an
+                            // empty cleanup listing. Other RPC errors still fail.
+                            interrupt_rejection = Some(safe(
+                                v.pointer("/error/message")
+                                    .and_then(Value::as_str)
+                                    .unwrap_or("Codex rejected the interrupt request")
+                                    .as_bytes(),
+                                MAX_EVENT_TEXT,
+                            ));
+                            continue;
+                        }
                         if let Some(message) = v.pointer("/error/message").and_then(Value::as_str) {
                             failure_class = Some(classify_codex_failure(&v["error"]));
                             return Err(safe(message.as_bytes(), MAX_EVENT_TEXT));
+                        }
+                        if let Some(drain) =
+                            cleanup.as_mut().filter(|drain| drain.expects(&v["id"]))
+                        {
+                            drain.response(&v["id"], &v["result"], &commands)?;
+                            continue;
                         }
                         match v.get("id").and_then(Value::as_u64) {
                             Some(1) => {
@@ -689,7 +745,12 @@ pub(super) fn run_codex_profile(
                                 turn_id = Some(id.into());
                                 effect(Effect::Delivered(true))?;
                             }
-                            Some(9) => {}
+                            Some(9) if interrupt_requested => {
+                                if interrupt_acknowledged || interrupt_rejection.is_some() {
+                                    return Err("Codex repeated its interrupt reply".into());
+                                }
+                                interrupt_acknowledged = true;
+                            }
                             _ => {
                                 return Err("Codex returned an unexpected response identity".into())
                             }
@@ -828,6 +889,15 @@ pub(super) fn run_codex_profile(
                             return Err("Provider event belongs to another turn".into());
                         }
                     }
+                    if matches!(method, "item/started" | "item/completed")
+                        && (p["threadId"].as_str() != thread_id.as_deref()
+                            || p["turnId"].as_str() != turn_id.as_deref())
+                    {
+                        return Err(
+                            "Provider item is missing its live conversation or turn identity"
+                                .into(),
+                        );
+                    }
                     match method {
                         "turn/started" => {
                             if let Some(id) = p.pointer("/turn/id").and_then(Value::as_str) {
@@ -887,11 +957,20 @@ pub(super) fn run_codex_profile(
                                         }
                                     }
                                 }
-                                Some("commandExecution") => effect(Effect::CommandCompleted {
-                                    command: item["command"].as_str().unwrap_or("Command").into(),
-                                    output: item["aggregatedOutput"].as_str().unwrap_or("").into(),
-                                    exit_code: item["exitCode"].as_i64(),
-                                })?,
+                                Some("commandExecution") => {
+                                    commands.finish(item)?;
+                                    effect(Effect::CommandCompleted {
+                                        command: item["command"]
+                                            .as_str()
+                                            .unwrap_or("Command")
+                                            .into(),
+                                        output: item["aggregatedOutput"]
+                                            .as_str()
+                                            .unwrap_or("")
+                                            .into(),
+                                        exit_code: item["exitCode"].as_i64(),
+                                    })?;
+                                }
                                 Some("fileChange") => {
                                     let paths = item["changes"]
                                         .as_array()
@@ -915,6 +994,7 @@ pub(super) fn run_codex_profile(
                         }
                         "item/started" => {
                             if p["item"]["type"] == "commandExecution" {
+                                commands.start(&p["item"])?;
                                 effect(Effect::Event(
                                     DemoEventKind::Status,
                                     format!(
@@ -953,9 +1033,13 @@ pub(super) fn run_codex_profile(
                             if p.pointer("/turn/id").and_then(Value::as_str) != turn_id.as_deref() {
                                 return Err("Codex completed an unexpected turn".into());
                             }
+                            terminal_turn = true;
                             match p["turn"]["status"].as_str() {
                                 Some("completed") => completed = true,
-                                Some("interrupted") => stopped = true,
+                                Some("interrupted") => {
+                                    stopped = true;
+                                    interrupt_at.get_or_insert_with(Instant::now);
+                                }
                                 _ => {
                                     failed = true;
                                     failure_class =
@@ -984,7 +1068,15 @@ pub(super) fn run_codex_profile(
                     }
                 }
             }
-            if completed || failed || exited {
+            if (completed || failed) && commands.active() && interrupt_at.is_none() {
+                // Foreground-only policy: a finished model turn must not orphan
+                // a still-running command when its app-server is closed.
+                premature_completion = true;
+                stopped = true;
+                interrupt_at = Some(Instant::now());
+                error = Some("Codex ended its turn with a command still running. Cleanup was requested; review the uncertain outcome before continuing.".into());
+            }
+            if exited || ((completed || failed) && interrupt_at.is_none()) {
                 break;
             }
             std::thread::sleep(Duration::from_millis(5));
@@ -995,11 +1087,11 @@ pub(super) fn run_codex_profile(
         protocol_ok = false;
         error = Some(e);
     }
-    if decoder.finish().is_err() && !stopped {
+    if decoder.finish().is_err() {
         protocol_ok = false;
         error = Some("Provider closed with an incomplete progress frame".into());
     }
-    if submitted && !completed && !failed && !stopped {
+    if submitted && !terminal_turn {
         protocol_ok = false;
     }
     for r in pending.values() {
@@ -1007,8 +1099,21 @@ pub(super) fn run_codex_profile(
     }
     runner.close_stdin();
     let result = runner.stop_with_stream(Duration::from_millis(100), &mut |_| Ok(()));
-    let settled =
-        (protocol_ok || !submitted) && result.is_ok_and(|r| r.stream.is_some_and(|s| s.complete));
+    let stop_confirmed = interrupt_at.is_none()
+        || (!submitted
+            || (terminal_turn
+                && (!interrupt_requested || interrupt_acknowledged || completed)
+                && cleanup
+                    .as_ref()
+                    .is_some_and(codex_stop::Cleanup::confirmed_empty)));
+    let settled = (protocol_ok || !submitted)
+        && commands.settled()
+        && stop_confirmed
+        && !premature_completion
+        && result.is_ok_and(|r| r.stream.is_some_and(|s| s.complete));
+    if !settled && error.is_none() {
+        error = interrupt_rejection.or_else(|| Some("Codex ended, but command completion could not be confirmed. The project remains held for recovery.".into()));
+    }
     if !completed && !stopped && error.is_none() {
         error = Some(format!(
             "Codex ended before completing the response. {}",

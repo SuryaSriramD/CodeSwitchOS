@@ -630,7 +630,11 @@ export function App({ api, initialView = "conversation", startupMode: requestedS
               onClick={() => selectDirectConversation(conversation.id)}>{conversation.title}</button></li>)}
             </ul>{!directCatalog.length && <p className="pn-note">Your chats will appear here.</p>}</section> : undefined}
           />
-          : <p className="sidebar-conversation-note">Opening your projects…</p>}
+          : <p className="sidebar-conversation-note">{startup?.phase === "maintenance"
+            ? "Workspace closed for offline backup and recovery."
+            : startup?.phase === "choice" && automaticStartup === "manual"
+              ? "Workspace closed. Choose how to open it."
+              : startup?.phase === "failed" ? "Workspace unavailable." : "Opening your projects…"}</p>}
         <PanelResizeHandle label="Sidebar width" width={layout.sidebarWidth} min={224} max={400} onResize={width => layout.resize("sidebar", width)} />
       </aside>
       <div className="workspace-shell">

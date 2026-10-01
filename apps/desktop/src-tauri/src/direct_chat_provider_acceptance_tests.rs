@@ -2,6 +2,7 @@
 //! deterministic CLI subprocess; account-backed tests require explicit opt-in.
 use super::*;
 use provider::{ApprovalDecision, RequestReply, RequestState};
+use std::path::Path;
 
 const CHECK_COMMAND: &str = "/usr/bin/python3 -m unittest -v";
 const STOP_COMMAND: &str = "/usr/bin/python3 -u stop_probe.py";
@@ -208,13 +209,47 @@ fn complete_journey(live: bool) {
     assert_eq!(second.native_session.as_ref().unwrap().id, native_id);
     assert_eq!(second.working_copy, working_copy);
     assert_eq!(second.turns[0].events.len(), first_event_count);
-    let independent = std::process::Command::new("/usr/bin/python3")
-        .current_dir(&f.root)
-        .args(["-m", "unittest", "-v"])
-        .output()
-        .unwrap();
-    assert!(independent.status.success());
+    // Independently observe the generated tests through the same bounded child
+    // owner used by other fixture commands. Do not inherit host environment or
+    // an actual provider home into this local Python check.
+    let check_tools = Tools {
+        home: f._temp.path().to_owned(),
+        ..reopened.tools.clone()
+    };
+    let independent = run_child(
+        &check_tools,
+        Path::new("/usr/bin/python3"),
+        &f.root,
+        &["-m".into(), "unittest".into(), "-v".into()],
+        Duration::from_secs(20),
+        256 * 1024,
+        &AtomicBool::new(false),
+        |_| Ok(()),
+    )
+    .unwrap();
+    assert_eq!(independent.code, Some(0));
+    assert!(!independent.uncertain);
     assert!(String::from_utf8_lossy(&independent.stderr).contains("Ran 2 tests"));
+    // The provider wrote its tests too. Check actual function results against
+    // host-authored expectations, including cases absent from the prompts.
+    let oracle = run_child(
+        &check_tools,
+        Path::new("/usr/bin/python3"),
+        &f.root,
+        &[
+            "-c".into(),
+            "import calculator as c; assert c.add(2, 3) == 5; assert c.add(-2, 3) == 1; assert c.subtract(7, 4) == 3; assert c.subtract(-1, 2) == -3; print('Independent calculator expectations passed')".into(),
+        ],
+        Duration::from_secs(20),
+        256 * 1024,
+        &AtomicBool::new(false),
+        |_| Ok(()),
+    )
+    .unwrap();
+    assert_eq!(oracle.code, Some(0));
+    assert!(!oracle.uncertain);
+    assert!(String::from_utf8_lossy(&oracle.stdout)
+        .contains("Independent calculator expectations passed"));
     let activity = reopened
         .backend
         .service
