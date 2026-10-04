@@ -1025,3 +1025,73 @@ fn unrelated_budget_updates_do_not_invalidate_a_frozen_usage_configuration() {
         .unwrap();
     approve_usage(&f, &challenge).unwrap();
 }
+
+#[test]
+fn coding_process_credentials_must_match_qualified_route_and_current_connection() {
+    let mut f = Fixture::new(ChargeExposure::Unknown, ConversationPurpose::DirectedTurn);
+    let account = serde_json::json!({"requiresOpenaiAuth": true, "account": {"type": "chatgpt", "email": "fixture@example.test", "planType": "pro"}});
+    let config = serde_json::json!({"config": {"forced_login_method": "chatgpt", "model_provider": "openai", "model_providers": {}}});
+    let (native_account, route) =
+        codeswitch_providers::connection::ordinary::codex_credential_route(&account, &config)
+            .unwrap();
+    let mut profile = f
+        .service
+        .load_conversation_profile(&f.session, f.request.profile_id)
+        .unwrap();
+    profile.id = Uuid::new_v4();
+    profile.provider_account = native_account;
+    profile.connection.configuration_digest = route;
+    f.request.profile_id = f
+        .service
+        .register_conversation_profile(
+            &f.session,
+            QualifiedConversationProfile::from_native_evidence(profile).unwrap(),
+        )
+        .unwrap();
+    assert!(f
+        .service
+        .verify_conversation_codex_credentials(
+            &f.session,
+            &f.owners(),
+            &f.request,
+            &account,
+            &config
+        )
+        .is_ok());
+    let mut changed = account.clone();
+    changed["account"]["email"] = serde_json::json!("different@example.test");
+    assert!(f
+        .service
+        .verify_conversation_codex_credentials(
+            &f.session,
+            &f.owners(),
+            &f.request,
+            &changed,
+            &config
+        )
+        .is_err());
+    let mut custom = config.clone();
+    custom["config"]["model_providers"] =
+        serde_json::json!({"openai": {"env_key": "OPENAI_API_KEY"}});
+    assert!(f
+        .service
+        .verify_conversation_codex_credentials(
+            &f.session,
+            &f.owners(),
+            &f.request,
+            &account,
+            &custom
+        )
+        .is_err());
+    f.disconnect();
+    assert!(f
+        .service
+        .verify_conversation_codex_credentials(
+            &f.session,
+            &f.owners(),
+            &f.request,
+            &account,
+            &config
+        )
+        .is_err());
+}

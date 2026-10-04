@@ -1,0 +1,12 @@
+(version 1)
+; SYNTHETIC FEASIBILITY ONLY. Not a production/authenticated runtime profile.
+; The harness replaces quoted markers only with escaped canonical owned paths.
+(allow default)
+(deny network*)
+(deny process-fork)
+(deny process-exec)
+(allow process-exec (literal "@@EXECUTABLE@@"))
+(deny file-read* (subpath "@@REAL_USER_HOME@@"))
+(deny file-write* (subpath "@@REAL_USER_HOME@@"))
+(deny mach-lookup (global-name "com.apple.securityd"))
+(deny mach-lookup (global-name "com.apple.securityd.xpc"))

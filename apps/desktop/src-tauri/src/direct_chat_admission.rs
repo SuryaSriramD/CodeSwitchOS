@@ -14,6 +14,16 @@ use std::io;
 
 pub(super) trait TransportAdmission {
     fn preflight(&mut self, spec: &CommandSpec) -> Result<()>;
+    fn requires_codex_credential_report(&self) -> bool {
+        false
+    }
+    fn verify_codex_credentials(
+        &mut self,
+        _: &serde_json::Value,
+        _: &serde_json::Value,
+    ) -> Result<()> {
+        Err("This transport has no qualified native credential route".into())
+    }
     fn take_admitted(&mut self) -> Option<codeswitch_orchestrator::admission::AdmittedAttempt> {
         None
     }
@@ -51,6 +61,7 @@ pub(super) struct NativeAdmission<'a> {
     usage_request: Option<provider::PendingRequest>,
     usage_declined: bool,
     enrollment: Option<ConversationEnrollment>,
+    credentials_verified: bool,
     permit: Option<DispatchPermit>,
     admitted: Option<codeswitch_orchestrator::admission::AdmittedAttempt>,
 }
@@ -96,6 +107,7 @@ impl<'a> NativeAdmission<'a> {
             usage_request: None,
             usage_declined: false,
             enrollment: None,
+            credentials_verified: false,
             permit: None,
             admitted: None,
         })
@@ -137,6 +149,27 @@ pub(super) fn launch_digest(spec: &CommandSpec) -> Result<String> {
     ))
 }
 impl TransportAdmission for NativeAdmission<'_> {
+    fn requires_codex_credential_report(&self) -> bool {
+        self.provider == ProviderKind::Codex
+    }
+    fn verify_codex_credentials(
+        &mut self,
+        account: &serde_json::Value,
+        configuration: &serde_json::Value,
+    ) -> Result<()> {
+        self.service
+            .verify_conversation_codex_credentials(
+                self.session,
+                &self.owners,
+                &self.request,
+                account,
+                configuration,
+            )
+            .map_err(|error| error.to_string())?;
+        self.credentials_verified = true;
+        Ok(())
+    }
+
     fn take_admitted(&mut self) -> Option<codeswitch_orchestrator::admission::AdmittedAttempt> {
         self.admitted.take()
     }
@@ -300,6 +333,11 @@ impl TransportAdmission for NativeAdmission<'_> {
         }
         if self.usage_declined {
             return Err("Usage approval was declined. No inference input was sent.".into());
+        }
+        if delivery && self.provider == ProviderKind::Codex && !self.credentials_verified {
+            return Err(
+                "The coding process has not verified its effective credential route".into(),
+            );
         }
         if self.original_frame.is_none() && delivery {
             if let Some((frozen_account, frozen_frame)) = &self.frozen_input {

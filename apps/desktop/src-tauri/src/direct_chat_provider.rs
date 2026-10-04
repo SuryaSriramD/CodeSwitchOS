@@ -310,6 +310,32 @@ fn frame(v: Value, delivery: bool, request: Option<String>) -> Frame {
         context_manifest: None,
     }
 }
+fn codex_thread_frame(
+    root: &Path,
+    native: Option<&NativeSession>,
+    settings: &super::models::ModelSettings,
+    profile: &ExecutionProfile,
+) -> Frame {
+    let mut params = json!({"cwd":root,"modelProvider":"openai","approvalPolicy":"on-request","approvalsReviewer":"user","sandbox":"workspace-write","config":{"sandbox_workspace_write.network_access":false}});
+    profile.codex_thread(&mut params);
+    if let Some(model) = &settings.model {
+        params["model"] = json!(model);
+    }
+    if let Some(effort) = &settings.effort {
+        params["config"]["model_reasoning_effort"] = json!(effort);
+    }
+    if let Some(n) = native {
+        params["threadId"] = json!(n.id);
+    } else {
+        params["dynamicTools"] = profile.dynamic_tools();
+    }
+    frame(
+        json!({"id":3,"method":if native.is_some(){"thread/resume"}else{"thread/start"},"params":params}),
+        false,
+        None,
+    )
+}
+
 struct NativeRequest {
     wire_id: Value,
     app_id: String,
@@ -452,6 +478,8 @@ pub(super) fn run_codex_profile(
     let mut thread_id: Option<String> = None;
     let mut turn_id: Option<String> = None;
     let mut account = String::new();
+    let mut credential_account: Option<Value> = None;
+    let mut credential_configuration: Option<Value> = None;
     let mut completed = false;
     let mut stopped = false;
     let mut failed = false;
@@ -722,20 +750,39 @@ pub(super) fn run_codex_profile(
                                 if let Some(n) = native {
                                     n.validate(ChatProvider::Codex, root, &account)?;
                                 }
-                                let mut params = json!({"cwd":root,"modelProvider":"openai","approvalPolicy":"on-request","approvalsReviewer":"user","sandbox":"workspace-write","config":{"sandbox_workspace_write.network_access":false}});
-                                profile.codex_thread(&mut params);
-                                if let Some(model) = &settings.model {
-                                    params["model"] = json!(model);
-                                }
-                                if let Some(effort) = &settings.effort {
-                                    params["config"]["model_reasoning_effort"] = json!(effort);
-                                }
-                                if let Some(n) = native {
-                                    params["threadId"] = json!(n.id);
+                                if admission.requires_codex_credential_report() {
+                                    credential_account = Some(v["result"].clone());
+                                    queue.push_back(frame(json!({"id":5,"method":"config/read","params":{"includeLayers":false,"cwd":root}}), false, None));
                                 } else {
-                                    params["dynamicTools"] = profile.dynamic_tools();
+                                    queue.push_back(codex_thread_frame(
+                                        root, native, settings, &profile,
+                                    ));
                                 }
-                                queue.push_back(frame(json!({"id":3,"method":if native.is_some(){"thread/resume"}else{"thread/start"},"params":params}), false, None));
+                            }
+                            Some(5)
+                                if credential_account.is_some()
+                                    && credential_configuration.is_none() =>
+                            {
+                                credential_configuration = Some(v["result"].clone());
+                                queue.push_back(frame(json!({"id":6,"method":"account/read","params":{"refreshToken":false}}), false, None));
+                            }
+                            Some(6)
+                                if credential_account.is_some()
+                                    && credential_configuration.is_some() =>
+                            {
+                                let initial = credential_account
+                                    .take()
+                                    .ok_or("Codex credential account was lost")?;
+                                let configuration = credential_configuration
+                                    .take()
+                                    .ok_or("Codex credential configuration was lost")?;
+                                if initial != v["result"] {
+                                    return Err("Codex account changed during effective credential inspection".into());
+                                }
+                                admission.verify_codex_credentials(&initial, &configuration)?;
+                                queue.push_back(codex_thread_frame(
+                                    root, native, settings, &profile,
+                                ));
                             }
                             Some(3) => {
                                 let id = v
@@ -1104,7 +1151,7 @@ pub(super) fn run_codex_profile(
                                     .into(),
                             );
                         }
-                        "account/updated" if thread_id.is_some() => {
+                        "account/updated" if !account.is_empty() => {
                             return Err("The provider account changed during this response".into())
                         }
                         _ => {}

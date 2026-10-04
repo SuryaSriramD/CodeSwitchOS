@@ -302,6 +302,36 @@ impl CoordinatorService {
         Ok((project, subject, run.working_copy))
     }
 
+    /// Compare the coding process's own effective credential report with the
+    /// qualified profile. Raw account/config bodies are never persisted here.
+    pub fn verify_conversation_codex_credentials(
+        &self,
+        session: &CoreSession,
+        owners: &ConversationOwners<'_>,
+        request: &ConversationSubmission,
+        account: &serde_json::Value,
+        configuration: &serde_json::Value,
+    ) -> Result<()> {
+        let _gate = self.store.dispatch_guard().map_err(persistence)?;
+        self.conversation_owner(session, owners, request)?;
+        let profile = self.load_conversation_profile(session, request.profile_id)?;
+        let (native_account, credential_digest) =
+            codeswitch_providers::connection::ordinary::codex_credential_route(
+                account,
+                configuration,
+            )
+            .map_err(persistence)?;
+        if profile.connection.provider != ProviderKind::Codex
+            || profile.provider_account != native_account
+            || profile.connection.configuration_digest != credential_digest
+        {
+            return Err(denied(
+                "The coding process credential route differs from its qualified profile",
+            ));
+        }
+        Ok(())
+    }
+
     /// Creates a single-use permit for the exact actual provider frame. This
     /// shares the ordinary admission ledger, acknowledgments and account budgets.
     pub fn admit_conversation(
