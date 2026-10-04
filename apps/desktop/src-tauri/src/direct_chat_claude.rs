@@ -50,6 +50,104 @@ struct ClaudeRequest {
 fn permission_response(request_id: &str, response: Value) -> Value {
     json!({"type":"control_response","response":{"subtype":"success","request_id":request_id,"response":response}})
 }
+/// With --replay-user-messages, Claude 2.1.283 also echoes successful host
+/// control responses. Only a response fully written by this transport may be
+/// recognized as a replay; an echo never grants permission or confirms an effect.
+#[derive(Default)]
+struct ClaudeControlReplies {
+    initialize_written: bool,
+    initialize_received: bool,
+    interrupt_written: bool,
+    interrupt_received: bool,
+    sent_responses: BTreeMap<String, String>,
+}
+#[derive(Debug, PartialEq)]
+enum ClaudeControlReply {
+    Initialized,
+    Interrupted,
+    Replayed,
+}
+impl ClaudeControlReplies {
+    fn written(&mut self, bytes: &[u8], init_id: &str, interrupt_id: &str) -> Result<()> {
+        let value: Value =
+            serde_json::from_slice(bytes).map_err(|_| "Invalid retained Claude host frame")?;
+        match value["type"].as_str() {
+            Some("control_request") if value["request_id"] == init_id => {
+                self.initialize_written = true;
+            }
+            Some("control_request") if value["request_id"] == interrupt_id => {
+                self.interrupt_written = true;
+            }
+            Some("control_response") => {
+                let response = &value["response"];
+                let id = response["request_id"]
+                    .as_str()
+                    .ok_or("Invalid retained Claude response identity")?;
+                if id == init_id || id == interrupt_id {
+                    return Err("Claude reused a host control request identity".into());
+                }
+                let digest = account_hash(response);
+                if let Some(prior) = self.sent_responses.get(id) {
+                    if prior != &digest {
+                        return Err(
+                            "Claude host response identity was reused with different content"
+                                .into(),
+                        );
+                    }
+                } else {
+                    if self.sent_responses.len() >= 512 {
+                        return Err(
+                            "Claude exceeded this turn's retained control response limit".into(),
+                        );
+                    }
+                    self.sent_responses.insert(id.into(), digest);
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+    fn receive(
+        &mut self,
+        response: &Value,
+        init_id: &str,
+        interrupt_id: &str,
+    ) -> Result<ClaudeControlReply> {
+        let id = response["request_id"]
+            .as_str()
+            .ok_or("Claude control response has no request identity")?;
+        if id == init_id {
+            if !self.initialize_written
+                || self.initialize_received
+                || response["subtype"] != "success"
+            {
+                return Err("Claude initialization was rejected, premature, or repeated".into());
+            }
+            self.initialize_received = true;
+            return Ok(ClaudeControlReply::Initialized);
+        }
+        if id == interrupt_id {
+            if !self.interrupt_written
+                || self.interrupt_received
+                || response["subtype"] != "success"
+            {
+                return Err(
+                    "Claude interruption response was rejected, premature, or repeated".into(),
+                );
+            }
+            self.interrupt_received = true;
+            return Ok(ClaudeControlReply::Interrupted);
+        }
+        match self.sent_responses.get(id) {
+            Some(digest) if digest == &account_hash(response) => Ok(ClaudeControlReply::Replayed),
+            Some(_) => Err("Claude replayed changed host response content".into()),
+            None => Err(
+                "Claude replied to an unknown host request (no fully written matching response)"
+                    .into(),
+            ),
+        }
+    }
+}
 fn questions(input: &Value) -> Result<Vec<InputQuestion>> {
     let raw = input["questions"]
         .as_array()
@@ -384,6 +482,7 @@ pub(crate) fn run_claude_profile(
         false,
         None,
     )]);
+    let mut control_replies = ClaudeControlReplies::default();
     let mut decoder = JsonLineDecoder::default();
     let mut mcp = ClaudeMcp {
         profile: profile.clone(),
@@ -501,6 +600,7 @@ pub(crate) fn run_claude_profile(
                 }
                 if next.offset == next.bytes.len() {
                     let sent = queue.pop_front().expect("queued frame");
+                    control_replies.written(&sent.bytes, &init_id, &interrupt_id)?;
                     if sent.delivery {
                         effect(Effect::Delivered(false))?;
                     }
@@ -528,6 +628,7 @@ pub(crate) fn run_claude_profile(
                 {
                     let value: Value = serde_json::from_slice(&bytes)
                         .map_err(|_| "Claude returned malformed progress")?;
+
                     if value
                         .get("session_id")
                         .and_then(Value::as_str)
@@ -537,17 +638,16 @@ pub(crate) fn run_claude_profile(
                     }
                     match value["type"].as_str() {
                         Some("control_response") => {
-                            let response = &value["response"];
-                            if response["request_id"] == init_id {
-                                if initialized || response["subtype"] != "success" {
-                                    return Err(
-                                        "Claude initialization was rejected or repeated".into()
-                                    );
+                            match control_replies.receive(
+                                &value["response"],
+                                &init_id,
+                                &interrupt_id,
+                            )? {
+                                ClaudeControlReply::Initialized => {
+                                    initialized = true;
+                                    queue.push_back(frame(json!({"type":"user","session_id":id,"uuid":input_id,"message":{"role":"user","content":prompt}}),true,None));
                                 }
-                                initialized = true;
-                                queue.push_back(frame(json!({"type":"user","session_id":id,"uuid":input_id,"message":{"role":"user","content":prompt}}),true,None));
-                            } else if response["request_id"] != interrupt_id {
-                                return Err("Claude replied to an unknown host request".into());
+                                ClaudeControlReply::Interrupted | ClaudeControlReply::Replayed => {}
                             }
                         }
                         Some("system") if value["subtype"] == "init" => {
@@ -990,6 +1090,81 @@ mod tests {
         }
     }
     #[test]
+    fn control_replay_requires_exact_fully_written_response_and_never_grants_again() {
+        let mut replies = ClaudeControlReplies::default();
+        let allow = permission_response(
+            "tool-1",
+            json!({"behavior":"allow","updatedInput":{"command":"fixture"}}),
+        );
+        assert!(replies
+            .receive(&allow["response"], "initialize", "interrupt")
+            .is_err());
+        let sent = frame(allow.clone(), false, None);
+        replies
+            .written(&sent.bytes, "initialize", "interrupt")
+            .unwrap();
+        for _ in 0..2 {
+            assert_eq!(
+                replies
+                    .receive(&allow["response"], "initialize", "interrupt")
+                    .unwrap(),
+                ClaudeControlReply::Replayed
+            );
+        }
+        let mut changed = allow["response"].clone();
+        changed["response"]["behavior"] = json!("deny");
+        assert!(replies
+            .receive(&changed, "initialize", "interrupt")
+            .unwrap_err()
+            .contains("changed"));
+        changed["request_id"] = json!("unrelated");
+        assert!(replies
+            .receive(&changed, "initialize", "interrupt")
+            .unwrap_err()
+            .contains("unknown"));
+        changed["request_id"] = Value::Null;
+        assert!(replies
+            .receive(&changed, "initialize", "interrupt")
+            .is_err());
+    }
+    #[test]
+    fn initialization_and_interrupt_responses_require_sent_requests_and_single_success() {
+        let mut replies = ClaudeControlReplies::default();
+        for (id, subtype, expected) in [
+            ("initialize", "initialize", ClaudeControlReply::Initialized),
+            ("interrupt", "interrupt", ClaudeControlReply::Interrupted),
+        ] {
+            let response = json!({"subtype":"success","request_id":id});
+            assert!(replies
+                .receive(&response, "initialize", "interrupt")
+                .is_err());
+            let sent = frame(
+                json!({"type":"control_request","request_id":id,"request":{"subtype":subtype}}),
+                false,
+                None,
+            );
+            replies
+                .written(&sent.bytes, "initialize", "interrupt")
+                .unwrap();
+            assert!(replies
+                .receive(
+                    &json!({"subtype":"error","request_id":id}),
+                    "initialize",
+                    "interrupt"
+                )
+                .is_err());
+            assert_eq!(
+                replies
+                    .receive(&response, "initialize", "interrupt")
+                    .unwrap(),
+                expected
+            );
+            assert!(replies
+                .receive(&response, "initialize", "interrupt")
+                .is_err());
+        }
+    }
+    #[test]
     fn selected_settings_reach_claude_launch_and_resume_without_fabricated_observation() {
         let f = Fixture::new("simple");
         let settings = super::super::super::models::ModelSettings {
@@ -1043,7 +1218,8 @@ init=json.loads(sys.stdin.readline());assert init['request']['subtype']=='initia
 def mcp(rpc_id,method,params):
  wire='mcp-'+str(rpc_id)
  send({'type':'control_request','request_id':wire,'request':{'subtype':'mcp_message','server_name':'codeswitchos','message':{'jsonrpc':'2.0','id':rpc_id,'method':method,'params':params}}})
- reply=json.loads(sys.stdin.readline())['response'];assert reply['request_id']==wire
+ reply_frame=json.loads(sys.stdin.readline());reply=reply_frame['response'];assert reply['request_id']==wire
+ send(reply_frame)
  return reply['response']['mcp_response']
 if MODE=='mcp':
  assert mcp(1,'initialize',{'protocolVersion':'2025-06-18'})['result']['serverInfo']['name']=='codeswitchos'
@@ -1074,12 +1250,14 @@ if MODE in ['approve','decline','cancel','stop']:
   send({'type':'control_response','response':{'subtype':'success','request_id':request['request_id'],'response':{}}});sys.exit(0)
  else:
   reply=json.loads(sys.stdin.readline());assert reply['response']['request_id']=='permission-command';decision=reply['response']['response'];assert decision['behavior']==('allow' if MODE=='approve' else 'deny')
+  send(reply)
   if decision['behavior']=='allow':assert decision['updatedInput']==tool;subprocess.run(tool['command'],shell=True,check=True)
   send({'type':'user','session_id':sid,'message':{'content':[{'type':'tool_result','tool_use_id':'tool-command','content':'done'}]}})
 if MODE=='approve':
  question={'questions':[{'question':'Which mode?','header':'Mode','options':[{'label':'Fast','description':'Quick'}],'multiSelect':False}]}
  send({'type':'control_request','request_id':'permission-question','request':{'subtype':'can_use_tool','tool_name':'AskUserQuestion','input':question,'tool_use_id':'tool-question'}})
- reply=json.loads(sys.stdin.readline())['response'];assert reply['request_id']=='permission-question';assert reply['response']['updatedInput']['questions']==question['questions'];assert reply['response']['updatedInput']['answers']=={'Which mode?':'Fast'}
+ reply_frame=json.loads(sys.stdin.readline());reply=reply_frame['response'];assert reply['request_id']=='permission-question';assert reply['response']['updatedInput']['questions']==question['questions'];assert reply['response']['updatedInput']['answers']=={'Which mode?':'Fast'}
+ send(reply_frame)
  pathlib.Path('edited.txt').write_text('changed')
  send({'type':'assistant','session_id':sid,'message':{'id':'message-edit','content':[{'type':'tool_use','id':'tool-edit','name':'Write','input':{'file_path':str(pathlib.Path('edited.txt').absolute()),'content':'changed'}}]}})
  send({'type':'user','session_id':sid,'message':{'content':[{'type':'tool_result','tool_use_id':'tool-edit','content':'saved'}]}})
