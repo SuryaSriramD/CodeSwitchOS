@@ -1,4 +1,6 @@
 export * from "./source-control";
+export * from "./chat-archive";
+import type { ChatArchiveApi } from "./chat-archive";
 import type { SourceControlApi } from "./source-control";
 export * from "./offline-backup";
 import type { OfflineBackupApi } from "./offline-backup";
@@ -789,7 +791,7 @@ export interface ApprovalHistoryPage {
 }
 
 /** No execution fallback: a native command failure must remain visible. */
-export interface CoordinatorApi extends SourceControlApi, Partial<OfflineBackupApi>, WorkerInputApi, ProjectConversationsApi, SupervisorDispatchApi, IntegrationCandidatesApi, DependencyInputsApi, NativeExperimentApi, ProjectHistoryApi, ProjectHistorySaveApi, SkillsHubApi {
+export interface CoordinatorApi extends ChatArchiveApi, SourceControlApi, Partial<OfflineBackupApi>, WorkerInputApi, ProjectConversationsApi, SupervisorDispatchApi, IntegrationCandidatesApi, DependencyInputsApi, NativeExperimentApi, ProjectHistoryApi, ProjectHistorySaveApi, SkillsHubApi {
   getProjectCheckCatalog(request: ProjectCheckCatalogRequest): Promise<ProjectCheckCatalogView>;
   changeProjectCheckCatalog(request: ProjectCheckMutationRequest): Promise<ProjectCheckReceipt>;
   getProjectCheckReceipt(request: ProjectCheckReceiptRequest): Promise<ProjectCheckReceipt | null>;

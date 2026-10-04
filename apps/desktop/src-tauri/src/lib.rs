@@ -1351,6 +1351,8 @@ pub fn run() {
             direct_chat::set_direct_chat_failover_policy,
             direct_chat::get_direct_chat_skills,
             direct_chat_archive::read_direct_chat_archive_page,
+            direct_chat_archive::search_chat_evidence,
+            direct_chat_archive::read_chat_evidence_event,
             direct_chat_archive::read_direct_chat_archive_raw,
             direct_chat_archive::get_direct_chat_archive_backfill,
             direct_chat_archive::advance_direct_chat_archive_backfill,

@@ -162,6 +162,7 @@ export function createDemoApi(): CoordinatorApi {
     ...createOfflineBackupApi(async () => { throw new Error("Offline backup and recovery require the native application and an existing application key."); }),
     ...createNativeExperimentApi(null),
     ...createProjectHistoryApi(null),
+    ...createChatArchiveApi(null),
     ...createSkillsHubApi(null),
     ...createDependencyInputsApi(null),
     ...createIntegrationCandidatesApi(null),
@@ -664,3 +665,4 @@ export function createDemoApi(): CoordinatorApi {
   };
 }
 import { createProjectHistoryApi } from "./project-history-api";
+import { createChatArchiveApi } from "./chat-archive-api";
