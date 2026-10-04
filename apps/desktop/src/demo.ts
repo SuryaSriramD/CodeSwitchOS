@@ -312,6 +312,9 @@ export function createDemoApi(): CoordinatorApi {
     async retryStartup() {
       return { phase: "ready", attempt: 0, error: null };
     },
+    async cancelStartup() {
+      throw new Error("Startup cancellation requires the native desktop app.");
+    },
     async getSupervisorInstructions() {
       throw new Error("Supervisor history is unavailable in browser preview.");
     },

@@ -7,6 +7,7 @@ let mutation: symbol | null = null;
 let statusRead: symbol | null = null;
 let startupRead: symbol | null = null;
 let stopWait: symbol | null = null;
+let startupStopWait: symbol | null = null;
 function changed() {
     version++;
     for (const listener of listeners)
@@ -185,6 +186,29 @@ export class OfflineBackupOwner {
         finally {
             if (mutation === token)
                 mutation = null;
+            changed();
+        }
+    }
+    get canCancelStartup() {
+        return this.api.transport === "native" && !startupStopWait && this.startup?.phase === "starting"
+            && this.startup.progress?.canCancel === true && !this.startup.progress.cancellationRequested;
+    }
+    async cancelStartup() {
+        if (!this.canCancelStartup) return false;
+        const token = Symbol(), attempt = this.startup!.attempt, attemptId = this.startup!.progress!.attemptId;
+        startupStopWait = token; this.error = null; changed();
+        try {
+            const next = validateOfflineStartup(await this.api.cancelStartup({ attempt, attemptId }));
+            if (next.attempt !== attempt || next.phase !== "starting" || next.progress?.attemptId !== attemptId || !next.progress.cancellationRequested) throw new Error();
+            if (this.startup?.attempt !== attempt || this.startup.phase !== "starting") return false;
+            return this.adoptStartup(next);
+        } catch {
+            if (this.startup?.attempt === attempt && this.startup.phase === "starting") {
+                this.error = "Startup cancellation was not confirmed. Refresh status to inspect the original attempt.";
+            }
+            return false;
+        } finally {
+            if (startupStopWait === token) startupStopWait = null;
             changed();
         }
     }

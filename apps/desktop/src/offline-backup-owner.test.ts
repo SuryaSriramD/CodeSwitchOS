@@ -4,6 +4,34 @@ import { OfflineBackupOwner, offlineMutationBusy } from "./offline-backup-owner"
 import { choice, completed, deferred, fixture, id, maintenance, request, running, session } from "./offline-backup-test-fixtures";
 async function ready() { const f = fixture(), owner = new OfflineBackupOwner(f.api); owner.adoptStartup(maintenance()); await owner.refresh(); return { ...f, owner }; }
 describe("offline backup owner", () => {
+    it("keeps a startup cancellation tied to its original attempt while status advances", async () => {
+        const f = fixture(), owner = new OfflineBackupOwner(f.api), pending = deferred<StartupStatus>();
+        const starting: StartupStatus = { phase: "starting", attempt: 1, error: null, progress: {
+            attemptId: id(200), stage: "backingUp", canCancel: true, cancellationRequested: false, recoveryPackage: null,
+        } };
+        owner.adoptStartup(starting);
+        f.api.cancelStartup = vi.fn(() => pending.promise);
+        const stopping = owner.cancelStartup();
+        expect(f.api.cancelStartup).toHaveBeenCalledWith({ attempt: 1, attemptId: id(200) });
+        expect(owner.canCancelStartup).toBe(false);
+        expect(await owner.cancelStartup()).toBe(false);
+        const ready: StartupStatus = { phase: "ready", attempt: 1, error: null };
+        owner.adoptStartup(ready);
+        pending.resolve({ ...starting, progress: { ...starting.progress!, cancellationRequested: true } });
+        expect(await stopping).toBe(false);
+        expect(owner.startup).toEqual(ready);
+        expect(owner.error).toBeNull();
+    });
+    it("shows native migration progress and rejects cancellation after its boundary", async () => {
+        const f = fixture(), owner = new OfflineBackupOwner(f.api);
+        f.api.cancelStartup = vi.fn();
+        owner.adoptStartup({ phase: "starting", attempt: 2, error: null, progress: {
+            attemptId: id(201), stage: "migrating", canCancel: false, cancellationRequested: false, recoveryPackage: null,
+        } });
+        expect(await owner.cancelStartup()).toBe(false);
+        expect(f.api.cancelStartup).not.toHaveBeenCalled();
+        expect(() => owner.adoptStartup({ ...owner.startup, progress: { ...owner.startup!.progress, canCancel: true } })).toThrow();
+    });
     it("requires explicit cold entry and does not open workspace or start an operation", async () => {
         const f = fixture(), owner = new OfflineBackupOwner(f.api);
         owner.adoptStartup(choice());

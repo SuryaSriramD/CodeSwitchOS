@@ -508,6 +508,13 @@ export interface StartupStatus {
   maintenanceBusy?: boolean;
   attempt: number;
   error: string | null;
+  progress?: {
+    attemptId: string;
+    stage: "unlocking" | "inspecting" | "backingUp" | "verifyingBackup" | "openingStore" | "migrating" | "recovering";
+    canCancel: boolean;
+    cancellationRequested: boolean;
+    recoveryPackage: string | null;
+  } | null;
 }
 
 export type RecoveryIssueCode =
@@ -808,6 +815,7 @@ export interface CoordinatorApi extends SourceControlApi, Partial<OfflineBackupA
   getStartupStatus(): Promise<StartupStatus>;
   getSnapshot(): Promise<AppSnapshot>;
   retryStartup(): Promise<StartupStatus>;
+  cancelStartup(request: { attempt: number; attemptId: string }): Promise<StartupStatus>;
   getRecoveryStatus(): Promise<RecoveryStatus>;
   getWorkspacePreparations(): Promise<WorkspaceExecutorView[]>;
   prepareAssignmentWorkspace(request: PrepareAssignmentWorkspaceRequest): Promise<WorkspaceExecutorView>;

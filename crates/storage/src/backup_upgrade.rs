@@ -13,6 +13,15 @@ pub struct UpgradeBackup {
     pub summary: BackupSummary,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UpgradeStage {
+    Inspecting,
+    BackingUp,
+    VerifyingBackup,
+    OpeningStore,
+    Migrating,
+}
+
 /// Opens an application store without silently migrating existing data. The
 /// caller retains its base/selected-store locks for the resulting Store's life.
 /// A new startup attempt has a new request ID; failed packages are never reused,
@@ -25,11 +34,35 @@ pub fn open_with_upgrade_backup(
     request_id: Uuid,
     options: BackupOptions,
 ) -> BackupResult<(Store, Option<UpgradeBackup>)> {
+    open_with_upgrade_backup_observed(
+        root_path,
+        backup_parent,
+        key,
+        application_lock,
+        request_id,
+        options,
+        |_| Ok(()),
+    )
+}
+
+/// The observer runs before each named step. OpeningStore and Migrating are
+/// the final cancellation boundary; returning an error prevents Store::open.
+/// It must not access the database or release the original application lock.
+pub fn open_with_upgrade_backup_observed(
+    root_path: impl AsRef<Path>,
+    backup_parent: impl AsRef<Path>,
+    key: &[u8; 32],
+    application_lock: &File,
+    request_id: Uuid,
+    options: BackupOptions,
+    mut observe: impl FnMut(UpgradeStage) -> BackupResult<()>,
+) -> BackupResult<(Store, Option<UpgradeBackup>)> {
     if request_id.is_nil() {
         return Err(BackupError::InvalidPackage);
     }
     let budget = Budget::new(options)?;
     budget.check()?;
+    observe(UpgradeStage::Inspecting)?;
     let root = Directory::open(root_path.as_ref())?;
     let lock = application_lock.try_clone()?;
     let lock_id = identity(&regular(&lock)?);
@@ -52,11 +85,14 @@ pub fn open_with_upgrade_backup(
     let target_schema = crate::SCHEMA_VERSION as u64;
     if schema.is_none() || schema == Some(target_schema) {
         root.verify()?;
+        budget.check()?;
+        observe(UpgradeStage::OpeningStore)?;
         let store = Store::open(&database, key)?;
         return Ok((store, None));
     }
     // OfflineBackupSource verifies database integrity, ciphertext, original
     // directory identities and coverage of every supported managed-copy root.
+    observe(UpgradeStage::BackingUp)?;
     let mut source = OfflineBackupSource::from_locked(root, lock, lock_id, key, budget.clone())?;
     let requested_parent = backup_parent.as_ref();
     let parent_leaf = requested_parent
@@ -93,6 +129,7 @@ pub fn open_with_upgrade_backup(
     ));
     let summary = source.write_package(request_id, &package)?;
     parent.verify()?;
+    observe(UpgradeStage::VerifyingBackup)?;
     let independently_opened = Package::open(&package, key, &budget)?;
     independently_opened.verify(key, &budget)?;
     if BackupSummary::from(&independently_opened.manifest) != summary
@@ -105,6 +142,7 @@ pub fn open_with_upgrade_backup(
     budget.check()?;
     // Source locks and authenticated package remain held while the migration
     // transaction runs. A migration failure keeps the package for recovery.
+    observe(UpgradeStage::Migrating)?;
     let store = Store::open(&database, key)?;
     store.integrity_check()?;
     source.verify()?;

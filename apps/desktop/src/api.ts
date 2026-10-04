@@ -112,6 +112,7 @@ export function createCoordinatorApi(): CoordinatorApi {
     getStartupStatus: () => invoke<StartupStatus>("get_startup_status"),
     getSnapshot: () => invoke<AppSnapshot>("get_snapshot"),
     retryStartup: () => invoke<StartupStatus>("retry_startup"),
+    cancelStartup: (request) => invoke<StartupStatus>("cancel_startup", request),
     getWorkerLaunches: () => invoke<WorkerLaunchView[]>("get_worker_launches"),
     getWorkerToolScopeContext: request => invoke<WorkerToolScopeContext>("get_worker_tool_scope_context", { request }),
     setWorkerToolScope: request => invoke<WorkerToolScopeReceipt>("set_worker_tool_scope", { request }),

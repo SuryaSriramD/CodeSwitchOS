@@ -42,6 +42,31 @@ async function openProject() {
 }
 
 describe("automatic native startup", () => {
+  it("shows the recovery-backup stage and cancels only the original startup attempt", async () => {
+    const { fixture } = await import("./offline-backup-test-fixtures");
+    const f = fixture();
+    const status: StartupStatus = { phase: "starting", attempt: 3, error: null, progress: {
+      attemptId: "10000000-0000-4000-8000-000000000200", stage: "backingUp", canCancel: true, cancellationRequested: false, recoveryPackage: null,
+    } };
+    f.setStartup(status);
+    f.api.getSnapshot = vi.fn();
+    f.api.providerReadiness = vi.fn();
+    f.api.cancelStartup = vi.fn(async () => {
+      const stopped = { ...status, progress: { ...status.progress!, cancellationRequested: true } };
+      f.setStartup(stopped);
+      return stopped;
+    });
+    const mounted = render(<App initialView="workspace" api={f.api} />);
+    try {
+      expect(await screen.findByText("Creating a recovery backup before upgrading your data.")).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Cancel startup" }));
+      expect(await screen.findByText("Cancellation requested. Waiting for the original startup operation to finish.")).toBeVisible();
+      expect(f.api.cancelStartup).toHaveBeenCalledExactlyOnceWith({ attempt: 3, attemptId: status.progress!.attemptId });
+      expect(f.api.getSnapshot).not.toHaveBeenCalled();
+      expect(f.api.providerReadiness).not.toHaveBeenCalled();
+      expect(f.api.retryStartup).not.toHaveBeenCalled();
+    } finally { mounted.unmount(); }
+  });
   it("keeps startup waiting without presenting or invoking signing diagnostics", async () => {
     const api = createDemoApi();
     Object.defineProperty(api, "transport", { value: "native" });

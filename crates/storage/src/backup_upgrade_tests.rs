@@ -74,6 +74,12 @@ fn legacy_upgrade_authenticates_full_backup_before_migration_and_current_reopen_
         .is_some());
     store.integrity_check().unwrap();
     drop(store);
+    // Publication retains its original attempt anchor alongside the package.
+    let before_reopen = fs::read_dir(&backups)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect::<BTreeSet<_>>();
+    assert_eq!(before_reopen.len(), 2);
     let (_, again) = open_with_upgrade_backup(
         &root,
         &backups,
@@ -84,7 +90,13 @@ fn legacy_upgrade_authenticates_full_backup_before_migration_and_current_reopen_
     )
     .unwrap();
     assert!(again.is_none());
-    assert_eq!(fs::read_dir(&backups).unwrap().count(), 1);
+    assert_eq!(
+        fs::read_dir(&backups)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name())
+            .collect::<BTreeSet<_>>(),
+        before_reopen
+    );
 }
 
 #[test]
@@ -234,4 +246,107 @@ fn full_backup_limits_fail_closed_and_preserve_interrupted_attempt() {
     .unwrap();
     assert!(successful.is_some());
     assert!(retained[0].path().exists());
+}
+
+#[test]
+fn v4_application_store_gets_compatible_authenticated_backup_before_v5() {
+    let (_temp, root, lock, backups) = fixture();
+    let connection = crate::open_keyed(&root.join("projects.db"), &KEY, false).unwrap();
+    connection
+        .execute_batch(include_str!("schema_v4.sql"))
+        .unwrap();
+    connection.pragma_update(None, "user_version", 4).unwrap();
+    drop(connection);
+    let (_, receipt) = open_with_upgrade_backup(
+        &root,
+        &backups,
+        &KEY,
+        &lock,
+        Uuid::new_v4(),
+        BackupOptions::default(),
+    )
+    .unwrap();
+    let receipt = receipt.unwrap();
+    assert_eq!(receipt.source_schema, 4);
+    assert_eq!(
+        inspect_backup(&receipt.package, &KEY, BackupOptions::default())
+            .unwrap()
+            .schema_version,
+        4
+    );
+    assert_eq!(schema(&root), 5);
+}
+
+#[test]
+fn new_store_does_not_require_or_create_recovery_package() {
+    let parent = tempfile::tempdir().unwrap();
+    let root = parent.path().join("new-application");
+    fs::DirBuilder::new().mode(0o700).create(&root).unwrap();
+    let directory = Directory::open(&root).unwrap();
+    let (lock, _) =
+        acquire_application_lock(&directory, &Budget::new(BackupOptions::default()).unwrap())
+            .unwrap();
+    let backups = parent.path().join("recovery");
+    let (store, receipt) = open_with_upgrade_backup(
+        &root,
+        &backups,
+        &KEY,
+        &lock,
+        Uuid::new_v4(),
+        BackupOptions::default(),
+    )
+    .unwrap();
+    assert!(receipt.is_none());
+    assert!(!backups.exists());
+    store.integrity_check().unwrap();
+    assert_eq!(schema(&root), crate::SCHEMA_VERSION as u64);
+}
+
+#[test]
+fn cancellation_at_final_migration_boundary_retains_authenticated_backup_and_old_schema() {
+    let (_parent, root, lock, backups) = fixture();
+    let mut stages = Vec::new();
+    let result = open_with_upgrade_backup_observed(
+        &root,
+        &backups,
+        &KEY,
+        &lock,
+        Uuid::new_v4(),
+        BackupOptions::default(),
+        |stage| {
+            stages.push(stage);
+            if stage == UpgradeStage::Migrating {
+                Err(BackupError::Interrupted)
+            } else {
+                Ok(())
+            }
+        },
+    );
+    assert!(matches!(result, Err(BackupError::Interrupted)));
+    assert_eq!(schema(&root), 3);
+    assert_eq!(
+        stages,
+        [
+            UpgradeStage::Inspecting,
+            UpgradeStage::BackingUp,
+            UpgradeStage::VerifyingBackup,
+            UpgradeStage::Migrating
+        ]
+    );
+    let packages: Vec<_> = fs::read_dir(&backups)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| {
+            path.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("schema-")
+        })
+        .collect();
+    assert_eq!(packages.len(), 1);
+    let budget = Budget::new(BackupOptions::default()).unwrap();
+    Package::open(&packages[0], &KEY, &budget)
+        .unwrap()
+        .verify(&KEY, &budget)
+        .unwrap();
 }

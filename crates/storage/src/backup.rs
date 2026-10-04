@@ -3,7 +3,9 @@
 mod activation;
 #[path = "backup_upgrade.rs"]
 mod upgrade;
-pub use upgrade::{open_with_upgrade_backup, UpgradeBackup};
+pub use upgrade::{
+    open_with_upgrade_backup, open_with_upgrade_backup_observed, UpgradeBackup, UpgradeStage,
+};
 #[path = "backup_retention.rs"]
 mod retention;
 pub use retention::{RestoredCopyLocation, RestoredGeneration};

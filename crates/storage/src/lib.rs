@@ -16,12 +16,12 @@ pub use recovery_key::{unwrap_recovery_key, wrap_recovery_key};
 
 pub use backup::{
     active_store_path, inspect_backup, inspect_backup_attempt, open_with_upgrade_backup,
-    restore_backup_to_new, ActiveStore, BackupAttempt, BackupDestination, BackupError,
-    BackupLimits, BackupOptions, BackupResult, BackupStop, BackupSummary, InspectedBackup,
-    ManagedRootCoverage, ManagedRootKind, OfflineBackupAccess, OfflineBackupSource,
-    RestoredArtifactLocation, RestoredBackup, RestoredCopyLocation, RestoredDirectoryCursor,
-    RestoredDirectoryEntry, RestoredDirectoryPage, RestoredEntryKind, RestoredGeneration,
-    RestoredRootMapping, UpgradeBackup,
+    open_with_upgrade_backup_observed, restore_backup_to_new, ActiveStore, BackupAttempt,
+    BackupDestination, BackupError, BackupLimits, BackupOptions, BackupResult, BackupStop,
+    BackupSummary, InspectedBackup, ManagedRootCoverage, ManagedRootKind, OfflineBackupAccess,
+    OfflineBackupSource, RestoredArtifactLocation, RestoredBackup, RestoredCopyLocation,
+    RestoredDirectoryCursor, RestoredDirectoryEntry, RestoredDirectoryPage, RestoredEntryKind,
+    RestoredGeneration, RestoredRootMapping, UpgradeBackup, UpgradeStage,
 };
 pub use blobs::{BlobRef, BlobStore};
 pub use command_ids::{CommandIdEntry, CommandIdPage};
