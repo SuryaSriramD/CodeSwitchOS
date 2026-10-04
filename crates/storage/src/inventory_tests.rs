@@ -1042,3 +1042,58 @@ fn exact_projection_owner_metadata_rejects_forged_hash_origin_and_ownership() {
         );
     }
 }
+
+#[test]
+fn exact_event_owner_rejects_unknown_and_forged_source_attribution() {
+    for variant in 0..6 {
+        let (_d, s) = fixture();
+        assert!(s.event_ownership(1).unwrap().is_none());
+        assert!(s.event_ownership(0).is_err());
+        let saved = save(&s, "head", "one", P);
+        let sequence = saved.first_sequence.unwrap();
+        save(&s, "other", "other", Q);
+        assert_eq!(
+            s.event_ownership(sequence).unwrap(),
+            Some(InventoryOwnership::project(P))
+        );
+        let c = s.lock().unwrap();
+        let id = sequence.to_string();
+        match variant {
+            0 => {
+                c.execute(
+                    "DELETE FROM data_inventory_records WHERE record_kind='event' AND record_id=?1",
+                    [&id],
+                )
+                .unwrap();
+            }
+            1 => {
+                c.execute("UPDATE data_inventory_records SET content_hash=?1 WHERE record_kind='event' AND record_id=?2", params!["0".repeat(64), id]).unwrap();
+            }
+            2 => {
+                c.execute("UPDATE data_inventory_records SET origin_command_id='other' WHERE record_kind='event' AND record_id=?1", [&id]).unwrap();
+            }
+            3 => {
+                c.execute("UPDATE data_inventory_records SET ownership_json=?1 WHERE record_kind='event' AND record_id=?2", params![serde_json::to_string(&InventoryOwnership::project(Q)).unwrap(), id]).unwrap();
+            }
+            4 => {
+                c.execute(
+                    "UPDATE data_inventory_commits SET inventory_json=?1 WHERE command_id='one'",
+                    [serde_json::to_string(&CommitInventory::project(Q, 1)).unwrap()],
+                )
+                .unwrap();
+            }
+            _ => {
+                c.execute(
+                    "UPDATE events SET payload_json='{}' WHERE sequence=?1",
+                    [sequence],
+                )
+                .unwrap();
+            }
+        }
+        drop(c);
+        assert!(
+            s.event_ownership(sequence).is_err(),
+            "accepted event metadata corruption {variant}"
+        );
+    }
+}

@@ -14,7 +14,7 @@ use std::collections::BTreeSet;
 use uuid::Uuid;
 
 const FORMAT: u32 = 1;
-const EVENT_KIND: &str = "ordinaryChatEvidence";
+pub(crate) const EVENT_KIND: &str = "ordinaryChatEvidence";
 const MAX_EVENTS: usize = 32;
 const MAX_REQUEST_BYTES: usize = 1024 * 1024;
 const MAX_PAGE_BATCHES: usize = 16;

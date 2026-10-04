@@ -5,6 +5,7 @@ mod backup_codec;
 mod blobs;
 mod command_ids;
 mod dispatch_gate;
+mod event_scope_search;
 pub mod experiment_key;
 mod inventory;
 mod keychain;
@@ -26,6 +27,7 @@ pub use backup::{
 pub use blobs::{BlobRef, BlobStore};
 pub use command_ids::{CommandIdEntry, CommandIdPage};
 pub use dispatch_gate::{DispatchGuard, WorkspaceLifecycleGuard};
+pub use event_scope_search::EventSearchScope;
 pub use inventory::{
     CommitInventory, InventoryAttribution, InventoryDisposition, InventoryOwnership, InventoryPage,
     InventoryRecordKind, InventoryRecordSummary, InventoryResource, InventoryResourceKind,
