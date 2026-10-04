@@ -35,12 +35,11 @@ use codeswitch_orchestrator::{
 };
 use codeswitch_providers::{ConnectionObservation, ProviderKind};
 use codeswitch_storage::BlobStore;
-#[cfg(test)]
-use codeswitch_storage::Store;
 use fs2::FileExt;
 use serde::Serialize;
 use std::sync::{atomic::AtomicBool, Arc, Mutex};
 use tauri::{Emitter, Manager, State};
+use uuid::Uuid;
 
 mod application_profile;
 mod codex_demo;

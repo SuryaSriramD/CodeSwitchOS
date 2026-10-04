@@ -13,6 +13,7 @@ pub(crate) struct StartupStatus {
     pub error: Option<String>,
     pub maintenance_id: Option<Uuid>,
     pub maintenance_busy: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub progress: Option<StartupProgress>,
 }
 
