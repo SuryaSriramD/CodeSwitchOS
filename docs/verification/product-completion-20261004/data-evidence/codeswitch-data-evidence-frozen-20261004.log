@@ -1,0 +1,31 @@
+{"command": ["/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_orchestrator-fcd6d72f74cc64a4", "chat_evidence", "--test-threads=1"], "binarySha256": "c97833ae50a8af88771b00e5a48890928eff4d9da878f4836d1239d917162427", "sourceReceipt": "/private/tmp/codeswitch-data-frozen-binary-20261004.json", "limitation": "Runtime source omits empty-conversation backfill ownership guard9e83dc4/lead24fec71; no qualification for that guard."}
+
+running 23 tests
+test chat_evidence::tests::acknowledged_input_reopens_and_original_retry_never_appends_or_changes_input ... ok
+test chat_evidence::tests::deletion_fence_blocks_new_writes_duplicate_acknowledgments_and_saved_reads ... ok
+test chat_evidence::tests::durable_history_pages_past_old_chat_limits_and_excludes_later_appends ... ok
+test chat_evidence::tests::foreign_original_event_attribution_blocks_every_content_and_receipt_path ... ok
+test chat_evidence::tests::redacted_raw_is_authenticated_project_scoped_and_inventory_reachable ... ok
+test chat_evidence_backfill::tests::backfill_pins_source_watermark_and_preserves_empty_imported_conversations ... ok
+test chat_evidence_backfill::tests::backfill_recovers_old_view_entries_and_versions_with_original_identity_and_no_raw_claim ... ok
+test chat_evidence_backfill::tests::deleted_project_is_omitted_without_blocking_other_projects_in_the_original_snapshot ... ok
+test chat_evidence_backfill::tests::empty_initial_watermark_is_durable_and_omission_rejects_a_stale_lifecycle_guard ... ok
+test chat_evidence_backfill::tests::pending_deletion_and_unknown_original_shapes_do_not_advance_backfill_as_complete ... ok
+test chat_evidence_outbox::tests::active_duplicate_acknowledgment_requires_current_exact_project_attribution ... ok
+test chat_evidence_outbox::tests::conflicting_original_canonical_receipt_is_never_rebased_or_reacknowledged ... ok
+test chat_evidence_outbox::tests::deleted_pending_content_is_omitted_without_deserialization_or_repeated_audits ... ok
+test chat_evidence_outbox::tests::deletion_between_preparation_and_append_never_replays_or_admits_provider_work ... ok
+test chat_evidence_outbox::tests::lost_canonical_ack_reconciles_before_rebase_and_preserves_the_staged_attempt ... ok
+test chat_evidence_outbox::tests::pre_staging_redaction_is_retained_and_original_secret_changes_do_not_replay ... ok
+test chat_evidence_outbox::tests::recovery_pages_advance_durably_and_new_staging_resumes_after_the_original_watermark ... ok
+test chat_evidence_outbox::tests::staged_content_reopens_and_receipts_never_copy_descriptor_plaintext ... ok
+test chat_evidence_outbox::tests::unclassified_retirement_receipt_cannot_hide_a_retained_descriptor ... ok
+test chat_evidence_outbox::tests::unknown_or_foreign_pending_ownership_blocks_deleted_recovery ... ok
+test chat_evidence_query::tests::bounded_search_keeps_scope_provenance_and_exact_full_event ... ok
+test chat_evidence_query::tests::exact_reads_validate_every_reference_and_lifecycle_even_for_empty_search ... ok
+test chat_evidence_query::tests::serialized_wire_fixture_preserves_persisted_variant_field_names ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 1316 filtered out; finished in 2.72s
+
+
+exact_exit=0

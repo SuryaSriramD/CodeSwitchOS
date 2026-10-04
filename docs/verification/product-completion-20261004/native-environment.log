@@ -1,0 +1,11 @@
+✔ independent checkouts use separate stable caches, including nested invocation and path aliases (10.709875ms)
+✔ explicit target/toolchain environment is retained without changing the caller (0.470667ms)
+✔ non-macOS builds keep Cargo default target selection (0.208708ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 222.881167

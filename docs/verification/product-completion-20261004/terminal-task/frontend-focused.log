@@ -1,0 +1,22 @@
+
+ RUN  v4.1.11 /Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/apps/desktop
+
+ ❯ src/features/ide/DevelopmentPanel.test.tsx (2 tests | 1 failed) 12257ms
+   × highlights the selected stack frame and evaluates it through the owned console 11797ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/ide/DevelopmentPanel.test.tsx > highlights the selected stack frame and evaluates it through the owned console
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/ide/DevelopmentPanel.test.tsx:13:1
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 79 passed (80)
+   Start at  22:04:19
+   Duration  53.24s (transform 1.09s, setup 7.58s, import 7.44s, tests 19.80s, environment 11.24s)
+

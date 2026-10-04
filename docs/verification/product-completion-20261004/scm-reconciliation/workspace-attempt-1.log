@@ -1,0 +1,59 @@
+$ node scripts/native.mjs cargo test -p codeswitch-workspace source_control:: --lib -- --test-threads=1
+   Compiling libz-sys v1.1.29
+   Compiling crypto-common v0.1.7
+   Compiling regex-syntax v0.8.11
+   Compiling regex-automata v0.4.18
+   Compiling libgit2-sys v0.18.8+1.9.7
+   Compiling digest v0.10.7
+   Compiling globset v0.4.20
+   Compiling ignore v0.4.33
+   Compiling git2 v0.20.4
+   Compiling sha2 v0.10.9
+   Compiling sha1 v0.10.7
+   Compiling codeswitch-workspace v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/crates/workspace)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 08s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_workspace-230185ed4b7acd15)
+
+running 24 tests
+test source_control::tests::branches_clean_switch_and_original_root_replacement ... ok
+test source_control::tests::explicit_stage_of_human_resolved_conflict_and_commit ... ok
+test source_control::tests::hooks_signing_failures_timeout_and_output_limit_are_visible ... ok
+test source_control::tests::interrupted_worktree_intent_is_inspectable_and_never_replayed ... ok
+test source_control::tests::linked_worktrees_share_lock_and_independent_identity ... FAILED
+test source_control::tests::local_bare_remote_shallow_fetch_fast_forward_pull_and_ordinary_push ... ok
+test source_control::tests::managed_worktree_removal_preserves_dirty_ignored_and_external_directories ... ok
+test source_control::tests::metadata_history_and_worktrees_never_request_status_or_hash_dirty_files ... ok
+test source_control::tests::metadata_history_keeps_detached_shallow_and_unborn_ref_history ... ok
+test source_control::tests::reconciliation_tests::reconciliation_branch_create_and_switch_use_captured_refs ... ok
+test source_control::tests::reconciliation_tests::reconciliation_commit_requires_original_parent_tree_message_and_ref ... ok
+test source_control::tests::reconciliation_tests::reconciliation_missing_historical_preimage_remote_and_packed_are_unavailable ... ok
+test source_control::tests::reconciliation_tests::reconciliation_replaced_root_is_unavailable ... ok
+test source_control::tests::reconciliation_tests::reconciliation_stage_observes_index_without_executing_hooks_or_filters ... ok
+test source_control::tests::reconciliation_tests::reconciliation_unborn_unstage_observes_absent_head_entries ... ok
+test source_control::tests::reconciliation_tests::reconciliation_unstage_checks_original_head_and_unselected_index ... ok
+test source_control::tests::reconciliation_tests::reconciliation_worktree_create_remove_tracks_private_receipt_and_branch ... ok
+test source_control::tests::rename_binary_packed_refs_and_objects ... ok
+test source_control::tests::stale_content_index_head_and_denied_preflight_never_dispatch ... ok
+test source_control::tests::structured_history_pages_parent_diffs_and_stale_refs_are_verified ... ok
+test source_control::tests::symlink_content_is_target_text_and_external_diff_is_disabled ... ok
+test source_control::tests::synthetic_ssh_authentication_rejection_is_confirmed_failure_without_network ... ok
+test source_control::tests::tracked_deletion_working_and_staged_diffs_then_unstage ... ok
+test source_control::tests::unborn_literal_stage_unstage_commit_and_layered_diff ... ok
+
+failures:
+
+---- source_control::tests::linked_worktrees_share_lock_and_independent_identity stdout ----
+
+thread 'source_control::tests::linked_worktrees_share_lock_and_independent_identity' (2491853) panicked at crates/workspace/src/source_control_tests.rs:326:5:
+assertion failed: matches!(f.engine.execute(&copy, &status.state_token, &ScmAction::CreateBranch
+    { name: "loser".into() }), Err(ScmError::Busy))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_control::tests::linked_worktrees_share_lock_and_independent_identity
+
+test result: FAILED. 23 passed; 1 failed; 0 ignored; 0 measured; 303 filtered out; finished in 438.29s
+
+error: test failed, to rerun pass `-p codeswitch-workspace --lib`
+[ELIFECYCLE] Command failed with exit code 101.

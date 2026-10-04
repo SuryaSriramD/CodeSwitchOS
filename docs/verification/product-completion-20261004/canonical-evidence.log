@@ -1,0 +1,27 @@
+   Compiling libz-sys v1.1.29
+   Compiling openssl-sys v0.9.117
+   Compiling libgit2-sys v0.18.8+1.9.7
+   Compiling libsqlite3-sys v0.35.0
+   Compiling objc2 v0.6.4
+   Compiling rusqlite v0.37.0
+   Compiling git2 v0.20.4
+   Compiling codeswitch-workspace v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-storage v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5m 51s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_orchestrator-fcd6d72f74cc64a4)
+
+running 10 tests
+test chat_evidence::tests::acknowledged_input_reopens_and_original_retry_never_appends_or_changes_input ... ok
+test chat_evidence::tests::deletion_fence_blocks_new_writes_duplicate_acknowledgments_and_saved_reads ... ok
+test chat_evidence::tests::durable_history_pages_past_old_chat_limits_and_excludes_later_appends ... ok
+test chat_evidence::tests::redacted_raw_is_authenticated_project_scoped_and_inventory_reachable ... ok
+test chat_evidence_backfill::tests::backfill_pins_source_watermark_and_preserves_empty_imported_conversations ... ok
+test chat_evidence_backfill::tests::backfill_recovers_old_view_entries_and_versions_with_original_identity_and_no_raw_claim ... ok
+test chat_evidence_backfill::tests::deleted_project_is_omitted_without_blocking_other_projects_in_the_original_snapshot ... ok
+test chat_evidence_backfill::tests::empty_imported_view_with_unknown_ownership_cannot_be_skipped_as_inspected ... ok
+test chat_evidence_backfill::tests::empty_initial_watermark_is_durable_and_omission_rejects_a_stale_lifecycle_guard ... ok
+test chat_evidence_backfill::tests::pending_deletion_and_unknown_original_shapes_do_not_advance_backfill_as_complete ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 1289 filtered out; finished in 4.38s
+

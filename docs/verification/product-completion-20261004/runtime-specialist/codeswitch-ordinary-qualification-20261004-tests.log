@@ -1,0 +1,11 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_providers-45999800648c607a)
+
+running 4 tests
+test connection::ordinary::tests::actual_account_changes_the_frozen_route_digest ... ok
+test connection::ordinary::tests::credential_route_needs_effective_config_not_cached_login ... ok
+test connection::ordinary::tests::custom_provider_and_endpoint_routes_never_qualify ... ok
+test connection::ordinary::tests::unsupported_startup_never_executes_the_provided_program ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.00s
+

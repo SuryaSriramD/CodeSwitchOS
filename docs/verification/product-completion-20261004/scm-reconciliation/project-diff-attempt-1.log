@@ -1,0 +1,22 @@
+$ node scripts/native.mjs cargo test -p codeswitch-workspace project_diff:: --lib -- --test-threads=1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_workspace-230185ed4b7acd15)
+
+running 14 tests
+test project_diff::tests::binary_oversized_symlink_and_non_utf8_paths_are_not_text ... ok
+test project_diff::tests::byte_path_and_patch_bounds_are_enforced_and_partial_lists_are_marked ... ok
+test project_diff::tests::case_variant_redirect_and_pack_metadata_are_rejected_before_odb_open ... ok
+test project_diff::tests::changed_head_index_worktree_and_root_invalidate_retained_inspection ... ok
+test project_diff::tests::exact_renames_pair_but_edited_and_ambiguous_pairs_do_not ... ok
+test project_diff::tests::external_diff_filters_hooks_and_global_configuration_are_not_consulted ... ok
+test project_diff::tests::index_conflicts_remain_explicit_without_patch ... ok
+test project_diff::tests::local_ignore_rules_skip_untracked_trees_but_never_hide_tracked_changes ... ok
+test project_diff::tests::nested_repositories_are_not_walked_and_staged_renames_remain_distinct ... ok
+test project_diff::tests::packed_head_refs_and_unborn_branches_are_supported ... ok
+test project_diff::tests::packed_objects_and_oversized_compressed_metadata_fail_before_object_decoding ... ok
+test project_diff::tests::replaced_root_and_symlinked_tracked_parent_fail_or_stay_unavailable ... ok
+test project_diff::tests::staged_unstaged_untracked_deletion_and_literal_spaces_are_read_only ... ok
+test project_diff::tests::unsupported_redirects_and_index_formats_fail_closed ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 313 filtered out; finished in 0.79s
+

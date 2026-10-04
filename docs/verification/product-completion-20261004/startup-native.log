@@ -1,0 +1,30 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.43s
+Private runner staged: 8d5cdf7ad1462ed3e86873a2e79332afe1ba6c42e74104027bbe299c922f0c22
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0425]: cannot find type `Uuid` in this scope
+   --> apps/desktop/src-tauri/src/lib.rs:401:17
+    |
+401 |     attempt_id: Uuid,
+    |                 ^^^^ not found in this scope
+
+warning: unused import: `codeswitch_storage::Store`
+  --> apps/desktop/src-tauri/src/lib.rs:39:5
+   |
+39 | use codeswitch_storage::Store;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0433]: cannot find type `Uuid` in this scope
+    --> apps/desktop/src-tauri/src/lib.rs:1039:9
+     |
+1039 |         Uuid::new_v4(),
+     |         ^^^^ use of undeclared type `Uuid`
+
+Some errors have detailed explanations: E0425, E0433.
+For more information about an error, try `rustc --explain E0425`.
+warning: `codeswitch-desktop` (lib test) generated 1 warning
+error: could not compile `codeswitch-desktop` (lib test) due to 2 previous errors; 1 warning emitted

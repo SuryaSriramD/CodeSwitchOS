@@ -1,0 +1,16 @@
+$ node scripts/native.mjs cargo test -p codeswitch-desktop source_control:: --lib -- --test-threads=1
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
+Private runner staged: 8d5cdf7ad1462ed3e86873a2e79332afe1ba6c42e74104027bbe299c922f0c22
+   Compiling codeswitch-workspace v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-storage v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-desktop v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/apps/desktop/src-tauri)
+   Compiling codeswitch-orchestrator v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 52s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_desktop-758172a1df29ada7)
+
+running 1 test
+test source_control::tests::detached_git_owner_retains_application_lock_and_exact_request_after_reply ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 473 filtered out; finished in 4.08s
+

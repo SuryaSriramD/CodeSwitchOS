@@ -1,0 +1,95 @@
+{
+  "runtimeSourceReceipt": "/private/tmp/codeswitch-runtime-specialist-source-20261004.json",
+  "dataCommit": "8ea1824",
+  "matches": [
+    {
+      "path": "crates/orchestrator/src/chat_evidence.rs",
+      "dataCheckoutSha256": "47f39f2be229a3eaeb9bb2ea31bd86fda92f01e220b5ad372a87acd211c0eba3",
+      "binarySourceSha256": "47f39f2be229a3eaeb9bb2ea31bd86fda92f01e220b5ad372a87acd211c0eba3"
+    },
+    {
+      "path": "crates/orchestrator/src/chat_evidence_outbox.rs",
+      "dataCheckoutSha256": "ce95bae9401c82228587778d16cd9712dc959cb9751b27afe14b3c10607cc5a8",
+      "binarySourceSha256": "ce95bae9401c82228587778d16cd9712dc959cb9751b27afe14b3c10607cc5a8"
+    },
+    {
+      "path": "crates/orchestrator/src/chat_evidence_outbox_tests.rs",
+      "dataCheckoutSha256": "97b6b858987eb0699d730ce1e426a21463dd89474d8eac01185afcfc7785e60d",
+      "binarySourceSha256": "97b6b858987eb0699d730ce1e426a21463dd89474d8eac01185afcfc7785e60d"
+    },
+    {
+      "path": "crates/orchestrator/src/chat_evidence_query.rs",
+      "dataCheckoutSha256": "193f8860e561d65675fe69e3f1d644879a7ec904992e26b7c2cff27c88771cb8",
+      "binarySourceSha256": "193f8860e561d65675fe69e3f1d644879a7ec904992e26b7c2cff27c88771cb8"
+    },
+    {
+      "path": "crates/orchestrator/src/chat_evidence_query_tests.rs",
+      "dataCheckoutSha256": "0d7dd8681c359ec002eb94d51819cc9033e8e1e6491edb9453cc5bfd0a93c083",
+      "binarySourceSha256": "0d7dd8681c359ec002eb94d51819cc9033e8e1e6491edb9453cc5bfd0a93c083"
+    },
+    {
+      "path": "crates/orchestrator/src/chat_evidence_tests.rs",
+      "dataCheckoutSha256": "e900c3f722d91012f56b598a1521639c98b788a88b641163ba6c121dc525cd1b",
+      "binarySourceSha256": "e900c3f722d91012f56b598a1521639c98b788a88b641163ba6c121dc525cd1b"
+    },
+    {
+      "path": "crates/orchestrator/src/project_lifecycle.rs",
+      "dataCheckoutSha256": "ebfb4f461e1c9e73137e74e548ab3ade95f559d2aef0a89818876e696c16a973",
+      "binarySourceSha256": "ebfb4f461e1c9e73137e74e548ab3ade95f559d2aef0a89818876e696c16a973"
+    },
+    {
+      "path": "crates/storage/src/command_ids.rs",
+      "dataCheckoutSha256": "d363e52be0cf4a3b615090682e1d398d3f8b8f9696cf9610fbdea150d759ace6",
+      "binarySourceSha256": "d363e52be0cf4a3b615090682e1d398d3f8b8f9696cf9610fbdea150d759ace6"
+    },
+    {
+      "path": "crates/storage/src/event_scope_search.rs",
+      "dataCheckoutSha256": "57ecd40373968c72606da6261711d1c99e6e9d927b4dcf196402147c0132b53f",
+      "binarySourceSha256": "57ecd40373968c72606da6261711d1c99e6e9d927b4dcf196402147c0132b53f"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "dataCheckoutSha256": "d501e0f8e535531027d3fae07ccb61260101fca754c164626d17738d628a7dbe",
+      "binarySourceSha256": "d501e0f8e535531027d3fae07ccb61260101fca754c164626d17738d628a7dbe"
+    },
+    {
+      "path": "crates/storage/src/inventory_tests.rs",
+      "dataCheckoutSha256": "b4a7d1b6e04f54de13776751e109b89afd7e44f7c841f102cc2cf6b80839795a",
+      "binarySourceSha256": "b4a7d1b6e04f54de13776751e109b89afd7e44f7c841f102cc2cf6b80839795a"
+    }
+  ],
+  "excludedDifferences": [
+    {
+      "path": "crates/orchestrator/src/chat_evidence_backfill.rs",
+      "dataCheckoutSha256": "363eee04d9220e6c571741dc8746d457472ad9281fc87e2c7c49506da1273808",
+      "binarySourceSha256": "2d18467bc8c819b837304b0c92216aad1213230be93cba44b2a9deb756586e60"
+    },
+    {
+      "path": "crates/orchestrator/src/chat_evidence_backfill_tests.rs",
+      "dataCheckoutSha256": "d180f56858520f9b6169f71a6195cf21abd652beee570048fa53a3b05116717d",
+      "binarySourceSha256": "824035ccaa80741c8ecfe4617ef962db88366eeda1cd8fbb2c391e9e7a7b8484"
+    }
+  ],
+  "binary": {
+    "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_orchestrator-fcd6d72f74cc64a4",
+    "sha256": "c97833ae50a8af88771b00e5a48890928eff4d9da878f4836d1239d917162427"
+  },
+  "buildEnvironment": {
+    "MACOSX_DEPLOYMENT_TARGET": "14.0",
+    "CARGO_BUILD_JOBS": "1",
+    "CARGO_INCREMENTAL": "unset",
+    "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target"
+  },
+  "status": "completed",
+  "wireFixtureSha256": "ebcc930d517719075321fc0a3f41a1ecedd89290c18bea15f6e501d8fc5931fe",
+  "qualificationLimitation": "Runtime source omits empty-conversation backfill ownership guard9e83dc4/lead24fec71; no qualification for that guard.",
+  "command": [
+    "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_orchestrator-fcd6d72f74cc64a4",
+    "chat_evidence",
+    "--test-threads=1"
+  ],
+  "log": "/private/tmp/codeswitch-data-evidence-frozen-20261004.log",
+  "exitCode": 0,
+  "durationSeconds": 2.944,
+  "binarySha256After": "c97833ae50a8af88771b00e5a48890928eff4d9da878f4836d1239d917162427"
+}

@@ -1,0 +1,45 @@
+   Compiling openssl-sys v0.9.117
+   Compiling libsqlite3-sys v0.35.0
+   Compiling rusqlite v0.37.0
+   Compiling codeswitch-storage v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5m 30s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_storage-2bd0270e2b29c989)
+
+running 34 tests
+test inventory::tests::acknowledged_outbox_changes_preview_hash_without_losing_event_ownership ... ok
+test inventory::tests::altered_resource_mapping_is_rejected_against_original_command_claim ... ok
+test inventory::tests::arbitrarily_shared_resources_keep_every_reference_without_a_global_owner_limit ... ok
+test inventory::tests::bounded_writer_rejects_escaped_metadata_without_a_full_second_buffer ... ok
+test inventory::tests::cached_proof_never_bypasses_page_byte_or_deadline_limits ... ok
+test inventory::tests::cached_proof_still_checks_each_projection_binding ... ok
+test inventory::tests::capture_resource_bound_is_complete_in_nonpaged_and_paged_inventory ... ok
+test inventory::tests::capture_resource_bound_rejects_517_before_commit_and_both_readers_reject_corrupt_overflow ... ok
+test inventory::tests::changed_row_is_stale_and_changed_attribution_cannot_claim_another_project ... ok
+test inventory::tests::companion_projection_cannot_be_relabelled_from_an_older_valid_origin ... ok
+test inventory::tests::derived_projection_bindings_match_actual_rows_and_are_immutable_request_inputs ... ok
+test inventory::tests::exact_retry_is_read_only_and_changed_ownership_or_resource_rejects ... ok
+test inventory::tests::external_and_managed_resources_are_visible_without_claiming_physical_cleanup ... ok
+test inventory::tests::full_capture_attribution_rolls_back_with_all_companions_before_commit ... ok
+test inventory::tests::large_shared_command_proof_shortens_nonempty_pages_without_losing_events ... ok
+test inventory::tests::legacy_rows_stay_visible_and_unmapped_without_inferred_uuid_ownership ... ok
+test inventory::tests::migration_and_restore_preserve_legacy_receipts_without_inventing_inventory ... ok
+test inventory::tests::one_transaction_proof_cache_keeps_byte_charges_and_individual_event_ranges ... ok
+test inventory::tests::orphan_or_altered_search_rows_are_not_accepted_as_complete_coverage ... ok
+test inventory::tests::oversized_raw_row_is_rejected_before_copy_and_no_preview_is_truncated ... ok
+test inventory::tests::owned_rows_and_derived_search_outbox_are_covered_but_never_deletion_authority ... ok
+test inventory::tests::paged_inventory_traverses_more_than_ten_thousand_events_without_a_global_cap ... ok
+test inventory::tests::paged_scan_bounds_each_request_and_cannot_continue_after_completion ... ok
+test inventory::tests::paged_scan_invalidates_on_outbox_acknowledgment ... ok
+test inventory::tests::paged_scan_invalidates_on_same_connection_write_without_retaining_locks ... ok
+test inventory::tests::paged_scan_invalidates_on_second_connection_write ... ok
+test inventory::tests::post_commit_lost_ack_and_reopen_recover_exact_inventory_without_rewriting ... ok
+test inventory::tests::primary_projection_cannot_be_relabelled_from_an_older_valid_origin ... ok
+test inventory::tests::projection_command_event_and_inventory_rollback_atomically_before_commit ... ok
+test inventory::tests::proof_cache_is_not_reused_across_transactions_or_inventory_pages ... ok
+test inventory::tests::shared_blob_references_include_immutable_receipts_across_projects ... ok
+test inventory::tests::shared_resource_group_spans_pages_and_is_published_only_when_complete ... ok
+test inventory::tests::unclassified_overwrite_invalidates_head_mapping_but_not_old_receipt ... ok
+test inventory::tests::wrong_companion_event_scope_and_noncanonical_owners_reject_before_writes ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 193 filtered out; finished in 30.56s
+

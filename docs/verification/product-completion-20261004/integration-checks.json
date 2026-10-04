@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "scope": "Focused integration evidence; no phase exit or new installed candidate qualification is implied.",
+  "nativeEnvironment": {
+    "deploymentTarget": "14.0",
+    "buildJobs": 1,
+    "incrementalOverride": null,
+    "runner": "node scripts/native.mjs cargo",
+    "executionHost": "macOS ARM64; this deployment target does not establish macOS 14 runtime acceptance"
+  },
+  "checks": [
+    {
+      "name": "Storage assembled regressions",
+      "sourceCommit": "c2133dd635972327d65aee49a7cfd4cf9652fbb1",
+      "status": "passed",
+      "passed": 234,
+      "failed": 0,
+      "ignored": 2,
+      "log": "storage-suite-attempt2.log",
+      "earlierFailure": {
+        "passed": 228,
+        "failed": 1,
+        "ignored": 2,
+        "log": "storage-suite.log"
+      },
+      "change": "Per-page inventory proof reuse preserves byte/deadline limits and original ownership checks. Includes cancellation before migration with retained recovery package."
+    },
+    {
+      "name": "Startup native regressions",
+      "sourceCommit": "2d0010c",
+      "status": "passed",
+      "passed": 15,
+      "failed": 0,
+      "ignored": 0,
+      "log": "startup-native-attempt3.log",
+      "earlierResults": [
+        {
+          "status": "compile-failed",
+          "log": "startup-native.log",
+          "reason": "Missing UUID import; unused Store import."
+        },
+        {
+          "status": "failed",
+          "passed": 14,
+          "failed": 1,
+          "log": "startup-native-attempt2.log",
+          "reason": "Optional progress field changed the exact idle-status shape; serialization fixed without changing the assertion."
+        }
+      ],
+      "remainingWarning": "Archive initialization helper remains unused until live-emission startup integration is assembled."
+    },
+    {
+      "name": "Startup frontend regressions",
+      "status": "failed",
+      "passed": 83,
+      "failed": 2,
+      "log": "startup-frontend-attempt2.log",
+      "earlierResult": {
+        "status": "passed",
+        "passed": 85,
+        "log": "startup-frontend.log",
+        "scope": "Before unique startup attempt ID was added."
+      },
+      "followup": {
+        "status": "passed",
+        "passed": 8,
+        "filtered": 16,
+        "log": "startup-app-focused-rerun.log",
+        "scope": "Unchanged affected App assertions/deadlines plus automatic startup cases; does not replace the original assembled failure."
+      }
+    },
+    {
+      "name": "Startup TypeScript check",
+      "status": "passed",
+      "log": "startup-typecheck-attempt2.log",
+      "scope": "After original-attempt cancellation integration; before the new archive UI was complete."
+    },
+    {
+      "name": "Synthetic command confinement",
+      "status": "passed",
+      "log": "confinement-v1/result.json",
+      "scope": "17 leader and 5 detached-child probes in both control and restricted synthetic fixtures. No provider credentials, live project, production grant, macOS 14 runtime or descendant-quiescence claim."
+    },
+    {
+      "name": "Installed Claude baseline",
+      "sourceCommit": "f77d748",
+      "status": "failed",
+      "log": "claude-installed-attempt2.json",
+      "scope": "Explicit Sonnet 5/Medium task failed control-response correlation; original fixture still fails both checks. Earlier UI timeouts retained separately."
+    },
+    {
+      "name": "Saved chat frontend and Context regressions",
+      "status": "passed",
+      "passed": 34,
+      "failed": 0,
+      "log": "chat-archive-frontend-attempt2.log",
+      "sourceCommit": "e8eb4ef",
+      "followupChange": "Bind new test snapshots to the golden fixture project UUID; all validation and assertions unchanged.",
+      "earlierResult": {
+        "status": "failed",
+        "passed": 31,
+        "failed": 3,
+        "log": "chat-archive-frontend.log",
+        "reason": "New UI test imported a different project identity; scope validation correctly refused it."
+      }
+    },
+    {
+      "name": "Completed archive TypeScript check",
+      "status": "passed",
+      "log": "chat-archive-typecheck-attempt2.log",
+      "scope": "UI and its tests complete; before the fixture-only project ID correction."
+    },
+    {
+      "name": "Canonical evidence/outbox/query",
+      "status": "passed",
+      "passed": 23,
+      "log": "data-evidence/codeswitch-data-evidence-frozen-20261004.log",
+      "identityReceipt": "data-evidence/codeswitch-data-frozen-binary-20261004.json",
+      "scope": "Exact specialist binary with matched core/outbox/query source; does not qualify missing 24fec71 empty-conversation backfill ownership guard."
+    },
+    {
+      "name": "Scoped storage metadata and search",
+      "status": "passed",
+      "passed": 5,
+      "logs": [
+        "data-evidence/codeswitch-data-storage-metadata-repaired-20261004.log",
+        "data-evidence/codeswitch-data-storage-scope-search-20261004.log"
+      ],
+      "sourceCommit": "5b73512",
+      "earlierResult": {
+        "passed": 25,
+        "failed": 1,
+        "log": "data-evidence/codeswitch-data-storage-exact-20261004.log",
+        "reason": "SQLite correctly rejected malformed JSON injection before the new corruption test reached its assertion; fixture-only scoped injection repaired."
+      }
+    },
+    {
+      "name": "Checkout-specific native build caches",
+      "sourceCommit": "f260fa9",
+      "status": "passed",
+      "passed": 3,
+      "log": "native-environment.log",
+      "scope": "Distinct checkouts, canonical alias/nested invocation, explicit overrides, non-macOS default; full assembled clean-cache build remains pending."
+    },
+    {
+      "name": "Read-only SCM reconciliation",
+      "sourceCommits": [
+        "eb233b2",
+        "ad52e41"
+      ],
+      "status": "focused-passed",
+      "scope": "Specialist source: original workspace 23 pass/1 failure; only failed lock fixture rerun after second barrier passed1/1. Project diffs14/14, core SCM21/21, desktop adapter1/1, SourceControl UI27/27 and TypeScript passed. Findings do not settle unknown owners. No installed or complete workspace-suite pass is implied.",
+      "logsDirectory": "scm-reconciliation"
+    }
+  ]
+}

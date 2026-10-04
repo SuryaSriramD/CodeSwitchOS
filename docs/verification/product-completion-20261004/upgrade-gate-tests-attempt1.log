@@ -1,0 +1,6 @@
+$ node scripts/native.mjs cargo test -p codeswitch-storage --lib backup::upgrade::tests -- --test-threads=1
+error: failed to open: /Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/.cargo-build-lock
+
+Caused by:
+  Operation not permitted (os error 1)
+[ELIFECYCLE] Command failed with exit code 101.
