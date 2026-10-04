@@ -138,7 +138,7 @@ pnpm desktop build
 
 A local build includes the private runner and receives an ad-hoc bundle signature. It is not a Developer ID signed or notarized release. Distribution qualification remains open.
 
-The native development wrapper adds the standard Rust tool location to its child process PATH and places macOS Cargo build artifacts in `~/Library/Caches/CodeSwitchOS/cargo-target`. This avoids OpenSSL build failures caused by metadata sidecars on external volumes. Set `CARGO_TARGET_DIR` to override it. No shell profile is modified.
+The native development wrapper adds the standard Rust tool location to its child process PATH and places macOS Cargo build artifacts in `~/Library/Caches/CodeSwitchOS/cargo-targets/<checkout-id>`. The ID is derived from the canonical checkout path: independent worktrees have separate caches, while nested commands and path aliases use the same cache. This avoids external-volume metadata failures and stale local-crate reuse between checkouts. `CARGO_TARGET_DIR` overrides the default; use a dedicated directory for candidate qualification. Existing caches are preserved, and no shell profile is modified.
 
 Desktop compilation automatically builds and atomically stages the matching Apple Silicon runner as `codeswitch-runner-sidecar`. Use the wrapper for native checks and builds; direct Cargo desktop compilation requires prior staging. See [runner packaging](docs/runner-packaging.md) for supported flags, signature checks and runtime resolution.
 
