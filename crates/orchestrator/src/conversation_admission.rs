@@ -113,6 +113,41 @@ fn profile_key(id: Uuid) -> String {
     format!("conversation.execution-profile.v1.{id}")
 }
 
+/// Only policy and this account's finite configuration participate. Unrelated
+/// attempt counters or settings do not invalidate an exact user approval.
+fn configuration_hash(
+    snapshot: &AdmissionSnapshot,
+    project: Uuid,
+    connection: &ConnectionBinding,
+) -> Result<String> {
+    let policy = snapshot
+        .policies
+        .get(&project)
+        .ok_or_else(|| denied("Project admission policy is missing"))?;
+    let limits = snapshot
+        .account_limits
+        .get(&connection.id)
+        .ok_or_else(|| denied("Account attempt limits are missing"))?;
+    Ok(hash(
+        &serde_json::to_vec(&("conversationLimitsV1", policy, limits)).map_err(persistence)?,
+    ))
+}
+pub(super) fn acknowledgment_hash(
+    snapshot: &AdmissionSnapshot,
+    project: Uuid,
+    connection: &ConnectionBinding,
+    frame_hash: &str,
+) -> Result<String> {
+    Ok(hash(
+        &serde_json::to_vec(&(
+            "conversationAcknowledgmentV1",
+            frame_hash,
+            configuration_hash(snapshot, project, connection)?,
+        ))
+        .map_err(persistence)?,
+    ))
+}
+
 impl CoordinatorService {
     pub fn register_conversation_profile(
         &self,
@@ -343,6 +378,8 @@ impl CoordinatorService {
         )?;
         check_capacity(&snapshot, policy, &profile.connection)?;
         let request_hash = hash(frame);
+        let acknowledgment_hash =
+            acknowledgment_hash(&snapshot, project, &profile.connection, &request_hash)?;
         let ack = request
             .acknowledgment_id
             .map(|id| {
@@ -354,7 +391,7 @@ impl CoordinatorService {
                     || ack.project_id != project
                     || ack.profile_id != profile.id
                     || ack.policy_revision != profile.policy_revision
-                    || ack.request_hash != request_hash
+                    || ack.request_hash != acknowledgment_hash
                     || ack.consumed_by.is_some()
                     || ack.expires_at_ms <= now_ms()
                 {
@@ -419,7 +456,14 @@ impl CoordinatorService {
             request_bytes: frame.len(),
             context_hash: request.context_digest.clone(),
             input_hash: request.settings_digest.clone(),
-            intent_digest: hash(&serde_json::to_vec(&(request, &binding)).map_err(persistence)?),
+            intent_digest: hash(
+                &serde_json::to_vec(&(
+                    request,
+                    &binding,
+                    configuration_hash(&snapshot, project, &profile.connection)?,
+                ))
+                .map_err(persistence)?,
+            ),
             worker_slot: None,
             managed_workspace: None,
             runner_instance: owners.run.run_id,
@@ -486,7 +530,14 @@ impl CoordinatorService {
             || record.context_hash != request.context_digest
             || record.input_hash != request.settings_digest
             || record.intent_digest
-                != hash(&serde_json::to_vec(&(request, &binding)).map_err(persistence)?)
+                != hash(
+                    &serde_json::to_vec(&(
+                        request,
+                        &binding,
+                        configuration_hash(&snapshot, project, &profile.connection)?,
+                    ))
+                    .map_err(persistence)?,
+                )
             || profile.provider_account != account
             || profile.working_directory.canonical_path != owners.writer.root_path
         {

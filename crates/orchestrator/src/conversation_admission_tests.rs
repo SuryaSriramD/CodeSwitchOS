@@ -332,7 +332,13 @@ fn directed_unknown_ack_consumes_once_in_same_admission() {
                 project_id: f.writer.working_copy.project_id,
                 profile_id: f.request.profile_id,
                 policy_revision: 1,
-                request_hash: hash(&f.frame),
+                request_hash: acknowledgment_hash(
+                    &admission.snapshot().unwrap(),
+                    f.writer.working_copy.project_id,
+                    &f.connection,
+                    &hash(&f.frame),
+                )
+                .unwrap(),
                 expires_at_ms: now_ms() + 60_000,
                 consumed_by: None,
             }),
@@ -959,4 +965,63 @@ fn approved_template_does_not_require_policy_expansion_for_each_exact_launch() {
             .allowed_profiles,
         BTreeSet::from([stable_id])
     );
+}
+
+#[test]
+fn relevant_account_budget_changes_invalidate_usage_approval_and_each_dispatch_boundary() {
+    for stage in 0..4 {
+        let mut f = Fixture::new(ChargeExposure::Unknown, ConversationPurpose::DirectedTurn);
+        let challenge = usage_challenge(&f);
+        let mut permit = None;
+        if stage > 0 {
+            f.request.acknowledgment_id = Some(approve_usage(&f, &challenge).unwrap());
+        }
+        if stage > 1 {
+            permit = f.admit().unwrap().permit;
+        }
+        if stage > 2 {
+            f.write(permit.take(), || Ok(1usize)).unwrap();
+        }
+        let admission = AdmissionService::new(&f.service.store);
+        let snapshot = admission.snapshot().unwrap();
+        let mut limits = snapshot.account_limits[&f.connection.id].clone();
+        limits.max_total_attempts += 1;
+        admission
+            .update_setting(
+                &f.session,
+                "change-relevant-budget",
+                snapshot.revision,
+                &Actor::User,
+                AdmissionSetting::SetAccountLimit(limits),
+            )
+            .unwrap();
+        match stage {
+            0 => assert!(approve_usage(&f, &challenge).is_err()),
+            1 => assert!(f.admit().is_err()),
+            _ => assert!(f
+                .write::<()>(permit, || panic!("changed-budget input"))
+                .is_err()),
+        }
+    }
+}
+#[test]
+fn unrelated_budget_updates_do_not_invalidate_a_frozen_usage_configuration() {
+    let f = Fixture::new(ChargeExposure::Unknown, ConversationPurpose::DirectedTurn);
+    let challenge = usage_challenge(&f);
+    let admission = AdmissionService::new(&f.service.store);
+    let snapshot = admission.snapshot().unwrap();
+    admission
+        .update_setting(
+            &f.session,
+            "unrelated-account-budget",
+            snapshot.revision,
+            &Actor::User,
+            AdmissionSetting::SetAccountLimit(AccountAttemptLimit {
+                connection_id: Uuid::new_v4(),
+                max_active_attempts: 1,
+                max_total_attempts: 1,
+            }),
+        )
+        .unwrap();
+    approve_usage(&f, &challenge).unwrap();
 }

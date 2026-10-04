@@ -31,3 +31,11 @@ Automatic approval review rejected a proposed broad optional-lifetime-limit migr
 ## Validation status of the setup increment
 
 The earlier transport slice passed 14 focused native regressions and desktop test compilation. The setup/usage increment adds 12 focused core tests and 3 UI tests; these await the next serialized test slot. It is not yet deployment-qualified, and production ordinary runtime enrollment remains unavailable without its accepting qualification producer.
+
+## Relevant configuration freeze and second-provider authorization
+
+The usage acknowledgment now binds the exact current project policy and current account's finite attempt-limit values. The admitted turn's intent also binds that configuration. Preparing a prompt, approving it, reserving the turn and each later write reject relevant configuration drift. Unrelated account settings or attempt counters do not change this configuration digest.
+
+A second ordinary provider template on an already configured project currently remains blocked by the existing allowlist. The proposed separate `profileAuthorization` request would display the exact masked account, project and qualified template, explain that existing limits remain unchanged, and use `Authorize this provider profile` and `Decline`. Its native token would freeze the current policy/account configuration, account/runtime/root/core/lifecycle identities and expiry. Explicit approval would add only that template, preserve finite limits and the unattended flag, increment the policy revision, and issue a fresh exact launch instance bound to that revision. Outstanding older grants would fail their revision recheck. A subsequent unknown-charge approval would still be separate.
+
+Automatic approval review rejected authoring this separate persistent authorization module, stating that the transcript lacked trusted user authorization for the persistent allowlist/revision change. The attempted edit was not executed. The proposed contract is reviewable here; the accepting module and UI are not implemented and must not be claimed as operational. This is distinct from the earlier abandoned unlimited-limit proposal: all limits in this proposal remain finite and unchanged.

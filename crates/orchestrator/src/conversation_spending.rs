@@ -89,7 +89,12 @@ impl CoordinatorService {
                 project_id: project,
                 profile_id: profile.id,
                 policy_revision: profile.policy_revision,
-                request_hash: hash(frame),
+                request_hash: acknowledgment_hash(
+                    &snapshot,
+                    project,
+                    &profile.connection,
+                    &hash(frame),
+                )?,
                 expires_at_ms: profile.expires_at_ms.min(now_ms().saturating_add(300_000)),
                 consumed_by: None,
             },
@@ -130,7 +135,8 @@ impl CoordinatorService {
                 .acknowledgments
                 .get(&approval.id)
                 .ok_or_else(|| denied("Usage approval receipt is inconsistent"))?;
-            if ack.request_hash != hash(frame) || request.acknowledgment_id.is_some() {
+            if ack.request_hash != approval.ack.request_hash || request.acknowledgment_id.is_some()
+            {
                 return Err(denied(
                     "Usage approval retry differs from its original frame",
                 ));
@@ -163,6 +169,13 @@ impl CoordinatorService {
             request.purpose.mode(),
         )?;
         check_capacity(&snapshot, policy, &profile.connection)?;
+        if approval.ack.request_hash
+            != acknowledgment_hash(&snapshot, project, &profile.connection, &hash(frame))?
+        {
+            return Err(denied(
+                "Relevant project or account limits changed; review a fresh usage request",
+            ));
+        }
         if snapshot.attempts.contains_key(&request.dispatch_id)
             || snapshot.acknowledgments.contains_key(&approval.id)
         {

@@ -1911,13 +1911,23 @@ fn validate_claimed_ack(
         .acknowledgments
         .get(&id)
         .ok_or_else(|| denied("Acknowledgment no longer exists"))?;
+    let expected_request_hash = if matches!(record.subject, AdmissionSubject::Conversation { .. }) {
+        conversation::acknowledgment_hash(
+            snapshot,
+            record.project_id,
+            &record.connection,
+            &record.request_hash,
+        )?
+    } else {
+        record.request_hash.clone()
+    };
     if ack.consumed_by != Some(record.dispatch_id)
         || ack.expires_at_ms <= now_ms()
         || ack.subject != record.subject
         || ack.project_id != record.project_id
         || ack.profile_id != record.profile_id
         || ack.policy_revision != record.policy_revision
-        || ack.request_hash != record.request_hash
+        || ack.request_hash != expected_request_hash
     {
         return Err(denied(
             "Directed-turn acknowledgment expired or changed before submission",
