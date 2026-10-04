@@ -528,3 +528,24 @@ fn forged_unattributed_projection_is_not_historical_authority() {
         )
         .is_err());
 }
+
+#[test]
+fn launch_issued_can_record_native_proof_that_spawn_was_not_attempted() {
+    let f = Fixture::new();
+    let prepared = f.prepare();
+    let issued = f.append(&prepared.receipt, NativeProcessData::LaunchIssued);
+    let stopped = f.append(
+        &issued,
+        NativeProcessData::LaunchNotStarted {
+            detail: "Final writer verification failed before spawn invocation".into(),
+        },
+    );
+    let history = f.history(&stopped);
+    assert_eq!(history.phase, "launchNotStarted");
+    assert!(!history.observation_pending);
+    let input = f.input(&stopped, NativeProcessData::LaunchIssued);
+    assert!(f
+        .service
+        .append_native_launcher_observation(&f.session, &input)
+        .is_err());
+}

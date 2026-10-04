@@ -3,6 +3,7 @@
 use super::{DesktopRuntime, DesktopState};
 use codeswitch_orchestrator::{
     execution::{direct_chat::DirectChatWriter, CoreSession},
+    native_process_evidence::{NativeProcessData, NativeProcessKind, PrepareNativeProcess},
     service::CoordinatorService,
 };
 use portable_pty::{native_pty_system, CommandBuilder, MasterPty, PtySize};
@@ -33,7 +34,10 @@ use uuid::Uuid;
 
 #[path = "ide_files.rs"]
 mod files;
+#[path = "ide_terminal_evidence.rs"]
+mod terminal_evidence;
 pub use files::*;
+use terminal_evidence::{TerminalEvidence, TerminalEvidenceView};
 #[path = "ide_watch.rs"]
 mod watch;
 pub use watch::*;
@@ -729,6 +733,7 @@ fn bound_worktrees(backend: &Backend, request: &Scope) -> Result<WorktreesView, 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TerminalStart {
+    pub request_id: Uuid,
     #[serde(flatten)]
     pub scope: Scope,
     pub rows: u16,
@@ -770,6 +775,8 @@ pub struct TerminalView {
     reset: bool,
     message: Option<String>,
     observation: TerminalObservation,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    evidence: Option<TerminalEvidenceView>,
 }
 /// Process observations describe the PTY shell only, never the commands typed into it.
 #[derive(Debug, Clone, Serialize)]
@@ -828,6 +835,7 @@ struct TerminalOutput {
     phase: String,
     message: Option<String>,
     observation: TerminalObservation,
+    evidence: Option<TerminalEvidenceView>,
 }
 impl TerminalOutput {
     fn finish(&mut self, observation: TerminalObservation, ownership_unknown: bool) {
@@ -862,6 +870,7 @@ impl TerminalOutput {
 }
 struct Terminal {
     project_id: Uuid,
+    request_id: Uuid,
     binding: codeswitch_orchestrator::working_copy::WorkingCopyBinding,
     id: Uuid,
     root: PathBuf,
@@ -898,6 +907,7 @@ impl Terminal {
             reset,
             message: output.message.clone(),
             observation: output.observation.clone(),
+            evidence: output.evidence.clone(),
         })
     }
     fn active(&self) -> bool {
@@ -947,6 +957,9 @@ impl IdeWorkspaceBroker {
         request: TerminalStart,
         mut command: CommandBuilder,
     ) -> Result<TerminalView, String> {
+        if request.request_id.is_nil() {
+            return Err("Terminal request identity is required".into());
+        }
         let dimensions = size(request.rows, request.cols)?;
         let resolved = backend.resolve(&request.scope)?;
         let root = resolved.root;
@@ -956,6 +969,44 @@ impl IdeWorkspaceBroker {
             .map_err(|_| "Terminal registry is unavailable")?;
         if self.closing.load(Ordering::SeqCst) {
             return Err("CodeSwitchOS is closing".into());
+        }
+        let argv: Vec<String> = command
+            .get_argv()
+            .iter()
+            .map(|value| {
+                value
+                    .to_str()
+                    .map(str::to_owned)
+                    .ok_or_else(|| "Terminal command must have exact UTF-8 arguments".to_string())
+            })
+            .collect::<Result<_, _>>()?;
+        let (program, args) = argv.split_first().ok_or("Terminal command is missing")?;
+        let descriptor = PrepareNativeProcess {
+            request_id: request.request_id,
+            project_id: request.scope.expected_project_id,
+            original_project_revision: request.scope.expected_project_revision,
+            binding: resolved.binding.clone(),
+            kind: NativeProcessKind::PtyShell,
+            canonical_cwd: root.to_str().ok_or("Terminal cwd must be UTF-8")?.into(),
+            program: program.clone(),
+            args: args.to_vec(),
+            definition: None,
+            native_service_session_id: None,
+        };
+        if let Some(existing) = sessions.values().find(|s| {
+            s.request_id == request.request_id && s.project_id == request.scope.expected_project_id
+        }) {
+            if existing.binding != resolved.binding {
+                return Err("Terminal request belongs to an earlier working copy.".into());
+            }
+            let retained = backend
+                .service
+                .prepare_native_process(&backend.session, &descriptor)
+                .map_err(err)?;
+            if !retained.receipt.duplicate || retained.receipt.process_run_id != existing.id {
+                return Err("Terminal request identity is inconsistent".into());
+            }
+            return existing.view(0);
         }
         if let Some(existing) = sessions
             .values()
@@ -967,7 +1018,27 @@ impl IdeWorkspaceBroker {
         if sessions.len() >= 8 {
             return Err("Stop an existing terminal before opening another".into());
         }
-        let writer = backend.reserve(&request.scope)?;
+        let mut evidence = TerminalEvidence::prepare(&backend, &descriptor)?;
+        let writer = match backend
+            .service
+            .reserve_human_working_copy_writer(
+                &backend.session,
+                &resolved.binding,
+                evidence.run_id(),
+            )
+            .map_err(err)
+        {
+            Ok(writer) => writer,
+            Err(error) => {
+                let retained = evidence.record(NativeProcessData::LaunchNotStarted {
+                    detail: error.clone(),
+                });
+                return Err(retained
+                    .err()
+                    .map_or(error.clone(), |pending| format!("{error}; {pending}")));
+            }
+        };
+        let mut spawn_attempted = false;
         let setup = (|| {
             writer.verify().map_err(err)?;
             let pair = native_pty_system().openpty(dimensions).map_err(err)?;
@@ -977,8 +1048,11 @@ impl IdeWorkspaceBroker {
             command.env("TERM_PROGRAM", "CodeSwitchOS");
             let reader = pair.master.try_clone_reader().map_err(err)?;
             let input = pair.master.take_writer().map_err(err)?;
+            evidence.record(NativeProcessData::LaunchIssued)?;
+            writer.verify().map_err(err)?;
             let observation = TerminalObservation::started()?;
             let started = Instant::now();
+            spawn_attempted = true;
             let child = pair.slave.spawn_command(command).map_err(err)?;
             drop(pair.slave);
             Ok::<_, String>((pair.master, reader, input, child, observation, started))
@@ -986,12 +1060,39 @@ impl IdeWorkspaceBroker {
         let (master, mut reader, input, mut child, observation, started) = match setup {
             Ok(pair) => pair,
             Err(error) => {
+                // If launchIssued itself could not be acknowledged, leave its
+                // original pending identity explicit; no spawn occurred.
+                if !evidence.pending() {
+                    let data = if spawn_attempted {
+                        NativeProcessData::SpawnFailed {
+                            detail: error.clone(),
+                        }
+                    } else {
+                        NativeProcessData::LaunchNotStarted {
+                            detail: error.clone(),
+                        }
+                    };
+                    let _ = evidence.record(data);
+                }
                 backend.finish(&writer, true)?;
-                return Err(error);
+                return Err(if evidence.pending() {
+                    format!(
+                        "{error}; process evidence {} needs inspection",
+                        evidence.run_id()
+                    )
+                } else {
+                    error
+                });
             }
         };
+        let _ = evidence.record(NativeProcessData::SpawnObserved {
+            started_at_ms: observation.started_at_ms,
+        });
         let Some(pid) = child.process_id().map(|pid| pid as i32) else {
             let _ = child.kill();
+            let _ = evidence.record(NativeProcessData::ObservationUnknown {
+                detail: "Spawned PTY has no native process identity; cleanup is unverified".into(),
+            });
             let _ = backend.finish(&writer, false);
             return Err(
                 "Terminal process identity is unavailable; project ownership requires recovery"
@@ -999,7 +1100,7 @@ impl IdeWorkspaceBroker {
             );
         };
         let mut final_observation = observation.clone();
-        let terminal = Arc::new(Terminal {project_id:request.scope.expected_project_id,binding:resolved.binding,id:Uuid::new_v4(),root,output:Mutex::new(TerminalOutput {chunks:VecDeque::new(),bytes:0,sequence:0,phase:"running".into(),message:Some("Local shell in this working copy. Agent and Git writes wait until this session stops.".into()),observation}),input:Mutex::new(input),pty:Mutex::new(master),stop:AtomicBool::new(false),done:AtomicBool::new(false)});
+        let terminal = Arc::new(Terminal {project_id:request.scope.expected_project_id,request_id:request.request_id,binding:resolved.binding,id:evidence.run_id(),root,output:Mutex::new(TerminalOutput {chunks:VecDeque::new(),bytes:0,sequence:0,phase:"running".into(),message:Some("Local shell in this working copy. Agent and Git writes wait until this session stops.".into()),observation,evidence:Some(evidence.view())}),input:Mutex::new(input),pty:Mutex::new(master),stop:AtomicBool::new(false),done:AtomicBool::new(false)});
         // A polling fd prevents a detached child that kept the slave open from
         // retaining our output reader forever after the owner has settled.
         let read_fd = terminal
@@ -1014,6 +1115,9 @@ impl IdeWorkspaceBroker {
             if flags < 0 || unsafe { libc::fcntl(fd, libc::F_SETFL, flags | libc::O_NONBLOCK) } < 0
             {
                 let _ = child.kill();
+                let _ = evidence.record(NativeProcessData::ObservationUnknown {
+                    detail: "Spawned PTY I/O could not be bounded; cleanup is unverified".into(),
+                });
                 let _ = backend.finish(&writer, false);
                 return Err(
                     "Terminal I/O could not be bounded; project ownership requires recovery".into(),
@@ -1104,6 +1208,28 @@ impl IdeWorkspaceBroker {
                     // This leader observation survives later descendant cleanup uncertainty.
                     // WNOWAIT keeps its identity reserved; it does not settle the session.
                     final_observation.observed_leader_exit(&info, started);
+                    // Retain the actual leader observation before attempting
+                    // descendant cleanup. This receipt cannot settle writers.
+                    if let (Some(ended_at_ms), Some(duration_ms)) =
+                        (final_observation.ended_at_ms, final_observation.duration_ms)
+                    {
+                        let _ = evidence.record(NativeProcessData::LeaderExited {
+                            started_at_ms: final_observation.started_at_ms,
+                            ended_at_ms,
+                            duration_ms,
+                            exit_code: final_observation.exit_code,
+                            signal: final_observation.signal.clone(),
+                        });
+                    } else {
+                        let _ = evidence.record(NativeProcessData::ObservationUnknown {
+                            detail: "Leader exit was observed but its time metadata is unavailable"
+                                .into(),
+                        });
+                    }
+                    if let Ok(mut output) = owner.output.lock() {
+                        output.observation = final_observation.clone();
+                        output.evidence = Some(evidence.view());
+                    }
                     break;
                 }
                 if stopping.is_some_and(|t| t.elapsed() > Duration::from_secs(3)) {
@@ -1159,11 +1285,19 @@ impl IdeWorkspaceBroker {
                 None
             };
             let settled = backend.finish(&writer, !uncertain);
+            if uncertain || settled.is_err() {
+                let _ = evidence.record(NativeProcessData::ObservationUnknown { detail: "PTY session or writer cleanup remains unverified; the observed leader outcome does not settle descendants".into() });
+            }
             if let Ok(mut output) = owner.output.lock() {
                 if let Some(status) = exit_status {
                     final_observation.exited(&status);
                 }
                 output.finish(final_observation, uncertain || settled.is_err());
+                if evidence.pending() {
+                    output.phase = "unknown".into();
+                    output.message = Some("Process observation persistence is pending. Retained metadata may be incomplete; inspect before retrying.".into());
+                }
+                output.evidence = Some(evidence.view());
             }
             owner.done.store(true, Ordering::SeqCst);
         });
@@ -1214,6 +1348,58 @@ fn signal_session(session: i32, signal: i32) {
     unsafe {
         libc::kill(-session, signal);
     }
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TerminalHistoryRequest {
+    pub project_id: Uuid,
+    pub process_run_id: Uuid,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TerminalEvidencePageRequest {
+    pub project_id: Uuid,
+    pub after_revision: Option<u64>,
+    pub through_revision: Option<u64>,
+    pub limit: usize,
+}
+#[tauri::command]
+pub async fn ide_terminal_history(
+    state: State<'_, DesktopState>,
+    request: TerminalHistoryRequest,
+) -> Result<codeswitch_orchestrator::native_process_evidence::NativeProcessHistory, String> {
+    let runtime = state.startup.runtime()?;
+    let backend = Backend::open(&runtime)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        backend
+            .service
+            .native_process_history(&backend.session, request.project_id, request.process_run_id)
+            .map_err(err)
+    })
+    .await
+    .map_err(err)?
+}
+#[tauri::command]
+pub async fn ide_terminal_evidence_page(
+    state: State<'_, DesktopState>,
+    request: TerminalEvidencePageRequest,
+) -> Result<codeswitch_orchestrator::native_process_evidence::NativeProcessPage, String> {
+    let runtime = state.startup.runtime()?;
+    let backend = Backend::open(&runtime)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        backend
+            .service
+            .native_process_evidence_page(
+                &backend.session,
+                request.project_id,
+                request.after_revision,
+                request.through_revision,
+                request.limit,
+            )
+            .map_err(err)
+    })
+    .await
+    .map_err(err)?
 }
 #[tauri::command]
 pub async fn ide_terminal_start(

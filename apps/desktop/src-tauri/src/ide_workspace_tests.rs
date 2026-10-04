@@ -256,6 +256,7 @@ fn pty_retains_output_reuses_session_scopes_input_and_releases_writer_on_stop() 
         .start_command(
             f.backend(),
             TerminalStart {
+                request_id: Uuid::new_v4(),
                 scope: f.scope.clone(),
                 rows: 24,
                 cols: 80,
@@ -273,6 +274,7 @@ fn pty_retains_output_reuses_session_scopes_input_and_releases_writer_on_stop() 
         .start(
             f.backend(),
             TerminalStart {
+                request_id: Uuid::new_v4(),
                 scope: f.scope.clone(),
                 rows: 30,
                 cols: 100,
@@ -346,6 +348,7 @@ fn output_tail_is_bounded_and_tells_old_cursors_to_reset() {
         phase: "running".into(),
         message: None,
         observation: TerminalObservation::started().unwrap(),
+        evidence: None,
     };
     for _ in 0..300 {
         output.append("x".repeat(8192));
@@ -620,6 +623,7 @@ fn files_and_terminals_follow_linked_and_managed_copy_bindings() {
         .start_command(
             f.backend(),
             TerminalStart {
+                request_id: Uuid::new_v4(),
                 scope: f.scope.clone(),
                 rows: 24,
                 cols: 80,
@@ -631,6 +635,7 @@ fn files_and_terminals_follow_linked_and_managed_copy_bindings() {
         .start_command(
             f.backend(),
             TerminalStart {
+                request_id: Uuid::new_v4(),
                 scope: Scope {
                     working_copy: Some(managed.binding.clone()),
                     ..f.scope.clone()
@@ -674,6 +679,7 @@ fn pty_observes_nonzero_shell_exit_and_monotonic_duration_without_parsing_output
         .start_command(
             f.backend(),
             TerminalStart {
+                request_id: Uuid::new_v4(),
                 scope: f.scope.clone(),
                 rows: 24,
                 cols: 80,
@@ -702,6 +708,31 @@ fn pty_observes_nonzero_shell_exit_and_monotonic_duration_without_parsing_output
     assert_eq!(wire["observation"]["exitCode"], 7);
     assert_eq!(wire["observation"]["commandCoverage"], "unstructured");
     assert_eq!(wire["observation"]["outputCoverage"], "partial");
+    let evidence = view.evidence.as_ref().unwrap();
+    assert_eq!(evidence.persistence, "retained");
+    assert_eq!(evidence.process_run_id, view.session_id);
+    let history = f
+        .backend
+        .service
+        .native_process_history(&f.backend.session, view.project_id, evidence.process_run_id)
+        .unwrap();
+    assert_eq!(history.intent.descriptor.program, "/bin/sh");
+    assert_eq!(
+        history.intent.descriptor.canonical_cwd,
+        f.root.to_str().unwrap()
+    );
+    assert!(matches!(
+        history.observations.last().unwrap().data,
+        NativeProcessData::LeaderExited {
+            exit_code: Some(7),
+            ..
+        }
+    ));
+    assert!(!history.execution_available);
+    assert!(history
+        .observations
+        .iter()
+        .all(|o| o.output_coverage == "omitted" && o.descendant_settlement == "unverified"));
     broker.shutdown();
 }
 
@@ -723,6 +754,7 @@ fn known_leader_exit_survives_unknown_descendant_settlement() {
             phase: "running".into(),
             message: None,
             observation: TerminalObservation::started().unwrap(),
+            evidence: None,
         };
         // Mirrors a later session scan/cleanup failure. No reap or reservation release is claimed.
         output.finish(observation, true);
@@ -736,4 +768,151 @@ fn known_leader_exit_survives_unknown_descendant_settlement() {
         assert!(output.observation.duration_ms.is_some());
         assert!(output.message.unwrap().contains("writes remain fenced"));
     }
+}
+
+#[test]
+fn pty_request_retry_after_broker_reopen_never_reexecutes_and_changed_live_input_rejects() {
+    let f = Fixture::new();
+    let broker = IdeWorkspaceBroker::default();
+    let request_id = Uuid::new_v4();
+    let request = || TerminalStart {
+        request_id,
+        scope: f.scope.clone(),
+        rows: 24,
+        cols: 80,
+    };
+    let command = || {
+        let mut c = CommandBuilder::new("/bin/sh");
+        c.args(["-c", "printf x >> started-count; sleep 0.1; exit 3"]);
+        c
+    };
+    let view = broker
+        .start_command(f.backend(), request(), command())
+        .unwrap();
+    let mut changed = CommandBuilder::new("/bin/sh");
+    changed.args(["-c", "printf wrong >> started-count"]);
+    assert!(broker
+        .start_command(f.backend(), request(), changed)
+        .is_err());
+    let terminal = broker
+        .session(&TerminalRequest {
+            project_id: view.project_id,
+            session_id: view.session_id,
+            after_sequence: 0,
+        })
+        .unwrap();
+    let deadline = Instant::now() + Duration::from_secs(7);
+    while terminal.active() {
+        assert!(Instant::now() < deadline);
+        std::thread::sleep(Duration::from_millis(25));
+    }
+    assert_eq!(
+        broker
+            .start_command(f.backend(), request(), command())
+            .unwrap()
+            .session_id,
+        view.session_id
+    );
+    broker.shutdown();
+    drop(broker);
+    let reopened = IdeWorkspaceBroker::default();
+    let error = reopened
+        .start_command(f.backend(), request(), command())
+        .unwrap_err();
+    assert!(error.contains("will not launch again"));
+    assert_eq!(
+        std::fs::read_to_string(f.root.join("started-count")).unwrap(),
+        "x"
+    );
+    let history = f
+        .backend
+        .service
+        .native_process_history(&f.backend.session, view.project_id, view.session_id)
+        .unwrap();
+    assert!(matches!(
+        history.observations.last().unwrap().data,
+        NativeProcessData::LeaderExited {
+            exit_code: Some(3),
+            ..
+        }
+    ));
+}
+#[test]
+fn pty_failed_spawn_retains_original_intent_and_failed_observation_without_fake_exit() {
+    let f = Fixture::new();
+    let broker = IdeWorkspaceBroker::default();
+    let request_id = Uuid::new_v4();
+    let request = || TerminalStart {
+        request_id,
+        scope: f.scope.clone(),
+        rows: 24,
+        cols: 80,
+    };
+    let command = || CommandBuilder::new(f.root.join("does-not-exist"));
+    assert!(broker
+        .start_command(f.backend(), request(), command())
+        .is_err());
+    let page = f
+        .backend
+        .service
+        .native_process_evidence_page(
+            &f.backend.session,
+            f.scope.expected_project_id,
+            None,
+            None,
+            16,
+        )
+        .unwrap();
+    assert_eq!(page.batches.len(), 3);
+    assert_eq!(page.batches[0].receipt.command_id, request_id);
+    let run = page.batches[0].receipt.process_run_id;
+    let history = f
+        .backend
+        .service
+        .native_process_history(&f.backend.session, f.scope.expected_project_id, run)
+        .unwrap();
+    assert_eq!(history.phase, "spawnFailed");
+    assert!(!history
+        .observations
+        .iter()
+        .any(|o| matches!(o.data, NativeProcessData::LeaderExited { .. })));
+    assert!(broker
+        .start_command(f.backend(), request(), command())
+        .unwrap_err()
+        .contains("will not launch again"));
+    let writer = f.backend.reserve(&f.scope).unwrap();
+    f.backend.finish(&writer, true).unwrap();
+}
+#[test]
+fn pty_missing_request_identity_is_rejected_before_launch() {
+    let f = Fixture::new();
+    let broker = IdeWorkspaceBroker::default();
+    let mut command = CommandBuilder::new("/bin/sh");
+    command.args(["-c", "printf wrong > unexpected-launch"]);
+    assert!(broker
+        .start_command(
+            f.backend(),
+            TerminalStart {
+                request_id: Uuid::nil(),
+                scope: f.scope.clone(),
+                rows: 24,
+                cols: 80
+            },
+            command
+        )
+        .is_err());
+    assert!(!f.root.join("unexpected-launch").exists());
+    assert!(f
+        .backend
+        .service
+        .native_process_evidence_page(
+            &f.backend.session,
+            f.scope.expected_project_id,
+            None,
+            None,
+            16
+        )
+        .unwrap()
+        .batches
+        .is_empty());
 }
