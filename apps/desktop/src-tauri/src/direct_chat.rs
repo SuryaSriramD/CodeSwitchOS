@@ -30,6 +30,8 @@ const MAX_EVENT_TEXT: usize = 8192;
 
 #[path = "direct_chat_auth.rs"]
 pub(crate) mod auth;
+#[path = "direct_chat_evidence.rs"]
+mod evidence;
 #[path = "direct_chat_migration.rs"]
 mod migration;
 #[path = "direct_chat_models.rs"]
@@ -192,6 +194,8 @@ struct Inner {
     inspected: BTreeMap<ChatProvider, Instant>,
     active: BTreeMap<String, Arc<AtomicBool>>,
     storage_failed: bool,
+    evidence_identities:
+        BTreeMap<String, codeswitch_orchestrator::chat_evidence::ChatEvidenceIdentity>,
 }
 struct Backend {
     service: Arc<CoordinatorService>,
@@ -367,6 +371,7 @@ impl ChatService {
                 inspected: BTreeMap::new(),
                 active: BTreeMap::new(),
                 storage_failed: false,
+                evidence_identities: BTreeMap::new(),
             }),
             inspection: Mutex::new(()),
             model_cache: Mutex::new(models::ModelCache::default()),
@@ -379,6 +384,19 @@ impl ChatService {
                 .map_err(|_| "Conversation history is unavailable")?;
             service.save(&mut inner)?;
         }
+        // Freeze legacy recovery only after its final startup journal save.
+        // Live evidence emission owns all subsequently accepted input/events.
+        crate::direct_chat_archive::initialize_archive(
+            &service.backend.service,
+            &service.backend.session,
+        )?;
+        // Bounded evidence-only recovery precedes any new provider dispatch.
+        // More work is advanced by send preflight; deletion/errors fail closed.
+        service
+            .backend
+            .service
+            .recover_chat_evidence_step(&service.backend.session, &service.backend.blobs, 16)
+            .map_err(|error| error.to_string())?;
         Ok(service)
     }
     fn save(&self, inner: &mut Inner) -> Result<()> {
@@ -639,6 +657,7 @@ impl ChatService {
                 .lock()
                 .map_err(|_| "Conversation status is unavailable")?;
             if let Some(c) = prior(&inner.journal, &request)? {
+                self.reconcile_accepted_input(&inner, c, &request.command_id)?;
                 return snapshot(
                     &inner,
                     &StatusRequest {
@@ -648,6 +667,8 @@ impl ChatService {
                 );
             }
         }
+        self.refuse_orphaned_input_retry(&request.command_id)?;
+        self.recover_pending_chat_evidence()?;
         let settings = request.settings.clone().unwrap_or_default();
         settings.validate_shape()?;
         let previous_settings = {
@@ -716,6 +737,7 @@ impl ChatService {
             .lock()
             .map_err(|_| "Conversation status is unavailable")?;
         if let Some(c) = prior(&inner.journal, &request)? {
+            self.reconcile_accepted_input(&inner, c, &request.command_id)?;
             return snapshot(
                 &inner,
                 &StatusRequest {
@@ -724,6 +746,7 @@ impl ChatService {
                 },
             );
         }
+        self.refuse_orphaned_input_retry(&request.command_id)?;
         if !inner
             .runtime
             .get(&request.provider)
@@ -985,7 +1008,22 @@ impl ChatService {
         }
         inner.active.insert(turn_id.to_string(), Arc::clone(&stop));
         *accepted = true;
-        if let Err(error) = self.save(&mut inner) {
+        let retained_input = {
+            let c = inner
+                .journal
+                .conversations
+                .iter()
+                .find(|c| c.id == conversation_id)
+                .ok_or("Accepted conversation is unavailable")?;
+            let t = c
+                .turns
+                .iter()
+                .find(|t| t.id == turn_id.to_string())
+                .ok_or("Accepted input is unavailable")?;
+            self.retain_accepted_input(c, t)
+        };
+        if let Err(error) = retained_input.and_then(|_| self.save(&mut inner)) {
+            inner.storage_failed = true;
             let _ = self.backend.service.finish_project_run(
                 &self.backend.session,
                 &run,
@@ -1093,8 +1131,24 @@ impl ChatService {
             .iter_mut()
             .find(|t| t.id == turn_id)
             .ok_or("Response is unavailable")?;
+        let previous = (turn.phase.clone(), turn.error.clone());
         update(turn);
+        let status_changed = previous != (turn.phase.clone(), turn.error.clone());
         conversation.updated_at = now();
+        if status_changed {
+            let c = inner
+                .journal
+                .conversations
+                .iter()
+                .find(|c| c.id == conversation_id)
+                .ok_or("Conversation is unavailable")?;
+            let t = c
+                .turns
+                .iter()
+                .find(|t| t.id == turn_id)
+                .ok_or("Response is unavailable")?;
+            self.retain_turn_status(c, t, inner.evidence_identities.get(turn_id))?;
+        }
         self.save(&mut inner)
     }
     #[allow(clippy::too_many_arguments)]
@@ -1278,7 +1332,9 @@ impl ChatService {
         manifest: Uuid,
         effect: Effect,
     ) -> Result<()> {
+        self.retain_effect(conversation_id, turn_id, run.run_id, &effect)?;
         match effect {
+            Effect::ProtocolObservation { .. } => Ok(()),
             Effect::Delivered(ack) => {
                 self.backend
                     .service

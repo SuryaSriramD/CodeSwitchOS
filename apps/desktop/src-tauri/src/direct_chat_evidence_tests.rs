@@ -1,0 +1,310 @@
+use super::*;
+use codeswitch_orchestrator::{Actor, Command, Operation};
+use codeswitch_storage::Store;
+
+struct Fixture {
+    _temp: tempfile::TempDir,
+    service: ChatService,
+    conversation: Conversation,
+}
+impl Fixture {
+    fn new() -> Self {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().join("project");
+        std::fs::create_dir(&root).unwrap();
+        let root = root.canonicalize().unwrap();
+        let coordinator = Arc::new(CoordinatorService::new(
+            Store::open(temp.path().join("state.db"), &[71; 32]).unwrap(),
+        ));
+        let session = Arc::new(coordinator.begin_execution_lifecycle().unwrap());
+        let project = coordinator
+            .execute(Command {
+                command_id: Uuid::new_v4().to_string(),
+                expected_revision: 0,
+                actor: Actor::User,
+                operation: Operation::CreateProject {
+                    name: "evidence fixture".into(),
+                    root_path: root.to_string_lossy().into(),
+                },
+            })
+            .unwrap()
+            .project
+            .unwrap()
+            .id;
+        let service = ChatService::open(
+            Backend {
+                service: coordinator,
+                session,
+                _application_lock: File::create(temp.path().join("lock")).unwrap(),
+                workspace_root: temp.path().join("workspaces"),
+                blobs: Arc::new(
+                    codeswitch_storage::BlobStore::open(temp.path().join("blobs"), &[71; 32])
+                        .unwrap(),
+                ),
+            },
+            Tools {
+                codex: None,
+                git: None,
+                home: temp.path().into(),
+                path: "/usr/bin:/bin".into(),
+                timeout: Duration::from_secs(1),
+            },
+            Arc::default(),
+        )
+        .unwrap();
+        let turn = Turn {
+            id: Uuid::new_v4().to_string(),
+            command_id: Uuid::new_v4().to_string(),
+            prompt: "Retain this exact user input".into(),
+            phase: Phase::Queued,
+            events: vec![],
+            usage: None,
+            error: None,
+            requests: vec![],
+            message_events: BTreeMap::new(),
+            parallel_enabled: false,
+            working_copy_id: None,
+            selected_skill: None,
+            skill_delivery: None,
+            requested_settings: ModelSettings::default(),
+            launch_settings: ModelSettings::default(),
+            effective_model: None,
+            effective_effort: None,
+        };
+        let conversation = Conversation {
+            id: Uuid::new_v4().to_string(),
+            project_id: project,
+            title: "evidence".into(),
+            updated_at: now(),
+            turns: vec![turn],
+            provider: ChatProvider::Codex,
+            native_session: None,
+            working_copy: None,
+            working_copy_root: None,
+            checkpoint: None,
+            legacy_history: None,
+            settings: ModelSettings::default(),
+        };
+        Self {
+            _temp: temp,
+            service,
+            conversation,
+        }
+    }
+    fn page(&self) -> codeswitch_orchestrator::chat_evidence::ChatEvidencePage {
+        self.service
+            .backend
+            .service
+            .read_chat_evidence(
+                &self.service.backend.session,
+                uuid(&self.conversation.project_id).unwrap(),
+                uuid(&self.conversation.id).unwrap(),
+                None,
+                None,
+                16,
+            )
+            .unwrap()
+    }
+}
+#[test]
+fn exact_input_retention_reconciles_original_and_rejects_changed_retry() {
+    let f = Fixture::new();
+    let t = &f.conversation.turns[0];
+    f.service.retain_accepted_input(&f.conversation, t).unwrap();
+    f.service.retain_accepted_input(&f.conversation, t).unwrap();
+    let page = f.page();
+    assert_eq!(page.batches.len(), 1);
+    assert_eq!(page.batches[0].events.len(), 2);
+    assert_eq!(
+        page.batches[0].events[0].identity.originating_request_id,
+        uuid(&t.command_id).unwrap()
+    );
+    let mut changed = t.clone();
+    changed.prompt = "Different input under the same request identity".into();
+    assert!(f
+        .service
+        .retain_accepted_input(&f.conversation, &changed)
+        .is_err());
+    assert_eq!(f.page().batches.len(), 1);
+}
+#[test]
+fn retained_input_without_journal_never_creates_a_replacement_turn() {
+    let f = Fixture::new();
+    let t = &f.conversation.turns[0];
+    f.service.retain_accepted_input(&f.conversation, t).unwrap();
+    let error = f
+        .service
+        .refuse_orphaned_input_retry(&t.command_id)
+        .unwrap_err();
+    assert!(error.contains("no new provider request"));
+    assert!(f
+        .service
+        .inner
+        .lock()
+        .unwrap()
+        .journal
+        .conversations
+        .is_empty());
+    f.service.recover_pending_chat_evidence().unwrap();
+    assert!(f
+        .service
+        .refuse_orphaned_input_retry(&t.command_id)
+        .is_err());
+    assert_eq!(f.page().batches.len(), 1);
+    let delivery = f
+        .service
+        .backend
+        .service
+        .chat_evidence_delivery(&f.service.backend.session, input_id(&t.command_id))
+        .unwrap()
+        .unwrap();
+    assert!(!delivery.execution_available);
+    let inner = f.service.inner.lock().unwrap();
+    assert!(inner.active.is_empty());
+    assert!(inner.evidence_identities.is_empty());
+}
+#[test]
+fn normalized_command_evidence_keeps_unknown_exit_and_raw_source_identity() {
+    let f = Fixture::new();
+    let t = &f.conversation.turns[0];
+    f.service
+        .inner
+        .lock()
+        .unwrap()
+        .journal
+        .conversations
+        .push(f.conversation.clone());
+    f.service.retain_effect(&f.conversation.id,&t.id,uuid(&t.id).unwrap(),&Effect::ProtocolObservation {source_event_id:Some("native-item-7".into()),value:serde_json::json!({"method":"item/completed","params":{"item":{"id":"native-item-7","type":"commandExecution","aggregatedOutput":"fixture output"}}})}).unwrap();
+    f.service
+        .retain_effect(
+            &f.conversation.id,
+            &t.id,
+            uuid(&t.id).unwrap(),
+            &Effect::CommandCompleted {
+                command: "fixture-check".into(),
+                output: "fixture output".into(),
+                exit_code: None,
+            },
+        )
+        .unwrap();
+    let page = f.page();
+    assert_eq!(page.batches.len(), 2);
+    let raw = &page.batches[0].events[0];
+    assert_eq!(raw.source_event_id.as_deref(), Some("native-item-7"));
+    assert!(matches!(
+        &raw.raw,
+        codeswitch_orchestrator::chat_evidence::RawChatEvidence::Captured { .. }
+    ));
+    let result = &page.batches[1].events[0];
+    assert!(matches!(
+        &result.data,
+        ChatEvidenceData::ProviderCommandResult {
+            exit_code: None,
+            ..
+        }
+    ));
+    assert!(result.identity.admission_id.is_none());
+    assert!(result.identity.runtime_fingerprint.is_none());
+}
+
+#[test]
+fn historical_retry_does_not_borrow_replaced_session_or_effective_settings() {
+    let mut f = Fixture::new();
+    f.conversation.turns[0].requested_settings.model = Some("original-request".into());
+    f.conversation.turns[0].requested_settings.effort = Some("low".into());
+    f.conversation.turns[0].effective_model = Some("later-observation".into());
+    f.conversation.turns[0].effective_effort = Some("high".into());
+    f.conversation.native_session = Some(
+        NativeSession::new(
+            "replacement-session".into(),
+            ChatProvider::Codex,
+            &f._temp.path().join("project"),
+            "fixture-account".into(),
+        )
+        .unwrap(),
+    );
+    let command = f.conversation.turns[0].command_id.clone();
+    {
+        let inner = f.service.inner.lock().unwrap();
+        f.service
+            .reconcile_accepted_input(&inner, &f.conversation, &command)
+            .unwrap();
+    }
+    f.conversation.native_session.as_mut().unwrap().id = "another-session".into();
+    {
+        let inner = f.service.inner.lock().unwrap();
+        f.service
+            .reconcile_accepted_input(&inner, &f.conversation, &command)
+            .unwrap();
+    }
+    let page = f.page();
+    assert_eq!(page.batches.len(), 1);
+    let event = &page.batches[0].events[0];
+    assert_eq!(
+        event.identity.turn_id,
+        uuid(&f.conversation.turns[0].id).unwrap()
+    );
+    assert_eq!(
+        event.identity.originating_request_id,
+        uuid(&command).unwrap()
+    );
+    assert_eq!(
+        event.identity.requested_model.as_deref(),
+        Some("original-request")
+    );
+    assert_eq!(event.identity.requested_effort.as_deref(), Some("low"));
+    assert!(event.identity.native_session_id.is_none());
+    assert!(event.identity.account_binding.is_none());
+    assert!(event.identity.runtime_version.is_none());
+    assert!(event.identity.runtime_fingerprint.is_none());
+    assert!(event.identity.admission_id.is_none());
+    assert!(event.identity.run_id.is_none());
+    assert!(event.identity.effective_model.is_none());
+    assert!(event.identity.effective_effort.is_none());
+    assert!(
+        matches!(&event.data, ChatEvidenceData::UserMessage { text } if text == &f.conversation.turns[0].prompt)
+    );
+    assert!(matches!(&page.batches[0].events[1].data,
+        ChatEvidenceData::ProviderObservation { name, summary }
+        if name == "historicalAcceptedInput" && summary.contains("provenanceOmission")));
+}
+
+#[test]
+fn session_pin_does_not_claim_measured_runtime_or_execution_admission() {
+    let f = Fixture::new();
+    let t = &f.conversation.turns[0];
+    f.service
+        .inner
+        .lock()
+        .unwrap()
+        .journal
+        .conversations
+        .push(f.conversation.clone());
+    let session = NativeSession::new(
+        "observed-session".into(),
+        ChatProvider::Codex,
+        &f._temp.path().join("project"),
+        "fixture-account".into(),
+    )
+    .unwrap();
+    assert_eq!(session.runtime_version, ChatProvider::Codex.version());
+    let run_id = Uuid::new_v4();
+    f.service
+        .retain_effect(&f.conversation.id, &t.id, run_id, &Effect::Session(session))
+        .unwrap();
+    let page = f.page();
+    let event = &page.batches[0].events[0];
+    assert_eq!(
+        event.identity.native_session_id.as_deref(),
+        Some("observed-session")
+    );
+    assert_eq!(event.identity.run_id, Some(run_id));
+    assert!(event.identity.runtime_version.is_none());
+    assert!(event.identity.runtime_fingerprint.is_none());
+    assert!(event.identity.account_binding.is_none());
+    assert!(event.identity.admission_id.is_none());
+    assert!(
+        matches!(&event.data, ChatEvidenceData::ProviderObservation { summary, .. }
+        if summary.contains("pinned adapter runtime") && summary.contains("actual runtime version unavailable"))
+    );
+}

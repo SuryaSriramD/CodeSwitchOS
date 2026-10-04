@@ -224,6 +224,10 @@ impl PendingRequest {
     }
 }
 pub enum Effect {
+    ProtocolObservation {
+        source_event_id: Option<String>,
+        value: Value,
+    },
     Settings {
         model: Option<String>,
         effort: Option<String>,
@@ -595,6 +599,22 @@ pub(super) fn run_codex_profile(
                 {
                     let v: Value = serde_json::from_slice(&bytes)
                         .map_err(|_| "Provider progress was malformed")?;
+                    // Exclude raw account/config/bootstrap bodies from evidence.
+                    if !matches!(v.get("id").and_then(Value::as_u64), Some(1 | 2 | 5 | 6))
+                        && v.get("method").and_then(Value::as_str) != Some("account/updated")
+                    {
+                        let source = v
+                            .pointer("/params/item/id")
+                            .or_else(|| v.pointer("/params/itemId"))
+                            .and_then(Value::as_str)
+                            .filter(|id| !id.is_empty() && id.len() <= 1024)
+                            .map(str::to_owned);
+                        effect(Effect::ProtocolObservation {
+                            source_event_id: source,
+                            value: v.clone(),
+                        })?;
+                    }
+
                     if v.get("method").is_none() {
                         if pending_steer
                             .as_ref()

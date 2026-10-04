@@ -591,6 +591,22 @@ pub(crate) fn run_claude_profile(
                     let value: Value = serde_json::from_slice(&bytes)
                         .map_err(|_| "Claude returned malformed progress")?;
 
+                    if matches!(
+                        value.get("type").and_then(Value::as_str),
+                        Some("assistant" | "user" | "result" | "stream_event")
+                    ) {
+                        let source = value
+                            .get("uuid")
+                            .or_else(|| value.pointer("/message/id"))
+                            .and_then(Value::as_str)
+                            .filter(|id| !id.is_empty() && id.len() <= 1024)
+                            .map(str::to_owned);
+                        effect(Effect::ProtocolObservation {
+                            source_event_id: source,
+                            value: value.clone(),
+                        })?;
+                    }
+
                     if value
                         .get("session_id")
                         .and_then(Value::as_str)
