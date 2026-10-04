@@ -1,6 +1,6 @@
 // Native starts this packaged service in the verified working copy. Project code
 // executes only after explicit task/debug requests; the language host is read-only.
-const readline=require('node:readline'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{spawn}=require('node:child_process');
+const readline=require('node:readline'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const root=fs.realpathSync(process.argv[2]),mode=process.argv[3];
 const language=mode==='language'?require('./language.cjs').createLanguage(root):null;
 let rust=null,rustStarting=null;const rustService=async()=>{if(rust)return rust;if(!rustStarting)rustStarting=require('./rust.cjs').createRust(root).then(value=>rust=value).finally(()=>rustStarting=null);return rustStarting;};
@@ -18,7 +18,7 @@ async function handle(request){
   if(language){if(request.method==='tasks')return taskDefinitions();if(request.language==='rust')return (await rustService())(request);return language(request);}
   if(request.method==='taskStart'){
     if(task)throw Error('A task is already running');const selected=taskDefinitions().find(value=>value.id===request.taskId);if(!selected||selected.version!==request.version)throw Error('Task configuration changed. Review it before running.');
-    task=spawn(selected.command,selected.args,{cwd:root,env:{...process.env,FORCE_COLOR:'0'},stdio:['ignore','pipe','pipe']});const child=task;emit({kind:'task',phase:'running',label:selected.label});for(const [stream,channel]of[[child.stdout,'stdout'],[child.stderr,'stderr']])stream.on('data',chunk=>emit({kind:'output',channel,text:String(chunk).slice(0,65536)}));child.once('error',error=>{emit({kind:'task',phase:'failed',message:String(error)});task=null;});child.once('exit',(code,signal)=>{emit({kind:'task',phase:'exited',exitCode:code,signal});task=null;});return {started:true};
+    const launched=require('./task-observation.cjs').launchTask(selected,root,emit,child=>{if(task===child)task=null;});task=launched.child;return {started:true,taskRunId:launched.taskRunId};
   }
   if(request.method==='taskStop'){task?.kill('SIGTERM');return {stopping:!!task};}
   if(request.method==='debugStart'){if(debuggerInstance)throw Error('Stop the current debug session first');rel(request.program);const entries=request.breakpoints??[{path:request.program,lines:request.lines??[]}];if(!Array.isArray(entries)||entries.length>64)throw Error('Too many breakpoint files');for(const entry of entries){rel(entry.path);if(!Array.isArray(entry.lines)||entry.lines.length>200||entry.lines.some(line=>!Number.isInteger(line)||line<1))throw Error('Invalid breakpoint line');}debuggerInstance=await require('./debug.cjs').createDebugger(root,emit);try{return {sessionId:await debuggerInstance.launch(request.program,entries)};}catch(error){await debuggerInstance.stop();debuggerInstance=null;throw error;}}

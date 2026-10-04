@@ -44,7 +44,7 @@ if (!prepared) {
   await writeFile(receiptPath, JSON.stringify({ version, url, sha256, checksumSource: 'GitHub release asset digest', license: 'MIT' }, null, 2) + '\n');
 }
 const hostHashes = {};
-for (const name of ['service.cjs','language.cjs','rust.cjs','debug.cjs']) hostHashes[name] = createHash('sha256').update(await readFile(join(target,name))).digest('hex');
+for (const name of ['service.cjs','language.cjs','rust.cjs','debug.cjs','task-observation.cjs']) hostHashes[name] = createHash('sha256').update(await readFile(join(target,name))).digest('hex');
 await writeFile(join(target,'services-origin.json'),JSON.stringify({typescript:require('typescript/package.json').version,typescriptLicense:'Apache-2.0',jsDebug:version,jsDebugArchiveSha256:sha256,jsDebugSource:url,hostHashes},null,2)+'\n');
 await removeAppleDouble(target);
 console.log(`Prepared TypeScript ${require('typescript/package.json').version} and js-debug ${version}`);

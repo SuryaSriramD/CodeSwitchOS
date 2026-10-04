@@ -114,3 +114,8 @@
 .ide-terminal-observation summary{cursor:pointer}
 .ide-terminal-observation dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0}
 .ide-terminal-observation dd{margin:0;overflow-wrap:anywhere}
+
+.ide-task-observations{padding:8px 12px;font-size:11px;color:var(--ui-muted)}
+.ide-task-observations article{padding:8px 0;border-top:1px solid var(--ui-border);overflow-wrap:anywhere}
+.ide-task-observations p{margin:5px 0;line-height:1.5}
+.ide-task-observations code,.ide-task-observations small{display:block;white-space:pre-wrap}
