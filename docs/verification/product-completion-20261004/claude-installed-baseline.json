@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "candidateCommit": "f77d748",
+  "artifact": "baseline-artifact.json",
+  "profile": "core-beta-20261004-claude",
+  "fixture": "/private/tmp/codeswitch-acceptance-20261004/claude",
+  "status": "blocked_installed_interaction",
+  "observations": [
+    "Verification-profile title confirmed after explicit launch.",
+    "Open Project chooser selected exact fixture path.",
+    "Open click and three following AX/screenshot observations timed out with CUA timeoutReached (-10005).",
+    "Exact candidate process39209 remains alive with explicit Claude profile; brief stack sample shows main thread in normal event loop, not proof of an application deadlock.",
+    "No Claude inference requested yet. User asked whether Mac is unlocked/available; independent code work continues."
+  ],
+  "sample": {
+    "path": "claude-ui-timeout-sample.txt",
+    "sha256": "f2cb2bed855eef029681c06ca4772909f8bee95c1d85b26909131300e4976940"
+  },
+  "qualification": "No Claude coding/Stop/reopen pass claimed."
+}

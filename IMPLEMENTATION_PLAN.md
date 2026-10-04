@@ -1,10 +1,36 @@
 # CodeSwitchOS implementation plan
 
-Version 1.12 · 30 September 2026 · Core beta, connectivity and learning
+Version 1.14 · 4 October 2026 · Approved product implementation
 
 **Single progress and decision record:** [PRODUCT_TRACKER.md](PRODUCT_TRACKER.md). It contains accepted scope, decisions, work IDs, owners, dependencies, verification and the dated change log. Update that tracker when implementation changes; the historical component notes below remain evidence for their recorded versions.
 
-## Approved implementation order — 29 September 2026
+## Current phased completion program — 1 October 2026
+
+**4 October execution decisions:** implement phases 0–7; keep all ten FUTURE designs deferred. Continuity-capable sessions use coordinator-owned tools and confined disposable command roots, while native-tool sessions remain explicitly non-continuable until separately qualified. New activity receipts retain identities/revisions/digests instead of full registry snapshots; preserve legacy receipts/events and generic storage behavior. Explicit project deletion uses versioned shared-history redaction/tombstones, preserving other projects and replay denial. Public signed updates use GitHub Releases with native signature/schema/ownership checks. Existing failover, GitHub publication and restricted-learning approval limits remain unchanged.
+
+The [current tracker baseline](PRODUCT_TRACKER.md#current-completion-baseline) reconciles existing source, observed acceptance and the PRD/TRD. Substantial functionality exists, but missing integrations and product lifecycles remain alongside testing. The prior statement that only installed workflow testing remained is superseded. The tracker contains the detailed work IDs, existing evidence, remaining deliverables, owners and observable exits; this plan describes their implementation order.
+
+| Phase | Implementation focus | Entry and exit |
+| --- | --- | --- |
+| 0 — Baseline | Recoverable checkpoints, reproducible repaired candidate, retained failures and accurate scope/evidence. BASE-01–04. | Freeze source and artifact identity; separate automated, native live and installed results. |
+| 1 — Providers and admission | Shared runtime/account/spending/policy admission, account lifecycle, typed outcomes and both-provider everyday workflow. EXEC, ACCOUNT, PROVIDER, CAP. | Depends on phase 0; both providers pass the same candidate. All currently enabled inference paths use shared admission; later paths adopt it before activation. |
+| 2 — Evidence and data safety | Canonical ordinary chat/check evidence, archival, minimum search/export, deletion/retention and safe migrations/recovery. EVID, LIFE. | Coordinate with phase 1; complete durable/replayable evidence and tested data lifecycle before continuity or automatic learning consumes it. |
+| 3 — Workbench and agents | Editor/terminal/Git/debugger fixes and installed qualification; supported extensions, independent agents, reviewed integration and instruction Skills. WB, TERM, DEV, SCM, PLUGIN, UX, AGENT, SKILL. | Uses phase 1 admission and phase 2 durability; prove installed lifecycles and one bounded self-development change. |
+| 4 — Continuity | Strong source settlement, restricted verification, checkpoint completeness, guarded activation, then project-opt-in bidirectional failover. HANDOFF, FAILOVER. | Depends on phases 1–2 and working-copy ownership; qualify both directions, unknown effects, crash recovery and one alternate attempt per request. |
+| 5 — Core beta and release | Same-candidate acceptance, crash/security/performance/continuation benchmarks, diagnostics, safe updates and distribution. QA, OPS, PILOT. | Local core beta requires phases 1–4 and applicable core gates. Public distribution additionally requires production update/signing/notarization and clean-machine gates. Pilot outcomes follow user activation. |
+| 6 — Connections | Shared service registry, asynchronous MCP, scoped native credentials and approved GitHub issue-to-draft-PR workflow. CONNECT. | Starts after local core beta; both providers, cancellation/revocation and uncertain remote-write recovery pass. Extend applicable release/crash gates. |
+| 7 — Recall and learning | Complete searchable/contextual evidence, per-item knowledge lifecycle and restricted automatic proposal/evaluation/promotion/rollback. RECALL, LEARN. | Scheduled after phase 6; technical dependencies are durable evidence, shared admission and restricted execution. Extend release/crash gates; disabled learning makes zero inference calls. |
+| 8 — Broader design decisions | Multi-root projects, dedicated review, full native/executable Skills and adaptation, embeddings, richer learning analytics and other explicitly deferred capabilities. FUTURE. | Inclusion is not activation authorization. Resolve scope, then define and qualify each selected feature against the stable core. Preserve exclusions and superseded architecture. |
+
+The [detailed tracker](PRODUCT_TRACKER.md#detailed-completion-register) is the authoritative backlog. Its [requirements map](PRODUCT_TRACKER.md#requirements-coverage-map) covers all 60 numbered PRD requirements and additional TRD/later decisions. Its [blocked-action register](PRODUCT_TRACKER.md#recorded-prerequisites-and-blocked-actions) distinguishes observed external prerequisites from engineering gaps. Current source includes Stop repair `03c0677`; the previously installed candidate does not. No new installed pass is implied by this documentation update.
+
+One integration lead owns shared contracts, migrations, packaging, installed-app driving and evidence; at most three specialists use separate writable checkouts. Focused work in phases 1–3 may overlap. Remote-dispatch/catalog cases become mandatory at phase 6, and automatic-review cases at phase 7; their absence must not create a circular phase 5 gate. Requalify affected behavior after every expansion. Keep local beta, public distribution and broader original-design completion distinct.
+
+**Next batch:** BASE-02–03/PROVIDER-01 where recorded prerequisites permit; shared admission EXEC-01–03 and durable evidence EVID-01–03/LIFE-04; independent debugger/SCM regressions DEV-02–03/SCM-02. Use the current register's acceptance criteria before closing work.
+
+## Approved six-milestone foundation — 29 September 2026
+
+The following original sequence remains the foundation: milestone 1 maps to phase 0; milestone 2 to phases 1–3; milestones 3–6 to phases 4–7. Foundational evidence/search and data safety now appear explicitly in phase 2; complete recall and automatic review remain in phase 7. The current phase map takes precedence where detail or sequencing is more specific.
 
 1. Preserve the existing application work on local `codex/core-beta`, reconcile stale status and establish reproducible commit/source/dependency/check/artifact evidence. Do not push automatically.
 2. Qualify both official providers through the same installed candidate: folder, model/effort, code edits and observed checks, follow-up/permission, Stop, native diff/stage/commit, quit/reopen/native resume. Use disposable repositories and isolated profiles; final release/recovery uses a disposable macOS account.

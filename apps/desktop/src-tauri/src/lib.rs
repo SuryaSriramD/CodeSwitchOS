@@ -34,17 +34,19 @@ use codeswitch_orchestrator::{
     Actor, AppSnapshot, Command, EvidenceEvent, Operation, Provider,
 };
 use codeswitch_providers::{ConnectionObservation, ProviderKind};
-use codeswitch_storage::{BlobStore, Store};
+use codeswitch_storage::BlobStore;
 use fs2::FileExt;
 use serde::Serialize;
 use std::sync::{atomic::AtomicBool, Arc, Mutex};
 use tauri::{Emitter, Manager, State};
+use uuid::Uuid;
 
 mod application_profile;
 mod codex_demo;
 mod conversations;
 mod development;
 mod direct_chat;
+mod direct_chat_archive;
 mod editor_lifecycle;
 mod editor_recovery;
 mod experiment_broker;
@@ -69,7 +71,7 @@ mod skills_hub;
 mod source_control;
 mod startup;
 mod workspace_recovery;
-use startup::{Startup, StartupStatus};
+use startup::{Startup, StartupControl, StartupStage, StartupStatus};
 mod project_capture;
 mod supervisor_instructions;
 mod supervisor_review_selection;
@@ -392,6 +394,15 @@ fn get_startup_status(state: State<'_, DesktopState>) -> Result<StartupStatus, S
 }
 
 #[tauri::command]
+fn cancel_startup(
+    state: State<'_, DesktopState>,
+    attempt: u64,
+    attempt_id: Uuid,
+) -> Result<StartupStatus, String> {
+    state.startup.cancel(attempt, attempt_id)
+}
+
+#[tauri::command]
 async fn get_tool_approvals(
     state: State<'_, DesktopState>,
 ) -> Result<Vec<ApprovalTurnView>, String> {
@@ -535,7 +546,7 @@ fn retry_startup(
     let ingestion = state.inbox_ingestion.clone();
     state
         .startup
-        .start(move || open_service(&app, recovery, ingestion))
+        .start_controlled(move |control| open_service(&app, recovery, ingestion, control))
 }
 
 #[tauri::command]
@@ -965,6 +976,7 @@ fn open_service(
     app: &tauri::AppHandle,
     recovery: Arc<RecoveryJob>,
     ingestion: InboxIngestion,
+    startup: StartupControl,
 ) -> Result<DesktopRuntime, String> {
     let ownership_directory = application_profile::ownership_directory(app)?;
     let directory = ownership_directory.clone();
@@ -1006,9 +1018,41 @@ fn open_service(
     } else {
         None
     };
-    let database = directory.join("projects.db");
-    let store = Store::open(&database, &key)
-        .map_err(|error| format!("Encrypted storage could not open: {error}"))?;
+    // Inspect the old schema read-only and authenticate a full recovery package
+    // before Store::open can migrate. Keep backup generations outside both the
+    // base store and any selected restored generation.
+    let base_name = ownership_directory
+        .file_name()
+        .ok_or("Application store path is invalid")?;
+    let mut backup_name = base_name.to_os_string();
+    backup_name.push("-upgrade-backups");
+    let backup_parent = ownership_directory
+        .parent()
+        .ok_or("Application store parent is invalid")?
+        .join(backup_name);
+    let (store, upgrade_backup) = codeswitch_storage::open_with_upgrade_backup_observed(
+        &directory,
+        &backup_parent,
+        &key,
+        selected_store_lock.as_ref().unwrap_or(&application_lock),
+        Uuid::new_v4(),
+        codeswitch_storage::BackupOptions { stop: startup.stop_token(), ..Default::default() },
+        |stage| {
+            use codeswitch_storage::UpgradeStage;
+            let stage = match stage {
+                UpgradeStage::Inspecting => StartupStage::Inspecting,
+                UpgradeStage::BackingUp => StartupStage::BackingUp,
+                UpgradeStage::VerifyingBackup => StartupStage::VerifyingBackup,
+                UpgradeStage::OpeningStore => StartupStage::OpeningStore,
+                UpgradeStage::Migrating => StartupStage::Migrating,
+            };
+            startup.stage(stage).map_err(|_| codeswitch_storage::BackupError::Interrupted)
+        },
+    ).map_err(|error| format!("Encrypted storage could not open safely: {error}. Any completed pre-upgrade recovery package is retained in {}.", backup_parent.display()))?;
+    if let Some(backup) = upgrade_backup {
+        startup.recovery_package(&backup.package)?;
+    }
+    startup.stage(StartupStage::Recovering)?;
     let service = CoordinatorService::new_for_application(store, directory.join("workspaces"))
         .map_err(|error| format!("Application working-copy binding could not open: {error}"))?;
     // BlobStore derives a distinct key; neither key leaves the core. Open it
@@ -1306,6 +1350,12 @@ pub fn run() {
             direct_chat::cancel_direct_chat_continuation,
             direct_chat::set_direct_chat_failover_policy,
             direct_chat::get_direct_chat_skills,
+            direct_chat_archive::read_direct_chat_archive_page,
+            direct_chat_archive::search_chat_evidence,
+            direct_chat_archive::read_chat_evidence_event,
+            direct_chat_archive::read_direct_chat_archive_raw,
+            direct_chat_archive::get_direct_chat_archive_backfill,
+            direct_chat_archive::advance_direct_chat_archive_backfill,
             peer_integration::run_peer_integration_checks,
             peer_integration::stop_peer_integration_checks,
             source_control::get_source_control_diff,
@@ -1340,6 +1390,7 @@ pub fn run() {
             get_project_baseline,
             capture_project_baseline,
             get_startup_status,
+            cancel_startup,
             get_recovery_status,
             get_team_inbox_ingestion_status,
             get_tool_approvals,

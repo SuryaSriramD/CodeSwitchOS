@@ -805,3 +805,295 @@ fn full_capture_attribution_rolls_back_with_all_companions_before_commit() {
     assert_eq!(view.inventory_commit_records, 0);
     assert_eq!(view.auxiliary_rows, 0);
 }
+
+#[test]
+fn one_transaction_proof_cache_keeps_byte_charges_and_individual_event_ranges() {
+    let (_d, s) = fixture();
+    let first = save(&s, "a", "one", P).first_sequence.unwrap().to_string();
+    let second = save(&s, "b", "two", Q).first_sequence.unwrap().to_string();
+    let mut c = s.lock().unwrap();
+    let tx = c
+        .transaction_with_behavior(TransactionBehavior::Deferred)
+        .unwrap();
+    let mut budget = ReadBudget::new();
+    let a = authenticated_attribution(&tx, InventoryRecordKind::Event, &first, "one", &mut budget)
+        .unwrap();
+    let once = budget.bytes;
+    assert_eq!(budget.proof_authentications, 1);
+    assert_eq!(a.ownership, InventoryOwnership::project(P));
+    assert_eq!(
+        authenticated_attribution(&tx, InventoryRecordKind::Event, &first, "one", &mut budget)
+            .unwrap(),
+        a
+    );
+    assert_eq!(budget.bytes, once * 2);
+    assert_eq!(budget.proof_authentications, 1);
+    let other =
+        authenticated_attribution(&tx, InventoryRecordKind::Event, &second, "two", &mut budget)
+            .unwrap();
+    assert_eq!(other.ownership, InventoryOwnership::project(Q));
+    assert_eq!(budget.proof_authentications, 2);
+    // Returning to the first origin reauthenticates it; only one proof is kept.
+    authenticated_attribution(&tx, InventoryRecordKind::Event, &first, "one", &mut budget).unwrap();
+    assert_eq!(budget.proof_authentications, 3);
+    assert!(authenticated_attribution(
+        &tx,
+        InventoryRecordKind::Event,
+        &second,
+        "one",
+        &mut budget
+    )
+    .is_err());
+}
+
+#[test]
+fn proof_cache_is_not_reused_across_transactions_or_inventory_pages() {
+    let (_d, s) = fixture();
+    save(&s, "head", "one", P);
+    let mut scan = s.begin_deletion_inventory(P).unwrap();
+    assert_eq!(scan.next_page(1).unwrap().records.len(), 1);
+    {
+        let mut c = s.lock().unwrap();
+        let tx = c
+            .transaction_with_behavior(TransactionBehavior::Deferred)
+            .unwrap();
+        let mut budget = ReadBudget::new();
+        authenticated_attribution(&tx, InventoryRecordKind::Command, "one", "one", &mut budget)
+            .unwrap();
+        assert_eq!(budget.proof_authentications, 1);
+        tx.commit().unwrap();
+    }
+    // Proof bytes changed without updating the command's authenticated hash.
+    let c = s.lock().unwrap();
+    c.execute(
+        "UPDATE data_inventory_commits SET inventory_json=?1 WHERE command_id='one'",
+        [serde_json::to_string(&CommitInventory::project(Q, 1)).unwrap()],
+    )
+    .unwrap();
+    drop(c);
+    assert!(scan.next_page(1).is_err());
+    assert!(s.begin_deletion_inventory(P).unwrap().next_page(1).is_err());
+    let mut c = s.lock().unwrap();
+    let tx = c
+        .transaction_with_behavior(TransactionBehavior::Deferred)
+        .unwrap();
+    assert!(authenticated_attribution(
+        &tx,
+        InventoryRecordKind::Command,
+        "one",
+        "one",
+        &mut ReadBudget::new()
+    )
+    .is_err());
+}
+
+#[test]
+fn cached_proof_still_checks_each_projection_binding() {
+    let (_d, s) = fixture();
+    save(&s, "head", "one", P);
+    let c = s.lock().unwrap();
+    c.execute(
+        "UPDATE projections SET value_json='{}' WHERE projection_key='head'",
+        [],
+    )
+    .unwrap();
+    drop(c);
+    let mut c = s.lock().unwrap();
+    let tx = c
+        .transaction_with_behavior(TransactionBehavior::Deferred)
+        .unwrap();
+    let mut budget = ReadBudget::new();
+    // A valid command proof cannot authenticate a modified current projection.
+    authenticated_attribution(&tx, InventoryRecordKind::Command, "one", "one", &mut budget)
+        .unwrap();
+    assert!(authenticated_attribution(
+        &tx,
+        InventoryRecordKind::Projection,
+        "head",
+        "one",
+        &mut budget
+    )
+    .is_err());
+    assert_eq!(budget.proof_authentications, 1);
+}
+
+#[test]
+fn cached_proof_never_bypasses_page_byte_or_deadline_limits() {
+    let (_d, s) = fixture();
+    save(&s, "head", "one", P);
+    let mut c = s.lock().unwrap();
+    let tx = c
+        .transaction_with_behavior(TransactionBehavior::Deferred)
+        .unwrap();
+    let mut expired = ReadBudget::new();
+    authenticated_attribution(
+        &tx,
+        InventoryRecordKind::Command,
+        "one",
+        "one",
+        &mut expired,
+    )
+    .unwrap();
+    expired.deadline = Instant::now();
+    assert!(authenticated_attribution(
+        &tx,
+        InventoryRecordKind::Command,
+        "one",
+        "one",
+        &mut expired
+    )
+    .is_err());
+    assert_eq!(expired.proof_authentications, 1);
+    let mut full = ReadBudget::new();
+    authenticated_attribution(&tx, InventoryRecordKind::Command, "one", "one", &mut full).unwrap();
+    full.bytes = READ_BYTES;
+    assert!(
+        authenticated_attribution(&tx, InventoryRecordKind::Command, "one", "one", &mut full)
+            .is_err()
+    );
+    assert!(full.byte_limit_reached);
+    assert_eq!(full.proof_authentications, 1);
+}
+
+#[test]
+fn exact_projection_owner_metadata_authenticates_current_bytes_and_rejects_unknown_rows() {
+    let (_d, s) = fixture();
+    assert!(s
+        .projection_revision_with_ownership("absent")
+        .unwrap()
+        .is_none());
+    save(&s, "head", "one", P);
+    assert_eq!(
+        s.projection_revision_with_ownership("head").unwrap(),
+        Some((1, InventoryOwnership::project(P)))
+    );
+    s.commit(
+        "head",
+        1,
+        "unclassified-overwrite",
+        &json!({"text":"unknown owner"}),
+        &[],
+    )
+    .unwrap();
+    assert!(s.projection_revision_with_ownership("head").is_err());
+    s.commit_with_inventory(
+        "head",
+        2,
+        "known-owner",
+        &json!({"text":"known owner"}),
+        &[],
+        &[],
+        &[],
+        &CommitInventory::project(P, 0),
+    )
+    .unwrap();
+    assert_eq!(
+        s.projection_revision_with_ownership("head")
+            .unwrap()
+            .unwrap()
+            .0,
+        3
+    );
+    s.lock()
+        .unwrap()
+        .execute(
+            "UPDATE projections SET value_json='not JSON' WHERE projection_key='head'",
+            [],
+        )
+        .unwrap();
+    assert!(s.projection_revision_with_ownership("head").is_err());
+    // Revision metadata remains available without trying to parse corrupt bytes.
+    assert_eq!(s.projection_revision("head").unwrap(), Some(3));
+}
+
+#[test]
+fn exact_projection_owner_metadata_rejects_forged_hash_origin_and_ownership() {
+    for variant in 0..4 {
+        let (_d, s) = fixture();
+        save(&s, "head", "one", P);
+        save(&s, "other", "other", Q);
+        assert!(s
+            .projection_revision_with_ownership("head")
+            .unwrap()
+            .is_some());
+        let c = s.lock().unwrap();
+        match variant {
+            0 => {
+                c.execute("UPDATE data_inventory_records SET content_hash=?1 WHERE record_kind='projection' AND record_id='head'", ["0".repeat(64)]).unwrap();
+            }
+            1 => {
+                c.execute("UPDATE data_inventory_records SET origin_command_id='other' WHERE record_kind='projection' AND record_id='head'", []).unwrap();
+            }
+            2 => {
+                c.execute("UPDATE data_inventory_records SET ownership_json=?1 WHERE record_kind='projection' AND record_id='head'", [serde_json::to_string(&InventoryOwnership::project(Q)).unwrap()]).unwrap();
+            }
+            _ => {
+                c.execute(
+                    "UPDATE data_inventory_commits SET inventory_json=?1 WHERE command_id='one'",
+                    [serde_json::to_string(&CommitInventory::project(Q, 1)).unwrap()],
+                )
+                .unwrap();
+            }
+        }
+        drop(c);
+        assert!(
+            s.projection_revision_with_ownership("head").is_err(),
+            "accepted forged metadata variant {variant}"
+        );
+    }
+}
+
+#[test]
+fn exact_event_owner_rejects_unknown_and_forged_source_attribution() {
+    for variant in 0..6 {
+        let (_d, s) = fixture();
+        assert!(s.event_ownership(1).unwrap().is_none());
+        assert!(s.event_ownership(0).is_err());
+        let saved = save(&s, "head", "one", P);
+        let sequence = saved.first_sequence.unwrap();
+        save(&s, "other", "other", Q);
+        assert_eq!(
+            s.event_ownership(sequence).unwrap(),
+            Some(InventoryOwnership::project(P))
+        );
+        let c = s.lock().unwrap();
+        let id = sequence.to_string();
+        match variant {
+            0 => {
+                c.execute(
+                    "DELETE FROM data_inventory_records WHERE record_kind='event' AND record_id=?1",
+                    [&id],
+                )
+                .unwrap();
+            }
+            1 => {
+                c.execute("UPDATE data_inventory_records SET content_hash=?1 WHERE record_kind='event' AND record_id=?2", params!["0".repeat(64), id]).unwrap();
+            }
+            2 => {
+                c.execute("UPDATE data_inventory_records SET origin_command_id='other' WHERE record_kind='event' AND record_id=?1", [&id]).unwrap();
+            }
+            3 => {
+                c.execute("UPDATE data_inventory_records SET ownership_json=?1 WHERE record_kind='event' AND record_id=?2", params![serde_json::to_string(&InventoryOwnership::project(Q)).unwrap(), id]).unwrap();
+            }
+            4 => {
+                c.execute(
+                    "UPDATE data_inventory_commits SET inventory_json=?1 WHERE command_id='one'",
+                    [serde_json::to_string(&CommitInventory::project(Q, 1)).unwrap()],
+                )
+                .unwrap();
+            }
+            _ => {
+                c.execute(
+                    "UPDATE events SET payload_json='{}' WHERE sequence=?1",
+                    [sequence],
+                )
+                .unwrap();
+            }
+        }
+        drop(c);
+        assert!(
+            s.event_ownership(sequence).is_err(),
+            "accepted event metadata corruption {variant}"
+        );
+    }
+}

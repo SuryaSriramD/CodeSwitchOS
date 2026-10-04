@@ -1,0 +1,31 @@
+[
+  {
+    "name": "Repaired baseline build",
+    "status": "passed",
+    "scope": "Debug Apple Silicon candidate at f77d748 including Stop repair03c0677; frontend TypeScript/build and packaged asset checker; notarization explicitly skipped. No new runtime feature or installed pass claimed.",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "tauri",
+      "build",
+      "--debug",
+      "--target",
+      "aarch64-apple-darwin",
+      "--bundles",
+      "app"
+    ],
+    "recordedAt": "2026-10-04T16:04:22.267592+00:00",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261004/baseline-candidate-build.log"
+      }
+    ]
+  },
+  {
+    "name": "Assembled native regressions",
+    "status": "not-run",
+    "scope": "Fresh baseline workspace tests",
+    "reason": "Prior failures remain recorded; focused implementation and assembled checks are scheduled separately."
+  }
+]

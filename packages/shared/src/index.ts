@@ -1,4 +1,6 @@
 export * from "./source-control";
+export * from "./chat-archive";
+import type { ChatArchiveApi } from "./chat-archive";
 import type { SourceControlApi } from "./source-control";
 export * from "./offline-backup";
 import type { OfflineBackupApi } from "./offline-backup";
@@ -508,6 +510,13 @@ export interface StartupStatus {
   maintenanceBusy?: boolean;
   attempt: number;
   error: string | null;
+  progress?: {
+    attemptId: string;
+    stage: "unlocking" | "inspecting" | "backingUp" | "verifyingBackup" | "openingStore" | "migrating" | "recovering";
+    canCancel: boolean;
+    cancellationRequested: boolean;
+    recoveryPackage: string | null;
+  } | null;
 }
 
 export type RecoveryIssueCode =
@@ -782,7 +791,7 @@ export interface ApprovalHistoryPage {
 }
 
 /** No execution fallback: a native command failure must remain visible. */
-export interface CoordinatorApi extends SourceControlApi, Partial<OfflineBackupApi>, WorkerInputApi, ProjectConversationsApi, SupervisorDispatchApi, IntegrationCandidatesApi, DependencyInputsApi, NativeExperimentApi, ProjectHistoryApi, ProjectHistorySaveApi, SkillsHubApi {
+export interface CoordinatorApi extends ChatArchiveApi, SourceControlApi, Partial<OfflineBackupApi>, WorkerInputApi, ProjectConversationsApi, SupervisorDispatchApi, IntegrationCandidatesApi, DependencyInputsApi, NativeExperimentApi, ProjectHistoryApi, ProjectHistorySaveApi, SkillsHubApi {
   getProjectCheckCatalog(request: ProjectCheckCatalogRequest): Promise<ProjectCheckCatalogView>;
   changeProjectCheckCatalog(request: ProjectCheckMutationRequest): Promise<ProjectCheckReceipt>;
   getProjectCheckReceipt(request: ProjectCheckReceiptRequest): Promise<ProjectCheckReceipt | null>;
@@ -808,6 +817,7 @@ export interface CoordinatorApi extends SourceControlApi, Partial<OfflineBackupA
   getStartupStatus(): Promise<StartupStatus>;
   getSnapshot(): Promise<AppSnapshot>;
   retryStartup(): Promise<StartupStatus>;
+  cancelStartup(request: { attempt: number; attemptId: string }): Promise<StartupStatus>;
   getRecoveryStatus(): Promise<RecoveryStatus>;
   getWorkspacePreparations(): Promise<WorkspaceExecutorView[]>;
   prepareAssignmentWorkspace(request: PrepareAssignmentWorkspaceRequest): Promise<WorkspaceExecutorView>;

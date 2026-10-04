@@ -1,6 +1,6 @@
 # Developing the integrated CodeSwitchOS workbench
 
-25 September 2026 · Existing React/Tauri application
+4 October 2026 · Existing React/Tauri application
 
 The workbench lives in `apps/desktop`. Run the existing app; there is no separate IDE executable, Code-OSS checkout or extension bridge.
 
@@ -41,9 +41,9 @@ The editor supports existing regular UTF-8 files up to 1 MiB. Save compares the 
 
 The terminal conservatively owns project writes until its processes exit. Stop it before saving files, starting an agent or mutating Git. Switching projects retains its original owner so you can return to the terminal; navigation does not cancel commands. Its initial working directory is the project; this is not a shell sandbox.
 
-Unsaved editor buffers survive layout and project navigation while the app is open. Window close and application Quit request an explicit discard decision; crash recovery for unsaved buffers is still pending.
+Unsaved editor buffers survive layout and project navigation; acknowledged draft recovery and external-change conflict controls are implemented. Complete installed crash/quit/reopen acceptance remains open. Saving continues to require exact disk-version and copy ownership checks.
 
-The durable task board records tasks, leads, dependencies and shared notes. It does not launch parallel workers. Selected notes can be added to the chat draft for explicit review and sending. Runtime dispatch, automatic peer-context delivery, full worktree creation/removal, external language/debug adapters and compatible VS Code extension hosting remain separately tracked in [PRODUCT_TRACKER.md](../PRODUCT_TRACKER.md). Monaco is not a VS Code extension host. Open VSX remains excluded.
+Independent agents, shared project context, dependencies and reviewed integration are implemented alongside Git branches/remotes/worktrees, JS/TS and supported Rust language services, Node/TypeScript debugging, tasks and a defined local VSIX cohort. The new debugger ownership/selected-frame and all-changed-files Source Control fixes have focused test evidence; native and installed lifecycle acceptance remains separately tracked in [PRODUCT_TRACKER.md](../PRODUCT_TRACKER.md). Supported extension behavior is limited to the documented cohort; Monaco itself is not a general VS Code extension host. Open VSX remains excluded.
 
 ## Removed prototype
 

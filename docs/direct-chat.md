@@ -1,32 +1,29 @@
 # Direct coding conversations
 
+Current guide · 4 October 2026. The [product tracker](../PRODUCT_TRACKER.md) owns completion and exact-candidate qualification.
+
 ## Normal flow
 
-1. Open a project folder.
-2. Type a message and press Enter or Send.
-3. Codex responds in the conversation and works in the selected project.
-4. Send a follow-up in the same chat, or review its changes in Source Control.
+1. Open a project folder and choose its working copy.
+2. Choose Codex or Claude Code, then a supported model and effort.
+3. Send a task, respond to its original permission/question when present, and send follow-ups in the same chat.
+4. Inspect observed activity and working/staged diffs; commit through Source Control when the working copy has no unresolved writer.
+5. Quit and reopen to recover the saved chat. Native-session continuation requires the original provider/account/runtime/copy binding to remain eligible.
 
-There is no mandatory plan review, team creation, supervisor selection, or assignment form. New chat starts another conversation in the selected project. Saved chats appear beneath the project. The composer stays available while opening tool panels, and Stop targets the current response.
+Planning, a fixed team and a permanent supervisor are not required. Independent chats can share project activity; optional additional agents use separate copies, explicit dependencies and reviewed integration. Browser preview shows the layout but cannot perform native coding operations.
 
-Earlier team plans and their history remain available under Settings → Advanced → Saved team history. The prepared demo is under Settings. Neither is part of starting a normal chat.
+## Provider and execution boundaries
 
-## Current provider support
+Codex uses the official App Server; Claude uses the official Claude Code runtime. Both support native-session-backed follow-ups. Provider authentication remains with the official runtime. Claude in-app login works; complete official Codex onboarding and shared everyday inference admission are still being completed. Do not infer billing eligibility or permission from CLI login alone.
 
-This first direct conversation adapter uses the installed official Codex CLI with its existing ChatGPT login. Claude Code direct conversations and multi-agent delegation are not enabled yet. Browser preview shows the same conversation layout but cannot execute native coding tasks. It never supplies simulated assistant responses.
+Model/effort settings are frozen for each submitted turn. Account, runtime or copy changes can prevent resumption. Cross-provider continuation preserves separate native session identities; reviewed checkpoint capture exists, while verified target activation and automatic failover remain unavailable.
 
-The adapter uses the official [non-interactive Codex interface](https://learn.chatgpt.com/docs/non-interactive-mode): JSONL progress, ephemeral turns, and the workspace-write sandbox. Each follow-up supplies bounded prior user and assistant messages. This is continuity from the saved conversation, not a resumed provider-side session. The implementation does not transfer hidden model state.
+Edits already made remain after Stop. Stop requests interruption, but a process disappearing does not prove every command or external effect settled. Uncertain ownership remains reserved; the app must not silently retry a submitted turn or unlock Git writes. The 4 October installed Codex foreground Stop test retained this uncertainty after an observed negative exit code, so the complete everyday journey remains an open gate. See [installed evidence](verification/product-completion-20261004/codex-installed-baseline.json).
 
-## Behavior
+Native-tool chats do not supply the planned isolated-effects proof. The app-controlled continuity profile is separate work and must pass confinement qualification before becoming available. External editors and processes do not obey the app's advisory writer reservations automatically.
 
-- Send saves the message and starts a real turn directly. Exact message identities recover lost replies without automatically repeating work.
-- Messages and activity use the application's existing encrypted local store. Account credentials remain with Codex; the application has no token-entry form.
-- Edits happen in the selected local project. Already-made edits remain after Stop. Review changes before committing.
-- Codex tools keep the workspace-write sandbox and disabled tool network access. Commands needing unsupported permissions fail visibly; the app does not silently run them outside the sandbox.
-- Only one response runs in this initial adapter at a time. Foreground commands are supported; long-running background servers are outside this increment.
-- Direct turns reserve the actual project and shared Git metadata against conflicting application-managed Git, agent, check, or integration writes. External editors and terminals are not globally locked by the app.
-- Completed turns release that reservation after the owned CLI process group ends and its output is drained. Deliberately detached descendants are not independently contained by this lifecycle check. Interrupted or uncertain ownership remains reserved for inspection.
-- Reopening restores saved chats. An unfinished response is shown as interrupted and is never automatically resent.
-- Prompt/history/output limits are bounded. A conversation that exceeds its context limit needs a new chat; earlier context is not silently omitted to continue it.
+## Persistence and current limits
 
-This adapter is separate from the older production-team runtime and does not change its qualification record.
+Chats, activity and original request receipts use encrypted local storage. Reopening retains interrupted work without resending it. Existing journals and UI projections are bounded; canonical evidence, paged historical backfill/search/export and lifecycle controls are in progress. Saved display history is not proof that every original provider byte was retained.
+
+For current installed acceptance, implemented code, automated evidence and remaining limitations, use the [completion register](../PRODUCT_TRACKER.md#detailed-completion-register). Earlier direct-chat verification documents describe their original source and candidate only.

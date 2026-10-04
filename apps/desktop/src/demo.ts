@@ -162,6 +162,7 @@ export function createDemoApi(): CoordinatorApi {
     ...createOfflineBackupApi(async () => { throw new Error("Offline backup and recovery require the native application and an existing application key."); }),
     ...createNativeExperimentApi(null),
     ...createProjectHistoryApi(null),
+    ...createChatArchiveApi(null),
     ...createSkillsHubApi(null),
     ...createDependencyInputsApi(null),
     ...createIntegrationCandidatesApi(null),
@@ -311,6 +312,9 @@ export function createDemoApi(): CoordinatorApi {
     },
     async retryStartup() {
       return { phase: "ready", attempt: 0, error: null };
+    },
+    async cancelStartup() {
+      throw new Error("Startup cancellation requires the native desktop app.");
     },
     async getSupervisorInstructions() {
       throw new Error("Supervisor history is unavailable in browser preview.");
@@ -661,3 +665,4 @@ export function createDemoApi(): CoordinatorApi {
   };
 }
 import { createProjectHistoryApi } from "./project-history-api";
+import { createChatArchiveApi } from "./chat-archive-api";

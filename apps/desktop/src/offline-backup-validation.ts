@@ -39,7 +39,7 @@ function equal(a: unknown, b: unknown): boolean {
 }
 export const sameOfflineValue = equal;
 export function validateOfflineStartup(value: unknown): StartupStatus {
-    const r = object(value, ["phase", "attempt", "error"], ["maintenanceId", "maintenanceBusy"]);
+    const r = object(value, ["phase", "attempt", "error"], ["maintenanceId", "maintenanceBusy", "progress"]);
     if (!["choice", "maintenance", "starting", "ready", "failed"].includes(r.phase as string))
         return bad();
     integer(r.attempt);
@@ -57,6 +57,15 @@ export function validateOfflineStartup(value: unknown): StartupStatus {
         bool(r.maintenanceBusy);
     if (r.phase !== "maintenance" && r.maintenanceBusy === true)
         return bad();
+    if (r.progress !== undefined && r.progress !== null) {
+        if (r.phase === "choice" || r.phase === "maintenance") return bad();
+        const p = object(r.progress, ["attemptId", "stage", "canCancel", "cancellationRequested", "recoveryPackage"]);
+        uuid(p.attemptId);
+        if (!["unlocking", "inspecting", "backingUp", "verifyingBackup", "openingStore", "migrating", "recovering"].includes(p.stage as string)) return bad();
+        bool(p.canCancel); bool(p.cancellationRequested);
+        if (["openingStore", "migrating", "recovering"].includes(p.stage as string) && (p.canCancel || p.cancellationRequested)) return bad();
+        if (p.recoveryPackage !== null) text(p.recoveryPackage, 4096);
+    }
     return structuredClone(value) as StartupStatus;
 }
 export function validateOfflineRequest(value: unknown): OfflineRequest {

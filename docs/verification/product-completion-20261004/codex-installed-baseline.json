@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-04T16:16:43.522094+00:00",
+  "candidateCommit": "f77d748",
+  "candidateArtifact": "baseline-artifact.json",
+  "profile": "core-beta-20261004-codex",
+  "fixture": "/private/tmp/codeswitch-acceptance-20261004/codex",
+  "provider": "codex",
+  "model": "gpt-6-astra",
+  "effort": "medium",
+  "observations": [
+    {
+      "step": "open folder",
+      "status": "passed",
+      "evidence": "Candidate window explicitly identified Verification (core-beta-20261004-codex); fixture loaded through native Open Project dialog."
+    },
+    {
+      "step": "model/effort",
+      "status": "passed",
+      "evidence": "Explicit GPT-6-Astra selection; slider changed Low to Medium; turn retained gpt-6-astra \u00b7 medium."
+    },
+    {
+      "step": "edit/check",
+      "status": "passed",
+      "evidence": "Only arithmetic.py return a-b changed to a+b. Provider activity reported checks; independent python3 -m unittest -v passed both original assertions."
+    },
+    {
+      "step": "follow-up",
+      "status": "passed",
+      "evidence": "Same chat accepted follow-up with no edits/commands requested."
+    },
+    {
+      "step": "inline question",
+      "status": "not_exercised",
+      "evidence": "Requested inline question returned prose choices rather than native pending question UI; cannot qualify inline handling."
+    },
+    {
+      "step": "Stop",
+      "status": "failed_workflow_gate",
+      "evidence": {
+        "command": "python3 -c \"import time; print('STOP_ACCEPTANCE_READY', flush=True); time.sleep(120)\"",
+        "observedBefore": {
+          "pid": 14290,
+          "ppid": 14069,
+          "pgid": 14290,
+          "elapsed": "00:24"
+        },
+        "observedAfter": "No process matching the unique test marker after Stop",
+        "appActivity": "Observed command exit: -1, STOP_ACCEPTANCE_READY",
+        "appFinal": "Codex ended, but command completion could not be confirmed. The project remains held for recovery.",
+        "phase": "Interrupted",
+        "interpretation": "Process disappearance is not a complete descendant/effect-settlement proof. Retained uncertainty must not be silently cleared."
+      }
+    },
+    {
+      "step": "diff/stage/commit/reopen",
+      "status": "pending",
+      "evidence": "Do not qualify full journey while Stop ownership is unresolved."
+    },
+    {
+      "step": "review after Stop",
+      "status": "passed_read_only",
+      "evidence": "Working diff showed exact a-b to a+b change; staging, branch writes and commit controls disabled because owner remains unresolved."
+    },
+    {
+      "step": "quit/reopen",
+      "status": "passed_history_and_uncertainty_only",
+      "evidence": "Explicit same-profile reopen retained all three turns/model/effort/activity and interrupted ownership. Staging/commits remain blocked; continuing native execution not qualified."
+    }
+  ],
+  "overall": "incomplete_with_failure",
+  "normalAppReplaced": false,
+  "normalStoreOpened": true,
+  "harnessIncident": {
+    "action": "Post-quit getAXState on old binding relaunched candidate without original launch arguments",
+    "observed": "Window lost verification profile label; process had no verification arguments and normal project list loaded",
+    "response": "Closed immediately via Cmd-Q; no task, Git mutation, backup/restore or file action issued in normal profile",
+    "impact": "Normal store initialization occurred; cannot claim normal store untouched. Binary is schema4 and normal existing schema4 was not knowingly migrated. Startup-generated records may have changed.",
+    "prevention": "Do not query an exited app binding; explicitly launch with verification arguments before rebinding and verify process/window identity."
+  }
+}

@@ -504,6 +504,13 @@ export function App({ api, initialView = "conversation", startupMode: requestedS
     } finally { busyRef.current = false; if (activeApi.current === api) setBusy(false); }
   };
   const retryStartup = () => startupAction("open");
+  const cancelStartup = async () => {
+    await offline.cancelStartup();
+    if (activeApi.current !== api) return;
+    if (offline.startup) setStartup(offline.startup);
+    if (offline.error) setError(offline.error);
+    setStartupPoll(previous => previous + 1);
+  };
   const automaticStartup = useAutomaticWorkspaceStartup({ owner: offline, mode: startupMode, onOpen: () => startupAction("open") });
 
 
@@ -731,11 +738,19 @@ export function App({ api, initialView = "conversation", startupMode: requestedS
               <p>{api.transport === "native" && !startup ? "Checking startup status…" : "Opening your local workspace…"}</p>
               {api.transport === "native" && startup?.phase === "starting" && (
                 <>
-                  <p>
-                    Complete any macOS Keychain prompt to unlock encrypted
-                    storage. You can keep this window open or close the app
-                    while waiting.
-                  </p>
+                  <p>{startup.progress ? {
+                    unlocking: "Complete any macOS Keychain prompt to unlock encrypted storage.",
+                    inspecting: "Checking the encrypted store before opening it.",
+                    backingUp: "Creating a recovery backup before upgrading your data.",
+                    verifyingBackup: "Authenticating the recovery backup before migration.",
+                    openingStore: "Opening the encrypted store.",
+                    migrating: "Upgrading your data. The authenticated recovery backup is retained.",
+                    recovering: "Checking saved work and recovery records.",
+                  }[startup.progress.stage] : "Complete any macOS Keychain prompt to unlock encrypted storage. You can keep this window open or close the app while waiting."}</p>
+                  {startup.progress?.cancellationRequested ? <p>Cancellation requested. Waiting for the original startup operation to finish.</p>
+                    : startup.progress?.canCancel ? <button className="button" disabled={!offline.canCancelStartup} onClick={() => void cancelStartup()}>Cancel startup</button>
+                    : startup.progress && <p>Startup has passed the cancellation boundary. Please wait for it to finish.</p>}
+                  {startup.progress?.recoveryPackage && <p>Recovery backup: {startup.progress.recoveryPackage}</p>}
                   <p>Provider execution remains unavailable.</p>
                   {startup && <small>Startup attempt {startup.attempt}</small>}
                 </>

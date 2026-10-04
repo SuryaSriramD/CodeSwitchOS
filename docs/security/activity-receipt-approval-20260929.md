@@ -1,5 +1,11 @@
 # Proposed activity command receipt optimization — not applied
 
+## Selected implementation update · 4 October 2026
+
+On 4 October the user explicitly approved compact receipts for new activity writes while retaining original legacy receipts/events and generic command-receipt semantics. The exact implementation is `f2b484c`: independent compact-receipt revisions, registry digest and atomic companion state/events. Its focused suite passed 10/10. Original rejection/design history below remains intact; no old receipt was rewritten. Registry partitioning and the unchanged 10,000-event workload remain open.
+
+## Original decision record
+
 The production source is unchanged. Two automatic approval reviews rejected the source edit because they require explicit user authorization for changing durable activity command-receipt semantics. This document records the already completed read-only audit and a concrete implementation/test scope; it is not executable and must not be used to bypass that review.
 
 ## Current behavior and measured scope

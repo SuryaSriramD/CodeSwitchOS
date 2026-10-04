@@ -13,6 +13,95 @@ pub(crate) struct StartupStatus {
     pub error: Option<String>,
     pub maintenance_id: Option<Uuid>,
     pub maintenance_busy: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub progress: Option<StartupProgress>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct StartupProgress {
+    pub attempt_id: Uuid,
+    pub stage: StartupStage,
+    pub can_cancel: bool,
+    pub cancellation_requested: bool,
+    pub recovery_package: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum StartupStage {
+    Unlocking,
+    Inspecting,
+    BackingUp,
+    VerifyingBackup,
+    OpeningStore,
+    Migrating,
+    Recovering,
+}
+
+/// One startup attempt's native control. Cancellation never replaces the
+/// worker, releases its store lock, or authorizes another initializer.
+#[derive(Clone)]
+pub(crate) struct StartupControl {
+    progress: Arc<Mutex<StartupProgress>>,
+    stop: codeswitch_storage::BackupStop,
+}
+
+impl StartupControl {
+    fn new() -> Self {
+        Self {
+            progress: Arc::new(Mutex::new(StartupProgress {
+                attempt_id: Uuid::new_v4(),
+                stage: StartupStage::Unlocking,
+                can_cancel: true,
+                cancellation_requested: false,
+                recovery_package: None,
+            })),
+            stop: codeswitch_storage::BackupStop::new(),
+        }
+    }
+
+    pub fn stop_token(&self) -> codeswitch_storage::BackupStop {
+        self.stop.clone()
+    }
+
+    /// This lock orders Stop against the irreversible opening/migration
+    /// boundary. A successful cancellation can never be followed by that step.
+    pub fn stage(&self, stage: StartupStage) -> Result<(), String> {
+        let mut progress = self.progress.lock().map_err(|_| STATE_UNAVAILABLE)?;
+        if self.stop.is_cancelled() {
+            return Err("Startup was cancelled before opening or migrating the store. Any recovery backup already written has been retained.".into());
+        }
+        progress.stage = stage;
+        if matches!(
+            stage,
+            StartupStage::OpeningStore | StartupStage::Migrating | StartupStage::Recovering
+        ) {
+            progress.can_cancel = false;
+        }
+        Ok(())
+    }
+
+    pub fn recovery_package(&self, path: &std::path::Path) -> Result<(), String> {
+        self.progress
+            .lock()
+            .map_err(|_| STATE_UNAVAILABLE)?
+            .recovery_package = Some(path.to_string_lossy().into_owned());
+        Ok(())
+    }
+
+    fn cancel(&self) -> Result<(), String> {
+        let mut progress = self.progress.lock().map_err(|_| STATE_UNAVAILABLE)?;
+        if !progress.can_cancel {
+            return Err(
+                "Store opening or migration has begun. Wait for this startup attempt to finish."
+                    .into(),
+            );
+        }
+        self.stop.cancel();
+        progress.cancellation_requested = true;
+        Ok(())
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -36,6 +125,7 @@ enum Phase<T> {
 struct Inner<T> {
     attempt: u64,
     phase: Phase<T>,
+    control: Option<StartupControl>,
 }
 
 impl<T> Inner<T> {
@@ -64,6 +154,10 @@ impl<T> Inner<T> {
                     ..
                 }
             ),
+            progress: self
+                .control
+                .as_ref()
+                .and_then(|control| control.progress.lock().ok().map(|value| value.clone())),
         }
     }
 }
@@ -102,12 +196,34 @@ impl<T: Send + 'static> Startup<T> {
             inner: Mutex::new(Inner {
                 attempt: 0,
                 phase: Phase::Idle,
+                control: None,
             }),
         }
     }
 
     pub fn status(&self) -> Result<StartupStatus, String> {
         let inner = self.inner.lock().map_err(|_| STATE_UNAVAILABLE)?;
+        Ok(inner.status())
+    }
+
+    pub fn cancel(&self, attempt: u64, attempt_id: Uuid) -> Result<StartupStatus, String> {
+        let inner = self.inner.lock().map_err(|_| STATE_UNAVAILABLE)?;
+        if inner.attempt != attempt || !matches!(inner.phase, Phase::Starting) {
+            return Err(
+                "The original startup attempt is no longer running. Refresh its status.".into(),
+            );
+        }
+        let control = inner.control.as_ref().ok_or(STATE_UNAVAILABLE)?;
+        if control
+            .progress
+            .lock()
+            .map_err(|_| STATE_UNAVAILABLE)?
+            .attempt_id
+            != attempt_id
+        {
+            return Err("Startup cancellation belongs to a different original attempt.".into());
+        }
+        control.cancel()?;
         Ok(inner.status())
     }
 
@@ -194,11 +310,19 @@ impl<T: Send + 'static> Startup<T> {
 
     /// Concurrent starts share one attempt; a ready runtime is never replaced.
     /// No startup mutex is held while the initializer, including Keychain, runs.
+    #[cfg(test)]
     pub fn start(
         self: &Arc<Self>,
         initialize: impl FnOnce() -> Result<T, String> + Send + 'static,
     ) -> Result<StartupStatus, String> {
-        let attempt = {
+        self.start_controlled(move |_| initialize())
+    }
+
+    pub fn start_controlled(
+        self: &Arc<Self>,
+        initialize: impl FnOnce(StartupControl) -> Result<T, String> + Send + 'static,
+    ) -> Result<StartupStatus, String> {
+        let (attempt, control) = {
             let mut inner = self.inner.lock().map_err(|_| STATE_UNAVAILABLE)?;
             if matches!(inner.phase, Phase::Maintenance { .. }) {
                 return Err("The app is in offline maintenance. Leave maintenance before opening the workspace.".into());
@@ -211,19 +335,22 @@ impl<T: Send + 'static> Startup<T> {
                 .checked_add(1)
                 .ok_or("Startup attempt limit reached; reopen the app")?;
             inner.phase = Phase::Starting;
-            inner.attempt
+            let control = StartupControl::new();
+            inner.control = Some(control.clone());
+            (inner.attempt, control)
         };
         let worker = Arc::clone(self);
         let launched = std::thread::Builder::new()
             .name("codeswitch-storage-startup".into())
             .spawn(move || {
-                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(initialize))
-                    .unwrap_or_else(|_| {
-                        Err(
-                            "Encrypted storage initialization was interrupted. Retry startup."
-                                .into(),
-                        )
-                    });
+                let result =
+                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| initialize(control)))
+                        .unwrap_or_else(|_| {
+                            Err(
+                                "Encrypted storage initialization was interrupted. Retry startup."
+                                    .into(),
+                            )
+                        });
                 worker.complete(attempt, result);
             });
         if launched.is_err() {
@@ -278,6 +405,75 @@ mod tests {
             }
             assert!(Instant::now() < deadline, "startup did not complete");
             std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    #[test]
+    fn startup_stop_retains_the_worker_until_return_and_cannot_cancel_a_new_attempt() {
+        let startup = Arc::new(Startup::<usize>::new());
+        let (entered, observed) = mpsc::channel();
+        let (release, wait) = mpsc::channel();
+        startup
+            .start_controlled(move |control| {
+                control.stage(StartupStage::BackingUp)?;
+                entered.send(()).unwrap();
+                wait.recv_timeout(Duration::from_secs(5)).unwrap();
+                control.stage(StartupStage::Migrating)?;
+                panic!("a cancelled backup must not enter migration");
+            })
+            .unwrap();
+        observed.recv_timeout(Duration::from_secs(5)).unwrap();
+        let id = startup.status().unwrap().progress.unwrap().attempt_id;
+        assert!(startup.cancel(1, Uuid::new_v4()).is_err());
+        let stopped = startup.cancel(1, id).unwrap();
+        assert!(stopped.progress.as_ref().unwrap().cancellation_requested);
+        assert_eq!(stopped.phase, StartupPhase::Starting);
+        assert_eq!(startup.cancel(1, id).unwrap(), stopped);
+        assert!(startup.cancel(2, id).is_err());
+        assert!(startup.runtime().is_err());
+        assert_eq!(
+            startup
+                .start(|| panic!("the original worker still owns startup"))
+                .unwrap(),
+            stopped
+        );
+        release.send(()).unwrap();
+        assert_eq!(completed(&startup).phase, StartupPhase::Failed);
+        startup
+            .start_controlled(|control| {
+                control.stage(StartupStage::OpeningStore)?;
+                Ok(12)
+            })
+            .unwrap();
+        assert!(startup.cancel(1, id).is_err());
+        assert_eq!(completed(&startup).phase, StartupPhase::Ready);
+        assert_eq!(*startup.runtime().unwrap().lock().unwrap(), 12);
+    }
+
+    #[test]
+    fn migration_boundary_and_stop_are_exclusive_and_progress_remains_readable() {
+        for _ in 0..100 {
+            let control = StartupControl::new();
+            let barrier = Arc::new(Barrier::new(2));
+            let competing = control.clone();
+            let other = barrier.clone();
+            let stop = std::thread::spawn(move || {
+                other.wait();
+                competing.cancel()
+            });
+            barrier.wait();
+            let migration = control.stage(StartupStage::Migrating);
+            let cancelled = stop.join().unwrap();
+            assert_ne!(migration.is_ok(), cancelled.is_ok());
+            assert_eq!(control.stop_token().is_cancelled(), cancelled.is_ok());
+            let progress = control.progress.lock().unwrap().clone();
+            if migration.is_ok() {
+                assert!(!progress.can_cancel);
+                assert!(!progress.cancellation_requested);
+            } else {
+                assert_eq!(progress.stage, StartupStage::Unlocking);
+                assert!(progress.cancellation_requested);
+            }
         }
     }
 

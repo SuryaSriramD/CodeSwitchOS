@@ -1,5 +1,9 @@
 # Desktop staged learning proposals
 
+Current status · 4 October 2026: manual proposals now have immutable paired evaluation, explicit promotion, future-turn selection and rollback. See [reviewed learning evaluation](learning-evaluation.md) and [current completion register](../PRODUCT_TRACKER.md#phase-7-complete-recall-and-restricted-automatic-learning). Restricted automatic reviewers and complete item lifecycle/search remain unfinished.
+
+The following is the preserved **18 September component record**. Its statements about unavailable evaluation/promotion describe that original slice, not the present product.
+
 The Learning section in Skills Hub authors User-submitted memory additions and complete skill create/patch proposals. Every source load, bundle preview, preparation, stage, history page and inspection is explicit. No navigation or mount starts a data read. The browser adapter reports unavailability.
 
 This slice keeps proposed data out of active Skills and memory. It has no provider, evaluation, approval, activation or promotion control. Confidence/risk are User declarations. Imported history retains its original import provenance; it is not presented as authenticated model or check execution. A later evaluator/approval flow must bind the same immutable candidate/version and full source references.

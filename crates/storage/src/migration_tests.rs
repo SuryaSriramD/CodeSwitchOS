@@ -51,7 +51,7 @@ fn v3_migration_preserves_receipts_search_and_blobs_and_reopens_idempotently() {
                 .unwrap()
                 .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
                 .unwrap(),
-            4
+            SCHEMA_VERSION
         );
         assert_eq!(
             current
@@ -83,7 +83,7 @@ fn v3_migration_preserves_receipts_search_and_blobs_and_reopens_idempotently() {
 }
 
 #[test]
-fn v3_backup_is_unchanged_and_only_restored_destination_gets_v4() {
+fn v3_backup_is_unchanged_and_only_restored_destination_gets_current() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("old.db");
     let old = legacy_store(&path);
@@ -107,7 +107,7 @@ fn v3_backup_is_unchanged_and_only_restored_destination_gets_v4() {
             .unwrap()
             .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
             .unwrap(),
-        4
+        SCHEMA_VERSION
     );
     assert_eq!(Sha256::digest(fs::read(&backup).unwrap()), before);
     assert_eq!(
@@ -186,4 +186,44 @@ fn failed_v4_migration_keeps_v3_header_and_conversation_receipts() {
             .unwrap(),
         receipt
     );
+}
+
+#[test]
+fn v5_fence_preserves_v4_evidence_and_rejects_damaged_new_markers() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("v4.db");
+    let old = Store::open(&path, &KEY).unwrap();
+    old.commit("legacy", 0, "immutable", &json!({"keep":true}), &[])
+        .unwrap();
+    let receipt = old.load_command_evidence("legacy", "immutable").unwrap();
+    old.lock().unwrap().execute_batch("DELETE FROM storage_format_versions WHERE format != 'direct_chat_journal'; PRAGMA user_version=4;").unwrap();
+    drop(old);
+    let migrated = Store::open(&path, &KEY).unwrap();
+    assert_eq!(
+        migrated
+            .load_command_evidence("legacy", "immutable")
+            .unwrap(),
+        receipt
+    );
+    assert_eq!(
+        migrated
+            .lock()
+            .unwrap()
+            .query_row("PRAGMA user_version", [], |row| row.get::<_, i64>(0))
+            .unwrap(),
+        5
+    );
+    migrated
+        .lock()
+        .unwrap()
+        .execute(
+            "DELETE FROM storage_format_versions WHERE format = 'project_lifecycle'",
+            [],
+        )
+        .unwrap();
+    drop(migrated);
+    assert!(matches!(
+        Store::open(&path, &KEY),
+        Err(Error::IntegrityFailed)
+    ));
 }

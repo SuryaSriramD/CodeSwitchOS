@@ -451,3 +451,237 @@ fn compacted_evidence_and_decision_receipts_remain_durable() {
         first
     );
 }
+
+// Preserve the pre-optimization writer only for compatibility fixtures. It
+// writes the full Registry as the original primary response, just as shipped.
+fn legacy_activity_commit(f: &Fixture, state: &mut Registry, command: &str) {
+    let gate = f.service.store.dispatch_guard().unwrap();
+    let core_revision = working_copy::check_session(&f.service, &f.session).unwrap();
+    let previous = state.revision;
+    state.revision += 1;
+    let events = activity_events(state);
+    state.pending_events.clear();
+    f.service
+        .store
+        .commit_guarded_with_dispatch(
+            &gate,
+            KEY,
+            previous,
+            command,
+            &serde_json::to_value(&state).unwrap(),
+            &events,
+            &[ProjectionGuard {
+                key: crate::execution::KEY.into(),
+                expected_revision: core_revision,
+            }],
+        )
+        .unwrap();
+}
+
+fn activity_events(state: &Registry) -> Vec<NewEvent> {
+    state
+        .pending_events
+        .iter()
+        .map(|event| {
+            NewEvent::new(
+                format!("project-activity:{}", event.project_id),
+                "projectActivity",
+                serde_json::to_value(event).unwrap(),
+            )
+        })
+        .collect()
+}
+
+fn evidence_value(store: &Store, key: &str, command: &str) -> serde_json::Value {
+    let evidence = store.load_command_evidence(key, command).unwrap().unwrap();
+    serde_json::json!({
+        "projection": evidence.projection,
+        "result": evidence.result,
+        "events": evidence.events,
+    })
+}
+
+#[test]
+fn legacy_reopen_preserves_full_receipts_and_new_receipts_bind_large_registries() {
+    let f = Fixture::new();
+    let mut state = Registry::default();
+    append(
+        &mut state,
+        f.project,
+        None,
+        progress(ActivityKind::CheckResult, "Observed cargo test exit 0"),
+    )
+    .unwrap();
+    legacy_activity_commit(&f, &mut state, "legacy-check");
+    for i in 0..600 {
+        append(
+            &mut state,
+            f.project,
+            None,
+            progress(
+                ActivityKind::Progress,
+                &format!("Observation {i}: {}", "x".repeat(1300)),
+            ),
+        )
+        .unwrap();
+    }
+    legacy_activity_commit(&f, &mut state, "legacy-observations");
+    let legacy =
+        ["legacy-check", "legacy-observations"].map(|id| evidence_value(&f.service.store, KEY, id));
+    assert!(serde_json::to_vec(&state).unwrap().len() > 512 * 1024);
+    let Fixture {
+        _dir: dir,
+        service,
+        project,
+        ..
+    } = f;
+    drop(service);
+    let service =
+        CoordinatorService::new(Store::open(dir.path().join("store.db"), &[72; 32]).unwrap());
+    let session = service.begin_execution_lifecycle().unwrap();
+    let view = service.project_activity(&session, project).unwrap();
+    assert_eq!(view.latest_sequence, 601);
+    assert_eq!(view.events.len(), WINDOW);
+    assert_eq!(
+        view.checkpoint.decisions_and_blockers[0].text,
+        "Observed cargo test exit 0"
+    );
+    assert_eq!(
+        service
+            .read_project_activity_evidence(&session, project, 0, 100)
+            .unwrap()
+            .entries[0]
+            .text,
+        "Observed cargo test exit 0"
+    );
+    let mut first_receipt = None;
+    for revision in 1..=3 {
+        service
+            .publish_project_decision(&session, project, &format!("Decision {revision}"))
+            .unwrap();
+        let head = service.store.load_projection(RECEIPT_KEY).unwrap().unwrap();
+        let registry = service.store.load_projection(KEY).unwrap().unwrap();
+        assert_eq!(head.revision, revision);
+        assert_eq!(registry.revision, revision + 2);
+        let receipt: ActivityCommitReceipt = serde_json::from_value(head.value.clone()).unwrap();
+        assert_eq!(receipt.registry_revision, registry.revision);
+        assert_eq!(
+            receipt.registry_sha256,
+            format!(
+                "{:x}",
+                Sha256::digest(serde_json::to_vec(&registry.value).unwrap())
+            )
+        );
+        assert_eq!(receipt.event_count, 1);
+        assert!(serde_json::to_vec(&head.value).unwrap().len() < 256);
+        assert_eq!(head.value.as_object().unwrap().len(), 3);
+        let id = service
+            .store
+            .latest_command_id(RECEIPT_KEY)
+            .unwrap()
+            .unwrap();
+        let evidence = evidence_value(&service.store, RECEIPT_KEY, &id);
+        assert_eq!(evidence["projection"], head.value);
+        assert_eq!(
+            evidence["events"][0]["payload"]["text"],
+            format!("Decision {revision}")
+        );
+        if first_receipt.is_none() {
+            first_receipt = Some((id, evidence));
+        }
+    }
+    drop(service);
+    let store = Store::open(dir.path().join("store.db"), &[72; 32]).unwrap();
+    for (index, id) in ["legacy-check", "legacy-observations"].iter().enumerate() {
+        assert_eq!(evidence_value(&store, KEY, id), legacy[index]);
+    }
+    let (id, first) = first_receipt.unwrap();
+    assert_eq!(evidence_value(&store, RECEIPT_KEY, &id), first);
+    assert_eq!(
+        store
+            .replay(&format!("project-activity:{project}"), 0, 1000)
+            .unwrap()
+            .len(),
+        604
+    );
+}
+
+fn activity_persistence_snapshot(f: &Fixture) -> serde_json::Value {
+    let store = &f.service.store;
+    let registry = store.load_projection(KEY).unwrap();
+    let receipt = store.load_projection(RECEIPT_KEY).unwrap();
+    serde_json::json!({
+        "registry": registry.map(|p| (p.revision, p.value)),
+        "receipt": receipt.map(|p| (p.revision, p.value)),
+        "latest": store.latest_command_id(RECEIPT_KEY).unwrap(),
+        "events": store.replay(&format!("project-activity:{}", f.project), 0, 1000).unwrap(),
+        "outbox": store.pending_outbox(1000).unwrap(),
+    })
+}
+
+#[test]
+fn stale_registry_rejects_receipt_events_outbox_and_companion_atomically() {
+    let f = Fixture::new();
+    let mut prepared = load(&f.service).unwrap();
+    let previous = prepared.revision;
+    let core_revision = working_copy::check_session(&f.service, &f.session).unwrap();
+    prepared.revision += 1;
+    append(
+        &mut prepared,
+        f.project,
+        None,
+        progress(ActivityKind::Decision, "Stale proposal"),
+    )
+    .unwrap();
+    let events = activity_events(&prepared);
+    f.service
+        .publish_project_decision(&f.session, f.project, "Accepted proposal")
+        .unwrap();
+    let before = activity_persistence_snapshot(&f);
+    let gate = f.service.store.dispatch_guard().unwrap();
+    assert!(persist_activity(
+        &f.service.store,
+        &gate,
+        previous,
+        core_revision,
+        &prepared,
+        &events
+    )
+    .is_err());
+    drop(gate);
+    assert_eq!(activity_persistence_snapshot(&f), before);
+}
+
+#[test]
+fn stale_execution_rejects_receipt_events_outbox_and_companion_atomically() {
+    let f = Fixture::new();
+    f.service
+        .publish_project_decision(&f.session, f.project, "Original decision")
+        .unwrap();
+    let mut prepared = load(&f.service).unwrap();
+    let previous = prepared.revision;
+    let core_revision = working_copy::check_session(&f.service, &f.session).unwrap();
+    prepared.revision += 1;
+    append(
+        &mut prepared,
+        f.project,
+        None,
+        progress(ActivityKind::Decision, "Stale lifecycle"),
+    )
+    .unwrap();
+    let events = activity_events(&prepared);
+    f.service.begin_execution_lifecycle().unwrap();
+    let before = activity_persistence_snapshot(&f);
+    let gate = f.service.store.dispatch_guard().unwrap();
+    assert!(persist_activity(
+        &f.service.store,
+        &gate,
+        previous,
+        core_revision,
+        &prepared,
+        &events
+    )
+    .is_err());
+    drop(gate);
+    assert_eq!(activity_persistence_snapshot(&f), before);
+}
