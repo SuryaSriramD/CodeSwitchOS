@@ -994,13 +994,20 @@ fn exact_projection_owner_metadata_authenticates_current_bytes_and_rejects_unkno
             .0,
         3
     );
-    s.lock()
-        .unwrap()
-        .execute(
+    // Corrupt only this private synthetic database. The normal JSON CHECK
+    // otherwise refuses fixture setup before the metadata reader is exercised.
+    {
+        let c = s.lock().unwrap();
+        c.pragma_update(None, "ignore_check_constraints", true)
+            .unwrap();
+        c.execute(
             "UPDATE projections SET value_json='not JSON' WHERE projection_key='head'",
             [],
         )
         .unwrap();
+        c.pragma_update(None, "ignore_check_constraints", false)
+            .unwrap();
+    }
     assert!(s.projection_revision_with_ownership("head").is_err());
     // Revision metadata remains available without trying to parse corrupt bytes.
     assert_eq!(s.projection_revision("head").unwrap(), Some(3));
