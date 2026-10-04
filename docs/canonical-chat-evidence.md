@@ -14,7 +14,7 @@ Raw capture means permitted parsed provider JSON after explicit credential redac
 
 ## Legacy backfill
 
-`backfill_chat_evidence_step` freezes the current journal's immutable command-revision watermark, then visits at most 32 historical entries per call. The current head must match its retained original command response; unsupported or inconsistent source shapes stop conversion without changing the original journal.
+`initialize_chat_evidence_backfill` durably freezes the current journal's immutable command-revision watermark, including an empty source. `backfill_chat_evidence_step` initializes if necessary, then visits at most 32 historical entries per call. The current head must match its retained original command response; unsupported or inconsistent source shapes stop conversion without changing the original journal.
 
 The cursor records the original command, revision, snapshot digest and conversation/turn/entry position. Each new canonical event and its advanced cursor commit atomically. Deterministic identities coalesce repeated snapshots while retaining changed message text. Restart resumes from committed progress; no provider process is launched or resumed.
 
@@ -25,3 +25,5 @@ Begin the first backfill after startup journal recovery/migration saves and befo
 ## Deletion boundary
 
 Both live evidence and backfill use `project.lifecycle.v1.{project_id}` with schema version, project identity, generation, and active/deleting/deleted state. Missing legacy state is active generation zero. Malformed or mismatched records fail closed. Writes bind the lifecycle projection revision in the same transaction, and reads/raw exact reads recheck it. Historical receipt metadata never reactivates a writer. Completing project-wide erasure, shared legacy receipt redaction, restored deletion propagation, and physical cleanup remains the shared lifecycle implementation's responsibility.
+
+Completed deletion is authenticated through the typed lifecycle snapshot. Backfill commits a metadata-only `projectHistoryOmitted` event and its advanced cursor against that exact lifecycle revision, without copying historical text or raw data. This application-owned maintenance audit records the deleted project, generation and original source position so another project in the same snapshot can continue. Pending deletion pauses; malformed identity or lifecycle state still fails closed. Integration with redacted legacy command envelopes must retain authenticated source/owner locators and let these deletion omissions progress without interpreting tombstones as historical text.
