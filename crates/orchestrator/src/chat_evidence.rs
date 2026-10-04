@@ -129,6 +129,8 @@ pub struct ChatEvidenceEvent {
     pub format: u32,
     pub command_id: Uuid,
     pub event_id: Uuid,
+    /// Canonical append order. Historical backfill keeps original ordering in
+    /// its source reference; this is not a reconstructed provider timestamp.
     pub conversation_sequence: u64,
     pub identity: ChatEvidenceIdentity,
     pub source_event_id: Option<String>,

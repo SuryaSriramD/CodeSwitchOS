@@ -24,6 +24,9 @@ pub struct JournalEvidenceSource {
     pub revision: u64,
     pub snapshot_sha256: String,
     pub entry_sha256: String,
+    pub conversation_index: usize,
+    pub turn_index: usize,
+    pub entry_index: usize,
     pub legacy_event_sequence: Option<u64>,
     pub omissions: Vec<String>,
 }
@@ -244,6 +247,9 @@ impl CoordinatorService {
                 revision: cursor.revision,
                 snapshot_sha256: cursor.snapshot_sha256.clone(),
                 entry_sha256: entry_digest,
+                conversation_index: cursor.conversation,
+                turn_index: cursor.turn,
+                entry_index: cursor.entry - 1,
                 legacy_event_sequence: entry.sequence,
                 omissions: entry.omissions,
             };
