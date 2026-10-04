@@ -10,9 +10,16 @@ export interface IdeEntry { name: string; path: string; kind: "directory" | "fil
 export interface IdeDirectory { projectId: string; path: string; entries: IdeEntry[]; truncated: boolean; }
 export interface IdeFile { projectId: string; path: string; content: string; version: string; }
 export interface IdeSearchResult { projectId: string; matches: { path: string; line: number; column: number; text: string }[]; truncated: boolean; }
+/** Native shell-process observations; terminal text is not structured command/check evidence. */
+export interface IdeTerminalObservation {
+  startedAtMs: number; endedAtMs: number | null; durationMs: number | null;
+  exitCode: number | null; signal: string | null;
+  commandCoverage: "unstructured"; outputCoverage: "partial";
+}
 export interface IdeTerminal {
   projectId: string; sessionId: string; binding?: WorkingCopyBinding; phase: "running" | "stopping" | "exited" | "unknown";
   output: string; nextSequence: number; reset: boolean; message: string | null; rootPath: string;
+  observation: IdeTerminalObservation;
 }
 export interface IdeTerminalScope { projectId: string; sessionId: string; }
 export type IdeEntryOperation = { kind: "createFile" | "createDirectory"; path: string } | { kind: "rename"; path: string; destination: string; expectedVersion: string } | { kind: "trash"; path: string; expectedVersion: string };

@@ -461,7 +461,17 @@ export class IdeWorkspace {
   updateTerminal(terminal:IdeTerminal){
     const pair=[...this.terminals].find(([,value])=>value.projectId===terminal.projectId&&value.sessionId===terminal.sessionId);if(!pair)return;
     const [key,previous]=pair;if(previous.binding&&JSON.stringify(terminal.binding)!==JSON.stringify(previous.binding))return;
-    if(previous.phase===terminal.phase&&previous.message===terminal.message)return;
+    // Stop/read replies can arrive out of order. Observed terminal outcomes never regress.
+    if((previous.phase==='exited'||previous.phase==='unknown')&&terminal.phase!==previous.phase)return;
+    if(previous.observation&&terminal.observation){
+      const before=previous.observation,after=terminal.observation;
+      if(before.startedAtMs!==after.startedAtMs||
+        before.endedAtMs!==null&&before.endedAtMs!==after.endedAtMs||
+        before.durationMs!==null&&before.durationMs!==after.durationMs||
+        before.exitCode!==null&&before.exitCode!==after.exitCode||
+        before.signal!==null&&before.signal!==after.signal)return;
+    }else if(previous.observation)return;
+    if(previous.phase===terminal.phase&&previous.message===terminal.message&&JSON.stringify(previous.observation)===JSON.stringify(terminal.observation))return;
     const updated={...terminal,output:previous.output,nextSequence:previous.nextSequence,reset:previous.reset};this.terminals.set(key,updated);
     if(this.scopeKey===key){this.terminal=updated;this.emit();}
   }

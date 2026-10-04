@@ -326,7 +326,12 @@ fn pty_retains_output_reuses_session_scopes_input_and_releases_writer_on_stop() 
         assert!(Instant::now() < deadline);
         std::thread::sleep(Duration::from_millis(25));
     }
-    assert_eq!(terminal.view(0).unwrap().phase, "exited");
+    let stopped = terminal.view(0).unwrap();
+    assert_eq!(stopped.phase, "exited");
+    assert!(stopped.observation.ended_at_ms.is_some());
+    assert!(stopped.observation.duration_ms.is_some());
+    assert!(stopped.observation.signal.is_some());
+    assert!(stopped.observation.exit_code.is_none());
     let writer = f.backend.reserve(&f.scope).unwrap();
     f.backend.finish(&writer, true).unwrap();
     broker.shutdown();
@@ -340,6 +345,7 @@ fn output_tail_is_bounded_and_tells_old_cursors_to_reset() {
         sequence: 0,
         phase: "running".into(),
         message: None,
+        observation: TerminalObservation::started().unwrap(),
     };
     for _ in 0..300 {
         output.append("x".repeat(8192));
@@ -638,5 +644,63 @@ fn files_and_terminals_follow_linked_and_managed_copy_bindings() {
     assert_ne!(original.session_id, peer.session_id);
     assert_eq!(peer.binding, managed.binding);
     assert_eq!(PathBuf::from(peer.root_path), managed.root);
+    broker.shutdown();
+}
+
+#[test]
+fn terminal_signal_status_does_not_invent_an_exit_code_or_command_success() {
+    let mut observed = TerminalObservation::started().unwrap();
+    assert!(observed.ended_at_ms.is_none());
+    assert!(observed.duration_ms.is_none());
+    assert!(observed.exit_code.is_none());
+    observed.exited(&portable_pty::ExitStatus::with_signal("SIGTERM"));
+    let wire = serde_json::to_value(&observed).unwrap();
+    assert_eq!(wire["signal"], "SIGTERM");
+    assert!(wire["exitCode"].is_null());
+    assert_eq!(wire["commandCoverage"], "unstructured");
+    assert_eq!(wire["outputCoverage"], "partial");
+    observed.exited(&portable_pty::ExitStatus::with_exit_code(7));
+    assert_eq!(observed.exit_code, Some(7));
+    assert!(observed.signal.is_none());
+}
+
+#[test]
+fn pty_observes_nonzero_shell_exit_and_monotonic_duration_without_parsing_output() {
+    let f = Fixture::new();
+    let broker = IdeWorkspaceBroker::default();
+    let mut command = CommandBuilder::new("/bin/sh");
+    command.args(["-c", "printf 'all tests passed\\n'; sleep 0.1; exit 7"]);
+    let first = broker
+        .start_command(
+            f.backend(),
+            TerminalStart {
+                scope: f.scope.clone(),
+                rows: 24,
+                cols: 80,
+            },
+            command,
+        )
+        .unwrap();
+    let request = TerminalRequest {
+        project_id: f.scope.expected_project_id,
+        session_id: first.session_id,
+        after_sequence: 0,
+    };
+    let terminal = broker.session(&request).unwrap();
+    let deadline = Instant::now() + Duration::from_secs(7);
+    while terminal.active() {
+        assert!(Instant::now() < deadline);
+        std::thread::sleep(Duration::from_millis(25));
+    }
+    let view = terminal.view(0).unwrap();
+    assert_eq!(view.phase, "exited");
+    assert_eq!(view.observation.exit_code, Some(7));
+    assert!(view.observation.signal.is_none());
+    assert!(view.observation.ended_at_ms.unwrap() >= view.observation.started_at_ms);
+    assert!(view.observation.duration_ms.unwrap() >= 100);
+    let wire = serde_json::to_value(&view).unwrap();
+    assert_eq!(wire["observation"]["exitCode"], 7);
+    assert_eq!(wire["observation"]["commandCoverage"], "unstructured");
+    assert_eq!(wire["observation"]["outputCoverage"], "partial");
     broker.shutdown();
 }
