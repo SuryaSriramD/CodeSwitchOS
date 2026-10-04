@@ -6,13 +6,26 @@ use crate::{
     working_copy::{self, WorkingCopyBinding},
     Error, Provider, Result,
 };
-use codeswitch_storage::{redact_text, NewEvent, ProjectionGuard};
+use codeswitch_storage::{
+    redact_text, DispatchGuard, NewEvent, ProjectionGuard, ProjectionUpdate, Store,
+};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
 const KEY: &str = "project.activity.registry.v1";
+const RECEIPT_KEY: &str = "project.activity.commit-head.v1";
+
+/// Historical evidence of one atomic activity write, never execution authority.
+/// Legacy commands under KEY still retain their complete original Registry.
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ActivityCommitReceipt {
+    registry_revision: u64,
+    registry_sha256: String,
+    event_count: usize,
+}
 const WINDOW: usize = 512;
 const MAX_RUNS: usize = 4096;
 const MAX_TEXT: usize = 4000;
@@ -856,22 +869,62 @@ fn mutate<T>(
             )
         })
         .collect();
-    service
-        .store
-        .commit_guarded_with_dispatch(
-            &gate,
-            KEY,
-            previous,
+    persist_activity(
+        &service.store,
+        &gate,
+        previous,
+        core_revision,
+        &state,
+        &events,
+    )?;
+    Ok(result)
+}
+
+fn persist_activity(
+    store: &Store,
+    gate: &DispatchGuard<'_>,
+    previous: u64,
+    core_revision: u64,
+    state: &Registry,
+    events: &[NewEvent],
+) -> Result<()> {
+    let registry = serde_json::to_value(state).map_err(persist)?;
+    // Hash precisely the Value serialization written by the companion commit.
+    let registry_sha256 = format!(
+        "{:x}",
+        Sha256::digest(serde_json::to_vec(&registry).map_err(persist)?)
+    );
+    let receipt = ActivityCommitReceipt {
+        registry_revision: state.revision,
+        registry_sha256,
+        event_count: events.len(),
+    };
+    // A legacy registry can predate this head by many revisions. Never use the
+    // receipt revision as the registry's public revision or authority guard.
+    let receipt_revision = store
+        .load_projection(RECEIPT_KEY)
+        .map_err(persist)?
+        .map_or(0, |head| head.revision);
+    store
+        .commit_with_updates_with_dispatch(
+            gate,
+            RECEIPT_KEY,
+            receipt_revision,
             &Uuid::new_v4().to_string(),
-            &serde_json::to_value(&state).map_err(persist)?,
-            &events,
+            &serde_json::to_value(receipt).map_err(persist)?,
+            events,
+            &[ProjectionUpdate {
+                key: KEY.into(),
+                expected_revision: previous,
+                value: registry,
+            }],
             &[ProjectionGuard {
                 key: crate::execution::KEY.into(),
                 expected_revision: core_revision,
             }],
         )
         .map_err(persist)?;
-    Ok(result)
+    Ok(())
 }
 fn fence(state: &mut Registry, session: &CoreSession) {
     for run in state.runs.values_mut() {
