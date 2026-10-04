@@ -55,12 +55,20 @@ impl TerminalEvidence {
             self.detail = Some(detail.clone());
             return Err(detail);
         }
+        let observed_at_ms = match terminal_timestamp_ms() {
+            Ok(value) => value,
+            Err(error) => {
+                let detail = format!("Process observation time is unavailable: {error}");
+                self.detail = Some(detail.clone());
+                return Err(detail);
+            }
+        };
         self.pending.push_back(AppendNativeProcessObservation {
             event_id: Uuid::new_v4(),
             project_id: self.receipt.project_id,
             process_run_id: self.receipt.process_run_id,
             expected_revision: self.receipt.revision + self.pending.len() as u64,
-            observed_at_ms: terminal_timestamp_ms()?,
+            observed_at_ms,
             data,
         });
         while let Some(input) = self.pending.front() {
