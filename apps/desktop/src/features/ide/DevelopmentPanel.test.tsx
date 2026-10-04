@@ -33,3 +33,16 @@ it('highlights the selected stack frame and evaluates it through the owned conso
  expect(api.serviceRequest).toHaveBeenCalledWith(expect.objectContaining({payload:expect.objectContaining({command:'evaluate',arguments:{threadId:1,expression:'answer',frameId:22,context:'repl'}})}));
  await act(async()=>workspace.bind('two',2));expect(screen.queryByText('frame 22')).not.toBeInTheDocument();
 });
+
+it('shows structured task status and bounded retention without deriving success from output',()=>{
+ const workspace=new IdeWorkspace({available:true} as IdeApi);workspace.bind('one',1);
+ vi.spyOn(workspace.development,'refresh').mockResolvedValue();
+ workspace.development.output='all checks passed';
+ workspace.development.taskObservations=[{taskRunId:'run-one',taskId:'package:test',taskVersion:'reviewed-hash',label:'test',command:'npm',args:['run','test'],cwd:'/copy',phase:'exited',startedAtMs:1000,endedAtMs:2500,durationMs:1500,exitCode:7,signal:null,commandCoverage:'structuredTask',outputCoverage:'partial',serviceSessionId:'tools',binding:{projectId:'one',workingCopyId:'original',rootGeneration:'one'}}];
+ render(<Panel workspace={workspace}/>);fireEvent.click(screen.getByRole('button',{name:'Output'}));
+ expect(screen.getByText('Observed tasks in this app session (1)')).toBeInTheDocument();
+ expect(screen.getByText('exited · Exit code: 7 · 1.50 s')).toBeInTheDocument();
+ expect(screen.getByText(/Up to 100 recent task runs/)).toHaveTextContent('Output is partial. Process exit status does not establish that a check passed.');
+ expect(screen.getByText('Run run-one · Task version reviewed-hash')).toBeInTheDocument();
+ expect(screen.getByText('"npm" "run" "test"')).toBeInTheDocument();
+});

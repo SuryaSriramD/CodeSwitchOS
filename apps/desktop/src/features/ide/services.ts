@@ -6,7 +6,13 @@ export interface SourceLocation { path:string; line:number; column:number; endLi
 export interface ProjectProblem extends SourceLocation { message:string; severity:'error'|'warning'|'info'; code:number|string; }
 export interface TaskDefinition { id:string; label:string; command:string; args:string[]; preview:string; version:string; }
 export interface RenameGroup { path:string;content:string;hash:string;edits:{start:number;length:number;text:string}[]; }
-interface ServiceEvent { sequence:number;kind:string;phase?:string;exitCode?:number;message?:string;text?:string;sessionId?:string;event?:string;body?:Record<string,unknown>; }
+export interface TaskProcessObservation {
+  taskRunId:string; taskId:string; taskVersion:string; label:string; command:string; args:string[]; cwd:string;
+  phase:'running'|'exited'|'failed'|'unknown'; startedAtMs:number|null; endedAtMs:number|null; durationMs:number|null;
+  exitCode:number|null; signal:string|null; commandCoverage:'structuredTask'; outputCoverage:'partial';
+}
+export interface ObservedTask extends TaskProcessObservation { serviceSessionId:string; binding:WorkingCopyBinding; }
+interface ServiceEvent { sequence:number;kind:string;phase?:string;exitCode?:number;message?:string;text?:string;sessionId?:string;event?:string;body?:Record<string,unknown>;observation?:TaskProcessObservation; }
 interface Events {events:ServiceEvent[];sequence:number;reset:boolean;}
 export interface DebugFrame {id:number;name:string;line:number;source?:{path?:string};}
 export interface DebugVariable {name:string;value:string;type?:string;variablesReference:number;}
@@ -24,7 +30,7 @@ const errorText=(error:unknown)=>error instanceof Error?error.message:String(err
 export class DevelopmentServices {
   private language:DevelopmentSession|null=null;
   private selectedProject:string|null=null;
-  private views=new Map<string,{output:string;taskPhase:string;debug:DebugState;breakpoints:Map<string,number[]>}>();
+  private views=new Map<string,{output:string;taskPhase:string;taskObservations:ObservedTask[];debug:DebugState;breakpoints:Map<string,number[]>}>();
   private debug=emptyDebug();
   private tools=new Map<string,DevelopmentSession>();
   private starting:Promise<DevelopmentSession>|null=null;
@@ -32,7 +38,7 @@ export class DevelopmentServices {
   private polling=false; private generation=0;
   private diagnosticTimer:ReturnType<typeof setTimeout>|null=null;
   problems:ProjectProblem[]=[]; tasks:TaskDefinition[]=[]; output=''; error:string|null=null;busy=false;
-  taskPhase='idle';
+  taskPhase='idle';taskObservations:ObservedTask[]=[];
   get debugSessionId(){return this.debug.sessionId;}
   get debugThreadId(){return this.debug.threadId;}
   get debugPhase(){return this.debug.phase;}
@@ -45,7 +51,7 @@ export class DevelopmentServices {
   constructor(private api:IdeApi,private workspace:IdeWorkspace,private changed:()=>void){}
   get available(){return !!this.api.serviceStart;}
   get toolsActive(){return !!this.workspace.scopeKey&&this.tools.has(this.workspace.scopeKey);}
-  bind(){this.generation++;this.debug.inspection++;this.debug.evaluationSequence++;this.debug.evaluating=false;const old=this.language;this.language=null;this.starting=null;if(old)void this.api.serviceStop?.({sessionId:old.sessionId,binding:old.binding}).catch(()=>{});if(this.selectedProject)this.views.set(this.selectedProject,{output:this.output,taskPhase:this.taskPhase,debug:this.debug,breakpoints:this.breakpoints});this.selectedProject=this.workspace.scopeKey;const view=this.selectedProject?this.views.get(this.selectedProject):null;Object.assign(this,view??{output:'',taskPhase:'idle',debug:emptyDebug(),breakpoints:new Map()});this.problems=[];this.tasks=[];this.error=null;this.changed();}
+  bind(){this.generation++;this.debug.inspection++;this.debug.evaluationSequence++;this.debug.evaluating=false;const old=this.language;this.language=null;this.starting=null;if(old)void this.api.serviceStop?.({sessionId:old.sessionId,binding:old.binding}).catch(()=>{});if(this.selectedProject)this.views.set(this.selectedProject,{output:this.output,taskPhase:this.taskPhase,taskObservations:this.taskObservations,debug:this.debug,breakpoints:this.breakpoints});this.selectedProject=this.workspace.scopeKey;const view=this.selectedProject?this.views.get(this.selectedProject):null;Object.assign(this,view??{output:'',taskPhase:'idle',taskObservations:[],debug:emptyDebug(),breakpoints:new Map()});this.problems=[];this.tasks=[];this.error=null;this.changed();}
   private async session(mode:'language'|'tools'){
     const scope=this.workspace.scope;if(!scope||!this.api.serviceStart)throw Error('Choose a desktop project to use development tools.');
     if(mode==='language'&&this.language)return this.language;if(mode==='tools'&&this.tools.has(this.workspace.scopeKey!))return this.tools.get(this.workspace.scopeKey!)!;
@@ -169,7 +175,7 @@ export class DevelopmentServices {
       // Apply the complete event batch before awaiting inspection: newer target events invalidate older handles.
       for(const event of view.events){
         if(event.kind==='output')this.output=(this.output+(event.text??'')).slice(-1024*1024);
-        if(event.kind==='task'){this.taskPhase=event.phase??'';if(event.phase==='exited')this.output+=`\nTask exited (${event.exitCode ?? 'signal'}).\n`;if(event.message)this.error=event.message;}
+        if(event.kind==='task'){if(event.observation){const observed={...event.observation,serviceSessionId:session.sessionId,binding:session.binding};const index=this.taskObservations.findIndex(value=>value.taskRunId===observed.taskRunId);this.taskObservations=index<0?[...this.taskObservations,observed].slice(-100):this.taskObservations.map((value,position)=>position===index?observed:value);}this.taskPhase=event.phase??'';if(event.phase==='exited')this.output+=`\nTask exited (${event.exitCode ?? 'signal'}).\n`;if(event.message)this.error=event.message;}
         if(event.kind==='debug'&&event.event==='stopped'&&event.sessionId&&state.phase!=='stopping'){
           this.invalidateDebug(state);state.sessionId=event.sessionId;state.threadId=Number(event.body?.threadId);state.phase='paused';
         }

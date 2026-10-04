@@ -155,3 +155,13 @@ it('rejects a stale frame button after a target reuses the same numeric frame ID
  await development.inspectFrame(stale);expect(api.serviceRequest).toHaveBeenCalledTimes(calls);
  expect(development.debugSessionId).toBe('new-target');
 });
+
+it('retains exact structured task observations with their original service and copy',async()=>{
+ const {api,workspace,development}=fixture();
+ const observation={taskRunId:'run-one',taskId:'package:test',taskVersion:'reviewed-hash',label:'test',command:'npm',args:['run','test'],cwd:'/one',phase:'exited',startedAtMs:1000,endedAtMs:2000,durationMs:1000,exitCode:7,signal:null,commandCoverage:'structuredTask',outputCoverage:'partial'};
+ vi.mocked(api.serviceRequest!).mockImplementation(async request=>debugPayload(request).method==='events'?{sequence:2,reset:false,events:[{sequence:1,kind:'output',text:'all checks passed'},{sequence:2,kind:'task',phase:'exited',exitCode:7,observation}]}:{started:true});
+ await development.runTask({id:'package:test',label:'test',command:'npm',args:['run','test'],preview:'node test.js',version:'reviewed-hash'});await development.poll();
+ expect(development.taskObservations).toEqual([{...observation,serviceSessionId:'one-tools',binding:binding('one')}]);
+ workspace.bind('two',2);expect(development.taskObservations).toEqual([]);
+ workspace.bind('one',3);expect(development.taskObservations[0].exitCode).toBe(7);expect(development.taskObservations[0].taskRunId).toBe('run-one');
+});
