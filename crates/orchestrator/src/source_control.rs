@@ -1,5 +1,6 @@
 //! Scoped human Git operations. Durable intent precedes launch; receipts never replay Git.
 mod catalog;
+mod reconciliation;
 #[cfg(test)]
 mod tests;
 mod types;
@@ -35,6 +36,8 @@ struct Record {
     stage: Stage,
     owner: Option<scm::ScmExecutionRun>,
     view: ScmOperation,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    preimage: Option<codeswitch_workspace::source_control::ScmPreimage>,
 }
 /// Owned work is issued once after durable reservation. No Clone/Deserialize.
 pub struct SourceControlWork {
@@ -222,6 +225,7 @@ impl CoordinatorService {
             output: String::new(),
             started_at: now(),
             finished_at: Some(now()),
+            reconciliation: None,
         };
         let record = Record {
             revision: 1,
@@ -233,6 +237,7 @@ impl CoordinatorService {
             stage: Stage::Finished,
             owner: None,
             view: view.clone(),
+            preimage: None,
         };
         self.store
             .commit_guarded_with_dispatch(
@@ -309,6 +314,11 @@ impl CoordinatorService {
                 "Git state changed. Refresh before starting a new operation.".into(),
             ));
         }
+        let preimage = codeswitch_workspace::source_control::capture_scm_preimage(
+            &repository,
+            &status,
+            &request.action,
+        );
         let scopes = catalog::scopes(&engine, &repository)?;
         let gate = self.store.dispatch_guard().map_err(persist)?;
         catalog::project(self, session, &request.scope)?;
@@ -345,6 +355,7 @@ impl CoordinatorService {
             output: String::new(),
             started_at: now(),
             finished_at: None,
+            reconciliation: None,
         };
         let record = Record {
             revision: 1,
@@ -356,6 +367,7 @@ impl CoordinatorService {
             stage: Stage::Intent,
             owner: Some(owner),
             view: view.clone(),
+            preimage: Some(preimage),
         };
         commit(&self.store, &gate, &record, update, &guards)?;
         drop(gate);

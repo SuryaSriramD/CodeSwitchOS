@@ -31,6 +31,7 @@ function validateStatus(value: ScmStatus, request: ScmScope) {
     if (!original || original.expectedProjectId !== value.projectId || original.repositoryId !== value.repositoryId || !integer(original.expectedProjectRevision) || original.expectedProjectRevision > value.projectRevision ||
       !text(original.requestId) || !original.requestId || !text(original.stateToken) || !original.stateToken || !validAction(original.action)) throw new Error("The saved Git operation does not belong to this working copy.");
     validateOperation(value.pendingOperation.operation, original);
+    if (value.pendingOperation.operation.reconciliation && value.pendingOperation.operation.reconciliation.observedProjectRevision > value.projectRevision) throw new Error("Saved Git findings refer to a different project revision.");
   }
 }
 
@@ -65,6 +66,13 @@ function validateOperation(value: ScmOperation, request: ScmOperationRequest) {
   if (!value || value.requestId !== request.requestId || value.projectId !== request.expectedProjectId || value.repositoryId !== request.repositoryId || value.kind !== request.action.kind ||
     !["running", "succeeded", "failed", "unknown"].includes(value.phase) || !text(value.message, 65536) || !text(value.output, 2097152) || !text(value.startedAt) ||
     !(value.finishedAt === null || text(value.finishedAt))) throw new Error("The operation receipt does not match the original Git request.");
+  const evidence = value.reconciliation;
+  if (evidence != null && (value.phase !== "unknown" || evidence.settlementVerified !== false || !text(evidence.observedAt) ||
+    !Number.isSafeInteger(evidence.observedProjectRevision) || evidence.observedProjectRevision < request.expectedProjectRevision ||
+    !/^[a-f0-9]{64}$/.test(evidence.evidenceDigest) || !Array.isArray(evidence.findings) || evidence.findings.length < 1 || evidence.findings.length > 16 ||
+    evidence.findings.some(item => !item || !text(item.area, 64) || !["matches", "differs", "observed", "unavailable"].includes(item.result) || !text(item.summary, 2048)))) {
+    throw new Error("The Git reconciliation findings are invalid; ownership remains unknown.");
+  }
 }
 
 export function sourceControlOwner(api: ScmApi, projectId: string) {
@@ -173,6 +181,7 @@ export class SourceControlOwner {
   }
   private acceptOperation(record: RetainedOperation, value: ScmOperation) {
     validateOperation(value, record.request);
+    if (value.reconciliation && value.reconciliation.observedProjectRevision > this.revision) throw new Error("Git findings refer to a different project revision.");
     // A late original response must not regress an authenticated terminal receipt.
     if (terminalOperation(record.value)) return;
     record.value = value; record.error = null;

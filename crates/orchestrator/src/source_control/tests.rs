@@ -733,3 +733,6 @@ fn foreign_copy_lookup_cannot_reconcile_or_release_an_intent() {
         Stage::Intent
     );
 }
+
+#[path = "reconciliation_tests.rs"]
+mod reconciliation_tests;

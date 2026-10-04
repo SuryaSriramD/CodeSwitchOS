@@ -903,3 +903,6 @@ fn interrupted_worktree_intent_is_inspectable_and_never_replayed() {
         .execute(&f.repo, &f.status().state_token, &request)
         .is_err());
 }
+
+#[path = "source_control_reconciliation_tests.rs"]
+mod reconciliation_tests;

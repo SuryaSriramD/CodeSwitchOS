@@ -379,3 +379,33 @@ describe('bounded source-control file navigation',()=>{
   expect(screen.queryByLabelText('Stage src/generated-0609.ts')).not.toBeInTheDocument();
  });
 });
+
+
+describe("unknown Git reconciliation", () => {
+  function findings() { return { observedAt: "2026-10-04T00:00:00Z", observedProjectRevision: 3, evidenceDigest: "a".repeat(64), settlementVerified: false as const,
+    findings: [{ area: "index", result: "matches" as const, summary: "Selected index entries match the original HEAD." }, { area: "settlement", result: "unavailable" as const, summary: "The original writer has not been proved ended." }] }; }
+  it("shows findings while retaining the original unknown request and write fence", async () => {
+    const { props, api } = fixture(); api.startSourceControlOperation.mockImplementation(async request => ({ ...receipt(request, "unknown"), reconciliation: findings() }));
+    render(<SourceControl {...props} />); await loaded(); fireEvent.click(screen.getByRole("button", { name: "Stage new.txt" }));
+    await screen.findByRole("region", { name: "Git reconciliation findings" });
+    expect(screen.getByText("Selected index entries match the original HEAD.", { exact: false })).toBeInTheDocument();
+    expect(screen.getByText("Outcome remains unknown. This working copy stays reserved.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Stage new.txt" })).toBeDisabled();
+    const request = api.startSourceControlOperation.mock.calls[0][0];
+    api.getSourceControlOperation.mockResolvedValue({ ...receipt(request, "unknown"), reconciliation: findings() });
+    fireEvent.click(screen.getByRole("button", { name: "Check operation status" }));
+    await waitFor(() => expect(api.getSourceControlOperation).toHaveBeenCalledWith({ expectedProjectId: projectId, expectedProjectRevision: 3, repositoryId, requestId: request.requestId }));
+    expect(api.startSourceControlOperation).toHaveBeenCalledOnce(); expect(sourceControlOwner(api, projectId).canWrite).toBe(false);
+  });
+  it.each(["settlement", "revision", "digest"])("rejects malformed %s findings without releasing ownership", async kind => {
+    const { props, api } = fixture();
+    api.startSourceControlOperation.mockImplementation(async request => {
+      const evidence: any = findings(); if (kind === "settlement") evidence.settlementVerified = true; if (kind === "revision") evidence.observedProjectRevision = 4; if (kind === "digest") evidence.evidenceDigest = "invalid";
+      return { ...receipt(request, "unknown"), reconciliation: evidence };
+    });
+    render(<SourceControl {...props} />); await loaded(); fireEvent.click(screen.getByRole("button", { name: "Stage new.txt" }));
+    await screen.findByText(/The Git operation reply is unknown/);
+    expect(screen.queryByRole("region", { name: "Git reconciliation findings" })).not.toBeInTheDocument();
+    expect(sourceControlOwner(api, projectId).canWrite).toBe(false); expect(api.startSourceControlOperation).toHaveBeenCalledOnce();
+  });
+});

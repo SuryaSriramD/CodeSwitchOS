@@ -76,6 +76,13 @@ export interface ScmOperationRequest extends ScmScope {
   action: ScmAction;
 }
 export interface ScmOperationLookup extends ScmScope { requestId: string; }
+export interface ScmReconciliation {
+  observedAt: string;
+  observedProjectRevision: number;
+  evidenceDigest: string;
+  settlementVerified: false;
+  findings: { area: string; result: "matches" | "differs" | "observed" | "unavailable"; summary: string }[];
+}
 export interface ScmOperation {
   requestId: string;
   projectId: string;
@@ -86,6 +93,7 @@ export interface ScmOperation {
   output: string;
   startedAt: string;
   finishedAt: string | null;
+  reconciliation?: ScmReconciliation | null;
 }
 export interface SourceControlApi {
   getSourceControlStatus(request: ScmScope): Promise<ScmStatus>;
