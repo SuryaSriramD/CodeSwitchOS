@@ -1,0 +1,534 @@
+//! Native admission for ordinary conversations, independent of legacy team plans.
+//! Durable observations are evidence; only a live native producer can enroll a
+//! profile. Neither JSON nor a saved login result constructs that grant.
+use super::*;
+use crate::{
+    execution::direct_chat::DirectChatWriter, project_activity::ProjectRunHandle,
+    service::CoordinatorService, working_copy::WorkingCopyBinding,
+};
+use codeswitch_providers::{connection::inspection::MeasuredExecutable, ProviderKind};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ConversationPurpose {
+    DirectedTurn,
+    Helper,
+    Evaluation,
+    Verification,
+    Reflection,
+}
+impl ConversationPurpose {
+    fn mode(self) -> InferenceMode {
+        if self == Self::DirectedTurn {
+            InferenceMode::DirectedTurn
+        } else {
+            InferenceMode::Unattended
+        }
+    }
+}
+
+/// Exact native launch, including its environment and arguments, is hashed by
+/// the desktop adapter. A provider account fingerprint here is the adapter's
+/// observed identity, independently correlated with the connection registry.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct ConversationProfileEvidence {
+    pub id: Uuid,
+    pub connection: ConnectionBinding,
+    pub provider_account: String,
+    pub runtime: MeasuredExecutable,
+    pub launch_digest: String,
+    pub working_directory: PhysicalScope,
+    pub qualification_receipt: Uuid,
+    pub credential_precedence_receipt: Uuid,
+    pub charge_exposure: ChargeExposure,
+    pub policy_revision: u64,
+    pub expires_at_ms: u64,
+    pub purposes: Vec<ConversationPurpose>,
+}
+
+/// Deliberately no Deserialize or public constructor. The qualification owner
+/// must authenticate its evidence and exact launch before using this constructor.
+pub struct QualifiedConversationProfile {
+    evidence: ConversationProfileEvidence,
+}
+impl QualifiedConversationProfile {
+    #[allow(dead_code)] // Native qualification producer is a separate integration.
+    pub(crate) fn from_native_evidence(evidence: ConversationProfileEvidence) -> Result<Self> {
+        if evidence.id.is_nil()
+            || evidence.qualification_receipt.is_nil()
+            || evidence.credential_precedence_receipt.is_nil()
+            || evidence.provider_account.is_empty()
+            || evidence.purposes.is_empty()
+            || evidence.expires_at_ms <= now_ms()
+            || !valid_digest(&evidence.launch_digest)
+        {
+            return Err(denied(
+                "Qualified conversation profile evidence is incomplete",
+            ));
+        }
+        codeswitch_providers::qualification::verify_file_identity(&evidence.runtime)
+            .map_err(persistence)?;
+        evidence.working_directory.verify()?;
+        Ok(Self { evidence })
+    }
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ProfileRecord {
+    evidence: ConversationProfileEvidence,
+    core_instance: Uuid,
+    core_generation: u64,
+    revoked: bool,
+}
+
+/// Borrowed original owners stay alive through final admission and every write.
+pub struct ConversationOwners<'a> {
+    pub writer: &'a DirectChatWriter,
+    pub run: &'a ProjectRunHandle,
+}
+#[derive(Debug, Clone, Serialize)]
+pub struct ConversationSubmission {
+    pub command_id: String,
+    pub dispatch_id: Uuid,
+    pub profile_id: Uuid,
+    pub purpose: ConversationPurpose,
+    pub conversation_id: Uuid,
+    pub context_digest: String,
+    pub settings_digest: String,
+    pub acknowledgment_id: Option<Uuid>,
+}
+fn valid_digest(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|b| b.is_ascii_hexdigit())
+}
+fn profile_key(id: Uuid) -> String {
+    format!("conversation.execution-profile.v1.{id}")
+}
+
+impl CoordinatorService {
+    pub fn register_conversation_profile(
+        &self,
+        session: &CoreSession,
+        grant: QualifiedConversationProfile,
+    ) -> Result<Uuid> {
+        let admission = AdmissionService::new(&self.store);
+        let gate = self.store.dispatch_guard().map_err(persistence)?;
+        admission.current_core(session)?;
+        admission.validate_connection(&grant.evidence.connection)?;
+        let id = grant.evidence.id;
+        let record = ProfileRecord {
+            evidence: grant.evidence,
+            core_instance: session.instance(),
+            core_generation: session.generation(),
+            revoked: false,
+        };
+        let index_key = format!(
+            "conversation.launch-profile.v1.{}",
+            record.evidence.launch_digest
+        );
+        let index_revision = self
+            .store
+            .load_projection(&index_key)
+            .map_err(persistence)?
+            .map_or(0, |p| p.revision);
+        self.store
+            .commit_with_updates_with_dispatch(
+                &gate,
+                &profile_key(id),
+                0,
+                &format!("conversation-profile:{id}"),
+                &serde_json::to_value(record).map_err(persistence)?,
+                &[],
+                &[codeswitch_storage::ProjectionUpdate {
+                    key: index_key,
+                    expected_revision: index_revision,
+                    value: serde_json::to_value(id).map_err(persistence)?,
+                }],
+                &[],
+            )
+            .map_err(persistence)?;
+        Ok(id)
+    }
+
+    /// Only an already enrolled profile can be selected. A fresh login, runtime
+    /// version or renderer setting never creates one.
+    pub fn conversation_profile(
+        &self,
+        session: &CoreSession,
+        profile_id: Uuid,
+        provider: ProviderKind,
+        launch_digest: &str,
+        root: &std::path::Path,
+    ) -> Result<()> {
+        let profile = self.load_conversation_profile(session, profile_id)?;
+        if profile.connection.provider != provider
+            || profile.launch_digest != launch_digest
+            || profile.working_directory.canonical_path != root
+        {
+            return Err(denied(
+                "Conversation launch differs from its qualified profile",
+            ));
+        }
+        Ok(())
+    }
+
+    fn load_conversation_profile(
+        &self,
+        session: &CoreSession,
+        id: Uuid,
+    ) -> Result<ConversationProfileEvidence> {
+        let admission = AdmissionService::new(&self.store);
+        admission.current_core(session)?;
+        let row = self
+            .store
+            .load_projection(&profile_key(id))
+            .map_err(persistence)?
+            .ok_or_else(|| {
+                denied("Conversation setup required: no qualified native execution profile")
+            })?;
+        let record: ProfileRecord = serde_json::from_value(row.value).map_err(persistence)?;
+        let profile = record.evidence;
+        if record.revoked
+            || record.core_instance != session.instance()
+            || record.core_generation != session.generation()
+            || profile.id != id
+            || profile.expires_at_ms <= now_ms()
+        {
+            return Err(denied(
+                "Conversation profile expired, was revoked, or belongs to an earlier lifecycle",
+            ));
+        }
+        admission.validate_connection(&profile.connection)?;
+        codeswitch_providers::qualification::verify_file_identity(&profile.runtime)
+            .map_err(persistence)?;
+        profile.working_directory.verify()?;
+        Ok(profile)
+    }
+}
+
+impl CoordinatorService {
+    /// Find only previously enrolled exact native launch evidence. Lookup is not
+    /// enrollment and never reconnects an app-disconnected provider.
+    pub fn conversation_profile_for_launch(
+        &self,
+        session: &CoreSession,
+        provider: ProviderKind,
+        launch_digest: &str,
+        root: &std::path::Path,
+    ) -> Result<Uuid> {
+        let row = self
+            .store
+            .load_projection(&format!("conversation.launch-profile.v1.{launch_digest}"))
+            .map_err(persistence)?
+            .ok_or_else(|| {
+                denied("Conversation setup required: this native launch has not been qualified")
+            })?;
+        let id: Uuid = serde_json::from_value(row.value).map_err(persistence)?;
+        self.conversation_profile(session, id, provider, launch_digest, root)?;
+        Ok(id)
+    }
+
+    fn conversation_owner(
+        &self,
+        session: &CoreSession,
+        owners: &ConversationOwners<'_>,
+        request: &ConversationSubmission,
+    ) -> Result<(Uuid, AdmissionSubject, WorkingCopyBinding)> {
+        let project = self.project_activity_writer(session, owners.writer)?;
+        let run = self.inspect_project_run(session, owners.run)?;
+        if run.phase != crate::project_activity::RunPhase::Running
+            || run.project_id != project
+            || run.run_id != owners.writer.run_id
+            || run.conversation_id != request.conversation_id.to_string()
+            || run.working_copy != owners.writer.working_copy
+        {
+            return Err(denied("Conversation execution owner or copy changed"));
+        }
+        let subject = AdmissionSubject::Conversation {
+            run_id: run.run_id,
+            action_id: run.run_id,
+            generation: owners.writer.generation,
+            purpose: request.purpose,
+        };
+        Ok((project, subject, run.working_copy))
+    }
+
+    /// Creates a single-use permit for the exact actual provider frame. This
+    /// shares the ordinary admission ledger, acknowledgments and account budgets.
+    pub fn admit_conversation(
+        &self,
+        session: &CoreSession,
+        owners: &ConversationOwners<'_>,
+        request: &ConversationSubmission,
+        account: &str,
+        frame: &[u8],
+    ) -> Result<AdmissionReceipt> {
+        validate_command(&request.command_id)?;
+        if frame.is_empty()
+            || frame.len() > MAX_INPUT_BYTES
+            || request.dispatch_id.is_nil()
+            || !valid_digest(&request.context_digest)
+            || !valid_digest(&request.settings_digest)
+        {
+            return Err(invalid("Invalid bounded conversation submission"));
+        }
+        let admission = AdmissionService::new(&self.store);
+        let digest = hash(
+            &serde_json::to_vec(&(
+                "conversationSubmissionV1",
+                session.instance(),
+                session.generation(),
+                request,
+                account,
+                hash(frame),
+            ))
+            .map_err(persistence)?,
+        );
+        if let Some(record) = admission.original_attempt(&request.command_id, &digest)? {
+            return Ok(AdmissionReceipt {
+                record,
+                duplicate: true,
+                permit: None,
+            });
+        }
+        let gate = self.store.dispatch_guard().map_err(persistence)?;
+        // Recheck after waiting for another sender/setting operation.
+        if let Some(record) = admission.original_attempt(&request.command_id, &digest)? {
+            return Ok(AdmissionReceipt {
+                record,
+                duplicate: true,
+                permit: None,
+            });
+        }
+        let (project, subject, binding) = self.conversation_owner(session, owners, request)?;
+        let profile = self.load_conversation_profile(session, request.profile_id)?;
+        if profile.provider_account != account
+            || !profile.purposes.contains(&request.purpose)
+            || profile.working_directory.canonical_path != owners.writer.root_path
+        {
+            return Err(denied(
+                "Conversation account, purpose or workspace differs from qualification",
+            ));
+        }
+        let mut snapshot = admission.snapshot()?;
+        if snapshot.attempts.contains_key(&request.dispatch_id)
+            || snapshot.attempts.values().any(|a| a.subject == subject)
+        {
+            return Err(denied(
+                "This conversation turn already has an admitted attempt",
+            ));
+        }
+        let mode = request.purpose.mode();
+        let policy = eligible_policy(
+            &snapshot,
+            project,
+            profile.policy_revision,
+            profile.id,
+            mode,
+        )?;
+        check_capacity(&snapshot, policy, &profile.connection)?;
+        let request_hash = hash(frame);
+        let ack = request
+            .acknowledgment_id
+            .map(|id| {
+                let ack = snapshot
+                    .acknowledgments
+                    .get(&id)
+                    .ok_or_else(|| denied("Directed turn acknowledgment missing"))?;
+                if ack.subject != subject
+                    || ack.project_id != project
+                    || ack.profile_id != profile.id
+                    || ack.policy_revision != profile.policy_revision
+                    || ack.request_hash != request_hash
+                    || ack.consumed_by.is_some()
+                    || ack.expires_at_ms <= now_ms()
+                {
+                    return Err(denied(
+                        "Directed turn acknowledgment is stale or differs from this request",
+                    ));
+                }
+                Ok(ack.clone())
+            })
+            .transpose()?;
+        admit_inference(
+            &InferenceRequest {
+                provider: profile.connection.provider,
+                turn_id: subject.action_id().to_string(),
+                account_id: profile.connection.id.to_string(),
+                binding_revision: profile.connection.generation,
+                mode,
+                now_ms: now_ms(),
+                acknowledgment: ack.as_ref().map(|a| TurnAcknowledgment {
+                    id: a.id.to_string(),
+                    turn_id: subject.action_id().to_string(),
+                    account_id: profile.connection.id.to_string(),
+                    binding_revision: profile.connection.generation,
+                    expires_at_ms: a.expires_at_ms,
+                    consumed: false,
+                }),
+            },
+            &BillingEvidence {
+                provider: profile.connection.provider,
+                account_id: profile.connection.id.to_string(),
+                binding_revision: profile.connection.generation,
+                authentication: AuthenticationMode::ProviderSubscription,
+                charge_exposure: profile.charge_exposure,
+                credential_precedence_verified: true,
+                native_profile_qualified: true,
+            },
+        )
+        .map_err(|e| denied(&e.to_string()))?;
+        let acknowledged_by = if profile.charge_exposure == ChargeExposure::Unknown {
+            ack.map(|a| a.id)
+        } else {
+            None
+        };
+        if let Some(id) = acknowledged_by {
+            snapshot
+                .acknowledgments
+                .get_mut(&id)
+                .ok_or_else(|| invalid("Acknowledgment disappeared"))?
+                .consumed_by = Some(request.dispatch_id);
+        }
+        let record = AdmittedAttempt {
+            dispatch_id: request.dispatch_id,
+            subject,
+            project_id: project,
+            conversation_id: request.conversation_id,
+            profile_id: profile.id,
+            profile_hash: profile.launch_digest.clone(),
+            launch_command_digest: Some(profile.launch_digest.clone()),
+            connection: profile.connection.clone(),
+            policy_revision: profile.policy_revision,
+            request_hash,
+            request_bytes: frame.len(),
+            context_hash: request.context_digest.clone(),
+            input_hash: request.settings_digest.clone(),
+            intent_digest: hash(&serde_json::to_vec(&(request, &binding)).map_err(persistence)?),
+            worker_slot: None,
+            managed_workspace: None,
+            runner_instance: owners.run.run_id,
+            core_instance: session.instance(),
+            core_generation: session.generation(),
+            mode,
+            acknowledged_by,
+            state: AdmissionState::Reserved,
+            request_digest: digest.clone(),
+            supervisor_trigger: None,
+        };
+        let revision = snapshot.revision;
+        snapshot.revision += 1;
+        snapshot.last_command_digest = digest.clone();
+        snapshot.attempts.insert(record.dispatch_id, record.clone());
+        self.store.commit_guarded_with_dispatch(&gate, KEY, revision, &request.command_id, &serde_json::to_value(snapshot).map_err(persistence)?, &[NewEvent::new(project.to_string(),"conversationInferenceAdmitted",serde_json::json!({"dispatchId":record.dispatch_id,"runId":owners.run.run_id,"purpose":request.purpose,"profileId":profile.id}))], &[]).map_err(persistence)?;
+        Ok(AdmissionReceipt {
+            record,
+            duplicate: false,
+            permit: Some(DispatchPermit {
+                dispatch_id: request.dispatch_id,
+                core_instance: session.instance(),
+                core_generation: session.generation(),
+                request_digest: digest,
+                supervisor_trigger: None,
+            }),
+        })
+    }
+
+    /// Claim commits before the first bounded write. A lost reply, partial write
+    /// or WouldBlock never creates another permit. Later writes use the claimed
+    /// guard and must keep the same immutable frame and offset.
+    #[allow(clippy::too_many_arguments)]
+    pub fn write_conversation<T>(
+        &self,
+        session: &CoreSession,
+        owners: &ConversationOwners<'_>,
+        request: &ConversationSubmission,
+        account: &str,
+        permit: Option<DispatchPermit>,
+        original_frame: &[u8],
+        write: impl FnOnce() -> Result<T>,
+    ) -> Result<T> {
+        let gate = self.store.dispatch_guard().map_err(persistence)?;
+        let admission = AdmissionService::new(&self.store);
+        let (project, subject, binding) = self.conversation_owner(session, owners, request)?;
+        let profile = self.load_conversation_profile(session, request.profile_id)?;
+        let mut snapshot = admission.snapshot()?;
+        let record = snapshot
+            .attempts
+            .get(&request.dispatch_id)
+            .ok_or_else(|| denied("Conversation has no inference admission"))?
+            .clone();
+        if record.subject != subject
+            || record.project_id != project
+            || record.core_instance != session.instance()
+            || record.core_generation != session.generation()
+            || record.connection != profile.connection
+            || record.profile_hash != profile.launch_digest
+            || record.profile_id != profile.id
+            || record.request_hash != hash(original_frame)
+            || record.request_bytes != original_frame.len()
+            || record.context_hash != request.context_digest
+            || record.input_hash != request.settings_digest
+            || record.intent_digest
+                != hash(&serde_json::to_vec(&(request, &binding)).map_err(persistence)?)
+            || profile.provider_account != account
+            || profile.working_directory.canonical_path != owners.writer.root_path
+        {
+            return Err(denied("Conversation admission identity changed"));
+        }
+        eligible_policy(
+            &snapshot,
+            project,
+            profile.policy_revision,
+            profile.id,
+            record.mode,
+        )?;
+        check_reserved_capacity(&snapshot, &record)?;
+        let ack_expiry = validate_claimed_ack(&snapshot, &record)?;
+        if let Some(permit) = permit {
+            if permit.dispatch_id != record.dispatch_id
+                || permit.core_instance != session.instance()
+                || permit.core_generation != session.generation()
+                || permit.request_digest != record.request_digest
+                || record.state != AdmissionState::Reserved
+                || permit.supervisor_trigger.is_some()
+            {
+                return Err(denied(
+                    "Conversation permit differs from its unused reservation",
+                ));
+            }
+            let revision = snapshot.revision;
+            snapshot.revision += 1;
+            snapshot.last_command_digest =
+                hash(&serde_json::to_vec(&("conversationClaim", &record)).map_err(persistence)?);
+            snapshot
+                .attempts
+                .get_mut(&record.dispatch_id)
+                .ok_or_else(|| invalid("Admission disappeared"))?
+                .state = AdmissionState::Claimed;
+            self.store
+                .commit_guarded_with_dispatch(
+                    &gate,
+                    KEY,
+                    revision,
+                    &format!("conversation-claim:{}", record.dispatch_id),
+                    &serde_json::to_value(snapshot).map_err(persistence)?,
+                    &[NewEvent::new(
+                        project.to_string(),
+                        "conversationSubmissionClaimed",
+                        serde_json::json!({"dispatchId":record.dispatch_id}),
+                    )],
+                    &[],
+                )
+                .map_err(persistence)?;
+        } else if record.state != AdmissionState::Claimed {
+            return Err(denied("Conversation is not a claimed native dispatch"));
+        }
+        if profile.expires_at_ms <= now_ms() || ack_expiry.is_some_and(|expiry| expiry <= now_ms())
+        {
+            return Err(denied("Conversation authorization expired before write"));
+        }
+        write()
+    }
+}
