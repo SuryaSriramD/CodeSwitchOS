@@ -1,0 +1,256 @@
+use super::{state::*, types::*, ArchiveExportWork};
+use crate::{
+    chat_evidence::{ChatEvidenceData, ChatEvidenceEvent, RawChatEvidence, EVENT_KIND},
+    execution::CoreSession,
+    service::CoordinatorService,
+    Result,
+};
+use codeswitch_storage::{
+    BlobStore, CommitInventory, InventoryAttribution, ProjectionGuard, ProjectionUpdate,
+};
+use serde_json::json;
+use sha2::{Digest, Sha256};
+use uuid::Uuid;
+
+// Canonical append input is limited to1MiB. Bounds below constrain one chunk,
+// never the total event count or project history size.
+const ROW_LIMIT: usize = 8;
+const ROW_BYTES: usize = 2 * 1024 * 1024;
+pub struct ArchiveExportRow {
+    pub sequence: u64,
+    pub event: ChatEvidenceEvent,
+    /// Exact portable normalized JSON; append one newline when writing JSONL.
+    pub normalized: Vec<u8>,
+    /// Exact retained, authenticated redacted blob bytes, never reconstructed wire.
+    pub raw: Option<Vec<u8>>,
+}
+pub struct ArchiveExportChunk {
+    pub rows: Vec<ArchiveExportRow>,
+    pub final_chunk: bool,
+    operation_id: Uuid,
+    owner_id: Uuid,
+    control_revision: u64,
+    previous_progress: u64,
+    next: Progress,
+}
+#[derive(Clone, Copy, Debug, Default)]
+pub struct ArchiveExportWriteProgress {
+    pub written_bytes: u64,
+    pub part_count: u64,
+    pub retained_blob_files: u64,
+}
+impl CoordinatorService {
+    /// Reads one bounded authenticated chunk under the original native owner.
+    /// A caller must acknowledge it only after its preview scan or output writes
+    /// complete. Dropping a chunk cannot advance the durable cursor.
+    pub fn read_chat_export_chunk(
+        &self,
+        session: &CoreSession,
+        blobs: &BlobStore,
+        work: &ArchiveExportWork,
+    ) -> Result<ArchiveExportChunk> {
+        let _gate = self.store.dispatch_guard().map_err(persist)?;
+        let (record, progress, _, _) = checked_work(self, session, work)?;
+        if !matches!(
+            record.state,
+            ArchiveExportPhase::Preparing | ArchiveExportPhase::Writing
+        ) || progress.complete
+        {
+            return Err(invalid("The export scan is not active."));
+        }
+        let page = self
+            .store
+            .project_events_page(
+                &record.project_id.to_string(),
+                EVENT_KIND,
+                progress.view.after_sequence,
+                record.through_sequence,
+                ROW_LIMIT,
+            )
+            .map_err(persist)?;
+        let mut next = progress.clone();
+        next.view.revision = progress
+            .view
+            .revision
+            .checked_add(1)
+            .ok_or_else(|| invalid("Export progress revision exhausted."))?;
+        let mut rows = vec![];
+        for row in page.events {
+            let candidate: ChatEvidenceEvent =
+                serde_json::from_value(row.payload.clone()).map_err(persist)?;
+            let (sequence, event) = crate::chat_evidence_query::exact_event(
+                self,
+                record.project_id,
+                candidate.identity.conversation_id,
+                candidate.command_id,
+                candidate.event_id,
+            )?;
+            if sequence != row.sequence
+                || serde_json::to_value(&event).map_err(persist)? != row.payload
+            {
+                return Err(invalid("The original export event changed."));
+            }
+            let normalized=serde_json::to_vec(&json!({"format":"codeswitchos.ordinary-history.event.v1","sourceSequence":sequence,"event":event,"executionAvailable":false})).map_err(persist)?;
+            let raw = match &event.raw {
+                RawChatEvidence::Captured { blob, .. } => {
+                    if blob.size > ROW_BYTES as u64 {
+                        return Err(invalid(
+                            "The retained blob exceeds the canonical event contract.",
+                        ));
+                    }
+                    let bytes = blobs.get(blob).map_err(persist)?;
+                    codeswitch_storage::screen_bytes(&bytes).map_err(persist)?;
+                    next.view.totals.captured_raw_references =
+                        add(next.view.totals.captured_raw_references, 1)?;
+                    next.view.totals.referenced_raw_bytes =
+                        add(next.view.totals.referenced_raw_bytes, bytes.len() as u64)?;
+                    Some(bytes)
+                }
+                RawChatEvidence::Omitted { .. } => {
+                    next.view.totals.omitted_raw = add(next.view.totals.omitted_raw, 1)?;
+                    None
+                }
+                RawChatEvidence::Unavailable { .. } => {
+                    next.view.totals.unavailable_raw = add(next.view.totals.unavailable_raw, 1)?;
+                    None
+                }
+            };
+            if normalized
+                .len()
+                .checked_add(raw.as_ref().map_or(0, Vec::len))
+                .is_none_or(|bytes| bytes > ROW_BYTES)
+            {
+                return Err(invalid(
+                    "The normalized event exceeds its canonical export bound.",
+                ));
+            }
+            codeswitch_storage::screen_bytes(&normalized).map_err(persist)?;
+            next.view.totals.events = add(next.view.totals.events, 1)?;
+            next.view.totals.normalized_bytes = add(
+                next.view.totals.normalized_bytes,
+                normalized.len() as u64 + 1,
+            )?;
+            if matches!(event.data, ChatEvidenceData::HistoricalSnapshot { .. }) {
+                next.view.totals.recovered_historical_events =
+                    add(next.view.totals.recovered_historical_events, 1)?;
+            }
+            let mut chain = Sha256::new();
+            chain.update(next.view.evidence_digest.as_bytes());
+            chain.update((normalized.len() as u64 + 1).to_be_bytes());
+            chain.update(&normalized);
+            chain.update(b"\n");
+            next.view.evidence_digest = format!("{:x}", chain.finalize());
+            next.view.after_sequence = sequence;
+            rows.push(ArchiveExportRow {
+                sequence,
+                event,
+                normalized,
+                raw,
+            });
+        }
+        next.complete = !page.has_more;
+        if next.complete {
+            next.view.after_sequence = record.through_sequence;
+        }
+        Ok(ArchiveExportChunk {
+            rows,
+            final_chunk: next.complete,
+            operation_id: record.operation_id,
+            owner_id: record.owner.id,
+            control_revision: record.revision,
+            previous_progress: progress.view.revision,
+            next,
+        })
+    }
+
+    pub fn acknowledge_chat_export_chunk(
+        &self,
+        session: &CoreSession,
+        work: &ArchiveExportWork,
+        mut chunk: ArchiveExportChunk,
+        written: ArchiveExportWriteProgress,
+    ) -> Result<ArchiveExportOperation> {
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        let (mut record, previous, core, lifecycle) = checked_work(self, session, work)?;
+        if chunk.operation_id != record.operation_id
+            || chunk.owner_id != record.owner.id
+            || chunk.control_revision != record.revision
+            || chunk.previous_progress != previous.view.revision
+        {
+            return Err(invalid(
+                "The original export chunk changed or was already acknowledged.",
+            ));
+        }
+        if record.kind == ArchiveExportKind::Preview {
+            if written.written_bytes != 0
+                || written.part_count != 0
+                || written.retained_blob_files != 0
+            {
+                return Err(invalid("A preview cannot claim filesystem output."));
+            }
+        } else {
+            if written.written_bytes < previous.view.written_bytes
+                || written.part_count < previous.view.part_count
+                || written.retained_blob_files < previous.view.retained_blob_files
+            {
+                return Err(invalid(
+                    "The native export output counters moved backwards.",
+                ));
+            }
+            chunk.next.view.written_bytes = written.written_bytes;
+            chunk.next.view.part_count = written.part_count;
+            chunk.next.view.retained_blob_files = written.retained_blob_files;
+        }
+        if record.kind == ArchiveExportKind::Preview && chunk.next.complete {
+            let mut seal = ArchiveExportPreviewSeal {
+                format: FORMAT.into(),
+                project_id: record.project_id,
+                lifecycle_generation: record.lifecycle_generation,
+                through_sequence: record.through_sequence,
+                totals: chunk.next.view.totals.clone(),
+                evidence_digest: chunk.next.view.evidence_digest.clone(),
+                preview_digest: String::new(),
+                domain_coverage: record.coverage.clone(),
+                omissions: record.omissions.clone(),
+            };
+            seal.preview_digest = digest(&seal)?;
+            record.state = ArchiveExportPhase::Ready { seal };
+            let command = format!(
+                "chat-export-ready:{}:{}",
+                record.operation_id,
+                record.revision + 1
+            );
+            update_control(
+                self,
+                &gate,
+                core,
+                lifecycle,
+                &mut record,
+                &command,
+                Some(&chunk.next),
+            )?;
+        } else {
+            let maintenance = format!(
+                "ordinary-chat.export-progress-receipt.v1:{}",
+                record.operation_id
+            );
+            let revision = self
+                .store
+                .projection_revision(&maintenance)
+                .map_err(persist)?
+                .unwrap_or(0);
+            let mut inventory = CommitInventory::project(&record.project_id.to_string(), 0);
+            inventory.companions.insert(
+                progress_key(record.operation_id),
+                InventoryAttribution::project(record.project_id.to_string()),
+            );
+            self.store.commit_with_inventory_with_dispatch(&gate,&maintenance,revision,&format!("chat-export-progress:{}:{}",record.operation_id,chunk.next.view.revision),&json!({"format":1,"operationId":record.operation_id,"progressRevision":chunk.next.view.revision,"progressSha256":digest(&chunk.next)?}),&[],&[ProjectionUpdate{key:progress_key(record.operation_id),expected_revision:previous.view.revision,value:json!(chunk.next)}],&[ProjectionGuard{key:key(record.operation_id),expected_revision:record.revision},ProjectionGuard{key:crate::execution::KEY.into(),expected_revision:core},lifecycle],&inventory).map_err(persist)?;
+        }
+        Ok(view(&record, chunk.next.view))
+    }
+}
+fn add(value: u64, amount: u64) -> Result<u64> {
+    value
+        .checked_add(amount)
+        .ok_or_else(|| invalid("Export counters exhausted."))
+}
