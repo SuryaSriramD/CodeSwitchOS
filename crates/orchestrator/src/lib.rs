@@ -8,6 +8,7 @@ pub mod artifact_dependencies;
 pub mod authority;
 pub mod capture_archive;
 pub mod capture_desktop;
+pub mod chat_evidence;
 pub mod codex_qualification_candidate;
 pub mod connections;
 pub mod context;
