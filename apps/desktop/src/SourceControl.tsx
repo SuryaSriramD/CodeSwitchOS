@@ -25,12 +25,13 @@ export function SourceControl({ api, projectId, projectRevision, active = true, 
   const callbacks = useRef({ onDiff, onStatus }); callbacks.current = { onDiff, onStatus };
   const [branchName, setBranchName] = useState("");
   const [branchForm, setBranchForm] = useState(false);
+  const [fileFilter, setFileFilter] = useState("");
   const routedCopy = useRef<string | null>(null);
   const current = owner.revision === projectRevision;
   const status = current ? owner.status : null;
   const diff = current ? owner.diff : null;
   useEffect(() => {
-    owner.bind(projectRevision); setBranchName(""); setBranchForm(false);
+    owner.bind(projectRevision); setBranchName(""); setBranchForm(false); setFileFilter("");
     return () => { callbacks.current.onDiff(null); callbacks.current.onStatus?.(null); };
   }, [owner, projectRevision]);
   useEffect(() => {
@@ -56,13 +57,18 @@ export function SourceControl({ api, projectId, projectRevision, active = true, 
 
   const selectCopy = (repositoryId: string) => {
     const copy=status?.workingCopies.find(copy=>copy.id===repositoryId);
-    owner.selectRepository(repositoryId);
+    setFileFilter(""); owner.selectRepository(repositoryId);
     if(copy)onWorkingCopyChange?.(copy.workingCopyId??(copy.kind==="original"?"original":copy.id));
   };
   const entries = status?.entries ?? [];
   const conflicts = entries.filter(entry => entry.conflicted);
   const staged = entries.filter(entry => !entry.conflicted && indexChanged(entry));
   const changes = entries.filter(entry => !entry.conflicted && worktreeChanged(entry));
+  const query = fileFilter.trim().toLocaleLowerCase();
+  const matches = (entry: ScmFileEntry) => !query || entry.path.toLocaleLowerCase().includes(query) || !!entry.oldPath?.toLocaleLowerCase().includes(query);
+  const matchingCount = entries.filter(matches).length;
+  // A collection or filter change starts at page one; file actions retain the rendered status snapshot.
+  const pageKey = JSON.stringify([projectId, projectRevision, status?.repositoryId, status?.stateToken, query]);
   const canWrite = current && owner.canWrite;
   const remote = owner.remote;
   const setUpstream = !!status?.branch && status.upstream !== `${remote}/${status.branch}`;
@@ -106,9 +112,12 @@ export function SourceControl({ api, projectId, projectRevision, active = true, 
               <span className="scm-commit-note">Commits include staged files only.</span>
             </form>
             <div className="scm-files">
-              <FileGroup title="Conflicts" entries={conflicts} layer="working" owner={owner} canWrite={canWrite} conflict />
-              <FileGroup title="Staged changes" entries={staged} layer="staged" owner={owner} canWrite={canWrite} />
-              <FileGroup title="Changes" entries={changes} layer="working" owner={owner} canWrite={canWrite} />
+              {!!entries.length && <div className="scm-file-filter"><label>Filter changed files<input type="search" value={fileFilter} onChange={event => setFileFilter(event.target.value)} placeholder="Path or previous name" /></label>
+                {query && <p className="scm-note" role="status">{matchingCount} of {entries.length} files match.</p>}</div>}
+              <FileGroup key={`conflicts:${pageKey}`} title="Conflicts" entries={conflicts.filter(matches)} layer="working" owner={owner} status={status} canWrite={canWrite} conflict />
+              <FileGroup key={`staged:${pageKey}`} title="Staged changes" entries={staged.filter(matches)} layer="staged" owner={owner} status={status} canWrite={canWrite} />
+              <FileGroup key={`changes:${pageKey}`} title="Changes" entries={changes.filter(matches)} layer="working" owner={owner} status={status} canWrite={canWrite} />
+              {!!entries.length && !matchingCount && <p className="scm-empty">No changed files match this filter.</p>}
               {!entries.length && <p className="scm-empty"><Check size={17} aria-hidden />Working tree clean</p>}
             </div>
             {owner.diffReading && <p className="scm-note" role="status">Reading the selected diff…</p>}
@@ -133,25 +142,33 @@ export function SourceControl({ api, projectId, projectRevision, active = true, 
   </section>;
 }
 
-function FileGroup({ title, entries, layer, owner, canWrite, conflict = false }: {
-  title: string; entries: ScmFileEntry[]; layer: "working" | "staged"; owner: SourceControlOwner; canWrite: boolean; conflict?: boolean;
+const FILE_PAGE_SIZE = 100;
+function FileGroup({ title, entries, layer, owner, status, canWrite, conflict = false }: {
+  title: string; entries: ScmFileEntry[]; layer: "working" | "staged"; owner: SourceControlOwner; status: ScmStatus; canWrite: boolean; conflict?: boolean;
 }) {
+  const [page, setPage] = useState(0);
+  const lastPage = Math.max(0, Math.ceil(entries.length / FILE_PAGE_SIZE) - 1);
+  const currentPage = Math.min(page, lastPage), start = currentPage * FILE_PAGE_SIZE;
   if (!entries.length) return null;
   return <section className={`scm-file-group ${conflict ? "scm-conflicts" : ""}`} aria-label={title}>
     <h3>{title}<span>{entries.length}</span></h3>
-    <ul>{entries.slice(0, 500).map(entry => <li key={entry.path}>
+    <ul>{entries.slice(start, start + FILE_PAGE_SIZE).map(entry => <li key={entry.path}>
       <button type="button" className="scm-file" aria-label={`View ${layer} diff for ${entry.path}`} title={entry.oldPath ? `${entry.oldPath} → ${entry.path}` : entry.path}
-        disabled={owner.stale || owner.reading} onClick={() => void owner.openDiff(entry.path, layer)}>
+        disabled={owner.stale || owner.reading} aria-pressed={owner.diff?.path === entry.path && owner.diff.layer === layer} onClick={() => void owner.openDiff(entry.path, layer, status)}>
         <FileText size={14} aria-hidden /><span><strong>{fileName(entry.path)}</strong><small>{entry.path.includes("/") ? entry.path.slice(0, entry.path.lastIndexOf("/")) : entry.oldPath ? `from ${entry.oldPath}` : ""}</small></span>
         <em>{conflict ? "!" : layer === "staged" ? entry.indexStatus : entry.worktreeStatus === " " ? entry.indexStatus : entry.worktreeStatus}</em>
       </button>
       <button type="button" className="scm-icon-button" disabled={!canWrite} title={layer === "staged" ? "Unstage" : conflict ? "Stage resolution" : "Stage"}
         aria-label={`${layer === "staged" ? "Unstage" : conflict ? "Stage resolution for" : "Stage"} ${entry.path}`}
-        onClick={() => void owner.run({ kind: layer === "staged" ? "unstage" : "stage", paths: [entry.path] })}>
+        onClick={() => void owner.run({ kind: layer === "staged" ? "unstage" : "stage", paths: [entry.path] }, status)}>
         {layer === "staged" ? <Minus size={14} aria-hidden /> : <Plus size={14} aria-hidden />}
       </button>
     </li>)}</ul>
-    {entries.length > 500 && <p className="scm-note">Showing the first 500 of {entries.length} files.</p>}
+    {entries.length > FILE_PAGE_SIZE && <nav className="scm-file-pages" aria-label={`${title} pages`}>
+      <button type="button" className="scm-small-button" aria-label={`Previous ${title.toLowerCase()} page`} disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</button>
+      <span role="status">{start + 1}–{Math.min(start + FILE_PAGE_SIZE, entries.length)} of {entries.length}</span>
+      <button type="button" className="scm-small-button" aria-label={`Next ${title.toLowerCase()} page`} disabled={currentPage === lastPage} onClick={() => setPage(currentPage + 1)}>Next</button>
+    </nav>}
   </section>;
 }
 

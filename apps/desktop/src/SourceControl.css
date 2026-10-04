@@ -19,6 +19,10 @@
 .source-control .scm-commit textarea { min-height: 70px; max-height: 200px; resize: vertical; }
 .scm-commit-button { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--ui-primary); border: 1px solid var(--ui-primary); color: var(--ui-primary-ink); border-radius: 5px; min-height: 30px; font-size: 11px; }
 .scm-commit-note { font-size: 10px; color: var(--ui-muted); }
+.scm-file-filter { padding: 10px 12px 4px; }
+.scm-file-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 12px 2px; }
+.scm-file-pages > span { color: var(--ui-muted); font-size: 10px; }
+.scm-file[aria-pressed="true"] { background: var(--ui-hover); }
 .scm-file-group { padding: 7px 0; }
 .scm-file-group h3 { display: flex; align-items: center; gap: 8px; padding: 5px 12px; margin: 0; color: var(--ui-link); font-size: 11px; font-weight: 550; }
 .scm-file-group h3 span { font-size: 10px; background: var(--ui-raised); border-radius: 9px; padding: 0 5px; color: var(--ui-link); }

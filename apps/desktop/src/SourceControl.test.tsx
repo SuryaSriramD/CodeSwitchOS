@@ -299,3 +299,83 @@ describe("source control diff", () => {
     expect(screen.getByText(/Select a changed file/)).toBeInTheDocument();
   });
 });
+
+function largeStatus(count=610){
+ const view=status();
+ view.entries.push(...Array.from({length:count},(_,index)=>({path:`src/generated-${String(index).padStart(4,'0')}.ts`,oldPath:null,indexStatus:'?',worktreeStatus:'?',conflicted:false})));
+ return view;
+}
+describe('bounded source-control file navigation',()=>{
+ it('pages beyond entry 500 and reviews and stages the exact path',async()=>{
+  const {props,api}=fixture(largeStatus());render(<SourceControl {...props}/>);await screen.findByLabelText('Stage new.txt');await waitFor(()=>expect(screen.getByLabelText('Refresh source control')).toBeEnabled());
+  const group=within(screen.getByRole('region',{name:'Changes'})),target='src/generated-0609.ts';
+  expect(group.queryByLabelText(`Stage ${target}`)).not.toBeInTheDocument();
+  expect(group.getAllByRole('button',{name:/^View working diff/,hidden:true})).toHaveLength(100);
+  for(let index=0;index<6;index++)fireEvent.click(group.getByLabelText('Next changes page'));
+  expect(group.getByRole('status')).toHaveTextContent('601–612 of 612');
+  expect(group.getByLabelText('Next changes page')).toBeDisabled();
+  fireEvent.click(group.getByLabelText(`View working diff for ${target}`));
+  await waitFor(()=>expect(props.onDiff).toHaveBeenLastCalledWith(expect.objectContaining({path:target,stateToken:'state-one'})));
+  expect(group.getByLabelText(`View working diff for ${target}`)).toHaveAttribute('aria-pressed','true');
+  fireEvent.click(group.getByLabelText(`Stage ${target}`));
+  await waitFor(()=>expect(api.startSourceControlOperation).toHaveBeenCalledOnce());
+  expect(api.startSourceControlOperation.mock.calls[0][0]).toMatchObject({repositoryId,stateToken:'state-one',action:{kind:'stage',paths:[target]}});
+ });
+ it('filters every path and previous name without hiding the true staged commit scope',async()=>{
+  const view=largeStatus();view.entries[611].oldPath='previous/renamed.ts';
+  const {props}=fixture(view);render(<SourceControl {...props}/>);await screen.findByLabelText('Stage new.txt');await waitFor(()=>expect(screen.getByLabelText('Refresh source control')).toBeEnabled());
+  const filter=screen.getByRole('searchbox',{name:'Filter changed files'});
+  fireEvent.change(filter,{target:{value:'PREVIOUS/RENAMED'}});
+  expect(screen.getByLabelText('Stage src/generated-0609.ts')).toBeEnabled();
+  expect(screen.queryByRole('navigation',{name:'Changes pages'})).not.toBeInTheDocument();
+  expect(screen.getByText('1 of 612 files match.')).toBeInTheDocument();
+  fireEvent.change(screen.getByRole('textbox',{name:'Commit message'}),{target:{value:'Only staged changes'}});
+  expect(screen.getByRole('button',{name:'Commit staged changes'})).toBeEnabled();
+  fireEvent.change(filter,{target:{value:'no-such-path'}});
+  expect(screen.getByText('No changed files match this filter.')).toBeInTheDocument();
+  expect(screen.queryByText('Working tree clean')).not.toBeInTheDocument();
+  fireEvent.change(filter,{target:{value:''}});
+  expect(screen.getByLabelText('Previous changes page')).toBeDisabled();
+ });
+ it('keeps a pending last-page action bound to its original request through filtering and collection replacement',async()=>{
+  const {props,api}=fixture(largeStatus()),pending=deferred<ScmOperation>();api.startSourceControlOperation.mockReturnValueOnce(pending.promise);
+  render(<SourceControl {...props}/>);await screen.findByLabelText('Stage new.txt');await waitFor(()=>expect(screen.getByLabelText('Refresh source control')).toBeEnabled());
+  const filter=screen.getByRole('searchbox',{name:'Filter changed files'}),target='src/generated-0609.ts';
+  fireEvent.change(filter,{target:{value:'generated-0609'}});fireEvent.click(screen.getByLabelText(`Stage ${target}`));
+  const original=api.startSourceControlOperation.mock.calls[0][0];
+  fireEvent.change(filter,{target:{value:''}});
+  const replacement=largeStatus(101);replacement.stateToken='changed-collection';api.getSourceControlStatus.mockResolvedValue(replacement);
+  fireEvent.click(screen.getByLabelText('Refresh source control'));
+  await waitFor(()=>expect(props.onStatus).toHaveBeenLastCalledWith(expect.objectContaining({stateToken:'changed-collection'})));
+  expect(sourceControlOwner(api,projectId).operation?.request).toEqual(original);
+  expect(original.action).toEqual({kind:'stage',paths:[target]});expect(original.stateToken).toBe('state-one');
+  expect(screen.getByLabelText('Stage new.txt')).toBeDisabled();
+  await act(async()=>pending.resolve(receipt(original)));
+  await waitFor(()=>expect(screen.getByLabelText('Stage new.txt')).toBeEnabled());
+  expect(api.startSourceControlOperation).toHaveBeenCalledOnce();
+ });
+ it('rejects callbacks from an older rendered collection even when the Git token is unchanged',async()=>{
+  const {api}=fixture(largeStatus()),owner=sourceControlOwner(api,projectId);owner.bind(3);await owner.refresh();
+  const rendered=owner.status!;
+  api.getSourceControlStatus.mockResolvedValue({...rendered,entries:[...rendered.entries]});await owner.refresh();
+  await owner.openDiff('src/generated-0609.ts','working',rendered);
+  await owner.run({kind:'stage',paths:['src/generated-0609.ts']},rendered);
+  expect(api.getSourceControlDiff).not.toHaveBeenCalled();expect(api.startSourceControlOperation).not.toHaveBeenCalled();
+  await owner.openDiff('src/generated-0609.ts','working',owner.status!);
+  expect(api.getSourceControlDiff).toHaveBeenCalledOnce();
+ });
+ it('resets navigation and rejects a late diff when the file collection changes',async()=>{
+  const {props,api}=fixture(largeStatus()),pending=deferred<ScmDiff>();api.getSourceControlDiff.mockReturnValueOnce(pending.promise);
+  render(<SourceControl {...props}/>);await screen.findByLabelText('Stage new.txt');await waitFor(()=>expect(screen.getByLabelText('Refresh source control')).toBeEnabled());
+  for(let index=0;index<6;index++)fireEvent.click(screen.getByLabelText('Next changes page'));
+  fireEvent.click(screen.getByLabelText('View working diff for src/generated-0609.ts'));
+  api.getSourceControlStatus.mockResolvedValue({...largeStatus(201),stateToken:'new-collection'});
+  fireEvent.click(screen.getByLabelText('Refresh source control'));
+  await waitFor(()=>expect(props.onStatus).toHaveBeenLastCalledWith(expect.objectContaining({stateToken:'new-collection'})));
+  expect(screen.getByLabelText('Previous changes page')).toBeDisabled();
+  expect(screen.getByRole('navigation',{name:'Changes pages'})).toHaveTextContent('1–100 of 203');
+  await act(async()=>pending.resolve(diff({path:'src/generated-0609.ts'})));
+  expect(props.onDiff).toHaveBeenLastCalledWith(null);
+  expect(screen.queryByLabelText('Stage src/generated-0609.ts')).not.toBeInTheDocument();
+ });
+});
