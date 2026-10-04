@@ -239,7 +239,7 @@ fn backfill_pins_source_watermark_and_preserves_empty_imported_conversations() {
 }
 
 #[test]
-fn deletion_and_unknown_original_shapes_do_not_advance_backfill_as_complete() {
+fn pending_deletion_and_unknown_original_shapes_do_not_advance_backfill_as_complete() {
     let f = Fixture::new();
     f.save(0, &f.snapshot(json!([])));
     f.service
@@ -248,7 +248,7 @@ fn deletion_and_unknown_original_shapes_do_not_advance_backfill_as_complete() {
             &crate::project_lifecycle::project_lifecycle_key(f.project),
             0,
             "delete-project",
-            &json!({"schema_version":1,"project_id":f.project,"generation":1,"state":"deleted"}),
+            &json!({"schema_version":1,"project_id":f.project,"generation":1,"state":"deleting"}),
             &[],
         )
         .unwrap();
@@ -260,7 +260,7 @@ fn deletion_and_unknown_original_shapes_do_not_advance_backfill_as_complete() {
         .service
         .chat_evidence_backfill_progress(&f.session)
         .unwrap()
-        .is_none());
+        .is_some_and(|state| !state.complete && state.recovered_observations == 0));
     assert!(f
         .service
         .store
@@ -277,5 +277,149 @@ fn deletion_and_unknown_original_shapes_do_not_advance_backfill_as_complete() {
         .service
         .chat_evidence_backfill_progress(&malformed.session)
         .unwrap()
+        .is_some_and(|state| !state.complete && state.recovered_observations == 0));
+}
+
+#[test]
+fn deleted_project_is_omitted_without_blocking_other_projects_in_the_original_snapshot() {
+    let f = Fixture::new();
+    let deleted = Uuid::new_v4();
+    let deleted_conversation = Uuid::new_v4();
+    let mut snapshot = f.snapshot(json!([]));
+    let mut removed = snapshot["conversations"][0].clone();
+    removed["projectId"] = json!(deleted);
+    removed["id"] = json!(deleted_conversation);
+    removed["turns"][0]["prompt"] = json!("ERASED_SECRET_SENTINEL");
+    snapshot["conversations"]
+        .as_array_mut()
+        .unwrap()
+        .insert(0, removed);
+    f.save(0, &snapshot);
+    f.service
+        .store
+        .commit(
+            &crate::project_lifecycle::project_lifecycle_key(deleted),
+            0,
+            "deleted",
+            &json!({"schema_version":1,"project_id":deleted,"generation":4,"state":"deleted"}),
+            &[],
+        )
+        .unwrap();
+    let mut progress = f
+        .service
+        .backfill_chat_evidence_step(&f.session, &f.blobs, 1)
+        .unwrap();
+    assert_eq!(progress.deleted_project_snapshot_entries, 1);
+    for _ in 0..10 {
+        progress = f
+            .service
+            .backfill_chat_evidence_step(&f.session, &f.blobs, 2)
+            .unwrap();
+        if progress.complete {
+            break;
+        }
+    }
+    assert!(progress.complete);
+    assert_eq!(progress.deleted_project_snapshot_entries, 2);
+    assert_eq!(progress.recovered_observations, 2);
+    assert!(f
+        .service
+        .store
+        .load_projection(&head_key(deleted_conversation))
+        .unwrap()
         .is_none());
+    assert_eq!(f.all().len(), 2);
+    let events = f
+        .service
+        .store
+        .replay(&deleted.to_string(), 0, 128)
+        .unwrap();
+    assert_eq!(events.len(), 2);
+    for event in events {
+        assert_eq!(event.kind, "projectHistoryOmitted");
+        assert_eq!(event.payload["reason"], "projectDeleted");
+        assert_eq!(event.payload["lifecycleGeneration"], 4);
+        assert!(!event.payload.to_string().contains("ERASED_SECRET_SENTINEL"));
+    }
+    assert_eq!(
+        f.service
+            .store
+            .load_projection(JOURNAL)
+            .unwrap()
+            .unwrap()
+            .value,
+        snapshot
+    );
+}
+
+#[test]
+fn empty_initial_watermark_is_durable_and_omission_rejects_a_stale_lifecycle_guard() {
+    let f = Fixture::new();
+    let mut progress = f
+        .service
+        .initialize_chat_evidence_backfill(&f.session)
+        .unwrap();
+    assert!(progress.complete);
+    assert_eq!(progress.through_journal_revision, 0);
+    f.save(0, &f.snapshot(json!([])));
+    assert_eq!(
+        f.service
+            .backfill_chat_evidence_step(&f.session, &f.blobs, 1)
+            .unwrap()
+            .through_journal_revision,
+        0
+    );
+    let key = crate::project_lifecycle::project_lifecycle_key(f.project);
+    f.service
+        .store
+        .commit(
+            &key,
+            0,
+            "deleted",
+            &json!({"schema_version":1,"project_id":f.project,"generation":2,"state":"deleted"}),
+            &[],
+        )
+        .unwrap();
+    let stale =
+        crate::project_lifecycle::project_lifecycle_snapshot(&f.service.store, f.project).unwrap();
+    f.service
+        .store
+        .commit(
+            &key,
+            1,
+            "new-tombstone",
+            &json!({"schema_version":1,"project_id":f.project,"generation":3,"state":"deleted"}),
+            &[],
+        )
+        .unwrap();
+    let previous = progress.revision;
+    assert!(save_state_with_omission(
+        &f.service,
+        &f.session,
+        &mut progress,
+        Some((
+            NewEvent::new(
+                f.project.to_string(),
+                "projectHistoryOmitted",
+                json!({"reason":"projectDeleted"})
+            ),
+            stale.projection_guard
+        ))
+    )
+    .is_err());
+    assert_eq!(
+        f.service
+            .chat_evidence_backfill_progress(&f.session)
+            .unwrap()
+            .unwrap()
+            .revision,
+        previous
+    );
+    assert!(f
+        .service
+        .store
+        .replay(&f.project.to_string(), 0, 128)
+        .unwrap()
+        .iter()
+        .all(|event| event.kind != "projectHistoryOmitted"));
 }

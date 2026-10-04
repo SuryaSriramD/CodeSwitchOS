@@ -5,8 +5,8 @@ use crate::{
     Provider, Result,
 };
 use codeswitch_storage::{
-    BlobStore, CommitInventory, InventoryAttribution, InventoryOwnership, ProjectionGuard,
-    ProjectionUpdate,
+    BlobStore, CommitInventory, InventoryAttribution, InventoryOwnership, NewEvent,
+    ProjectionGuard, ProjectionUpdate,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -52,6 +52,8 @@ pub struct ChatBackfillProgress {
     pub repeated_snapshots: u64,
     pub empty_conversation_snapshots: u64,
     pub unrepresented_journal_revisions: u64,
+    #[serde(default)]
+    pub deleted_project_snapshot_entries: u64,
     pub complete: bool,
     pub execution_available: bool,
 }
@@ -72,6 +74,21 @@ impl CoordinatorService {
         read_state(self)
     }
 
+    /// Freeze the immutable source watermark after legacy recovery and before
+    /// accepting the first live canonical turn. Even an empty source is durable.
+    pub fn initialize_chat_evidence_backfill(
+        &self,
+        session: &CoreSession,
+    ) -> Result<ChatBackfillProgress> {
+        working_copy::check_session(self, session)?;
+        if let Some(state) = read_state(self)? {
+            return Ok(state);
+        }
+        let mut state = initial_state(self)?;
+        save_state(self, session, &mut state)?;
+        read_state(self)?.ok_or_else(|| invalid("Backfill initialization was not retained."))
+    }
+
     /// Visit at most 32 legacy entries. Each new canonical append and its cursor
     /// commit atomically; repeated snapshots only advance the durable cursor.
     /// Calling again after a lost reply continues the original frozen source set.
@@ -87,10 +104,7 @@ impl CoordinatorService {
             ));
         }
         working_copy::check_session(self, session)?;
-        let mut state = match read_state(self)? {
-            Some(state) => state,
-            None => initial_state(self)?,
-        };
+        let mut state = self.initialize_chat_evidence_backfill(session)?;
         if state.complete {
             return Ok(state);
         }
@@ -175,7 +189,39 @@ impl CoordinatorService {
             let event_id = deterministic_id("event", &entry_digest);
             let conversation = entry.identity.conversation_id;
             let project = entry.identity.project_id;
-            crate::project_lifecycle::active_project_fence(&self.store, project)?;
+            let lifecycle =
+                crate::project_lifecycle::project_lifecycle_snapshot(&self.store, project)?;
+            match lifecycle.state {
+                crate::project_lifecycle::ProjectLifecycleState::Deleting => {
+                    return Err(Error::Permission(
+                        "Historical recovery is paused while project deletion is pending.".into(),
+                    ));
+                }
+                crate::project_lifecycle::ProjectLifecycleState::Deleted => {
+                    // No historical text/raw or reconstructed turn is persisted.
+                    // Commit omission plus cursor against the exact tombstone.
+                    let omitted = NewEvent::new(
+                        project.to_string(),
+                        "projectHistoryOmitted",
+                        json!({
+                            "format":1, "projectId":project, "lifecycleGeneration":lifecycle.generation,
+                            "reason":"projectDeleted", "sourceCommandId":cursor.command_id,
+                            "sourceRevision":cursor.revision, "conversationIndex":cursor.conversation,
+                            "turnIndex":cursor.turn, "entryIndex":cursor.entry - 1,
+                        }),
+                    );
+                    state.deleted_project_snapshot_entries += 1;
+                    save_state_with_omission(
+                        self,
+                        session,
+                        &mut state,
+                        Some((omitted, lifecycle.projection_guard)),
+                    )?;
+                    dirty = false;
+                    continue;
+                }
+                crate::project_lifecycle::ProjectLifecycleState::Active => {}
+            }
             // The original receipt and typed entry digest establish coalescing;
             // neither a matching UUID nor a newer projection alone suffices.
             if let Some(original) = self
@@ -269,6 +315,7 @@ fn initial_state(service: &CoordinatorService) -> Result<ChatBackfillProgress> {
         repeated_snapshots: 0,
         empty_conversation_snapshots: 0,
         unrepresented_journal_revisions: 0,
+        deleted_project_snapshot_entries: 0,
         complete: through == 0,
         execution_available: false,
     })
@@ -301,6 +348,15 @@ fn save_state(
     session: &CoreSession,
     state: &mut ChatBackfillProgress,
 ) -> Result<()> {
+    save_state_with_omission(service, session, state, None)
+}
+
+fn save_state_with_omission(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    state: &mut ChatBackfillProgress,
+    omission: Option<(NewEvent, ProjectionGuard)>,
+) -> Result<()> {
     let gate = service.store.dispatch_guard().map_err(persist)?;
     let core = working_copy::check_session(service, session)?;
     let previous = state.revision;
@@ -312,25 +368,34 @@ fn save_state(
         },
         resources: vec![],
     };
+    let mut guards = vec![ProjectionGuard {
+        key: crate::execution::KEY.into(),
+        expected_revision: core,
+    }];
+    let mut events = Vec::new();
+    if let Some((event, guard)) = omission {
+        guards.push(guard);
+        events.push(event);
+    }
+    // Cursor and omission audits contain only maintenance metadata and remain
+    // application-owned after deletion; no project content is reintroduced.
+    let event_inventory = vec![attribution.clone(); events.len()];
     service
         .store
         .commit_with_inventory_with_dispatch(
             &gate,
             STATE,
             previous,
-            &format!("chat-backfill-cursor:{}", state.revision),
+            &format!("chat-backfill-cursor:{}:{}", state.revision, digest(state)?),
             &json!(state),
+            &events,
             &[],
-            &[],
-            &[ProjectionGuard {
-                key: crate::execution::KEY.into(),
-                expected_revision: core,
-            }],
+            &guards,
             &CommitInventory {
                 primary: attribution.clone(),
                 companions: Default::default(),
                 command: attribution,
-                events: vec![],
+                events: event_inventory,
             },
         )
         .map_err(persist)?;
