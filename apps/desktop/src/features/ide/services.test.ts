@@ -33,3 +33,111 @@ describe('working-copy development services',()=>{
   expect(api.serviceRequest).toHaveBeenNthCalledWith(1,expect.objectContaining({payload:{method:'sync',language:'rust',documents:[{path:'src/lib.rs',content:'pub fn answer() -> i32 { 42 }'}]}}));expect(api.serviceRequest).toHaveBeenNthCalledWith(2,expect.objectContaining({payload:{method:'hover',path:'src/lib.rs',offset:8,language:'rust'}}));
  });
 });
+
+const frames=[{id:11,name:'inner',line:8},{id:22,name:'outer',line:3}];
+const debugPayload=(request:{payload:unknown})=>request.payload as {method:string;command?:string;afterSequence?:number;sessionId?:string;arguments?:Record<string,unknown>};
+async function debugFixture(){
+ const value=fixture();
+ vi.mocked(value.api.serviceRequest!).mockImplementation(async request=>{
+  const payload=debugPayload(request);
+  if(payload.method==='debugStart')return {sessionId:'launch-target'};
+  if(payload.method==='events')return {sequence:1,reset:false,events:payload.afterSequence?[]:[{sequence:1,kind:'debug',event:'stopped',sessionId:'paused-target',body:{threadId:7}}]};
+  if(payload.command==='stackTrace')return {stackFrames:frames};
+  if(payload.command==='scopes')return {scopes:[{variablesReference:100+Number(payload.arguments?.frameId)}]};
+  if(payload.command==='variables')return {variables:[{name:'current',value:'safe',variablesReference:0}]};
+  if(payload.command==='evaluate')return {result:'42'};
+  return {};
+ });
+ await value.development.startDebug('main.js');return value;
+}
+
+describe('debug request ownership',()=>{
+ for(const command of ['stackTrace','scopes','variables','evaluate'])for(const returnToOriginal of [false,true]){
+  it(`fences delayed ${command} after A → B${returnToOriginal?' → A':''}`,async()=>{
+   const {api,workspace,development}=await debugFixture();
+   if(command==='evaluate')await development.poll();
+   const pending=deferred<Record<string,unknown>>(),original=vi.mocked(api.serviceRequest!).getMockImplementation()!;
+   vi.mocked(api.serviceRequest!).mockImplementation(request=>debugPayload(request).command===command?pending.promise:original(request));
+   const operation=command==='evaluate'?development.evaluate('answer'):development.poll();
+   await vi.waitFor(()=>expect(api.serviceRequest).toHaveBeenCalledWith(expect.objectContaining({sessionId:'one-tools',binding:binding('one'),payload:expect.objectContaining({command,sessionId:'paused-target'})})));
+   const count=vi.mocked(api.serviceRequest!).mock.calls.length;
+   workspace.bind('two',2);
+   if(returnToOriginal)workspace.bind('one',3);
+   pending.resolve({stackFrames:[{id:999,name:'stale',line:1}],scopes:[{variablesReference:999}],variables:[{name:'stale',value:'wrong',variablesReference:0}],result:'stale evaluation'});
+   await operation;
+   expect(api.serviceRequest).toHaveBeenCalledTimes(count);
+   expect(development.frames.some(frame=>frame.id===999)).toBe(false);
+   expect(development.variables.some(variable=>variable.name==='stale')).toBe(false);
+   expect(development.evaluation).not.toBe('stale evaluation');
+   expect(development.evaluating).toBe(false);expect(development.error).toBeNull();
+  });
+ }
+ it('fences a same-project copy switch and refreshes a paused stack after returning',async()=>{
+  const {api,workspace,development}=await debugFixture(),pending=deferred<Record<string,unknown>>();
+  const original=vi.mocked(api.serviceRequest!).getMockImplementation()!;
+  vi.mocked(api.serviceRequest!).mockImplementationOnce(request=>original(request)).mockImplementationOnce(()=>pending.promise);
+  const operation=development.poll();await vi.waitFor(()=>expect(api.serviceRequest).toHaveBeenCalledWith(expect.objectContaining({payload:expect.objectContaining({command:'stackTrace'})})));
+  workspace.bind('one',1,{...binding('one'),workingCopyId:'agent:peer',rootGeneration:'peer-root'});
+  pending.resolve({stackFrames:[{id:999,name:'stale',line:1}]});await operation;
+  expect(development.frames).toEqual([]);expect(development.debugSessionId).toBeNull();
+  workspace.bind('one',2,null);await development.poll();
+  expect(development.frames).toEqual(frames);expect(development.variables[0].name).toBe('current');
+ });
+ it('invalidates a pending variables reply as soon as Stop is requested',async()=>{
+  const {api,development}=await debugFixture();await development.poll();
+  const pending=deferred<Record<string,unknown>>(),stopping=deferred<DevelopmentSession>(),original=vi.mocked(api.serviceRequest!).getMockImplementation()!;
+  vi.mocked(api.serviceRequest!).mockImplementation(request=>debugPayload(request).command==='variables'?pending.promise:original(request));
+  const inspection=development.inspectFrame(frames[1]);await vi.waitFor(()=>expect(api.serviceRequest).toHaveBeenLastCalledWith(expect.objectContaining({payload:expect.objectContaining({command:'variables'})})));
+  vi.mocked(api.serviceStop!).mockReturnValueOnce(stopping.promise);const stop=development.stopTools();
+  pending.resolve({variables:[{name:'stale',value:'wrong',variablesReference:0}]});await inspection;
+  expect(development.debugPhase).toBe('stopping');expect(development.variables).toEqual([]);
+  stopping.resolve({...session('one','tools'),phase:'exited'});await stop;
+  expect(development.debugPhase).toBe('stopped');expect(development.debugSessionId).toBeNull();
+ });
+ it('does not pass a superseded frame scope handle into a variables request',async()=>{
+  const {api,development}=await debugFixture();await development.poll();
+  const pending=deferred<Record<string,unknown>>(),original=vi.mocked(api.serviceRequest!).getMockImplementation()!;
+  vi.mocked(api.serviceRequest!).mockImplementation(request=>debugPayload(request).command==='scopes'&&debugPayload(request).arguments?.frameId===11?pending.promise:original(request));
+  const first=development.inspectFrame(frames[0]);await development.inspectFrame(frames[1]);
+  pending.resolve({scopes:[{variablesReference:999}]});await first;
+  expect(development.selectedFrameId).toBe(22);
+  expect(api.serviceRequest).not.toHaveBeenCalledWith(expect.objectContaining({payload:expect.objectContaining({command:'variables',arguments:expect.objectContaining({variablesReference:999})})}));
+ });
+ it('evaluates the selected frame and discards a result when the frame changes',async()=>{
+  const {api,development}=await debugFixture();await development.poll();await development.inspectFrame(frames[1]);
+  const pending=deferred<Record<string,unknown>>(),original=vi.mocked(api.serviceRequest!).getMockImplementation()!;
+  vi.mocked(api.serviceRequest!).mockImplementation(request=>debugPayload(request).command==='evaluate'?pending.promise:original(request));
+  const evaluation=development.evaluate('answer');
+  expect(api.serviceRequest).toHaveBeenLastCalledWith({sessionId:'one-tools',binding:binding('one'),payload:{method:'debugCommand',sessionId:'paused-target',command:'evaluate',arguments:{threadId:7,expression:'answer',frameId:22,context:'repl'}}});
+  await development.inspectFrame(frames[0]);pending.resolve({result:'stale'});await evaluation;
+  expect(development.selectedFrameId).toBe(11);expect(development.evaluation).toBe('');expect(development.evaluating).toBe(false);
+ });
+ it('invalidates pending evaluation on Continue and on target replacement',async()=>{
+  const {api,development}=await debugFixture();await development.poll();
+  const pending=deferred<Record<string,unknown>>(),original=vi.mocked(api.serviceRequest!).getMockImplementation()!;
+  vi.mocked(api.serviceRequest!).mockImplementation(request=>debugPayload(request).command==='evaluate'?pending.promise:original(request));
+  const evaluation=development.evaluate('answer');await development.debugCommand('continue');
+  expect(development.frames).toEqual([]);expect(development.selectedFrameId).toBeNull();
+  vi.mocked(api.serviceRequest!).mockImplementation(request=>debugPayload(request).method==='events'?Promise.resolve({sequence:2,reset:false,events:[{sequence:2,kind:'debug',event:'stopped',sessionId:'replacement',body:{threadId:8}}]}):original(request));
+  await development.poll();pending.resolve({result:'old target'});await evaluation;
+  expect(development.debugSessionId).toBe('replacement');expect(development.evaluation).toBe('');
+  expect(api.serviceRequest).toHaveBeenCalledWith(expect.objectContaining({payload:{method:'debugCommand',sessionId:'replacement',command:'stackTrace',arguments:{threadId:8}}}));
+ });
+ it('rejects stale poll batches after A → B → A without consuming their cursor',async()=>{
+  const {api,workspace,development}=await debugFixture(),pending=deferred<Record<string,unknown>>();
+  vi.mocked(api.serviceRequest!).mockReturnValueOnce(pending.promise);
+  const operation=development.poll();workspace.bind('two',2);workspace.bind('one',3);
+  pending.resolve({sequence:99,reset:false,events:[{sequence:99,kind:'output',text:'stale poll'}]});await operation;
+  expect(development.output).not.toContain('stale poll');await development.poll();
+  expect(api.serviceRequest).toHaveBeenCalledWith(expect.objectContaining({payload:{method:'events',afterSequence:0}}));
+  expect(development.frames).toEqual(frames);
+ });
+ it('retains a stopped inactive target with its original view',async()=>{
+  const {api,workspace,development}=await debugFixture();await development.poll();
+  const pending=deferred<DevelopmentSession>();vi.mocked(api.serviceStop!).mockReturnValueOnce(pending.promise);
+  const operation=development.stopTools();workspace.bind('two',2);
+  pending.resolve({...session('one','tools'),phase:'exited'});await operation;
+  expect(development.debugPhase).toBe('idle');workspace.bind('one',3);
+  expect(development.debugPhase).toBe('stopped');expect(development.toolsActive).toBe(false);
+ });
+});
