@@ -542,3 +542,55 @@ fn unclassified_retirement_receipt_cannot_hide_a_retained_descriptor() {
         .to_string()
         .contains("ORIGINAL_OUTBOX_TEXT"));
 }
+
+#[test]
+fn active_duplicate_acknowledgment_requires_current_exact_project_attribution() {
+    for foreign in [false, true] {
+        let f = Fixture::new();
+        let request = f.request();
+        f.service.stage_chat_evidence(&f.session, &request).unwrap();
+        let key = record_key(request.command_id);
+        let unchanged = f
+            .service
+            .store
+            .load_projection(&key)
+            .unwrap()
+            .unwrap()
+            .value;
+        if foreign {
+            f.service
+                .store
+                .commit_with_inventory(
+                    &key,
+                    1,
+                    "foreign-identical-payload",
+                    &unchanged,
+                    &[],
+                    &[],
+                    &[],
+                    &CommitInventory::project(&Uuid::new_v4().to_string(), 0),
+                )
+                .unwrap();
+        } else {
+            f.service
+                .store
+                .commit(&key, 1, "unclassified-identical-payload", &unchanged, &[])
+                .unwrap();
+        }
+        assert!(f.service.stage_chat_evidence(&f.session, &request).is_err());
+        assert!(f
+            .service
+            .chat_evidence_delivery(&f.session, request.command_id)
+            .is_err());
+        assert!(f
+            .service
+            .flush_chat_evidence(&f.session, &f.blobs, request.command_id)
+            .is_err());
+        assert!(f
+            .service
+            .store
+            .load_projection(&head_key(request.identity.conversation_id))
+            .unwrap()
+            .is_none());
+    }
+}
