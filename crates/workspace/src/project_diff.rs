@@ -17,6 +17,8 @@ use std::{
 mod filesystem;
 #[path = "project_diff_git.rs"]
 mod git;
+#[path = "source_control_inspection.rs"]
+pub(crate) mod scm;
 #[cfg(test)]
 #[path = "project_diff_tests.rs"]
 mod tests;

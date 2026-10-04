@@ -159,17 +159,26 @@ pub(super) fn head(
     } else {
         Some(oid(&bytes)?)
     };
-    let mut files = BTreeMap::new();
-    if let Some(commit) = commit {
-        let bytes = object(odb, commit, ObjectType::Commit, 1024 * 1024)?;
-        let first = bytes
-            .split(|b| *b == b'\n')
-            .next()
-            .ok_or(Error::Integrity)?;
-        let tree = oid(first.strip_prefix(b"tree ").ok_or(Error::Integrity)?)?;
-        walk(odb, tree, "", &mut files, &mut 0, &mut 0, limits)?;
-    }
+    let files = match commit {
+        Some(commit) => tree_for_commit(odb, commit, limits)?,
+        None => BTreeMap::new(),
+    };
     Ok((commit.map(|c| c.to_string()), files))
+}
+pub(super) fn tree_for_commit(
+    odb: &git2::Odb<'_>,
+    commit: Oid,
+    limits: ProjectDiffLimits,
+) -> Result<BTreeMap<String, Descriptor>> {
+    let bytes = object(odb, commit, ObjectType::Commit, 1024 * 1024)?;
+    let first = bytes
+        .split(|b| *b == b'\n')
+        .next()
+        .ok_or(Error::Integrity)?;
+    let tree = oid(first.strip_prefix(b"tree ").ok_or(Error::Integrity)?)?;
+    let mut files = BTreeMap::new();
+    walk(odb, tree, "", &mut files, &mut 0, &mut 0, limits)?;
+    Ok(files)
 }
 fn walk(
     odb: &git2::Odb<'_>,

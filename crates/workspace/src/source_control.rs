@@ -22,7 +22,13 @@ mod history;
 mod parse;
 #[path = "source_control_process.rs"]
 mod process;
+#[path = "source_control_reconciliation.rs"]
+mod reconciliation;
 pub use history::{CommitDiff, CommitFile, CommitFiles, HistoryCommit, HistoryCursor, HistoryPage};
+pub use reconciliation::{
+    capture_scm_preimage, inspect_scm_reconciliation, ScmFinding, ScmPreimage,
+    ScmReconciliationFindings,
+};
 #[path = "source_control_worktrees.rs"]
 mod worktrees;
 pub use worktrees::ManagedWorktree;
@@ -922,7 +928,7 @@ fn valid_path(path: &str) -> ScmResult<()> {
 fn read_optional(path: &Path, cap: usize) -> ScmResult<Option<Vec<u8>>> {
     let mut file = match OpenOptions::new()
         .read(true)
-        .custom_flags(libc::O_NOFOLLOW | libc::O_CLOEXEC)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_CLOEXEC | libc::O_NONBLOCK)
         .open(path)
     {
         Ok(file) => file,

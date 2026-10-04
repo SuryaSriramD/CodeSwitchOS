@@ -54,6 +54,16 @@ pub struct ScmOperation {
     pub output: String,
     pub started_at: String,
     pub finished_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reconciliation: Option<ScmReconciliation>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ScmReconciliation {
+    pub observed_at: String,
+    pub observed_project_revision: u64,
+    #[serde(flatten)]
+    pub evidence: codeswitch_workspace::source_control::ScmReconciliationFindings,
 }
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]

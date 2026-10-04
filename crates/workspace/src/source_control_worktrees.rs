@@ -9,8 +9,8 @@ pub struct ManagedWorktree {
     pub branch: String,
     pub base: String,
     pub phase: String,
-    device: Option<u64>,
-    inode: Option<u64>,
+    pub(super) device: Option<u64>,
+    pub(super) inode: Option<u64>,
 }
 impl GitEngine {
     /// Discover registered working copies without observing their file content.

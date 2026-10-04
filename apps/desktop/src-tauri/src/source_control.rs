@@ -131,17 +131,30 @@ pub async fn get_source_control_operation(
         let live = LIVE
             .lock()
             .map_err(|_| "Git owner registry is unavailable")?;
-        if !live.contains(&request.request_id) {
+        let ended = !live.contains(&request.request_id);
+        if ended {
             owner
                 .service
                 .source_control_owner_ended(&owner.session, &request)
                 .map_err(|e| e.to_string())?;
         }
         drop(live);
-        owner
+        let operation = owner
             .service
             .source_control_operation(&owner.session, &request)
-            .map_err(|e| e.to_string())
+            .map_err(|e| e.to_string())?;
+        if ended
+            && operation
+                .as_ref()
+                .is_some_and(|value| value.phase == ScmOperationPhase::Unknown)
+        {
+            return owner
+                .service
+                .reconcile_source_control_operation(&owner.session, &request)
+                .map(Some)
+                .map_err(|e| e.to_string());
+        }
+        Ok(operation)
     })
     .await
     .map_err(|_| "Git operation status could not be read".to_string())?

@@ -180,6 +180,11 @@ function OperationStatus({ owner }: { owner: SourceControlOwner }) {
     <div className="scm-operation-heading"><GitCommitHorizontal size={15} aria-hidden /><strong>{record.request.action.kind}</strong><span>{phase ?? (record.starting ? "Starting…" : "Outcome unknown")}</span></div>
     {record.value?.message && <p role="status">{record.value.message}</p>}
     {record.error && <p className="scm-error" role="alert">{record.error}</p>}
+    {record.value?.reconciliation && <section aria-label="Git reconciliation findings">
+      <p>Read-only findings · {record.value.reconciliation.observedAt}</p>
+      <ul>{record.value.reconciliation.findings.map((item, index) => <li key={index}><strong>{item.result}</strong>: {item.summary}</li>)}</ul>
+      <p>Outcome remains unknown. This working copy stays reserved.</p>
+    </section>}
     {!finished && <button type="button" className="scm-small-button" disabled={record.checking} onClick={() => void owner.checkOperation()}>{record.checking ? "Checking operation…" : "Check operation status"}</button>}
     <details><summary>Operation details</summary><p>Request <code>{record.request.requestId}</code></p><p>Working copy <code>{record.request.repositoryId}</code></p>
       {record.value?.output && <pre>{record.value.output.slice(0, 65536)}</pre>}
