@@ -708,3 +708,38 @@ fn failed_task_evidence_storage_is_not_acknowledged_or_allowed_to_clear_pending_
     next.request_id = Uuid::new_v4();
     assert!(f.service.prepare_native_process(&f.session, &next).is_err());
 }
+
+#[test]
+fn new_observations_require_original_project_lifecycle_generation() {
+    let f = Fixture::new();
+    let prepared = f.prepare();
+    assert_eq!(
+        prepared
+            .intent
+            .as_ref()
+            .unwrap()
+            .project_lifecycle_generation,
+        0
+    );
+    f.service.store.commit(&crate::project_lifecycle::project_lifecycle_key(f.request.project_id),0,"fixture-next-active-generation",&serde_json::json!({"schema_version":1,"project_id":f.request.project_id,"generation":1,"state":"active"}),&[]).unwrap();
+    assert!(f
+        .service
+        .append_native_launcher_observation(
+            &f.session,
+            &f.input(&prepared.receipt, NativeProcessData::LaunchIssued)
+        )
+        .is_err());
+    assert!(f.prepare().receipt.duplicate);
+    assert_eq!(f.history(&prepared.receipt).receipt.revision, 1);
+    let mut next = f.request.clone();
+    next.request_id = Uuid::new_v4();
+    assert_eq!(
+        f.service
+            .prepare_native_process(&f.session, &next)
+            .unwrap()
+            .intent
+            .unwrap()
+            .project_lifecycle_generation,
+        1
+    );
+}
