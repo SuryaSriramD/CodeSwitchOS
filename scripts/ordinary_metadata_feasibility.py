@@ -48,8 +48,11 @@ def measured(path):
     st=path.stat()
     return {'path':str(path),'sha256':digest(path),'bytes':st.st_size,'device':st.st_dev,'inode':st.st_ino,'mtimeNs':st.st_mtime_ns}
 
-def save(path,value):
-    path.write_text(json.dumps(value,indent=2)+'\n');path.chmod(0o600)
+def save(path,value,replace=False):
+    flags=os.O_WRONLY|os.O_CREAT|(os.O_TRUNC if replace else os.O_EXCL)
+    with os.fdopen(os.open(path,flags,0o600),'w') as stream:
+        stream.write(json.dumps(value,indent=2)+'\n')
+    path.chmod(0o600)
 
 def root_path(value):
     p=Path(value).absolute()
@@ -93,7 +96,9 @@ def prepare(args):
     (root/'home/.codex/config.toml').write_text('\n'.join(OVERRIDES)+'\n')
     # A deterministic stdio startup canary; no auth file or real configuration.
     (root/'home/.codex/environments.toml').write_text('default="local"\ninclude_local=true\n[[environments]]\nid="startup-canary"\nprogram='+json.dumps(str(root/'control'))+'\nargs=["mark",'+json.dumps(str(root/'markers/environment'))+']\ncwd='+json.dumps(str(root/'project'))+'\ninitialize_timeout_sec=1\n')
-    inputs={name:digest(root/name) for name in ['control.c','runtime.sb','control.sb','home/.codex/config.toml','home/.codex/environments.toml']}
+    input_names=['control.c','runtime.sb','control.sb','home/.codex/config.toml','home/.codex/environments.toml']
+    for name in input_names: (root/name).chmod(0o600)
+    inputs={name:digest(root/name) for name in input_names}
     m={'schema':1,'root':str(root),'runtime':measured(runtime),'realHomeDenied':str(real_home),'inputs':inputs,'eligibilityGranted':False,'authenticated':False,'network':'denied','unexercised':['hook activation','MCP startup','plugin marketplace helper','credential helper']}
     save(root/'manifest.json',m)
     print(json.dumps({'manifest':str(root/'manifest.json'),'sha256':digest(root/'manifest.json'),'helper':'not built','execution':'not run'}))
@@ -102,7 +107,8 @@ def compile_control(args):
     root=root_path(args.root);m=check(root)
     if (root/'control').exists(): raise ValueError('Control already exists; preserve its review identity')
     subprocess.run(['/usr/bin/clang','-O0','-Wall','-Wextra',str(root/'control.c'),'-o',str(root/'control')],check=True,timeout=30,env=environment(root),cwd=root)
-    m['helper']=measured(root/'control');save(root/'manifest.json',m)
+    (root/'control').chmod(0o700)
+    m['helper']=measured(root/'control');save(root/'manifest.json',m,replace=True)
     print(json.dumps({'manifestSha256':digest(root/'manifest.json'),'runtime':m['runtime'],'helper':m['helper'],'policySha256':m['inputs']['runtime.sb'],'execution':'not run'}))
 
 def bounded_process(command,root,timeout=8):
@@ -117,6 +123,7 @@ def bounded_process(command,root,timeout=8):
 def controls(args):
     root=root_path(args.root);m=check(root,args.reviewed_manifest_sha256)
     if 'helper' not in m: raise ValueError('Compile and review the helper identity first')
+    if (root/'controls-result.json').exists(): raise ValueError('Control receipt already exists; use a fresh fixture')
     results=[]
     for mode in ['mark','fork','other-exec','self-exec']:
         marker=root/'markers'/mode
@@ -129,6 +136,7 @@ def controls(args):
 def metadata(args):
     root=root_path(args.root);m=check(root,args.reviewed_manifest_sha256)
     if 'helper' not in m: raise ValueError('Compile and review the helper identity first')
+    if (root/'metadata-result.json').exists(): raise ValueError('Metadata receipt already exists; use a fresh fixture')
     command=['/usr/bin/sandbox-exec','-f',str(root/'runtime.sb'),m['runtime']['path'],'app-server','--stdio','--strict-config']
     for option in OVERRIDES:command+=['-c',option]
     p=subprocess.Popen(command,cwd=root/'project',env=environment(root),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True)
