@@ -577,66 +577,93 @@ fn validate_stage(stage: &Stage) -> Result<()> {
     Ok(())
 }
 fn read_record(service: &CoordinatorService, stage: &Stage) -> Result<Option<(u64, Record)>> {
-    service
+    let key = record_key(stage.command_id);
+    let Some((expected_revision, ownership)) = service
         .store
-        .load_projection(&record_key(stage.command_id))
+        .projection_revision_with_ownership(&key)
         .map_err(persist)?
-        .map(|head| {
-            let record: Record = serde_json::from_value(head.value).map_err(persist)?;
-            validate_delivery(stage, &record.delivery)?;
-            if record.format != 1 || digest(&record.stage)? != digest(stage)? {
-                return Err(invalid("Evidence delivery metadata is inconsistent."));
+    else {
+        return Ok(None);
+    };
+    let project_owner = InventoryOwnership::project(stage.identity.project_id.to_string());
+    let application_owner = application_attribution().ownership;
+    if ownership != project_owner && ownership != application_owner {
+        return Err(invalid(
+            "Evidence descriptor has foreign or shared ownership.",
+        ));
+    }
+    let head = service
+        .store
+        .load_projection(&key)
+        .map_err(persist)?
+        .ok_or_else(|| invalid("Evidence descriptor disappeared."))?;
+    if head.revision != expected_revision {
+        return Err(invalid(
+            "Evidence descriptor changed while its owner was checked.",
+        ));
+    }
+    let record: Record = serde_json::from_value(head.value).map_err(persist)?;
+    if ownership
+        != if record.descriptor.is_some() {
+            project_owner
+        } else {
+            application_owner
+        }
+    {
+        return Err(invalid("Evidence descriptor attribution is inconsistent."));
+    }
+    validate_delivery(stage, &record.delivery)?;
+    if record.format != 1 || digest(&record.stage)? != digest(stage)? {
+        return Err(invalid("Evidence delivery metadata is inconsistent."));
+    }
+    match record.delivery.state {
+        ChatEvidenceDeliveryState::Pending => {
+            let request = record
+                .descriptor
+                .as_ref()
+                .ok_or_else(|| invalid("Pending evidence descriptor is missing."))?;
+            validate_request(request)?;
+            if digest(request)? != stage.descriptor_digest
+                || record.delivery.canonical_receipt.is_some()
+                || record.delivery.omission.is_some()
+            {
+                return Err(invalid("Pending evidence descriptor changed."));
             }
-            match record.delivery.state {
-                ChatEvidenceDeliveryState::Pending => {
-                    let request = record
-                        .descriptor
-                        .as_ref()
-                        .ok_or_else(|| invalid("Pending evidence descriptor is missing."))?;
-                    validate_request(request)?;
-                    if digest(request)? != stage.descriptor_digest
-                        || record.delivery.canonical_receipt.is_some()
-                        || record.delivery.omission.is_some()
-                    {
-                        return Err(invalid("Pending evidence descriptor changed."));
-                    }
-                    let mut attempt = request.clone();
-                    attempt.expected_revision = record.attempt_revision;
-                    if digest(&attempt)? != record.attempt_digest {
-                        return Err(invalid("Pending evidence attempt changed."));
-                    }
-                }
-                ChatEvidenceDeliveryState::Delivered => {
-                    if record.descriptor.is_some()
-                        || record.delivery.omission.is_some()
-                        || record
-                            .delivery
-                            .canonical_receipt
-                            .as_ref()
-                            .is_none_or(|receipt| {
-                                receipt.request_digest != record.attempt_digest
-                                    || receipt.command_id != stage.command_id
-                            })
-                    {
-                        return Err(invalid("Confirmed evidence delivery is inconsistent."));
-                    }
-                }
-                ChatEvidenceDeliveryState::Omitted => {
-                    if record.descriptor.is_some()
-                        || record.delivery.canonical_receipt.is_some()
-                        || record
-                            .delivery
-                            .omission
-                            .as_ref()
-                            .is_none_or(|omission| omission.reason != "projectDeleted")
-                    {
-                        return Err(invalid("Omitted evidence delivery is inconsistent."));
-                    }
-                }
+            let mut attempt = request.clone();
+            attempt.expected_revision = record.attempt_revision;
+            if digest(&attempt)? != record.attempt_digest {
+                return Err(invalid("Pending evidence attempt changed."));
             }
-            Ok((head.revision, record))
-        })
-        .transpose()
+        }
+        ChatEvidenceDeliveryState::Delivered => {
+            if record.descriptor.is_some()
+                || record.delivery.omission.is_some()
+                || record
+                    .delivery
+                    .canonical_receipt
+                    .as_ref()
+                    .is_none_or(|receipt| {
+                        receipt.request_digest != record.attempt_digest
+                            || receipt.command_id != stage.command_id
+                    })
+            {
+                return Err(invalid("Confirmed evidence delivery is inconsistent."));
+            }
+        }
+        ChatEvidenceDeliveryState::Omitted => {
+            if record.descriptor.is_some()
+                || record.delivery.canonical_receipt.is_some()
+                || record
+                    .delivery
+                    .omission
+                    .as_ref()
+                    .is_none_or(|omission| omission.reason != "projectDeleted")
+            {
+                return Err(invalid("Omitted evidence delivery is inconsistent."));
+            }
+        }
+    }
+    Ok(Some((head.revision, record)))
 }
 fn validate_delivery(stage: &Stage, value: &ChatEvidenceDelivery) -> Result<()> {
     if value.execution_available

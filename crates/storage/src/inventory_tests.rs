@@ -1005,3 +1005,40 @@ fn exact_projection_owner_metadata_authenticates_current_bytes_and_rejects_unkno
     // Revision metadata remains available without trying to parse corrupt bytes.
     assert_eq!(s.projection_revision("head").unwrap(), Some(3));
 }
+
+#[test]
+fn exact_projection_owner_metadata_rejects_forged_hash_origin_and_ownership() {
+    for variant in 0..4 {
+        let (_d, s) = fixture();
+        save(&s, "head", "one", P);
+        save(&s, "other", "other", Q);
+        assert!(s
+            .projection_revision_with_ownership("head")
+            .unwrap()
+            .is_some());
+        let c = s.lock().unwrap();
+        match variant {
+            0 => {
+                c.execute("UPDATE data_inventory_records SET content_hash=?1 WHERE record_kind='projection' AND record_id='head'", ["0".repeat(64)]).unwrap();
+            }
+            1 => {
+                c.execute("UPDATE data_inventory_records SET origin_command_id='other' WHERE record_kind='projection' AND record_id='head'", []).unwrap();
+            }
+            2 => {
+                c.execute("UPDATE data_inventory_records SET ownership_json=?1 WHERE record_kind='projection' AND record_id='head'", [serde_json::to_string(&InventoryOwnership::project(Q)).unwrap()]).unwrap();
+            }
+            _ => {
+                c.execute(
+                    "UPDATE data_inventory_commits SET inventory_json=?1 WHERE command_id='one'",
+                    [serde_json::to_string(&CommitInventory::project(Q, 1)).unwrap()],
+                )
+                .unwrap();
+            }
+        }
+        drop(c);
+        assert!(
+            s.projection_revision_with_ownership("head").is_err(),
+            "accepted forged metadata variant {variant}"
+        );
+    }
+}
