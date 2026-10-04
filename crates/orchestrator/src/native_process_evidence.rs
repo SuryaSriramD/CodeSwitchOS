@@ -264,6 +264,7 @@ impl CoordinatorService {
             session,
             request,
             NativeProcessSource::NativeLauncher,
+            None,
         )
     }
     /// Called only after native waitid reports the original leader's exit.
@@ -277,13 +278,38 @@ impl CoordinatorService {
                 "Native wait evidence requires an observed leader exit.",
             ));
         }
-        self.append_native_process_observation(session, request, NativeProcessSource::NativeWaitid)
+        self.append_native_process_observation(
+            session,
+            request,
+            NativeProcessSource::NativeWaitid,
+            None,
+        )
+    }
+    /// Only the native owner of a packaged service supplies this identity. Neither
+    /// renderer fields nor task stdout can choose the provenance source.
+    pub fn append_packaged_task_observation(
+        &self,
+        session: &CoreSession,
+        service_id: Uuid,
+        binding: &WorkingCopyBinding,
+        request: &AppendNativeProcessObservation,
+    ) -> Result<NativeProcessReceipt> {
+        if matches!(request.data, NativeProcessData::LaunchIssued) {
+            return Err(invalid("Task host cannot authorize a launch."));
+        }
+        self.append_native_process_observation(
+            session,
+            request,
+            NativeProcessSource::PackagedTaskHost,
+            Some((service_id, binding)),
+        )
     }
     fn append_native_process_observation(
         &self,
         session: &CoreSession,
         request: &AppendNativeProcessObservation,
         source: NativeProcessSource,
+        host_owner: Option<(Uuid, &WorkingCopyBinding)>,
     ) -> Result<NativeProcessReceipt> {
         validate_observation(request)?;
         let request_digest = digest(&(request, &source))?;
@@ -291,6 +317,18 @@ impl CoordinatorService {
         let core = working_copy::check_session(self, session)?;
         let lifecycle =
             crate::project_lifecycle::active_project_fence(&self.store, request.project_id)?;
+        if let Some((service_id, binding)) = host_owner {
+            let head = load_run(&self.store, request.project_id, request.process_run_id)?;
+            if source != NativeProcessSource::PackagedTaskHost
+                || head.intent.descriptor.kind != NativeProcessKind::NamedTask
+                || head.intent.descriptor.native_service_session_id != Some(service_id)
+                || head.intent.descriptor.binding != *binding
+            {
+                return Err(invalid(
+                    "Task observation belongs to another native service or working copy.",
+                ));
+            }
+        }
         if let Some(mut batch) = existing(&self.store, request.project_id, request.event_id)? {
             if batch.receipt.process_run_id != request.process_run_id
                 || batch.receipt.request_digest != request_digest
@@ -302,6 +340,13 @@ impl CoordinatorService {
             return Ok(batch.receipt);
         }
         let mut head = load_run(&self.store, request.project_id, request.process_run_id)?;
+        if source == NativeProcessSource::NativeWaitid
+            && head.intent.descriptor.kind != NativeProcessKind::PtyShell
+        {
+            return Err(invalid(
+                "Task-host results are not native waitid observations.",
+            ));
+        }
         if head.intent.core_instance != session.instance()
             || head.intent.core_generation != session.generation()
         {
@@ -490,6 +535,54 @@ fn commit(
         run_key(r.process_run_id),
         InventoryAttribution::project(r.project_id.to_string()),
     );
+    let mut updates = vec![ProjectionUpdate {
+        key: run_key(r.process_run_id),
+        expected_revision: r.revision - 1,
+        value: serde_json::to_value(head).map_err(persist)?,
+    }];
+    if head.intent.descriptor.kind == NativeProcessKind::NamedTask {
+        let binding = &head.intent.descriptor.binding;
+        let key = task_blocker_key(binding)?;
+        let previous = store.load_projection(&key).map_err(persist)?;
+        let revision = if let Some(previous) = previous {
+            authenticate_projection(store, &key, r.project_id, previous.revision)?;
+            let blocker: TaskBlocker = serde_json::from_value(previous.value).map_err(persist)?;
+            if blocker.binding != *binding
+                || blocker.project_id != r.project_id
+                || (r.revision == 1 && blocker.pending)
+                || (r.revision > 1 && blocker.process_run_id != r.process_run_id)
+            {
+                return Err(invalid("A prior named task has unacknowledged or unknown process evidence. Inspect it before starting another task."));
+            }
+            previous.revision
+        } else if r.revision == 1 {
+            0
+        } else {
+            return Err(invalid("Task delivery fence is unavailable."));
+        };
+        let pending = !matches!(
+            head.observations.last().map(|o| &o.data),
+            Some(
+                NativeProcessData::LeaderExited { .. }
+                    | NativeProcessData::SpawnFailed { .. }
+                    | NativeProcessData::LaunchNotStarted { .. }
+            )
+        );
+        updates.push(ProjectionUpdate {
+            key: key.clone(),
+            expected_revision: revision,
+            value: serde_json::to_value(TaskBlocker {
+                project_id: r.project_id,
+                binding: binding.clone(),
+                process_run_id: r.process_run_id,
+                pending,
+            })
+            .map_err(persist)?,
+        });
+        inventory
+            .companions
+            .insert(key, InventoryAttribution::project(r.project_id.to_string()));
+    }
     store
         .commit_with_inventory_with_dispatch(
             gate,
@@ -502,16 +595,26 @@ fn commit(
                 EVENT_KIND,
                 serde_json::to_value(batch).map_err(persist)?,
             )],
-            &[ProjectionUpdate {
-                key: run_key(r.process_run_id),
-                expected_revision: r.revision - 1,
-                value: serde_json::to_value(head).map_err(persist)?,
-            }],
+            &updates,
             guards,
             &inventory,
         )
         .map_err(persist)?;
     Ok(())
+}
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct TaskBlocker {
+    project_id: Uuid,
+    binding: WorkingCopyBinding,
+    process_run_id: Uuid,
+    pending: bool,
+}
+fn task_blocker_key(binding: &WorkingCopyBinding) -> Result<String> {
+    Ok(format!(
+        "native-process.task-delivery.v1:{}",
+        digest(binding)?
+    ))
 }
 fn index_revision(store: &Store, project: Uuid) -> Result<u64> {
     let key = index_key(project);
@@ -657,7 +760,17 @@ fn validate_prepare(r: &PrepareNativeProcess) -> Result<()> {
             return Err(invalid("PTY intent cannot claim a named task host."))
         }
         NativeProcessKind::NamedTask => {
-            return Err(invalid("Durable named-task delivery is not yet available."))
+            let Some(definition) = &r.definition else {
+                return Err(invalid("Named task definition is missing."));
+            };
+            if r.native_service_session_id.is_none()
+                || definition.task_id.is_empty()
+                || definition.task_id.len() > 1024
+                || definition.version.len() != 64
+                || !definition.version.bytes().all(|b| b.is_ascii_hexdigit())
+            {
+                return Err(invalid("Named task provenance exceeds supported bounds."));
+            }
         }
         _ => {}
     }

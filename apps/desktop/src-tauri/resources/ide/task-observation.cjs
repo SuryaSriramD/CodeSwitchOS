@@ -1,8 +1,8 @@
 // Structured task process observations. These are session-local events, not a durable journal.
 const {spawn}=require('node:child_process');
 const {randomUUID}=require('node:crypto');
-exports.launchTask=function(selected,cwd,emit,complete,spawnChild=spawn){
-  const identity={taskRunId:randomUUID(),taskId:selected.id,taskVersion:selected.version,label:selected.label,command:selected.command,args:[...selected.args],cwd,commandCoverage:'structuredTask',outputCoverage:'partial'};
+exports.launchTask=function(selected,cwd,emit,complete,spawnChild=spawn,taskRunId=randomUUID()){
+  const identity={taskRunId,taskId:selected.id,taskVersion:selected.version,label:selected.label,command:selected.command,args:[...selected.args],cwd,commandCoverage:'structuredTask',outputCoverage:'partial'};
   const child=spawnChild(selected.command,selected.args,{cwd,env:{...process.env,FORCE_COLOR:'0'},stdio:['ignore','pipe','pipe']});
   let startedAtMs=null,started=null,spawnError=null,finished=false;
   const observation=(phase,exitCode=null,signal=null)=>({...identity,phase,startedAtMs,endedAtMs:phase==='running'?null:Date.now(),durationMs:started===null||phase==='running'?null:Number((process.hrtime.bigint()-started)/1000000n),exitCode,signal});
