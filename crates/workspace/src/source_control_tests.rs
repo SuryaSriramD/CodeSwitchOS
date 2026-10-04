@@ -317,23 +317,26 @@ fn linked_worktrees_share_lock_and_independent_identity() {
             },
             || {
                 first_barrier.wait();
-                std::thread::sleep(Duration::from_millis(100));
+                // Retain ownership until the competing attempt actually returned.
+                // A fixed sleep races with its read-only repository verification.
+                first_barrier.wait();
                 Ok(())
             },
         )
     });
     barrier.wait();
-    assert!(matches!(
-        f.engine.execute(
-            &copy,
-            &status.state_token,
-            &ScmAction::CreateBranch {
-                name: "loser".into()
-            }
-        ),
-        Err(ScmError::Busy)
-    ));
-    assert!(worker.join().unwrap().unwrap().succeeded);
+    let competing = f.engine.execute(
+        &copy,
+        &status.state_token,
+        &ScmAction::CreateBranch {
+            name: "loser".into(),
+        },
+    );
+    // Always release and join the owner before asserting, including on failure.
+    barrier.wait();
+    let winner = worker.join().unwrap().unwrap();
+    assert!(matches!(competing, Err(ScmError::Busy)), "{competing:?}");
+    assert!(winner.succeeded);
 }
 
 #[test]
