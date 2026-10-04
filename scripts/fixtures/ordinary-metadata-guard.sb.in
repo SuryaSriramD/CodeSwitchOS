@@ -1,12 +1,22 @@
 (version 1)
-; SYNTHETIC FEASIBILITY ONLY. Not a production/authenticated runtime profile.
-; The harness replaces quoted markers only with escaped canonical owned paths.
-(allow default)
+; SYNTHETIC FEASIBILITY ONLY. Requires a separate exact policy review before run.
+; No authenticated runtime home, model call, profile grant, or settlement proof.
+(deny default)
 (deny network*)
 (deny process-fork)
 (deny process-exec)
 (allow process-exec (literal "@@EXECUTABLE@@"))
-(deny file-read* (subpath "@@REAL_USER_HOME@@"))
-(deny file-write* (subpath "@@REAL_USER_HOME@@"))
-(deny mach-lookup (global-name "com.apple.securityd"))
-(deny mach-lookup (global-name "com.apple.securityd.xpc"))
+; Exact measured executable plus platform loader/framework resources only.
+; No /Library, /etc, real home, preference domain or arbitrary IPC grants.
+(allow file-read* (literal "@@EXECUTABLE@@"))
+(allow file-read* (subpath "/usr/lib"))
+(allow file-read* (subpath "/System/Library/Frameworks"))
+(allow file-read* (subpath "/System/Library/PrivateFrameworks"))
+(allow file-read* (subpath "/System/Volumes/Preboot/Cryptexes/OS/usr/lib"))
+(allow file-read* (literal "/System/Library/CoreServices/SystemVersion.plist"))
+(allow file-read* (literal "/dev/null") (literal "/dev/urandom") (literal "/dev/random"))
+(allow file-write* (literal "/dev/null"))
+; All configuration, account state, output and marker paths belong to this fixture.
+(allow file-read* file-write* (subpath "@@FIXTURE_ROOT@@"))
+(deny file-read* file-write* (subpath "@@REAL_USER_HOME@@"))
+(deny mach-lookup)

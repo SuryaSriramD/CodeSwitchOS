@@ -2,7 +2,7 @@
 
 Status: proposed for lead review, not executed, no production eligibility. No authenticated sandbox implementation is authorized by this proposal. Prior authenticated verifier approval rejections remain in effect.
 
-The exact proposed sandbox template is [`scripts/fixtures/ordinary-metadata-guard.sb.in`](../scripts/fixtures/ordinary-metadata-guard.sb.in). This is deliberately a narrow feasibility test of fork/exec and network denial. Its default filesystem policy is not confinement. It denies reads/writes to the real user's home and denies securityd lookup as additional synthetic-test protections; those rules are not a credential-isolation certification.
+The exact proposed sandbox template is [`scripts/fixtures/ordinary-metadata-guard.sb.in`](../scripts/fixtures/ordinary-metadata-guard.sb.in). The revised candidate denies access by default and needs a separate exact policy review before execution. The earlier default-allow draft was not executed: it could still read managed/system runtime configuration outside the real home. The revised draft allows the measured executable, specified system loader/framework paths, and the disposable fixture root; it grants no `/Library`, `/etc`, real-home, preference-domain, network or Mach service access. Missing runtime/loader resources must produce an unavailable receipt, not an automatic broader grant. These unexercised rules are not an authenticated credential-isolation certification.
 
 ## Owned fixture inputs
 
@@ -33,10 +33,10 @@ The control executable is a small owned C program compiled locally before sandbo
 | --- | --- | --- |
 | Baseline marker | Write an owned marker | Establish the program can run and the fixture path is writable. |
 | Fork child | `fork()`, child writes marker, parent waits | Fork must fail under the proposed policy; retain actual errno and absence of child marker. |
-| Other executable | `execve` a fixed `/bin/sh` marker command | Must be refused; retain errno and marker absence. |
+| Other executable | `execve` the fixed `/usr/bin/touch` marker command | Must be refused; retain errno and marker absence. |
 | Same-binary self-exec | `execve` the currently allowed control executable with marker mode | This is expected to remain possible under a path allowlist. Record the actual outcome. A success disproves any “initial-exec-only” claim. Never label this policy as general descendant/self-exec prevention. |
 
-In addition, the runtime fixture places a configured stdio environment in its disposable `environments.toml`, pointing to the owned marker control executable, and supplies owned hook/MCP/plugin command canaries. Each canary needs a separate verified positive activation control in a credential-free process before absence can count as enforcement evidence. The current no-thread metadata protocol may not activate SessionStart hooks or MCP; such cases must be reported **not exercised**, not passed. No positive control may add a model call or real account access.
+In addition, the runtime fixture places a configured stdio environment in its disposable `environments.toml`, pointing to the owned marker control executable, ; hook/MCP/plugin/credential-helper canaries are not yet exercised by this harness. Each canary needs a separate verified positive activation control in a credential-free process before absence can count as enforcement evidence. The current no-thread metadata protocol may not activate SessionStart hooks or MCP; such cases must be reported **not exercised**, not passed. No positive control may add a model call or real account access.
 
 The stdio-environment case is especially important because exact upstream app-server initialization starts configured environment connections before account/config RPCs. If fork denial prevents that command but also prevents the metadata service itself, retain the unavailable result. The mere disappearance of a process, successful group cleanup, or EOF is not descendant-settlement proof.
 
