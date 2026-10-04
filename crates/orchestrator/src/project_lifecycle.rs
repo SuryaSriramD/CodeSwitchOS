@@ -29,6 +29,15 @@ pub struct ActiveProjectFence {
     pub projection_guard: ProjectionGuard,
 }
 
+/// Authenticated lifecycle observation for maintenance which must distinguish
+/// completed deletion from an in-progress fence. Bind its guard to any write.
+#[derive(Clone, Debug)]
+pub struct ProjectLifecycleSnapshot {
+    pub generation: u64,
+    pub state: ProjectLifecycleState,
+    pub projection_guard: ProjectionGuard,
+}
+
 pub fn project_lifecycle_key(project_id: Uuid) -> String {
     format!("project.lifecycle.v1.{project_id}")
 }
@@ -36,6 +45,22 @@ pub fn project_lifecycle_key(project_id: Uuid) -> String {
 /// Missing legacy state is active generation zero. Malformed, foreign or
 /// deleting/deleted records must never fall back to that legacy interpretation.
 pub fn active_project_fence(store: &Store, project_id: Uuid) -> Result<ActiveProjectFence> {
+    let snapshot = project_lifecycle_snapshot(store, project_id)?;
+    if snapshot.state != ProjectLifecycleState::Active {
+        return Err(Error::Permission(
+            "Project data is unavailable while deletion is pending or complete.".into(),
+        ));
+    }
+    Ok(ActiveProjectFence {
+        generation: snapshot.generation,
+        projection_guard: snapshot.projection_guard,
+    })
+}
+
+pub fn project_lifecycle_snapshot(
+    store: &Store,
+    project_id: Uuid,
+) -> Result<ProjectLifecycleSnapshot> {
     if project_id.is_nil() {
         return Err(Error::InvalidInput("Project identity is missing.".into()));
     }
@@ -43,26 +68,24 @@ pub fn active_project_fence(store: &Store, project_id: Uuid) -> Result<ActivePro
     let projection = store
         .load_projection(&key)
         .map_err(|error| Error::Persistence(error.to_string()))?;
-    let (revision, generation) = match projection {
-        None => (0, 0),
+    let (revision, generation, lifecycle_state) = match projection {
+        None => (0, 0, ProjectLifecycleState::Active),
         Some(projection) => {
             let state: ProjectLifecycle =
                 serde_json::from_value(projection.value).map_err(|_| {
                     Error::Permission("Project lifecycle cannot be authenticated.".into())
                 })?;
-            if state.schema_version != 1
-                || state.project_id != project_id
-                || state.state != ProjectLifecycleState::Active
-            {
+            if state.schema_version != 1 || state.project_id != project_id {
                 return Err(Error::Permission(
-                    "Project data is unavailable while deletion is pending or complete.".into(),
+                    "Project lifecycle cannot be authenticated.".into(),
                 ));
             }
-            (projection.revision, state.generation)
+            (projection.revision, state.generation, state.state)
         }
     };
-    Ok(ActiveProjectFence {
+    Ok(ProjectLifecycleSnapshot {
         generation,
+        state: lifecycle_state,
         projection_guard: ProjectionGuard {
             key,
             expected_revision: revision,
