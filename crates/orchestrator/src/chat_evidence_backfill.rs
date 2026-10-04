@@ -229,7 +229,7 @@ impl CoordinatorService {
                 .load_command_evidence(&head_key(conversation), &command_key(command_id))
                 .map_err(persist)?
             {
-                let batch = decode_batch(original, project, conversation)?;
+                let batch = decode_batch(&self.store, original, project, conversation)?;
                 let same = batch.events.len() == 1
                     && matches!(&batch.events[0].data, ChatEvidenceData::HistoricalSnapshot { source, .. } if source.entry_sha256 == entry_digest);
                 if !same {
