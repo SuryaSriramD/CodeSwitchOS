@@ -18,6 +18,7 @@ use std::{
         unix::{
             ffi::OsStrExt,
             fs::{MetadataExt, OpenOptionsExt},
+            process::ExitStatusExt,
         },
     },
     path::{Component, Path, PathBuf},
@@ -794,6 +795,17 @@ impl TerminalObservation {
             output_coverage: "partial",
         })
     }
+    fn observed_leader_exit(&mut self, info: &libc::siginfo_t, started: Instant) {
+        self.ended_at_ms = terminal_timestamp_ms().ok();
+        self.duration_ms = u64::try_from(started.elapsed().as_millis()).ok();
+        let raw = match info.si_code {
+            libc::CLD_EXITED => info.si_status << 8,
+            libc::CLD_KILLED => info.si_status,
+            libc::CLD_DUMPED => info.si_status | 0x80,
+            _ => return,
+        };
+        self.exited(&std::process::ExitStatus::from_raw(raw).into());
+    }
     fn exited(&mut self, status: &portable_pty::ExitStatus) {
         self.signal = status.signal().map(str::to_owned);
         // portable-pty assigns code 1 to signal exits; it is not an observed exit code.
@@ -818,6 +830,20 @@ struct TerminalOutput {
     observation: TerminalObservation,
 }
 impl TerminalOutput {
+    fn finish(&mut self, observation: TerminalObservation, ownership_unknown: bool) {
+        self.observation = observation;
+        self.phase = if ownership_unknown {
+            "unknown"
+        } else {
+            "exited"
+        }
+        .into();
+        self.message = Some(if ownership_unknown {
+            "Terminal ownership could not be confirmed as ended. Project writes remain fenced for recovery."
+        } else {
+            "Terminal exited. Project writes are available."
+        }.into());
+    }
     fn append(&mut self, text: String) {
         if text.is_empty() {
             return;
@@ -972,6 +998,7 @@ impl IdeWorkspaceBroker {
                     .into(),
             );
         };
+        let mut final_observation = observation.clone();
         let terminal = Arc::new(Terminal {project_id:request.scope.expected_project_id,binding:resolved.binding,id:Uuid::new_v4(),root,output:Mutex::new(TerminalOutput {chunks:VecDeque::new(),bytes:0,sequence:0,phase:"running".into(),message:Some("Local shell in this working copy. Agent and Git writes wait until this session stops.".into()),observation}),input:Mutex::new(input),pty:Mutex::new(master),stop:AtomicBool::new(false),done:AtomicBool::new(false)});
         // A polling fd prevents a detached child that kept the slave open from
         // retaining our output reader forever after the owner has settled.
@@ -1047,8 +1074,6 @@ impl IdeWorkspaceBroker {
         std::thread::spawn(move || {
             let mut stopping = None;
             let mut uncertain = false;
-            let mut ended_at_ms = None;
-            let mut duration_ms = None;
             loop {
                 if owner.stop.load(Ordering::SeqCst) && stopping.is_none() {
                     stopping = Some(Instant::now());
@@ -1076,8 +1101,9 @@ impl IdeWorkspaceBroker {
                     break;
                 }
                 if info.si_signo != 0 {
-                    ended_at_ms = terminal_timestamp_ms().ok();
-                    duration_ms = u64::try_from(started.elapsed().as_millis()).ok();
+                    // This leader observation survives later descendant cleanup uncertainty.
+                    // WNOWAIT keeps its identity reserved; it does not settle the session.
+                    final_observation.observed_leader_exit(&info, started);
                     break;
                 }
                 if stopping.is_some_and(|t| t.elapsed() > Duration::from_secs(3)) {
@@ -1134,18 +1160,10 @@ impl IdeWorkspaceBroker {
             };
             let settled = backend.finish(&writer, !uncertain);
             if let Ok(mut output) = owner.output.lock() {
-                output.observation.ended_at_ms = ended_at_ms;
-                output.observation.duration_ms = duration_ms;
                 if let Some(status) = exit_status {
-                    output.observation.exited(&status);
+                    final_observation.exited(&status);
                 }
-                output.phase = if uncertain || settled.is_err() {
-                    "unknown"
-                } else {
-                    "exited"
-                }
-                .into();
-                output.message=Some(if uncertain||settled.is_err(){"Terminal ownership could not be confirmed as ended. Project writes remain fenced for recovery."}else{"Terminal exited. Project writes are available."}.into());
+                output.finish(final_observation, uncertain || settled.is_err());
             }
             owner.done.store(true, Ordering::SeqCst);
         });
