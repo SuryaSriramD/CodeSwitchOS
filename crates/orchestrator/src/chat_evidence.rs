@@ -72,6 +72,13 @@ pub enum ChatEvidenceData {
     CheckpointReference {
         reference: String,
     },
+    /// A recovered bounded UI snapshot, never a recreated raw protocol event or
+    /// independent command/check result. Source bytes remain in their old receipt.
+    HistoricalSnapshot {
+        source: crate::chat_evidence_backfill::JournalEvidenceSource,
+        entry_kind: String,
+        text: String,
+    },
 }
 
 /// Only trusted adapter code constructs these inputs; they are not IPC requests.
@@ -176,7 +183,43 @@ impl CoordinatorService {
         blobs: &BlobStore,
         request: &AppendChatEvidence,
     ) -> Result<ChatEvidenceReceipt> {
+        self.append_chat_evidence_with_checkpoint(session, blobs, request, None)
+    }
+
+    pub(crate) fn append_chat_evidence_with_checkpoint(
+        &self,
+        session: &CoreSession,
+        blobs: &BlobStore,
+        request: &AppendChatEvidence,
+        checkpoint: Option<codeswitch_storage::ProjectionUpdate>,
+    ) -> Result<ChatEvidenceReceipt> {
         validate_request(request)?;
+        if request.observations.iter().any(|observation| {
+            matches!(
+                observation.data,
+                ChatEvidenceData::HistoricalSnapshot { .. }
+            )
+        }) && checkpoint.is_none()
+        {
+            return Err(invalid(
+                "Historical snapshots require the authenticated backfill path.",
+            ));
+        }
+        if checkpoint
+            .as_ref()
+            .is_some_and(|update| update.key != "ordinary-chat.journal-backfill.v1")
+            || checkpoint.is_some()
+                && request.observations.iter().any(|observation| {
+                    !matches!(
+                        observation.data,
+                        ChatEvidenceData::HistoricalSnapshot { .. }
+                    )
+                })
+        {
+            return Err(invalid(
+                "Backfill checkpoints require only historical journal evidence.",
+            ));
+        }
         let request_digest = digest(request)?;
         let key = head_key(request.identity.conversation_id);
         let command = command_key(request.command_id);
@@ -211,6 +254,7 @@ impl CoordinatorService {
             .projects
             .iter()
             .any(|project| project.id == request.identity.project_id.to_string())
+            && checkpoint.is_none()
         {
             return Err(invalid("The evidence project is not registered."));
         }
@@ -308,6 +352,19 @@ impl CoordinatorService {
             .command
             .resources
             .dedup_by(|a, b| a.identity == b.identity);
+        let updates: Vec<_> = checkpoint.into_iter().collect();
+        for update in &updates {
+            inventory.companions.insert(
+                update.key.clone(),
+                codeswitch_storage::InventoryAttribution {
+                    ownership: codeswitch_storage::InventoryOwnership {
+                        application: true,
+                        projects: vec![],
+                    },
+                    resources: vec![],
+                },
+            );
+        }
         self.store
             .commit_with_inventory_with_dispatch(
                 &gate,
@@ -320,7 +377,7 @@ impl CoordinatorService {
                 })
                 .map_err(persist)?,
                 &events,
-                &[],
+                &updates,
                 &[
                     ProjectionGuard {
                         key: crate::execution::KEY.into(),
@@ -332,6 +389,53 @@ impl CoordinatorService {
             )
             .map_err(persist)?;
         Ok(receipt)
+    }
+
+    /// Reconcile the original local persistence acknowledgment before rebasing
+    /// a stale head revision. This returns metadata, never a dispatch grant.
+    pub fn chat_evidence_receipt(
+        &self,
+        session: &CoreSession,
+        project_id: Uuid,
+        conversation_id: Uuid,
+        command_id: Uuid,
+    ) -> Result<Option<ChatEvidenceReceipt>> {
+        let _gate = self.store.dispatch_guard().map_err(persist)?;
+        working_copy::check_session(self, session)?;
+        crate::project_lifecycle::active_project_fence(&self.store, project_id)?;
+        self.store
+            .load_command_evidence(&head_key(conversation_id), &command_key(command_id))
+            .map_err(persist)?
+            .map(|original| {
+                decode_batch(original, project_id, conversation_id).map(|batch| batch.receipt)
+            })
+            .transpose()
+    }
+
+    pub fn chat_evidence_revision(
+        &self,
+        session: &CoreSession,
+        project_id: Uuid,
+        conversation_id: Uuid,
+    ) -> Result<u64> {
+        let _gate = self.store.dispatch_guard().map_err(persist)?;
+        working_copy::check_session(self, session)?;
+        crate::project_lifecycle::active_project_fence(&self.store, project_id)?;
+        match self
+            .store
+            .load_projection(&head_key(conversation_id))
+            .map_err(persist)?
+        {
+            None => Ok(0),
+            Some(projection) => {
+                let head: Head = serde_json::from_value(projection.value).map_err(persist)?;
+                validate_head(&head, project_id, conversation_id)?;
+                if head.receipt.revision != projection.revision {
+                    return Err(invalid("Conversation evidence head changed."));
+                }
+                Ok(projection.revision)
+            }
+        }
     }
 
     /// Read exact retained redacted provider JSON only through its authenticated
@@ -428,7 +532,7 @@ impl CoordinatorService {
     }
 }
 
-fn decode_batch(
+pub(crate) fn decode_batch(
     original: codeswitch_storage::CommandEvidence,
     project: Uuid,
     conversation: Uuid,
@@ -512,6 +616,15 @@ fn validate_request(request: &AppendChatEvidence) -> Result<()> {
     codeswitch_storage::screen_bytes(&identity_bytes).map_err(persist)?;
     let mut ids = BTreeSet::new();
     for observation in &request.observations {
+        if matches!(
+            observation.data,
+            ChatEvidenceData::HistoricalSnapshot { .. }
+        ) && !matches!(observation.raw, RawChatEvidenceInput::Unavailable { .. })
+        {
+            return Err(invalid(
+                "Historical journal snapshots cannot claim captured protocol evidence.",
+            ));
+        }
         if observation
             .source_event_id
             .as_ref()
@@ -538,10 +651,10 @@ fn validate_request(request: &AppendChatEvidence) -> Result<()> {
     }
     Ok(())
 }
-fn head_key(conversation: Uuid) -> String {
+pub(crate) fn head_key(conversation: Uuid) -> String {
     format!("ordinary-chat.evidence.v1:{conversation}")
 }
-fn command_key(command: Uuid) -> String {
+pub(crate) fn command_key(command: Uuid) -> String {
     format!("ordinary-chat.evidence:{command}")
 }
 fn digest(value: &impl Serialize) -> Result<String> {
