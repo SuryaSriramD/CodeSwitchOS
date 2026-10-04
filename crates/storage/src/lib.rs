@@ -15,12 +15,13 @@ mod redaction;
 pub use recovery_key::{unwrap_recovery_key, wrap_recovery_key};
 
 pub use backup::{
-    active_store_path, inspect_backup, inspect_backup_attempt, restore_backup_to_new, ActiveStore,
-    BackupAttempt, BackupDestination, BackupError, BackupLimits, BackupOptions, BackupResult,
-    BackupStop, BackupSummary, InspectedBackup, ManagedRootCoverage, ManagedRootKind,
-    OfflineBackupAccess, OfflineBackupSource, RestoredArtifactLocation, RestoredBackup,
-    RestoredCopyLocation, RestoredDirectoryCursor, RestoredDirectoryEntry, RestoredDirectoryPage,
-    RestoredEntryKind, RestoredGeneration, RestoredRootMapping,
+    active_store_path, inspect_backup, inspect_backup_attempt, open_with_upgrade_backup,
+    restore_backup_to_new, ActiveStore, BackupAttempt, BackupDestination, BackupError,
+    BackupLimits, BackupOptions, BackupResult, BackupStop, BackupSummary, InspectedBackup,
+    ManagedRootCoverage, ManagedRootKind, OfflineBackupAccess, OfflineBackupSource,
+    RestoredArtifactLocation, RestoredBackup, RestoredCopyLocation, RestoredDirectoryCursor,
+    RestoredDirectoryEntry, RestoredDirectoryPage, RestoredEntryKind, RestoredGeneration,
+    RestoredRootMapping, UpgradeBackup,
 };
 pub use blobs::{BlobRef, BlobStore};
 pub use dispatch_gate::{DispatchGuard, WorkspaceLifecycleGuard};
@@ -66,7 +67,7 @@ use uuid::Uuid;
 use zeroize::Zeroizing;
 
 pub type Result<T> = std::result::Result<T, Error>;
-const SCHEMA_VERSION: i64 = 4;
+const SCHEMA_VERSION: i64 = 5;
 const MAX_PAGE_SIZE: usize = 1_000;
 const MAX_COMMIT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_DEPENDENT_PROJECTIONS: usize = 64;
@@ -1098,6 +1099,9 @@ fn migrate(connection: &mut Connection) -> Result<()> {
     if locked_version < 4 {
         transaction.execute_batch(include_str!("schema_v4.sql"))?;
     }
+    if locked_version < 5 {
+        transaction.execute_batch(include_str!("schema_v5.sql"))?;
+    }
     transaction.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     verify_schema(&transaction)?;
     transaction.commit()?;
@@ -1138,6 +1142,25 @@ fn verify_schema(connection: &Connection) -> Result<()> {
             .optional()?;
         if journal_version != Some(2) {
             return Err(Error::IntegrityFailed);
+        }
+    }
+    if found >= 5 {
+        for format in [
+            "conversation_admission",
+            "compact_activity_receipts",
+            "canonical_chat_evidence",
+            "project_lifecycle",
+        ] {
+            let version: Option<i64> = connection
+                .query_row(
+                    "SELECT version FROM storage_format_versions WHERE format = ?1",
+                    [format],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            if version != Some(1) {
+                return Err(Error::IntegrityFailed);
+            }
         }
     }
     Ok(())

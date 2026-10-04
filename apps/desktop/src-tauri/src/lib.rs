@@ -1006,9 +1006,26 @@ fn open_service(
     } else {
         None
     };
-    let database = directory.join("projects.db");
-    let store = Store::open(&database, &key)
-        .map_err(|error| format!("Encrypted storage could not open: {error}"))?;
+    // Inspect the old schema read-only and authenticate a full recovery package
+    // before Store::open can migrate. Keep backup generations outside both the
+    // base store and any selected restored generation.
+    let base_name = ownership_directory
+        .file_name()
+        .ok_or("Application store path is invalid")?;
+    let mut backup_name = base_name.to_os_string();
+    backup_name.push("-upgrade-backups");
+    let backup_parent = ownership_directory
+        .parent()
+        .ok_or("Application store parent is invalid")?
+        .join(backup_name);
+    let (store, _upgrade_backup) = codeswitch_storage::open_with_upgrade_backup(
+        &directory,
+        &backup_parent,
+        &key,
+        selected_store_lock.as_ref().unwrap_or(&application_lock),
+        Uuid::new_v4(),
+        codeswitch_storage::BackupOptions::default(),
+    ).map_err(|error| format!("Encrypted storage could not open safely: {error}. Any completed pre-upgrade recovery package is retained in {}.", backup_parent.display()))?;
     let service = CoordinatorService::new_for_application(store, directory.join("workspaces"))
         .map_err(|error| format!("Application working-copy binding could not open: {error}"))?;
     // BlobStore derives a distinct key; neither key leaves the core. Open it

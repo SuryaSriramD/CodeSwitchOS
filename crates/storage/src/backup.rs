@@ -1,6 +1,9 @@
 //! Offline encrypted database, blobs and private managed-copy recovery.
 #[path = "backup_activation.rs"]
 mod activation;
+#[path = "backup_upgrade.rs"]
+mod upgrade;
+pub use upgrade::{open_with_upgrade_backup, UpgradeBackup};
 #[path = "backup_retention.rs"]
 mod retention;
 pub use retention::{RestoredCopyLocation, RestoredGeneration};
