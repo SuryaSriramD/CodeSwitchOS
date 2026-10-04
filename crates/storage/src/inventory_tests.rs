@@ -954,3 +954,54 @@ fn cached_proof_never_bypasses_page_byte_or_deadline_limits() {
     assert!(full.byte_limit_reached);
     assert_eq!(full.proof_authentications, 1);
 }
+
+#[test]
+fn exact_projection_owner_metadata_authenticates_current_bytes_and_rejects_unknown_rows() {
+    let (_d, s) = fixture();
+    assert!(s
+        .projection_revision_with_ownership("absent")
+        .unwrap()
+        .is_none());
+    save(&s, "head", "one", P);
+    assert_eq!(
+        s.projection_revision_with_ownership("head").unwrap(),
+        Some((1, InventoryOwnership::project(P)))
+    );
+    s.commit(
+        "head",
+        1,
+        "unclassified-overwrite",
+        &json!({"text":"unknown owner"}),
+        &[],
+    )
+    .unwrap();
+    assert!(s.projection_revision_with_ownership("head").is_err());
+    s.commit_with_inventory(
+        "head",
+        2,
+        "known-owner",
+        &json!({"text":"known owner"}),
+        &[],
+        &[],
+        &[],
+        &CommitInventory::project(P, 0),
+    )
+    .unwrap();
+    assert_eq!(
+        s.projection_revision_with_ownership("head")
+            .unwrap()
+            .unwrap()
+            .0,
+        3
+    );
+    s.lock()
+        .unwrap()
+        .execute(
+            "UPDATE projections SET value_json='not JSON' WHERE projection_key='head'",
+            [],
+        )
+        .unwrap();
+    assert!(s.projection_revision_with_ownership("head").is_err());
+    // Revision metadata remains available without trying to parse corrupt bytes.
+    assert_eq!(s.projection_revision("head").unwrap(), Some(3));
+}

@@ -260,7 +260,7 @@ impl CoordinatorService {
                 .map_or(0, |head| head.revision);
             let request = AppendChatEvidence {
                 command_id, expected_revision, identity: entry.identity,
-                observations: vec![ChatObservationInput { event_id, source_event_id: None, data: ChatEvidenceData::HistoricalSnapshot { source, entry_kind: entry.kind, text: entry.text }, raw: RawChatEvidenceInput::Unavailable { reason: "Original journal retained a bounded normalized view, not raw provider protocol bytes.".into() } }],
+                observations: vec![ChatObservationInput { event_id, source_event_id: None, data: ChatEvidenceData::HistoricalSnapshot { source, entry_kind: entry.kind, text: entry.text }, normalized_pre_redacted: false, raw: RawChatEvidenceInput::Unavailable { reason: "Original journal retained a bounded normalized view, not raw provider protocol bytes.".into() } }],
             };
             state.recovered_observations += 1;
             let previous = state.revision;
