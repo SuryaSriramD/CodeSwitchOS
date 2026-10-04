@@ -423,3 +423,21 @@ fn empty_initial_watermark_is_durable_and_omission_rejects_a_stale_lifecycle_gua
         .iter()
         .all(|event| event.kind != "projectHistoryOmitted"));
 }
+
+#[test]
+fn empty_imported_view_with_unknown_ownership_cannot_be_skipped_as_inspected() {
+    let f = Fixture::new();
+    f.save(0, &json!({"conversations":[{"id":f.conversation,"turns":[],"legacyHistory":{"reference":"unattributed"}}]}));
+    assert!(f
+        .service
+        .backfill_chat_evidence_step(&f.session, &f.blobs, 32)
+        .is_err());
+    let progress = f
+        .service
+        .chat_evidence_backfill_progress(&f.session)
+        .unwrap()
+        .unwrap();
+    assert!(!progress.complete);
+    assert_eq!(progress.after_journal_revision, 0);
+    assert_eq!(progress.empty_conversation_snapshots, 0);
+}

@@ -415,6 +415,10 @@ fn next_entry(
         let conversation = conversations
             .get(cursor.conversation)
             .ok_or_else(|| invalid("Historical conversation cursor is invalid."))?;
+        // Even an empty imported view must carry known project/conversation
+        // ownership before its source position can be passed as inspected.
+        let project_id = id(conversation, "projectId")?;
+        let conversation_id = id(conversation, "id")?;
         let turns = array(conversation, "turns")?;
         if cursor.turn == turns.len() {
             if turns.is_empty() {
@@ -440,8 +444,8 @@ fn next_entry(
             _ => return Err(invalid("Historical provider is unsupported.")),
         };
         let identity = ChatEvidenceIdentity {
-            project_id: id(conversation, "projectId")?,
-            conversation_id: id(conversation, "id")?,
+            project_id,
+            conversation_id,
             turn_id: id(turn, "id")?,
             originating_request_id: id(turn, "commandId")?,
             run_id: None,
