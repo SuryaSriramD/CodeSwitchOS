@@ -1,0 +1,50 @@
+{"command": ["node", "scripts/native.mjs", "cargo", "test", "-p", "codeswitch-storage", "exact_", "--lib", "--", "--test-threads=1"], "sourceCheckout": "/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS", "sourceReceipt": "/private/tmp/codeswitch-runtime-specialist-source-20261004.json", "environment": {"MACOSX_DEPLOYMENT_TARGET": "14.0", "CARGO_BUILD_JOBS": "1", "CARGO_INCREMENTAL": "unset", "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target"}}
+   Compiling codeswitch-storage v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 06s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_storage-2bd0270e2b29c989)
+
+running 26 tests
+test backup::tests::access::access_destination_descriptor_requires_exact_private_directory_namespace_and_leaf ... ok
+test backup::tests::access::access_inspected_exact_envelope_change_refuses_restore_before_destination_effects ... ok
+test backup::tests::access::access_real_backup_retains_one_deadline_and_exact_success_ack_after_stop ... ok
+test backup::tests::activation_interruption_keeps_original_selected_and_exact_prepared_retry_is_verified ... ok
+test backup::tests::encrypted_package_restores_exact_sql_inventory_search_outbox_and_unindexed_ciphertext ... ok
+test backup::tests::exact_retained_success_ack_precedes_sticky_stop_but_different_request_is_rejected ... ok
+test backup::tests::multipage_physical_catalog_includes_all_unindexed_blobs_with_exact_counts ... ok
+test backup::tests::retention_rechecks_exact_directory_before_trash_after_owner_predicate ... ok
+test backup::tests::v3::all_three_roots_roundtrip_unknown_files_and_exact_records_without_backup_volume ... ok
+test backup::tests::v3::managed_root_descriptors_bound_aliases_and_require_exact_source_and_counts ... ok
+test backup_codec::tests::blob_rows_require_exact_cipher_envelope_and_lowercase_digests ... ok
+test backup_codec::tests::empty_and_maximum_manifest_counts_have_exact_page_arithmetic ... ok
+test backup_codec::tests::metadata_roundtrip_preserves_exact_typed_values_and_encrypts_paths ... ok
+test command_evidence_tests::original_receipt_keeps_exact_events_after_interleaved_commits_and_reopen ... ok
+test dispatch_gate::tests::guard_is_bound_to_exact_store_and_guarded_errors_leave_no_partial_commit ... ok
+test experiment_key::native::tests::query_is_exact_add_only_non_synchronized_private_namespace ... ok
+test experiment_key::signing_preflight::tests::exact_group_need_not_be_first_and_still_proves_no_keychain_result ... ok
+test experiment_key::signing_preflight::tests::exact_private_metadata_is_compatible_but_never_accepted_or_authorized ... ok
+test experiment_key::tests::only_exact_app_identifier_is_an_allowed_access_group ... ok
+test experiment_key::tests::successful_original_add_yields_exact_generated_key_once_without_durable_claim ... ok
+test inventory::tests::exact_event_owner_rejects_unknown_and_forged_source_attribution ... ok
+test inventory::tests::exact_projection_owner_metadata_authenticates_current_bytes_and_rejects_unknown_rows ... FAILED
+test inventory::tests::exact_projection_owner_metadata_rejects_forged_hash_origin_and_ownership ... ok
+test inventory::tests::exact_retry_is_read_only_and_changed_ownership_or_resource_rejects ... ok
+test inventory::tests::post_commit_lost_ack_and_reopen_recover_exact_inventory_without_rewriting ... ok
+test latest_command::tests::existing_v1_store_migrates_index_and_preserves_exact_receipts_across_reopen ... ok
+
+failures:
+
+---- inventory::tests::exact_projection_owner_metadata_authenticates_current_bytes_and_rejects_unknown_rows stdout ----
+
+thread 'inventory::tests::exact_projection_owner_metadata_authenticates_current_bytes_and_rejects_unknown_rows' (2754190) panicked at crates/storage/src/inventory_tests.rs:1003:10:
+called `Result::unwrap()` on an `Err` value: SqliteFailure(Error { code: ConstraintViolation, extended_code: 275 }, Some("CHECK constraint failed: json_valid(value_json)"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    inventory::tests::exact_projection_owner_metadata_authenticates_current_bytes_and_rejects_unknown_rows
+
+test result: FAILED. 25 passed; 1 failed; 0 ignored; 0 measured; 205 filtered out; finished in 12.70s
+
+error: test failed, to rerun pass `-p codeswitch-storage --lib`
+
+exact_exit=101

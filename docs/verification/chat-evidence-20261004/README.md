@@ -1,0 +1,9 @@
+# Canonical evidence specialist validation — 2026-10-04
+
+The hash-verified runtime specialist binary ran `chat_evidence --test-threads=1`: 23 passed, zero failed, exit 0. Its SHA-256 is `c97833ae50a8af88771b00e5a48890928eff4d9da878f4836d1239d917162427`. `evidence-source.json` binds the source files to data commit `8ea1824` and the runtime specialist source receipt; `evidence.log` retains the exact command/results. The matched cases cover ten durable-outbox cases, three scoped-query/wire-format cases, five canonical-core cases, and five backfill cases.
+
+The runtime source omitted the empty-conversation ownership guard from `9e83dc4` (lead integration `24fec71`). This run does **not** qualify that guard. Final assembled-source qualification remains required. The fixture `../../fixtures/chat-evidence-wire-v1.json` passed its actual Rust serialization comparison, including persisted `exit_code`, `entry_kind`, and `redaction_version` fields.
+
+The original storage filter ran 25 passing cases and one failing fixture setup: SQLite refused insertion of deliberately invalid JSON under its normal CHECK constraint, before the metadata reader was exercised. The original failure log is retained. Commit `5b73512` scopes constraint bypass to that private synthetic corruption injection and restores it immediately; production constraints, read budgets and rejection assertions are unchanged.
+
+The repaired `inventory::tests::exact_` filter passed 4/4 and `event_scope_search::tests` passed 1/1, both exit 0. They ran through `node scripts/native.mjs cargo test -p codeswitch-storage ... --lib -- --test-threads=1`, with `MACOSX_DEPLOYMENT_TARGET=14.0`, `CARGO_BUILD_JOBS=1`, `CARGO_INCREMENTAL` unset, and the shared internal-disk target cache. Raw logs and source summary are retained here. Databases/blobs were synthetic temporary fixtures; no provider run or normal user store was used.

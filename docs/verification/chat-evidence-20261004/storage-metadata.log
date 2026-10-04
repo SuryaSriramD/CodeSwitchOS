@@ -1,0 +1,15 @@
+{"command": ["node", "scripts/native.mjs", "cargo", "test", "-p", "codeswitch-storage", "inventory::tests::exact_", "--lib", "--", "--test-threads=1"], "sourceCommit": "5b73512", "sourceCheckout": "/Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS", "environment": {"MACOSX_DEPLOYMENT_TARGET": "14.0", "CARGO_BUILD_JOBS": "1", "CARGO_INCREMENTAL": "unset", "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target"}}
+   Compiling codeswitch-storage v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.76s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_storage-2bd0270e2b29c989)
+
+running 4 tests
+test inventory::tests::exact_event_owner_rejects_unknown_and_forged_source_attribution ... ok
+test inventory::tests::exact_projection_owner_metadata_authenticates_current_bytes_and_rejects_unknown_rows ... ok
+test inventory::tests::exact_projection_owner_metadata_rejects_forged_hash_origin_and_ownership ... ok
+test inventory::tests::exact_retry_is_read_only_and_changed_ownership_or_resource_rejects ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 227 filtered out; finished in 0.52s
+
+
+exact_exit=0
