@@ -1,0 +1,12 @@
+{
+  "recordedAt": "2026-10-04T16:04:22.267592+00:00",
+  "ignoredInputs": [
+    {
+      "path": "apps/desktop/src-tauri/tauri.macos.conf.json",
+      "sha256": "911e0c8e0291f3770d71b45b16c5b0545a876c676cd3e329b125a93f4334be39",
+      "purpose": "Existing local Apple Development identity override; no private signing key stored."
+    }
+  ],
+  "normalAppReplaced": false,
+  "normalStoreMigrated": false
+}

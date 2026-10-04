@@ -1,5 +1,11 @@
 # Proposed authenticated handoff verifier boundary
 
+## Selected implementation update · 4 October 2026
+
+On 4 October the user explicitly approved the new app-controlled continuity architecture in the remaining-product implementation plan. That authorizes implementation of the newly selected boundary; it does not qualify or revive either rejected draft below. The new profile must restrict provider endpoint egress, native resource paths and all effect surfaces, and must pass exact fixture/native acceptance before becoming available. Unrestricted outbound TCP 443 and broad authentication/filesystem profiles remain unacceptable.
+
+## Original decision record
+
 Status: design only; native verifier launch remains unavailable. Two automatic approval reviews rejected the executable sandbox proposal. No rejected profile was written or executed, and no inference was started.
 
 ## Proposed action requiring a decision

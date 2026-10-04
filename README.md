@@ -4,7 +4,7 @@
 
 A local-first coding application that combines an integrated editor/workbench with Claude Code and Codex conversations, native Git tools, and shared project context.
 
-## Current summary · 30 September 2026
+## Current summary · 4 October 2026
 
 CodeSwitchOS remains **one React/Tauri application**. Monaco, Explorer/search, terminal, Problems/Output, language services, debugging, Git graph/worktrees and a defined local VSIX compatibility set run inside that app. The separate Code-OSS prototype was removed. Open VSX and general VS Code extension compatibility are excluded from this release.
 
@@ -15,7 +15,7 @@ Implemented features and their verification are recorded in the [central tracker
 - [Editor, language services and debugging](docs/verification/editor-language-20260926.md), [Git and independent working copies](docs/verification/parallel-git-20260926.md), and [compatible extensions](docs/extensions.md).
 - [Provider sessions and shared context](docs/verification/provider-runtime-20260926.md), [reviewed learning evaluation](docs/learning-evaluation.md), and [encrypted backup/recovery](docs/verification/data-recovery-20260926.md).
 
-Real Codex broker tests passed edit/check, native-session reopen, Stop and simultaneous independent conversations with shared decisions. An [intermediate signed app](docs/verification/installed-wave1-20260926.md) passed two Codex turns and native diff/staging checks. Claude login works; both official accounts and model catalogues were reverified on September 30. Fresh complete provider journeys on one candidate remain open. Verified handoff activation and automatic failover are unavailable; Connections/GitHub and automatic learning remain later milestones. Final assembled-app, recovery-dialog, editor/plugin, accessibility/performance and release qualification remain separate gates; component tests do not establish those results.
+Real Codex broker tests passed edit/check, native-session reopen, Stop and simultaneous independent conversations with shared decisions. An [intermediate signed app](docs/verification/installed-wave1-20260926.md) passed two Codex turns and native diff/staging checks. Claude login works; both official accounts and model catalogues were reverified on September 30. The separate `f77d748` candidate passed installed Codex edit/check and follow-up on 4 October; its live Stop returned an uncertain command result and retained the writer, so the full workflow gate remains open. [Current acceptance evidence](docs/verification/product-completion-20261004/codex-installed-baseline.json). Fresh complete provider journeys on one candidate remain open. Verified handoff activation and automatic failover are unavailable; Connections/GitHub and automatic learning remain later milestones. Final assembled-app, recovery-dialog, editor/plugin, accessibility/performance and release qualification remain separate gates; component tests do not establish those results.
 
 ## Historical component records
 
