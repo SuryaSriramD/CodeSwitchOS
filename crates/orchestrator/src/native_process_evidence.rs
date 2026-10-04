@@ -53,6 +53,7 @@ pub struct NativeProcessIntent {
     /// Sanitized descriptor. No environment or original credential bytes retained.
     pub descriptor: PrepareNativeProcess,
     pub process_run_id: Uuid,
+    pub project_lifecycle_generation: u64,
     pub core_instance: Uuid,
     pub core_generation: u64,
     pub prepared_at_ms: u64,
@@ -201,6 +202,7 @@ impl CoordinatorService {
             format: FORMAT,
             descriptor: serde_json::from_value(retained.clone()).map_err(persist)?,
             process_run_id,
+            project_lifecycle_generation: lifecycle.generation,
             core_instance: session.instance(),
             core_generation: session.generation(),
             prepared_at_ms: timestamp_ms()?,
@@ -346,6 +348,9 @@ impl CoordinatorService {
             return Err(invalid(
                 "Task-host results are not native waitid observations.",
             ));
+        }
+        if head.intent.project_lifecycle_generation != lifecycle.generation {
+            return Err(invalid("The original process project lifecycle changed."));
         }
         if head.intent.core_instance != session.instance()
             || head.intent.core_generation != session.generation()
