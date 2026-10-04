@@ -24,6 +24,7 @@ pub use backup::{
     RestoredRootMapping, UpgradeBackup,
 };
 pub use blobs::{BlobRef, BlobStore};
+pub use command_ids::{CommandIdEntry, CommandIdPage};
 pub use dispatch_gate::{DispatchGuard, WorkspaceLifecycleGuard};
 pub use inventory::{
     CommitInventory, InventoryAttribution, InventoryDisposition, InventoryOwnership, InventoryPage,
