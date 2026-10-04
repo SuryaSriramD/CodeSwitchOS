@@ -35,6 +35,7 @@ pub mod managed_runtime_probe;
 pub mod managed_workspace;
 pub mod model;
 pub mod native_dispatch;
+pub mod native_process_evidence;
 pub use native_dispatch::input as worker_input;
 pub mod native_qualification_experiment;
 pub mod native_transport;
