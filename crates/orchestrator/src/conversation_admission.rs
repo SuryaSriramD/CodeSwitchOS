@@ -34,6 +34,8 @@ impl ConversationPurpose {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct ConversationProfileEvidence {
     pub id: Uuid,
+    /// Stable qualified template permitted by the user; id is this exact launch.
+    pub policy_profile_id: Uuid,
     pub connection: ConnectionBinding,
     pub provider_account: String,
     pub runtime: MeasuredExecutable,
@@ -56,6 +58,7 @@ impl QualifiedConversationProfile {
     #[allow(dead_code)] // Native qualification producer is a separate integration.
     pub(crate) fn from_native_evidence(evidence: ConversationProfileEvidence) -> Result<Self> {
         if evidence.id.is_nil()
+            || evidence.policy_profile_id.is_nil()
             || evidence.qualification_receipt.is_nil()
             || evidence.credential_precedence_receipt.is_nil()
             || !valid_digest(&evidence.provider_account)
@@ -335,7 +338,7 @@ impl CoordinatorService {
             &snapshot,
             project,
             profile.policy_revision,
-            profile.id,
+            profile.policy_profile_id,
             mode,
         )?;
         check_capacity(&snapshot, policy, &profile.connection)?;
@@ -493,7 +496,7 @@ impl CoordinatorService {
             &snapshot,
             project,
             profile.policy_revision,
-            profile.id,
+            profile.policy_profile_id,
             record.mode,
         )?;
         check_reserved_capacity(&snapshot, &record)?;
@@ -569,7 +572,7 @@ impl CoordinatorService {
             &snapshot,
             project,
             profile.policy_revision,
-            profile.id,
+            profile.policy_profile_id,
             request.purpose.mode(),
         )?;
         check_capacity(&snapshot, policy, &profile.connection)?;
@@ -676,6 +679,32 @@ impl CoordinatorService {
             snapshot.revision,
             dispatch_id,
         )?;
+        Ok(())
+    }
+}
+
+#[path = "conversation_spending.rs"]
+mod spending;
+pub use spending::ConversationUsageApproval;
+
+#[path = "conversation_enrollment.rs"]
+mod enrollment;
+pub use enrollment::{
+    ConversationAttemptLimits, ConversationEnrollment, ConversationEnrollmentSelection,
+    ConversationEnrollmentView,
+};
+
+impl CoordinatorService {
+    /// Serializes the original in-memory stop flag with outbound dispatch. This
+    /// cancels future bounded writes only; it neither settles nor releases owners.
+    pub fn fence_conversation_stop(
+        &self,
+        session: &CoreSession,
+        stop: &std::sync::atomic::AtomicBool,
+    ) -> Result<()> {
+        let _gate = self.store.dispatch_guard().map_err(persistence)?;
+        stop.store(true, std::sync::atomic::Ordering::Release);
+        AdmissionService::new(&self.store).current_core(session)?;
         Ok(())
     }
 }

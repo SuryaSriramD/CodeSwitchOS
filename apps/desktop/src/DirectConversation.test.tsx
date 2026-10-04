@@ -197,6 +197,50 @@ describe("provider sessions and inline controls", () => {
     expect(api.reply).toHaveBeenCalledTimes(2); expect(api.reply.mock.calls[1][0]).toEqual(api.reply.mock.calls[0][0]);
     expect(api.send).not.toHaveBeenCalled();
   });
+  it("requires an explicit exact-turn usage approval and retries its original reply identity", async () => {
+    const request = { id: "spending-a", kind: "spending" as const, text: "The runtime cannot establish whether extra charges or credits may apply. Approval applies only to this turn.", questions: [], state: "awaiting" as const, response: null, commandId: null };
+    const active = conversation([turn({ phase: "running", requests: [request] })]);
+    const api = { ...apiFor(withConversation(active)), reply: vi.fn<NonNullable<DirectChatApi["reply"]>>().mockRejectedValueOnce(new Error("lost reply")) };
+    api.reply.mockResolvedValue(withConversation(conversation([turn({ phase: "running", requests: [{ ...request, state: "written" }] })])));
+    render(<DirectConversation {...propsFor(api)} conversationId={active.id} />);
+    expect(await screen.findByRole("heading", { name: "Confirm usage for this turn" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Usage approval" })).toHaveTextContent(request.text);
+    expect(api.reply).not.toHaveBeenCalled(); expect(api.send).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Approve this turn" }));
+    await screen.findByText(/The answer reply was interrupted/);
+    await userEvent.click(screen.getByRole("button", { name: "Approve this turn" }));
+    await screen.findByText("Usage decision recorded. Waiting for native confirmation…");
+    expect(api.reply).toHaveBeenCalledTimes(2);
+    expect(api.reply.mock.calls[1][0]).toEqual(api.reply.mock.calls[0][0]);
+    expect(api.reply.mock.calls[0][0]).toMatchObject({ conversationId: active.id, turnId: "turn-1", requestId: request.id, response: { kind: "approval", decision: "approveOnce" } });
+    expect(api.send).not.toHaveBeenCalled();
+  });
+  it("requires separate finite setup choices before enabling coding", async () => {
+    const request = { id: "enrollment-a", kind: "enrollment" as const, text: "Enable Codex ordinary coding for the selected account and project. App attempt limits are not provider quota or a money limit.", state: "awaiting" as const, response: null, commandId: null,
+      questions: [{ id: "project-active", header: "Project limit", question: "Choose active app attempts (1–3)", isOther: true, isSecret: false, options: null }, { id: "project-total", header: "Project limit", question: "Choose total app attempts (1–1000000)", isOther: true, isSecret: false, options: null }] };
+    const active = conversation([turn({ phase: "running", requests: [request] })]);
+    const api = { ...apiFor(withConversation(active)), reply: vi.fn<NonNullable<DirectChatApi["reply"]>>().mockResolvedValue(withConversation(active)) };
+    render(<DirectConversation {...propsFor(api)} conversationId={active.id} />);
+    expect(await screen.findByRole("heading", { name: "Set app limits for coding" })).toBeInTheDocument();
+    const confirm = screen.getByRole("button", { name: "Confirm limits and enable coding" });
+    expect(confirm).toBeDisabled(); expect(api.reply).not.toHaveBeenCalled();
+    const inputs = screen.getAllByRole("textbox", { name: "Your answer" });
+    expect(inputs[0]).toHaveValue(""); expect(inputs[1]).toHaveValue("");
+    await userEvent.type(inputs[0], "1"); expect(confirm).toBeDisabled();
+    await userEvent.type(inputs[1], "5"); await userEvent.click(confirm);
+    expect(api.reply).toHaveBeenCalledWith(expect.objectContaining({ requestId: request.id, response: { kind: "questions", answers: { "project-active": "1", "project-total": "5" } } }));
+    expect(api.send).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Approve this turn" })).not.toBeInTheDocument();
+  });
+  it("can decline a usage request without sending another turn", async () => {
+    const request = { id: "spending-decline", kind: "spending" as const, text: "Usage exposure is unknown.", questions: [], state: "awaiting" as const, response: null, commandId: null };
+    const active = conversation([turn({ phase: "running", requests: [request] })]);
+    const api = { ...apiFor(withConversation(active)), reply: vi.fn<NonNullable<DirectChatApi["reply"]>>().mockResolvedValue(withConversation(active)) };
+    render(<DirectConversation {...propsFor(api)} conversationId={active.id} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Decline" }));
+    expect(api.reply).toHaveBeenCalledWith(expect.objectContaining({ requestId: request.id, response: { kind: "approval", decision: "decline" } }));
+    expect(api.send).not.toHaveBeenCalled();
+  });
   it("returns answers to the original inline question", async () => {
     const request = { id: "question-a", kind: "questions" as const, text: "Answer to continue", state: "awaiting" as const, response: null, commandId: null,
       questions: [{ id: "db", header: "Database", question: "Which database?", isOther: true, isSecret: false, options: [{ label: "SQLite", description: "Local" }] }] };

@@ -12,7 +12,7 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
-const KEY: &str = "project.activity.registry.v1";
+pub(crate) const KEY: &str = "project.activity.registry.v1";
 const WINDOW: usize = 512;
 const MAX_RUNS: usize = 4096;
 const MAX_TEXT: usize = 4000;

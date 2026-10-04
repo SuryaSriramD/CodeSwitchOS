@@ -195,10 +195,14 @@ pub struct PendingRequest {
 impl PendingRequest {
     pub fn validate_reply(&self, reply: &RequestReply) -> Result<()> {
         match reply {
-            RequestReply::Approval { .. } if self.kind == "command" || self.kind == "file" => {
+            RequestReply::Approval { .. }
+                if self.kind == "command" || self.kind == "file" || self.kind == "spending" =>
+            {
                 Ok(())
             }
-            RequestReply::Questions { answers } if self.kind == "questions" => {
+            RequestReply::Questions { answers }
+                if self.kind == "questions" || self.kind == "enrollment" =>
+            {
                 if answers.len() != self.questions.len() {
                     return Err("Answer each question before sending".into());
                 }
@@ -419,6 +423,23 @@ pub(super) fn run_codex_profile(
     profile.codex_arguments(&mut args);
     let spec = profile.command_spec(tools, program, root, args)?;
     admission.preflight(&spec)?;
+    if !super::inference_admission::await_setup(
+        admission,
+        stop,
+        tools.timeout,
+        &mut effect,
+        &mut replies,
+    )? {
+        return Ok(Outcome {
+            completed: false,
+            stopped: true,
+            settled: true,
+            submitted: false,
+            launched: false,
+            failure_class: Some(FailureClass::Cancelled),
+            error: None,
+        });
+    }
     let mut runner = NativeRunner::spawn_duplex(&spec).map_err(|_| "Codex could not start")?;
     let mut queue = VecDeque::from([frame(
         json!({"id":1,"method":"initialize","params":{"clientInfo":{"name":"codeswitchos","version":"0.1.0"},"capabilities":{"experimentalApi":true}}}),
@@ -499,6 +520,11 @@ pub(super) fn run_codex_profile(
             }
             if !stopped {
                 for (id, reply) in replies()? {
+                    if admission.usage_reply(&id, &reply)? {
+                        effect(Effect::RequestWritten(id.clone()))?;
+                        effect(Effect::Resolved(id))?;
+                        continue;
+                    }
                     let Some(request) = pending.get(&id) else {
                         effect(Effect::Resolved(id))?;
                         continue;
@@ -556,6 +582,9 @@ pub(super) fn run_codex_profile(
                     interrupt_at.is_some(),
                     &mut |chunk| runner.try_write_stdin(chunk),
                 )?;
+                if let Some(request) = admission.take_usage_request() {
+                    effect(Effect::Request(request))?;
+                }
                 if let Some(record) = admission.take_admitted() {
                     effect(Effect::InferenceAdmitted(record))?;
                 }

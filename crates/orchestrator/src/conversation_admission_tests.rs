@@ -111,6 +111,7 @@ impl Fixture {
         let grant =
             QualifiedConversationProfile::from_native_evidence(ConversationProfileEvidence {
                 id: profile_id,
+                policy_profile_id: profile_id,
                 connection: connection.clone(),
                 provider_account: account.clone(),
                 runtime: launch.runtime().clone(),
@@ -558,4 +559,404 @@ fn independently_closed_writer_frees_active_capacity_but_never_reissues_permit()
         AdmissionState::Reconciled
     );
     assert_eq!(usage(&snapshot, None, Some(&f.connection)), (0, 1));
+}
+
+fn usage_challenge(f: &Fixture) -> ConversationUsageApproval {
+    f.service
+        .prepare_conversation_usage(&f.session, &f.owners(), &f.request, &f.account, &f.frame)
+        .unwrap()
+        .unwrap()
+}
+fn approve_usage(f: &Fixture, approval: &ConversationUsageApproval) -> Result<Uuid> {
+    f.service.approve_conversation_usage(
+        &f.session,
+        &f.owners(),
+        &f.request,
+        &f.account,
+        &f.frame,
+        approval,
+    )
+}
+#[test]
+fn usage_challenge_is_not_approval_and_does_not_reserve_or_expand_policy() {
+    let f = Fixture::new(ChargeExposure::Unknown, ConversationPurpose::DirectedTurn);
+    let before =
+        serde_json::to_value(AdmissionService::new(&f.service.store).snapshot().unwrap()).unwrap();
+    let _challenge = usage_challenge(&f);
+    assert!(f.admit().is_err());
+    let after =
+        serde_json::to_value(AdmissionService::new(&f.service.store).snapshot().unwrap()).unwrap();
+    assert_eq!(
+        before, after,
+        "preparing/declining creates no charge authority or attempt"
+    );
+}
+#[test]
+fn native_explicit_usage_approval_is_consumed_once_by_exact_turn() {
+    let mut f = Fixture::new(ChargeExposure::Unknown, ConversationPurpose::DirectedTurn);
+    let challenge = usage_challenge(&f);
+    let id = approve_usage(&f, &challenge).unwrap();
+    assert_eq!(approve_usage(&f, &challenge).unwrap(), id);
+    f.request.acknowledgment_id = Some(id);
+    let receipt = f.admit().unwrap();
+    assert_eq!(receipt.record.acknowledged_by, Some(id));
+    f.write(receipt.permit, || Ok(1usize)).unwrap();
+    assert!(f.admit().unwrap().permit.is_none());
+    let snapshot = AdmissionService::new(&f.service.store).snapshot().unwrap();
+    assert_eq!(
+        snapshot.acknowledgments[&id].consumed_by,
+        Some(f.request.dispatch_id)
+    );
+}
+#[test]
+fn usage_approval_binds_full_frame_account_settings_and_context_even_on_retry() {
+    for changed in 0..5 {
+        for already_approved in [false, true] {
+            let mut f = Fixture::new(ChargeExposure::Unknown, ConversationPurpose::DirectedTurn);
+            let challenge = usage_challenge(&f);
+            if already_approved {
+                approve_usage(&f, &challenge).unwrap();
+            }
+            match changed {
+                0 => f.frame.push(b' '),
+                1 => f.account = "0".repeat(64),
+                2 => f.request.settings_digest = "0".repeat(64),
+                3 => f.request.context_digest = "0".repeat(64),
+                _ => f.request.conversation_id = Uuid::new_v4(),
+            }
+            assert!(approve_usage(&f, &challenge).is_err());
+            assert!(f.admit().is_err());
+        }
+    }
+}
+#[test]
+fn disconnected_or_revoked_profile_cannot_approve_usage() {
+    for disconnect in [false, true] {
+        let f = Fixture::new(ChargeExposure::Unknown, ConversationPurpose::DirectedTurn);
+        let challenge = usage_challenge(&f);
+        if disconnect {
+            f.disconnect();
+        } else {
+            f.service
+                .revoke_conversation_profile(
+                    &f.session,
+                    "revoke-before-approval",
+                    f.request.profile_id,
+                )
+                .unwrap();
+        }
+        assert!(approve_usage(&f, &challenge).is_err());
+        assert!(AdmissionService::new(&f.service.store)
+            .snapshot()
+            .unwrap()
+            .acknowledgments
+            .is_empty());
+    }
+}
+#[test]
+fn exact_usage_receipt_survives_disconnect_without_authorizing_new_dispatch() {
+    let mut f = Fixture::new(ChargeExposure::Unknown, ConversationPurpose::DirectedTurn);
+    let challenge = usage_challenge(&f);
+    let id = approve_usage(&f, &challenge).unwrap();
+    f.disconnect();
+    assert_eq!(approve_usage(&f, &challenge).unwrap(), id);
+    f.request.acknowledgment_id = Some(id);
+    assert!(f.admit().is_err());
+}
+#[test]
+fn changed_policy_or_project_lifecycle_invalidates_pending_usage_approval() {
+    for lifecycle in [false, true] {
+        let f = Fixture::new(ChargeExposure::Unknown, ConversationPurpose::DirectedTurn);
+        let challenge = usage_challenge(&f);
+        let project = f.writer.working_copy.project_id;
+        if lifecycle {
+            f.service.store.commit(&crate::project_lifecycle::project_lifecycle_key(project),0,"approval-deletion",&serde_json::json!({"schema_version":1,"project_id":project,"generation":1,"state":"deleting"}),&[]).unwrap();
+        } else {
+            let admission = AdmissionService::new(&f.service.store);
+            let snapshot = admission.snapshot().unwrap();
+            let mut policy = snapshot.policies[&project].clone();
+            policy.revision += 1;
+            admission
+                .update_setting(
+                    &f.session,
+                    "policy-before-approval",
+                    snapshot.revision,
+                    &Actor::User,
+                    AdmissionSetting::SetProjectPolicy(policy),
+                )
+                .unwrap();
+        }
+        assert!(approve_usage(&f, &challenge).is_err());
+    }
+}
+#[test]
+fn unknown_unattended_and_metered_paths_cannot_request_usage_approval() {
+    for purpose in [
+        ConversationPurpose::Helper,
+        ConversationPurpose::Evaluation,
+        ConversationPurpose::Verification,
+        ConversationPurpose::Reflection,
+    ] {
+        let f = Fixture::new(ChargeExposure::Unknown, purpose);
+        assert!(f
+            .service
+            .prepare_conversation_usage(&f.session, &f.owners(), &f.request, &f.account, &f.frame)
+            .is_err());
+    }
+    let f = Fixture::new(ChargeExposure::Metered, ConversationPurpose::DirectedTurn);
+    assert!(f
+        .service
+        .prepare_conversation_usage(&f.session, &f.owners(), &f.request, &f.account, &f.frame)
+        .is_err());
+    let f = Fixture::new(
+        ChargeExposure::SubscriptionOnly,
+        ConversationPurpose::DirectedTurn,
+    );
+    assert!(f
+        .service
+        .prepare_conversation_usage(&f.session, &f.owners(), &f.request, &f.account, &f.frame)
+        .unwrap()
+        .is_none());
+}
+
+fn without_limits(project_missing: bool, account_missing: bool) -> Fixture {
+    let f = Fixture::new(ChargeExposure::Unknown, ConversationPurpose::DirectedTurn);
+    let mut snapshot = AdmissionService::new(&f.service.store).snapshot().unwrap();
+    let revision = snapshot.revision;
+    if project_missing {
+        snapshot.policies.remove(&f.writer.working_copy.project_id);
+    }
+    if account_missing {
+        snapshot.account_limits.remove(&f.connection.id);
+    }
+    snapshot.revision += 1;
+    f.service
+        .store
+        .commit(
+            KEY,
+            revision,
+            "fixture-missing-limits",
+            &serde_json::to_value(snapshot).unwrap(),
+            &[],
+        )
+        .unwrap();
+    f
+}
+fn setup(f: &Fixture) -> ConversationEnrollment {
+    f.service
+        .prepare_conversation_enrollment(&f.session, &f.owners(), &f.request)
+        .unwrap()
+        .unwrap()
+}
+fn finite_selection(
+    project_missing: bool,
+    account_missing: bool,
+) -> ConversationEnrollmentSelection {
+    let limits = ConversationAttemptLimits {
+        max_active_attempts: 1,
+        max_total_attempts: 5,
+    };
+    ConversationEnrollmentSelection {
+        project: project_missing.then(|| limits.clone()),
+        account: account_missing.then_some(limits),
+    }
+}
+#[test]
+fn setup_requires_explicit_finite_limits_and_never_approves_current_usage() {
+    let f = without_limits(true, true);
+    let enrollment = setup(&f);
+    assert_eq!(enrollment.view().maximum_active_attempts, 3);
+    assert!(enrollment.view().existing_project.is_none());
+    assert!(f.admit().is_err());
+    let selection = finite_selection(true, true);
+    f.service
+        .enroll_conversation_policy(&f.session, &f.owners(), &f.request, &enrollment, &selection)
+        .unwrap();
+    f.service
+        .enroll_conversation_policy(&f.session, &f.owners(), &f.request, &enrollment, &selection)
+        .unwrap();
+    assert!(
+        f.admit().is_err(),
+        "setup does not acknowledge unknown charge exposure"
+    );
+    let snapshot = AdmissionService::new(&f.service.store).snapshot().unwrap();
+    let policy = &snapshot.policies[&f.writer.working_copy.project_id];
+    assert!(!policy.allow_unattended);
+    assert_eq!(
+        policy.allowed_profiles,
+        BTreeSet::from([f.request.profile_id])
+    );
+    assert_eq!(policy.max_total_attempts, 5);
+    assert!(snapshot.acknowledgments.is_empty());
+}
+#[test]
+fn setup_preserves_existing_rows_and_rejects_zero_missing_or_widening_values() {
+    for (project_missing, account_missing) in [(true, false), (false, true)] {
+        let f = without_limits(project_missing, account_missing);
+        let enrollment = setup(&f);
+        let before = AdmissionService::new(&f.service.store).snapshot().unwrap();
+        assert!(f
+            .service
+            .enroll_conversation_policy(
+                &f.session,
+                &f.owners(),
+                &f.request,
+                &enrollment,
+                &finite_selection(true, true)
+            )
+            .is_err());
+        assert!(f
+            .service
+            .enroll_conversation_policy(
+                &f.session,
+                &f.owners(),
+                &f.request,
+                &enrollment,
+                &finite_selection(false, false)
+            )
+            .is_err());
+        let mut invalid = finite_selection(project_missing, account_missing);
+        let selected = invalid
+            .project
+            .as_mut()
+            .or(invalid.account.as_mut())
+            .unwrap();
+        selected.max_total_attempts = 0;
+        assert!(f
+            .service
+            .enroll_conversation_policy(&f.session, &f.owners(), &f.request, &enrollment, &invalid)
+            .is_err());
+        let selected = invalid
+            .project
+            .as_mut()
+            .or(invalid.account.as_mut())
+            .unwrap();
+        selected.max_total_attempts = 5;
+        selected.max_active_attempts = 4;
+        assert!(f
+            .service
+            .enroll_conversation_policy(&f.session, &f.owners(), &f.request, &enrollment, &invalid)
+            .is_err());
+        f.service
+            .enroll_conversation_policy(
+                &f.session,
+                &f.owners(),
+                &f.request,
+                &enrollment,
+                &finite_selection(project_missing, account_missing),
+            )
+            .unwrap();
+        let after = AdmissionService::new(&f.service.store).snapshot().unwrap();
+        if !project_missing {
+            assert_eq!(
+                serde_json::to_value(&before.policies).unwrap(),
+                serde_json::to_value(&after.policies).unwrap()
+            );
+        }
+        if !account_missing {
+            assert_eq!(
+                serde_json::to_value(&before.account_limits).unwrap(),
+                serde_json::to_value(&after.account_limits).unwrap()
+            );
+        }
+    }
+}
+#[test]
+fn setup_drift_and_different_exact_retry_never_raise_limits() {
+    let f = without_limits(true, true);
+    let enrollment = setup(&f);
+    f.service
+        .set_project_concurrency_limit(&f.session, 2)
+        .unwrap();
+    assert!(f
+        .service
+        .enroll_conversation_policy(
+            &f.session,
+            &f.owners(),
+            &f.request,
+            &enrollment,
+            &finite_selection(true, true)
+        )
+        .is_err());
+    assert!(AdmissionService::new(&f.service.store)
+        .snapshot()
+        .unwrap()
+        .policies
+        .is_empty());
+    let enrollment = setup(&f);
+    let mut selection = finite_selection(true, true);
+    f.service
+        .enroll_conversation_policy(&f.session, &f.owners(), &f.request, &enrollment, &selection)
+        .unwrap();
+    selection.project.as_mut().unwrap().max_total_attempts += 1;
+    assert!(f
+        .service
+        .enroll_conversation_policy(&f.session, &f.owners(), &f.request, &enrollment, &selection)
+        .is_err());
+    assert_eq!(
+        AdmissionService::new(&f.service.store)
+            .snapshot()
+            .unwrap()
+            .policies[&f.writer.working_copy.project_id]
+            .max_total_attempts,
+        5
+    );
+}
+#[test]
+fn disconnected_unqualified_or_unattended_profiles_cannot_offer_setup() {
+    let mut f = without_limits(true, true);
+    f.request.profile_id = Uuid::new_v4();
+    assert!(f
+        .service
+        .prepare_conversation_enrollment(&f.session, &f.owners(), &f.request)
+        .is_err());
+    let f = without_limits(true, true);
+    f.disconnect();
+    assert!(f
+        .service
+        .prepare_conversation_enrollment(&f.session, &f.owners(), &f.request)
+        .is_err());
+    let mut f = without_limits(true, true);
+    f.request.purpose = ConversationPurpose::Helper;
+    assert!(f
+        .service
+        .prepare_conversation_enrollment(&f.session, &f.owners(), &f.request)
+        .is_err());
+}
+#[test]
+fn approved_template_does_not_require_policy_expansion_for_each_exact_launch() {
+    let mut f = Fixture::new(
+        ChargeExposure::SubscriptionOnly,
+        ConversationPurpose::DirectedTurn,
+    );
+    let mut profile = f
+        .service
+        .load_conversation_profile(&f.session, f.request.profile_id)
+        .unwrap();
+    let stable_id = profile.policy_profile_id;
+    profile.id = Uuid::new_v4();
+    profile.launch_digest = "9".repeat(64);
+    f.request.profile_id = profile.id;
+    f.service
+        .register_conversation_profile(
+            &f.session,
+            QualifiedConversationProfile::from_native_evidence(profile).unwrap(),
+        )
+        .unwrap();
+    assert_ne!(stable_id, f.request.profile_id);
+    assert!(f
+        .service
+        .prepare_conversation_enrollment(&f.session, &f.owners(), &f.request)
+        .unwrap()
+        .is_none());
+    let receipt = f.admit().unwrap();
+    assert_eq!(receipt.record.profile_id, f.request.profile_id);
+    assert_eq!(
+        AdmissionService::new(&f.service.store)
+            .snapshot()
+            .unwrap()
+            .policies[&f.writer.working_copy.project_id]
+            .allowed_profiles,
+        BTreeSet::from([stable_id])
+    );
 }

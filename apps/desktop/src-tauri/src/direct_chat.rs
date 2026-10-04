@@ -1211,6 +1211,7 @@ impl ChatService {
                 purpose,
                 &input,
                 settings,
+                stop,
             )?;
             let result = match provider {
                 ChatProvider::Codex => provider::run_codex_profile(
@@ -1730,7 +1731,10 @@ impl ChatService {
             .ok_or("This response is not in the requested conversation")?;
         if turn.phase.active() {
             if let Some(stop) = stop {
-                stop.store(true, Ordering::Release);
+                self.backend
+                    .service
+                    .fence_conversation_stop(&self.backend.session, &stop)
+                    .map_err(|e| e.to_string())?;
                 turn.phase = Phase::Stopping;
                 self.save(&mut inner)?;
             }
@@ -1741,7 +1745,10 @@ impl ChatService {
         let mut changed = false;
         for child_id in child_ids {
             if let Some(stop) = inner.active.get(&child_id) {
-                stop.store(true, Ordering::Release);
+                self.backend
+                    .service
+                    .fence_conversation_stop(&self.backend.session, &stop)
+                    .map_err(|e| e.to_string())?;
             }
             for c in &mut inner.journal.conversations {
                 if let Some(t) = c

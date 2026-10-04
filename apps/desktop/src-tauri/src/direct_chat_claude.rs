@@ -361,6 +361,23 @@ pub(crate) fn run_claude_profile(
     profile.claude_arguments(&mut args);
     let spec = profile.command_spec(tools, program, root, args)?;
     admission.preflight(&spec)?;
+    if !super::super::inference_admission::await_setup(
+        admission,
+        stop,
+        tools.timeout,
+        &mut effect,
+        &mut replies,
+    )? {
+        return Ok(Outcome {
+            completed: false,
+            stopped: true,
+            settled: true,
+            submitted: false,
+            launched: false,
+            failure_class: Some(FailureClass::Cancelled),
+            error: None,
+        });
+    }
     let mut runner = NativeRunner::spawn_duplex(&spec).map_err(|_| "Claude could not start")?;
     let mut queue = VecDeque::from([frame(
         json!({"type":"control_request","request_id":init_id,"request":{"subtype":"initialize","hooks":null}}),
@@ -415,6 +432,11 @@ pub(crate) fn run_claude_profile(
             }
             if !stopped {
                 for (app_id, reply) in replies()? {
+                    if admission.usage_reply(&app_id, &reply)? {
+                        effect(Effect::RequestWritten(app_id.clone()))?;
+                        effect(Effect::Resolved(app_id))?;
+                        continue;
+                    }
                     let Some(request) = pending.get(&app_id) else {
                         effect(Effect::Resolved(app_id))?;
                         continue;
@@ -456,6 +478,9 @@ pub(crate) fn run_claude_profile(
                     interrupt_at.is_some(),
                     &mut |chunk| runner.try_write_stdin(chunk),
                 )?;
+                if let Some(request) = admission.take_usage_request() {
+                    effect(Effect::Request(request))?;
+                }
                 if let Some(record) = admission.take_admitted() {
                     effect(Effect::InferenceAdmitted(record))?;
                 }
