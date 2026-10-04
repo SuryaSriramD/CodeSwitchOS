@@ -154,8 +154,9 @@ export class SourceControlOwner {
     if (this.pending) throw new Error("Another Git operation is recorded for this working copy. Check the retained operation before continuing.");
     this.operation = { request: structuredClone(saved.request), value: saved.operation, starting: false, checking: false, error: null };
   }
-  async openDiff(filePath: string, layer: ScmDiffRequest["layer"]) {
+  async openDiff(filePath: string, layer: ScmDiffRequest["layer"], expectedStatus?: ScmStatus) {
     const status = this.status;
+    if (expectedStatus && status !== expectedStatus) return;
     if (!this.available || !status || this.stale || this.reading || !status.entries.some(entry => entry.path === filePath)) return;
     const request: ScmDiffRequest = { ...this.scope(), stateToken: status.stateToken, path: filePath, layer };
     const epoch = this.epoch, sequence = ++this.diffSequence;
@@ -184,7 +185,8 @@ export class SourceControlOwner {
       void this.refresh();
     }
   }
-  async run(action: ScmAction) {
+  async run(action: ScmAction, expectedStatus?: ScmStatus) {
+    if (expectedStatus && this.status !== expectedStatus) return;
     if (!this.canWrite || !this.status) return;
     const request: ScmOperationRequest = { ...this.scope(), stateToken: this.status.stateToken, requestId: crypto.randomUUID(), action: structuredClone(action) };
     const record: RetainedOperation = { request, value: null, starting: true, checking: false, error: null };
