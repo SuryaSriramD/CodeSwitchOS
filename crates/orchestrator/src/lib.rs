@@ -41,6 +41,7 @@ pub mod plans;
 pub mod project_checks;
 pub mod project_diff_desktop;
 pub mod project_history;
+pub mod project_lifecycle;
 pub mod qualification;
 pub mod qualification_app_server_transcript;
 pub mod qualification_canary_collector;
