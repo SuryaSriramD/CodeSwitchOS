@@ -22,7 +22,8 @@ impl Store {
 
     /// Indexed keyset page at a previously frozen boundary. Later conversations
     /// cannot slip behind this cursor because sequence is an INTEGER PRIMARY
-    /// KEY AUTOINCREMENT. Filtering occurs before LIMIT; gaps are expected.
+    /// KEY AUTOINCREMENT. Limit bounds examined project candidates, not only
+    /// matching rows. Empty pages may still advance next_sequence/has_more.
     /// Empty stores use boundary zero. No global history-size limit is imposed.
     pub fn project_events_page(
         &self,
@@ -42,8 +43,8 @@ impl Store {
             return Err(Error::InvalidInput);
         }
         let c = self.lock()?;
-        let mut statement = c.prepare("SELECT sequence,event_id,project_id,kind,payload_json,recorded_at FROM events INDEXED BY events_project_sequence WHERE project_id=?1 AND kind=?2 AND sequence>?3 AND sequence<=?4 ORDER BY sequence LIMIT ?5")?;
-        let mut events = statement
+        let mut statement = c.prepare("SELECT sequence,event_id,project_id,kind,CASE WHEN kind=?2 THEN payload_json ELSE NULL END,recorded_at FROM events INDEXED BY events_project_sequence WHERE project_id=?1 AND sequence>?3 AND sequence<=?4 ORDER BY sequence LIMIT ?5")?;
+        let mut candidates = statement
             .query_map(
                 params![
                     project_id,
@@ -52,13 +53,26 @@ impl Store {
                     through_sequence,
                     limit + 1
                 ],
-                event_row,
+                |row| {
+                    let sequence: u64 = row.get(0)?;
+                    let matching: Option<String> = row.get(4)?;
+                    Ok((
+                        sequence,
+                        if matching.is_some() {
+                            Some(event_row(row)?)
+                        } else {
+                            None
+                        },
+                    ))
+                },
             )?
             .collect::<std::result::Result<Vec<_>, _>>()?;
-        let has_more = events.len() > limit;
-        events.truncate(limit);
+        let has_more = candidates.len() > limit;
+        candidates.truncate(limit);
+        let next_sequence = candidates.last().map_or(after_sequence, |row| row.0);
+        let events = candidates.into_iter().filter_map(|row| row.1).collect();
         Ok(ProjectEventPage {
-            next_sequence: events.last().map_or(after_sequence, |event| event.sequence),
+            next_sequence,
             events,
             through_sequence,
             has_more,
@@ -101,6 +115,24 @@ mod tests {
                 .unwrap();
         }
         let through = store.event_sequence_watermark().unwrap();
+        let empty = store
+            .project_events_page("p", "ordinary", 0, through, 1)
+            .unwrap();
+        assert!(empty.events.is_empty());
+        assert!(empty.has_more);
+        assert_eq!(empty.next_sequence, 2); // bounded first project candidate only
+        let next = store
+            .project_events_page("p", "ordinary", empty.next_sequence, through, 1)
+            .unwrap();
+        assert_eq!(next.events.len(), 1);
+        assert_eq!(next.next_sequence, 3);
+        let missing = store
+            .project_events_page("p", "absent", 0, through, 8)
+            .unwrap();
+        assert!(missing.events.is_empty());
+        assert!(missing.has_more);
+        assert_eq!(missing.next_sequence, 12); // eight examined project candidates
+
         store
             .commit(
                 "later",

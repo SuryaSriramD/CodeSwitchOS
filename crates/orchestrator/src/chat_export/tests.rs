@@ -457,8 +457,13 @@ fn deletion_blocks_pending_reads_writes_and_final_manifest_but_allows_metadata_s
 #[test]
 fn live_discovery_reopens_original_operations_without_restoring_workers() {
     let mut f = Fixture::new();
-    let mut ids = vec![];
-    for _ in 0..19 {
+    let original_request = f.request();
+    let original = f
+        .service
+        .prepare_chat_export_preview(&f.session, &original_request)
+        .unwrap();
+    let mut ids = vec![original.operation.operation_id];
+    for _ in 0..18 {
         let p = f
             .service
             .prepare_chat_export_preview(&f.session, &f.request())
@@ -466,6 +471,15 @@ fn live_discovery_reopens_original_operations_without_restoring_workers() {
         ids.push(p.operation.operation_id);
     }
     f.session = f.service.begin_execution_lifecycle().unwrap();
+    let retry = f
+        .service
+        .prepare_chat_export_preview(&f.session, &original_request)
+        .unwrap();
+    assert!(retry.work.is_none());
+    assert!(matches!(
+        retry.operation.state,
+        ArchiveExportPhase::Interrupted { partial: false, .. }
+    ));
     let mut found = vec![];
     let mut after = None;
     let mut through = None;
