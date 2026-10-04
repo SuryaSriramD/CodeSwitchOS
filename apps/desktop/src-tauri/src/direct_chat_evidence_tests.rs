@@ -308,3 +308,332 @@ fn session_pin_does_not_claim_measured_runtime_or_execution_admission() {
         if summary.contains("pinned adapter runtime") && summary.contains("actual runtime version unavailable"))
     );
 }
+
+impl Fixture {
+    fn live_reply(&mut self, response: RequestReply) -> (ReplyRequest, Arc<AtomicBool>) {
+        let request_id = Uuid::new_v4().to_string();
+        let questions = match &response {
+            RequestReply::Questions { answers } => answers
+                .keys()
+                .map(|id| codeswitch_providers::session::InputQuestion {
+                    id: id.clone(),
+                    header: "Fixture".into(),
+                    question: "Choose a value".into(),
+                    is_other: true,
+                    is_secret: false,
+                    options: None,
+                })
+                .collect(),
+            _ => vec![],
+        };
+        let turn = &mut self.conversation.turns[0];
+        turn.phase = Phase::Running;
+        turn.requests.push(PendingRequest {
+            id: request_id.clone(),
+            kind: if questions.is_empty() {
+                "command"
+            } else {
+                "questions"
+            }
+            .into(),
+            text: "Native fixture request".into(),
+            questions,
+            state: RequestState::Awaiting,
+            response: None,
+            command_id: None,
+        });
+        let reply = ReplyRequest {
+            project_id: self.conversation.project_id.clone(),
+            conversation_id: self.conversation.id.clone(),
+            turn_id: turn.id.clone(),
+            request_id,
+            command_id: Uuid::new_v4().to_string(),
+            response,
+        };
+        let stop = Arc::new(AtomicBool::new(false));
+        let mut inner = self.service.inner.lock().unwrap();
+        inner.journal.conversations.push(self.conversation.clone());
+        inner
+            .active
+            .insert(reply.turn_id.clone(), Arc::clone(&stop));
+        self.service.save(&mut inner).unwrap();
+        (reply, stop)
+    }
+    fn persisted_turn(&self) -> Turn {
+        let (_, value) = self
+            .service
+            .backend
+            .service
+            .read_direct_chat_journal(&self.service.backend.session)
+            .unwrap()
+            .unwrap();
+        let journal: Journal = serde_json::from_value(value).unwrap();
+        journal.conversations[0].turns[0].clone()
+    }
+}
+
+#[test]
+fn original_approval_receipt_precedes_transport_and_retry_does_not_rearm_it() {
+    let mut f = Fixture::new();
+    let (request, _) = f.live_reply(RequestReply::Approval {
+        decision: provider::ApprovalDecision::ApproveOnce,
+    });
+    f.service.reply(request.clone()).unwrap();
+    assert_eq!(f.persisted_turn().requests[0].state, RequestState::Answered);
+    let page = f.page();
+    assert_eq!(page.batches.len(), 1);
+    let event = &page.batches[0].events[0];
+    assert_eq!(
+        event.source_event_id.as_deref(),
+        Some(request.request_id.as_str())
+    );
+    let ChatEvidenceData::ProviderObservation { name, summary } = &event.data else {
+        panic!("reply evidence")
+    };
+    assert_eq!(name, "acceptedUserReply");
+    let choice: serde_json::Value = serde_json::from_str(summary).unwrap();
+    assert_eq!(choice["replyCommandId"], request.command_id);
+    assert_eq!(choice["requestId"], request.request_id);
+    assert_eq!(
+        choice["response"],
+        serde_json::to_value(&request.response).unwrap()
+    );
+    assert!(event.identity.native_session_id.is_none());
+    assert!(event.identity.admission_id.is_none());
+    assert_eq!(
+        f.service
+            .take_replies(&request.conversation_id, &request.turn_id)
+            .unwrap(),
+        vec![(request.request_id.clone(), request.response.clone())]
+    );
+    f.service.reply(request.clone()).unwrap();
+    assert_eq!(f.persisted_turn().requests[0].state, RequestState::Writing);
+    assert!(f
+        .service
+        .take_replies(&request.conversation_id, &request.turn_id)
+        .unwrap()
+        .is_empty());
+    assert_eq!(f.page().batches.len(), 1);
+    let mut changed = request;
+    changed.response = RequestReply::Approval {
+        decision: provider::ApprovalDecision::Decline,
+    };
+    assert!(f.service.reply(changed).is_err());
+    assert_eq!(f.page().batches.len(), 1);
+}
+
+#[test]
+fn exact_question_answers_survive_session_replacement_without_new_provenance() {
+    let mut f = Fixture::new();
+    let (request, _) = f.live_reply(RequestReply::Questions {
+        answers: BTreeMap::from([
+            ("database".into(), "SQLite".into()),
+            ("region".into(), "local".into()),
+        ]),
+    });
+    f.service.reply(request.clone()).unwrap();
+    {
+        let mut inner = f.service.inner.lock().unwrap();
+        inner.journal.conversations[0].native_session = Some(
+            NativeSession::new(
+                "replacement-session".into(),
+                ChatProvider::Codex,
+                &f._temp.path().join("project"),
+                "fixture-account".into(),
+            )
+            .unwrap(),
+        );
+        inner.journal.conversations[0].turns[0].effective_model = Some("later-model".into());
+        f.service.save(&mut inner).unwrap();
+    }
+    f.service.reply(request.clone()).unwrap();
+    let page = f.page();
+    assert_eq!(page.batches.len(), 1);
+    let event = &page.batches[0].events[0];
+    assert!(event.identity.native_session_id.is_none());
+    assert!(event.identity.effective_model.is_none());
+    let ChatEvidenceData::ProviderObservation { summary, .. } = &event.data else {
+        panic!("reply evidence")
+    };
+    let value: serde_json::Value = serde_json::from_str(summary).unwrap();
+    assert_eq!(
+        value["response"],
+        serde_json::to_value(request.response).unwrap()
+    );
+}
+
+#[test]
+fn missing_legacy_reply_evidence_is_retained_before_transport() {
+    let mut f = Fixture::new();
+    let (request, _) = f.live_reply(RequestReply::Approval {
+        decision: provider::ApprovalDecision::Decline,
+    });
+    {
+        let mut inner = f.service.inner.lock().unwrap();
+        let target = &mut inner.journal.conversations[0].turns[0].requests[0];
+        target.command_id = Some(request.command_id.clone());
+        target.response = Some(request.response.clone());
+        target.state = RequestState::Answered;
+        f.service.save(&mut inner).unwrap();
+    }
+    assert!(f.page().batches.is_empty());
+    assert_eq!(
+        f.service
+            .take_replies(&request.conversation_id, &request.turn_id)
+            .unwrap()
+            .len(),
+        1
+    );
+    assert_eq!(f.page().batches.len(), 1);
+    assert_eq!(f.persisted_turn().requests[0].state, RequestState::Writing);
+}
+
+#[test]
+fn failed_reply_evidence_never_publishes_an_answer_or_allows_transport() {
+    let mut f = Fixture::new();
+    let (request, stop) = f.live_reply(RequestReply::Approval {
+        decision: provider::ApprovalDecision::ApproveOnce,
+    });
+    f.service
+        .fail_evidence_retention
+        .store(true, Ordering::Release);
+    assert!(f
+        .service
+        .reply(request.clone())
+        .unwrap_err()
+        .contains("Injected evidence"));
+    assert!(stop.load(Ordering::Acquire));
+    let inner = f.service.inner.lock().unwrap();
+    assert!(inner.storage_failed);
+    assert_eq!(
+        inner.journal.conversations[0].turns[0].requests[0].state,
+        RequestState::Awaiting
+    );
+    assert!(inner.journal.conversations[0].turns[0].requests[0]
+        .response
+        .is_none());
+    drop(inner);
+    assert!(f
+        .service
+        .take_replies(&request.conversation_id, &request.turn_id)
+        .is_err());
+    assert_eq!(f.persisted_turn().requests[0].state, RequestState::Awaiting);
+    assert!(f.page().batches.is_empty());
+}
+
+#[test]
+fn retained_reply_without_confirmed_journal_never_rearms_original_request() {
+    let mut f = Fixture::new();
+    let (request, stop) = f.live_reply(RequestReply::Approval {
+        decision: provider::ApprovalDecision::ApproveOnce,
+    });
+    let turn = &f.conversation.turns[0];
+    f.service
+        .retain_user_reply(&f.conversation, turn, &turn.requests[0], &request, false)
+        .unwrap();
+    assert!(f
+        .service
+        .reply(request.clone())
+        .unwrap_err()
+        .contains("requires recovery"));
+    assert_eq!(f.persisted_turn().requests[0].state, RequestState::Awaiting);
+    assert!(stop.load(Ordering::Acquire));
+    assert!(f
+        .service
+        .take_replies(&request.conversation_id, &request.turn_id)
+        .is_err());
+    assert_eq!(f.page().batches.len(), 1);
+}
+
+#[test]
+fn journal_conflict_after_reply_staging_retains_choice_without_ack_or_transport() {
+    let mut f = Fixture::new();
+    let (request, stop) = f.live_reply(RequestReply::Approval {
+        decision: provider::ApprovalDecision::ApproveOnce,
+    });
+    f.service.inner.lock().unwrap().revision += 1;
+    assert!(f.service.reply(request.clone()).is_err());
+    assert!(stop.load(Ordering::Acquire));
+    let inner = f.service.inner.lock().unwrap();
+    assert!(inner.storage_failed);
+    assert_eq!(
+        inner.journal.conversations[0].turns[0].requests[0].state,
+        RequestState::Awaiting
+    );
+    drop(inner);
+    assert_eq!(f.persisted_turn().requests[0].state, RequestState::Awaiting);
+    assert_eq!(f.page().batches.len(), 1);
+    assert!(f.service.reply(request.clone()).is_err());
+    assert!(f
+        .service
+        .take_replies(&request.conversation_id, &request.turn_id)
+        .is_err());
+}
+
+#[test]
+fn failed_status_evidence_cannot_publish_completion_even_with_healthy_journal() {
+    let mut f = Fixture::new();
+    let (request, stop) = f.live_reply(RequestReply::Approval {
+        decision: provider::ApprovalDecision::Decline,
+    });
+    f.service
+        .fail_evidence_retention
+        .store(true, Ordering::Release);
+    assert!(f
+        .service
+        .update(&request.conversation_id, &request.turn_id, |turn| {
+            turn.phase = Phase::Completed;
+        })
+        .unwrap_err()
+        .contains("Injected evidence"));
+    assert!(stop.load(Ordering::Acquire));
+    {
+        let mut inner = f.service.inner.lock().unwrap();
+        assert!(inner.storage_failed);
+        assert_eq!(
+            inner.journal.conversations[0].turns[0].phase,
+            Phase::Running
+        );
+        // This independent successful write proves failure was confined to the
+        // evidence path, and mirrors final cleanup's save without publishing the candidate.
+        f.service.save(&mut inner).unwrap();
+        let status = snapshot(
+            &inner,
+            &StatusRequest {
+                project_id: request.project_id,
+                conversation_id: Some(request.conversation_id),
+                command_id: None,
+                provider: ChatProvider::Codex,
+            },
+        )
+        .unwrap();
+        assert!(status.error.unwrap().contains("could not be saved"));
+    }
+    assert_eq!(f.persisted_turn().phase, Phase::Running);
+    assert!(f.page().batches.is_empty());
+}
+
+#[test]
+fn failed_status_journal_keeps_previous_visible_state_and_retains_candidate_evidence() {
+    let mut f = Fixture::new();
+    let (request, stop) = f.live_reply(RequestReply::Approval {
+        decision: provider::ApprovalDecision::Decline,
+    });
+    f.service.inner.lock().unwrap().revision += 1;
+    assert!(f
+        .service
+        .update(&request.conversation_id, &request.turn_id, |turn| {
+            turn.phase = Phase::Completed;
+        })
+        .is_err());
+    let inner = f.service.inner.lock().unwrap();
+    assert!(inner.storage_failed);
+    assert_eq!(
+        inner.journal.conversations[0].turns[0].phase,
+        Phase::Running
+    );
+    drop(inner);
+    assert!(stop.load(Ordering::Acquire));
+    assert_eq!(f.persisted_turn().phase, Phase::Running);
+    assert_eq!(f.page().batches.len(), 1);
+}

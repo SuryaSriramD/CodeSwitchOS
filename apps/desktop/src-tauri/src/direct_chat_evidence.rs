@@ -72,6 +72,10 @@ fn observation(
 }
 impl ChatService {
     fn retain_chat_evidence(&self, request: &AppendChatEvidence) -> Result<ChatEvidenceDelivery> {
+        #[cfg(test)]
+        if self.fail_evidence_retention.load(Ordering::Acquire) {
+            return Err("Injected evidence staging failure".into());
+        }
         let digest = format!(
             "{:x}",
             Sha256::digest(serde_json::to_vec(request).map_err(|error| error.to_string())?)
@@ -165,6 +169,49 @@ impl ChatService {
             ],
         };
         self.retain_chat_evidence(&request)?;
+        Ok(())
+    }
+    pub(super) fn retain_user_reply(
+        &self,
+        c: &Conversation,
+        t: &Turn,
+        target: &PendingRequest,
+        reply: &ReplyRequest,
+        recorded: bool,
+    ) -> Result<()> {
+        let command = stable_id(&reply.command_id, "accepted-reply");
+        // A durable stage without the corresponding journal acceptance is an
+        // uncertain original operation, never permission to re-arm its answer.
+        if !recorded
+            && self
+                .backend
+                .service
+                .chat_evidence_delivery(&self.backend.session, command)
+                .map_err(|error| error.to_string())?
+                .is_some()
+        {
+            return Err("Original reply evidence was retained before its journal acceptance was confirmed. It requires recovery; this response was not submitted again.".into());
+        }
+        let mut provenance = identity(c, t, None)?;
+        // A replay can occur after session replacement. Keep only immutable
+        // request linkage; this baseline does not reconstruct execution proof.
+        provenance.native_session_id = None;
+        provenance.effective_model = None;
+        provenance.effective_effort = None;
+        self.retain_chat_evidence(&AppendChatEvidence {
+            command_id: command, expected_revision: 0, identity: provenance,
+            observations: vec![observation(
+                stable_id(&reply.command_id, "user-reply"),
+                ChatEvidenceData::ProviderObservation {
+                    name: "acceptedUserReply".into(),
+                    summary: serde_json::json!({
+                        "requestId": target.id, "requestKind": target.kind,
+                        "replyCommandId": reply.command_id, "response": reply.response,
+                        "provenanceOmission": "This reply receipt preserves original request linkage and the user choice; it does not reconstruct native session, account, runtime, run, admission or effective-settings provenance."
+                    }).to_string(),
+                }, Some(target.id.clone()),
+            )],
+        })?;
         Ok(())
     }
     pub(super) fn reconcile_accepted_input(

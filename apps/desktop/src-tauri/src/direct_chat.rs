@@ -248,6 +248,8 @@ struct ChatService {
     inspection: Mutex<()>,
     model_cache: Mutex<models::ModelCache>,
     lifecycle: Arc<Lifecycle>,
+    #[cfg(test)]
+    fail_evidence_retention: AtomicBool,
 }
 #[derive(Default)]
 pub struct DirectChatBroker {
@@ -376,6 +378,8 @@ impl ChatService {
             inspection: Mutex::new(()),
             model_cache: Mutex::new(models::ModelCache::default()),
             lifecycle,
+            #[cfg(test)]
+            fail_evidence_retention: AtomicBool::new(false),
         };
         if recovered {
             let mut inner = service
@@ -417,6 +421,40 @@ impl ChatService {
                     stop.store(true, Ordering::Release);
                 }
                 Err(error.to_string())
+            }
+        }
+    }
+    fn fail_persistence(inner: &mut Inner) {
+        inner.storage_failed = true;
+        for stop in inner.active.values() {
+            stop.store(true, Ordering::Release);
+        }
+    }
+    // Publish only after the candidate has a durable journal receipt. Unknown
+    // commits retain the old visible state and stop transport until recovery.
+    fn save_candidate(&self, inner: &mut Inner, candidate: Journal) -> Result<()> {
+        if inner.storage_failed {
+            return Err(
+                "Conversation persistence needs recovery. No new response was sent.".into(),
+            );
+        }
+        let saved = serde_json::to_value(&candidate)
+            .map_err(|_| "Conversation history could not be encoded".to_string())
+            .and_then(|value| {
+                self.backend
+                    .service
+                    .save_direct_chat_journal(&self.backend.session, inner.revision, &value)
+                    .map_err(|error| error.to_string())
+            });
+        match saved {
+            Ok(revision) => {
+                inner.revision = revision;
+                inner.journal = candidate;
+                Ok(())
+            }
+            Err(error) => {
+                Self::fail_persistence(inner);
+                Err(error)
             }
         }
     }
@@ -1120,8 +1158,13 @@ impl ChatService {
             .inner
             .lock()
             .map_err(|_| "Conversation history is unavailable")?;
-        let conversation = inner
-            .journal
+        if inner.storage_failed {
+            return Err(
+                "Conversation persistence needs recovery. The response has been stopped.".into(),
+            );
+        }
+        let mut candidate = inner.journal.clone();
+        let conversation = candidate
             .conversations
             .iter_mut()
             .find(|c| c.id == conversation_id)
@@ -1136,20 +1179,19 @@ impl ChatService {
         let status_changed = previous != (turn.phase.clone(), turn.error.clone());
         conversation.updated_at = now();
         if status_changed {
-            let c = inner
-                .journal
-                .conversations
-                .iter()
-                .find(|c| c.id == conversation_id)
-                .ok_or("Conversation is unavailable")?;
-            let t = c
+            let turn = conversation
                 .turns
                 .iter()
                 .find(|t| t.id == turn_id)
                 .ok_or("Response is unavailable")?;
-            self.retain_turn_status(c, t, inner.evidence_identities.get(turn_id))?;
+            if let Err(error) =
+                self.retain_turn_status(conversation, turn, inner.evidence_identities.get(turn_id))
+            {
+                Self::fail_persistence(&mut inner);
+                return Err(error);
+            }
         }
-        self.save(&mut inner)
+        self.save_candidate(&mut inner, candidate)
     }
     #[allow(clippy::too_many_arguments)]
     fn perform(
@@ -1650,28 +1692,68 @@ impl ChatService {
         conversation_id: &str,
         turn_id: &str,
     ) -> Result<Vec<(String, RequestReply)>> {
-        let mut replies = vec![];
         let mut inner = self
             .inner
             .lock()
             .map_err(|_| "Conversation history is unavailable")?;
-        let turn = inner
+        if inner.storage_failed {
+            return Err(
+                "Conversation persistence needs recovery. No response was submitted.".into(),
+            );
+        }
+        let conversation = inner
             .journal
             .conversations
-            .iter_mut()
+            .iter()
             .find(|c| c.id == conversation_id)
-            .and_then(|c| c.turns.iter_mut().find(|t| t.id == turn_id))
+            .ok_or("Original conversation is unavailable")?;
+        let turn = conversation
+            .turns
+            .iter()
+            .find(|t| t.id == turn_id)
             .ok_or("Original turn is unavailable")?;
-        for request in &mut turn.requests {
-            if request.state == RequestState::Answered {
-                if let Some(response) = &request.response {
-                    replies.push((request.id.clone(), response.clone()));
-                    request.state = RequestState::Writing;
+        let mut replies = vec![];
+        for target in &turn.requests {
+            if target.state == RequestState::Answered {
+                if let Some(response) = &target.response {
+                    let request = ReplyRequest {
+                        project_id: conversation.project_id.clone(),
+                        conversation_id: conversation.id.clone(),
+                        turn_id: turn.id.clone(),
+                        request_id: target.id.clone(),
+                        command_id: target
+                            .command_id
+                            .clone()
+                            .ok_or("Original reply identity is unavailable")?,
+                        response: response.clone(),
+                    };
+                    if let Err(error) =
+                        self.retain_user_reply(conversation, turn, target, &request, true)
+                    {
+                        Self::fail_persistence(&mut inner);
+                        return Err(error);
+                    }
+                    replies.push((target.id.clone(), response.clone()));
                 }
             }
         }
         if !replies.is_empty() {
-            self.save(&mut inner)?;
+            let mut candidate = inner.journal.clone();
+            let turn = candidate
+                .conversations
+                .iter_mut()
+                .find(|c| c.id == conversation_id)
+                .and_then(|c| c.turns.iter_mut().find(|t| t.id == turn_id))
+                .ok_or("Original turn is unavailable")?;
+            for (id, _) in &replies {
+                let target = turn
+                    .requests
+                    .iter_mut()
+                    .find(|target| &target.id == id)
+                    .ok_or("Original request is unavailable")?;
+                target.state = RequestState::Writing;
+            }
+            self.save_candidate(&mut inner, candidate)?;
         }
         Ok(replies)
     }
@@ -1685,37 +1767,56 @@ impl ChatService {
             .inner
             .lock()
             .map_err(|_| "Conversation history is unavailable")?;
+        if inner.storage_failed {
+            return Err("Conversation persistence needs recovery. Reopen the app before acknowledging this reply.".into());
+        }
         let live = inner.active.contains_key(&request.turn_id);
         let c = inner
             .journal
             .conversations
-            .iter_mut()
+            .iter()
             .find(|c| c.id == request.conversation_id && c.project_id == request.project_id)
             .ok_or("This request belongs to another conversation")?;
         let provider = c.provider;
         let turn = c
             .turns
-            .iter_mut()
+            .iter()
             .find(|t| t.id == request.turn_id)
             .ok_or("Original turn is unavailable")?;
         let target = turn
             .requests
-            .iter_mut()
+            .iter()
             .find(|r| r.id == request.request_id)
             .ok_or("Original request is unavailable")?;
         target.validate_reply(&request.response)?;
-        if let Some(id) = &target.command_id {
+        let recorded = if let Some(id) = &target.command_id {
             if id != &request.command_id || target.response.as_ref() != Some(&request.response) {
                 return Err("A different response has already been recorded".into());
             }
+            true
         } else {
             if !live || !turn.phase.active() || target.state != RequestState::Awaiting {
                 return Err("This provider request is no longer awaiting an answer".into());
             }
-            target.command_id = Some(request.command_id);
-            target.response = Some(request.response);
+            false
+        };
+        if let Err(error) = self.retain_user_reply(c, turn, target, &request, recorded) {
+            Self::fail_persistence(&mut inner);
+            return Err(error);
+        }
+        if !recorded {
+            let mut candidate = inner.journal.clone();
+            let target = candidate
+                .conversations
+                .iter_mut()
+                .find(|c| c.id == request.conversation_id)
+                .and_then(|c| c.turns.iter_mut().find(|t| t.id == request.turn_id))
+                .and_then(|t| t.requests.iter_mut().find(|r| r.id == request.request_id))
+                .ok_or("Original request is unavailable")?;
+            target.command_id = Some(request.command_id.clone());
+            target.response = Some(request.response.clone());
             target.state = RequestState::Answered;
-            self.save(&mut inner)?;
+            self.save_candidate(&mut inner, candidate)?;
         }
         snapshot(
             &inner,
