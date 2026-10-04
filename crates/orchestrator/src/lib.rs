@@ -11,6 +11,7 @@ pub mod capture_desktop;
 pub mod chat_evidence;
 pub mod chat_evidence_backfill;
 pub mod chat_evidence_outbox;
+pub mod chat_evidence_query;
 pub mod codex_qualification_candidate;
 pub mod connections;
 pub mod context;

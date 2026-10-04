@@ -1,0 +1,146 @@
+{
+  "readResult": {
+    "projectId": "00000000-0000-0000-0000-000000000001",
+    "lifecycleGeneration": 4,
+    "event": {
+      "format": 1,
+      "commandId": "00000000-0000-0000-0000-000000000005",
+      "eventId": "00000000-0000-0000-0000-000000000006",
+      "conversationSequence": 1,
+      "identity": {
+        "projectId": "00000000-0000-0000-0000-000000000001",
+        "conversationId": "00000000-0000-0000-0000-000000000002",
+        "turnId": "00000000-0000-0000-0000-000000000003",
+        "originatingRequestId": "00000000-0000-0000-0000-000000000004",
+        "runId": null,
+        "provider": "codex",
+        "nativeSessionId": null,
+        "accountBinding": null,
+        "runtimeVersion": null,
+        "runtimeFingerprint": null,
+        "requestedModel": "fixture-model",
+        "effectiveModel": null,
+        "requestedEffort": null,
+        "effectiveEffort": null,
+        "admissionId": null
+      },
+      "sourceEventId": null,
+      "coreInstance": "00000000-0000-0000-0000-000000000007",
+      "coreGeneration": 2,
+      "recordedAt": "2026-10-04T00:00:00Z",
+      "data": {
+        "kind": "providerCommandResult",
+        "command": "cargo test",
+        "output": "observed output",
+        "exit_code": null
+      },
+      "normalizedRedacted": false,
+      "raw": {
+        "status": "captured",
+        "blob": {
+          "hash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "size": 18
+        },
+        "redacted": true,
+        "redaction_version": 1
+      }
+    },
+    "executionAvailable": false
+  },
+  "searchResult": {
+    "projectId": "00000000-0000-0000-0000-000000000001",
+    "lifecycleGeneration": 4,
+    "matches": [
+      {
+        "commandId": "00000000-0000-0000-0000-000000000005",
+        "eventId": "00000000-0000-0000-0000-000000000006",
+        "identity": {
+          "projectId": "00000000-0000-0000-0000-000000000001",
+          "conversationId": "00000000-0000-0000-0000-000000000002",
+          "turnId": "00000000-0000-0000-0000-000000000003",
+          "originatingRequestId": "00000000-0000-0000-0000-000000000004",
+          "runId": null,
+          "provider": "codex",
+          "nativeSessionId": null,
+          "accountBinding": null,
+          "runtimeVersion": null,
+          "runtimeFingerprint": null,
+          "requestedModel": "fixture-model",
+          "effectiveModel": null,
+          "requestedEffort": null,
+          "effectiveEffort": null,
+          "admissionId": null
+        },
+        "recordedAt": "2026-10-04T00:00:00Z",
+        "conversationSequence": 1,
+        "normalizedRedacted": false,
+        "raw": {
+          "status": "captured",
+          "blob": {
+            "hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 18
+          },
+          "redacted": true,
+          "redaction_version": 1
+        },
+        "kind": "providerCommandResult",
+        "preview": "cargo test\nobserved output",
+        "previewTruncated": false,
+        "omissions": []
+      }
+    ],
+    "hasMore": false,
+    "executionAvailable": false
+  },
+  "historicalEvent": {
+    "format": 1,
+    "commandId": "00000000-0000-0000-0000-000000000005",
+    "eventId": "00000000-0000-0000-0000-000000000008",
+    "conversationSequence": 1,
+    "identity": {
+      "projectId": "00000000-0000-0000-0000-000000000001",
+      "conversationId": "00000000-0000-0000-0000-000000000002",
+      "turnId": "00000000-0000-0000-0000-000000000003",
+      "originatingRequestId": "00000000-0000-0000-0000-000000000004",
+      "runId": null,
+      "provider": "codex",
+      "nativeSessionId": null,
+      "accountBinding": null,
+      "runtimeVersion": null,
+      "runtimeFingerprint": null,
+      "requestedModel": "fixture-model",
+      "effectiveModel": null,
+      "requestedEffort": null,
+      "effectiveEffort": null,
+      "admissionId": null
+    },
+    "sourceEventId": null,
+    "coreInstance": "00000000-0000-0000-0000-000000000007",
+    "coreGeneration": 2,
+    "recordedAt": "2026-10-04T00:00:00Z",
+    "data": {
+      "kind": "historicalSnapshot",
+      "source": {
+        "projectionKey": "desktop.direct-chat-journal.v1",
+        "commandId": "legacy-save",
+        "revision": 12,
+        "snapshotSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "entrySha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "conversationIndex": 0,
+        "turnIndex": 1,
+        "entryIndex": 2,
+        "legacyEventSequence": null,
+        "omissions": [
+          "Original raw protocol bytes are unavailable."
+        ]
+      },
+      "entry_kind": "assistant",
+      "text": "Retained historical snapshot."
+    },
+    "normalizedRedacted": false,
+    "raw": {
+      "status": "unavailable",
+      "reason": "Recovered journal snapshots do not contain raw protocol evidence."
+    }
+  }
+}

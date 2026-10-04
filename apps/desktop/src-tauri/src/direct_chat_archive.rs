@@ -2,8 +2,14 @@
 //! commands accepts an execution grant, provider input, or arbitrary blob hash.
 use crate::DesktopState;
 use codeswitch_orchestrator::{
-    chat_evidence::ChatEvidencePage, chat_evidence_backfill::ChatBackfillProgress,
-    execution::CoreSession, service::CoordinatorService,
+    chat_evidence::ChatEvidencePage,
+    chat_evidence_backfill::ChatBackfillProgress,
+    chat_evidence_query::{
+        ChatEvidenceEventRequest, ChatEvidenceReadResult, ChatEvidenceSearchRequest,
+        ChatEvidenceSearchResult,
+    },
+    execution::CoreSession,
+    service::CoordinatorService,
 };
 use serde::Deserialize;
 use serde_json::Value;
@@ -173,4 +179,54 @@ pub async fn advance_direct_chat_archive_backfill(
     .map_err(|_| {
         "The recovery reply was interrupted. Read saved progress before continuing.".to_string()
     })?
+}
+
+/// Scoped ranked discovery. Candidate metadata never grants execution or access
+/// to a blob outside the exact original event path.
+#[tauri::command]
+pub async fn search_chat_evidence(
+    state: State<'_, DesktopState>,
+    request: ChatEvidenceSearchRequest,
+) -> Result<ChatEvidenceSearchResult> {
+    let runtime = state.startup.runtime()?;
+    let (service, session) = {
+        let runtime = runtime
+            .lock()
+            .map_err(|_| "The conversation archive is unavailable.")?;
+        (
+            Arc::clone(&runtime.service),
+            Arc::clone(&runtime.execution_session),
+        )
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        service
+            .search_chat_evidence(&session, &request)
+            .map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|_| "History search was interrupted. Retry within the same project.".to_string())?
+}
+
+#[tauri::command]
+pub async fn read_chat_evidence_event(
+    state: State<'_, DesktopState>,
+    request: ChatEvidenceEventRequest,
+) -> Result<ChatEvidenceReadResult> {
+    let runtime = state.startup.runtime()?;
+    let (service, session) = {
+        let runtime = runtime
+            .lock()
+            .map_err(|_| "The conversation archive is unavailable.")?;
+        (
+            Arc::clone(&runtime.service),
+            Arc::clone(&runtime.execution_session),
+        )
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        service
+            .read_chat_evidence_event(&session, &request)
+            .map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|_| "The original history event could not be read.".to_string())?
 }

@@ -273,6 +273,33 @@ impl Store {
         Ok(Some((revision, attribution.ownership)))
     }
 
+    /// Authenticate one immutable event's actual bytes and original owner.
+    /// Candidate index ownership alone is insufficient for an evidence read.
+    pub fn event_ownership(&self, sequence: u64) -> Result<Option<InventoryOwnership>> {
+        if sequence == 0 || sequence > i64::MAX as u64 {
+            return Err(Error::InvalidInput);
+        }
+        let id = sequence.to_string();
+        let mut c = self.lock()?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let mut budget = ReadBudget::new();
+        let Some(hash) = record_hash(&tx, InventoryRecordKind::Event, &id, &mut budget)? else {
+            return Ok(None);
+        };
+        let saved = tx.query_row("SELECT content_hash, ownership_json, origin_command_id FROM data_inventory_records WHERE record_kind='event' AND record_id=?1", [&id], |row| Ok((bounded_text(row, 0, 64)?, bounded_text(row, 1, 4096)?, bounded_text(row, 2, 256)?))).optional()?.ok_or(Error::IntegrityFailed)?;
+        if saved.0 != hash {
+            return Err(Error::IntegrityFailed);
+        }
+        let attribution =
+            authenticated_attribution(&tx, InventoryRecordKind::Event, &id, &saved.2, &mut budget)?;
+        if serde_json::from_str::<InventoryOwnership>(&saved.1)? != attribution.ownership {
+            return Err(Error::IntegrityFailed);
+        }
+        budget.check()?;
+        tx.commit()?;
+        Ok(Some(attribution.ownership))
+    }
+
     /// All SQL rows are scanned, so unmapped data from a namespace with unknown
     /// project ownership is visible and blocks coverage. No content is returned.
     /// Fails rather than truncating at 4096 records / 32MiB / five seconds.
