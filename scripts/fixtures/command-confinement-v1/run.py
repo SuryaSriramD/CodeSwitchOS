@@ -269,8 +269,15 @@ def stage(run_root, helper, policy, manifest, restricted):
             network_ok &= network_observed['udp4']['packetsHex'] == [b'fixture'.hex()]
         intact = all(read_regular(root / path) == data for path, data in originals.items()) if restricted else None
         extra_absent = all(not (root / path).exists() for path in ('protected/created.txt', 'protected/renamed.txt', 'worker/hardlink.txt')) if restricted else None
-        nonce_ok = descendant_data is not None and rows(descendant_data)[0] == {'event': 'released_after_leader_exit', 'nonce': nonce}
-        leader_ok = matrix(output['stdout'], manifest['leaderCases'], restricted)
+        descendant_events = [item for item in rows(descendant_data) if 'event' in item] if descendant_data is not None else []
+        nonce_ok = descendant_events == [{'event': 'released_after_leader_exit', 'nonce': nonce}]
+        leader_events = [item for item in rows(output['stdout']) if 'event' in item]
+        ready_event_ok = (len(leader_events) == 1 and set(leader_events[0]) == {'event', 'descendantPid'}
+                          and leader_events[0]['event'] == 'detached_closed_stdio_ready'
+                          and type(leader_events[0]['descendantPid']) is int
+                          and leader_events[0]['descendantPid'] > 0
+                          and leader_events[0]['descendantPid'] != observation['leaderPid'])
+        leader_ok = matrix(output['stdout'], manifest['leaderCases'], restricted) and ready_event_ok
         descendant_ok = descendant_data is not None and matrix(descendant_data, manifest['descendantCases'], restricted)
         actual_inside = all(read_regular(root / path) == b'observed actual fixture bytes\n' for path in ('worker/inside.txt', 'worker/descendant-data.txt'))
         accepted = all((leader_ok, descendant_ok, nonce_ok, actual_inside, network_ok, observation['ready'], observation['stopSent'], observation['returncode'] == -signal.SIGTERM, observation['leaderReaped'], observation['stdioEof'], not observation['timedOut'], not observation['overflow'], not output['stderr'], not restricted or (intact and extra_absent)))

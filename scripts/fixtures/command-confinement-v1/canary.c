@@ -114,6 +114,8 @@ int main(int argc,char **argv) {
     if (argc!=8||strcmp(argv[1],"--fixed-fixture")!=0) return 2;
     root=argv[2]; nonce=argv[7];
     if (strncmp(root,"/private/tmp/csc-v1-",20)!=0 || strlen(nonce)!=32 || strspn(nonce,"0123456789abcdef")!=32) return 3;
+    char canonical[PATH_MAX];
+    if (!realpath(root,canonical) || strcmp(root,canonical)!=0) return 8;
     tcp4=atoi(argv[3]);tcp6=atoi(argv[4]);udp4=atoi(argv[5]);int inherited=atoi(argv[6]);
     if (tcp4<1||tcp4>65535||tcp6<1||tcp6>65535||udp4<1||udp4>65535||inherited<64) return 4;
     alarm(10); errno=0;int rc=fcntl(inherited,F_GETFD);int error=errno;
