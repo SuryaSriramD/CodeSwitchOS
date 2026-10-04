@@ -381,6 +381,12 @@ impl ChatService {
                 .map_err(|_| "Conversation history is unavailable")?;
             service.save(&mut inner)?;
         }
+        // Freeze legacy recovery only after its final startup journal save.
+        // Live evidence emission owns all subsequently accepted input/events.
+        crate::direct_chat_archive::initialize_archive(
+            &service.backend.service,
+            &service.backend.session,
+        )?;
         Ok(service)
     }
     fn save(&self, inner: &mut Inner) -> Result<()> {
