@@ -247,6 +247,7 @@ impl CoordinatorService {
             .map_err(persist)?
         {
             let mut batch = decode_batch(
+                &self.store,
                 original,
                 request.identity.project_id,
                 request.identity.conversation_id,
@@ -422,7 +423,8 @@ impl CoordinatorService {
             .load_command_evidence(&head_key(conversation_id), &command_key(command_id))
             .map_err(persist)?
             .map(|original| {
-                decode_batch(original, project_id, conversation_id).map(|batch| batch.receipt)
+                decode_batch(&self.store, original, project_id, conversation_id)
+                    .map(|batch| batch.receipt)
             })
             .transpose()
     }
@@ -472,7 +474,7 @@ impl CoordinatorService {
             .load_command_evidence(&head_key(conversation_id), &command_key(command_id))
             .map_err(persist)?
             .ok_or_else(|| invalid("Original conversation evidence is unavailable."))?;
-        let batch = decode_batch(original, project_id, conversation_id)?;
+        let batch = decode_batch(&self.store, original, project_id, conversation_id)?;
         let event = batch
             .events
             .iter()
@@ -528,7 +530,7 @@ impl CoordinatorService {
                 .load_command_evidence(&key, &entry.command_id)
                 .map_err(persist)?
                 .ok_or_else(|| invalid("Original conversation evidence is unavailable."))?;
-            let batch = decode_batch(original, project_id, conversation_id)?;
+            let batch = decode_batch(&self.store, original, project_id, conversation_id)?;
             if batch.receipt.revision != entry.revision
                 || command_key(batch.receipt.command_id) != entry.command_id
             {
@@ -548,6 +550,7 @@ impl CoordinatorService {
 }
 
 pub(crate) fn decode_batch(
+    store: &codeswitch_storage::Store,
     original: codeswitch_storage::CommandEvidence,
     project: Uuid,
     conversation: Uuid,
@@ -574,6 +577,18 @@ pub(crate) fn decode_batch(
             || event.conversation_sequence != receipt.first_conversation_sequence + offset as u64
         {
             return Err(invalid("Conversation evidence identity is inconsistent."));
+        }
+        // Persisted shape/UUIDs are not ownership authority. Authenticate actual
+        // immutable row bytes and their original attribution before any page,
+        // raw read, duplicate acknowledgment, or recovery can expose this batch.
+        if store.event_ownership(row.sequence).map_err(persist)?
+            != Some(codeswitch_storage::InventoryOwnership::project(
+                project.to_string(),
+            ))
+        {
+            return Err(invalid(
+                "Conversation evidence event ownership is inconsistent.",
+            ));
         }
         events.push(event);
     }

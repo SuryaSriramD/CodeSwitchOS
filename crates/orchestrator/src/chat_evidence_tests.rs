@@ -334,3 +334,142 @@ fn deletion_fence_blocks_new_writes_duplicate_acknowledgments_and_saved_reads() 
         1
     );
 }
+
+#[test]
+fn foreign_original_event_attribution_blocks_every_content_and_receipt_path() {
+    let f = Fixture::new();
+    let request = f.request();
+    let blob = f
+        .blobs
+        .put(br#"{"observed":"foreign-owned raw evidence"}"#)
+        .unwrap();
+    let receipt = ChatEvidenceReceipt {
+        project_id: f.project,
+        conversation_id: request.identity.conversation_id,
+        command_id: request.command_id,
+        revision: 1,
+        first_conversation_sequence: 1,
+        last_conversation_sequence: 1,
+        request_digest: digest(&request).unwrap(),
+        duplicate: false,
+    };
+    let event = ChatEvidenceEvent {
+        format: FORMAT,
+        command_id: request.command_id,
+        event_id: request.observations[0].event_id,
+        conversation_sequence: 1,
+        identity: request.identity.clone(),
+        source_event_id: None,
+        core_instance: f.session.instance(),
+        core_generation: f.session.generation(),
+        recorded_at: "2026-10-04T00:00:00Z".into(),
+        data: request.observations[0].data.clone(),
+        normalized_redacted: false,
+        raw: RawChatEvidence::Captured {
+            blob: blob.clone(),
+            redacted: false,
+            redaction_version: 1,
+        },
+    };
+    // The generic storage primitive treats native domain payloads as opaque.
+    // A shape-correct row deliberately names P while its original event proof
+    // authenticates Q. No public read may infer P's authority from those UUIDs.
+    let mut inventory = CommitInventory::project(&f.project.to_string(), 1);
+    inventory.events[0] =
+        codeswitch_storage::InventoryAttribution::project(Uuid::new_v4().to_string());
+    inventory.events[0].resources = vec![InventoryResource::blob(&blob)];
+    inventory.command.resources = vec![InventoryResource::blob(&blob)];
+    let saved = f
+        .service
+        .store
+        .commit_with_inventory(
+            &head_key(request.identity.conversation_id),
+            0,
+            &command_key(request.command_id),
+            &serde_json::json!(Head {
+                format: FORMAT,
+                receipt
+            }),
+            &[NewEvent::new(
+                f.project.to_string(),
+                EVENT_KIND,
+                serde_json::json!(event),
+            )],
+            &[],
+            &[],
+            &inventory,
+        )
+        .unwrap();
+    assert_ne!(
+        f.service
+            .store
+            .event_ownership(saved.first_sequence.unwrap())
+            .unwrap(),
+        Some(codeswitch_storage::InventoryOwnership::project(
+            f.project.to_string()
+        ))
+    );
+    assert!(f
+        .service
+        .read_chat_evidence(
+            &f.session,
+            f.project,
+            request.identity.conversation_id,
+            None,
+            None,
+            1
+        )
+        .is_err());
+    assert!(f
+        .service
+        .read_chat_raw_evidence(
+            &f.session,
+            &f.blobs,
+            f.project,
+            request.identity.conversation_id,
+            request.command_id,
+            request.observations[0].event_id
+        )
+        .is_err());
+    assert!(f
+        .service
+        .chat_evidence_receipt(
+            &f.session,
+            f.project,
+            request.identity.conversation_id,
+            request.command_id
+        )
+        .is_err());
+    assert!(f
+        .service
+        .append_chat_evidence(&f.session, &f.blobs, &request)
+        .is_err());
+    assert!(f
+        .service
+        .read_chat_evidence_event(
+            &f.session,
+            &crate::chat_evidence_query::ChatEvidenceEventRequest {
+                project_id: f.project,
+                conversation_id: request.identity.conversation_id,
+                command_id: request.command_id,
+                event_id: request.observations[0].event_id,
+            }
+        )
+        .is_err());
+    assert!(f
+        .service
+        .search_chat_evidence(
+            &f.session,
+            &crate::chat_evidence_query::ChatEvidenceSearchRequest {
+                project_id: f.project,
+                query: "original".into(),
+                conversation_id: None,
+                provider: None,
+                kind: None,
+                limit: 20,
+            }
+        )
+        .unwrap()
+        .matches
+        .is_empty());
+}
