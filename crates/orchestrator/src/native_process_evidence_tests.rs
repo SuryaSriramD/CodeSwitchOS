@@ -549,3 +549,162 @@ fn launch_issued_can_record_native_proof_that_spawn_was_not_attempted() {
         .append_native_launcher_observation(&f.session, &input)
         .is_err());
 }
+
+fn named(f: &Fixture) -> PrepareNativeProcess {
+    let mut r = f.request.clone();
+    r.kind = NativeProcessKind::NamedTask;
+    r.native_service_session_id = Some(Uuid::new_v4());
+    r.definition = Some(NativeTaskDefinition {
+        task_id: "package:test".into(),
+        version: "a".repeat(64),
+    });
+    r
+}
+#[test]
+fn named_task_native_owner_and_host_source_are_exact_and_duplicates_keep_original_receipts() {
+    let f = Fixture::new();
+    let request = named(&f);
+    let p = f
+        .service
+        .prepare_native_process(&f.session, &request)
+        .unwrap();
+    let issued = f.append(&p.receipt, NativeProcessData::LaunchIssued);
+    let input = f.input(
+        &issued,
+        NativeProcessData::LeaderExited {
+            started_at_ms: 10,
+            ended_at_ms: 20,
+            duration_ms: 10,
+            exit_code: Some(3),
+            signal: None,
+        },
+    );
+    assert!(f
+        .service
+        .append_native_waitid_observation(&f.session, &input)
+        .is_err());
+    assert!(f
+        .service
+        .append_packaged_task_observation(&f.session, Uuid::new_v4(), &request.binding, &input)
+        .is_err());
+    let mut foreign = request.binding.clone();
+    foreign.root_generation = "foreign".into();
+    assert!(f
+        .service
+        .append_packaged_task_observation(
+            &f.session,
+            request.native_service_session_id.unwrap(),
+            &foreign,
+            &input
+        )
+        .is_err());
+    let receipt = f
+        .service
+        .append_packaged_task_observation(
+            &f.session,
+            request.native_service_session_id.unwrap(),
+            &request.binding,
+            &input,
+        )
+        .unwrap();
+    assert!(
+        f.service
+            .append_packaged_task_observation(
+                &f.session,
+                request.native_service_session_id.unwrap(),
+                &request.binding,
+                &input
+            )
+            .unwrap()
+            .duplicate
+    );
+    assert_eq!(
+        f.history(&receipt).observations.last().unwrap().source,
+        NativeProcessSource::PackagedTaskHost
+    );
+    let mut next = request.clone();
+    next.request_id = Uuid::new_v4();
+    assert!(f.service.prepare_native_process(&f.session, &next).is_ok());
+}
+#[test]
+fn named_task_pending_fence_survives_reopen_and_unknown_never_releases_it() {
+    let f = Fixture::new();
+    let request = named(&f);
+    let p = f
+        .service
+        .prepare_native_process(&f.session, &request)
+        .unwrap();
+    let issued = f.append(&p.receipt, NativeProcessData::LaunchIssued);
+    let mut next = request.clone();
+    next.request_id = Uuid::new_v4();
+    next.native_service_session_id = Some(Uuid::new_v4());
+    assert!(f.service.prepare_native_process(&f.session, &next).is_err());
+    f.append(
+        &issued,
+        NativeProcessData::ObservationUnknown {
+            detail: "Original host control stream closed".into(),
+        },
+    );
+    assert!(f.service.prepare_native_process(&f.session, &next).is_err());
+    let Fixture { dir, service, .. } = f;
+    drop(service);
+    let service =
+        CoordinatorService::new(Store::open(dir.path().join("store.db"), &[65; 32]).unwrap());
+    let session = service.begin_execution_lifecycle().unwrap();
+    assert!(service.prepare_native_process(&session, &next).is_err());
+    let owner = service
+        .store
+        .projection_revision_with_ownership(&task_blocker_key(&request.binding).unwrap())
+        .unwrap()
+        .unwrap()
+        .1;
+    assert_eq!(
+        owner,
+        InventoryOwnership::project(request.project_id.to_string())
+    );
+}
+#[test]
+fn failed_task_evidence_storage_is_not_acknowledged_or_allowed_to_clear_pending_fence() {
+    let f = Fixture::new();
+    let request = named(&f);
+    let p = f
+        .service
+        .prepare_native_process(&f.session, &request)
+        .unwrap();
+    let issued = f.append(&p.receipt, NativeProcessData::LaunchIssued);
+    let key = task_blocker_key(&request.binding).unwrap();
+    let existing = f.service.store.load_projection(&key).unwrap().unwrap();
+    f.service
+        .store
+        .commit(
+            &key,
+            existing.revision,
+            "unattributed-task-fence",
+            &existing.value,
+            &[],
+        )
+        .unwrap();
+    let input = f.input(
+        &issued,
+        NativeProcessData::LeaderExited {
+            started_at_ms: 10,
+            ended_at_ms: 20,
+            duration_ms: 10,
+            exit_code: Some(0),
+            signal: None,
+        },
+    );
+    assert!(f
+        .service
+        .append_packaged_task_observation(
+            &f.session,
+            request.native_service_session_id.unwrap(),
+            &request.binding,
+            &input
+        )
+        .is_err());
+    assert_eq!(f.history(&issued).receipt.revision, 2);
+    let mut next = request;
+    next.request_id = Uuid::new_v4();
+    assert!(f.service.prepare_native_process(&f.session, &next).is_err());
+}

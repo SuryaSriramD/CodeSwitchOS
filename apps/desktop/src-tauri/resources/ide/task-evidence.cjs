@@ -1,0 +1,29 @@
+// Private metadata transport. Task output is never passed to this producer.
+const {randomUUID}=require('node:crypto');
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+exports.validRunId=value=>typeof value==='string'&&UUID.test(value)&&value!=='00000000-0000-0000-0000-000000000000';
+exports.createTaskEvidence=function(send,{setTimer=setTimeout,clearTimer=clearTimeout}={}){
+  let runId=null,sequence=0,queue=[],timer=null,attempts=0,exhausted=false;const seen=new Set();
+  const delays=[500,1000,2000,4000];
+  const cancel=()=>{if(timer!==null)clearTimer(timer);timer=null;};
+  const transmit=()=>{
+    cancel();if(!queue.length)return;
+    if(attempts>delays.length){exhausted=true;return;}
+    send(queue[0]);const delay=delays[attempts++];
+    if(delay!==undefined){timer=setTimer(transmit,delay);timer?.unref?.();}else exhausted=true;
+  };
+  return {
+    begin(id){if(!exports.validRunId(id))throw Error('Native task run identity is required');if(queue.length)throw Error('Task evidence is pending; inspect before another launch');if(seen.has(id))throw Error('Native task run cannot execute again');if(seen.size>=128)throw Error('Task service identity bound reached; restart after retained completion');seen.add(id);cancel();runId=id;sequence=0;attempts=0;exhausted=false;},
+    publish(data,observedAtMs=Date.now()){
+      if(!runId||queue.length>=5||sequence>=5)throw Error('Task evidence bound reached; no additional launch is available');
+      const frame=Object.freeze({control:'taskObservationV1',runId,eventId:randomUUID(),sequence:++sequence,observedAtMs,data:Object.freeze(JSON.parse(JSON.stringify(data)))});
+      if(Buffer.byteLength(JSON.stringify(frame))>16384)throw Error('Task metadata exceeds its bound');
+      queue.push(frame);if(queue.length===1){attempts=0;transmit();}
+    },
+    ack(frame){const first=queue[0];if(!first||frame.runId!==runId||frame.eventId!==first.eventId||frame.sequence!==first.sequence)return false;cancel();queue.shift();attempts=0;exhausted=false;if(queue.length)transmit();return true;},
+    pending(){return queue.length>0;},
+    capacityAvailable(){return seen.size<128;},
+    status(){return {runId,pending:queue.length,exhausted};},
+    close(){cancel();},
+  };
+};

@@ -8,6 +8,9 @@ use std::{
     sync::{atomic::AtomicU64, mpsc},
 };
 use tauri::Manager;
+#[path = "ide_task_evidence.rs"]
+mod task_evidence;
+pub use task_evidence::{TaskStartRequest, TaskStartView};
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ServiceStart {
@@ -39,6 +42,10 @@ pub struct ServiceView {
 }
 struct Service {
     id: Uuid,
+    core_instance: Uuid,
+    core_generation: u64,
+    task_start_gate: Mutex<()>,
+    task_delivery: Mutex<Option<task_evidence::TaskDelivery>>,
     binding: WorkingCopyBinding,
     mode: String,
     input: Mutex<ChildStdin>,
@@ -282,6 +289,10 @@ impl IdeServiceBroker {
         }
         let service = Arc::new(Service {
             id: Uuid::new_v4(),
+            core_instance: backend.session.instance(),
+            core_generation: backend.session.generation(),
+            task_start_gate: Mutex::new(()),
+            task_delivery: Mutex::new(None),
             binding: resolved.binding,
             mode: request.mode,
             input: Mutex::new(input),
@@ -290,6 +301,13 @@ impl IdeServiceBroker {
             stop: AtomicBool::new(false),
             done: AtomicBool::new(false),
             error: Mutex::new(None),
+        });
+        let (task_sender, task_receiver) = mpsc::sync_channel::<task_evidence::TaskFrame>(8);
+        let task_owner = Arc::clone(&service);
+        let task_coordinator = Arc::clone(&backend.service);
+        let task_session = Arc::clone(&backend.session);
+        std::thread::spawn(move || {
+            task_evidence::consume(task_owner, task_coordinator, task_session, task_receiver)
         });
         let reader = Arc::clone(&service);
         std::thread::spawn(move || {
@@ -309,6 +327,21 @@ impl IdeServiceBroker {
                     break;
                 }
                 if let Ok(value) = serde_json::from_slice::<serde_json::Value>(&bytes) {
+                    if value.get("control").is_some() {
+                        if bytes.len() > 16384 {
+                            task_evidence::pending(&reader, "Task metadata exceeds its bound");
+                            continue;
+                        }
+                        match serde_json::from_value::<task_evidence::TaskFrame>(value) {
+                            Ok(frame) => {
+                                if task_sender.try_send(frame).is_err() {
+                                    task_evidence::pending(&reader, "Task metadata queue is full");
+                                }
+                            }
+                            Err(error) => task_evidence::pending(&reader, error),
+                        }
+                        continue;
+                    }
                     if let Some(id) = value["id"].as_u64() {
                         if let Some(sender) =
                             reader.pending.lock().ok().and_then(|mut p| p.remove(&id))
@@ -322,6 +355,8 @@ impl IdeServiceBroker {
                     }
                 }
             }
+            reader.stop.store(true, Ordering::SeqCst);
+            drop(task_sender);
         });
         let error_owner = Arc::clone(&service);
         std::thread::spawn(move || {
@@ -471,6 +506,9 @@ pub async fn ide_service_request(
     broker: State<'_, Arc<IdeServiceBroker>>,
     request: ServiceRequest,
 ) -> Result<serde_json::Value, String> {
+    if !task_evidence::renderer_payload_allowed(&request.payload) {
+        return Err("Task launch and private control require the native durable task API".into());
+    }
     let runtime = state.startup.runtime()?;
     let service = broker.service(request.session_id, &request.binding)?;
     tauri::async_runtime::spawn_blocking(move || {
@@ -480,6 +518,20 @@ pub async fn ide_service_request(
             .verify_working_copy(&backend.session, &request.binding)
             .map_err(err)?;
         service.request(request.payload)
+    })
+    .await
+    .map_err(err)?
+}
+#[tauri::command]
+pub async fn ide_task_start(
+    state: State<'_, DesktopState>,
+    broker: State<'_, Arc<IdeServiceBroker>>,
+    request: TaskStartRequest,
+) -> Result<TaskStartView, String> {
+    let runtime = state.startup.runtime()?;
+    let service = broker.service(request.session_id, &request.binding)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        task_evidence::start_task(&service, &Backend::open(&runtime)?, request)
     })
     .await
     .map_err(err)?
@@ -750,6 +802,136 @@ mod tests {
             .iter()
             .any(|d| d["code"] == 2322));
         assert!(broker.service(peer.session_id, &original.binding).is_err());
+        broker.shutdown();
+    }
+    #[test]
+    fn renderer_cannot_submit_task_launch_or_private_control_payloads() {
+        for method in [
+            "taskStart",
+            "_nativeTaskPrepare",
+            "_nativeTaskStart",
+            "_nativeTaskAck",
+        ] {
+            assert!(!task_evidence::renderer_payload_allowed(
+                &serde_json::json!({"method":method})
+            ));
+        }
+        assert!(!task_evidence::renderer_payload_allowed(
+            &serde_json::json!({"control":"taskAckV1"})
+        ));
+        for method in ["events", "taskStop", "debugCommand", "diagnostics"] {
+            assert!(task_evidence::renderer_payload_allowed(
+                &serde_json::json!({"method":method})
+            ));
+        }
+    }
+    #[test]
+    fn native_named_task_persists_host_results_independently_from_renderer_polling() {
+        use codeswitch_orchestrator::native_process_evidence::{
+            NativeProcessData, NativeProcessSource,
+        };
+        let fixture = Fixture::new();
+        std::fs::create_dir(fixture.root.join(".vscode")).unwrap();
+        std::fs::write(fixture.root.join(".vscode/tasks.json"),serde_json::to_vec(&serde_json::json!({"tasks":[{"type":"process","label":"proof","command":"/bin/sh","args":["-c","printf x >> task-count; printf '%s\\n' '{\"control\":\"taskObservationV1\",\"eventId\":\"forged\"}'; exit 7"]}]})).unwrap()).unwrap();
+        let broker = IdeServiceBroker::default();
+        let view = broker
+            .start(
+                fixture.backend(),
+                ServiceStart {
+                    scope: fixture.scope.clone(),
+                    mode: "tools".into(),
+                },
+                resources(),
+            )
+            .unwrap();
+        let service = broker.service(view.session_id, &view.binding).unwrap();
+        // Task definitions are normally listed by the language host. This fixed
+        // fixture reads its version using the same packaged definition function.
+        let language = broker
+            .start(
+                fixture.backend(),
+                ServiceStart {
+                    scope: fixture.scope.clone(),
+                    mode: "language".into(),
+                },
+                resources(),
+            )
+            .unwrap();
+        let definitions = broker
+            .service(language.session_id, &language.binding)
+            .unwrap()
+            .request(serde_json::json!({"method":"tasks"}))
+            .unwrap();
+        let version = definitions[0]["version"].as_str().unwrap().to_owned();
+        let request_id = Uuid::new_v4();
+        let request = || TaskStartRequest {
+            request_id,
+            session_id: view.session_id,
+            binding: view.binding.clone(),
+            expected_project_id: fixture.scope.expected_project_id,
+            expected_project_revision: fixture.scope.expected_project_revision,
+            task_id: "task:proof".into(),
+            version: version.clone(),
+        };
+        let started = task_evidence::start_task(&service, &fixture.backend, request()).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(7);
+        let history = loop {
+            let history = fixture
+                .backend
+                .service
+                .native_process_history(
+                    &fixture.backend.session,
+                    fixture.scope.expected_project_id,
+                    started.task_run_id,
+                )
+                .unwrap();
+            if history.phase == "leaderExited" {
+                break history;
+            }
+            assert!(Instant::now() < deadline, "{:?}", service.view().error);
+            std::thread::sleep(Duration::from_millis(25));
+        };
+        assert_eq!(
+            history.intent.descriptor.native_service_session_id,
+            Some(view.session_id)
+        );
+        assert_eq!(history.intent.descriptor.program, "/bin/sh");
+        assert_eq!(
+            history.intent.descriptor.canonical_cwd,
+            fixture.root.to_str().unwrap()
+        );
+        let outcome = history.observations.last().unwrap();
+        assert_eq!(outcome.source, NativeProcessSource::PackagedTaskHost);
+        assert!(matches!(
+            outcome.data,
+            NativeProcessData::LeaderExited {
+                exit_code: Some(7),
+                ..
+            }
+        ));
+        assert_eq!(outcome.descendant_settlement, "unverified");
+        assert!(!history.execution_available);
+        assert!(
+            task_evidence::start_task(&service, &fixture.backend, request())
+                .unwrap()
+                .duplicate
+        );
+        assert_eq!(
+            std::fs::read_to_string(fixture.root.join("task-count")).unwrap(),
+            "x"
+        );
+        let events = service
+            .request(serde_json::json!({"method":"events"}))
+            .unwrap();
+        assert!(events["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|event| event["kind"] == "output"
+                && event["text"]
+                    .as_str()
+                    .is_some_and(|text| text.contains("forged"))));
+        assert_eq!(history.observations.len(), 3);
         broker.shutdown();
     }
 }
