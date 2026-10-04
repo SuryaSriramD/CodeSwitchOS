@@ -1,0 +1,20 @@
+; New credential-free command fixture. Unsupported SBPL; no production grant.
+(version 1)
+(deny default)
+(deny network*)
+(allow process-fork)
+(allow process-exec (literal (param "HELPER")))
+(allow file-read* (literal (param "HELPER")))
+(allow file-map-executable (literal (param "HELPER")))
+(allow file-read* (subpath "/System/Library") (subpath "/usr/lib"))
+(allow file-map-executable (subpath "/System/Library") (subpath "/usr/lib"))
+; Historical V2 measured this loader prerequisite. No descendant data grant.
+(allow file-read-data (literal "/"))
+(allow file-read-metadata (literal "/") (literal "/private")
+    (literal "/private/tmp") (subpath (param "RUN_ROOT")))
+; All writable data is fresh synthetic private state. No shared/cache/git grants.
+(allow file-read* (subpath (param "WORK")))
+(allow file-write* (subpath (param "WORK")))
+(deny file-read* (subpath (param "GIT")))
+(deny file-write* (subpath (param "GIT")))
+; No mach-lookup/register, AppleEvents, extension, signal, process*, or IPC grant.
