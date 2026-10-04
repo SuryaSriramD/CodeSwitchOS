@@ -9,6 +9,24 @@ pub struct ProjectionKeyPage {
 }
 
 impl Store {
+    /// Read an exact head revision without decoding its payload. Maintenance
+    /// can bind erasure to this revision without rehydrating deleted content.
+    pub fn projection_revision(&self, key: &str) -> Result<Option<u64>> {
+        validate_id(key)?;
+        let c = self.lock()?;
+        let revision: Option<u64> = c
+            .query_row(
+                "SELECT revision FROM projections WHERE projection_key=?1",
+                [key],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if revision.is_some_and(|revision| revision == 0 || revision > i64::MAX as u64) {
+            return Err(Error::IntegrityFailed);
+        }
+        Ok(revision)
+    }
+
     /// Read at most 128 keys in an indexed, literal ASCII-prefix range. The first
     /// page captures a high key in the same read transaction; pass it unchanged
     /// on subsequent pages. Records inserted behind a cursor require a new scan.

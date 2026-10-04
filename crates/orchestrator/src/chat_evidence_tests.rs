@@ -65,6 +65,7 @@ impl Fixture {
                 data: ChatEvidenceData::UserMessage {
                     text: "Keep the original evidence".into(),
                 },
+                normalized_pre_redacted: false,
                 raw: RawChatEvidenceInput::Unavailable {
                     reason: "No provider protocol event exists for user input".into(),
                 },
@@ -141,6 +142,7 @@ fn redacted_raw_is_authenticated_project_scoped_and_inventory_reachable() {
         exit_code: None,
     };
     request.observations[0].raw = RawChatEvidenceInput::Captured {
+        pre_redacted: false,
         value: serde_json::json!({"authorization":"Bearer abcdef1234567890", "event":"command", "exit_code":null}),
     };
     f.service
