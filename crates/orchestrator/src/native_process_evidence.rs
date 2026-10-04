@@ -714,6 +714,7 @@ fn transition(head: &RunHead, next: &NativeProcessData) -> Result<()> {
         (
             Some(LaunchIssued),
             SpawnObserved { .. }
+            | LaunchNotStarted { .. }
             | SpawnFailed { .. }
             | LeaderExited { .. }
             | ObservationUnknown { .. },
