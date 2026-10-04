@@ -131,7 +131,7 @@ export class DevelopmentServices {
     if(this.currentDebug(owner))this.changed();return result;
   }
   private async inspectOwnedFrame(owner:DebugOwner,frame:DebugFrame){
-    if(!this.currentDebug(owner)||this.debug.phase!=='paused'||!this.frames.some(value=>value.id===frame.id))return;
+    if(!this.currentDebug(owner)||this.debug.phase!=='paused'||!this.frames.includes(frame))return;
     const state=owner.state,inspection=++state.inspection;
     state.selectedFrameId=frame.id;state.variables=[];state.evaluation='';state.evaluating=false;state.evaluationSequence++;this.changed();
     const current=()=>this.currentDebug(owner)&&state.inspection===inspection&&state.selectedFrameId===frame.id;

@@ -141,3 +141,17 @@ describe('debug request ownership',()=>{
   expect(development.debugPhase).toBe('stopped');expect(development.toolsActive).toBe(false);
  });
 });
+
+it('rejects a stale frame button after a target reuses the same numeric frame ID',async()=>{
+ const {api,development}=await debugFixture();await development.poll();const stale=development.frames[0];
+ const original=vi.mocked(api.serviceRequest!).getMockImplementation()!;
+ vi.mocked(api.serviceRequest!).mockImplementation(request=>{
+  const payload=debugPayload(request);
+  if(payload.method==='events')return Promise.resolve({sequence:2,reset:false,events:[{sequence:2,kind:'debug',event:'stopped',sessionId:'new-target',body:{threadId:9}}]});
+  if(payload.command==='stackTrace')return Promise.resolve({stackFrames:frames.map(frame=>({...frame}))});
+  return original(request);
+ });
+ await development.poll();const calls=vi.mocked(api.serviceRequest!).mock.calls.length;
+ await development.inspectFrame(stale);expect(api.serviceRequest).toHaveBeenCalledTimes(calls);
+ expect(development.debugSessionId).toBe('new-target');
+});
