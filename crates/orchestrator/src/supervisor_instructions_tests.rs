@@ -579,6 +579,9 @@ impl Fixture {
     pub(crate) fn action(&self, prepared: &Prepared) -> ExecutionAction {
         let state = ExecutionAuthority::new(&self.store).snapshot().unwrap();
         match prepared.subject {
+            AdmissionSubject::Conversation { .. } => {
+                unreachable!("legacy fixture never creates ordinary conversation authority")
+            }
             AdmissionSubject::Worker {
                 run_id, action_id, ..
             } => state.runs[&run_id].actions[&action_id].clone(),
@@ -627,6 +630,9 @@ impl Fixture {
         // Fabricated independent observation references are permitted only in this
         // integration fixture. They establish no real process qualification.
         match prepared.subject {
+            AdmissionSubject::Conversation { .. } => {
+                unreachable!("legacy fixture never creates ordinary conversation authority")
+            }
             AdmissionSubject::Worker {
                 run_id,
                 action_id,

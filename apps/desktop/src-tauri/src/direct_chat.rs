@@ -30,6 +30,8 @@ const MAX_EVENT_TEXT: usize = 8192;
 
 #[path = "direct_chat_auth.rs"]
 pub(crate) mod auth;
+#[path = "direct_chat_admission.rs"]
+mod inference_admission;
 #[path = "direct_chat_migration.rs"]
 mod migration;
 #[path = "direct_chat_models.rs"]
@@ -1163,6 +1165,13 @@ impl ChatService {
                 .service
                 .evaluation_run_context(&self.backend.session, run.run_id)
                 .map_err(|e| e.to_string())?;
+            let purpose = if frozen.is_some() {
+                codeswitch_orchestrator::admission::conversation::ConversationPurpose::Evaluation
+            } else if registered.parent_run_id.is_some() {
+                codeswitch_orchestrator::admission::conversation::ConversationPurpose::Helper
+            } else {
+                codeswitch_orchestrator::admission::conversation::ConversationPurpose::DirectedTurn
+            };
             let input = if let Some(context) = frozen {
                 if context != brief.text || native.is_some() || registered.parallel_enabled {
                     return Err(
@@ -1192,6 +1201,17 @@ impl ChatService {
                 self.record_effect(conversation_id, turn_id, run, brief.manifest_id, effect)
             };
             let execution_profile = self.continuation_execution_profile(conversation_id)?;
+            let mut admission = inference_admission::NativeAdmission::new(
+                &self.backend.service,
+                &self.backend.session,
+                writer,
+                run,
+                provider,
+                conversation_id,
+                purpose,
+                &input,
+                settings,
+            )?;
             let result = match provider {
                 ChatProvider::Codex => provider::run_codex_profile(
                     &self.tools,
@@ -1205,6 +1225,7 @@ impl ChatService {
                     |name, args| self.project_tool(writer.working_copy.project_id, run, name, args),
                     || self.next_context(writer.working_copy.project_id, run, turn_id),
                     execution_profile.clone(),
+                    &mut admission,
                 ),
                 ChatProvider::Claude => provider::run_claude_profile(
                     &self.tools,
@@ -1217,6 +1238,7 @@ impl ChatService {
                     || self.take_replies(conversation_id, turn_id),
                     |name, args| self.project_tool(writer.working_copy.project_id, run, name, args),
                     execution_profile,
+                    &mut admission,
                 ),
             }?;
             settled = result.settled && writer.verify().is_ok();
@@ -1250,7 +1272,12 @@ impl ChatService {
             self.backend
                 .service
                 .finish_direct_chat_writer(&self.backend.session, writer, settled);
-        if let Err(error) = activity.and(ownership) {
+        let finished = activity.and(ownership).and_then(|_| {
+            self.backend
+                .service
+                .reconcile_conversation_after_owner(&self.backend.session, writer.run_id)
+        });
+        if let Err(error) = finished {
             source_settlement.settled = false;
             source_settlement.scope = continuation::SettlementScope::Unknown;
             let _ = self.update(conversation_id, turn_id, |t| {
@@ -1279,6 +1306,16 @@ impl ChatService {
         effect: Effect,
     ) -> Result<()> {
         match effect {
+            Effect::InferenceAdmitted(record) => self.update(conversation_id, turn_id, |turn| {
+                event(
+                    turn,
+                    DemoEventKind::Status,
+                    &format!(
+                        "Native inference admission {} retained for this turn.",
+                        record.dispatch_id
+                    ),
+                );
+            }),
             Effect::Delivered(ack) => {
                 self.backend
                     .service

@@ -58,7 +58,10 @@ impl QualifiedConversationProfile {
         if evidence.id.is_nil()
             || evidence.qualification_receipt.is_nil()
             || evidence.credential_precedence_receipt.is_nil()
-            || evidence.provider_account.is_empty()
+            || !valid_digest(&evidence.provider_account)
+            || evidence.connection.id.is_nil()
+            || evidence.connection.generation == 0
+            || evidence.policy_revision == 0
             || evidence.purposes.is_empty()
             || evidence.expires_at_ms <= now_ms()
             || !valid_digest(&evidence.launch_digest)
@@ -95,6 +98,7 @@ pub struct ConversationSubmission {
     pub profile_id: Uuid,
     pub purpose: ConversationPurpose,
     pub conversation_id: Uuid,
+    pub lifecycle_generation: u64,
     pub context_digest: String,
     pub settings_digest: String,
     pub acknowledgment_id: Option<Uuid>,
@@ -236,6 +240,12 @@ impl CoordinatorService {
         request: &ConversationSubmission,
     ) -> Result<(Uuid, AdmissionSubject, WorkingCopyBinding)> {
         let project = self.project_activity_writer(session, owners.writer)?;
+        let fence = crate::project_lifecycle::active_project_fence(&self.store, project)?;
+        if fence.generation != request.lifecycle_generation {
+            return Err(denied(
+                "Project lifecycle changed after conversation preparation",
+            ));
+        }
         let run = self.inspect_project_run(session, owners.run)?;
         if run.phase != crate::project_activity::RunPhase::Running
             || run.project_id != project
@@ -302,6 +312,7 @@ impl CoordinatorService {
             });
         }
         let (project, subject, binding) = self.conversation_owner(session, owners, request)?;
+        let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;
         let profile = self.load_conversation_profile(session, request.profile_id)?;
         if profile.provider_account != account
             || !profile.purposes.contains(&request.purpose)
@@ -421,7 +432,7 @@ impl CoordinatorService {
         snapshot.revision += 1;
         snapshot.last_command_digest = digest.clone();
         snapshot.attempts.insert(record.dispatch_id, record.clone());
-        self.store.commit_guarded_with_dispatch(&gate, KEY, revision, &request.command_id, &serde_json::to_value(snapshot).map_err(persistence)?, &[NewEvent::new(project.to_string(),"conversationInferenceAdmitted",serde_json::json!({"dispatchId":record.dispatch_id,"runId":owners.run.run_id,"purpose":request.purpose,"profileId":profile.id}))], &[]).map_err(persistence)?;
+        self.store.commit_guarded_with_dispatch(&gate, KEY, revision, &request.command_id, &serde_json::to_value(snapshot).map_err(persistence)?, &[NewEvent::new(project.to_string(),"conversationInferenceAdmitted",serde_json::json!({"dispatchId":record.dispatch_id,"runId":owners.run.run_id,"purpose":request.purpose,"profileId":profile.id}))], &[lifecycle.projection_guard]).map_err(persistence)?;
         Ok(AdmissionReceipt {
             record,
             duplicate: false,
@@ -452,6 +463,7 @@ impl CoordinatorService {
         let gate = self.store.dispatch_guard().map_err(persistence)?;
         let admission = AdmissionService::new(&self.store);
         let (project, subject, binding) = self.conversation_owner(session, owners, request)?;
+        let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;
         let profile = self.load_conversation_profile(session, request.profile_id)?;
         let mut snapshot = admission.snapshot()?;
         let record = snapshot
@@ -519,7 +531,7 @@ impl CoordinatorService {
                         "conversationSubmissionClaimed",
                         serde_json::json!({"dispatchId":record.dispatch_id}),
                     )],
-                    &[],
+                    &[lifecycle.projection_guard],
                 )
                 .map_err(persistence)?;
         } else if record.state != AdmissionState::Claimed {
@@ -530,5 +542,140 @@ impl CoordinatorService {
             return Err(denied("Conversation authorization expired before write"));
         }
         write()
+    }
+}
+
+impl CoordinatorService {
+    /// Metadata/setup frames cannot infer. Recheck launch and account policy
+    /// beneath the same gate used by disconnect and policy changes.
+    pub fn with_conversation_preflight<T>(
+        &self,
+        session: &CoreSession,
+        owners: &ConversationOwners<'_>,
+        request: &ConversationSubmission,
+        action: impl FnOnce() -> Result<T>,
+    ) -> Result<T> {
+        let _gate = self.store.dispatch_guard().map_err(persistence)?;
+        let (project, _, _) = self.conversation_owner(session, owners, request)?;
+        let profile = self.load_conversation_profile(session, request.profile_id)?;
+        if !profile.purposes.contains(&request.purpose)
+            || profile.working_directory.canonical_path != owners.writer.root_path
+        {
+            return Err(denied("Conversation purpose or workspace is not qualified"));
+        }
+        let admission = AdmissionService::new(&self.store);
+        let snapshot = admission.snapshot()?;
+        let policy = eligible_policy(
+            &snapshot,
+            project,
+            profile.policy_revision,
+            profile.id,
+            request.purpose.mode(),
+        )?;
+        check_capacity(&snapshot, policy, &profile.connection)?;
+        if profile.charge_exposure == ChargeExposure::Metered
+            || (profile.charge_exposure == ChargeExposure::Unknown
+                && request.purpose.mode() == InferenceMode::Unattended)
+        {
+            return Err(denied(
+                "Unattended or metered conversation is not eligible for subscription admission",
+            ));
+        }
+        action()
+    }
+}
+
+#[cfg(test)]
+#[path = "conversation_admission_tests.rs"]
+mod tests;
+
+impl CoordinatorService {
+    /// Native settings path; revocation shares the transport dispatch gate.
+    /// Existing receipts and unknown reservations remain preserved.
+    pub fn revoke_conversation_profile(
+        &self,
+        session: &CoreSession,
+        command_id: &str,
+        profile_id: Uuid,
+    ) -> Result<()> {
+        validate_command(command_id)?;
+        let key = profile_key(profile_id);
+        let gate = self.store.dispatch_guard().map_err(persistence)?;
+        AdmissionService::new(&self.store).current_core(session)?;
+        if self
+            .store
+            .load_command_projection(&key, command_id)
+            .map_err(persistence)?
+            .is_some()
+        {
+            return Ok(());
+        }
+        let row = self
+            .store
+            .load_projection(&key)
+            .map_err(persistence)?
+            .ok_or_else(|| denied("Unknown conversation profile"))?;
+        let mut record: ProfileRecord = serde_json::from_value(row.value).map_err(persistence)?;
+        if record.evidence.id != profile_id {
+            return Err(denied("Conversation profile identity mismatch"));
+        }
+        record.revoked = true;
+        self.store
+            .commit_guarded_with_dispatch(
+                &gate,
+                &key,
+                row.revision,
+                command_id,
+                &serde_json::to_value(record).map_err(persistence)?,
+                &[],
+                &[],
+            )
+            .map_err(persistence)?;
+        Ok(())
+    }
+}
+
+impl CoordinatorService {
+    pub fn conversation_project_generation(
+        &self,
+        session: &CoreSession,
+        writer: &DirectChatWriter,
+    ) -> Result<u64> {
+        let _gate = self.store.dispatch_guard().map_err(persistence)?;
+        let project = self.project_activity_writer(session, writer)?;
+        Ok(crate::project_lifecycle::active_project_fence(&self.store, project)?.generation)
+    }
+}
+
+impl CoordinatorService {
+    /// Called only after the original ordinary writer has independently closed.
+    /// Reconciliation frees active capacity, not the total attempt charge/count,
+    /// and does not assert cost certainty, containment or permission to replay.
+    pub fn reconcile_conversation_after_owner(
+        &self,
+        session: &CoreSession,
+        dispatch_id: Uuid,
+    ) -> Result<()> {
+        let admission = AdmissionService::new(&self.store);
+        let snapshot = admission.snapshot()?;
+        let Some(record) = snapshot.attempts.get(&dispatch_id) else {
+            return Ok(());
+        };
+        if !matches!(record.subject, AdmissionSubject::Conversation { .. })
+            || record.core_instance != session.instance()
+            || record.core_generation != session.generation()
+        {
+            return Err(denied("Conversation reconciliation owner changed"));
+        }
+        if record.state == AdmissionState::Reconciled {
+            return Ok(());
+        }
+        admission.reconcile_reservation(
+            session,
+            &format!("conversation-reconcile-{dispatch_id}"),
+            snapshot.revision,
+            dispatch_id,
+        )?;
+        Ok(())
     }
 }

@@ -887,6 +887,7 @@ impl ChatService {
             .verify_working_copy(&self.backend.session, &record.binding)
             .map_err(|e| e.to_string())?;
         let profile = provider::ExecutionProfile::verification();
+        let mut admission = super::inference_admission::UnavailableAdmission;
         let outcome = match record.target_provider {
             ChatProvider::Codex => provider::run_codex_profile(
                 &self.tools,
@@ -900,6 +901,7 @@ impl ChatService {
                 &mut tool,
                 || Ok(None),
                 profile,
+                &mut admission,
             ),
             ChatProvider::Claude => provider::run_claude_profile(
                 &self.tools,
@@ -912,6 +914,7 @@ impl ChatService {
                 || Ok(vec![]),
                 &mut tool,
                 profile,
+                &mut admission,
             ),
         }?;
         if !outcome.completed || outcome.stopped {

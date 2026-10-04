@@ -224,6 +224,7 @@ impl PendingRequest {
     }
 }
 pub enum Effect {
+    InferenceAdmitted(codeswitch_orchestrator::admission::AdmittedAttempt),
     Settings {
         model: Option<String>,
         effort: Option<String>,
@@ -380,6 +381,7 @@ pub fn run_codex_with_settings(
         project_tool,
         next_context,
         ExecutionProfile::default(),
+        &mut super::inference_admission::FixtureAdmission,
     )
 }
 #[allow(clippy::too_many_arguments)]
@@ -395,6 +397,7 @@ pub(super) fn run_codex_profile(
     mut project_tool: impl FnMut(&str, &Value) -> Result<Value>,
     mut next_context: impl FnMut() -> Result<Option<ContextUpdate>>,
     profile: ExecutionProfile,
+    admission: &mut dyn super::inference_admission::TransportAdmission,
 ) -> Result<Outcome> {
     let program = tools.codex.clone().ok_or("Codex is unavailable")?;
     let mut args = [
@@ -415,6 +418,7 @@ pub(super) fn run_codex_profile(
     .to_vec();
     profile.codex_arguments(&mut args);
     let spec = profile.command_spec(tools, program, root, args)?;
+    admission.preflight(&spec)?;
     let mut runner = NativeRunner::spawn_duplex(&spec).map_err(|_| "Codex could not start")?;
     let mut queue = VecDeque::from([frame(
         json!({"id":1,"method":"initialize","params":{"clientInfo":{"name":"codeswitchos","version":"0.1.0"},"capabilities":{"experimentalApi":true}}}),
@@ -544,8 +548,18 @@ pub(super) fn run_codex_profile(
                 }
             }
             if let Some(next) = queue.front_mut() {
-                let end = (next.offset + 16 * 1024).min(next.bytes.len());
-                match runner.try_write_stdin(&next.bytes[next.offset..end]) {
+                let written = admission.write(
+                    &account,
+                    &next.bytes,
+                    next.offset,
+                    next.delivery,
+                    interrupt_at.is_some(),
+                    &mut |chunk| runner.try_write_stdin(chunk),
+                )?;
+                if let Some(record) = admission.take_admitted() {
+                    effect(Effect::InferenceAdmitted(record))?;
+                }
+                match written {
                     Ok(0) => return Err("Provider input closed before the request was sent".into()),
                     Ok(n) => {
                         next.offset += n;

@@ -276,6 +276,7 @@ pub fn run_claude_with_settings(
         replies,
         project_tool,
         ExecutionProfile::default(),
+        &mut super::super::inference_admission::FixtureAdmission,
     )
 }
 #[allow(clippy::too_many_arguments)]
@@ -290,6 +291,7 @@ pub(crate) fn run_claude_profile(
     mut replies: impl FnMut() -> Result<Vec<(String, RequestReply)>>,
     mut project_tool: impl FnMut(&str, &Value) -> Result<Value>,
     profile: ExecutionProfile,
+    admission: &mut dyn super::super::inference_admission::TransportAdmission,
 ) -> Result<Outcome> {
     let program = ChatProvider::Claude
         .program(tools)
@@ -357,8 +359,9 @@ pub(crate) fn run_claude_profile(
         args.extend(["--effort".into(), effort.into()]);
     }
     profile.claude_arguments(&mut args);
-    let mut runner = NativeRunner::spawn_duplex(&profile.command_spec(tools, program, root, args)?)
-        .map_err(|_| "Claude could not start")?;
+    let spec = profile.command_spec(tools, program, root, args)?;
+    admission.preflight(&spec)?;
+    let mut runner = NativeRunner::spawn_duplex(&spec).map_err(|_| "Claude could not start")?;
     let mut queue = VecDeque::from([frame(
         json!({"type":"control_request","request_id":init_id,"request":{"subtype":"initialize","hooks":null}}),
         false,
@@ -445,8 +448,18 @@ pub(crate) fn run_claude_profile(
                 }
             }
             if let Some(next) = queue.front_mut() {
-                let end = (next.offset + 16 * 1024).min(next.bytes.len());
-                match runner.try_write_stdin(&next.bytes[next.offset..end]) {
+                let written = admission.write(
+                    &account,
+                    &next.bytes,
+                    next.offset,
+                    next.delivery,
+                    interrupt_at.is_some(),
+                    &mut |chunk| runner.try_write_stdin(chunk),
+                )?;
+                if let Some(record) = admission.take_admitted() {
+                    effect(Effect::InferenceAdmitted(record))?;
+                }
+                match written {
                     Ok(0) => return Err("Claude input closed before delivery completed".into()),
                     Ok(count) => {
                         next.offset += count;
