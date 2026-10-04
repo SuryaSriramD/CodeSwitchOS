@@ -228,6 +228,51 @@ impl Store {
             |_| Ok(()),
         )
     }
+    /// Authenticate one projection's current owner and revision without decoding
+    /// its content. Unknown/stale mappings fail closed. This is metadata only,
+    /// not permission to erase data or a physical-resource cleanup certificate.
+    pub fn projection_revision_with_ownership(
+        &self,
+        key: &str,
+    ) -> Result<Option<(u64, InventoryOwnership)>> {
+        validate_id(key)?;
+        let mut c = self.lock()?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let revision: Option<u64> = tx
+            .query_row(
+                "SELECT revision FROM projections WHERE projection_key=?1",
+                [key],
+                |row| row.get(0),
+            )
+            .optional()?;
+        let Some(revision) = revision else {
+            return Ok(None);
+        };
+        if revision == 0 || revision > i64::MAX as u64 {
+            return Err(Error::IntegrityFailed);
+        }
+        let saved = tx.query_row("SELECT content_hash, ownership_json, origin_command_id FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1", [key], |row| Ok((bounded_text(row, 0, 64)?, bounded_text(row, 1, 4096)?, bounded_text(row, 2, 256)?))).optional()?.ok_or(Error::IntegrityFailed)?;
+        let mut budget = ReadBudget::new();
+        if record_hash(&tx, InventoryRecordKind::Projection, key, &mut budget)?.as_ref()
+            != Some(&saved.0)
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        let attribution = authenticated_attribution(
+            &tx,
+            InventoryRecordKind::Projection,
+            key,
+            &saved.2,
+            &mut budget,
+        )?;
+        if serde_json::from_str::<InventoryOwnership>(&saved.1)? != attribution.ownership {
+            return Err(Error::IntegrityFailed);
+        }
+        budget.check()?;
+        tx.commit()?;
+        Ok(Some((revision, attribution.ownership)))
+    }
+
     /// All SQL rows are scanned, so unmapped data from a namespace with unknown
     /// project ownership is visible and blocks coverage. No content is returned.
     /// Fails rather than truncating at 4096 records / 32MiB / five seconds.

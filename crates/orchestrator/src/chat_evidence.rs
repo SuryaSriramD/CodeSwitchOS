@@ -82,25 +82,35 @@ pub enum ChatEvidenceData {
 }
 
 /// Only trusted adapter code constructs these inputs; they are not IPC requests.
-#[derive(Clone, Debug, Serialize)]
-#[serde(tag = "status", rename_all = "camelCase")]
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(tag = "status", rename_all = "camelCase", deny_unknown_fields)]
 // Captured values preserve permitted parsed provider JSON after explicit
 // credential redaction; discarded wire framing/bytes are not reconstructed.
 pub enum RawChatEvidenceInput {
-    Captured { value: Value },
-    Omitted { reason: String },
-    Unavailable { reason: String },
+    Captured {
+        value: Value,
+        #[serde(default, skip_serializing_if = "is_false")]
+        pre_redacted: bool,
+    },
+    Omitted {
+        reason: String,
+    },
+    Unavailable {
+        reason: String,
+    },
 }
-#[derive(Clone, Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ChatObservationInput {
     pub event_id: Uuid,
     pub source_event_id: Option<String>,
     pub data: ChatEvidenceData,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub normalized_pre_redacted: bool,
     pub raw: RawChatEvidenceInput,
 }
-#[derive(Clone, Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AppendChatEvidence {
     pub command_id: Uuid,
     pub expected_revision: u64,
@@ -301,7 +311,10 @@ impl CoordinatorService {
         );
         for (offset, observation) in request.observations.iter().enumerate() {
             let raw = match &observation.raw {
-                RawChatEvidenceInput::Captured { value } => {
+                RawChatEvidenceInput::Captured {
+                    value,
+                    pre_redacted,
+                } => {
                     let sanitized = redact_value(value);
                     let blob = blobs
                         .put(&serde_json::to_vec(&sanitized).map_err(persist)?)
@@ -311,7 +324,7 @@ impl CoordinatorService {
                     inventory.events[offset].resources.push(resource);
                     RawChatEvidence::Captured {
                         blob,
-                        redacted: sanitized != *value,
+                        redacted: *pre_redacted || sanitized != *value,
                         redaction_version: 1,
                     }
                 }
@@ -335,7 +348,7 @@ impl CoordinatorService {
                 core_generation: session.generation(),
                 recorded_at: chrono::Utc::now().to_rfc3339(),
                 data: serde_json::from_value(sanitized.clone()).map_err(persist)?,
-                normalized_redacted: sanitized != normalized,
+                normalized_redacted: observation.normalized_pre_redacted || sanitized != normalized,
                 raw,
             };
             events.push(NewEvent::new(
@@ -587,7 +600,7 @@ fn validate_head(head: &Head, project: Uuid, conversation: Uuid) -> Result<()> {
     }
     Ok(())
 }
-fn validate_request(request: &AppendChatEvidence) -> Result<()> {
+pub(crate) fn validate_request(request: &AppendChatEvidence) -> Result<()> {
     let identity = &request.identity;
     if request.command_id.is_nil()
         || [
@@ -664,6 +677,9 @@ fn digest(value: &impl Serialize) -> Result<String> {
         "{:x}",
         Sha256::digest(serde_json::to_vec(value).map_err(persist)?)
     ))
+}
+fn is_false(value: &bool) -> bool {
+    !value
 }
 fn exhausted() -> Error {
     invalid("Conversation evidence revision exhausted.")
