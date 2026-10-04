@@ -569,6 +569,16 @@ pub(crate) fn run_claude_profile(
                 }
             }
             if let Some(next) = queue.front_mut() {
+                if let Some(record) = admission.prepare_inference(
+                    &account,
+                    &next.bytes,
+                    next.delivery,
+                    interrupt_at.is_some(),
+                )? {
+                    // This callback stages provenance before the first inference
+                    // byte. Its failure prevents write and never repeats admission.
+                    effect(Effect::InferenceAdmitted(record))?;
+                }
                 let written = admission.write(
                     &account,
                     &next.bytes,
@@ -579,9 +589,6 @@ pub(crate) fn run_claude_profile(
                 )?;
                 if let Some(request) = admission.take_usage_request() {
                     effect(Effect::Request(request))?;
-                }
-                if let Some(record) = admission.take_admitted() {
-                    effect(Effect::InferenceAdmitted(record))?;
                 }
                 match written {
                     Ok(0) => return Err("Claude input closed before delivery completed".into()),
@@ -628,6 +635,22 @@ pub(crate) fn run_claude_profile(
                 {
                     let value: Value = serde_json::from_slice(&bytes)
                         .map_err(|_| "Claude returned malformed progress")?;
+
+                    if matches!(
+                        value.get("type").and_then(Value::as_str),
+                        Some("assistant" | "user" | "result" | "stream_event")
+                    ) {
+                        let source = value
+                            .get("uuid")
+                            .or_else(|| value.pointer("/message/id"))
+                            .and_then(Value::as_str)
+                            .filter(|id| !id.is_empty() && id.len() <= 1024)
+                            .map(str::to_owned);
+                        effect(Effect::ProtocolObservation {
+                            source_event_id: source,
+                            value: value.clone(),
+                        })?;
+                    }
 
                     if value
                         .get("session_id")
@@ -1086,6 +1109,126 @@ mod tests {
                 _dir: dir,
                 root,
                 tools,
+            }
+        }
+    }
+    #[test]
+    fn admitted_evidence_callback_precedes_all_inference_bytes_and_failure_sends_none() {
+        use super::super::super::inference_admission::TransportAdmission;
+        use codeswitch_orchestrator::{
+            admission::{AdmissionState, AdmissionSubject, AdmittedAttempt},
+            execution::ConnectionBinding,
+        };
+        use std::{cell::Cell, io};
+        // Synthetic protocol evidence only: this fixture mints no DispatchPermit,
+        // enrolls no profile, and runs only the disposable Python CLI above.
+        struct Probe<'a> {
+            prepared: bool,
+            preparations: &'a Cell<usize>,
+            writes: &'a Cell<usize>,
+            retained: &'a Cell<bool>,
+        }
+        impl TransportAdmission for Probe<'_> {
+            fn preflight(&mut self, _: &CommandSpec) -> Result<()> {
+                Ok(())
+            }
+            fn prepare_inference(
+                &mut self,
+                _: &str,
+                _: &[u8],
+                delivery: bool,
+                cleanup: bool,
+            ) -> Result<Option<AdmittedAttempt>> {
+                if !delivery || cleanup || self.prepared {
+                    return Ok(None);
+                }
+                self.prepared = true;
+                self.preparations.set(self.preparations.get() + 1);
+                let id = Uuid::new_v4();
+                Ok(Some(AdmittedAttempt {
+                    dispatch_id: id,
+                    subject: AdmissionSubject::Conversation { run_id: id, action_id: id, generation: 1, purpose: codeswitch_orchestrator::admission::conversation::ConversationPurpose::DirectedTurn },
+                    project_id: id, conversation_id: id, profile_id: id,
+                    profile_hash: "a".repeat(64), launch_command_digest: None,
+                    connection: ConnectionBinding { id, generation: 1, provider: codeswitch_providers::ProviderKind::Claude, account_fingerprint: "b".repeat(64), runtime_version: "2.1.283".into(), configuration_digest: "c".repeat(64) },
+                    policy_revision: 1, request_hash: "d".repeat(64), request_bytes: 1,
+                    context_hash: "e".repeat(64), input_hash: "f".repeat(64), intent_digest: "0".repeat(64),
+                    worker_slot: None, managed_workspace: None, runner_instance: id, core_instance: id, core_generation: 1,
+                    mode: codeswitch_providers::InferenceMode::DirectedTurn,
+                    acknowledged_by: None, state: AdmissionState::Reserved,
+                    request_digest: "1".repeat(64), supervisor_trigger: None,
+                }))
+            }
+            fn write(
+                &mut self,
+                _: &str,
+                bytes: &[u8],
+                offset: usize,
+                delivery: bool,
+                _: bool,
+                submit: &mut dyn FnMut(&[u8]) -> io::Result<usize>,
+            ) -> Result<io::Result<usize>> {
+                if delivery {
+                    assert!(
+                        self.prepared && self.retained.get(),
+                        "input preceded durable evidence callback"
+                    );
+                    self.writes.set(self.writes.get() + 1);
+                } else {
+                    assert_eq!(
+                        self.preparations.get(),
+                        0,
+                        "setup unexpectedly reserved an attempt"
+                    );
+                }
+                Ok(submit(&bytes[offset..(offset + 7).min(bytes.len())]))
+            }
+        }
+        for fail_evidence in [false, true] {
+            let fixture = Fixture::new("simple");
+            let preparations = Cell::new(0);
+            let writes = Cell::new(0);
+            let retained = Cell::new(false);
+            let mut admission = Probe {
+                prepared: false,
+                preparations: &preparations,
+                writes: &writes,
+                retained: &retained,
+            };
+            let outcome = run_claude_profile(
+                &fixture.tools,
+                &fixture.root,
+                "Bounded fixture input",
+                None,
+                &super::super::super::models::ModelSettings::default(),
+                &AtomicBool::new(false),
+                |effect| {
+                    if matches!(effect, Effect::InferenceAdmitted(_)) {
+                        assert_eq!(writes.get(), 0);
+                        if fail_evidence {
+                            return Err("Synthetic evidence stage failed".into());
+                        }
+                        retained.set(true);
+                    }
+                    Ok(())
+                },
+                || Ok(vec![]),
+                |_, _| Ok(json!({})),
+                ExecutionProfile::default(),
+                &mut admission,
+            )
+            .unwrap();
+            assert_eq!(preparations.get(), 1);
+            assert_eq!(outcome.completed, !fail_evidence, "{:?}", outcome.error);
+            if fail_evidence {
+                assert_eq!(writes.get(), 0);
+                assert!(!outcome.submitted);
+                assert!(!fixture.root.join("session-id").exists());
+            } else {
+                assert!(
+                    writes.get() > 1,
+                    "fixture exercises partial writes without a second reservation"
+                );
             }
         }
     }

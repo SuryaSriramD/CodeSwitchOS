@@ -739,7 +739,7 @@ fn without_limits(project_missing: bool, account_missing: bool) -> Fixture {
     f.service
         .store
         .commit(
-            KEY,
+            crate::admission::KEY,
             revision,
             "fixture-missing-limits",
             &serde_json::to_value(snapshot).unwrap(),
@@ -1094,4 +1094,78 @@ fn coding_process_credentials_must_match_qualified_route_and_current_connection(
             &config
         )
         .is_err());
+}
+
+#[test]
+fn prepared_admission_can_stage_durable_evidence_before_single_permit_claim() {
+    use crate::chat_evidence::{
+        AppendChatEvidence, ChatEvidenceData, ChatEvidenceIdentity, ChatObservationInput,
+        RawChatEvidenceInput,
+    };
+    use crate::chat_evidence_outbox::ChatEvidenceDeliveryState;
+    let f = Fixture::new(
+        ChargeExposure::SubscriptionOnly,
+        ConversationPurpose::DirectedTurn,
+    );
+    let receipt = f.admit().unwrap();
+    let request = AppendChatEvidence {
+        command_id: Uuid::new_v4(),
+        expected_revision: 0,
+        identity: ChatEvidenceIdentity {
+            project_id: receipt.record.project_id,
+            conversation_id: f.request.conversation_id,
+            turn_id: f.request.dispatch_id,
+            originating_request_id: Uuid::new_v4(),
+            run_id: Some(f.run.run_id),
+            provider: Provider::Codex,
+            native_session_id: None,
+            account_binding: None,
+            runtime_version: Some(f.connection.runtime_version.clone()),
+            runtime_fingerprint: None,
+            requested_model: None,
+            effective_model: None,
+            requested_effort: None,
+            effective_effort: None,
+            admission_id: Some(receipt.record.dispatch_id),
+        },
+        observations: vec![ChatObservationInput {
+            event_id: Uuid::new_v4(),
+            source_event_id: None,
+            data: ChatEvidenceData::ProviderObservation {
+                name: "inferenceAdmitted".into(),
+                summary: serde_json::to_string(&receipt.record).unwrap(),
+            },
+            normalized_pre_redacted: false,
+            raw: RawChatEvidenceInput::Unavailable {
+                reason: "Native admission is not a provider frame".into(),
+            },
+        }],
+    };
+    // Staging takes the Store gate independently. Completing this call proves
+    // admission returned without retaining it; no transport callback has run.
+    let staged = f.service.stage_chat_evidence(&f.session, &request).unwrap();
+    assert_eq!(staged.state, ChatEvidenceDeliveryState::Pending);
+    assert!(!staged.execution_available);
+    let snapshot = AdmissionService::new(&f.service.store).snapshot().unwrap();
+    assert_eq!(snapshot.attempts.len(), 1);
+    assert_eq!(
+        snapshot.attempts[&f.request.dispatch_id].state,
+        AdmissionState::Reserved
+    );
+    assert!(f.admit().unwrap().permit.is_none());
+    let calls = Cell::new(0);
+    f.write(receipt.permit, || {
+        calls.set(calls.get() + 1);
+        Ok(1usize)
+    })
+    .unwrap();
+    assert_eq!(calls.get(), 1);
+    assert_eq!(
+        AdmissionService::new(&f.service.store)
+            .snapshot()
+            .unwrap()
+            .attempts
+            .len(),
+        1
+    );
 }

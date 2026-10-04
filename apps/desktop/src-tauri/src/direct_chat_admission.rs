@@ -24,8 +24,17 @@ pub(super) trait TransportAdmission {
     ) -> Result<()> {
         Err("This transport has no qualified native credential route".into())
     }
-    fn take_admitted(&mut self) -> Option<codeswitch_orchestrator::admission::AdmittedAttempt> {
-        None
+    /// Reserve once, then let the adapter retain the returned provenance before
+    /// calling write. This method performs no transport I/O and holds no Store
+    /// dispatch gate after it returns.
+    fn prepare_inference(
+        &mut self,
+        _: &str,
+        _: &[u8],
+        _: bool,
+        _: bool,
+    ) -> Result<Option<codeswitch_orchestrator::admission::AdmittedAttempt>> {
+        Ok(None)
     }
     fn setup_pending(&self) -> bool {
         false
@@ -63,7 +72,6 @@ pub(super) struct NativeAdmission<'a> {
     enrollment: Option<ConversationEnrollment>,
     credentials_verified: bool,
     permit: Option<DispatchPermit>,
-    admitted: Option<codeswitch_orchestrator::admission::AdmittedAttempt>,
 }
 impl<'a> NativeAdmission<'a> {
     #[allow(clippy::too_many_arguments)]
@@ -109,7 +117,6 @@ impl<'a> NativeAdmission<'a> {
             enrollment: None,
             credentials_verified: false,
             permit: None,
-            admitted: None,
         })
     }
 }
@@ -170,9 +177,6 @@ impl TransportAdmission for NativeAdmission<'_> {
         Ok(())
     }
 
-    fn take_admitted(&mut self) -> Option<codeswitch_orchestrator::admission::AdmittedAttempt> {
-        self.admitted.take()
-    }
     fn setup_pending(&self) -> bool {
         self.enrollment.is_some()
     }
@@ -313,28 +317,20 @@ impl TransportAdmission for NativeAdmission<'_> {
             .with_conversation_preflight(self.session, &self.owners, &self.request, || Ok(()))
             .map_err(|e| e.to_string())
     }
-    fn write(
+    fn prepare_inference(
         &mut self,
         account: &str,
         bytes: &[u8],
-        offset: usize,
         delivery: bool,
         cleanup: bool,
-        submit: &mut dyn FnMut(&[u8]) -> io::Result<usize>,
-    ) -> Result<io::Result<usize>> {
-        let end = offset.saturating_add(16 * 1024).min(bytes.len());
-        let chunk = bytes
-            .get(offset..end)
-            .ok_or("Invalid native frame offset")?;
-        // Only adapter-generated interrupt/cleanup frames enter this path after
-        // cancellation. Revocation must not prevent stopping the original owner.
-        if cleanup {
-            return Ok(submit(chunk));
+    ) -> Result<Option<codeswitch_orchestrator::admission::AdmittedAttempt>> {
+        if !delivery || cleanup {
+            return Ok(None);
         }
         if self.usage_declined {
             return Err("Usage approval was declined. No inference input was sent.".into());
         }
-        if delivery && self.provider == ProviderKind::Codex && !self.credentials_verified {
+        if self.provider == ProviderKind::Codex && !self.credentials_verified {
             return Err(
                 "The coding process has not verified its effective credential route".into(),
             );
@@ -371,17 +367,51 @@ impl TransportAdmission for NativeAdmission<'_> {
                         Ok(())
                     })
                     .map_err(|e| e.to_string())?;
-                return Ok(Err(io::Error::from(io::ErrorKind::WouldBlock)));
+                return Ok(None);
             }
             let receipt = self
                 .service
                 .admit_conversation(self.session, &self.owners, &self.request, account, bytes)
                 .map_err(|e| e.to_string())?;
-            self.admitted = Some(receipt.record);
             self.permit = Some(receipt.permit.ok_or(
                 "The original inference was already admitted; reconcile it without resubmitting",
             )?);
             self.original_frame = Some(bytes.to_vec());
+            return Ok(Some(receipt.record));
+        }
+        Ok(None)
+    }
+    fn write(
+        &mut self,
+        account: &str,
+        bytes: &[u8],
+        offset: usize,
+        delivery: bool,
+        cleanup: bool,
+        submit: &mut dyn FnMut(&[u8]) -> io::Result<usize>,
+    ) -> Result<io::Result<usize>> {
+        let end = offset.saturating_add(16 * 1024).min(bytes.len());
+        let chunk = bytes
+            .get(offset..end)
+            .ok_or("Invalid native frame offset")?;
+        // Only adapter-generated interrupt/cleanup frames enter this path after
+        // cancellation. Revocation must not prevent stopping the original owner.
+        if cleanup {
+            return Ok(submit(chunk));
+        }
+        if self.usage_declined {
+            return Err("Usage approval was declined. No inference input was sent.".into());
+        }
+        if delivery && self.provider == ProviderKind::Codex && !self.credentials_verified {
+            return Err(
+                "The coding process has not verified its effective credential route".into(),
+            );
+        }
+        if delivery && self.original_frame.is_none() {
+            if self.usage_approval.is_some() {
+                return Ok(Err(io::Error::from(io::ErrorKind::WouldBlock)));
+            }
+            return Err("Inference input has not completed native admission preparation".into());
         }
         if let Some(original) = self.original_frame.as_deref() {
             // The initial frame may span partial writes. Its bytes must remain

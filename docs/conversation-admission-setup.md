@@ -30,7 +30,7 @@ Automatic approval review rejected a proposed broad optional-lifetime-limit migr
 
 ## Validation status of the setup increment
 
-The earlier transport slice passed 14 focused native regressions and desktop test compilation. The setup/usage increment adds 12 focused core tests and 3 UI tests; these await the next serialized test slot. It is not yet deployment-qualified, and production ordinary runtime enrollment remains unavailable without its accepting qualification producer.
+The expanded specialist native run passed all 30 conversation-admission regressions, including finite setup, usage approval, budget drift, exact dispatch and admission-to-outbox staging. Four pure credential-route tests, 10 Claude fixture tests and 3 canonical-hook tests also passed; desktop test compilation passed. The 3 UI setup/usage tests still await the serialized frontend slot. This is not deployment qualification, and production ordinary runtime enrollment remains unavailable without its accepting qualification producer.
 
 ## Relevant configuration freeze and second-provider authorization
 
