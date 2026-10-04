@@ -704,3 +704,36 @@ fn pty_observes_nonzero_shell_exit_and_monotonic_duration_without_parsing_output
     assert_eq!(wire["observation"]["outputCoverage"], "partial");
     broker.shutdown();
 }
+
+#[test]
+fn known_leader_exit_survives_unknown_descendant_settlement() {
+    for (code, status, expected_exit) in [
+        (libc::CLD_EXITED, 7, Some(7)),
+        (libc::CLD_KILLED, libc::SIGTERM, None),
+    ] {
+        let mut observation = TerminalObservation::started().unwrap();
+        let mut info: libc::siginfo_t = unsafe { std::mem::zeroed() };
+        info.si_code = code;
+        info.si_status = status;
+        observation.observed_leader_exit(&info, Instant::now());
+        let mut output = TerminalOutput {
+            chunks: VecDeque::new(),
+            bytes: 0,
+            sequence: 0,
+            phase: "running".into(),
+            message: None,
+            observation: TerminalObservation::started().unwrap(),
+        };
+        // Mirrors a later session scan/cleanup failure. No reap or reservation release is claimed.
+        output.finish(observation, true);
+        assert_eq!(output.phase, "unknown");
+        assert_eq!(output.observation.exit_code, expected_exit);
+        assert_eq!(
+            output.observation.signal.is_some(),
+            code == libc::CLD_KILLED
+        );
+        assert!(output.observation.ended_at_ms.is_some());
+        assert!(output.observation.duration_ms.is_some());
+        assert!(output.message.unwrap().contains("writes remain fenced"));
+    }
+}
