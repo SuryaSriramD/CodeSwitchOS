@@ -703,6 +703,7 @@ fn canonical_receipt(
         return Ok(None);
     };
     let batch = decode_batch(
+        &service.store,
         original,
         stage.identity.project_id,
         stage.identity.conversation_id,

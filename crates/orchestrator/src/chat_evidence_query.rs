@@ -4,7 +4,7 @@ use crate::{
     chat_evidence::*, execution::CoreSession, project_lifecycle::active_project_fence,
     service::CoordinatorService, working_copy, Error, Provider, Result,
 };
-use codeswitch_storage::{EventSearchScope, InventoryOwnership};
+use codeswitch_storage::EventSearchScope;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -233,7 +233,7 @@ fn exact_event(
         .iter()
         .map(|event| event.sequence)
         .collect::<Vec<_>>();
-    let batch = decode_batch(original, project, conversation)?;
+    let batch = decode_batch(&service.store, original, project, conversation)?;
     if batch.receipt.command_id != command {
         return Err(invalid("Original history command identity changed."));
     }
@@ -249,13 +249,6 @@ fn exact_event(
         return Err(invalid("Original history event identity is ambiguous."));
     }
     let sequence = sequences[offset];
-    if service.store.event_ownership(sequence).map_err(persist)?
-        != Some(InventoryOwnership::project(project.to_string()))
-    {
-        return Err(invalid(
-            "History event ownership cannot be authenticated for this project.",
-        ));
-    }
     Ok((sequence, event))
 }
 fn hit(event: ChatEvidenceEvent) -> ChatEvidenceSearchHit {
