@@ -1,3 +1,4 @@
+import { TerminalSessionDetails } from "./TerminalSessionDetails";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { AlertCircle, Circle, FileCode2, GitBranch, Network, Play, RefreshCw, Save, Square, Terminal, X } from "lucide-react";
 import type { EditorProblem } from "./MonacoEditor";
@@ -90,6 +91,7 @@ export function IdeWorkbench({ workspace, visible = true }: { workspace: IdeWork
       {workspace.terminalError && <p className="ide-error" role="alert">{workspace.terminalError}</p>}
       {workspace.terminal ? <Suspense fallback={<p className="ide-note">Opening terminal…</p>}><TerminalPane workspace={workspace} session={workspace.terminal} visible={visible && workspace.terminalVisible} /></Suspense>
         : <div className="ide-terminal-welcome"><p>A local shell in your project folder.</p><span>Commands run with your account’s permissions.</span></div>}
+      {workspace.terminal && <TerminalSessionDetails session={workspace.terminal} />}
       {workspace.terminal?.message && <p className="ide-terminal-note" role="status">{workspace.terminal.message}</p>}
     </section>
   </section>;

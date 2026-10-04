@@ -25,7 +25,7 @@ use std::{
         atomic::{AtomicBool, Ordering},
         Arc, Mutex,
     },
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 use tauri::State;
 use uuid::Uuid;
@@ -768,6 +768,46 @@ pub struct TerminalView {
     next_sequence: u64,
     reset: bool,
     message: Option<String>,
+    observation: TerminalObservation,
+}
+/// Process observations describe the PTY shell only, never the commands typed into it.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct TerminalObservation {
+    started_at_ms: u64,
+    ended_at_ms: Option<u64>,
+    duration_ms: Option<u64>,
+    exit_code: Option<u32>,
+    signal: Option<String>,
+    command_coverage: &'static str,
+    output_coverage: &'static str,
+}
+impl TerminalObservation {
+    fn started() -> Result<Self, String> {
+        Ok(Self {
+            started_at_ms: terminal_timestamp_ms()?,
+            ended_at_ms: None,
+            duration_ms: None,
+            exit_code: None,
+            signal: None,
+            command_coverage: "unstructured",
+            output_coverage: "partial",
+        })
+    }
+    fn exited(&mut self, status: &portable_pty::ExitStatus) {
+        self.signal = status.signal().map(str::to_owned);
+        // portable-pty assigns code 1 to signal exits; it is not an observed exit code.
+        self.exit_code = self.signal.is_none().then(|| status.exit_code());
+    }
+}
+fn terminal_timestamp_ms() -> Result<u64, String> {
+    u64::try_from(
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_err(err)?
+            .as_millis(),
+    )
+    .map_err(err)
 }
 struct TerminalOutput {
     chunks: VecDeque<(u64, String)>,
@@ -775,6 +815,7 @@ struct TerminalOutput {
     sequence: u64,
     phase: String,
     message: Option<String>,
+    observation: TerminalObservation,
 }
 impl TerminalOutput {
     fn append(&mut self, text: String) {
@@ -830,6 +871,7 @@ impl Terminal {
             next_sequence: output.sequence,
             reset,
             message: output.message.clone(),
+            observation: output.observation.clone(),
         })
     }
     fn active(&self) -> bool {
@@ -909,11 +951,13 @@ impl IdeWorkspaceBroker {
             command.env("TERM_PROGRAM", "CodeSwitchOS");
             let reader = pair.master.try_clone_reader().map_err(err)?;
             let input = pair.master.take_writer().map_err(err)?;
+            let observation = TerminalObservation::started()?;
+            let started = Instant::now();
             let child = pair.slave.spawn_command(command).map_err(err)?;
             drop(pair.slave);
-            Ok::<_, String>((pair.master, reader, input, child))
+            Ok::<_, String>((pair.master, reader, input, child, observation, started))
         })();
-        let (master, mut reader, input, mut child) = match setup {
+        let (master, mut reader, input, mut child, observation, started) = match setup {
             Ok(pair) => pair,
             Err(error) => {
                 backend.finish(&writer, true)?;
@@ -928,7 +972,7 @@ impl IdeWorkspaceBroker {
                     .into(),
             );
         };
-        let terminal = Arc::new(Terminal {project_id:request.scope.expected_project_id,binding:resolved.binding,id:Uuid::new_v4(),root,output:Mutex::new(TerminalOutput {chunks:VecDeque::new(),bytes:0,sequence:0,phase:"running".into(),message:Some("Local shell in this working copy. Agent and Git writes wait until this session stops.".into())}),input:Mutex::new(input),pty:Mutex::new(master),stop:AtomicBool::new(false),done:AtomicBool::new(false)});
+        let terminal = Arc::new(Terminal {project_id:request.scope.expected_project_id,binding:resolved.binding,id:Uuid::new_v4(),root,output:Mutex::new(TerminalOutput {chunks:VecDeque::new(),bytes:0,sequence:0,phase:"running".into(),message:Some("Local shell in this working copy. Agent and Git writes wait until this session stops.".into()),observation}),input:Mutex::new(input),pty:Mutex::new(master),stop:AtomicBool::new(false),done:AtomicBool::new(false)});
         // A polling fd prevents a detached child that kept the slave open from
         // retaining our output reader forever after the owner has settled.
         let read_fd = terminal
@@ -1003,6 +1047,8 @@ impl IdeWorkspaceBroker {
         std::thread::spawn(move || {
             let mut stopping = None;
             let mut uncertain = false;
+            let mut ended_at_ms = None;
+            let mut duration_ms = None;
             loop {
                 if owner.stop.load(Ordering::SeqCst) && stopping.is_none() {
                     stopping = Some(Instant::now());
@@ -1030,6 +1076,8 @@ impl IdeWorkspaceBroker {
                     break;
                 }
                 if info.si_signo != 0 {
+                    ended_at_ms = terminal_timestamp_ms().ok();
+                    duration_ms = u64::try_from(started.elapsed().as_millis()).ok();
                     break;
                 }
                 if stopping.is_some_and(|t| t.elapsed() > Duration::from_secs(3)) {
@@ -1073,11 +1121,24 @@ impl IdeWorkspaceBroker {
             }
             // A successful waitid observation makes this wait nonblocking in
             // normal operation. Uncertain cases retain the writer reservation.
-            if !uncertain && child.wait().is_err() {
-                uncertain = true;
-            }
+            let exit_status = if !uncertain {
+                match child.wait() {
+                    Ok(status) => Some(status),
+                    Err(_) => {
+                        uncertain = true;
+                        None
+                    }
+                }
+            } else {
+                None
+            };
             let settled = backend.finish(&writer, !uncertain);
             if let Ok(mut output) = owner.output.lock() {
+                output.observation.ended_at_ms = ended_at_ms;
+                output.observation.duration_ms = duration_ms;
+                if let Some(status) = exit_status {
+                    output.observation.exited(&status);
+                }
                 output.phase = if uncertain || settled.is_err() {
                     "unknown"
                 } else {

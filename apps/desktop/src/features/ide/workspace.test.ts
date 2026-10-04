@@ -4,7 +4,7 @@ import { IdeWorkspace } from "./workspace";
 
 function deferred<T>() { let resolve!: (value: T) => void, reject!: (error: unknown) => void; const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; }); return { resolve, reject, promise }; }
 function file(projectId = "one", content = "original", version = "v1"): IdeFile { return { projectId, path: "src/app.ts", content, version }; }
-function terminal(projectId = "one"): IdeTerminal { return { projectId, rootPath: `/projects/${projectId}`, sessionId: `shell-${projectId}`, phase: "running", output: "", nextSequence: 0, reset: false, message: null }; }
+function terminal(projectId = "one"): IdeTerminal { return { projectId, rootPath: `/projects/${projectId}`, sessionId: `shell-${projectId}`, phase: "running", output: "", nextSequence: 0, reset: false, message: null, observation:{startedAtMs:1000,endedAtMs:null,durationMs:null,exitCode:null,signal:null,commandCoverage:"unstructured",outputCoverage:"partial"} }; }
 function history(projectId = "one", ids = ["abc123"], hasMore = false): IdeGitHistory {
   return { projectId, workingCopy: { projectId, workingCopyId: "original", rootGeneration: "original-root" }, repositoryId: `${projectId}-repository`, refsToken: "refs-current", nextCursor: hasMore ? { refsToken: "refs-current", offset: ids.length } : null,
     commits: ids.map(id => ({ id, parents: [], subject: `Commit ${id}`, author: "Example author", authoredAt: "2026-09-26T10:00:00Z", refs: [] })) };
@@ -450,4 +450,17 @@ describe("conversation file-link intent", () => {
     intent = 3; read.reject(new Error("Reply from chat before navigation")); await pending;
     expect(workspace.documents).toEqual([]); expect(workspace.error).toBeNull();
   });
+});
+
+it('retains observed shell metadata for the original session without changing output cursors',async()=>{
+ const {workspace}=fixture();await workspace.startTerminal();const original=workspace.terminal!;
+ const finished={...original,phase:'exited' as const,output:'incremental output',nextSequence:9,observation:{...original.observation,endedAtMs:2300,durationMs:1300,exitCode:7}};
+ workspace.bind('two',2);workspace.updateTerminal(finished);expect(workspace.terminal).toBeNull();
+ workspace.bind('one',3);expect(workspace.terminal?.observation).toEqual(finished.observation);
+ expect(workspace.terminal?.output).toBe(original.output);expect(workspace.terminal?.nextSequence).toBe(original.nextSequence);
+ workspace.updateTerminal(original);expect(workspace.terminal?.phase).toBe('exited');
+ workspace.updateTerminal({...finished,observation:{...finished.observation,exitCode:null,signal:'Hangup'}});
+ expect(workspace.terminal?.observation.exitCode).toBe(7);
+ workspace.updateTerminal({...finished,sessionId:'foreign',observation:{...finished.observation,exitCode:99}});
+ expect(workspace.terminal?.observation.exitCode).toBe(7);
 });
