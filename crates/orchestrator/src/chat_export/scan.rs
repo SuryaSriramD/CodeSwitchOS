@@ -148,6 +148,7 @@ impl CoordinatorService {
                 raw,
             });
         }
+        next.view.after_sequence = page.next_sequence;
         next.complete = !page.has_more;
         if next.complete {
             next.view.after_sequence = record.through_sequence;

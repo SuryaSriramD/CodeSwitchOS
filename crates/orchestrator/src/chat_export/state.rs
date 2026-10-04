@@ -207,7 +207,7 @@ impl CoordinatorService {
         let gate = self.store.dispatch_guard().map_err(persist)?;
         let core = working_copy::check_session(self, session)?;
         if let Some(record) = load(self, request.request_id)? {
-            return duplicate(self, record, &requested_digest);
+            return duplicate(self, session, record, &requested_digest);
         }
         let lifecycle = active_project_fence(&self.store, request.project_id)?;
         if lifecycle.generation != request.expected_lifecycle_generation {
@@ -269,7 +269,7 @@ impl CoordinatorService {
         let gate = self.store.dispatch_guard().map_err(persist)?;
         let core = working_copy::check_session(self, session)?;
         if let Some(record) = load(self, request.request_id)? {
-            return duplicate(self, record, &requested_digest);
+            return duplicate(self, session, record, &requested_digest);
         }
         let lifecycle = active_project_fence(&self.store, request.project_id)?;
         if lifecycle.generation != request.expected_lifecycle_generation {
@@ -628,6 +628,7 @@ fn create(
 }
 fn duplicate(
     service: &CoordinatorService,
+    session: &CoreSession,
     record: Record,
     requested_digest: &str,
 ) -> Result<ArchiveExportPrepared> {
@@ -637,7 +638,7 @@ fn duplicate(
         ));
     }
     Ok(ArchiveExportPrepared {
-        operation: view(&record, load_progress(service, &record)?.view),
+        operation: observed_view(&record, load_progress(service, &record)?.view, session),
         work: None,
     })
 }
