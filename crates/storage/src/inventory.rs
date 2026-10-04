@@ -555,10 +555,24 @@ impl Write for CountWriter {
         Ok(())
     }
 }
+// Kept only inside one read budget and its read transaction. Retaining just
+// the last origin bounds decoded memory independently of history length.
+struct AuthenticatedInventoryProof {
+    origin: String,
+    inventory: CommitInventory,
+    bindings: BTreeMap<String, String>,
+    projection_key: String,
+    result: CommitResult,
+    inventory_bytes: usize,
+    bindings_bytes: usize,
+}
 struct ReadBudget {
     bytes: usize,
     deadline: Instant,
     byte_limit_reached: bool,
+    proof_cache: Option<AuthenticatedInventoryProof>,
+    #[cfg(test)]
+    proof_authentications: usize,
 }
 impl ReadBudget {
     fn new() -> Self {
@@ -566,6 +580,9 @@ impl ReadBudget {
             bytes: 0,
             deadline: Instant::now() + Duration::from_secs(5),
             byte_limit_reached: false,
+            proof_cache: None,
+            #[cfg(test)]
+            proof_authentications: 0,
         }
     }
     fn check(&self) -> Result<()> {
@@ -793,9 +810,69 @@ fn authenticated_attribution(
     origin: &str,
     budget: &mut ReadBudget,
 ) -> Result<InventoryAttribution> {
+    let proof = match budget.proof_cache.take() {
+        Some(proof) if proof.origin == origin => {
+            // Keep the same conservative per-use inspected-byte charges. Only
+            // repeated SQL fetch/parse/canonical-hash work is avoided.
+            budget.add(proof.inventory_bytes)?;
+            budget.add(proof.bindings_bytes)?;
+            proof
+        }
+        _ => authenticate_inventory_proof(c, origin, budget)?,
+    };
+    if kind == InventoryRecordKind::Projection
+        && record_hash(c, kind, id, budget)?.as_ref() != proof.bindings.get(id)
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let a = match kind {
+        InventoryRecordKind::Projection if id == proof.projection_key => {
+            proof.inventory.primary.clone()
+        }
+        InventoryRecordKind::Projection => proof
+            .inventory
+            .companions
+            .get(id)
+            .cloned()
+            .ok_or(Error::IntegrityFailed)?,
+        InventoryRecordKind::Command if id == origin => proof.inventory.command.clone(),
+        InventoryRecordKind::Command => return Err(Error::IntegrityFailed),
+        InventoryRecordKind::Event => {
+            let result = &proof.result;
+            let n = id.parse::<u64>().map_err(|_| Error::IntegrityFailed)?;
+            let first = result.first_sequence.ok_or(Error::IntegrityFailed)?;
+            let last = result.last_sequence.ok_or(Error::IntegrityFailed)?;
+            if result.duplicate
+                || n < first
+                || n > last
+                || last - first + 1 != proof.inventory.events.len() as u64
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            proof
+                .inventory
+                .events
+                .get((n - first) as usize)
+                .cloned()
+                .ok_or(Error::IntegrityFailed)?
+        }
+    };
+    validate_attribution(&a)?;
+    budget.proof_cache = Some(proof);
+    Ok(a)
+}
+fn authenticate_inventory_proof(
+    c: &Connection,
+    origin: &str,
+    budget: &mut ReadBudget,
+) -> Result<AuthenticatedInventoryProof> {
     let proof=c.query_row("SELECT i.base_request_hash,i.inventory_json,c.request_hash,c.projection_key,c.result_json,i.projection_bindings_json FROM data_inventory_commits i JOIN commands c ON c.command_id=i.command_id WHERE i.command_id=?1",[origin],|r|Ok((bounded_text(r,0,64)?,bounded_text(r,1,METADATA_BYTES)?,bounded_text(r,2,64)?,bounded_text(r,3,256)?,bounded_text(r,4,1024)?,bounded_text(r,5,BINDINGS_BYTES)?))).optional()?.ok_or(Error::IntegrityFailed)?;
     budget.add(proof.1.len())?;
     budget.add(proof.5.len())?;
+    #[cfg(test)]
+    {
+        budget.proof_authentications += 1;
+    }
     let inventory: CommitInventory = serde_json::from_str(&proof.1)?;
     let bindings: BTreeMap<String, String> = serde_json::from_str(&proof.5)?;
     if bindings.len() != inventory.companions.len() + 1
@@ -816,42 +893,17 @@ fn authenticated_attribution(
     if hex::encode(Sha256::digest(serde_json::to_vec(&value)?)) != proof.2 {
         return Err(Error::IntegrityFailed);
     }
-    if kind == InventoryRecordKind::Projection
-        && record_hash(c, kind, id, budget)?.as_ref() != bindings.get(id)
-    {
-        return Err(Error::IntegrityFailed);
-    }
-    let a = match kind {
-        InventoryRecordKind::Projection if id == proof.3 => inventory.primary,
-        InventoryRecordKind::Projection => inventory
-            .companions
-            .get(id)
-            .cloned()
-            .ok_or(Error::IntegrityFailed)?,
-        InventoryRecordKind::Command if id == origin => inventory.command,
-        InventoryRecordKind::Command => return Err(Error::IntegrityFailed),
-        InventoryRecordKind::Event => {
-            let result: CommitResult = serde_json::from_str(&proof.4)?;
-            let n = id.parse::<u64>().map_err(|_| Error::IntegrityFailed)?;
-            let first = result.first_sequence.ok_or(Error::IntegrityFailed)?;
-            let last = result.last_sequence.ok_or(Error::IntegrityFailed)?;
-            if result.duplicate
-                || n < first
-                || n > last
-                || last - first + 1 != inventory.events.len() as u64
-            {
-                return Err(Error::IntegrityFailed);
-            }
-            inventory
-                .events
-                .get((n - first) as usize)
-                .cloned()
-                .ok_or(Error::IntegrityFailed)?
-        }
-    };
-    validate_attribution(&a)?;
-    Ok(a)
+    Ok(AuthenticatedInventoryProof {
+        origin: origin.into(),
+        inventory,
+        bindings,
+        projection_key: proof.3,
+        result: serde_json::from_str(&proof.4)?,
+        inventory_bytes: proof.1.len(),
+        bindings_bytes: proof.5.len(),
+    })
 }
+
 #[cfg(test)]
 #[path = "inventory_tests.rs"]
 mod tests;
