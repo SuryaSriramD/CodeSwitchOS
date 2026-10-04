@@ -396,6 +396,18 @@ impl CoordinatorService {
                 | ArchiveExportPhase::Failed { .. }
                 | ArchiveExportPhase::Interrupted { .. }
         ) {
+            // Even a settled no-op binds its exact cancellation request. A
+            // later reuse of the request ID cannot silently name other input.
+            record.action_digest = Some(action);
+            update_control(
+                self,
+                &gate,
+                core,
+                lifecycle.projection_guard,
+                &mut record,
+                &command,
+                None,
+            )?;
             return Ok(view(&record, load_progress(self, &record)?.view));
         }
         record.state = if record.owner.core_instance != session.instance()

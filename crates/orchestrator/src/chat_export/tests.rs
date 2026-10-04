@@ -534,3 +534,139 @@ fn live_discovery_reopens_original_operations_without_restoring_workers() {
         .unwrap();
     assert!(page.operations.is_empty());
 }
+
+#[test]
+fn public_context_ready_saved_and_page_match_golden_wire_format() {
+    let project_id = "11111111-1111-4111-8111-111111111111".parse().unwrap();
+    let preview_id = "22222222-2222-4222-8222-222222222222".parse().unwrap();
+    let save_id = "33333333-3333-4333-8333-333333333333".parse().unwrap();
+    let domain_coverage = vec![ArchiveExportCoverage {
+        domain: "ordinaryCanonicalHistory".into(),
+        status: "selected".into(),
+        reason: "All canonical ordinary events through the fixed boundary.".into(),
+    }];
+    let omissions = vec!["Other project domains are outside this export.".into()];
+    let totals = ArchiveExportTotals {
+        events: 2,
+        normalized_bytes: 300,
+        captured_raw_references: 1,
+        referenced_raw_bytes: 24,
+        omitted_raw: 0,
+        unavailable_raw: 1,
+        recovered_historical_events: 0,
+    };
+    let mut seal = ArchiveExportPreviewSeal {
+        format: state::FORMAT.into(),
+        project_id,
+        lifecycle_generation: 7,
+        through_sequence: 42,
+        totals: totals.clone(),
+        evidence_digest: "a".repeat(64),
+        preview_digest: String::new(),
+        domain_coverage: domain_coverage.clone(),
+        omissions: omissions.clone(),
+    };
+    seal.preview_digest = state::digest(&seal).unwrap();
+    state::validate_seal(&seal).unwrap();
+    let ready = ArchiveExportOperation {
+        operation_id: preview_id,
+        control_revision: 2,
+        project_id,
+        lifecycle_generation: 7,
+        operation_kind: ArchiveExportKind::Preview,
+        state: ArchiveExportPhase::Ready { seal: seal.clone() },
+        watermark: 42,
+        progress: ArchiveExportProgress {
+            revision: 4,
+            after_sequence: 42,
+            totals,
+            evidence_digest: "a".repeat(64),
+            written_bytes: 0,
+            part_count: 0,
+            retained_blob_files: 0,
+        },
+        domain_coverage: domain_coverage.clone(),
+        omissions: omissions.clone(),
+        file_name: None,
+        execution_available: false,
+    };
+    let mut saved = ready.clone();
+    saved.operation_id = save_id;
+    saved.control_revision = 4;
+    saved.operation_kind = ArchiveExportKind::Save;
+    saved.file_name = Some("history.codeswitch-history".into());
+    saved.progress.revision = 5;
+    saved.progress.written_bytes = 700;
+    saved.progress.part_count = 2;
+    saved.progress.retained_blob_files = 1;
+    saved.state = ArchiveExportPhase::Saved {
+        seal: ArchiveExportSaveSeal {
+            preview_digest: seal.preview_digest,
+            manifest_sha256: "b".repeat(64),
+            manifest_bytes: 200,
+            part_count: 2,
+            retained_blob_files: 1,
+            written_bytes: 700,
+            file_name: "history.codeswitch-history".into(),
+        },
+    };
+    let context = ArchiveExportContext {
+        project_id,
+        lifecycle_generation: 7,
+        available: true,
+        domain_coverage,
+        omissions,
+        execution_available: false,
+    };
+    let page = ArchiveExportList {
+        project_id,
+        lifecycle_generation: 7,
+        operations: vec![ready.clone(), saved.clone()],
+        next_operation_id: Some(save_id),
+        through_operation_id: Some(save_id),
+        has_more: false,
+        execution_available: false,
+    };
+    let actual = json!({"context":context,"ready":ready,"saved":saved,"page":page});
+    let expected: serde_json::Value =
+        serde_json::from_str(include_str!("fixtures/wire-v1.json")).unwrap();
+    assert_eq!(actual, expected);
+}
+
+#[test]
+fn settled_cancel_still_binds_its_exact_request_without_restarting_work() {
+    let f = Fixture::new();
+    let p = f
+        .service
+        .prepare_chat_export_preview(&f.session, &f.request())
+        .unwrap();
+    let op = f
+        .service
+        .finish_chat_export_work(
+            &f.session,
+            &p.work.unwrap(),
+            ArchiveExportEnd::Failed("fixture".into()),
+            false,
+            ArchiveExportWriteProgress::default(),
+        )
+        .unwrap();
+    let req = ArchiveExportCancelRequest {
+        request_id: Uuid::new_v4(),
+        expected_revision: op.control_revision,
+        project_id: f.project,
+        operation_id: op.operation_id,
+    };
+    let cancelled = f.service.cancel_chat_export(&f.session, &req).unwrap();
+    assert_eq!(cancelled.state, op.state);
+    assert_eq!(cancelled.control_revision, op.control_revision + 1);
+    assert_eq!(
+        f.service
+            .cancel_chat_export(&f.session, &req)
+            .unwrap()
+            .control_revision,
+        cancelled.control_revision
+    );
+    let mut changed = req;
+    changed.expected_revision = cancelled.control_revision;
+    assert!(f.service.cancel_chat_export(&f.session, &changed).is_err());
+}
