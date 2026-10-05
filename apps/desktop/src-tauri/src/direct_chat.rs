@@ -1450,12 +1450,20 @@ impl ChatService {
                 output,
                 exit_code,
             } => {
-                let text = format!(
-                    "Observed command exit: {}\n{}\n{}",
-                    exit_code.map_or("unavailable".into(), |n| n.to_string()),
-                    command,
-                    output
-                );
+                // A negative provider value can be a synthetic termination
+                // status emitted before an OS waiter confirms exit. Preserve it
+                // as reported evidence, without claiming an observed check result.
+                let observed_exit = exit_code.filter(|code| *code >= 0);
+                let status = match exit_code {
+                    Some(code) if code >= 0 => format!("Observed command exit: {code}"),
+                    Some(code) => format!(
+                        "Provider reported command status: {code}; command exit is unconfirmed."
+                    ),
+                    None => {
+                        "Command exit is unconfirmed; the provider supplied no exit code.".into()
+                    }
+                };
+                let text = format!("{status}\n{command}\n{output}");
                 self.update(conversation_id, turn_id, |t| {
                     event(t, DemoEventKind::Command, &text)
                 })?;
@@ -1465,7 +1473,7 @@ impl ChatService {
                         &self.backend.session,
                         run,
                         ActivityUpdate {
-                            kind: if exit_code.is_some() && is_check_command(&command) {
+                            kind: if observed_exit.is_some() && is_check_command(&command) {
                                 ActivityKind::CheckResult
                             } else {
                                 ActivityKind::Progress

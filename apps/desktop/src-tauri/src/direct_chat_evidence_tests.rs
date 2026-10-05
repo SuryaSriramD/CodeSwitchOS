@@ -729,3 +729,153 @@ fn shutdown_refuses_preflight_without_flushing_or_starting_provider_work() {
     );
     assert!(f.service.inner.lock().unwrap().active.is_empty());
 }
+
+#[test]
+fn command_status_classification_preserves_provider_values_without_promoting_unknown_checks() {
+    let f = Fixture::new();
+    let turn = &f.conversation.turns[0];
+    let project = uuid(&f.conversation.project_id).unwrap();
+    let coordinator = &f.service.backend.service;
+    let session = &f.service.backend.session;
+    let binding = coordinator
+        .resolve_working_copy(session, project, "original")
+        .unwrap()
+        .binding;
+    let writer = coordinator
+        .reserve_working_copy_writer(session, &binding, uuid(&turn.id).unwrap())
+        .unwrap();
+    let run = coordinator
+        .register_project_run(
+            session,
+            &writer,
+            ProjectRunInput {
+                conversation_id: f.conversation.id.clone(),
+                task_id: None,
+                parent_run_id: None,
+                provider: codeswitch_orchestrator::Provider::Codex,
+                objective: "Classify native command observations without launching a provider"
+                    .into(),
+                depends_on: vec![],
+                parallel_enabled: false,
+            },
+        )
+        .unwrap();
+    assert!(coordinator.try_start_project_run(session, &run).unwrap());
+    let manifest = coordinator
+        .prepare_project_brief(session, &run, &turn.id)
+        .unwrap()
+        .manifest_id;
+    f.service
+        .inner
+        .lock()
+        .unwrap()
+        .journal
+        .conversations
+        .push(f.conversation.clone());
+    for (index, (command, code, expected_kind, expected_label)) in [
+        (
+            "cargo test --lib",
+            Some(0),
+            ActivityKind::CheckResult,
+            "Observed command exit: 0",
+        ),
+        (
+            "cargo test --lib",
+            Some(1),
+            ActivityKind::CheckResult,
+            "Observed command exit: 1",
+        ),
+        (
+            "cargo test --lib",
+            Some(143),
+            ActivityKind::CheckResult,
+            "Observed command exit: 143",
+        ),
+        (
+            "cargo test --lib",
+            Some(-1),
+            ActivityKind::Progress,
+            "Provider reported command status: -1; command exit is unconfirmed.",
+        ),
+        (
+            "cargo test --lib",
+            Some(-15),
+            ActivityKind::Progress,
+            "Provider reported command status: -15; command exit is unconfirmed.",
+        ),
+        (
+            "cargo test --lib",
+            None,
+            ActivityKind::Progress,
+            "Command exit is unconfirmed; the provider supplied no exit code.",
+        ),
+        (
+            "echo 'tests passed'",
+            Some(0),
+            ActivityKind::Progress,
+            "Observed command exit: 0",
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let output = format!("STATUS_CLASSIFICATION_FIXTURE_{index}");
+        f.service
+            .record_effect(
+                &f.conversation.id,
+                &turn.id,
+                &run,
+                manifest,
+                Effect::CommandCompleted {
+                    command: command.into(),
+                    output: output.clone(),
+                    exit_code: code,
+                },
+            )
+            .unwrap();
+        let inner = f.service.inner.lock().unwrap();
+        let event = inner.journal.conversations[0].turns[0]
+            .events
+            .last()
+            .unwrap();
+        assert_eq!(event.kind, DemoEventKind::Command);
+        assert_eq!(event.text, format!("{expected_label}\n{command}\n{output}"));
+        drop(inner);
+        let activity = coordinator.project_activity(session, project).unwrap();
+        let activity_event = activity
+            .events
+            .iter()
+            .find(|event| event.text.contains(&output))
+            .unwrap();
+        assert_eq!(activity_event.kind, expected_kind);
+        if code.is_none_or(|value| value < 0) {
+            assert!(!activity_event.text.contains("Observed command exit"));
+        }
+        let evidence = f.page();
+        let retained = &evidence.batches.last().unwrap().events[0];
+        assert!(matches!(
+            &retained.data,
+            ChatEvidenceData::ProviderCommandResult { command: recorded_command, output: recorded_output, exit_code }
+                if recorded_command == command && recorded_output == &output
+                    && *exit_code == code.map(|value| value as i32)
+        ));
+        assert_eq!(retained.identity.run_id, Some(run.run_id));
+        // Publishing either an observed outcome or an unknown status cannot
+        // settle the current writer or admit a replacement execution owner.
+        assert!(coordinator
+            .reserve_working_copy_writer(session, &binding, Uuid::new_v4())
+            .is_err());
+        writer.verify().unwrap();
+    }
+    coordinator
+        .finish_project_run(
+            session,
+            &run,
+            RunOutcome::Completed,
+            "Evidence-only classification fixture finished; no process launched",
+        )
+        .unwrap();
+    coordinator
+        .finish_direct_chat_writer(session, &writer, true)
+        .unwrap();
+}
