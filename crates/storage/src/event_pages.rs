@@ -108,7 +108,7 @@ mod tests {
                         NewEvent::new(
                             "p",
                             "ordinary",
-                            json!({"n":n,"conversationId":Uuid::new_v4()}),
+                            json!({"n":n,"conversationId":Uuid::new_v4().to_string()}),
                         ),
                     ],
                 )
