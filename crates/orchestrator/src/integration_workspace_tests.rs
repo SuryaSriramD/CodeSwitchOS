@@ -460,6 +460,84 @@ fn projection_rollback_missing_binding_and_later_receipts_fail_closed() {
     }
 }
 
+// Opt-in traversal observation only. A panic restores the original disabled
+// counter, and no Store or authority state is altered by counting reads.
+struct JournalReads;
+impl JournalReads {
+    fn begin() -> Self {
+        assert!(preparation_hooks::JOURNAL_READS.replace(Some(0)).is_none());
+        Self
+    }
+    fn count(&self) -> usize {
+        preparation_hooks::JOURNAL_READS.get().unwrap()
+    }
+}
+impl Drop for JournalReads {
+    fn drop(&mut self) {
+        preparation_hooks::JOURNAL_READS.set(None);
+    }
+}
+
+#[test]
+fn binding_read_pass_reuses_authenticated_history_only_within_the_current_guard() {
+    let f = Fixture::new();
+    let c = command(&input(&f));
+    let (v, _) = destination(&f);
+    let mut original = owner(&f, &c, &v, VolumeOperationOptions::default());
+    original.advance().unwrap();
+    let workspace = original.progress().record.unwrap().workspace_id;
+    let journal_key = format!("integration.workspace.v1.{workspace}");
+    let early = f.service.store.load_projection(&journal_key).unwrap();
+    let prepared = finish_integration(&mut original);
+    let companion_key = format!(
+        "integration.workspace.candidate.v1.{}.{}",
+        c.selection.expected_project_id, c.candidate_id
+    );
+    let mut conflicting = f
+        .service
+        .store
+        .load_projection(&companion_key)
+        .unwrap()
+        .unwrap();
+    conflicting.value["commandId"] = serde_json::json!(Uuid::new_v4());
+
+    {
+        let reads = JournalReads::begin();
+        // prepared() acquires its own fresh dispatch guard and validates the
+        // complete companion/history pair through current_binding().
+        let observed = original.prepared().unwrap();
+        assert_eq!(reads.count(), 1);
+        assert_eq!(observed.record().workspace_id, workspace);
+        assert_eq!(observed.record().command.command_id, c.command_id);
+        assert_eq!(
+            serde_json::to_value(observed.record()).unwrap(),
+            serde_json::to_value(&prepared).unwrap()
+        );
+    }
+
+    // Each subsequent gate must reopen the current companion and complete
+    // immutable journal. A successful earlier pass cannot hide deletion,
+    // an intact older head, or an unrelated companion request identity.
+    for (key, replacement) in [
+        (companion_key.clone(), None),
+        (journal_key.clone(), None),
+        (journal_key, early),
+        (companion_key, Some(conflicting)),
+    ] {
+        {
+            let _override = ProjectionOverride::set(key, replacement);
+            assert!(original.prepared().is_err());
+        }
+        let reads = JournalReads::begin();
+        assert!(original.prepared().is_ok());
+        assert_eq!(reads.count(), 1);
+    }
+    assert_eq!(
+        serde_json::to_value(history(&f, &c).record).unwrap(),
+        serde_json::to_value(&prepared).unwrap()
+    );
+}
+
 #[test]
 fn current_plan_stop_before_effects_keeps_history_but_blocks_preparation() {
     let f = Fixture::new();

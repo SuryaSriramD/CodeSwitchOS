@@ -147,6 +147,8 @@ pub(super) fn validate_journal(j: &Journal) -> Result<()> {
     Ok(())
 }
 pub(super) fn read_journal(store: &Store, id: Uuid) -> Result<Option<(Journal, CheckSource)>> {
+    #[cfg(test)]
+    hooks::journal_read();
     if id.is_nil() {
         return Err(integrity());
     }
@@ -263,11 +265,42 @@ pub(super) fn read_journal(store: &Store, id: Uuid) -> Result<Option<(Journal, C
     }
     Ok(last)
 }
+// This private result cannot outlive its caller's held dispatch guard. It
+// carries only the history already authenticated while checking the companion;
+// no current authority or physical observation is retained across calls.
+pub(super) struct BindingReadPass<'gate, 'store> {
+    _gate: &'gate codeswitch_storage::DispatchGuard<'store>,
+    pub(super) binding: CandidateBinding,
+    pub(super) history: (Journal, CheckSource),
+}
+pub(super) fn read_binding_with_journal<'gate, 'store>(
+    store: &Store,
+    gate: &'gate codeswitch_storage::DispatchGuard<'store>,
+    project: Uuid,
+    candidate: Uuid,
+) -> Result<Option<BindingReadPass<'gate, 'store>>> {
+    Ok(
+        read_binding_history(store, project, candidate)?.map(|(binding, history)| {
+            BindingReadPass {
+                _gate: gate,
+                binding,
+                history,
+            }
+        }),
+    )
+}
 pub(super) fn read_binding(
     store: &Store,
     project: Uuid,
     candidate: Uuid,
 ) -> Result<Option<CandidateBinding>> {
+    Ok(read_binding_history(store, project, candidate)?.map(|(binding, _)| binding))
+}
+fn read_binding_history(
+    store: &Store,
+    project: Uuid,
+    candidate: Uuid,
+) -> Result<Option<(CandidateBinding, (Journal, CheckSource))>> {
     let p = load_projection(store, &binding_key(project, candidate))?;
     let events = store
         .replay(&binding_domain(project, candidate), 0, 2)
@@ -291,7 +324,8 @@ pub(super) fn read_binding(
     {
         return Err(integrity());
     }
-    let (j, _) = read_journal(store, b.workspace_id)?.ok_or_else(integrity)?;
+    let history = read_journal(store, b.workspace_id)?.ok_or_else(integrity)?;
+    let j = &history.0;
     let e = store
         .load_command_evidence(
             &journal_key(b.workspace_id),
@@ -307,7 +341,7 @@ pub(super) fn read_binding(
     {
         return Err(integrity());
     }
-    Ok(Some(b))
+    Ok(Some((b, history)))
 }
 pub(super) fn value(v: &impl Serialize) -> Result<serde_json::Value> {
     bounded(v)?;

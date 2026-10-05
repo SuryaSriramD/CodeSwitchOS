@@ -356,7 +356,7 @@ impl<M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'_, '_, M> {
             .store
             .dispatch_guard()
             .map_err(persistence)?;
-        self.current_binding()?;
+        self.current_binding(&_gate)?;
         let journal = self.journal.as_ref().ok_or_else(integrity)?;
         if value(&self.read_settlement()?)?
             != value(
@@ -495,7 +495,7 @@ impl<M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'_, '_, M> {
                 .store
                 .dispatch_guard()
                 .map_err(persistence)?;
-            self.current_binding()?;
+            self.current_binding(&_gate)?;
         }
         let decoded = self.coordinator.integration_candidates().open(
             &self.core,
@@ -583,7 +583,7 @@ impl<M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'_, '_, M> {
                     .store
                     .dispatch_guard()
                     .map_err(persistence)?;
-                self.current_binding()?;
+                self.current_binding(&_gate)?;
                 self.check_destination(false)?;
                 let options = self.control_options()?;
                 let merge = self.decoded.as_ref().ok_or_else(integrity)?.merge();
@@ -624,21 +624,28 @@ impl<M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'_, '_, M> {
         self.state = OwnerState::Complete;
         Ok(())
     }
-    fn current_binding(&self) -> Result<Vec<ProjectionGuard>> {
+    fn current_binding(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+    ) -> Result<Vec<ProjectionGuard>> {
         self.control_check()?;
         // Recheck this operation's own durable head and companion before any
         // fresh transition/effect. Retained memory cannot hide projection loss
         // or intact older heads with preserved newer immutable receipts.
         let project = self.command.selection.expected_project_id;
-        let binding = read_binding(&self.coordinator.store, project, self.command.candidate_id)?;
+        let binding = read_binding_with_journal(
+            &self.coordinator.store,
+            gate,
+            project,
+            self.command.candidate_id,
+        )?;
         match (&self.journal, binding.as_ref()) {
             (None, None) => {}
             (Some(expected), Some(binding)) => {
-                let (current, _) = read_journal(&self.coordinator.store, self.workspace_id)?
-                    .ok_or_else(integrity)?;
-                if binding.workspace_id != self.workspace_id
-                    || binding.command_id != self.command.command_id
-                    || value(&current)? != value(expected)?
+                let (current, _) = &binding.history;
+                if binding.binding.workspace_id != self.workspace_id
+                    || binding.binding.command_id != self.command.command_id
+                    || value(current)? != value(expected)?
                 {
                     return Err(integrity());
                 }
@@ -736,7 +743,7 @@ impl<M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'_, '_, M> {
             .store
             .dispatch_guard()
             .map_err(persistence)?;
-        let guards = self.current_binding()?;
+        let guards = self.current_binding(&_gate)?;
         let mut next = self.journal.as_ref().ok_or_else(integrity)?.clone();
         next.record.revision = next.record.revision.checked_add(1).ok_or_else(integrity)?;
         next.record.phase = phase;
@@ -785,7 +792,7 @@ impl<M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'_, '_, M> {
             }
         } else {
             self.control_check()?;
-            self.current_binding()?;
+            self.current_binding(&_gate)?;
             validate_journal(&pending.journal)?;
             let mut events = vec![NewEvent::new(
                 journal_domain(id),
@@ -865,6 +872,7 @@ pub(crate) mod hooks {
     use super::*;
     use std::cell::Cell;
     thread_local! {
+        pub static JOURNAL_READS: Cell<Option<usize>> = const { Cell::new(None) };
         pub static LOST_ACK: Cell<u64> = const { Cell::new(0) };
         pub static BEFORE_COMMIT_FAILURE: Cell<u64> = const { Cell::new(0) };
         pub static INTENT_ACK_FAILURE: Cell<bool> = const { Cell::new(false) };
@@ -872,6 +880,9 @@ pub(crate) mod hooks {
         pub static AFTER_ENTERING: std::cell::RefCell<Option<Box<dyn FnOnce()>>> = const { std::cell::RefCell::new(None) };
         pub static AFTER_MATERIALIZE: std::cell::RefCell<Option<Box<dyn FnOnce()>>> = const { std::cell::RefCell::new(None) };
         pub static PROJECTION: std::cell::RefCell<Option<(String, Option<codeswitch_storage::Projection>)>> = const { std::cell::RefCell::new(None) };
+    }
+    pub(super) fn journal_read() {
+        JOURNAL_READS.set(JOURNAL_READS.get().map(|n| n.saturating_add(1)));
     }
     pub(super) fn after_entering() {
         if let Some(hook) = AFTER_ENTERING.take() {

@@ -155,7 +155,7 @@ impl<'s, 'v, M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'s, 'v, M> {
                 .store
                 .dispatch_guard()
                 .map_err(persistence)?;
-            self.current_binding()?;
+            self.current_binding(&_gate)?;
             if self
                 .coordinator
                 .store
@@ -383,7 +383,7 @@ impl<M: HeldWorkspaceMount> IntegrationCheckOwner<'_, '_, '_, M> {
         self.runtime.verify(&self.stop)?;
         #[cfg(test)]
         let timing_section = hooks::timing::span(hooks::timing::Phase::WorkspaceBinding);
-        let mut guards = self.workspace.current_binding()?;
+        let mut guards = self.workspace.current_binding(gate)?;
         #[cfg(test)]
         drop(timing_section);
         let project = self.workspace.command.selection.expected_project_id;
