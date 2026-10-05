@@ -1,3 +1,4 @@
+import type { DirectQuestionEvidenceGroup } from "./direct-async-question-api";
 import type { SkillVersionRef } from "@codeswitchos/shared";
 import type { ChatExecutionSettings, ChatProvider, DirectChatApi, DirectChatScope, DirectChatStatus, DirectChatTurn, DirectRequestReply } from "./direct-chat-api";
 
@@ -23,6 +24,45 @@ function saveSettings(scope: DirectChatScope, provider: ChatProvider, settings: 
 export const directChatTurnRunning = (turn: DirectChatTurn | undefined) => !!turn && ["queued", "preparing", "running", "stopping"].includes(turn.phase);
 export const directChatPromptTooLong = (prompt: string) => new TextEncoder().encode(prompt.trim()).length > 32 * 1024;
 
+const utf8Length = (text: string) => new TextEncoder().encode(text).length;
+const questionText = (value: unknown, bytes: number): value is string => typeof value === "string" && value.length <= bytes && !!value.trim()
+  && utf8Length(value) <= bytes && !/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/u.test(value);
+const questionId = (value: unknown): value is string => questionText(value, 1024) && !/[\n\t]/u.test(value);
+const questionReference = (reference: DirectQuestionEvidenceGroup["rawEvidence"]) =>
+  [reference.projectId, reference.conversationId, reference.commandId, reference.eventId];
+const questionPairKey = (group: DirectQuestionEvidenceGroup) => JSON.stringify([questionReference(group.rawEvidence), questionReference(group.assistantEvidence)]);
+export function snapshotDirectQuestionGroup(value: unknown): DirectQuestionEvidenceGroup | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const group = value as DirectQuestionEvidenceGroup;
+  if (group.executionAvailable !== false || typeof group.identity !== "string" || !/^[a-f0-9]{64}$/.test(group.identity)
+    || ![group.projectId, group.conversationId, group.turnId, group.originatingRequestId, group.runId, group.nativeThreadId, group.nativeTurnId, group.itemId, group.recordedAt].every(questionId)
+    || !Number.isSafeInteger(group.messageSequence) || group.messageSequence < 1
+    || !Number.isSafeInteger(group.lifecycleGeneration) || group.lifecycleGeneration < 0
+    || !group.workingCopy || group.workingCopy.projectId !== group.projectId
+    || ![group.workingCopy.workingCopyId, group.workingCopy.rootGeneration].every(questionId)
+    || ![group.rawEvidence, group.assistantEvidence].every(reference => reference && questionReference(reference).every(questionId)
+      && reference.projectId === group.projectId && reference.conversationId === group.conversationId)
+    || group.rawEvidence.commandId === group.assistantEvidence.commandId
+    || !Array.isArray(group.questions) || group.questions.length < 1 || group.questions.length > 3) return null;
+  let total = 0;
+  for (const question of group.questions) {
+    if (!question || !questionText(question.title, 4096) || !(question.options === null || Array.isArray(question.options))) return null;
+    if (question.options && (question.options.length > 8 || !question.options.every(option => questionText(option, 1000)))) return null;
+    total += utf8Length(question.title) + (question.options ?? []).reduce((sum, option) => sum + utf8Length(option), 0);
+  }
+  if (total > 16 * 1024) return null;
+  // Explicit projection freezes the answer target and compares semantically,
+  // independently of response property order or later caller mutation.
+  return { identity: group.identity, projectId: group.projectId, conversationId: group.conversationId, turnId: group.turnId,
+    originatingRequestId: group.originatingRequestId, runId: group.runId, nativeThreadId: group.nativeThreadId,
+    nativeTurnId: group.nativeTurnId, itemId: group.itemId, messageSequence: group.messageSequence, recordedAt: group.recordedAt,
+    workingCopy: { projectId: group.workingCopy.projectId, workingCopyId: group.workingCopy.workingCopyId, rootGeneration: group.workingCopy.rootGeneration },
+    lifecycleGeneration: group.lifecycleGeneration,
+    rawEvidence: { projectId: group.rawEvidence.projectId, conversationId: group.rawEvidence.conversationId, commandId: group.rawEvidence.commandId, eventId: group.rawEvidence.eventId },
+    assistantEvidence: { projectId: group.assistantEvidence.projectId, conversationId: group.assistantEvidence.conversationId, commandId: group.assistantEvidence.commandId, eventId: group.assistantEvidence.eventId },
+    questions: group.questions.map(question => ({ title: question.title, options: question.options === null ? null : [...question.options] })), executionAvailable: false };
+}
+
 /** A message receipt and its draft survive navigation; reading status never sends work. */
 class DirectChatOwner {
   state: State;
@@ -30,6 +70,9 @@ class DirectChatOwner {
   private listeners = new Set<() => void>();
   private reading = false;
   private generation = 0;
+  private draftRevision = 0;
+  private stagedQuestionPairs = new Set<string>();
+  private questionStage: { group: DirectQuestionEvidenceGroup; context: string; invalidated: boolean } | null = null;
   private replies = new Map<string, { commandId: string; response: DirectRequestReply }>();
   constructor(private readonly api: DirectChatApi, private readonly scope: DirectChatScope, private readonly registry: Map<string, DirectChatOwner>) {
     this.state = { value: null, draft: "", busy: false, error: null, uncertain: false, pending: null, provider: "codex", parallelEnabled: false, selectedSkill: null,
@@ -37,7 +80,62 @@ class DirectChatOwner {
   }
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   snapshot = () => this.state;
-  private update(patch: Partial<State>) { this.state = { ...this.state, ...patch }; this.listeners.forEach(listener => listener()); }
+  private update(patch: Partial<State>) {
+    if (Object.prototype.hasOwnProperty.call(patch, "draft")) ++this.draftRevision;
+    this.state = { ...this.state, ...patch };
+    // A scope/eligibility change invalidates an in-flight read even if later
+    // observations return to the same copy or state (A → B → A).
+    if (this.questionStage && this.questionContext(this.questionStage.group) !== this.questionStage.context) this.questionStage.invalidated = true;
+    this.listeners.forEach(listener => listener());
+  }
+  private questionContext(group: DirectQuestionEvidenceGroup): string | null {
+    const { value, busy, pending, uncertain, error, provider } = this.state;
+    const conversation = value?.conversation;
+    const turn = conversation?.turns.find(turn => turn.id === group.turnId);
+    const latest = conversation?.turns.at(-1);
+    const message = turn?.events.find(event => event.sequence === group.messageSequence && event.kind === "message");
+    if (busy || pending || uncertain || error || !value?.runtimeAvailable || !value.signedIn || value.error
+      || provider !== "codex" || conversation?.provider !== "codex" || !turn || !message
+      || this.scope.projectId !== group.projectId || conversation.projectId !== group.projectId || conversation.id !== group.conversationId
+      || (this.scope.conversationId !== null && this.scope.conversationId !== group.conversationId)
+      || turn.commandId !== group.originatingRequestId || turn.error || latest?.error
+      || conversation.turns.some(directChatTurnRunning)
+      || [turn, latest].some(turn => turn && (["failed", "interrupted"].includes(turn.phase) || turn.requests?.some(request => request.state === "awaiting")))
+      || !conversation.workingCopy || JSON.stringify([conversation.workingCopy.projectId, conversation.workingCopy.workingCopyId, conversation.workingCopy.rootGeneration])
+        !== JSON.stringify([group.workingCopy.projectId, group.workingCopy.workingCopyId, group.workingCopy.rootGeneration])) return null;
+    return JSON.stringify([conversation.id, provider, [conversation.workingCopy.projectId, conversation.workingCopy.workingCopyId, conversation.workingCopy.rootGeneration], turn.id, turn.commandId, turn.phase, message.sequence, message.text, latest?.id, latest?.phase]);
+  }
+  /** isCurrent must retain the selected-view epoch and external writer/unsaved-work
+   * gates across the await. Native validation is read-only; this never sends work. */
+  async stageQuestionAnswer(group: DirectQuestionEvidenceGroup, answers: string[], isCurrent: () => boolean): Promise<boolean> {
+    if (!this.api.readAsyncQuestion || this.questionStage) return false;
+    const original = snapshotDirectQuestionGroup(group);
+    if (!original || !Array.isArray(answers) || answers.length !== original.questions.length
+      || !answers.every(answer => questionText(answer, 16 * 1024) && answer.length <= 4000)) return false;
+    const pairKey = questionPairKey(original);
+    const context = this.questionContext(original);
+    if (context === null || this.stagedQuestionPairs.has(pairKey) || !isCurrent()) return false;
+    const draftRevision = this.draftRevision;
+    const addition = original.questions.map((question, index) => `${question.title}\n${answers[index]}`).join("\n\n");
+    const draft = this.state.draft + (this.state.draft ? "\n\n" : "") + addition;
+    if (utf8Length(draft) > 32 * 1024) return false;
+    const attempt = { group: original, context, invalidated: false };
+    this.questionStage = attempt;
+    try {
+      let read: DirectQuestionEvidenceGroup | null;
+      try {
+        read = snapshotDirectQuestionGroup(await this.api.readAsyncQuestion({ projectId: original.projectId, conversationId: original.conversationId,
+          turnId: original.turnId, rawEvidence: { ...original.rawEvidence }, assistantEvidence: { ...original.assistantEvidence }, expectedIdentity: original.identity }));
+      } catch { return false; }
+      if (!isCurrent() || !read || JSON.stringify(read) !== JSON.stringify(original) || attempt.invalidated || this.draftRevision !== draftRevision
+        || this.questionContext(original) !== context || this.stagedQuestionPairs.has(pairKey)) return false;
+      // Fence before notifying subscribers: remounts/reentrant callbacks cannot
+      // insert the same original pair again, even if the group digest changes.
+      this.stagedQuestionPairs.add(pairKey);
+      this.update({ draft, error: null });
+      return true;
+    } finally { if (this.questionStage === attempt) this.questionStage = null; }
+  }
   setDraft = (draft: string) => this.update({ draft });
   setProvider = (provider: ChatProvider) => {
     if (this.state.busy || this.state.pending || this.state.uncertain || this.state.value?.conversation || this.state.provider === provider) return;
