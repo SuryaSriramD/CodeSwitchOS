@@ -560,6 +560,72 @@ fn read_index(
     }
     Ok(count < limit)
 }
+// This cache belongs to one read_references call and therefore one immutable
+// SQLite page transaction. It must never move into ReadBudget: publication also
+// uses ReadBudget while writing records. Keep only a small ownership result,
+// never the decoded record, proof or its up-to-516 resource list.
+const REFERENCE_PAGE_CACHE_LIMIT: usize = 16;
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct ReferenceOwnership {
+    orphan: bool,
+    ownership: Option<InventoryOwnership>,
+}
+struct ReferencePageEntry {
+    kind: InventoryRecordKind,
+    id: String,
+    value: ReferenceOwnership,
+    logical_bytes: usize,
+}
+#[derive(Default)]
+struct ReferencePageCache {
+    entries: Vec<ReferencePageEntry>,
+}
+impl ReferencePageCache {
+    fn read(
+        &mut self,
+        c: &Connection,
+        kind: InventoryRecordKind,
+        id: &str,
+        budget: &mut ReadBudget,
+    ) -> Result<ReferenceOwnership> {
+        if let Some(entry) = self.entries.iter().find(|e| e.kind == kind && e.id == id) {
+            // Retain the full successful miss's conservative byte charge and
+            // the deadline check, including add(0) for an absent record.
+            budget.add(entry.logical_bytes)?;
+            return Ok(entry.value.clone());
+        }
+        budget.check()?;
+        let before = budget.bytes;
+        let value = if record_hash(c, kind, id, budget)?.is_none() {
+            ReferenceOwnership {
+                orphan: true,
+                ownership: None,
+            }
+        } else {
+            ReferenceOwnership {
+                orphan: false,
+                ownership: attribution(c, kind, id, budget)?.1.map(|a| a.ownership),
+            }
+        };
+        // Only a completely validated result enters the cache. Stale/unmapped
+        // rows stay unverified; an orphan still counts separately for each edge.
+        let logical_bytes = budget.bytes - before;
+        #[cfg(test)]
+        {
+            budget.reference_record_reads += 1;
+        }
+        if self.entries.len() == REFERENCE_PAGE_CACHE_LIMIT {
+            self.entries.remove(0);
+        }
+        self.entries.push(ReferencePageEntry {
+            kind,
+            id: id.into(),
+            value: value.clone(),
+            logical_bytes,
+        });
+        Ok(value)
+    }
+}
 #[allow(clippy::too_many_arguments)]
 fn read_references(
     c: &Connection,
@@ -570,6 +636,7 @@ fn read_references(
     out: &mut Vec<InventoryResourceSummary>,
     references: &mut Vec<InventoryResourceReference>,
 ) -> Result<bool> {
+    let mut cache = ReferencePageCache::default();
     let mut stmt=c.prepare("SELECT resource_kind,resource_id,record_kind,record_id,reference_json FROM data_inventory_references INDEXED BY data_inventory_resource WHERE (resource_kind,resource_id,record_kind,record_id)>(?1,?2,?3,?4) ORDER BY resource_kind,resource_id,record_kind,record_id LIMIT ?5")?;
     let mut rows = stmt.query(params![
         state.cursor[0],
@@ -599,12 +666,11 @@ fn read_references(
                 }
                 let kind = parse_kind(&bounded_text(row, 2, 16)?)?;
                 let id = bounded_text(row, 3, 256)?;
-                let a = if record_hash(c, kind, &id, budget)?.is_none() {
+                let value = cache.read(c, kind, &id, budget)?;
+                if value.orphan {
                     bump(&mut state.totals.orphans)?;
-                    None
-                } else {
-                    attribution(c, kind, &id, budget)?.1
-                };
+                }
+                let ownership = value.ownership;
                 let pending = state.pending.get_or_insert_with(|| PendingResource {
                     resource: resource.clone(),
                     projects: BTreeSet::new(),
@@ -617,9 +683,9 @@ fn read_references(
                     return Err(Error::IntegrityFailed);
                 }
                 pending.count = pending.count.checked_add(1).ok_or(Error::InvalidInput)?;
-                if let Some(a) = &a {
-                    pending.application |= a.ownership.application;
-                    for project in &a.ownership.projects {
+                if let Some(ownership) = &ownership {
+                    pending.application |= ownership.application;
+                    for project in &ownership.projects {
                         if pending.projects.contains(project) {
                             continue;
                         }
@@ -636,7 +702,7 @@ fn read_references(
                     resource,
                     record_kind: kind,
                     record_id: id,
-                    ownership: a.map(|a| a.ownership),
+                    ownership,
                 };
                 bump(&mut state.totals.resource_references)?;
                 for i in 0..4 {
@@ -672,3 +738,7 @@ fn finish_resource(state: &mut State, out: &mut Vec<InventoryResourceSummary>) -
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "inventory_scan_tests.rs"]
+mod tests;
