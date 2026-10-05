@@ -80,6 +80,56 @@ fn exact_input_replay(
     Ok(true)
 }
 
+/// Pinned Claude Code 2.1.283 queued-command metadata. Even a terminal state
+/// proves neither exact input receipt, result delivery, tool success nor settlement.
+/// Foreign command UUIDs can describe provider-owned control/internal commands.
+fn command_lifecycle_event_id<'a>(value: &'a Value, session_id: &str) -> Result<&'a str> {
+    let invalid = || "Claude returned invalid command lifecycle metadata".to_owned();
+    if value.as_object().is_none_or(|object| object.len() != 5)
+        || value["type"] != "command_lifecycle"
+        || value["session_id"] != session_id
+        || !matches!(
+            value["state"].as_str(),
+            Some("queued" | "started" | "completed" | "cancelled" | "discarded" | "refused")
+        )
+    {
+        return Err(invalid());
+    }
+    for field in ["command_uuid", "uuid"] {
+        let id = value[field].as_str().ok_or_else(invalid)?;
+        if id.len() != 36 || Uuid::parse_str(id).is_err() {
+            return Err(invalid());
+        }
+    }
+    value["uuid"].as_str().ok_or_else(invalid)
+}
+
+/// Unsupported frames remain rejected. Diagnostic labels expose only bounded
+/// protocol identifiers, never the frame body, session, request or credential data.
+fn unsupported_progress(value: &Value) -> String {
+    fn identifier(value: Option<&Value>) -> &str {
+        match value {
+            None => "<missing>",
+            Some(Value::String(text))
+                if !text.is_empty()
+                    && text.len() <= 64
+                    && text.bytes().all(|byte| {
+                        byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.' | b'-')
+                    }) =>
+            {
+                text
+            }
+            Some(Value::String(_)) => "<invalid>",
+            Some(_) => "<non-string>",
+        }
+    }
+    format!(
+        "Claude returned unsupported progress (type={}; subtype={})",
+        identifier(value.get("type")),
+        identifier(value.get("subtype")),
+    )
+}
+
 struct ClaudeRequest {
     wire_id: String,
     input: Value,
@@ -656,6 +706,15 @@ pub(crate) fn run_claude_profile(
                         return Err("Claude progress belongs to a different session".into());
                     }
                     match value["type"].as_str() {
+                        Some("command_lifecycle") => {
+                            let event_id = command_lifecycle_event_id(&value, &id)?;
+                            effect(Effect::ProtocolObservation {
+                                source_event_id: Some(event_id.to_owned()),
+                                value: value.clone(),
+                            })?;
+                            // Retention only. Do not derive input acknowledgment,
+                            // native session, command results or turn settlement.
+                        }
                         Some("control_response") => {
                             match control_replies.receive(
                                 &value["response"],
@@ -1014,7 +1073,7 @@ pub(crate) fn run_claude_profile(
                             "system" | "rate_limit_event" | "tool_progress" | "tool_use_summary"
                             | "auth_status",
                         ) => {}
-                        _ => return Err("Claude returned unsupported progress".into()),
+                        _ => return Err(unsupported_progress(&value)),
                     }
                 }
             }
@@ -1110,6 +1169,224 @@ mod tests {
                 root,
                 tools,
             }
+        }
+    }
+    #[test]
+    fn command_lifecycle_requires_the_pinned_bounded_shape_and_session() {
+        let session = Uuid::new_v4().to_string();
+        let event = Uuid::new_v4().to_string();
+        let original = json!({"type":"command_lifecycle","command_uuid":Uuid::new_v4(),"state":"queued","uuid":event,"session_id":session});
+        for state in [
+            "queued",
+            "started",
+            "completed",
+            "cancelled",
+            "discarded",
+            "refused",
+        ] {
+            let mut value = original.clone();
+            value["state"] = json!(state);
+            assert_eq!(command_lifecycle_event_id(&value, &session).unwrap(), event);
+        }
+        for (field, value) in [
+            ("type", json!("other_lifecycle")),
+            ("command_uuid", json!("not-a-uuid")),
+            ("command_uuid", Value::Null),
+            ("uuid", json!("not-a-uuid")),
+            ("uuid", json!("f".repeat(37))),
+            ("uuid", json!({"secret":"must not display"})),
+            ("session_id", json!(Uuid::new_v4())),
+            ("session_id", Value::Null),
+            ("state", json!("success")),
+            ("state", json!("Completed")),
+            ("state", json!(["completed"])),
+            ("state", Value::Null),
+        ] {
+            let mut value2 = original.clone();
+            value2[field] = value;
+            assert_eq!(
+                command_lifecycle_event_id(&value2, &session).unwrap_err(),
+                "Claude returned invalid command lifecycle metadata",
+                "{field}"
+            );
+        }
+        for field in ["type", "command_uuid", "state", "uuid", "session_id"] {
+            let mut missing = original.clone();
+            missing.as_object_mut().unwrap().remove(field);
+            assert!(
+                command_lifecycle_event_id(&missing, &session).is_err(),
+                "missing {field}"
+            );
+        }
+        let mut extended = original;
+        extended["content"] = json!("private unexpected extension");
+        assert!(command_lifecycle_event_id(&extended, &session).is_err());
+    }
+    #[test]
+    fn command_lifecycle_is_retained_without_replacing_input_or_result_evidence() {
+        for mode in [
+            "lifecycle-normal",
+            "lifecycle-only",
+            "lifecycle-no-echo",
+            "lifecycle-no-result",
+        ] {
+            let fixture = Fixture::new(mode);
+            let mut lifecycle = 0;
+            let mut ack = 0;
+            let mut sessions = 0;
+            let mut native_commands = 0;
+            let result = run_claude(
+                &fixture.tools,
+                &fixture.root,
+                "Exact fixture input",
+                None,
+                &AtomicBool::new(false),
+                |effect| {
+                    match effect {
+                        Effect::ProtocolObservation {
+                            value,
+                            source_event_id,
+                        } if value["type"] == "command_lifecycle" => {
+                            assert_eq!(source_event_id.as_deref(), value["uuid"].as_str());
+                            assert_eq!(ack, 0, "early lifecycle metadata cannot acknowledge input");
+                            assert_eq!(
+                                sessions, 0,
+                                "early lifecycle metadata cannot open a session"
+                            );
+                            lifecycle += 1;
+                        }
+                        Effect::Delivered(true) => ack += 1,
+                        Effect::Session(_) => sessions += 1,
+                        Effect::Event(DemoEventKind::Command, _)
+                        | Effect::CommandCompleted { .. } => native_commands += 1,
+                        _ => {}
+                    }
+                    Ok(())
+                },
+                || Ok(vec![]),
+                |_, _| Err("Unexpected fixture project tool".into()),
+            )
+            .unwrap();
+            assert_eq!(lifecycle, 4, "{mode}: {:?}", result.error);
+            assert_eq!(native_commands, 0, "{mode}");
+            if mode == "lifecycle-normal" {
+                assert!(result.completed && result.settled, "{:?}", result.error);
+                assert_eq!(ack, 1);
+                assert_eq!(sessions, 1);
+            } else {
+                assert!(
+                    result.submitted && !result.completed && !result.settled,
+                    "{mode}: {:?}",
+                    result.error
+                );
+                assert_eq!(ack, if mode == "lifecycle-no-result" { 1 } else { 0 });
+                assert_eq!(sessions, if mode == "lifecycle-only" { 0 } else { 1 });
+            }
+        }
+    }
+    #[test]
+    fn invalid_command_lifecycle_never_acknowledges_or_qualifies_the_turn() {
+        for mode in ["lifecycle-wrong-session", "lifecycle-bad-state"] {
+            let fixture = Fixture::new(mode);
+            let mut observations = 0;
+            let mut grants = 0;
+            let result = run_claude(
+                &fixture.tools,
+                &fixture.root,
+                "Exact fixture input",
+                None,
+                &AtomicBool::new(false),
+                |effect| {
+                    if matches!(effect, Effect::ProtocolObservation { .. }) {
+                        observations += 1;
+                    }
+                    if matches!(
+                        effect,
+                        Effect::Delivered(true)
+                            | Effect::Session(_)
+                            | Effect::Event(DemoEventKind::Command, _)
+                            | Effect::CommandCompleted { .. }
+                    ) {
+                        grants += 1;
+                    }
+                    Ok(())
+                },
+                || Ok(vec![]),
+                |_, _| Err("Unexpected fixture project tool".into()),
+            )
+            .unwrap();
+            assert!(
+                result.submitted && !result.completed && !result.settled,
+                "{mode}: {:?}",
+                result.error
+            );
+            assert_eq!(observations, 0);
+            assert_eq!(grants, 0);
+            assert_eq!(
+                result.error.as_deref(),
+                Some(if mode == "lifecycle-wrong-session" {
+                    "Claude progress belongs to a different session"
+                } else {
+                    "Claude returned invalid command lifecycle metadata"
+                })
+            );
+        }
+    }
+    #[test]
+    fn unsupported_progress_diagnostic_exposes_only_bounded_protocol_identifiers() {
+        let secret = "PRIVATE_BODY_MUST_NOT_APPEAR";
+        let frame = json!({
+            "type":"command_lifecycle", "subtype":"phase.A-2_test",
+            "session_id":secret, "request_id":secret, "uuid":secret,
+            "message":{"content":secret}, "credentials":{"token":secret},
+            "unknown_field":secret,
+        });
+        let diagnostic = unsupported_progress(&frame);
+        assert_eq!(
+            diagnostic,
+            "Claude returned unsupported progress (type=command_lifecycle; subtype=phase.A-2_test)"
+        );
+        assert!(!diagnostic.contains(secret));
+        for field in ["type", "subtype"] {
+            for (value, expected) in [
+                (json!("A".repeat(64)), "A".repeat(64)),
+                (json!("A".repeat(65)), "<invalid>".into()),
+                (json!(""), "<invalid>".into()),
+                (json!("private token"), "<invalid>".into()),
+                (json!("private\ntoken"), "<invalid>".into()),
+                (json!("private\ttoken"), "<invalid>".into()),
+                (json!("private/token"), "<invalid>".into()),
+                (json!("private:token"), "<invalid>".into()),
+                (json!("private🦀token"), "<invalid>".into()),
+                (Value::Null, "<non-string>".into()),
+                (json!(true), "<non-string>".into()),
+                (json!(123), "<non-string>".into()),
+                (json!([secret]), "<non-string>".into()),
+                (json!({"secret":secret}), "<non-string>".into()),
+            ] {
+                let mut changed = json!({"type":"kind","subtype":"phase","body":secret});
+                changed[field] = value;
+                let diagnostic = unsupported_progress(&changed);
+                let (kind, subtype) = if field == "type" {
+                    (expected.as_str(), "phase")
+                } else {
+                    ("kind", expected.as_str())
+                };
+                assert_eq!(
+                    diagnostic,
+                    format!(
+                        "Claude returned unsupported progress (type={kind}; subtype={subtype})"
+                    )
+                );
+                assert!(!diagnostic.contains(secret));
+                assert!(diagnostic.len() <= 190);
+            }
+        }
+        for shape in [json!({}), Value::Null, json!([secret]), json!(secret)] {
+            assert_eq!(
+                unsupported_progress(&shape),
+                "Claude returned unsupported progress (type=<missing>; subtype=<missing>)"
+            );
         }
     }
     #[test]
@@ -1252,8 +1529,8 @@ mod tests {
             ("changed-array", "Claude acknowledged different input"),
             ("mixed-array", "Claude acknowledged different input"),
             ("extra-array", "Claude acknowledged different input"),
-            ("protocol-before-echo", "Claude returned unsupported progress"),
-            ("protocol-before-partial", "Claude returned unsupported progress"),
+            ("protocol-before-echo", "Claude returned unsupported progress (type=unsupported-fixture-progress; subtype=<missing>)"),
+            ("protocol-before-partial", "Claude returned unsupported progress (type=unsupported-fixture-progress; subtype=<missing>)"),
             ("missing-echo", "Claude did not acknowledge the exact user input. Its delivery cannot be replayed safely."),
         ] {
             let fixture = Fixture::new(mode);
@@ -1386,7 +1663,7 @@ mod tests {
         }
     }
     const CLI: &str = r#"
-import sys,json,pathlib,subprocess,select
+import sys,json,pathlib,subprocess,select,uuid
 if '--version' in sys.argv: print('2.1.283 (Claude Code)');sys.exit(0)
 if 'auth' in sys.argv:
  print(json.dumps({'loggedIn':True,'authMethod':'claude.ai','apiProvider':'firstParty','email':'fixture@example.test'}));sys.exit(0)
@@ -1405,6 +1682,14 @@ if MODE=='mcp':
 send({'type':'control_response','response':{'subtype':'success','request_id':init['request_id'],'response':{}}})
 user=json.loads(sys.stdin.readline());sid=user['session_id'];pathlib.Path('session-id').write_text(sid)
 assert user['type']=='user'
+if MODE.startswith('lifecycle-'):
+ for index,state in enumerate(['queued','started','completed','refused']):
+  event={'type':'command_lifecycle','command_uuid':user['uuid'] if index<3 else str(uuid.uuid4()),'state':state,'uuid':str(uuid.uuid4()),'session_id':sid}
+  if MODE=='lifecycle-wrong-session':event['session_id']=str(uuid.uuid4())
+  if MODE=='lifecycle-bad-state':event['state']='success'
+  send(event)
+  if MODE in ['lifecycle-wrong-session','lifecycle-bad-state']:sys.exit(0)
+ if MODE=='lifecycle-only':sys.exit(0)
 send({'type':'system','subtype':'init','session_id':sid,'model':sys.argv[sys.argv.index('--model')+1] if '--model' in sys.argv else 'fixture-claude','effort':sys.argv[sys.argv.index('--effort')+1] if '--effort' in sys.argv else None})
 replay={**user,'isReplay':True,'parent_tool_use_id':None,'message':dict(user['message'])}
 if MODE=='wrong-echo':replay['message']['content']='wrong input'
@@ -1416,7 +1701,8 @@ if MODE=='extra-array':replay['message']['content'].append({'type':'text','text'
 if MODE in ['protocol-before-echo','protocol-before-partial']:
  tail='{"type":' if MODE=='protocol-before-partial' else ''
  sys.stdout.write(json.dumps({'type':'unsupported-fixture-progress'})+'\n'+tail);sys.stdout.flush();sys.exit(0)
-if MODE!='missing-echo':send(replay)
+if MODE not in ['missing-echo','lifecycle-no-echo']:send(replay)
+if MODE=='lifecycle-no-result':sys.exit(0)
 if MODE=='duplicate-echo':send(replay)
 if MODE=='conflicting-echo':
  replay['message']['content'][0]['text']+=' changed';send(replay)
