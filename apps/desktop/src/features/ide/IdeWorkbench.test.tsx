@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { IdeApi, IdeGitHistory } from "./api";
 import { IdeWorkspace } from "./workspace";
 import { IdeWorkbench } from "./IdeWorkbench";
-import { terminalEvidence } from "./process-evidence.fixtures";
+import { taskHistory, terminalEvidence } from "./process-evidence.fixtures";
 
 vi.mock("./MonacoEditor", () => ({ default: ({ content, onChange }: { content: string; onChange(value: string): void }) => <textarea aria-label="Test code editor" value={content} onChange={event => onChange(event.target.value)} /> }));
 vi.mock("./TerminalPane", () => ({ default: () => <div>Terminal output</div> }));
@@ -16,6 +16,13 @@ async function fixture() {
     saveFile: vi.fn().mockImplementation(async request => ({ projectId: "one", path: request.path, content: request.content, version: "v2" })),
     search: vi.fn(), gitHistory: vi.fn(), worktrees: vi.fn(),
     startTerminal: vi.fn().mockImplementation(async request=>({...session,evidence:terminalEvidence(request.requestId,session.projectId,session.sessionId)})), readTerminal: vi.fn(), writeTerminal: vi.fn(), resizeTerminal: vi.fn(),
+    recoverTerminalRequest: vi.fn().mockImplementation(async request=>{
+      const binding=request.workingCopy??{projectId:'one',workingCopyId:'original',rootGeneration:'root-one'};
+      const history=taskHistory({...request,binding,sessionId:'unused',taskId:'unused',version:'unused'},'/bin/zsh',[],'spawnObserved');
+      history.intent.descriptor.kind='ptyShell';history.intent.descriptor.definition=null;history.intent.descriptor.nativeServiceSessionId=null;
+      history.intent.processRunId=session.sessionId;history.receipt.processRunId=session.sessionId;history.observations[0].source='nativeLauncher';
+      return {projectId:'one',requestId:request.requestId,history,terminal:{...session,binding,evidence:{...terminalEvidence(request.requestId,'one',session.sessionId),receipt:history.receipt}},executionAvailable:false};
+    }),
     stopTerminal: vi.fn().mockImplementation(async ()=>({ ...session, evidence:terminalEvidence(vi.mocked(api.startTerminal).mock.calls[0][0].requestId,session.projectId,session.sessionId), phase: "exited" })),
   };
   const workspace = new IdeWorkspace(api); workspace.bind("one", 2); await workspace.openFile("app.ts");
@@ -127,7 +134,7 @@ it('offers explicit original terminal recovery and blocks replacement launch aft
  const recover=await screen.findByRole('button',{name:'Recover original terminal request'});
  expect(screen.getByRole('button',{name:'Start terminal'})).toBeDisabled();
  const original=vi.mocked(api.startTerminal).mock.calls[0][0];fireEvent.click(recover);
- await screen.findByRole('button',{name:'Stop terminal'});expect(vi.mocked(api.startTerminal).mock.calls[1][0]).toEqual(original);
+ await screen.findByRole('button',{name:'Stop terminal'});expect(api.recoverTerminalRequest).toHaveBeenCalledExactlyOnceWith(original);expect(api.startTerminal).toHaveBeenCalledOnce();
  expect(workspace.terminalRecoveryRequired).toBe(false);
 });
 
@@ -137,10 +144,10 @@ it('keeps read-only original inspection available while the start reply is pendi
  api.stopTerminalRequest=vi.fn().mockImplementation(async request=>({...request,found:true,stopRequested:true,executionAvailable:false}));
  fireEvent.click(screen.getByRole('button',{name:'Show terminal'}));fireEvent.click(screen.getByRole('button',{name:'Start terminal'}));
  const inspect=await screen.findByRole('button',{name:'Inspect original terminal request'});
- expect(inspect).toBeEnabled();expect(screen.getByRole('button',{name:'Recover original terminal request'})).toBeDisabled();
+ expect(inspect).toBeEnabled();expect(screen.getByRole('button',{name:'Recover original terminal request'})).toBeEnabled();
  fireEvent.click(inspect);await screen.findByText('No result observed yet. The original request remains unresolved.');
  expect(api.startTerminal).toHaveBeenCalledOnce();expect(api.inspectTerminalRequest).toHaveBeenCalledOnce();
- expect(inspect).toBeEnabled();expect(screen.getByRole('button',{name:'Recover original terminal request'})).toBeDisabled();
+ expect(inspect).toBeEnabled();expect(screen.getByRole('button',{name:'Recover original terminal request'})).toBeEnabled();
  fireEvent.click(screen.getByRole('button',{name:'Stop original terminal request'}));
  await screen.findByText('Stop requested. Inspect the original request for its outcome.');
  expect(api.startTerminal).toHaveBeenCalledOnce();expect(api.stopTerminalRequest).toHaveBeenCalledOnce();

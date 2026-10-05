@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 import type { EditorDraftCheckpoint, IdeApi, IdeDirectory, IdeEntryOperation, IdeFile, IdeGitHistory, IdeScope, IdeSearchResult, IdeTerminal, IdeWatch } from "./api";
-import type { ScmWorkingCopy, WorkingCopyBinding, TerminalStartInput } from "@codeswitchos/shared";
+import type { ScmWorkingCopy, WorkingCopyBinding, TerminalStartInput, NativeProcessHistory } from "@codeswitchos/shared";
 import { EditorRecovery } from "./recovery";
 import { DevelopmentServices, type RenameGroup } from "./services";
 import { ProcessHistory, sameProcessCopy, validateProcessHistory, validateProcessReceipt } from "./process-history";
@@ -16,7 +16,7 @@ export interface IdeDocument extends IdeFile {
 }
 interface TerminalRequest {
   input: TerminalStartInput; pending: boolean; unconfirmed: boolean; error: string | null;
-  dispatchEpoch: number; inspectEpoch: number; inspecting: boolean; inspectionStatus: string | null;
+  dispatchEpoch: number; inspectEpoch: number; inspecting: boolean; recovering: boolean; inspectionStatus: string | null;
   stopEpoch: number; stopStatus: string | null;
   failedStart: { processRunId: string; revision: number } | null;
 }
@@ -468,44 +468,62 @@ export class IdeWorkspace {
     const scope=this.scope,key=this.scopeKey;
     if(!scope||!key||!this.api.available||this.terminalStarts.has(key)||this.terminalOwnsProject||this.terminalRecoveryRequired)return;
     const input: TerminalStartInput = {...scope, ...(scope.workingCopy ? {workingCopy: {...scope.workingCopy}} : {}), requestId: crypto.randomUUID(), rows:24, cols:80};
-    const attempt: TerminalRequest = {input, pending:false, unconfirmed:true, error:null, dispatchEpoch:0, inspectEpoch:0, inspecting:false, inspectionStatus:null, stopEpoch:0, stopStatus:null, failedStart:null};
+    const attempt: TerminalRequest = {input, pending:false, unconfirmed:true, error:null, dispatchEpoch:0, inspectEpoch:0, inspecting:false, recovering:false, inspectionStatus:null, stopEpoch:0, stopStatus:null, failedStart:null};
     this.terminalRequests.set(key,attempt);
     await this.dispatchTerminal(key,attempt);
   }
   async recoverTerminalStart() {
     const key=this.scopeKey,attempt=this.terminalRequest;
-    if(!key||!attempt||attempt.pending||!this.terminalRecoveryRequired)return;
-    // An explicit recovery resubmits only the frozen original request. Native receipt handling decides whether it may launch.
-    await this.dispatchTerminal(key,attempt,true);
+    if(!key||!attempt||!this.terminalRecoveryRequired)return;
+    // Recovery can only reconcile the original owner and saved metadata. It must
+    // never fall back to start, including after a restart or a lost recovery reply.
+    if(!this.api.recoverTerminalRequest){attempt.inspectionStatus="Original terminal recovery is unavailable.";this.emit();return;}
+    await this.readOriginalTerminalRequest(true);
   }
-  async inspectTerminalRequest() {
+  async inspectTerminalRequest() { await this.readOriginalTerminalRequest(false); }
+  private async readOriginalTerminalRequest(recover: boolean) {
     const key=this.scopeKey,attempt=this.terminalRequest,generation=this.generation;
-    if(!key||!attempt||!this.api.inspectTerminalRequest)return;
+    if(!key||!attempt||!(recover?this.api.recoverTerminalRequest:this.api.inspectTerminalRequest))return;
     const input=attempt.input,epoch=++attempt.inspectEpoch;
     const current=()=>this.scopeKey===key&&this.generation===generation&&this.terminalRequests.get(key)===attempt&&attempt.inspectEpoch===epoch;
-    attempt.inspecting=true;attempt.inspectionStatus=null;attempt.failedStart=null;this.emit();
+    attempt.inspecting=true;attempt.recovering=recover;attempt.inspectionStatus=null;attempt.failedStart=null;this.emit();
     try{
-      const result=await this.api.inspectTerminalRequest({projectId:input.expectedProjectId,requestId:input.requestId});
+      const result=recover?await this.api.recoverTerminalRequest!(input):await this.api.inspectTerminalRequest!({projectId:input.expectedProjectId,requestId:input.requestId});
       if(!current())return;
       if(result.projectId!==input.expectedProjectId||result.requestId!==input.requestId||result.executionAvailable!==false)throw Error("Inspection belongs to another terminal request.");
       const history=result.history&&validateProcessHistory(result.history,{projectId:input.expectedProjectId,requestId:input.requestId,binding:input.workingCopy,projectRevision:input.expectedProjectRevision,kind:'ptyShell'});
       if(result.terminal){
         if(!history||!history.liveCoreMatches||history.intent.processRunId!==result.terminal.sessionId||
           !result.terminal.binding||!sameProcessCopy(history.intent.descriptor.binding,result.terminal.binding))throw Error("Inspection has no matching live terminal record.");
-        this.adoptTerminal(key,attempt,result.terminal);
+        if(recover&&result.terminal.phase==='exited')this.validateRecoveredTerminalExit(result.terminal,history);
+        this.adoptTerminal(key,attempt,result.terminal,recover);
         // A confirmed native handle supersedes a lost start reply. A late error
         // from that invocation must not remove Stop or reclassify it as unknown.
         attempt.dispatchEpoch++;attempt.pending=false;attempt.error=null;
         this.terminalStarts.delete(key);this.terminalStarting=false;this.terminalError=null;
-        attempt.inspectionStatus="Original terminal found.";
+        attempt.inspectionStatus=recover?"Original terminal recovery inspected. Unresolved effects remain blocked.":"Original terminal found.";
       }else{
-        if(history&&!history.observationPending&&['launchNotStarted','spawnFailed'].includes(history.phase)){
+        if(result.failedStartSettled===true&&history?.liveCoreMatches&&!history.observationPending&&['launchNotStarted','spawnFailed'].includes(history.phase)){
           attempt.failedStart={processRunId:history.intent.processRunId,revision:history.receipt.revision};
           attempt.inspectionStatus="The original start failed. Acknowledge this result before requesting another terminal.";
         }else attempt.inspectionStatus=history?"Saved record found. No live terminal is available.":"No result observed yet. The original request remains unresolved.";
       }
     }catch(error){if(current()){attempt.inspectionStatus=message(error);}}
-    finally{if(attempt.inspectEpoch===epoch){attempt.inspecting=false;if(this.scopeKey===key&&this.terminalRequests.get(key)===attempt)this.emit();}}
+    finally{if(attempt.inspectEpoch===epoch){attempt.inspecting=false;attempt.recovering=false;if(this.scopeKey===key&&this.terminalRequests.get(key)===attempt)this.emit();}}
+  }
+  private validateRecoveredTerminalExit(terminal: IdeTerminal, history: NativeProcessHistory) {
+    const evidence=terminal.evidence, last=history.observations.at(-1), observed=terminal.observation;
+    if(!evidence||evidence.persistence!=='retained'||evidence.pendingObservations!==0||history.observationPending||
+      history.phase!=='leaderExited'||last?.source!=='nativeWaitid'||last.data.kind!=='leaderExited'||!observed)
+      throw Error("Recovery has no retained native exit observation.");
+    const data=last.data;
+    const receiptKeys=['projectId','processRunId','commandId','eventId','revision','projectSequence','requestDigest','executionAvailable'] as const;
+    if(receiptKeys.some(key=>evidence.receipt[key]!==history.receipt[key])||history.receipt.eventId!==last.eventId||history.receipt.commandId!==last.eventId||history.receipt.revision!==last.sequence+1||
+      data.startedAtMs!==observed.startedAtMs||data.endedAtMs!==observed.endedAtMs||data.durationMs!==observed.durationMs||
+      data.exitCode!==observed.exitCode||data.signal!==observed.signal||
+      !(data.exitCode!==null&&Number.isSafeInteger(data.exitCode)&&data.exitCode>=0&&data.signal===null||
+        data.exitCode===null&&typeof data.signal==='string'&&data.signal.length>0))
+      throw Error("Recovery exit does not match its original saved native evidence.");
   }
   acknowledgeTerminalStartFailure() {
     const key=this.scopeKey,attempt=this.terminalRequest;
@@ -539,46 +557,48 @@ export class IdeWorkspace {
     validateProcessReceipt(evidence.receipt,input.expectedProjectId,evidence.processRunId);
     const previous=this.terminals.get(key);
     if(previous?.evidence?.requestId===input.requestId&&previous.sessionId!==terminal.sessionId)throw Error("Original terminal request changed its native session.");
+    if(previous?.sessionId===terminal.sessionId){
+      if(!this.updateTerminal(terminal,reconcileOriginal))throw Error("Terminal recovery conflicts with its previous native observation.");
+    }else{this.terminals.set(key,terminal);if(this.scopeKey===key)this.terminal=terminal;}
     attempt.unconfirmed=false;
-    if(previous?.sessionId===terminal.sessionId)this.updateTerminal(terminal,reconcileOriginal);
-    else{this.terminals.set(key,terminal);if(this.scopeKey===key)this.terminal=terminal;}
   }
-  private async dispatchTerminal(key:string,attempt:TerminalRequest,reconcileOriginal=false) {
+  private async dispatchTerminal(key:string,attempt:TerminalRequest) {
     const input=attempt.input,epoch=++attempt.dispatchEpoch;
     this.terminalStarts.add(key);attempt.pending=true;attempt.error=null;
     if(this.scopeKey===key){this.terminalStarting=true;this.terminalVisible=true;this.terminalError=null;this.emit();}
     try{
       const terminal=await this.api.startTerminal(input);
-      if(attempt.dispatchEpoch===epoch)this.adoptTerminal(key,attempt,terminal,reconcileOriginal);
+      if(attempt.dispatchEpoch===epoch)this.adoptTerminal(key,attempt,terminal);
     }catch(error){if(attempt.dispatchEpoch===epoch){attempt.unconfirmed=true;attempt.error=message(error);if(this.scopeKey===key)this.terminalError=attempt.error;}}
     finally{if(attempt.dispatchEpoch===epoch){attempt.pending=false;this.terminalStarts.delete(key);if(this.scopeKey===key){this.terminalStarting=false;this.emit();}}}
   }
   updateTerminal(terminal:IdeTerminal,reconcileOriginal=false){
-    const pair=[...this.terminals].find(([,value])=>value.projectId===terminal.projectId&&value.sessionId===terminal.sessionId);if(!pair)return;
-    const [key,previous]=pair;if(previous.binding&&(!terminal.binding||!sameProcessCopy(terminal.binding,previous.binding)))return;
+    const pair=[...this.terminals].find(([,value])=>value.projectId===terminal.projectId&&value.sessionId===terminal.sessionId);if(!pair)return false;
+    const [key,previous]=pair;if(previous.binding&&(!terminal.binding||!sameProcessCopy(terminal.binding,previous.binding)))return false;
     if(previous.evidence){
       const next=terminal.evidence;
-      if(!next||next.processRunId!==terminal.sessionId||next.requestId!==previous.evidence.requestId||next.processRunId!==previous.evidence.processRunId||next.receipt.revision<previous.evidence.receipt.revision)return;
-      try{validateProcessReceipt(next.receipt,previous.projectId,previous.evidence.processRunId);}catch{return;}
+      if(!next||next.processRunId!==terminal.sessionId||next.requestId!==previous.evidence.requestId||next.processRunId!==previous.evidence.processRunId||next.receipt.revision<previous.evidence.receipt.revision)return false;
+      try{validateProcessReceipt(next.receipt,previous.projectId,previous.evidence.processRunId);}catch{return false;}
     }
-    // Only an explicit exact-original retry may resolve a metadata-pending exit.
+    // Only explicit metadata recovery may resolve a pending exit.
     // Its native waiter must already have confirmed settlement; reads cannot do so.
     const recoveredExit=reconcileOriginal&&previous.phase==='unknown'&&terminal.phase==='exited'&&
       previous.evidence?.persistence==='pending'&&terminal.evidence?.persistence==='retained'&&
       terminal.evidence.receipt.revision>previous.evidence.receipt.revision&&
-      Number.isSafeInteger(previous.observation?.endedAtMs)&&Number.isSafeInteger(previous.observation?.durationMs);
-    if((previous.phase==='exited'||previous.phase==='unknown')&&terminal.phase!==previous.phase&&!recoveredExit)return;
+      Number.isSafeInteger(terminal.observation?.endedAtMs)&&Number.isSafeInteger(terminal.observation?.durationMs);
+    if((previous.phase==='exited'||previous.phase==='unknown')&&terminal.phase!==previous.phase&&!recoveredExit)return false;
     if(previous.observation&&terminal.observation){
       const before=previous.observation,after=terminal.observation;
       if(before.startedAtMs!==after.startedAtMs||
         before.endedAtMs!==null&&before.endedAtMs!==after.endedAtMs||
         before.durationMs!==null&&before.durationMs!==after.durationMs||
         before.exitCode!==null&&before.exitCode!==after.exitCode||
-        before.signal!==null&&before.signal!==after.signal)return;
-    }else if(previous.observation)return;
-    if(previous.phase===terminal.phase&&previous.message===terminal.message&&JSON.stringify(previous.observation)===JSON.stringify(terminal.observation)&&JSON.stringify(previous.evidence)===JSON.stringify(terminal.evidence))return;
+        before.signal!==null&&before.signal!==after.signal)return false;
+    }else if(previous.observation)return false;
+    if(previous.phase===terminal.phase&&previous.message===terminal.message&&JSON.stringify(previous.observation)===JSON.stringify(terminal.observation)&&JSON.stringify(previous.evidence)===JSON.stringify(terminal.evidence))return true;
     const updated={...terminal,output:previous.output,nextSequence:previous.nextSequence,reset:previous.reset};this.terminals.set(key,updated);
     if(this.scopeKey===key){this.terminal=updated;this.emit();}
+    return true;
   }
   reportTerminalError(error: unknown) { const next = message(error); if (this.terminalError !== next) { this.terminalError = next; this.emit(); } }
   async stopTerminal() {
