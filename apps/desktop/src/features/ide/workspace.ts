@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 import type { EditorDraftCheckpoint, IdeApi, IdeDirectory, IdeEntryOperation, IdeFile, IdeGitHistory, IdeScope, IdeSearchResult, IdeTerminal, IdeWatch } from "./api";
-import type { ScmWorkingCopy, WorkingCopyBinding } from "@codeswitchos/shared";
+import type { ScmWorkingCopy, WorkingCopyBinding, TerminalStartInput } from "@codeswitchos/shared";
 import { EditorRecovery } from "./recovery";
 import { DevelopmentServices, type RenameGroup } from "./services";
+import { ProcessHistory, sameProcessCopy, validateProcessReceipt } from "./process-history";
 
 export interface IdeDocument extends IdeFile {
   savedContent: string;
@@ -13,6 +14,7 @@ export interface IdeDocument extends IdeFile {
   recovered?: boolean;
   binding?: WorkingCopyBinding;
 }
+interface TerminalRequest { input: TerminalStartInput; pending: boolean; unconfirmed: boolean; error: string | null; }
 interface ProjectDrafts { documents: IdeDocument[]; activePath: string | null; }
 export const ideScopeKey=(projectId:string,binding?:WorkingCopyBinding|null)=>JSON.stringify([projectId,binding?.workingCopyId??"original",binding?.rootGeneration??""]);
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
@@ -30,6 +32,7 @@ export class IdeWorkspace {
   private projects = new Map<string, ProjectDrafts>();
   private terminals = new Map<string, IdeTerminal>();
   private terminalStarts = new Set<string>();
+  private terminalRequests = new Map<string, TerminalRequest>();
   private pendingReads = new Map<string, { stillCurrent: () => boolean }>();
   private selectedBindings = new Map<string, WorkingCopyBinding>();
   private copySelection=0;
@@ -42,6 +45,7 @@ export class IdeWorkspace {
   private refreshing = false;
   readonly recovery: EditorRecovery;
   readonly development: DevelopmentServices;
+  readonly processHistory: ProcessHistory;
   recoverableDrafts: EditorDraftCheckpoint[] = [];
   recoveryPreview: EditorDraftCheckpoint | null = null;
   watchError: string | null = null;
@@ -75,6 +79,7 @@ export class IdeWorkspace {
   constructor(readonly api: IdeApi) {
     this.recovery = new EditorRecovery(api, () => this.emit(), documents => { this.recoverableDrafts = documents; this.restoreCurrentDrafts(); });
     this.development = new DevelopmentServices(api, this, () => this.emit());
+    this.processHistory = new ProcessHistory(api, () => this.emit());
   }
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   snapshot = () => this.counter;
@@ -113,6 +118,8 @@ export class IdeWorkspace {
     return this.projectId===projectId&&this.projectRevision===revision&&this.dirtyCountForProject(projectId)===0;
   }
   get recoveryReady() { return this.recovery.ready && !!this.recovery.view && !!this.workingCopy; }
+  get terminalRequest() { return this.scopeKey ? this.terminalRequests.get(this.scopeKey) ?? null : null; }
+  get terminalRecoveryRequired() { return !!this.terminalRequest?.unconfirmed || this.terminal?.evidence?.persistence === "pending"; }
   get terminalOwnsProject() { return !!this.terminal && ["running", "stopping", "unknown"].includes(this.terminal.phase); }
   get scope(): IdeScope | null { return this.projectId ? { expectedProjectId: this.projectId, expectedProjectRevision: this.projectRevision, ...(this.workingCopy?{workingCopy:this.workingCopy}:{}) } : null; }
   private current(scope: IdeScope, generation: number) { return this.generation === generation && this.projectId === scope.expectedProjectId && this.projectRevision === scope.expectedProjectRevision; }
@@ -179,7 +186,7 @@ export class IdeWorkspace {
     }
     this.workingCopy=binding;this.workingCopyRoot=rootPath??this.workingCopyRoot;this.selectedBindings.set(binding.projectId,binding);
     if(!this.projects.has(newKey))this.projects.set(newKey,emptyDrafts());
-    this.development.bind();this.onWorkingCopyChange?.(binding);this.emit();
+    this.development.bind();this.processHistory.bind(this.projectId, this.workingCopy);this.onWorkingCopyChange?.(binding);this.emit();
   }
   async selectWorkingCopy(workingCopyId:string,force=false,stillCurrent:()=>boolean=()=>true):Promise<boolean>{
     const projectId=this.projectId,revision=this.projectRevision;
@@ -216,13 +223,14 @@ export class IdeWorkspace {
     if(binding){this.selectedBindings.set(binding.projectId,binding);}
     if (nextKey && !this.projects.has(nextKey)) this.projects.set(nextKey, emptyDrafts());
     this.development.bind();
+    this.processHistory.bind(this.projectId, this.workingCopy);
     this.pendingReads.clear(); this.directory = null; this.directories.clear(); this.directoryLoading = false;
     this.expandedDirectories = new Set([""]); this.error = null; this.searchResult = null; this.searchLoading = false;
     this.searchError = null; this.history = null; this.historyGeneration++; this.historyLoadingMore = false; this.historyLoading = false; this.historyError = null;
     this.workingCopies = []; this.workingCopiesLoading = false; this.workingCopiesError = null;
     this.closePending = null; this.reloadPending = null;
     this.terminalStarting = !!nextKey && this.terminalStarts.has(nextKey);
-    if (differentProject) { this.searchQuery = ""; this.terminal = nextKey ? this.terminals.get(nextKey) ?? null : null; this.terminalError = null; this.terminalVisible = this.terminalOwnsProject || this.terminalStarting; }
+    if (differentProject) { this.searchQuery = ""; this.terminal = nextKey ? this.terminals.get(nextKey) ?? null : null; this.terminalError = this.terminalRequest?.error ?? null; this.terminalVisible = this.terminalOwnsProject || this.terminalStarting || this.terminalRecoveryRequired; }
     this.emit();
   }
 
@@ -448,19 +456,49 @@ export class IdeWorkspace {
   }
   setTerminalVisible(visible: boolean) { this.terminalVisible = visible; this.emit(); }
   async startTerminal() {
+    const selectedProject = this.projectId;
     if(this.api.resolveWorkingCopy&&!this.workingCopy&&!await this.selectWorkingCopy("original"))return;
-    const scope=this.scope,key=this.scopeKey;if(!scope||!key||!this.api.available||this.terminalStarts.has(key)||this.terminalOwnsProject)return;
-    this.terminalStarts.add(key);this.terminalStarting=true;this.terminalVisible=true;this.terminalError=null;this.emit();
+    // Resolution may adopt the original binding; a switch to another project must not launch there.
+    if (selectedProject !== this.projectId) return;
+    const scope=this.scope,key=this.scopeKey;
+    if(!scope||!key||!this.api.available||this.terminalStarts.has(key)||this.terminalOwnsProject||this.terminalRecoveryRequired)return;
+    const input: TerminalStartInput = {...scope, ...(scope.workingCopy ? {workingCopy: {...scope.workingCopy}} : {}), requestId: crypto.randomUUID(), rows:24, cols:80};
+    const attempt: TerminalRequest = {input, pending:false, unconfirmed:true, error:null};
+    this.terminalRequests.set(key,attempt);
+    await this.dispatchTerminal(key,attempt);
+  }
+  async recoverTerminalStart() {
+    const key=this.scopeKey,attempt=this.terminalRequest;
+    if(!key||!attempt||attempt.pending||!this.terminalRecoveryRequired)return;
+    // An explicit recovery resubmits only the frozen original request. Native receipt handling decides whether it may launch.
+    await this.dispatchTerminal(key,attempt);
+  }
+  private async dispatchTerminal(key:string,attempt:TerminalRequest) {
+    const input=attempt.input;
+    this.terminalStarts.add(key);attempt.pending=true;attempt.error=null;
+    if(this.scopeKey===key){this.terminalStarting=true;this.terminalVisible=true;this.terminalError=null;this.emit();}
     try{
-      const terminal=await this.api.startTerminal({...scope,rows:24,cols:80});this.checkProject(terminal.projectId,scope);
-      if(scope.workingCopy && (!terminal.binding||ideScopeKey(terminal.projectId,terminal.binding)!==key))throw Error("Terminal belongs to another working copy.");
-      this.terminals.set(key,terminal);if(this.scopeKey===key)this.terminal=terminal;
-    }catch(error){if(this.scopeKey===key)this.terminalError=message(error);}
-    finally{this.terminalStarts.delete(key);if(this.scopeKey===key){this.terminalStarting=false;this.emit();}}
+      const terminal=await this.api.startTerminal(input);this.checkProject(terminal.projectId,input);
+      if(input.workingCopy&&(!terminal.binding||!sameProcessCopy(input.workingCopy,terminal.binding)))throw Error("Terminal belongs to another working copy.");
+      const evidence=terminal.evidence;
+      if(!evidence||evidence.requestId!==input.requestId||evidence.executionAvailable!==false||!Number.isSafeInteger(evidence.pendingObservations)||evidence.pendingObservations<0)throw Error("Terminal response does not identify the original request.");
+      validateProcessReceipt(evidence.receipt,input.expectedProjectId,evidence.processRunId);
+      const previous=this.terminals.get(key);
+      if(previous?.evidence?.requestId===input.requestId&&previous.sessionId!==terminal.sessionId)throw Error("Original terminal request changed its native session.");
+      attempt.unconfirmed=false;
+      if(previous?.sessionId===terminal.sessionId)this.updateTerminal(terminal);
+      else{this.terminals.set(key,terminal);if(this.scopeKey===key)this.terminal=terminal;}
+    }catch(error){attempt.unconfirmed=true;attempt.error=message(error);if(this.scopeKey===key)this.terminalError=attempt.error;}
+    finally{attempt.pending=false;this.terminalStarts.delete(key);if(this.scopeKey===key){this.terminalStarting=false;this.emit();}}
   }
   updateTerminal(terminal:IdeTerminal){
     const pair=[...this.terminals].find(([,value])=>value.projectId===terminal.projectId&&value.sessionId===terminal.sessionId);if(!pair)return;
-    const [key,previous]=pair;if(previous.binding&&JSON.stringify(terminal.binding)!==JSON.stringify(previous.binding))return;
+    const [key,previous]=pair;if(previous.binding&&(!terminal.binding||!sameProcessCopy(terminal.binding,previous.binding)))return;
+    if(previous.evidence){
+      const next=terminal.evidence;
+      if(!next||next.requestId!==previous.evidence.requestId||next.processRunId!==previous.evidence.processRunId||next.receipt.revision<previous.evidence.receipt.revision)return;
+      try{validateProcessReceipt(next.receipt,previous.projectId,previous.evidence.processRunId);}catch{return;}
+    }
     // Stop/read replies can arrive out of order. Observed terminal outcomes never regress.
     if((previous.phase==='exited'||previous.phase==='unknown')&&terminal.phase!==previous.phase)return;
     if(previous.observation&&terminal.observation){
@@ -471,7 +509,7 @@ export class IdeWorkspace {
         before.exitCode!==null&&before.exitCode!==after.exitCode||
         before.signal!==null&&before.signal!==after.signal)return;
     }else if(previous.observation)return;
-    if(previous.phase===terminal.phase&&previous.message===terminal.message&&JSON.stringify(previous.observation)===JSON.stringify(terminal.observation))return;
+    if(previous.phase===terminal.phase&&previous.message===terminal.message&&JSON.stringify(previous.observation)===JSON.stringify(terminal.observation)&&JSON.stringify(previous.evidence)===JSON.stringify(terminal.evidence))return;
     const updated={...terminal,output:previous.output,nextSequence:previous.nextSequence,reset:previous.reset};this.terminals.set(key,updated);
     if(this.scopeKey===key){this.terminal=updated;this.emit();}
   }

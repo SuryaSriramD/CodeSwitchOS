@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { IdeApi, IdeGitHistory } from "./api";
 import { IdeWorkspace } from "./workspace";
 import { IdeWorkbench } from "./IdeWorkbench";
+import { terminalEvidence } from "./process-evidence.fixtures";
 
 vi.mock("./MonacoEditor", () => ({ default: ({ content, onChange }: { content: string; onChange(value: string): void }) => <textarea aria-label="Test code editor" value={content} onChange={event => onChange(event.target.value)} /> }));
 vi.mock("./TerminalPane", () => ({ default: () => <div>Terminal output</div> }));
@@ -14,8 +15,8 @@ async function fixture() {
     listDirectory: vi.fn(), readFile: vi.fn().mockResolvedValue({ projectId: "one", path: "app.ts", content: "original", version: "v1" }),
     saveFile: vi.fn().mockImplementation(async request => ({ projectId: "one", path: request.path, content: request.content, version: "v2" })),
     search: vi.fn(), gitHistory: vi.fn(), worktrees: vi.fn(),
-    startTerminal: vi.fn().mockResolvedValue(session), readTerminal: vi.fn(), writeTerminal: vi.fn(), resizeTerminal: vi.fn(),
-    stopTerminal: vi.fn().mockResolvedValue({ ...session, phase: "exited" }),
+    startTerminal: vi.fn().mockImplementation(async request=>({...session,evidence:terminalEvidence(request.requestId)})), readTerminal: vi.fn(), writeTerminal: vi.fn(), resizeTerminal: vi.fn(),
+    stopTerminal: vi.fn().mockImplementation(async ()=>({ ...session, evidence:terminalEvidence(vi.mocked(api.startTerminal).mock.calls[0][0].requestId), phase: "exited" })),
   };
   const workspace = new IdeWorkspace(api); workspace.bind("one", 2); await workspace.openFile("app.ts");
   function Harness() { useSyncExternalStore(workspace.subscribe, workspace.snapshot, workspace.snapshot); return <IdeWorkbench workspace={workspace} />; }
@@ -115,6 +116,17 @@ describe("in-app editor workflow", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(api.saveFile).toHaveBeenCalledOnce());
     fireEvent.click(screen.getByRole("button", { name: "Stop terminal" }));
-    expect(api.startTerminal).toHaveBeenCalledExactlyOnceWith({ expectedProjectId: "one", expectedProjectRevision: 2, rows: 24, cols: 80 });
+    expect(api.startTerminal).toHaveBeenCalledExactlyOnceWith({ expectedProjectId: "one", expectedProjectRevision: 2, requestId: expect.any(String), rows: 24, cols: 80 });
   });
+});
+
+
+it('offers explicit original terminal recovery and blocks replacement launch after a lost reply',async()=>{
+ const {api,workspace}=await fixture();vi.mocked(api.startTerminal).mockRejectedValueOnce(Error('Reply unavailable'));
+ fireEvent.click(screen.getByRole('button',{name:'Show terminal'}));fireEvent.click(screen.getByRole('button',{name:'Start terminal'}));
+ const recover=await screen.findByRole('button',{name:'Recover original terminal request'});
+ expect(screen.getByRole('button',{name:'Start terminal'})).toBeDisabled();
+ const original=vi.mocked(api.startTerminal).mock.calls[0][0];fireEvent.click(recover);
+ await screen.findByRole('button',{name:'Stop terminal'});expect(vi.mocked(api.startTerminal).mock.calls[1][0]).toEqual(original);
+ expect(workspace.terminalRecoveryRequired).toBe(false);
 });

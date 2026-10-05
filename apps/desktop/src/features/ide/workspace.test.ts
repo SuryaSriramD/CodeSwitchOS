@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import type { IdeApi, IdeDirectory, IdeFile, IdeGitHistory, IdeTerminal } from "./api";
 import { IdeWorkspace } from "./workspace";
+import { terminalEvidence } from "./process-evidence.fixtures";
 
 function deferred<T>() { let resolve!: (value: T) => void, reject!: (error: unknown) => void; const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; }); return { resolve, reject, promise }; }
 function file(projectId = "one", content = "original", version = "v1"): IdeFile { return { projectId, path: "src/app.ts", content, version }; }
-function terminal(projectId = "one"): IdeTerminal { return { projectId, rootPath: `/projects/${projectId}`, sessionId: `shell-${projectId}`, phase: "running", output: "", nextSequence: 0, reset: false, message: null, observation:{startedAtMs:1000,endedAtMs:null,durationMs:null,exitCode:null,signal:null,commandCoverage:"unstructured",outputCoverage:"partial"} }; }
+function terminal(projectId = "one", requestId = "fixture-request"): IdeTerminal { return { evidence: terminalEvidence(requestId, projectId), projectId, rootPath: `/projects/${projectId}`, sessionId: `shell-${projectId}`, phase: "running", output: "", nextSequence: 0, reset: false, message: null, observation:{startedAtMs:1000,endedAtMs:null,durationMs:null,exitCode:null,signal:null,commandCoverage:"unstructured",outputCoverage:"partial"} }; }
 function history(projectId = "one", ids = ["abc123"], hasMore = false): IdeGitHistory {
   return { projectId, workingCopy: { projectId, workingCopyId: "original", rootGeneration: "original-root" }, repositoryId: `${projectId}-repository`, refsToken: "refs-current", nextCursor: hasMore ? { refsToken: "refs-current", offset: ids.length } : null,
     commits: ids.map(id => ({ id, parents: [], subject: `Commit ${id}`, author: "Example author", authoredAt: "2026-09-26T10:00:00Z", refs: [] })) };
@@ -18,10 +19,10 @@ function fixture() {
     search: vi.fn().mockImplementation(async request => ({ projectId: request.expectedProjectId, matches: [], truncated: false })),
     gitHistory: vi.fn().mockImplementation(async request => ({ ...history(request.expectedProjectId), ...(request.workingCopy ? { workingCopy: request.workingCopy } : {}) })),
     worktrees: vi.fn().mockImplementation(async request => ({ projectId: request.expectedProjectId, workingCopies: [] })),
-    startTerminal: vi.fn().mockImplementation(async request => terminal(request.expectedProjectId)),
-    readTerminal: vi.fn().mockImplementation(async request => terminal(request.projectId)),
+    startTerminal: vi.fn().mockImplementation(async request => terminal(request.expectedProjectId, request.requestId)),
+    readTerminal: vi.fn().mockImplementation(async request => terminal(request.projectId, vi.mocked(api.startTerminal).mock.calls.slice().reverse().find(([input]) => input.expectedProjectId===request.projectId)?.[0].requestId)),
     writeTerminal: vi.fn().mockResolvedValue(undefined), resizeTerminal: vi.fn().mockResolvedValue(undefined),
-    stopTerminal: vi.fn().mockImplementation(async request => ({ ...terminal(request.projectId), phase: "exited" })),
+    stopTerminal: vi.fn().mockImplementation(async request => ({ ...terminal(request.projectId, vi.mocked(api.startTerminal).mock.calls.slice().reverse().find(([input]) => input.expectedProjectId===request.projectId)?.[0].requestId), phase: "exited" })),
   };
   const workspace = new IdeWorkspace(api); workspace.bind("one", 4);
   return { api, workspace };
@@ -121,7 +122,7 @@ describe("embedded IDE project authority and buffers", () => {
   it("retains a terminal whose start finishes after switching projects without surfacing it in the new project", async () => {
     const { api, workspace } = fixture(), start = deferred<IdeTerminal>();
     vi.mocked(api.startTerminal).mockReturnValueOnce(start.promise);
-    const pending = workspace.startTerminal(); workspace.bind("two", 8); start.resolve(terminal("one")); await pending;
+    const pending = workspace.startTerminal(); workspace.bind("two", 8); start.resolve(terminal("one", vi.mocked(api.startTerminal).mock.calls[0][0].requestId)); await pending;
     expect(api.stopTerminal).not.toHaveBeenCalled();
     expect(workspace.terminal).toBeNull();
     workspace.bind("one", 4);
@@ -146,7 +147,7 @@ describe("embedded IDE project authority and buffers", () => {
     vi.mocked(api.startTerminal).mockReturnValueOnce(start.promise); const pending = workspace.startTerminal();
     workspace.bind("one", 5); await workspace.startTerminal();
     expect(api.startTerminal).toHaveBeenCalledOnce();
-    start.resolve(terminal("one")); await pending;
+    start.resolve(terminal("one", vi.mocked(api.startTerminal).mock.calls[0][0].requestId)); await pending;
     expect(workspace.terminalStarting).toBe(false); expect(workspace.terminalOwnsProject).toBe(true);
     expect(api.stopTerminal).not.toHaveBeenCalled();
   });
@@ -156,7 +157,9 @@ describe("embedded IDE project authority and buffers", () => {
     vi.mocked(api.startTerminal).mockReturnValueOnce(start.promise); const pending = workspace.startTerminal();
     workspace.bind("one", 5); start.reject(new Error("Project revision changed")); await pending;
     expect(workspace.terminalStarting).toBe(false); expect(workspace.terminalError).toBe("Project revision changed");
-    await workspace.startTerminal(); expect(workspace.terminalOwnsProject).toBe(true);
+    await workspace.startTerminal(); expect(api.startTerminal).toHaveBeenCalledOnce();
+    await workspace.recoverTerminalStart(); expect(workspace.terminalOwnsProject).toBe(true);
+    expect(vi.mocked(api.startTerminal).mock.calls[1][0]).toEqual(vi.mocked(api.startTerminal).mock.calls[0][0]);
   });
 
   it("does not display results for a superseded search term", async () => {
@@ -343,10 +346,10 @@ describe("working-copy editor ownership",()=>{
   });
   it("keeps terminal sessions in each copy and refuses a mismatched terminal binding",async()=>{
     const {workspace,api}=fixture();workspace.bind("one",4,original);
-    vi.mocked(api.startTerminal).mockResolvedValueOnce({...terminal(),binding:original,sessionId:"original-shell"});await workspace.startTerminal();
+    vi.mocked(api.startTerminal).mockImplementationOnce(async request=>({...terminal("one",request.requestId),binding:original,sessionId:"original-shell"}));await workspace.startTerminal();
     workspace.bind("one",4,peer);expect(workspace.terminal).toBeNull();
-    vi.mocked(api.startTerminal).mockResolvedValueOnce({...terminal(),binding:original});await workspace.startTerminal();expect(workspace.terminalError).toMatch(/another working copy/);expect(workspace.terminal).toBeNull();
-    vi.mocked(api.startTerminal).mockResolvedValueOnce({...terminal(),binding:peer,sessionId:"peer-shell"});await workspace.startTerminal();
+    vi.mocked(api.startTerminal).mockImplementationOnce(async request=>({...terminal("one",request.requestId),binding:original}));await workspace.startTerminal();expect(workspace.terminalError).toMatch(/another working copy/);expect(workspace.terminal).toBeNull();
+    vi.mocked(api.startTerminal).mockImplementationOnce(async request=>({...terminal("one",request.requestId),binding:peer,sessionId:"peer-shell"}));await workspace.recoverTerminalStart();
     workspace.bind("one",4,original);expect(workspace.terminal?.sessionId).toBe("original-shell");workspace.bind("one",4,peer);expect(workspace.terminal?.sessionId).toBe("peer-shell");
   });
   it("never adopts old-root drafts into a replacement folder with the same copy ID",async()=>{
@@ -463,4 +466,37 @@ it('retains observed shell metadata for the original session without changing ou
  expect(workspace.terminal?.observation.exitCode).toBe(7);
  workspace.updateTerminal({...finished,sessionId:'foreign',observation:{...finished.observation,exitCode:99}});
  expect(workspace.terminal?.observation.exitCode).toBe(7);
+});
+
+
+describe('terminal original-request recovery',()=>{
+ it('keeps the same request and exact settings after a lost reply and A → B → A',async()=>{
+  const {api,workspace}=fixture();const original={projectId:'one',workingCopyId:'original',rootGeneration:'root-one'};
+  workspace.bind('one',4,original);
+  vi.mocked(api.startTerminal).mockRejectedValueOnce(Error('Reply lost after dispatch'));
+  await workspace.startTerminal();const input=vi.mocked(api.startTerminal).mock.calls[0][0];
+  expect(input.requestId).toMatch(/^[0-9a-f-]{36}$/);expect(workspace.terminalRecoveryRequired).toBe(true);
+  await workspace.startTerminal();expect(api.startTerminal).toHaveBeenCalledOnce();
+  workspace.bind('one',5,{...original,workingCopyId:'peer',rootGeneration:'peer'});expect(workspace.terminalRecoveryRequired).toBe(false);
+  workspace.bind('one',8,original);expect(workspace.terminalError).toContain('Reply lost');
+  vi.mocked(api.startTerminal).mockImplementationOnce(async request=>({...terminal('one',request.requestId),binding:original}));
+  await workspace.recoverTerminalStart();
+  expect(vi.mocked(api.startTerminal).mock.calls[1][0]).toEqual(input);expect(input.expectedProjectRevision).toBe(4);
+  expect(workspace.terminalOwnsProject).toBe(true);expect(workspace.terminalRecoveryRequired).toBe(false);
+ });
+ it('rejects another request receipt and retains recovery instead of adopting a successful alias',async()=>{
+  const {api,workspace}=fixture();vi.mocked(api.startTerminal).mockResolvedValueOnce(terminal('one','another-request'));
+  await workspace.startTerminal();expect(workspace.terminal).toBeNull();expect(workspace.terminalError).toContain('original request');
+  const input=vi.mocked(api.startTerminal).mock.calls[0][0];await workspace.recoverTerminalStart();
+  expect(vi.mocked(api.startTerminal).mock.calls[1][0]).toEqual(input);
+ });
+ it('retains pending evidence after shell exit and ignores stale metadata replies',async()=>{
+  const {workspace}=fixture();await workspace.startTerminal();const original=workspace.terminal!;
+  const pending={...original,phase:'exited' as const,evidence:{...original.evidence!,persistence:'pending' as const,pendingObservations:1}};
+  workspace.updateTerminal(pending);expect(workspace.terminalRecoveryRequired).toBe(true);
+  workspace.updateTerminal({...pending,evidence:{...pending.evidence,receipt:{...pending.evidence.receipt,revision:0}}});
+  expect(workspace.terminal?.evidence?.receipt.revision).toBe(1);
+  workspace.updateTerminal({...pending,evidence:{...pending.evidence,persistence:'retained',pendingObservations:0}});
+  expect(workspace.terminalRecoveryRequired).toBe(false);
+ });
 });
