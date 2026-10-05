@@ -47,7 +47,7 @@ export function snapshotDirectQuestionGroup(value: unknown): DirectQuestionEvide
   let total = 0;
   for (const question of group.questions) {
     if (!question || !questionText(question.title, 4096) || !(question.options === null || Array.isArray(question.options))) return null;
-    if (question.options && (question.options.length > 8 || !question.options.every(option => questionText(option, 1000)))) return null;
+    if (question.options && (question.options.length > 8 || !Array.from(question.options).every(option => questionText(option, 1000)))) return null;
     total += utf8Length(question.title) + (question.options ?? []).reduce((sum, option) => sum + utf8Length(option), 0);
   }
   if (total > 16 * 1024) return null;
@@ -111,7 +111,7 @@ class DirectChatOwner {
     if (!this.api.readAsyncQuestion || this.questionStage) return false;
     const original = snapshotDirectQuestionGroup(group);
     if (!original || !Array.isArray(answers) || answers.length !== original.questions.length
-      || !answers.every(answer => questionText(answer, 16 * 1024) && answer.length <= 4000)) return false;
+      || !Array.from(answers).every(answer => questionText(answer, 16 * 1024) && answer.length <= 4000)) return false;
     const pairKey = questionPairKey(original);
     const context = this.questionContext(original);
     if (context === null || this.stagedQuestionPairs.has(pairKey) || !isCurrent()) return false;

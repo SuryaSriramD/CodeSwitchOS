@@ -249,6 +249,17 @@ describe("exact historical question draft staging", () => {
     expect(f.api.readAsyncQuestion).not.toHaveBeenCalled();
   });
 
+  it("rejects sparse answers and options without reading evidence or appending undefined", async () => {
+    const f = questionFixture(), draft = f.owner.snapshot().draft;
+    expect(await f.owner.stageQuestionAnswer(f.group, new Array<string>(1), () => true)).toBe(false);
+    const sparseOptions = clone(f.group); sparseOptions.questions[0].options = new Array<string>(2);
+    sparseOptions.questions[0].options[1] = "Thorough";
+    expect(snapshotDirectQuestionGroup(sparseOptions)).toBeNull();
+    expect(await f.owner.stageQuestionAnswer(sparseOptions, ["Fast"], () => true)).toBe(false);
+    expect(f.api.readAsyncQuestion).not.toHaveBeenCalled();
+    expect(f.owner.snapshot().draft).toBe(draft);
+  });
+
   it("does not return a false no-mutation result or permit replay if a subscriber throws after the draft update", async () => {
     const f = questionFixture();
     const unsubscribe = f.owner.subscribe(() => { throw Error("Subscriber failed after mutation"); });
