@@ -1,0 +1,18 @@
+
+running 1 test
+test ide_workspace::services::tests::native_named_task_persists_host_results_independently_from_renderer_polling ... FAILED
+
+failures:
+
+---- ide_workspace::services::tests::native_named_task_persists_host_results_independently_from_renderer_polling stdout ----
+
+thread 'ide_workspace::services::tests::native_named_task_persists_host_results_independently_from_renderer_polling' (758593) panicked at apps/desktop/src-tauri/src/ide_services.rs:928:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("A project is already open; use Projects to switch directories")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ide_workspace::services::tests::native_named_task_persists_host_results_independently_from_renderer_polling
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 516 filtered out; finished in 2.10s
+

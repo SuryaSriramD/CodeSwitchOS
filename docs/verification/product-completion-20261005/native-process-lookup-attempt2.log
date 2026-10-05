@@ -1,0 +1,35 @@
+
+running 18 tests
+test native_process_evidence::tests::append_exact_retry_changed_payload_order_and_source_fences ... ok
+test native_process_evidence::tests::copy_replacement_between_prepare_and_launch_has_no_launch_receipt ... ok
+test native_process_evidence::tests::explicit_inventory_owns_intent_head_receipts_and_events_and_fences_deletion ... ok
+test native_process_evidence::tests::failed_task_evidence_storage_is_not_acknowledged_or_allowed_to_clear_pending_fence ... ok
+test native_process_evidence::tests::finite_transitions_reject_false_success_and_do_not_lose_known_start ... ok
+test native_process_evidence::tests::foreign_project_run_and_event_identity_cannot_rebind_history ... ok
+test native_process_evidence::tests::forged_unattributed_projection_is_not_historical_authority ... ok
+test native_process_evidence::tests::launch_issued_can_record_native_proof_that_spawn_was_not_attempted ... ok
+test native_process_evidence::tests::lost_prepare_ack_reopens_without_replay_and_changed_input_rejects ... ok
+test native_process_evidence::tests::named_task_native_owner_and_host_source_are_exact_and_duplicates_keep_original_receipts ... ok
+test native_process_evidence::tests::named_task_pending_fence_survives_reopen_and_unknown_never_releases_it ... ok
+test native_process_evidence::tests::new_observations_require_original_project_lifecycle_generation ... ok
+test native_process_evidence::tests::observed_leader_exit_retained_independently_from_unknown_descendants ... ok
+test native_process_evidence::tests::original_binding_required_for_launch_but_not_for_retaining_exit_or_reading_history ... ok
+test native_process_evidence::tests::original_request_lookup_after_restart_is_history_only_and_does_not_create_receipts ... ok
+test native_process_evidence::tests::original_request_lookup_is_read_only_across_selection_filesystem_and_lifecycle_changes ... FAILED
+test native_process_evidence::tests::paged_project_index_preserves_snapshot_and_original_receipts ... ok
+test native_process_evidence::tests::redacted_descriptor_is_labelled_and_raw_environment_is_absent ... ok
+
+failures:
+
+---- native_process_evidence::tests::original_request_lookup_is_read_only_across_selection_filesystem_and_lifecycle_changes stdout ----
+
+thread 'native_process_evidence::tests::original_request_lookup_is_read_only_across_selection_filesystem_and_lifecycle_changes' (758045) panicked at crates/orchestrator/src/native_process_evidence_tests.rs:763:10:
+called `Result::unwrap()` on an `Err` value: InvalidState("A project is already open; use Projects to switch directories")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    native_process_evidence::tests::original_request_lookup_is_read_only_across_selection_filesystem_and_lifecycle_changes
+
+test result: FAILED. 17 passed; 1 failed; 0 ignored; 0 measured; 1330 filtered out; finished in 2.09s
+

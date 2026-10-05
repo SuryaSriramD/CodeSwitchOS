@@ -1,0 +1,18 @@
+[
+  {
+    "path": ".git/objects/pack/._pack-d8983c775e025e26d00f4623586ab233c968f636.idx",
+    "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+    "bytes": 4096,
+    "appleDoubleMagic": "00051607",
+    "actualIndex": ".git/objects/pack/pack-d8983c775e025e26d00f4623586ab233c968f636.idx",
+    "actualVerificationExit": 0
+  },
+  {
+    "path": ".git/objects/pack/._pack-4342c5db1a5ed237d7394fc04b9706dfad90cbcb.idx",
+    "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+    "bytes": 4096,
+    "appleDoubleMagic": "00051607",
+    "actualIndex": ".git/objects/pack/pack-4342c5db1a5ed237d7394fc04b9706dfad90cbcb.idx",
+    "actualVerificationExit": 0
+  }
+]

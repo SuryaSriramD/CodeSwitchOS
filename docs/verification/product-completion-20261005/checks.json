@@ -393,6 +393,82 @@
       "files": 1,
       "elapsedSeconds": 19.33,
       "scope": "Previously unstarted IdeWorkbench file; no assertions, environment or timeout changed. Together with attempt2 this covers current three-file change, without presenting attempt2 as passed."
+    },
+    {
+      "name": "Native original process recovery compile",
+      "status": "passed",
+      "sourceBase": "934a07d",
+      "log": "native-recovery-compile-attempt1.log",
+      "elapsedBuildSeconds": 102,
+      "scope": "Desktop/orchestrator library test binaries with dirty lead registration. Later async metadata publication race identified; candidate not qualified."
+    },
+    {
+      "name": "Original native process lookup first integrated run",
+      "status": "failed",
+      "sourceBase": "934a07d",
+      "log": "native-process-lookup-attempt2.log",
+      "passed": 17,
+      "failed": 1,
+      "elapsedTestSeconds": 2.09,
+      "reason": "New selection-drift fixture incorrectly calls CreateProject while another is open; real project-selection fixture repair pending. Earlier original16 cases passed."
+    },
+    {
+      "name": "Native named-task original recovery first integrated run",
+      "status": "failed",
+      "sourceBase": "934a07d",
+      "log": "native-task-recovery-attempt2.log",
+      "passed": 0,
+      "failed": 1,
+      "elapsedTestSeconds": 2.1,
+      "reason": "New selection-drift extension incorrectly calls CreateProject while another is open; real project-selection fixture repair pending."
+    },
+    {
+      "name": "Assembled packaging after task retry integration",
+      "status": "passed",
+      "sourceBase": "934a07d",
+      "log": "packaging-assembled-attempt1.log",
+      "passed": 48,
+      "failed": 0,
+      "elapsedSeconds": 41.567,
+      "scope": "Packaging, release-evidence, editor-host and native environment checks; manifest regenerated. No candidate or installed acceptance."
+    },
+    {
+      "name": "Assembled packaged IDE services with metadata retry",
+      "status": "passed",
+      "sourceBase": "934a07d",
+      "log": "ide-services-assembled-attempt2.log",
+      "passed": 20,
+      "failed": 0,
+      "elapsedSeconds": 8.623,
+      "scope": "Real local language/debugger/task fixtures plus metadata retry/close tests, including native-only retry dispatcher. No installed acceptance."
+    },
+    {
+      "name": "Assembled strict Clippy first attempt",
+      "status": "failed",
+      "sourceBase": "934a07d",
+      "log": "clippy-assembled-attempt1.log",
+      "reason": "Four new orchestrator style lints (Copy clone, derivable Default, borrowed reference, boolean match) under -D warnings. Behavior-preserving source repair applied; full rerun required.",
+      "scope": "Stopped at orchestrator library; desktop and later targets not qualified by this attempt."
+    },
+    {
+      "name": "Complete assembled frontend after recovery integration",
+      "status": "passed",
+      "sourceBase": "5e64dd9",
+      "log": "frontend-assembled-attempt1.log",
+      "passed": 2127,
+      "failed": 0,
+      "skipped": 1,
+      "files": 168,
+      "elapsedSeconds": 769.54,
+      "scope": "Complete frontend suite; frontend source unchanged during run. Subsequent native-only integrations are tested separately. No installed acceptance."
+    },
+    {
+      "name": "Complete strict workspace Clippy after fixes",
+      "status": "passed",
+      "sourceBase": "fd8d80d",
+      "log": "clippy-assembled-attempt2.log",
+      "elapsedBuildSeconds": 199,
+      "scope": "All workspace targets with -D warnings; includes dirty registration, service hashes and four behavior-preserving lint fixes. Upcoming task ACK/provider final-drain repairs are not included."
     }
   ],
   "preInterruptionToolResults": {

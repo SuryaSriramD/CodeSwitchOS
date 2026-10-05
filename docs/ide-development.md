@@ -1,6 +1,6 @@
 # Developing the integrated CodeSwitchOS workbench
 
-4 October 2026 · Existing React/Tauri application
+5 October 2026 · Existing React/Tauri application
 
 The workbench lives in `apps/desktop`. Run the existing app; there is no separate IDE executable, Code-OSS checkout or extension bridge.
 
@@ -39,7 +39,7 @@ Monaco and language workers are bundled locally. No editor CDN or online extensi
 
 The editor supports existing regular UTF-8 files up to 1 MiB. Save compares the disk version, retains drafts after conflicts, and atomically replaces the file under the app's writer-admission gate. Symlink traversal and Git internals are excluded from file access. External processes cannot be forced to obey the app's leases.
 
-The terminal conservatively owns project writes until its processes exit. Stop it before saving files, starting an agent or mutating Git. Switching projects retains its original owner so you can return to the terminal; navigation does not cancel commands. Its initial working directory is the project; this is not a shell sandbox.
+The terminal reserves its working copy against agent and Git mutations. Conflict-checked editor saves can coexist with a known active human terminal; unknown ownership blocks writes. Stop and confirmed native settlement are required before starting an agent or mutating Git. Switching projects retains its original owner so you can return to the terminal; navigation does not cancel commands. Its initial working directory is the project; this is not a shell sandbox.
 
 Unsaved editor buffers survive layout and project navigation; acknowledged draft recovery and external-change conflict controls are implemented. Complete installed crash/quit/reopen acceptance remains open. Saving continues to require exact disk-version and copy ownership checks.
 
