@@ -1,5 +1,6 @@
 import type { SkillVersionRef } from "@codeswitchos/shared";
 import { invoke } from "@tauri-apps/api/core";
+import type { DirectQuestionEvidenceGroup, DirectQuestionPage, DirectQuestionPageRequest, DirectQuestionReadRequest } from "./direct-async-question-api";
 
 export type ChatProvider = "codex" | "claude";
 export interface ChatExecutionSettings { model: string | null; effort: string | null; }
@@ -78,6 +79,8 @@ export interface ContinuationPreview {
   activation?: { commandId: string; conversationId: string } | null;
 }
 export interface DirectChatApi {
+  asyncQuestionsPage?(request: DirectQuestionPageRequest): Promise<DirectQuestionPage>;
+  readAsyncQuestion?(request: DirectQuestionReadRequest): Promise<DirectQuestionEvidenceGroup>;
   claudeLogin?: ClaudeLoginApi;
   status(request: DirectChatScope & { commandId?: string; provider?: ChatProvider }): Promise<DirectChatStatus>;
   send(request: DirectChatScope & { commandId: string; prompt: string; provider?: ChatProvider; parallelEnabled?: boolean; workingCopyId?: string; selectedSkill?:SkillVersionRef; settings?: ChatExecutionSettings }): Promise<DirectChatStatus>;
@@ -101,6 +104,8 @@ export function createDirectChatApi(native: boolean): DirectChatApi {
     return { status: unavailable, send: unavailable, stop: unavailable, reply: unavailable };
   }
   return {
+    asyncQuestionsPage: request => invoke<DirectQuestionPage>("read_direct_chat_async_question_page", { request }),
+    readAsyncQuestion: request => invoke<DirectQuestionEvidenceGroup>("read_direct_chat_async_question", { request }),
     claudeLogin: {
       start: request => invoke<ClaudeLoginStatus>("start_claude_login", { request }),
       status: () => invoke<ClaudeLoginStatus>("get_claude_login_status"),
