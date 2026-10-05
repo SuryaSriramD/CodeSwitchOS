@@ -1,0 +1,12 @@
+test_complete_control_and_restricted_matrices (test_contract.Contract) ... ok
+test_evidence_reads_reject_symlinks_hardlinks_and_overflow (test_contract.Contract) ... ok
+test_only_private_canonical_parameters (test_contract.Contract) ... ok
+test_partial_framing_and_oversize_are_rejected (test_contract.Contract) ... ok
+test_policy_and_manifest_do_not_grant_production_or_auth_egress (test_contract.Contract) ... ok
+test_refused_connection_is_not_a_kernel_policy_denial (test_contract.Contract) ... ok
+test_rejects_absent_duplicate_or_changed_case (test_contract.Contract) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.005s
+
+OK

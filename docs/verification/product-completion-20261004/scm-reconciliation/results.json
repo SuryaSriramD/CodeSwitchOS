@@ -1,0 +1,44 @@
+{
+  "scope": "SCM-02 read-only durable reconciliation; settlement and installed behavior unqualified",
+  "implementation": "5a34a8eb9186c16c8b0539198eea204365e7a1bf",
+  "fixture_fix": "84c7c5f",
+  "workspace_first": {
+    "passed": 23,
+    "failed": 1,
+    "seconds": 438.29,
+    "log": "workspace-attempt-1.log"
+  },
+  "unchanged_lock_rerun": {
+    "passed": 0,
+    "failed": 1,
+    "seconds": 13.48,
+    "log": "workspace-lock-unchanged-rerun.log"
+  },
+  "synchronized_lock": {
+    "passed": 1,
+    "failed": 0,
+    "seconds": 9.81,
+    "log": "workspace-lock-synchronized.log",
+    "change": "Hold original owner at second barrier until competing attempt returns; same Busy assertion, no timeout increase."
+  },
+  "raw_parser": {
+    "passed": 14,
+    "failed": 0,
+    "seconds": 0.79,
+    "log": "project-diff-attempt-1.log"
+  },
+  "orchestrator": {
+    "passed": 21,
+    "failed": 0,
+    "seconds": 78.09,
+    "log": "orchestrator-attempt-1.log"
+  },
+  "desktop": {
+    "passed": 1,
+    "failed": 0,
+    "seconds": 4.08,
+    "log": "desktop-attempt-1.log"
+  },
+  "frontend": "pending native queue idle",
+  "typecheck": "pending native queue idle"
+}

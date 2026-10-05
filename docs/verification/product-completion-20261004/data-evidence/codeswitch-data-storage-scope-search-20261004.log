@@ -1,0 +1,11 @@
+{"command": ["node", "scripts/native.mjs", "cargo", "test", "-p", "codeswitch-storage", "event_scope_search::tests", "--lib", "--", "--test-threads=1"], "sourceCommit": "5b73512", "sourceCheckout": "/Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS", "environment": {"MACOSX_DEPLOYMENT_TARGET": "14.0", "CARGO_BUILD_JOBS": "1", "CARGO_INCREMENTAL": "unset", "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target"}}
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_storage-2bd0270e2b29c989)
+
+running 1 test
+test event_scope_search::tests::all_scope_filters_apply_before_top_ranked_limit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 230 filtered out; finished in 0.05s
+
+
+exact_exit=0

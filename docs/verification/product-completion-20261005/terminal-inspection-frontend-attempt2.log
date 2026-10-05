@@ -1,0 +1,31 @@
+$ vitest run src/features/ide/workspace.test.ts src/features/ide/IdeWorkbench.test.tsx src/features/ide/process-history.test.ts --maxWorkers=1 --no-file-parallelism
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Failed to start forks worker for test files /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src/features/ide/IdeWorkbench.test.tsx.
+ ❯ ../../node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3532:94
+ ❯ Pool.schedule ../../node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3532:5
+
+Caused by: Error: [vitest-pool-runner]: Timeout waiting for worker to respond
+ ❯ Timeout.<anonymous> ../../node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3108:58
+ ❯ listOnTimeout node:internal/timers:605:17
+ ❯ processTimers node:internal/timers:541:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  2 passed (2)
+      Tests  87 passed (87)
+     Errors  1 error
+   Start at  18:05:07
+   Duration  135.32s (transform 784ms, setup 51.66s, import 255ms, tests 80ms, environment 22.28s)
+
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @codeswitchos/desktop@0.1.0 test: `vitest run src/features/ide/workspace.test.ts src/features/ide/IdeWorkbench.test.tsx src/features/ide/process-history.test.ts --maxWorkers=1 --no-file-parallelism`
+Exit status 1

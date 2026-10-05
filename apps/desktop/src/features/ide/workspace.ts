@@ -3,7 +3,7 @@ import type { EditorDraftCheckpoint, IdeApi, IdeDirectory, IdeEntryOperation, Id
 import type { ScmWorkingCopy, WorkingCopyBinding, TerminalStartInput } from "@codeswitchos/shared";
 import { EditorRecovery } from "./recovery";
 import { DevelopmentServices, type RenameGroup } from "./services";
-import { ProcessHistory, sameProcessCopy, validateProcessReceipt } from "./process-history";
+import { ProcessHistory, sameProcessCopy, validateProcessHistory, validateProcessReceipt } from "./process-history";
 
 export interface IdeDocument extends IdeFile {
   savedContent: string;
@@ -14,7 +14,12 @@ export interface IdeDocument extends IdeFile {
   recovered?: boolean;
   binding?: WorkingCopyBinding;
 }
-interface TerminalRequest { input: TerminalStartInput; pending: boolean; unconfirmed: boolean; error: string | null; }
+interface TerminalRequest {
+  input: TerminalStartInput; pending: boolean; unconfirmed: boolean; error: string | null;
+  dispatchEpoch: number; inspectEpoch: number; inspecting: boolean; inspectionStatus: string | null;
+  stopEpoch: number; stopStatus: string | null;
+  failedStart: { processRunId: string; revision: number } | null;
+}
 interface ProjectDrafts { documents: IdeDocument[]; activePath: string | null; }
 export const ideScopeKey=(projectId:string,binding?:WorkingCopyBinding|null)=>JSON.stringify([projectId,binding?.workingCopyId??"original",binding?.rootGeneration??""]);
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
@@ -463,7 +468,7 @@ export class IdeWorkspace {
     const scope=this.scope,key=this.scopeKey;
     if(!scope||!key||!this.api.available||this.terminalStarts.has(key)||this.terminalOwnsProject||this.terminalRecoveryRequired)return;
     const input: TerminalStartInput = {...scope, ...(scope.workingCopy ? {workingCopy: {...scope.workingCopy}} : {}), requestId: crypto.randomUUID(), rows:24, cols:80};
-    const attempt: TerminalRequest = {input, pending:false, unconfirmed:true, error:null};
+    const attempt: TerminalRequest = {input, pending:false, unconfirmed:true, error:null, dispatchEpoch:0, inspectEpoch:0, inspecting:false, inspectionStatus:null, stopEpoch:0, stopStatus:null, failedStart:null};
     this.terminalRequests.set(key,attempt);
     await this.dispatchTerminal(key,attempt);
   }
@@ -471,36 +476,98 @@ export class IdeWorkspace {
     const key=this.scopeKey,attempt=this.terminalRequest;
     if(!key||!attempt||attempt.pending||!this.terminalRecoveryRequired)return;
     // An explicit recovery resubmits only the frozen original request. Native receipt handling decides whether it may launch.
-    await this.dispatchTerminal(key,attempt);
+    await this.dispatchTerminal(key,attempt,true);
   }
-  private async dispatchTerminal(key:string,attempt:TerminalRequest) {
-    const input=attempt.input;
+  async inspectTerminalRequest() {
+    const key=this.scopeKey,attempt=this.terminalRequest,generation=this.generation;
+    if(!key||!attempt||!this.api.inspectTerminalRequest)return;
+    const input=attempt.input,epoch=++attempt.inspectEpoch;
+    const current=()=>this.scopeKey===key&&this.generation===generation&&this.terminalRequests.get(key)===attempt&&attempt.inspectEpoch===epoch;
+    attempt.inspecting=true;attempt.inspectionStatus=null;attempt.failedStart=null;this.emit();
+    try{
+      const result=await this.api.inspectTerminalRequest({projectId:input.expectedProjectId,requestId:input.requestId});
+      if(!current())return;
+      if(result.projectId!==input.expectedProjectId||result.requestId!==input.requestId||result.executionAvailable!==false)throw Error("Inspection belongs to another terminal request.");
+      const history=result.history&&validateProcessHistory(result.history,{projectId:input.expectedProjectId,requestId:input.requestId,binding:input.workingCopy,projectRevision:input.expectedProjectRevision,kind:'ptyShell'});
+      if(result.terminal){
+        if(!history||!history.liveCoreMatches||history.intent.processRunId!==result.terminal.sessionId||
+          !result.terminal.binding||!sameProcessCopy(history.intent.descriptor.binding,result.terminal.binding))throw Error("Inspection has no matching live terminal record.");
+        this.adoptTerminal(key,attempt,result.terminal);
+        // A confirmed native handle supersedes a lost start reply. A late error
+        // from that invocation must not remove Stop or reclassify it as unknown.
+        attempt.dispatchEpoch++;attempt.pending=false;attempt.error=null;
+        this.terminalStarts.delete(key);this.terminalStarting=false;this.terminalError=null;
+        attempt.inspectionStatus="Original terminal found.";
+      }else{
+        if(history&&!history.observationPending&&['launchNotStarted','spawnFailed'].includes(history.phase)){
+          attempt.failedStart={processRunId:history.intent.processRunId,revision:history.receipt.revision};
+          attempt.inspectionStatus="The original start failed. Acknowledge this result before requesting another terminal.";
+        }else attempt.inspectionStatus=history?"Saved record found. No live terminal is available.":"No result observed yet. The original request remains unresolved.";
+      }
+    }catch(error){if(current()){attempt.inspectionStatus=message(error);}}
+    finally{if(attempt.inspectEpoch===epoch){attempt.inspecting=false;if(this.scopeKey===key&&this.terminalRequests.get(key)===attempt)this.emit();}}
+  }
+  acknowledgeTerminalStartFailure() {
+    const key=this.scopeKey,attempt=this.terminalRequest;
+    if(!key||!attempt?.failedStart||attempt.inspecting||this.terminals.get(key)?.evidence?.requestId===attempt.input.requestId)return;
+    // Dismiss only a native, terminal failed-start observation. This changes no
+    // native owner or receipt and never launches; a new click gets fresh admission.
+    attempt.dispatchEpoch++;attempt.inspectEpoch++;attempt.stopEpoch++;
+    this.terminalRequests.delete(key);this.terminalStarts.delete(key);
+    this.terminalStarting=false;this.terminalError=null;this.emit();
+  }
+  async stopOriginalTerminalRequest() {
+    const key=this.scopeKey,attempt=this.terminalRequest,generation=this.generation;
+    if(!key||!attempt||!this.api.stopTerminalRequest)return;
+    const epoch=++attempt.stopEpoch,input=attempt.input;
+    const current=()=>this.scopeKey===key&&this.generation===generation&&this.terminalRequests.get(key)===attempt&&attempt.stopEpoch===epoch;
+    attempt.stopStatus="Requesting Stop for the original terminal…";this.emit();
+    try{
+      const result=await this.api.stopTerminalRequest({projectId:input.expectedProjectId,requestId:input.requestId});
+      if(!current())return;
+      if(result.projectId!==input.expectedProjectId||result.requestId!==input.requestId||result.executionAvailable!==false||
+        typeof result.found!=='boolean'||typeof result.stopRequested!=='boolean'||result.stopRequested&&!result.found)throw Error("Stop acknowledgment does not match the original terminal request.");
+      attempt.stopStatus=result.stopRequested?"Stop requested. Inspect the original request for its outcome.":"No running terminal confirmed. The original request remains unresolved.";
+    }catch(error){if(current())attempt.stopStatus=message(error);}
+    finally{if(current())this.emit();}
+  }
+  private adoptTerminal(key:string,attempt:TerminalRequest,terminal:IdeTerminal,reconcileOriginal=false) {
+    const input=attempt.input;this.checkProject(terminal.projectId,input);
+    if(input.workingCopy&&(!terminal.binding||!sameProcessCopy(input.workingCopy,terminal.binding)))throw Error("Terminal belongs to another working copy.");
+    const evidence=terminal.evidence;
+    if(!evidence||evidence.requestId!==input.requestId||evidence.processRunId!==terminal.sessionId||evidence.executionAvailable!==false||!Number.isSafeInteger(evidence.pendingObservations)||evidence.pendingObservations<0)throw Error("Terminal response does not identify the original request and native session.");
+    validateProcessReceipt(evidence.receipt,input.expectedProjectId,evidence.processRunId);
+    const previous=this.terminals.get(key);
+    if(previous?.evidence?.requestId===input.requestId&&previous.sessionId!==terminal.sessionId)throw Error("Original terminal request changed its native session.");
+    attempt.unconfirmed=false;
+    if(previous?.sessionId===terminal.sessionId)this.updateTerminal(terminal,reconcileOriginal);
+    else{this.terminals.set(key,terminal);if(this.scopeKey===key)this.terminal=terminal;}
+  }
+  private async dispatchTerminal(key:string,attempt:TerminalRequest,reconcileOriginal=false) {
+    const input=attempt.input,epoch=++attempt.dispatchEpoch;
     this.terminalStarts.add(key);attempt.pending=true;attempt.error=null;
     if(this.scopeKey===key){this.terminalStarting=true;this.terminalVisible=true;this.terminalError=null;this.emit();}
     try{
-      const terminal=await this.api.startTerminal(input);this.checkProject(terminal.projectId,input);
-      if(input.workingCopy&&(!terminal.binding||!sameProcessCopy(input.workingCopy,terminal.binding)))throw Error("Terminal belongs to another working copy.");
-      const evidence=terminal.evidence;
-      if(!evidence||evidence.requestId!==input.requestId||evidence.executionAvailable!==false||!Number.isSafeInteger(evidence.pendingObservations)||evidence.pendingObservations<0)throw Error("Terminal response does not identify the original request.");
-      validateProcessReceipt(evidence.receipt,input.expectedProjectId,evidence.processRunId);
-      const previous=this.terminals.get(key);
-      if(previous?.evidence?.requestId===input.requestId&&previous.sessionId!==terminal.sessionId)throw Error("Original terminal request changed its native session.");
-      attempt.unconfirmed=false;
-      if(previous?.sessionId===terminal.sessionId)this.updateTerminal(terminal);
-      else{this.terminals.set(key,terminal);if(this.scopeKey===key)this.terminal=terminal;}
-    }catch(error){attempt.unconfirmed=true;attempt.error=message(error);if(this.scopeKey===key)this.terminalError=attempt.error;}
-    finally{attempt.pending=false;this.terminalStarts.delete(key);if(this.scopeKey===key){this.terminalStarting=false;this.emit();}}
+      const terminal=await this.api.startTerminal(input);
+      if(attempt.dispatchEpoch===epoch)this.adoptTerminal(key,attempt,terminal,reconcileOriginal);
+    }catch(error){if(attempt.dispatchEpoch===epoch){attempt.unconfirmed=true;attempt.error=message(error);if(this.scopeKey===key)this.terminalError=attempt.error;}}
+    finally{if(attempt.dispatchEpoch===epoch){attempt.pending=false;this.terminalStarts.delete(key);if(this.scopeKey===key){this.terminalStarting=false;this.emit();}}}
   }
-  updateTerminal(terminal:IdeTerminal){
+  updateTerminal(terminal:IdeTerminal,reconcileOriginal=false){
     const pair=[...this.terminals].find(([,value])=>value.projectId===terminal.projectId&&value.sessionId===terminal.sessionId);if(!pair)return;
     const [key,previous]=pair;if(previous.binding&&(!terminal.binding||!sameProcessCopy(terminal.binding,previous.binding)))return;
     if(previous.evidence){
       const next=terminal.evidence;
-      if(!next||next.requestId!==previous.evidence.requestId||next.processRunId!==previous.evidence.processRunId||next.receipt.revision<previous.evidence.receipt.revision)return;
+      if(!next||next.processRunId!==terminal.sessionId||next.requestId!==previous.evidence.requestId||next.processRunId!==previous.evidence.processRunId||next.receipt.revision<previous.evidence.receipt.revision)return;
       try{validateProcessReceipt(next.receipt,previous.projectId,previous.evidence.processRunId);}catch{return;}
     }
-    // Stop/read replies can arrive out of order. Observed terminal outcomes never regress.
-    if((previous.phase==='exited'||previous.phase==='unknown')&&terminal.phase!==previous.phase)return;
+    // Only an explicit exact-original retry may resolve a metadata-pending exit.
+    // Its native waiter must already have confirmed settlement; reads cannot do so.
+    const recoveredExit=reconcileOriginal&&previous.phase==='unknown'&&terminal.phase==='exited'&&
+      previous.evidence?.persistence==='pending'&&terminal.evidence?.persistence==='retained'&&
+      terminal.evidence.receipt.revision>previous.evidence.receipt.revision&&
+      Number.isSafeInteger(previous.observation?.endedAtMs)&&Number.isSafeInteger(previous.observation?.durationMs);
+    if((previous.phase==='exited'||previous.phase==='unknown')&&terminal.phase!==previous.phase&&!recoveredExit)return;
     if(previous.observation&&terminal.observation){
       const before=previous.observation,after=terminal.observation;
       if(before.startedAtMs!==after.startedAtMs||

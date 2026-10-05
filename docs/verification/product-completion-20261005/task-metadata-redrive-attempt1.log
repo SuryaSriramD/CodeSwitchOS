@@ -1,0 +1,15 @@
+✔ lost ACK retransmits exact immutable metadata, never creates a second run (1.69875ms)
+✔ next observation waits for exact previous ACK and queue exhaustion stays pending (0.133667ms)
+✔ metadata identities, count and byte bounds fail before another launch (0.159583ms)
+✔ task output resembling private frames remains encoded output data (0.060416ms)
+✔ original metadata retry preserves active and exhausted automatic retry budgets (0.657959ms)
+✔ metadata recovery advances only through exact ACKs without restarting the task (30.132ms)
+✔ metadata recovery cannot expand the queue or revive a closed transport (0.169334ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184.868375

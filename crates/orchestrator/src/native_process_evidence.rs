@@ -631,7 +631,7 @@ fn commit(
             &index_key(r.project_id),
             r.project_sequence - 1,
             &command_key(r.command_id),
-            &serde_json::to_value(&r).map_err(persist)?,
+            &serde_json::to_value(r).map_err(persist)?,
             &[NewEvent::new(
                 r.project_id.to_string(),
                 EVENT_KIND,
@@ -864,20 +864,23 @@ fn validate_observation(r: &AppendNativeProcessObservation) -> Result<()> {
 fn transition(head: &RunHead, next: &NativeProcessData) -> Result<()> {
     use NativeProcessData::*;
     let last = head.observations.last().map(|o| &o.data);
-    let allowed = match (last, next) {
-        (None, LaunchIssued | LaunchNotStarted { .. }) => true,
-        (
-            Some(LaunchIssued),
-            SpawnObserved { .. }
-            | LaunchNotStarted { .. }
-            | SpawnFailed { .. }
-            | LeaderExited { .. }
-            | ObservationUnknown { .. },
-        ) => true,
-        (Some(SpawnObserved { .. }), LeaderExited { .. } | ObservationUnknown { .. }) => true,
-        (Some(LeaderExited { .. }), ObservationUnknown { .. }) => true,
-        _ => false,
-    };
+    let allowed = matches!(
+        (last, next),
+        (None, LaunchIssued | LaunchNotStarted { .. })
+            | (
+                Some(LaunchIssued),
+                SpawnObserved { .. }
+                    | LaunchNotStarted { .. }
+                    | SpawnFailed { .. }
+                    | LeaderExited { .. }
+                    | ObservationUnknown { .. },
+            )
+            | (
+                Some(SpawnObserved { .. }),
+                LeaderExited { .. } | ObservationUnknown { .. }
+            )
+            | (Some(LeaderExited { .. }), ObservationUnknown { .. })
+    );
     if !allowed {
         return Err(invalid(
             "Process observation would replay or contradict its retained state.",

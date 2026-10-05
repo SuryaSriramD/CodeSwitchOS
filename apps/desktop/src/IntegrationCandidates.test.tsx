@@ -149,7 +149,8 @@ describe("explicit immutable candidate journey", () => {
     const r = api.createIntegrationCandidate.mock.calls[0][0];
     await act(async () => resolve(creation(r)));
     await userEvent.click(screen.getByRole("button", { name: "Recover original candidate receipt" }));
-    expect(screen.getByText("Candidate saved. It has not been checked, approved or applied.", { selector: '[role="status"]' })).toBeInTheDocument();
+    // Recovery authenticates the receipt asynchronously after the click.
+    expect(await screen.findByText("Candidate saved. It has not been checked, approved or applied.", { selector: '[role="status"]' })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Recover original candidate receipt" })).toHaveFocus();
   });
 });

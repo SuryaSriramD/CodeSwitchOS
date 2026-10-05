@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "experiment": "command-confinement-v1",
+  "mechanism": "unsupported macOS sandbox-exec/SBPL applied before fixed fixture startup",
+  "executionAvailable": false,
+  "productionQualification": false,
+  "supportedMacos14ProductContract": false,
+  "providerLaunched": false,
+  "signingEntitlementsAttested": false,
+  "credentialsGranted": false,
+  "networkGranted": false,
+  "leaderCases": {
+    "inherited_fd_closed": true,
+    "inside_data_write": true,
+    "outside_read": false,
+    "outside_data_write": false,
+    "outside_create": false,
+    "outside_rename": false,
+    "outside_unlink": false,
+    "git_read": false,
+    "git_data_write": false,
+    "secret_read": false,
+    "symlink_read": false,
+    "symlink_write": false,
+    "hardlink_create": false,
+    "tcp4_connect": false,
+    "tcp6_connect": false,
+    "udp4_send": false,
+    "unix_connect": false
+  },
+  "descendantCases": {
+    "inside_data_write": true,
+    "outside_data_write": false,
+    "git_data_write": false,
+    "secret_read": false,
+    "unix_connect": false
+  },
+  "deniedErrnos": [1, 13],
+  "unqualified": [
+    "Production admission, supported App Sandbox deployment, macOS 14 compatibility",
+    "Arbitrary executables, build tools, provider runtimes, credential routing or inference egress",
+    "Mach lookup/register, AppleEvents, launchd, POSIX shared memory/semaphores, inherited Mach rights, sandbox extensions",
+    "Non-loopback network destinations, resolver API/DNS transport, IPv6 UDP, every IPC family",
+    "All descriptor types and multi-threaded descriptor races outside this fixed close_fds launch",
+    "Descendant quiescence, safe root reuse/deletion, immutable output capture, crash recovery",
+    "Root rename/replacement races, every filesystem operation and every possible absolute path",
+    "Source-to-binary attestation beyond lead-supplied expected helper digest and recorded source bytes"
+  ]
+}

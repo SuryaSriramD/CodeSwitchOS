@@ -1,0 +1,11 @@
+$ pnpm --filter @codeswitchos/desktop test --maxWorkers=1 --no-file-parallelism
+$ vitest run --maxWorkers=1 --no-file-parallelism
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  168 passed (168)
+      Tests  2127 passed | 1 skipped (2128)
+   Start at  18:14:30
+   Duration  769.54s (transform 23.35s, setup 106.24s, import 102.17s, tests 139.82s, environment 369.37s)
+

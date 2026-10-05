@@ -1,0 +1,10 @@
+$ vitest run src/features/ide/workspace.test.ts src/features/ide/IdeWorkbench.test.tsx --maxWorkers=1 --no-file-parallelism
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  2 passed (2)
+      Tests  67 passed (67)
+   Start at  17:58:02
+   Duration  19.41s (transform 543ms, setup 4.42s, import 507ms, tests 1.44s, environment 12.36s)
+

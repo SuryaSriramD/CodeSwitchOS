@@ -1,0 +1,21 @@
+
+running 16 tests
+test native_process_evidence::tests::append_exact_retry_changed_payload_order_and_source_fences ... ok
+test native_process_evidence::tests::copy_replacement_between_prepare_and_launch_has_no_launch_receipt ... ok
+test native_process_evidence::tests::explicit_inventory_owns_intent_head_receipts_and_events_and_fences_deletion ... ok
+test native_process_evidence::tests::failed_task_evidence_storage_is_not_acknowledged_or_allowed_to_clear_pending_fence ... ok
+test native_process_evidence::tests::finite_transitions_reject_false_success_and_do_not_lose_known_start ... ok
+test native_process_evidence::tests::foreign_project_run_and_event_identity_cannot_rebind_history ... ok
+test native_process_evidence::tests::forged_unattributed_projection_is_not_historical_authority ... ok
+test native_process_evidence::tests::launch_issued_can_record_native_proof_that_spawn_was_not_attempted ... ok
+test native_process_evidence::tests::lost_prepare_ack_reopens_without_replay_and_changed_input_rejects ... ok
+test native_process_evidence::tests::named_task_native_owner_and_host_source_are_exact_and_duplicates_keep_original_receipts ... ok
+test native_process_evidence::tests::named_task_pending_fence_survives_reopen_and_unknown_never_releases_it ... ok
+test native_process_evidence::tests::new_observations_require_original_project_lifecycle_generation ... ok
+test native_process_evidence::tests::observed_leader_exit_retained_independently_from_unknown_descendants ... ok
+test native_process_evidence::tests::original_binding_required_for_launch_but_not_for_retaining_exit_or_reading_history ... ok
+test native_process_evidence::tests::paged_project_index_preserves_snapshot_and_original_receipts ... ok
+test native_process_evidence::tests::redacted_descriptor_is_labelled_and_raw_environment_is_absent ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 1330 filtered out; finished in 1.19s
+

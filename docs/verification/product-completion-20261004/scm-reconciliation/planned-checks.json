@@ -1,0 +1,65 @@
+{
+  "checkpoint": "5a34a8eb9186c16c8b0539198eea204365e7a1bf",
+  "state": "pending: lead owns native slot",
+  "qualification": "Source/unit evidence only; no installed-app qualification and no process-settlement grant.",
+  "commands": [
+    [
+      "pnpm",
+      "rust",
+      "test",
+      "-p",
+      "codeswitch-workspace",
+      "source_control::",
+      "--lib",
+      "--",
+      "--test-threads=1"
+    ],
+    [
+      "pnpm",
+      "rust",
+      "test",
+      "-p",
+      "codeswitch-workspace",
+      "project_diff::",
+      "--lib",
+      "--",
+      "--test-threads=1"
+    ],
+    [
+      "pnpm",
+      "rust",
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "source_control::",
+      "--lib",
+      "--",
+      "--test-threads=1"
+    ],
+    [
+      "pnpm",
+      "rust",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "source_control::",
+      "--lib",
+      "--",
+      "--test-threads=1"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "src/SourceControl.test.tsx",
+      "--maxWorkers=1"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "tsc",
+      "--noEmit"
+    ]
+  ]
+}

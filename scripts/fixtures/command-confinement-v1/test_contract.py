@@ -1,6 +1,7 @@
 """Pure contract tests only; importing run never compiles or starts the fixture."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -60,7 +61,7 @@ class Contract(unittest.TestCase):
                 MODULE.read_regular(root/'link')
             with self.assertRaises(ValueError):
                 MODULE.read_regular(root/'file', 2)
-            (root/'hardlink').hardlink_to(root/'file')
+            os.link(root/'file', root/'hardlink')
             with self.assertRaises(ValueError):
                 MODULE.read_regular(root/'file')
 

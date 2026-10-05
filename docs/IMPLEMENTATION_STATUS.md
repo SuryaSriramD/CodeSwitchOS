@@ -1,6 +1,6 @@
 # Implementation status
 
-## Authoritative summary · 26 September 2026
+## Authoritative summary · 5 October 2026
 
 The [central product tracker](../PRODUCT_TRACKER.md) owns current scope, package status and release gates. This summary supersedes the historical fixed-team, separate-IDE and “not implemented” statements below; historical test counts remain evidence for their original source/build only.
 
@@ -8,12 +8,12 @@ CodeSwitchOS is one React/Tauri app with integrated editor, file/search tools, t
 
 | Area | Current implementation and scoped evidence |
 | --- | --- |
-| Provider/context coordination | Retained Codex/Claude adapters, inline permissions/questions, Stop/resume, independent run registry, automatic supported-boundary updates and exact delivery receipts. Actual Codex edit/check/reopen and simultaneous isolated conversations passed; Claude live coding needs sign-in. [Evidence](verification/provider-runtime-20260926.md). |
+| Provider/context coordination | Retained Codex/Claude adapters, inline permissions/questions, Stop/resume, independent run registry, automatic supported-boundary updates and exact delivery receipts. Actual Codex edit/check/reopen and simultaneous isolated conversations passed; Claude login is installed-qualified; its complete coding journey remains open after a protocol-correlation failure in the 4 October candidate. [Evidence](verification/provider-runtime-20260926.md). |
 | Embedded workbench | File operations/watch/conflict handling, encrypted acknowledged editor recovery, project/copy-bound services, JS/TS plus initial Rust language support, Tasks/Output and Node/TypeScript debugging. [Evidence](verification/editor-language-20260926.md). |
 | Git and extensions | Everyday Git, graph/diffs, protected worktree lifecycle and reviewed peer integration; defined local VSIX themes/snippets/grammars and isolated browser-language contributions. [Git](verification/parallel-git-20260926.md) · [compatibility limits](extensions.md). |
 | Continuity and data | Reviewed cross-provider checkpoints, approved instruction Skills, paired learning evaluation/promotion/rollback, managed-copy backup, native recovery-key dialogs, authenticated store activation and conservative inactive-store Trash. [Learning](learning-evaluation.md) · [recovery](verification/data-recovery-20260926.md). |
 
-**Remaining qualification:** the [intermediate signed app](verification/installed-wave1-20260926.md) passed two Codex turns, Stop and diff/staging checks. Final assembled-artifact editor/copy/crash/recovery/plugin journeys, live Claude acceptance, accessibility/performance and distribution qualification remain tracked separately. The desktop is currently locked, so pending graphical checks must not be reported as passed. Native `--recovery` now enters cold maintenance before automatic key creation; the installed first-launch recovery journey remains unverified. Existing-key replacement remains prohibited.
+**Remaining qualification:** the 4 October candidate passed Codex editing/checks and follow-up, but Stop retained uncertain command ownership. Claude’s first coding attempt failed protocol correlation. Current source repairs require a fresh exact candidate; the user confirmed the Mac is unlocked and available. The 5 October full frontend suite passed 2,127 tests with one intentional skip; packaging and packaged services passed their scoped checks. Native recovery/adaptor updates and assembled candidate acceptance remain in progress. Editor/copy/crash/recovery/plugin journeys, accessibility/performance, verified handoff and distribution remain open; Connections/GitHub and automatic learning follow the core beta. [Current evidence](verification/product-completion-20261005/checks.json), [installed observations](verification/product-completion-20261004/codex-installed-baseline.json). Existing-key replacement remains prohibited.
 
 ## Historical component and build records
 

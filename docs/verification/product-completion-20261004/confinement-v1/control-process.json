@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "/private/tmp/csc-v1-w1jws_3d/canary",
+    "--fixed-fixture",
+    "/private/tmp/csc-v1-w1jws_3d/control",
+    "56088",
+    "56089",
+    "53897",
+    "64",
+    "970470c316574a26a7df7a7ae4905e4c"
+  ],
+  "leaderPid": 36118,
+  "returncode": -15,
+  "ready": true,
+  "stopSent": true,
+  "timedOut": false,
+  "overflow": false,
+  "stdioEof": true,
+  "bytesRead": {
+    "stdout": 832,
+    "stderr": 0
+  },
+  "elapsedMs": 396,
+  "leaderReaped": true
+}

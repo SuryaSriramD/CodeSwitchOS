@@ -16,7 +16,9 @@ const statuses = new Set(['passed', 'failed', 'blocked', 'not-run']);
 const credentialArgument = value => /(?:^|\s)--?(?:token|password|passwd|secret|api[_-]?key|access[_-]?token|authorization)(?:[=\s]|$)|(?:^|\s)[A-Z_]*(?:TOKEN|PASSWORD|SECRET|API_KEY)=|\b(?:authorization|proxy-authorization)\s*:|\bhttps?:\/\/[^/\s]*@|\b(?:github_pat_|gh[pousr]_)[A-Za-z0-9_]+/i.test(value);
 const legacySourcePath = path => !path.split('/').some(part => part.startsWith('._') || part === '.DS_Store') &&
   /^(apps\/|crates\/|packages\/|scripts\/|extension-fixtures\/|Cargo\.(toml|lock)$|package\.json$|pnpm[^/]*|\.cargo\/)/.test(path);
-const sourcePath = path => legacySourcePath(path) || /^rust-toolchain(\.toml)?$/.test(path);
+const sourcePath = path => legacySourcePath(path) || /^rust-toolchain(\.toml)?$/.test(path) ||
+  // Wire fixtures are compiled into native tests and imported by frontend tests.
+  /^docs\/fixtures\//.test(path) && !path.split('/').some(part => part.startsWith('._') || part === '.DS_Store');
 const safePath = path => text(path) && !isAbsolute(path) && !path.includes('\\') && !path.split('/').some(part => ['..', '.', ''].includes(part));
 
 async function entry(root, path) {

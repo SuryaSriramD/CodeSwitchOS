@@ -2,10 +2,11 @@ import type { ProcessHistory } from "./process-history";
 
 export function ProcessHistoryPanel({ history }: { history: ProcessHistory }) {
   const view = history.view;
-  const phaseLabels = {prepared:"Prepared",launchIssued:"Launch requested",spawnObserved:"Running",launchNotStarted:"Not started",spawnFailed:"Start failed",leaderExited:"Leader exited",unknown:"Outcome unknown"};
+  const phaseLabels = {prepared:"Prepared",launchIssued:"Launch requested",spawnObserved:"Spawn observed",launchNotStarted:"Not started",spawnFailed:"Start failed",leaderExited:"Leader exited",unknown:"Outcome unknown"};
   return <details className="ide-process-history"><summary>Retained process history</summary>
     <p>Read-only records for this working copy. Output is omitted. A leader exit does not prove descendant cleanup or release execution ownership.</p>
-    <button type="button" disabled={view.loading || !history.available} onClick={() => void history.loadMore(true)}>{view.loading ? "Reading history…" : "Refresh process history"}</button>
+    <button type="button" disabled={!history.available} onClick={() => void history.loadMore(true)}>Refresh process history</button>
+    {view.loading && <p role="status">Reading history…</p>}
     {!history.available && <p>Native process history is unavailable.</p>}
     {view.error && <p role="alert">{view.error}</p>}
     {view.loaded && !view.entries.length && <p>No process records found in the loaded pages for this working copy.</p>}

@@ -158,6 +158,20 @@ test('lockfile and Rust toolchain changes invalidate the source content digest',
   assert.throws(() => unchanged(changedLock, changedToolchain), /Source changed.*rust-toolchain/);
 });
 
+test('shared wire fixtures invalidate evidence while prose and metadata sidecars do not', async t => {
+  const root = await fixture(t);
+  await mkdir(join(root, 'docs/fixtures'), { recursive: true });
+  await writeFile(join(root, 'docs/fixtures/wire.json'), '{"format":1}\n');
+  const before = await sourceSnapshot(root);
+  assert.ok(before.inputs.some(item => item.path === 'docs/fixtures/wire.json'));
+  await writeFile(join(root, 'docs/fixtures/._wire.json'), 'filesystem metadata');
+  await writeFile(join(root, 'docs/review.md'), 'Evidence review prose.');
+  unchanged(before, await sourceSnapshot(root));
+  await writeFile(join(root, 'docs/fixtures/wire.json'), '{"format":2}\n');
+  const changed = await sourceSnapshot(root);
+  assert.throws(() => unchanged(before, changed), /Source changed.*docs\/fixtures\/wire\.json/);
+});
+
 test('both source captures and their provenance are validated before comparison', async t => {
   const root = await fixture(t);
   const before = await sourceSnapshot(root);

@@ -645,6 +645,8 @@ struct ReadBudget {
     proof_cache: Option<AuthenticatedInventoryProof>,
     #[cfg(test)]
     proof_authentications: usize,
+    #[cfg(test)]
+    reference_record_reads: usize,
 }
 impl ReadBudget {
     fn new() -> Self {
@@ -655,6 +657,8 @@ impl ReadBudget {
             proof_cache: None,
             #[cfg(test)]
             proof_authentications: 0,
+            #[cfg(test)]
+            reference_record_reads: 0,
         }
     }
     fn check(&self) -> Result<()> {

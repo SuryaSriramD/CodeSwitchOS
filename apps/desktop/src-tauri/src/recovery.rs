@@ -456,6 +456,7 @@ mod tests {
         };
         let _foreground = runtime.lock().unwrap();
         let state = DesktopState {
+            chat_exports: crate::chat_export::ChatExportBroker::default(),
             offline_backup: Arc::new(crate::offline_backup::OfflineBackupBroker::default()),
             supervisor_dispatch: Arc::new(crate::supervisor_dispatch::SupervisorDispatch::default()),
             candidates: Arc::new(crate::integration_candidates::CandidateBroker::default()),

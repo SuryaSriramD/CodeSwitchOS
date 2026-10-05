@@ -1,3 +1,4 @@
+import type { TerminalEvidence, TerminalStartInput, TerminalHistoryInput, TerminalRequestInspectInput, TerminalRequestStopResult, TerminalEvidencePageInput, NativeProcessHistory, NativeProcessPage, TaskStartInput, TaskStartResult } from "@codeswitchos/shared";
 import { invoke } from "@tauri-apps/api/core";
 import type { ScmWorkingCopy } from "@codeswitchos/shared";
 import type { WorkingCopyBinding } from "@codeswitchos/shared";
@@ -20,8 +21,12 @@ export interface IdeTerminal {
   projectId: string; sessionId: string; binding?: WorkingCopyBinding; phase: "running" | "stopping" | "exited" | "unknown";
   output: string; nextSequence: number; reset: boolean; message: string | null; rootPath: string;
   observation: IdeTerminalObservation;
+  evidence?: TerminalEvidence;
 }
 export interface IdeTerminalScope { projectId: string; sessionId: string; }
+export interface TerminalRequestInspection extends TerminalRequestInspectInput {
+  history: NativeProcessHistory | null; terminal: IdeTerminal | null; executionAvailable: false;
+}
 export type IdeEntryOperation = { kind: "createFile" | "createDirectory"; path: string } | { kind: "rename"; path: string; destination: string; expectedVersion: string } | { kind: "trash"; path: string; expectedVersion: string };
 export interface IdeEntryChange { projectId: string; commandId: string; path: string; destination: string | null; }
 export interface IdeWatch { watchId: string; binding: WorkingCopyBinding; sequence: number; changes: { sequence: number; path: string }[]; rescan: boolean; error: string | null; }
@@ -38,7 +43,9 @@ export interface IdeApi {
   search(request: IdeScope & { query: string; caseSensitive: boolean }): Promise<IdeSearchResult>;
   gitHistory(request: IdeScope & { cursor?: GitHistoryCursor }): Promise<IdeGitHistory>;
   worktrees(request: IdeScope): Promise<{ projectId: string; workingCopies: ScmWorkingCopy[] }>;
-  startTerminal(request: IdeScope & { rows: number; cols: number }): Promise<IdeTerminal>;
+  startTerminal(request: TerminalStartInput): Promise<IdeTerminal>;
+  inspectTerminalRequest?(request: TerminalRequestInspectInput): Promise<TerminalRequestInspection>;
+  stopTerminalRequest?(request: TerminalRequestInspectInput): Promise<TerminalRequestStopResult>;
   readTerminal(request: IdeTerminalScope & { afterSequence: number }): Promise<IdeTerminal>;
   writeTerminal(request: IdeTerminalScope & { data: string }): Promise<void>;
   resizeTerminal(request: IdeTerminalScope & { rows: number; cols: number }): Promise<void>;
@@ -49,6 +56,9 @@ export interface IdeApi {
   watchStop?(request: { watchId: string }): Promise<void>;
   openRecovery?(request: { rendererId: string }): Promise<EditorRecoveryView>;
   checkpointRecovery?(request: EditorCheckpointRequest): Promise<EditorRecoveryView>;
+  terminalHistory?(request: TerminalHistoryInput): Promise<NativeProcessHistory>;
+  terminalEvidencePage?(request: TerminalEvidencePageInput): Promise<NativeProcessPage>;
+  startTask?(request: TaskStartInput): Promise<TaskStartResult>;
   serviceStart?(request: IdeScope & { mode: "language" | "tools" }): Promise<DevelopmentSession>;
   serviceRequest?(request: { sessionId: string; binding: WorkingCopyBinding; payload: unknown }): Promise<unknown>;
   serviceStop?(request: { sessionId: string; binding: WorkingCopyBinding }): Promise<DevelopmentSession>;
@@ -68,6 +78,8 @@ export function createIdeApi(native: boolean): IdeApi {
     gitHistory: request => call("ide_git_history", request),
     worktrees: request => call("ide_worktrees", request),
     startTerminal: request => call("ide_terminal_start", request),
+    inspectTerminalRequest: request => call("ide_terminal_request_inspect", request),
+    stopTerminalRequest: request => call("ide_terminal_request_stop", request),
     readTerminal: request => call("ide_terminal_read", request),
     writeTerminal: request => call("ide_terminal_write", request),
     resizeTerminal: request => call("ide_terminal_resize", request),
@@ -78,6 +90,9 @@ export function createIdeApi(native: boolean): IdeApi {
     watchStop: request => call("ide_watch_stop", request),
     openRecovery: request => call("editor_recovery_open", request),
     checkpointRecovery: request => call("editor_recovery_checkpoint", request),
+    terminalHistory: request => call("ide_terminal_history", request),
+    terminalEvidencePage: request => call("ide_terminal_evidence_page", request),
+    startTask: request => call("ide_task_start", request),
     serviceStart: request => call("ide_service_start", request),
     serviceRequest: request => call("ide_service_request", request),
     serviceStop: request => call("ide_service_stop", request),

@@ -1,0 +1,16 @@
+Captured tool output; raw rerun logs follow separately.
+
+Accidental broader invocation (cancelled):
+$ pnpm --filter @codeswitchos/desktop test -- src/features/ide/services.test.ts src/features/ide/DevelopmentPanel.test.tsx src/features/ide/TerminalSessionDetails.test.tsx --maxWorkers=1
+$ vitest run -- src/features/ide/services.test.ts src/features/ide/DevelopmentPanel.test.tsx src/features/ide/TerminalSessionDetails.test.tsx --maxWorkers=1
+ RUN v4.1.11
+ src/ManagedRuntimeProbe.test.tsx (37 tests | 1 failed) 16221ms
+ × bounds retained jobs at 64 without discarding prior intent identities 5141ms
+Stopped with SIGINT upon discovering the filter was not applied; exit 130. Broader suite incomplete and not accepted. No assertions changed.
+
+Corrected focused invocation:
+$ pnpm exec vitest run src/features/ide/services.test.ts src/features/ide/DevelopmentPanel.test.tsx src/features/ide/TerminalSessionDetails.test.tsx --maxWorkers=1
+Test Files 3 passed (3)
+Tests 28 passed (28)
+Start at 22:03:26
+Duration 5.07s (transform 175ms, setup 690ms, import 276ms, tests 1.51s, environment 1.75s)

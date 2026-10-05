@@ -1,0 +1,78 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+Private runner staged: 9841479f3d49a183a7951497c4a5dc48651854975a8bbb8cd6f4564d1f2e4079
+warning: struct `ArchivePageRequest` is never constructed
+  --> apps/desktop/src-tauri/src/direct_chat_archive.rs:24:12
+   |
+24 | pub struct ArchivePageRequest {
+   |            ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `ArchiveRawRequest` is never constructed
+  --> apps/desktop/src-tauri/src/direct_chat_archive.rs:34:12
+   |
+34 | pub struct ArchiveRawRequest {
+   |            ^^^^^^^^^^^^^^^^^
+
+warning: struct `ArchiveBackfillRequest` is never constructed
+  --> apps/desktop/src-tauri/src/direct_chat_archive.rs:42:12
+   |
+42 | pub struct ArchiveBackfillRequest {
+   |            ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `read_direct_chat_archive_page` is never used
+  --> apps/desktop/src-tauri/src/direct_chat_archive.rs:61:14
+   |
+61 | pub async fn read_direct_chat_archive_page(
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `read_direct_chat_archive_raw` is never used
+  --> apps/desktop/src-tauri/src/direct_chat_archive.rs:92:14
+   |
+92 | pub async fn read_direct_chat_archive_raw(
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `get_direct_chat_archive_backfill` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_archive.rs:124:14
+    |
+124 | pub async fn get_direct_chat_archive_backfill(
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `advance_direct_chat_archive_backfill` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_archive.rs:147:14
+    |
+147 | pub async fn advance_direct_chat_archive_backfill(
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `search_chat_evidence` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_archive.rs:187:14
+    |
+187 | pub async fn search_chat_evidence(
+    |              ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `read_chat_evidence_event` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_archive.rs:211:14
+    |
+211 | pub async fn read_chat_evidence_event(
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `codeswitch-desktop` (lib test) generated 9 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.69s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_desktop-758172a1df29ada7)
+
+running 11 tests
+test direct_chat::provider::claude::tests::admitted_evidence_callback_precedes_all_inference_bytes_and_failure_sends_none ... ok
+test direct_chat::provider::claude::tests::changed_echo_does_not_confirm_delivery_or_release_as_success ... ok
+test direct_chat::provider::claude::tests::control_replay_requires_exact_fully_written_response_and_never_grants_again ... ok
+test direct_chat::provider::claude::tests::declined_command_does_not_execute_and_canceled_request_is_never_replied_to ... ok
+test direct_chat::provider::claude::tests::duplex_approvals_questions_edits_and_resume_have_exact_receipts ... ok
+test direct_chat::provider::claude::tests::initialization_and_interrupt_responses_require_sent_requests_and_single_success ... ok
+test direct_chat::provider::claude::tests::installed_claude_edits_checks_resumes_and_stops ... ignored, Uses the signed-in Claude subscription in a disposable local project
+test direct_chat::provider::claude::tests::sdk_mcp_initializes_and_binds_project_calls_to_native_request_identity ... ok
+test direct_chat::provider::claude::tests::sdk_mcp_rejects_foreign_server_inactive_calls_and_changed_identity_reuse ... ok
+test direct_chat::provider::claude::tests::selected_settings_reach_claude_launch_and_resume_without_fabricated_observation ... ok
+test direct_chat::provider::claude::tests::stop_interrupts_pending_permission_without_sending_approval ... ok
+
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 466 filtered out; finished in 7.49s
+

@@ -1,0 +1,35 @@
+$ node scripts/native.mjs cargo test -p codeswitch-orchestrator source_control:: --lib -- --test-threads=1
+   Compiling openssl-sys v0.9.117
+   Compiling libsqlite3-sys v0.35.0
+   Compiling rusqlite v0.37.0
+   Compiling codeswitch-workspace v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-storage v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7m 11s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_orchestrator-fcd6d72f74cc64a4)
+
+running 21 tests
+test source_control::tests::both_sides_exclude_prepared_worker_and_scm_but_disjoint_worker_does_not_block ... ok
+test source_control::tests::current_project_alias_opaque_ids_diff_and_wire_contract ... ok
+test source_control::tests::durable_intent_and_exact_duplicate_never_issue_second_owner ... ok
+test source_control::tests::foreign_copy_lookup_cannot_reconcile_or_release_an_intent ... ok
+test source_control::tests::independent_store_race_can_reserve_only_one_scm_owner ... ok
+test source_control::tests::linked_worktrees_share_ownership_and_late_linked_alias_cannot_reserve ... ok
+test source_control::tests::lost_commit_response_and_restart_never_replay_commit ... ok
+test source_control::tests::metadata_catalogue_ignores_dirty_content_but_retains_agent_ownership_and_scope ... ok
+test source_control::tests::reconciliation_tests::reconciliation_does_not_turn_live_or_unstarted_operations_into_findings ... ok
+test source_control::tests::reconciliation_tests::reconciliation_findings_persist_without_replay_release_or_duplicate_events ... ok
+test source_control::tests::reconciliation_tests::reconciliation_rejects_wrong_revision_copy_and_project_without_persisting ... ok
+test source_control::tests::reconciliation_tests::reconciliation_retains_unavailable_scope_findings_without_replacing_owner ... ok
+test source_control::tests::reconciliation_tests::reconciliation_updated_findings_retain_original_action_and_request ... ok
+test source_control::tests::request_wire_uses_exact_flattened_scope_and_rejects_paths_as_authority ... ok
+test source_control::tests::restart_after_launch_intent_stays_unknown_and_blocks_new_writers ... ok
+test source_control::tests::restart_status_discovers_original_request_and_current_revision_lookup ... ok
+test source_control::tests::restart_unstarted_intent_is_provably_not_launched_and_old_work_is_fenced ... ok
+test source_control::tests::same_core_owner_loss_is_unknown_after_started_without_replaying ... ok
+test source_control::tests::scope_and_state_are_rechecked_at_launch_before_mutation ... ok
+test source_control::tests::stale_click_has_durable_failed_receipt_and_no_reservation ... ok
+test source_control::tests::tampered_operation_projection_cannot_release_an_owner ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 1268 filtered out; finished in 78.09s
+

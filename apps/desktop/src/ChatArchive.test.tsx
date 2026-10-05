@@ -3,11 +3,15 @@ import { describe, expect, it, vi } from "vitest";
 import type { ChatArchiveApi, ChatArchivePage, ChatEvidenceReadResult, ChatEvidenceSearchResult } from "@codeswitchos/shared";
 import fixture from "../../../docs/fixtures/chat-evidence-wire-v1.json";
 import { ChatArchive } from "./ChatArchive";
-import { snapshot } from "./project-history-test-fixtures";
+import { snapshot as historySnapshot } from "./project-history-test-fixtures";
 
 const exact = () => structuredClone(fixture.readResult) as ChatEvidenceReadResult;
 const matches = () => structuredClone(fixture.searchResult) as ChatEvidenceSearchResult;
 const event = exact().event;
+function snapshot() {
+  const value = historySnapshot();
+  return { ...value, project: { ...value.project!, id: event.identity.projectId } };
+}
 function apiFixture() {
   return {
     transport: "native", searchChatEvidence: vi.fn().mockResolvedValue(matches()), readChatEvidenceEvent: vi.fn().mockResolvedValue(exact()),

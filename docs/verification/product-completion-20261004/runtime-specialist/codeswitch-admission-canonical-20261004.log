@@ -1,0 +1,248 @@
+   Compiling codeswitch-providers v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-workspace v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-orchestrator v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/release-evidence/CodeSwitchOS/crates/orchestrator)
+error[E0432]: unresolved import `codeswitch_storage::EventSearchScope`
+ --> crates/orchestrator/src/chat_evidence_query.rs:7:5
+  |
+7 | use codeswitch_storage::EventSearchScope;
+  |     ^^^^^^^^^^^^^^^^^^^^----------------
+  |                         |
+  |                         no `EventSearchScope` in the root
+
+error[E0659]: `KEY` is ambiguous
+   --> crates/orchestrator/src/conversation_admission_tests.rs:742:13
+    |
+742 |             KEY,
+    |             ^^^ ambiguous name
+    |
+    = note: ambiguous because of multiple glob imports of a name in the same module
+note: `KEY` could refer to the constant imported here
+   --> crates/orchestrator/src/conversation_admission_tests.rs:2:5
+    |
+  2 | use super::*;
+    |     ^^^^^^^^
+    = help: consider adding an explicit import of `KEY` to disambiguate
+note: `KEY` could also refer to the constant imported here
+   --> crates/orchestrator/src/conversation_admission_tests.rs:4:5
+    |
+  4 |     connections::*,
+    |     ^^^^^^^^^^^^^^
+    = help: consider adding an explicit import of `KEY` to disambiguate
+
+error[E0599]: no method named `command_ids_page` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence.rs:523:14
+    |
+521 |           let page = self
+    |  ____________________-
+522 | |             .store
+523 | |             .command_ids_page(&key, after_revision, through_revision, limit)
+    | |             -^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+    | |_____________|
+    |
+
+error[E0599]: no method named `event_ownership` found for reference `&codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence.rs:584:18
+    |
+584 |         if store.event_ownership(row.sequence).map_err(persist)?
+    |                  ^^^^^^^^^^^^^^^ method not found in `&codeswitch_storage::Store`
+
+error[E0599]: no method named `event_ownership` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_tests.rs:406:14
+    |
+404 | /         f.service
+405 | |             .store
+406 | |             .event_ownership(saved.first_sequence.unwrap())
+    | |             -^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+    | |_____________|
+    |
+
+error[E0599]: no method named `command_ids_page` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_backfill.rs:117:22
+    |
+115 |                   let page = self
+    |  ____________________________-
+116 | |                     .store
+117 | |                     .command_ids_page(
+    | |                     -^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+    | |_____________________|
+    |
+
+error[E0599]: no method named `command_ids_page` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_backfill.rs:291:10
+    |
+289 |       let page = service
+    |  ________________-
+290 | |         .store
+291 | |         .command_ids_page(JOURNAL, None, None, 1)
+    | |         -^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+    | |_________|
+    |
+
+error[E0599]: no method named `command_ids_page` found for struct `codeswitch_storage::Store` in the current scope
+  --> crates/orchestrator/src/chat_evidence_backfill_tests.rs:99:10
+   |
+96 |       let originals = f
+   |  _____________________-
+97 | |         .service
+98 | |         .store
+99 | |         .command_ids_page(JOURNAL, None, None, 128)
+   | |         -^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+   | |_________|
+   |
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+   --> crates/orchestrator/src/chat_evidence_backfill_tests.rs:184:10
+    |
+184 |     for (command, original) in originals {
+    |          ^^^^^^^ doesn't have a size known at compile-time
+    |
+    = help: the trait `Sized` is not implemented for `str`
+    = note: all local variables must have a statically known size
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+   --> crates/orchestrator/src/chat_evidence_backfill_tests.rs:184:32
+    |
+184 |     for (command, original) in originals {
+    |                                ^^^^^^^^^ doesn't have a size known at compile-time
+    |
+    = help: the trait `Sized` is not implemented for `str`
+    = note: only the last element of a tuple may have a dynamically sized type
+
+error[E0599]: no method named `projection_revision` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_outbox.rs:162:14
+    |
+160 |           let index_revision = self
+    |  ______________________________-
+161 | |             .store
+162 | |             .projection_revision(INDEX)
+    | |             -^^^^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+    | |_____________|
+    |
+
+error[E0599]: no method named `projection_revision` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_outbox.rs:273:14
+    |
+271 |           let through = self
+    |  _______________________-
+272 | |             .store
+273 | |             .projection_revision(INDEX)
+    | |             -^^^^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+    | |_____________|
+    |
+
+error[E0599]: no method named `command_ids_page` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_outbox.rs:292:14
+    |
+290 |           let page = self
+    |  ____________________-
+291 | |             .store
+292 | |             .command_ids_page(INDEX, (after > 0).then_some(after), Some(through), limit)
+    | |             -^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+    | |_____________|
+    |
+
+error[E0599]: no method named `projection_revision_with_ownership` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_outbox.rs:366:14
+    |
+364 |           if let Some((revision, ownership)) = service
+    |  ______________________________________________-
+365 | |             .store
+366 | |             .projection_revision_with_ownership(&settled_key)
+    | |             -^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+    | |_____________|
+    |
+
+error[E0599]: no method named `projection_revision_with_ownership` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_outbox.rs:398:14
+    |
+396 |           let previous = match service
+    |  ______________________________-
+397 | |             .store
+398 | |             .projection_revision_with_ownership(&record_key(command_id))
+    | |             -^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+    | |_____________|
+    |
+
+error[E0599]: no method named `projection_revision` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_outbox.rs:460:10
+    |
+458 |       let current = service
+    |  ___________________-
+459 | |         .store
+460 | |         .projection_revision(&head_key(stage.identity.conversation_id))
+    | |         -^^^^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+    | |_________|
+    |
+
+error[E0599]: no method named `projection_revision` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_outbox.rs:482:10
+    |
+480 |       let maintenance = service
+    |  _______________________-
+481 | |         .store
+482 | |         .projection_revision(MAINTENANCE)
+    | |         -^^^^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+    | |_________|
+    |
+
+error[E0599]: no method named `projection_revision` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_outbox.rs:505:14
+    |
+503 |           let settled_revision = service
+    |  ________________________________-
+504 | |             .store
+505 | |             .projection_revision(&settled_key)
+    | |             -^^^^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+    | |_____________|
+    |
+
+error[E0599]: no method named `projection_revision_with_ownership` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_outbox.rs:583:10
+    |
+581 |       let Some((expected_revision, ownership)) = service
+    |  ________________________________________________-
+582 | |         .store
+583 | |         .projection_revision_with_ownership(&key)
+    | |         -^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+    | |_________|
+    |
+
+error[E0599]: no method named `command_ids_page` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_outbox_tests.rs:174:10
+    |
+171 |       for entry in f
+    |  __________________-
+172 | |         .service
+173 | |         .store
+174 | |         .command_ids_page(MAINTENANCE, None, None, 128)
+    | |         -^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+    | |_________|
+    |
+
+error[E0599]: no method named `projection_revision` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_outbox_tests.rs:351:36
+    |
+351 |     let revision = f.service.store.projection_revision(MAINTENANCE).unwrap();
+    |                                    ^^^^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+
+error[E0599]: no method named `projection_revision` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_outbox_tests.rs:356:25
+    |
+356 |         f.service.store.projection_revision(MAINTENANCE).unwrap(),
+    |                         ^^^^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+
+error[E0599]: no method named `search_scoped_events` found for struct `codeswitch_storage::Store` in the current scope
+   --> crates/orchestrator/src/chat_evidence_query.rs:134:14
+    |
+132 |           let rows = self
+    |  ____________________-
+133 | |             .store
+134 | |             .search_scoped_events(
+    | |             -^^^^^^^^^^^^^^^^^^^^ method not found in `codeswitch_storage::Store`
+    | |_____________|
+    |
+
+Some errors have detailed explanations: E0277, E0432, E0599, E0659.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `codeswitch-orchestrator` (lib test) due to 23 previous errors

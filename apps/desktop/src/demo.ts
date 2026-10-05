@@ -1,3 +1,4 @@
+import { createChatExportApi } from "./chat-export-api";
 import { createSourceControlApi } from "./source-control-api";
 import { createOfflineBackupApi } from "./offline-backup-api";
 import { createWorkerInputApi } from "./worker-input-api";
@@ -163,6 +164,7 @@ export function createDemoApi(): CoordinatorApi {
     ...createNativeExperimentApi(null),
     ...createProjectHistoryApi(null),
     ...createChatArchiveApi(null),
+    ...createChatExportApi(null),
     ...createSkillsHubApi(null),
     ...createDependencyInputsApi(null),
     ...createIntegrationCandidatesApi(null),

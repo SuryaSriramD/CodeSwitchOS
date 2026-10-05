@@ -216,7 +216,7 @@ impl CoordinatorService {
         })
     }
 }
-fn exact_event(
+pub(crate) fn exact_event(
     service: &CoordinatorService,
     project: Uuid,
     conversation: Uuid,

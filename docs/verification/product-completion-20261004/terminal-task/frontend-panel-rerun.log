@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/apps/desktop
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  22:26:05
+   Duration  1.49s (transform 85ms, setup 184ms, import 132ms, tests 385ms, environment 583ms)
+

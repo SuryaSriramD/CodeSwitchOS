@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "5b73512",
+  "runs": [
+    {
+      "filter": "inventory::tests::exact_",
+      "log": "/private/tmp/codeswitch-data-storage-metadata-repaired-20261004.log",
+      "exitCode": 0,
+      "durationSeconds": 23.484
+    },
+    {
+      "filter": "event_scope_search::tests",
+      "log": "/private/tmp/codeswitch-data-storage-scope-search-20261004.log",
+      "exitCode": 0,
+      "durationSeconds": 0.675
+    }
+  ],
+  "inventoryTestsSha256": "ba213253e651a5ce3e9337fd7954519490cd76d0e83c3d1a319dcb3e9d93492c"
+}

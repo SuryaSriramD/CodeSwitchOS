@@ -1,0 +1,12 @@
+✔ retains exact structured task identity and observed nonzero status independently of output (3.159167ms)
+✔ signal termination keeps exitCode null and spawn failure never claims process start (0.393709ms)
+✔ never manufactures an exit status from a close-only observation (0.192708ms)
+✔ process observation does not wait for inherited output pipes to close (0.234125ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 147.766875

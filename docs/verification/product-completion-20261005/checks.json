@@ -1,0 +1,556 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "befb83aadbdf91bbb562071347fd7423f4e3fb87",
+  "sourceSnapshot": "../product-completion-20261005-source.json",
+  "scope": "Integration checks in progress. No candidate or phase exit is qualified by this record.",
+  "checks": [
+    {
+      "name": "Canonical live input, reply and status evidence",
+      "status": "passed",
+      "command": "env -u CARGO_INCREMENTAL MACOSX_DEPLOYMENT_TARGET=14.0 CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo test -p codeswitch-desktop direct_chat::evidence::tests -- --test-threads=1",
+      "passed": 13,
+      "failed": 0,
+      "filtered": 478,
+      "log": "native-evidence-clean.log",
+      "scope": "Fresh checkout-specific native build; original input/reply identity, persistence failure, uncertainty and no replay. No live provider calls or installed acceptance."
+    },
+    {
+      "name": "Rust workspace initial attempt",
+      "status": "failed",
+      "passed": 475,
+      "failed": 6,
+      "ignored": 10,
+      "log": "rust-workspace-attempt1.log",
+      "scope": "Desktop library ran first; Cargo stopped after its failure, so other workspace crates were not tested by this command.",
+      "reason": "Single-page metadata recovery treated completed receipts beyond the first16 as unfinished work, blocking follow-up messages.",
+      "nativeCompilation": "passed",
+      "elapsedTestSeconds": 288.93
+    },
+    {
+      "name": "Rust non-desktop baseline attempt",
+      "status": "interrupted",
+      "command": "env -u CARGO_INCREMENTAL MACOSX_DEPLOYMENT_TARGET=14.0 CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo test --workspace --exclude codeswitch-desktop -- --test-threads=1",
+      "compiledSourceCommit": "befb83aadbdf91bbb562071347fd7423f4e3fb87",
+      "log": "rust-non-desktop.log",
+      "scope": "Compiled before subsequent root integrations. This interrupted original-binary run cannot qualify new source; Cargo did not reach subsequent crates.",
+      "observedFailuresBeforeCompletion": [
+        "capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers",
+        "experiment_workspace::native::restricted_canary::tests::actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_complete",
+        "experiment_workspace::native::restricted_canary::tests::bounded_runtime_scratch_observed_without_weakening_pristine_prelaunch_config",
+        "experiment_workspace::native::restricted_canary::tests::malformed_server_requests_stderr_extra_output_bad_matrix_and_exit_are_uncertain",
+        "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof"
+      ],
+      "exitCode": 130,
+      "reason": "Lead interrupted after five observed failures to diagnose them and validate reviewed fixes. This is not a completed suite.",
+      "completedPassedBeforeInterrupt": 311,
+      "completedFailedBeforeInterrupt": 5,
+      "plannedTestsInFirstSuite": 1318
+    },
+    {
+      "name": "TypeScript with export integration",
+      "status": "passed",
+      "sourceBase": "8dae3e2",
+      "scope": "Dirty lead UI/DTO/native-registration integration; no native compilation, installed acceptance or whole-product claim.",
+      "log": "typescript-export-attempt1.log",
+      "command": "pnpm typecheck"
+    },
+    {
+      "name": "Original compiled capture inventory regression",
+      "status": "failed",
+      "compiledSourceCommit": "befb83aadbdf91bbb562071347fd7423f4e3fb87",
+      "log": "capture-inventory-original-binary.log",
+      "passed": 0,
+      "failed": 1,
+      "filtered": 1317,
+      "elapsedTestSeconds": 84.28,
+      "reason": "Unchanged maximum-metadata fixture returns InvalidInput in the paged reader at capture_archive/inventory.rs:283. Cause under investigation."
+    },
+    {
+      "name": "Export UI and Context integration first attempt",
+      "status": "failed",
+      "log": "export-ui-attempt1.log",
+      "passed": 17,
+      "failed": 0,
+      "filesPassed": 2,
+      "unhandledErrors": 1,
+      "elapsedSeconds": 187.86,
+      "reason": "Validation file did not start: Vitest forks worker response timed out. The other two files passed; not a complete passing run.",
+      "scope": "Export/Context UI tests only, native source not compiled and no installed acceptance."
+    },
+    {
+      "name": "Export validation unchanged focused rerun",
+      "status": "passed",
+      "log": "export-validation-attempt2.log",
+      "passed": 10,
+      "failed": 0,
+      "files": 1,
+      "elapsedSeconds": 0.803,
+      "scope": "The previously unstarted validator file. No assertion, environment or deadline changes."
+    },
+    {
+      "name": "Native integration compilation",
+      "status": "passed",
+      "sourceBase": "e8067e1",
+      "log": "native-integration-compile-attempt2.log",
+      "scope": "Desktop and orchestrator library test binaries; includes export, process history, evidence recovery/status fixes and temporary inventory diagnostics. Root native handlers/resource hash additions were dirty. Tests not yet run.",
+      "elapsedBuildSeconds": 263,
+      "precedingAttempt": {
+        "status": "blocked",
+        "reason": "Sandbox denied the checkout-specific build cache lock; rerun with reviewed cache access succeeded.",
+        "log": "native-integration-compile-attempt1.log"
+      }
+    },
+    {
+      "name": "Maximum capture inventory diagnostic",
+      "status": "failed",
+      "sourceBase": "e8067e1",
+      "log": "capture-inventory-diagnostic.log",
+      "passed": 0,
+      "failed": 1,
+      "filtered": 1345,
+      "elapsedTestSeconds": 402.97,
+      "reason": "References page231 at limit128 exceeded its unchanged 5-second read budget with16,956,171 bytes charged, below32MiB. Metadata-only diagnostics identify repeated validation CPU cost; original fixture and limits unchanged."
+    },
+    {
+      "name": "TypeScript with process frontend integration",
+      "status": "passed",
+      "sourceBase": "6afc692",
+      "log": "typescript-process-attempt1.log",
+      "command": "pnpm typecheck",
+      "scope": "Includes dirty lead shared DTO/API/native handler integration. No installed acceptance."
+    },
+    {
+      "name": "orchestrator-chat_evidence_outbox-tests-attempt1",
+      "command": [
+        "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-b8d2bbba81572c1e",
+        "chat_evidence_outbox::tests::",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 3.706,
+      "log": "orchestrator-chat_evidence_outbox-tests-attempt1.log",
+      "compiledSourceBase": "e8067e1",
+      "status": "passed",
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 1332,
+      "scope": "Unchanged compiled desktop-feature binaries from e8067e1 with lead native handlers. Synthetic fixtures; no live inference or installed acceptance."
+    },
+    {
+      "name": "orchestrator-chat_export-attempt1",
+      "command": [
+        "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-b8d2bbba81572c1e",
+        "chat_export::",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 3.785,
+      "log": "orchestrator-chat_export-attempt1.log",
+      "compiledSourceBase": "e8067e1",
+      "status": "passed",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 1338,
+      "scope": "Unchanged compiled desktop-feature binaries from e8067e1 with lead native handlers. Synthetic fixtures; no live inference or installed acceptance."
+    },
+    {
+      "name": "orchestrator-native_process_evidence-tests-attempt1",
+      "command": [
+        "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-b8d2bbba81572c1e",
+        "native_process_evidence::tests::",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 1.22,
+      "log": "orchestrator-native_process_evidence-tests-attempt1.log",
+      "compiledSourceBase": "e8067e1",
+      "status": "passed",
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 1330,
+      "scope": "Unchanged compiled desktop-feature binaries from e8067e1 with lead native handlers. Synthetic fixtures; no live inference or installed acceptance."
+    },
+    {
+      "name": "desktop-chat_export-attempt1",
+      "command": [
+        "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-da96888f02d15f05",
+        "chat_export::",
+        "--test-threads=1"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 5.284,
+      "log": "desktop-chat_export-attempt1.log",
+      "compiledSourceBase": "e8067e1",
+      "status": "passed",
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 500,
+      "scope": "Unchanged compiled desktop-feature binaries from e8067e1 with lead native handlers. Synthetic fixtures; no live inference or installed acceptance."
+    },
+    {
+      "name": "desktop-direct_chat-attempt1",
+      "command": [
+        "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-da96888f02d15f05",
+        "direct_chat::",
+        "--test-threads=1"
+      ],
+      "exitCode": 101,
+      "elapsedSeconds": 64.981,
+      "log": "desktop-direct_chat-attempt1.log",
+      "compiledSourceBase": "e8067e1",
+      "status": "failed",
+      "passed": 74,
+      "failed": 28,
+      "ignored": 10,
+      "filtered": 399,
+      "scope": "Unchanged compiled desktop-feature binaries from e8067e1 with lead native handlers. Synthetic fixtures; no live inference or installed acceptance.",
+      "reason": "Sandboxed runtime probes failed before many fixture conversations started; unchanged host-access rerun in progress."
+    },
+    {
+      "name": "Process history frontend first integration",
+      "status": "passed",
+      "sourceBase": "c4cea8e",
+      "command": "pnpm --filter @codeswitchos/desktop test src/features/ide/workspace.test.ts src/features/ide/services.test.ts src/features/ide/process-history.test.ts src/features/ide/IdeWorkbench.test.tsx src/features/ide/DevelopmentPanel.test.tsx src/features/ide/ProcessHistoryPanel.test.tsx src/features/ide/TerminalSessionDetails.test.tsx --maxWorkers=1 --no-file-parallelism",
+      "log": "process-frontend-attempt1.log",
+      "passed": 107,
+      "failed": 0,
+      "files": 7,
+      "elapsedSeconds": 81.79,
+      "scope": "Frontend fixtures only. Independent review identified original-request revision-drift and historical refresh/identity issues requiring further repair; this run does not qualify those cases."
+    },
+    {
+      "name": "Direct-chat native unchanged host-access rerun",
+      "status": "passed",
+      "compiledSourceBase": "e8067e1",
+      "log": "desktop-direct_chat-host-attempt2.log",
+      "passed": 102,
+      "failed": 0,
+      "ignored": 10,
+      "filtered": 399,
+      "elapsedTestSeconds": 164.32,
+      "scope": "All enabled synthetic direct-chat cases, including six original assembled recovery failures. Ten live provider cases remain ignored; no installed acceptance. Same binary/assertions/deadlines as preceding sandboxed attempt."
+    },
+    {
+      "name": "Restricted canary focused host-access rerun",
+      "status": "passed",
+      "compiledSourceBase": "e8067e1",
+      "passed": 26,
+      "failed": 0,
+      "filtered": 1320,
+      "elapsedTestSeconds": 102.03,
+      "log": "restricted-canary-host-attempt2.log",
+      "scope": "Includes all four failures observed in interrupted old-binary baseline. No changed assertions/deadlines or canary source fix; does not establish a clean assembled suite or production confinement."
+    },
+    {
+      "name": "Native workbench first process integration",
+      "status": "failed",
+      "compiledSourceBase": "e8067e1",
+      "passed": 17,
+      "failed": 1,
+      "filtered": 493,
+      "elapsedTestSeconds": 20.16,
+      "log": "native-ide-workspace-attempt1.log",
+      "reason": "Earlier PTY fixture issues a new request but expects reuse of the active terminal; the intentional exact-request change refuses it and retains a distinct no-launch receipt. Original failure retained; fixture correction and new recovery paths pending."
+    },
+    {
+      "name": "Packaged IDE services and task evidence",
+      "status": "passed",
+      "sourceBase": "102b8f3",
+      "passed": 14,
+      "failed": 0,
+      "elapsedSeconds": 7.706,
+      "log": "ide-services-attempt1.log",
+      "scope": "Local fixture processes: language, real debugger, named-task evidence and Stop while ACK pending. No installed application acceptance."
+    },
+    {
+      "name": "Process history review repairs",
+      "status": "passed",
+      "sourceBase": "102b8f3",
+      "passed": 78,
+      "failed": 0,
+      "files": 4,
+      "elapsedSeconds": 54.94,
+      "log": "process-review-frontend-attempt2.log",
+      "scope": "Session/run identity checks, access failure clearing, history read epochs and manual refresh supersession."
+    },
+    {
+      "name": "Inventory cache standalone first compile",
+      "status": "failed",
+      "sourceBase": "8730919",
+      "log": "inventory-cache-tests-attempt1.log",
+      "scope": "Zero tests ran. Pre-existing event_pages fixture serialized UUID via a feature available only through unified dependencies; standalone storage lacked UUID serde."
+    },
+    {
+      "name": "Inventory cache regressions",
+      "status": "passed",
+      "sourceBase": "102b8f3",
+      "fixtureFix": "4b0a6b2",
+      "log": "inventory-cache-tests-attempt2.log",
+      "passed": 6,
+      "failed": 0,
+      "filtered": 241,
+      "elapsedTestSeconds": 0.32,
+      "scope": "Same fixture JSON value explicitly converted to string; assertions/deadlines unchanged. Maximum orchestrator capture regression and assembled storage run pending."
+    },
+    {
+      "name": "Complete standalone storage after page cache repair",
+      "status": "passed",
+      "sourceBase": "4b0a6b2",
+      "passed": 245,
+      "failed": 0,
+      "ignored": 2,
+      "elapsedTestSeconds": 57.4,
+      "log": "storage-suite-attempt3.log",
+      "scope": "Full storage library test suite; not full Rust workspace or installed migration acceptance."
+    },
+    {
+      "name": "Original maximum capture inventory after repair",
+      "status": "passed",
+      "sourceBase": "4b0a6b2",
+      "passed": 1,
+      "failed": 0,
+      "filtered": 1345,
+      "elapsedTestSeconds": 212.25,
+      "elapsedBuildSeconds": 140,
+      "log": "capture-inventory-repaired-attempt3.log",
+      "scope": "Same maximum-metadata fixture and original 5-second/32MiB page budgets. Unified desktop-feature build; desktop filter selected zero tests. Elapsed duration is not a product performance benchmark."
+    },
+    {
+      "name": "Explicit original task metadata redrive",
+      "status": "passed",
+      "sourceBase": "f2cb63a",
+      "passed": 7,
+      "failed": 0,
+      "elapsedSeconds": 0.185,
+      "log": "task-metadata-redrive-attempt1.log",
+      "scope": "Producer/timer fixtures only; native private dispatcher hookup pending. No real task restart or installed acceptance."
+    },
+    {
+      "name": "Terminal original inspection frontend first run",
+      "status": "passed",
+      "sourceBase": "f2cb63a",
+      "passed": 67,
+      "failed": 0,
+      "files": 2,
+      "elapsedSeconds": 19.41,
+      "log": "terminal-inspection-frontend-attempt1.log",
+      "scope": "Dirty lead inspection control, stale-reply fences and guarded original metadata recovery; native lookup integration pending. Later additional copy-binding guard needs follow-up regression."
+    },
+    {
+      "name": "Terminal inspection TypeScript first run",
+      "status": "passed",
+      "sourceBase": "f2cb63a",
+      "log": "terminal-inspection-typecheck-attempt1.log",
+      "scope": "Lead dirty inspection additions before subsequent explicit unknown-to-exited guard; fresh typecheck still required."
+    },
+    {
+      "name": "Terminal inspection and recovery TypeScript",
+      "status": "passed",
+      "sourceBase": "0ffa70e",
+      "log": "terminal-inspection-typecheck-attempt2.log",
+      "scope": "Lead dirty inspection, original Stop, failed-start acknowledgment and stale-reply fences. Native integration and installed acceptance remain pending."
+    },
+    {
+      "name": "Terminal inspection frontend second attempt",
+      "status": "failed",
+      "sourceBase": "0ffa70e",
+      "log": "terminal-inspection-frontend-attempt2.log",
+      "passed": 87,
+      "failed": 0,
+      "filesPassed": 2,
+      "unhandledErrors": 1,
+      "elapsedSeconds": 135.32,
+      "reason": "IdeWorkbench Vitest forks worker startup timed out. Workspace and process-history files passed; missing file rerun separately without changes."
+    },
+    {
+      "name": "Absorbing task metadata transport closure",
+      "status": "passed",
+      "sourceBase": "0ffa70e",
+      "log": "task-metadata-close-confirmed-source-attempt3.log",
+      "passed": 10,
+      "failed": 0,
+      "elapsedSeconds": 0.202,
+      "scope": "Exact immutable retry identities, exhausted retry budget and closed-transport late timer/ACK/exit behavior. Native dispatcher integration pending."
+    },
+    {
+      "name": "Rust formatting after storage diagnostic cleanup",
+      "status": "passed",
+      "sourceBase": "0ffa70e",
+      "log": "rust-format-attempt2.log",
+      "scope": "Current integrated native source plus dirty cfg(test) diagnostics. Does not include forthcoming terminal recovery native integration."
+    },
+    {
+      "name": "Terminal inspection UI unchanged missing-file rerun",
+      "status": "passed",
+      "sourceBase": "0ffa70e",
+      "log": "terminal-inspection-frontend-attempt3.log",
+      "passed": 6,
+      "failed": 0,
+      "files": 1,
+      "elapsedSeconds": 19.33,
+      "scope": "Previously unstarted IdeWorkbench file; no assertions, environment or timeout changed. Together with attempt2 this covers current three-file change, without presenting attempt2 as passed."
+    },
+    {
+      "name": "Native original process recovery compile",
+      "status": "passed",
+      "sourceBase": "934a07d",
+      "log": "native-recovery-compile-attempt1.log",
+      "elapsedBuildSeconds": 102,
+      "scope": "Desktop/orchestrator library test binaries with dirty lead registration. Later async metadata publication race identified; candidate not qualified."
+    },
+    {
+      "name": "Original native process lookup first integrated run",
+      "status": "failed",
+      "sourceBase": "934a07d",
+      "log": "native-process-lookup-attempt2.log",
+      "passed": 17,
+      "failed": 1,
+      "elapsedTestSeconds": 2.09,
+      "reason": "New selection-drift fixture incorrectly calls CreateProject while another is open; real project-selection fixture repair pending. Earlier original16 cases passed."
+    },
+    {
+      "name": "Native named-task original recovery first integrated run",
+      "status": "failed",
+      "sourceBase": "934a07d",
+      "log": "native-task-recovery-attempt2.log",
+      "passed": 0,
+      "failed": 1,
+      "elapsedTestSeconds": 2.1,
+      "reason": "New selection-drift extension incorrectly calls CreateProject while another is open; real project-selection fixture repair pending."
+    },
+    {
+      "name": "Assembled packaging after task retry integration",
+      "status": "passed",
+      "sourceBase": "934a07d",
+      "log": "packaging-assembled-attempt1.log",
+      "passed": 48,
+      "failed": 0,
+      "elapsedSeconds": 41.567,
+      "scope": "Packaging, release-evidence, editor-host and native environment checks; manifest regenerated. No candidate or installed acceptance."
+    },
+    {
+      "name": "Assembled packaged IDE services with metadata retry",
+      "status": "passed",
+      "sourceBase": "934a07d",
+      "log": "ide-services-assembled-attempt2.log",
+      "passed": 20,
+      "failed": 0,
+      "elapsedSeconds": 8.623,
+      "scope": "Real local language/debugger/task fixtures plus metadata retry/close tests, including native-only retry dispatcher. No installed acceptance."
+    },
+    {
+      "name": "Assembled strict Clippy first attempt",
+      "status": "failed",
+      "sourceBase": "934a07d",
+      "log": "clippy-assembled-attempt1.log",
+      "reason": "Four new orchestrator style lints (Copy clone, derivable Default, borrowed reference, boolean match) under -D warnings. Behavior-preserving source repair applied; full rerun required.",
+      "scope": "Stopped at orchestrator library; desktop and later targets not qualified by this attempt."
+    },
+    {
+      "name": "Complete assembled frontend after recovery integration",
+      "status": "passed",
+      "sourceBase": "5e64dd9",
+      "log": "frontend-assembled-attempt1.log",
+      "passed": 2127,
+      "failed": 0,
+      "skipped": 1,
+      "files": 168,
+      "elapsedSeconds": 769.54,
+      "scope": "Complete frontend suite; frontend source unchanged during run. Subsequent native-only integrations are tested separately. No installed acceptance."
+    },
+    {
+      "name": "Complete strict workspace Clippy after fixes",
+      "status": "passed",
+      "sourceBase": "fd8d80d",
+      "log": "clippy-assembled-attempt2.log",
+      "elapsedBuildSeconds": 199,
+      "scope": "All workspace targets with -D warnings; includes dirty registration, service hashes and four behavior-preserving lint fixes. Upcoming task ACK/provider final-drain repairs are not included."
+    },
+    {
+      "name": "Native process lookup corrected selection fixtures",
+      "status": "passed",
+      "sourceBase": "43dd738",
+      "log": "native-process-lookup-attempt3.log",
+      "passed": 18,
+      "failed": 0,
+      "elapsedTestSeconds": 0.41,
+      "elapsedBuildSeconds": 213,
+      "scope": "Original16 process cases plus two request-lookup/reopen cases. Other crate integration binaries ran zero filtered tests; no additional pass claimed."
+    },
+    {
+      "name": "Complete native workbench recovery integration",
+      "status": "passed",
+      "sourceBase": "e15ae57",
+      "log": "native-workbench-recovery-attempt2.log",
+      "passed": 40,
+      "failed": 0,
+      "elapsedTestSeconds": 24.65,
+      "elapsedBuildSeconds": 70,
+      "scope": "All ide_workspace tests: original-request recovery, real task duplicate ACK and late-error barrier, actual bounded metadata channel held behind Store, PTY/copy/save/watcher/service cases. Stop before owner publication remains a documented limitation. No installed acceptance."
+    },
+    {
+      "name": "Codex final-drain integration first attempt",
+      "status": "failed",
+      "sourceBase": "330783c",
+      "command": [
+        "env",
+        "-u",
+        "CARGO_INCREMENTAL",
+        "MACOSX_DEPLOYMENT_TARGET=14.0",
+        "CARGO_BUILD_JOBS=1",
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "direct_chat::",
+        "--",
+        "--test-threads=1"
+      ],
+      "passed": 107,
+      "failed": 1,
+      "ignored": 10,
+      "elapsedTestSeconds": 122.15,
+      "nativeCompilation": "passed",
+      "elapsedBuildSeconds": 15.1,
+      "log": "direct-chat-final-drain-attempt1.log",
+      "reason": "Closing-tool-request regression reports settled in one of three shutdown fixture modes; diagnosis pending. All other new final-drain cases and existing direct-chat cases passed.",
+      "scope": "Real local process fixtures only. No live inference or installed acceptance. Original failure retained."
+    }
+  ],
+  "preInterruptionToolResults": {
+    "rawLogsAvailable": false,
+    "reason": "Temporary logs from the earlier execution segment are no longer present after interruption. These totals are retained from observed tool output and do not replace fresh candidate qualification.",
+    "sourceFrontendFix": "9697a4c",
+    "frontendSerial": {
+      "passed": 2044,
+      "failed": 5,
+      "skipped": 1,
+      "files": 164
+    },
+    "frontendAffectedFiles": {
+      "passed": 63,
+      "failed": 0,
+      "files": 4,
+      "change": "Only IntegrationCandidates awaits the same asynchronously authenticated saved status. Other affected assertions and all deadlines unchanged."
+    },
+    "packaging": {
+      "passed": 48,
+      "failed": 0
+    },
+    "typeScript": "passed",
+    "ideServices": {
+      "sandboxedPassed": 7,
+      "sandboxedFailed": 2,
+      "hostLoopbackPassed": 9,
+      "hostLoopbackFailed": 0
+    },
+    "frontendBuild": "passed"
+  }
+}

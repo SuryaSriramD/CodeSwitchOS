@@ -1,0 +1,10 @@
+$ node scripts/native.mjs cargo test -p codeswitch-workspace source_control::tests::linked_worktrees_share_lock_and_independent_identity --lib -- --exact --test-threads=1
+   Compiling codeswitch-workspace v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/crates/workspace)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.42s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-target/debug/deps/codeswitch_workspace-230185ed4b7acd15)
+
+running 1 test
+test source_control::tests::linked_worktrees_share_lock_and_independent_identity ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 326 filtered out; finished in 9.81s
+

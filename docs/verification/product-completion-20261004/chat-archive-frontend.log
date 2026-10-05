@@ -1,0 +1,865 @@
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+ ❯ src/ChatArchive.test.tsx (5 tests | 3 failed) 3369ms
+     × searches only on request and reads exact IDs without inferring command success 1207ms
+     × clears already displayed content when a subsequent read is denied 1034ms
+     × binds next-page reads to the original conversation and frozen watermark 1032ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/ChatArchive.test.tsx > saved conversation evidence controls > searches only on request and reads exact IDs without inferring command success
+TestingLibraryElementError: Unable to find role="button" and name "Open saved observation"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Saved chat evidence"[39m
+      [33mclass[39m=[32m"panel history-context"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"panel-heading"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"mini-label"[39m
+          [36m>[39m
+            [0mSAVED CHATS[0m
+          [36m</span>[39m
+          [36m<h2>[39m
+            [0mFind conversation evidence[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<p>[39m
+        [0mSearch this project’s retained conversation observations. Provider claims, recovered snapshots and missing raw evidence keep their original labels.[0m
+      [36m</p>[39m
+      [36m<form>[39m
+        [36m<label>[39m
+          [0mSearch saved chats[0m
+          [36m<input[39m
+            [33maria-label[39m=[32m"Search saved chats"[39m
+            [33mmaxlength[39m=[32m"1024"[39m
+            [33mvalue[39m=[32m"cargo"[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mProvider[0m
+          [36m<select[39m
+            [33maria-label[39m=[32m"Saved chat provider"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m""[39m
+            [36m>[39m
+              [0mBoth providers[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"codex"[39m
+            [36m>[39m
+              [0mCodex[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"claude"[39m
+            [36m>[39m
+              [0mClaude[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mEvidence type[0m
+          [36m<select[39m
+            [33maria-label[39m=[32m"Saved chat evidence type"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m""[39m
+            [36m>[39m
+              [0mAll retained observations[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"userMessage"[39m
+            [36m>[39m
+              [0mUser message[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"assistantMessage"[39m
+            [36m>[39m
+              [0mAssistant message[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"providerObservation"[39m
+            [36m>[39m
+              [0mProvider observation[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"providerCommandResult"[39m
+            [36m>[39m
+              [0mProvider command result[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"fileObservation"[39m
+            [36m>[39m
+              [0mFile observation[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"turnStatus"[39m
+            [36m>[39m
+              [0mTurn status[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"checkpointReference"[39m
+            [36m>[39m
+              [0mCheckpoint reference[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"historicalSnapshot"[39m
+            [36m>[39m
+              [0mRecovered snapshot[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button secondary"[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mSearch saved evidence[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p[39m
+        [33mrole[39m=[32m"alert"[39m
+      [36m>[39m
+        [0mSaved chat evidence is inconsistent or belongs to another selection. Read it again.[0m
+      [36m</p>[39m
+      [36m<details>[39m
+        [36m<summary>[39m
+          [0mRecover earlier chat history[0m
+        [36m</summary>[39m
+        [36m<p>[39m
+          [0mConvert retained snapshots from earlier app versions into searchable evidence across saved projects. Missing or truncated original content stays marked as unavailable. Recovery does not resume a provider.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button secondary"[39m
+        [36m>[39m
+          [0mRead history recovery status[0m
+        [36m</button>[39m
+      [36m</details>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Saved chat evidence"[39m
+      [33mclass[39m=[32m"panel history-context"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"panel-heading"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"mini-label"[39m
+          [36m>[39m
+            [0mSAVED CHATS[0m
+          [36m</span>[39m
+          [36m<h2>[39m
+            [0mFind conversation evidence[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<p>[39m
+        [0mSearch this project’s retained conversation observations. Provider claims, recovered snapshots and missing raw evidence keep their original labels.[0m
+      [36m</p>[39m
+      [36m<form>[39m
+        [36m<label>[39m
+          [0mSearch saved chats[0m
+          [36m<input[39m
+            [33maria-label[39m=[32m"Search saved chats"[39m
+            [33mmaxlength[39m=[32m"1024"[39m
+            [33mvalue[39m=[32m"cargo"[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mProvider[0m
+          [36m<select[39m
+            [33maria-label[39m=[32m"Saved chat provider"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m""[39m
+            [36m>[39m
+              [0mBoth providers[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"codex"[39m
+            [36m>[39m
+              [0mCodex[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"claude"[39m
+            [36m>[39m
+              [0mClaude[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mEvidence type[0m
+          [36m<select[39m
+            [33maria-label[39m=[32m"Saved chat evidence type"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m""[39m
+            [36m>[39m
+              [0mAll retained observations[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"userMessage"[39m
+            [36m>[39m
+              [0mUser message[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"assistantMessage"[39m
+            [36m>[39m
+              [0mAssistant message[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"providerObservation"[39m
+            [36m>[39m
+              [0mProvider observation[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"providerCommandResult"[39m
+            [36m>[39m
+              [0mProvider command result[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"fileObservation"[39m
+            [36m>[39m
+              [0mFile observation[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"turnStatus"[39m
+            [36m>[39m
+              [0mTurn status[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"checkpointReference"[39m
+            [36m>[39m
+              [0mCheckpoint reference[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"historicalSnapshot"[39m
+            [36m>[39m
+              [0mRecovered snapshot[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button secondary"[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mSearch saved evidence[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p[39m
+        [33mrole[39m=[32m"alert"[39m
+      [36m>[39m
+        [0mSaved chat evidence is inconsistent or belongs to another selection. Read it again.[0m
+      [36m</p>[39m
+      [36m<details>[39m
+        [36m<summary>[39m
+          [0mRecover earlier chat history[0m
+        [36m</summary>[39m
+        [36m<p>[39m
+          [0mConvert retained snapshots from earlier app versions into searchable evidence across saved projects. Missing or truncated original content stays marked as unavailable. Recovery does not resume a provider.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button secondary"[39m
+        [36m>[39m
+          [0mRead history recovery status[0m
+        [36m</button>[39m
+      [36m</details>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ find src/ChatArchive.test.tsx:18:229
+
+ ❯ src/ChatArchive.test.tsx:30:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/ChatArchive.test.tsx > saved conversation evidence controls > clears already displayed content when a subsequent read is denied
+TestingLibraryElementError: Unable to find role="button" and name "Open saved observation"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Saved chat evidence"[39m
+      [33mclass[39m=[32m"panel history-context"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"panel-heading"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"mini-label"[39m
+          [36m>[39m
+            [0mSAVED CHATS[0m
+          [36m</span>[39m
+          [36m<h2>[39m
+            [0mFind conversation evidence[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<p>[39m
+        [0mSearch this project’s retained conversation observations. Provider claims, recovered snapshots and missing raw evidence keep their original labels.[0m
+      [36m</p>[39m
+      [36m<form>[39m
+        [36m<label>[39m
+          [0mSearch saved chats[0m
+          [36m<input[39m
+            [33maria-label[39m=[32m"Search saved chats"[39m
+            [33mmaxlength[39m=[32m"1024"[39m
+            [33mvalue[39m=[32m"cargo"[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mProvider[0m
+          [36m<select[39m
+            [33maria-label[39m=[32m"Saved chat provider"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m""[39m
+            [36m>[39m
+              [0mBoth providers[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"codex"[39m
+            [36m>[39m
+              [0mCodex[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"claude"[39m
+            [36m>[39m
+              [0mClaude[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mEvidence type[0m
+          [36m<select[39m
+            [33maria-label[39m=[32m"Saved chat evidence type"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m""[39m
+            [36m>[39m
+              [0mAll retained observations[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"userMessage"[39m
+            [36m>[39m
+              [0mUser message[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"assistantMessage"[39m
+            [36m>[39m
+              [0mAssistant message[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"providerObservation"[39m
+            [36m>[39m
+              [0mProvider observation[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"providerCommandResult"[39m
+            [36m>[39m
+              [0mProvider command result[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"fileObservation"[39m
+            [36m>[39m
+              [0mFile observation[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"turnStatus"[39m
+            [36m>[39m
+              [0mTurn status[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"checkpointReference"[39m
+            [36m>[39m
+              [0mCheckpoint reference[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"historicalSnapshot"[39m
+            [36m>[39m
+              [0mRecovered snapshot[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button secondary"[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mSearch saved evidence[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p[39m
+        [33mrole[39m=[32m"alert"[39m
+      [36m>[39m
+        [0mSaved chat evidence is inconsistent or belongs to another selection. Read it again.[0m
+      [36m</p>[39m
+      [36m<details>[39m
+        [36m<summary>[39m
+          [0mRecover earlier chat history[0m
+        [36m</summary>[39m
+        [36m<p>[39m
+          [0mConvert retained snapshots from earlier app versions into searchable evidence across saved projects. Missing or truncated original content stays marked as unavailable. Recovery does not resume a provider.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button secondary"[39m
+        [36m>[39m
+          [0mRead history recovery status[0m
+        [36m</button>[39m
+      [36m</details>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Saved chat evidence"[39m
+      [33mclass[39m=[32m"panel history-context"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"panel-heading"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"mini-label"[39m
+          [36m>[39m
+            [0mSAVED CHATS[0m
+          [36m</span>[39m
+          [36m<h2>[39m
+            [0mFind conversation evidence[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<p>[39m
+        [0mSearch this project’s retained conversation observations. Provider claims, recovered snapshots and missing raw evidence keep their original labels.[0m
+      [36m</p>[39m
+      [36m<form>[39m
+        [36m<label>[39m
+          [0mSearch saved chats[0m
+          [36m<input[39m
+            [33maria-label[39m=[32m"Search saved chats"[39m
+            [33mmaxlength[39m=[32m"1024"[39m
+            [33mvalue[39m=[32m"cargo"[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mProvider[0m
+          [36m<select[39m
+            [33maria-label[39m=[32m"Saved chat provider"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m""[39m
+            [36m>[39m
+              [0mBoth providers[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"codex"[39m
+            [36m>[39m
+              [0mCodex[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"claude"[39m
+            [36m>[39m
+              [0mClaude[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mEvidence type[0m
+          [36m<select[39m
+            [33maria-label[39m=[32m"Saved chat evidence type"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m""[39m
+            [36m>[39m
+              [0mAll retained observations[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"userMessage"[39m
+            [36m>[39m
+              [0mUser message[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"assistantMessage"[39m
+            [36m>[39m
+              [0mAssistant message[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"providerObservation"[39m
+            [36m>[39m
+              [0mProvider observation[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"providerCommandResult"[39m
+            [36m>[39m
+              [0mProvider command result[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"fileObservation"[39m
+            [36m>[39m
+              [0mFile observation[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"turnStatus"[39m
+            [36m>[39m
+              [0mTurn status[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"checkpointReference"[39m
+            [36m>[39m
+              [0mCheckpoint reference[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"historicalSnapshot"[39m
+            [36m>[39m
+              [0mRecovered snapshot[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button secondary"[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mSearch saved evidence[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p[39m
+        [33mrole[39m=[32m"alert"[39m
+      [36m>[39m
+        [0mSaved chat evidence is inconsistent or belongs to another selection. Read it again.[0m
+      [36m</p>[39m
+      [36m<details>[39m
+        [36m<summary>[39m
+          [0mRecover earlier chat history[0m
+        [36m</summary>[39m
+        [36m<p>[39m
+          [0mConvert retained snapshots from earlier app versions into searchable evidence across saved projects. Missing or truncated original content stays marked as unavailable. Recovery does not resume a provider.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button secondary"[39m
+        [36m>[39m
+          [0mRead history recovery status[0m
+        [36m</button>[39m
+      [36m</details>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ find src/ChatArchive.test.tsx:18:229
+
+ ❯ src/ChatArchive.test.tsx:46:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/ChatArchive.test.tsx > saved conversation evidence controls > binds next-page reads to the original conversation and frozen watermark
+TestingLibraryElementError: Unable to find role="button" and name "Open saved observation"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Saved chat evidence"[39m
+      [33mclass[39m=[32m"panel history-context"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"panel-heading"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"mini-label"[39m
+          [36m>[39m
+            [0mSAVED CHATS[0m
+          [36m</span>[39m
+          [36m<h2>[39m
+            [0mFind conversation evidence[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<p>[39m
+        [0mSearch this project’s retained conversation observations. Provider claims, recovered snapshots and missing raw evidence keep their original labels.[0m
+      [36m</p>[39m
+      [36m<form>[39m
+        [36m<label>[39m
+          [0mSearch saved chats[0m
+          [36m<input[39m
+            [33maria-label[39m=[32m"Search saved chats"[39m
+            [33mmaxlength[39m=[32m"1024"[39m
+            [33mvalue[39m=[32m"cargo"[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mProvider[0m
+          [36m<select[39m
+            [33maria-label[39m=[32m"Saved chat provider"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m""[39m
+            [36m>[39m
+              [0mBoth providers[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"codex"[39m
+            [36m>[39m
+              [0mCodex[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"claude"[39m
+            [36m>[39m
+              [0mClaude[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mEvidence type[0m
+          [36m<select[39m
+            [33maria-label[39m=[32m"Saved chat evidence type"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m""[39m
+            [36m>[39m
+              [0mAll retained observations[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"userMessage"[39m
+            [36m>[39m
+              [0mUser message[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"assistantMessage"[39m
+            [36m>[39m
+              [0mAssistant message[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"providerObservation"[39m
+            [36m>[39m
+              [0mProvider observation[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"providerCommandResult"[39m
+            [36m>[39m
+              [0mProvider command result[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"fileObservation"[39m
+            [36m>[39m
+              [0mFile observation[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"turnStatus"[39m
+            [36m>[39m
+              [0mTurn status[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"checkpointReference"[39m
+            [36m>[39m
+              [0mCheckpoint reference[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"historicalSnapshot"[39m
+            [36m>[39m
+              [0mRecovered snapshot[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button secondary"[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mSearch saved evidence[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p[39m
+        [33mrole[39m=[32m"alert"[39m
+      [36m>[39m
+        [0mSaved chat evidence is inconsistent or belongs to another selection. Read it again.[0m
+      [36m</p>[39m
+      [36m<details>[39m
+        [36m<summary>[39m
+          [0mRecover earlier chat history[0m
+        [36m</summary>[39m
+        [36m<p>[39m
+          [0mConvert retained snapshots from earlier app versions into searchable evidence across saved projects. Missing or truncated original content stays marked as unavailable. Recovery does not resume a provider.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button secondary"[39m
+        [36m>[39m
+          [0mRead history recovery status[0m
+        [36m</button>[39m
+      [36m</details>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Saved chat evidence"[39m
+      [33mclass[39m=[32m"panel history-context"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"panel-heading"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"mini-label"[39m
+          [36m>[39m
+            [0mSAVED CHATS[0m
+          [36m</span>[39m
+          [36m<h2>[39m
+            [0mFind conversation evidence[0m
+          [36m</h2>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<p>[39m
+        [0mSearch this project’s retained conversation observations. Provider claims, recovered snapshots and missing raw evidence keep their original labels.[0m
+      [36m</p>[39m
+      [36m<form>[39m
+        [36m<label>[39m
+          [0mSearch saved chats[0m
+          [36m<input[39m
+            [33maria-label[39m=[32m"Search saved chats"[39m
+            [33mmaxlength[39m=[32m"1024"[39m
+            [33mvalue[39m=[32m"cargo"[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mProvider[0m
+          [36m<select[39m
+            [33maria-label[39m=[32m"Saved chat provider"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m""[39m
+            [36m>[39m
+              [0mBoth providers[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"codex"[39m
+            [36m>[39m
+              [0mCodex[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"claude"[39m
+            [36m>[39m
+              [0mClaude[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mEvidence type[0m
+          [36m<select[39m
+            [33maria-label[39m=[32m"Saved chat evidence type"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m""[39m
+            [36m>[39m
+              [0mAll retained observations[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"userMessage"[39m
+            [36m>[39m
+              [0mUser message[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"assistantMessage"[39m
+            [36m>[39m
+              [0mAssistant message[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"providerObservation"[39m
+            [36m>[39m
+              [0mProvider observation[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"providerCommandResult"[39m
+            [36m>[39m
+              [0mProvider command result[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"fileObservation"[39m
+            [36m>[39m
+              [0mFile observation[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"turnStatus"[39m
+            [36m>[39m
+              [0mTurn status[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"checkpointReference"[39m
+            [36m>[39m
+              [0mCheckpoint reference[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"historicalSnapshot"[39m
+            [36m>[39m
+              [0mRecovered snapshot[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button secondary"[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mSearch saved evidence[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p[39m
+        [33mrole[39m=[32m"alert"[39m
+      [36m>[39m
+        [0mSaved chat evidence is inconsistent or belongs to another selection. Read it again.[0m
+      [36m</p>[39m
+      [36m<details>[39m
+        [36m<summary>[39m
+          [0mRecover earlier chat history[0m
+        [36m</summary>[39m
+        [36m<p>[39m
+          [0mConvert retained snapshots from earlier app versions into searchable evidence across saved projects. Missing or truncated original content stays marked as unavailable. Recovery does not resume a provider.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button secondary"[39m
+        [36m>[39m
+          [0mRead history recovery status[0m
+        [36m</button>[39m
+      [36m</details>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ find src/ChatArchive.test.tsx:18:229
+
+ ❯ src/ChatArchive.test.tsx:51:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  3 failed | 31 passed (34)
+   Start at  23:52:17
+   Duration  26.88s (transform 2.68s, setup 29.90s, import 3.30s, tests 5.58s, environment 57.61s)
+
+undefined
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL] Command failed with exit code 1: vitest run src/ChatArchive.test.tsx src/chat-archive-validation.test.ts src/ImportedHistoryContext.test.tsx src/ContextPreview.test.tsx

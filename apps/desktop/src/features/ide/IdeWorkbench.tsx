@@ -90,7 +90,14 @@ export function IdeWorkbench({ workspace, visible = true }: { workspace: IdeWork
       </div></header>
       {workspace.terminalOwnsProject && <p className="ide-terminal-note">You can edit and save while this shell is open. Stop it before starting agent or Git writes.</p>}
       {workspace.terminalError && <p className="ide-error" role="alert">{workspace.terminalError}</p>}
-      {workspace.terminalRecoveryRequired && <div className="ide-terminal-note"><p>The original terminal request is unresolved. Recovery keeps its original request ID and settings.</p><button type="button" disabled={workspace.terminalStarting} onClick={() => void workspace.recoverTerminalStart()}>Recover original terminal request</button><small>Request {workspace.terminalRequest?.input.requestId}</small></div>}
+      {workspace.terminalRecoveryRequired && <div className="ide-terminal-note"><p>The original terminal request is unresolved. Recovery keeps its original request ID and settings.</p>
+        {workspace.api.inspectTerminalRequest && <button type="button" onClick={() => void workspace.inspectTerminalRequest()}>Inspect original terminal request</button>}
+        {workspace.api.stopTerminalRequest && <button type="button" onClick={() => void workspace.stopOriginalTerminalRequest()}>Stop original terminal request</button>}
+        {workspace.terminalRequest?.inspecting && <p role="status">Inspecting original request…</p>}
+        {workspace.terminalRequest?.inspectionStatus && <p role="status">{workspace.terminalRequest.inspectionStatus}</p>}
+        {workspace.terminalRequest?.stopStatus && <p role="status">{workspace.terminalRequest.stopStatus}</p>}
+        {workspace.terminalRequest?.failedStart && <button type="button" onClick={() => workspace.acknowledgeTerminalStartFailure()}>Acknowledge failed terminal start</button>}
+        <button type="button" disabled={workspace.terminalStarting} onClick={() => void workspace.recoverTerminalStart()}>Recover original terminal request</button><small>Request {workspace.terminalRequest?.input.requestId}</small></div>}
       <ProcessHistoryPanel history={workspace.processHistory} />
       {workspace.terminal ? <Suspense fallback={<p className="ide-note">Opening terminal…</p>}><TerminalPane workspace={workspace} session={workspace.terminal} visible={visible && workspace.terminalVisible} /></Suspense>
         : <div className="ide-terminal-welcome"><p>A local shell in your project folder.</p><span>Commands run with your account’s permissions.</span></div>}

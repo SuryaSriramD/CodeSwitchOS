@@ -1,0 +1,61 @@
+{
+  "compileArgv": [
+    "/usr/bin/clang",
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O0",
+    "canary.c",
+    "-o",
+    ".build/canary"
+  ],
+  "compileExitCode": 0,
+  "helperSha256": "9ed2ab2bcf7cb1b0d53c5db9bb42a487ebcff63a19ae4bc40d78ed58200f0305",
+  "checks": [
+    {
+      "argv": [
+        "/usr/bin/clang",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": "Python 3.9.6\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/codesign",
+        "--verify",
+        "--strict",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/fixtures/command-confinement-v1/.build/canary"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/codesign",
+        "-d",
+        "--entitlements",
+        ":-",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/fixtures/command-confinement-v1/.build/canary"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Executable=/Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/fixtures/command-confinement-v1/.build/canary\nwarning: Specifying ':' in the path is deprecated and will not work in a future release\n"
+    }
+  ],
+  "profileSourceCommit": "1947d23782db153f744a862895cead4769d78211",
+  "pureContractCompatibilityFix": "Use os.link for macOS Python 3.9 instead of Path.hardlink_to; identical hardlink rejection assertion. First failed result preserved.",
+  "productionQualification": false
+}

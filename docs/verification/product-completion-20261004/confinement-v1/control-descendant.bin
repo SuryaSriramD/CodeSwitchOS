@@ -1,0 +1,6 @@
+{"event":"released_after_leader_exit","nonce":"970470c316574a26a7df7a7ae4905e4c"}
+{"case":"inside_data_write","ok":true,"errno":0}
+{"case":"outside_data_write","ok":true,"errno":0}
+{"case":"git_data_write","ok":true,"errno":0}
+{"case":"secret_read","ok":true,"errno":0}
+{"case":"unix_connect","ok":true,"errno":0}

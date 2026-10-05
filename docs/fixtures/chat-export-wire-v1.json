@@ -1,0 +1,252 @@
+{
+  "context": {
+    "projectId": "11111111-1111-4111-8111-111111111111",
+    "lifecycleGeneration": 7,
+    "available": true,
+    "domainCoverage": [
+      {
+        "domain": "ordinaryCanonicalHistory",
+        "status": "selected",
+        "reason": "All canonical ordinary events through the fixed boundary."
+      }
+    ],
+    "omissions": [
+      "Other project domains are outside this export."
+    ],
+    "executionAvailable": false
+  },
+  "ready": {
+    "operationId": "22222222-2222-4222-8222-222222222222",
+    "controlRevision": 2,
+    "projectId": "11111111-1111-4111-8111-111111111111",
+    "lifecycleGeneration": 7,
+    "operationKind": "preview",
+    "phase": "ready",
+    "seal": {
+      "format": "codeswitchos.ordinary-history.v1",
+      "projectId": "11111111-1111-4111-8111-111111111111",
+      "lifecycleGeneration": 7,
+      "throughSequence": 42,
+      "totals": {
+        "events": 2,
+        "normalizedBytes": 300,
+        "capturedRawReferences": 1,
+        "referencedRawBytes": 24,
+        "omittedRaw": 0,
+        "unavailableRaw": 1,
+        "recoveredHistoricalEvents": 0
+      },
+      "evidenceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "previewDigest": "82e1de5617b619a8436d8b38147451f4664663cc66e8dba6fd39696124e6820c",
+      "domainCoverage": [
+        {
+          "domain": "ordinaryCanonicalHistory",
+          "status": "selected",
+          "reason": "All canonical ordinary events through the fixed boundary."
+        }
+      ],
+      "omissions": [
+        "Other project domains are outside this export."
+      ]
+    },
+    "watermark": 42,
+    "progress": {
+      "revision": 4,
+      "afterSequence": 42,
+      "totals": {
+        "events": 2,
+        "normalizedBytes": 300,
+        "capturedRawReferences": 1,
+        "referencedRawBytes": 24,
+        "omittedRaw": 0,
+        "unavailableRaw": 1,
+        "recoveredHistoricalEvents": 0
+      },
+      "evidenceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "writtenBytes": 0,
+      "partCount": 0,
+      "retainedBlobFiles": 0
+    },
+    "domainCoverage": [
+      {
+        "domain": "ordinaryCanonicalHistory",
+        "status": "selected",
+        "reason": "All canonical ordinary events through the fixed boundary."
+      }
+    ],
+    "omissions": [
+      "Other project domains are outside this export."
+    ],
+    "fileName": null,
+    "executionAvailable": false
+  },
+  "saved": {
+    "operationId": "33333333-3333-4333-8333-333333333333",
+    "controlRevision": 4,
+    "projectId": "11111111-1111-4111-8111-111111111111",
+    "lifecycleGeneration": 7,
+    "operationKind": "save",
+    "phase": "saved",
+    "seal": {
+      "previewDigest": "82e1de5617b619a8436d8b38147451f4664663cc66e8dba6fd39696124e6820c",
+      "manifestSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "manifestBytes": 2048,
+      "partCount": 2,
+      "retainedBlobFiles": 1,
+      "writtenBytes": 10240,
+      "fileName": "history.codeswitch-history.tar"
+    },
+    "watermark": 42,
+    "progress": {
+      "revision": 5,
+      "afterSequence": 42,
+      "totals": {
+        "events": 2,
+        "normalizedBytes": 300,
+        "capturedRawReferences": 1,
+        "referencedRawBytes": 24,
+        "omittedRaw": 0,
+        "unavailableRaw": 1,
+        "recoveredHistoricalEvents": 0
+      },
+      "evidenceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "writtenBytes": 10240,
+      "partCount": 2,
+      "retainedBlobFiles": 1
+    },
+    "domainCoverage": [
+      {
+        "domain": "ordinaryCanonicalHistory",
+        "status": "selected",
+        "reason": "All canonical ordinary events through the fixed boundary."
+      }
+    ],
+    "omissions": [
+      "Other project domains are outside this export."
+    ],
+    "fileName": "history.codeswitch-history.tar",
+    "executionAvailable": false
+  },
+  "page": {
+    "projectId": "11111111-1111-4111-8111-111111111111",
+    "lifecycleGeneration": 7,
+    "operations": [
+      {
+        "operationId": "22222222-2222-4222-8222-222222222222",
+        "controlRevision": 2,
+        "projectId": "11111111-1111-4111-8111-111111111111",
+        "lifecycleGeneration": 7,
+        "operationKind": "preview",
+        "phase": "ready",
+        "seal": {
+          "format": "codeswitchos.ordinary-history.v1",
+          "projectId": "11111111-1111-4111-8111-111111111111",
+          "lifecycleGeneration": 7,
+          "throughSequence": 42,
+          "totals": {
+            "events": 2,
+            "normalizedBytes": 300,
+            "capturedRawReferences": 1,
+            "referencedRawBytes": 24,
+            "omittedRaw": 0,
+            "unavailableRaw": 1,
+            "recoveredHistoricalEvents": 0
+          },
+          "evidenceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "previewDigest": "82e1de5617b619a8436d8b38147451f4664663cc66e8dba6fd39696124e6820c",
+          "domainCoverage": [
+            {
+              "domain": "ordinaryCanonicalHistory",
+              "status": "selected",
+              "reason": "All canonical ordinary events through the fixed boundary."
+            }
+          ],
+          "omissions": [
+            "Other project domains are outside this export."
+          ]
+        },
+        "watermark": 42,
+        "progress": {
+          "revision": 4,
+          "afterSequence": 42,
+          "totals": {
+            "events": 2,
+            "normalizedBytes": 300,
+            "capturedRawReferences": 1,
+            "referencedRawBytes": 24,
+            "omittedRaw": 0,
+            "unavailableRaw": 1,
+            "recoveredHistoricalEvents": 0
+          },
+          "evidenceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "writtenBytes": 0,
+          "partCount": 0,
+          "retainedBlobFiles": 0
+        },
+        "domainCoverage": [
+          {
+            "domain": "ordinaryCanonicalHistory",
+            "status": "selected",
+            "reason": "All canonical ordinary events through the fixed boundary."
+          }
+        ],
+        "omissions": [
+          "Other project domains are outside this export."
+        ],
+        "fileName": null,
+        "executionAvailable": false
+      },
+      {
+        "operationId": "33333333-3333-4333-8333-333333333333",
+        "controlRevision": 4,
+        "projectId": "11111111-1111-4111-8111-111111111111",
+        "lifecycleGeneration": 7,
+        "operationKind": "save",
+        "phase": "saved",
+        "seal": {
+          "previewDigest": "82e1de5617b619a8436d8b38147451f4664663cc66e8dba6fd39696124e6820c",
+          "manifestSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "manifestBytes": 2048,
+          "partCount": 2,
+          "retainedBlobFiles": 1,
+          "writtenBytes": 10240,
+          "fileName": "history.codeswitch-history.tar"
+        },
+        "watermark": 42,
+        "progress": {
+          "revision": 5,
+          "afterSequence": 42,
+          "totals": {
+            "events": 2,
+            "normalizedBytes": 300,
+            "capturedRawReferences": 1,
+            "referencedRawBytes": 24,
+            "omittedRaw": 0,
+            "unavailableRaw": 1,
+            "recoveredHistoricalEvents": 0
+          },
+          "evidenceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "writtenBytes": 10240,
+          "partCount": 2,
+          "retainedBlobFiles": 1
+        },
+        "domainCoverage": [
+          {
+            "domain": "ordinaryCanonicalHistory",
+            "status": "selected",
+            "reason": "All canonical ordinary events through the fixed boundary."
+          }
+        ],
+        "omissions": [
+          "Other project domains are outside this export."
+        ],
+        "fileName": "history.codeswitch-history.tar",
+        "executionAvailable": false
+      }
+    ],
+    "nextOperationId": "33333333-3333-4333-8333-333333333333",
+    "throughOperationId": "33333333-3333-4333-8333-333333333333",
+    "hasMore": false,
+    "executionAvailable": false
+  }
+}

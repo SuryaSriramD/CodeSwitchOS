@@ -6,16 +6,18 @@ React/TypeScript UI for CodeSwitchOS, hosted by Tauri. Run commands from the rep
 pnpm install
 pnpm dev             # Browser preview at http://127.0.0.1:1420
 pnpm desktop dev     # Native desktop application
-pnpm check           # Typecheck, UI tests, production frontend build
+pnpm check           # Packaging, typecheck, UI/services tests and frontend build
 ```
 
-The root native wrapper supplies the Rust toolchain, places build caches on a compatible local filesystem and stages the private Apple Silicon runner before desktop compilation. The bundle contains the runner beside the desktop executable and receives a local ad-hoc signature. See [runner packaging](../../docs/runner-packaging.md) for the supported build path and distribution limits.
+The root native wrapper supplies the Rust toolchain, places build caches on a compatible local filesystem and stages the private Apple Silicon runner before desktop compilation. The bundle contains the runner beside the desktop executable. Local builds use the configured development signing identity or ad-hoc signing; neither establishes Developer ID distribution readiness. See [runner packaging](../../docs/runner-packaging.md) for the supported build path and distribution limits.
 
 ## Current behavior
 
-The normal app flow is now **project → message → Send → follow-up**, through [direct Codex chat](../../docs/direct-chat.md). It does not require Plan review or production-team setup. [Everyday Source Control](../../docs/source-control.md) includes staging, commits, branches and remotes. Automated checks and signed packaging passed; the [installed two-turn live chat check](../../docs/verification/direct-chat-20260925.md) remains pending. Claude direct chat and optional direct-chat delegation are not enabled.
+The normal app flow is **open project → message → edit/check → review changes → commit → reopen**. Direct conversations use the official Codex or Claude runtime and existing provider-owned authentication. Claude login works; optional independent agents and reviewed result integration are implemented. Plan review and fixed-team setup are not prerequisites. See [provider behavior](../../docs/direct-chat.md) and [Source Control](../../docs/source-control.md).
 
-The expanded [IDE target](../../docs/ide-product-direction.md) includes editor/search/terminal, Git graph/worktrees and compatible extensions. These are not all implemented. The current shell is React/Tauri; Code-OSS is a proposed foundation evaluation.
+The existing React/Tauri application contains Monaco editing, Explorer/search, terminals, language/debug services, Git graph/worktrees and a defined local extension cohort. The separate Code-OSS prototype was removed. General VS Code compatibility and an extension marketplace are outside the supported release scope.
+
+Implementation and installed acceptance are separate. The latest recorded installed Codex journey retained uncertain ownership after Stop; the first Claude coding attempt exposed a protocol-correlation failure. Source repairs are under qualification. Complete both-provider journeys, workbench/extension/recovery acceptance and public release checks remain open. Verified handoff activation, automatic failover, external Connections/GitHub and automatic learning are unavailable. The [current product tracker](../../PRODUCT_TRACKER.md) records exact source, evidence and remaining gates.
 
 ## Legacy team workflow reference
 

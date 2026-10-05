@@ -1,0 +1,16 @@
+
+running 11 tests
+test chat_export::tests::capacity_failure_and_lost_worker_remain_durable_and_do_not_replay ... ok
+test chat_export::tests::committed_intent_cannot_be_observed_before_its_worker_reservation ... ok
+test chat_export::tests::terminal_commit_cannot_reclassify_a_previous_active_snapshot_as_interrupted ... ok
+test chat_export::writer::tests::altered_prefix_cannot_be_sealed_and_changed_prepared_output_cannot_be_retried ... ok
+test chat_export::writer::tests::bounded_writes_stop_at_fence_and_keep_truthful_partial_archive_bytes ... ok
+test chat_export::writer::tests::canonical_tar_manifest_is_last_with_independent_member_and_archive_accounting ... ok
+test chat_export::writer::tests::exclusive_archive_refuses_existing_file_directory_and_symlink_without_overwrite ... ok
+test chat_export::writer::tests::member_streaming_has_no_aggregate_24mib_export_limit ... ok
+test chat_export::writer::tests::path_replacement_between_bounded_writes_preserves_the_replacement ... ok
+test chat_export::writer::tests::replacement_after_exclusive_create_never_becomes_the_output_descriptor ... ok
+test chat_export::writer::tests::same_length_final_region_mutations_never_receive_a_saved_receipt ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 500 filtered out; finished in 5.24s
+

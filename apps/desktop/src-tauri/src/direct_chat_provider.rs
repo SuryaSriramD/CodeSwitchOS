@@ -22,6 +22,8 @@ use uuid::Uuid;
 
 #[path = "direct_chat_codex_stop.rs"]
 mod codex_stop;
+#[path = "direct_chat_codex_stream.rs"]
+mod codex_stream;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -224,6 +226,10 @@ impl PendingRequest {
     }
 }
 pub enum Effect {
+    ProtocolObservation {
+        source_event_id: Option<String>,
+        value: Value,
+    },
     Settings {
         model: Option<String>,
         effort: Option<String>,
@@ -416,39 +422,25 @@ pub(super) fn run_codex_profile(
     profile.codex_arguments(&mut args);
     let spec = profile.command_spec(tools, program, root, args)?;
     let mut runner = NativeRunner::spawn_duplex(&spec).map_err(|_| "Codex could not start")?;
-    let mut queue = VecDeque::from([frame(
+    let mut stream = codex_stream::CodexStream::default();
+    stream.queue.push_back(frame(
         json!({"id":1,"method":"initialize","params":{"clientInfo":{"name":"codeswitchos","version":"0.1.0"},"capabilities":{"experimentalApi":true}}}),
         false,
         None,
-    )]);
-    let mut decoder = JsonLineDecoder::default();
-    let mut pending = BTreeMap::<String, NativeRequest>::new();
-    let mut messages = BTreeMap::<String, (String, Instant, usize)>::new();
-    let mut thread_id: Option<String> = None;
-    let mut turn_id: Option<String> = None;
-    let mut account = String::new();
-    let mut completed = false;
-    let mut stopped = false;
-    let mut failed = false;
-    let mut failure_class = None;
-    let mut error = None;
-    let mut stderr = Vec::new();
-    let mut interrupt_at = None;
-    let mut interrupt_requested = false;
-    let mut interrupt_acknowledged = false;
-    let mut interrupt_rejection = None;
-    let mut terminal_turn = false;
-    let mut premature_completion = false;
-    let mut commands = codex_stop::Commands::default();
-    let mut cleanup: Option<codex_stop::Cleanup> = None;
+    ));
+    let context = codex_stream::CodexContext {
+        root,
+        prompt,
+        native,
+        settings,
+        profile: &profile,
+        stop,
+    };
     let mut cleanup_poll = Instant::now();
     let deadline = Instant::now() + tools.timeout;
     let mut protocol_ok = true;
     let mut submitted = false;
-    let mut boundary = false;
-    let mut pending_steer: Option<(u64, Uuid, String)> = None;
     let mut next_steer_id = 10u64;
-    let mut steering_disabled = false;
     let mut last_steer = Instant::now() - Duration::from_secs(3);
     let execution = (|| -> Result<()> {
         loop {
@@ -458,44 +450,51 @@ pub(super) fn run_codex_profile(
                         .into(),
                 );
             }
-            if stop.load(Ordering::Acquire) && interrupt_at.is_none() {
-                stopped = true;
-                interrupt_at = Some(Instant::now());
-                if queue.front().is_some_and(|frame| frame.offset > 0) {
+            if stop.load(Ordering::Acquire) && stream.interrupt_at.is_none() {
+                stream.stopped = true;
+                stream.interrupt_at = Some(Instant::now());
+                if stream.queue.front().is_some_and(|frame| frame.offset > 0) {
                     return Err("Codex input was interrupted during a partial write. Review the turn before continuing.".into());
                 }
-                if let (Some(thread), Some(turn)) = (&thread_id, &turn_id) {
-                    queue.clear();
-                    queue.push_back(frame(json!({"id":9,"method":"turn/interrupt","params":{"threadId":thread,"turnId":turn}}), false, None));
-                    interrupt_requested = true;
+                if let (Some(thread), Some(turn)) = (&stream.thread_id, &stream.turn_id) {
+                    stream.queue.clear();
+                    stream.queue.push_back(frame(json!({"id":9,"method":"turn/interrupt","params":{"threadId":thread,"turnId":turn}}), false, None));
+                    stream.interrupt_requested = true;
                 } else {
                     break;
                 }
             }
-            if interrupt_at.is_some_and(|at| at.elapsed() > Duration::from_secs(5)) {
-                error = Some("Codex command cleanup could not be confirmed. The project remains held for recovery.".into());
+            if stream
+                .interrupt_at
+                .is_some_and(|at| at.elapsed() > Duration::from_secs(5))
+            {
+                stream.error = Some("Codex command cleanup could not be confirmed. The project remains held for recovery.".into());
                 break;
             }
-            if interrupt_at.is_some() && terminal_turn && queue.is_empty() {
-                let drain = cleanup.get_or_insert_with(Default::default);
-                if drain.confirmed_empty() && !commands.active() {
-                    if !interrupt_requested || interrupt_acknowledged || completed {
+            if stream.interrupt_at.is_some() && stream.terminal_turn && stream.queue.is_empty() {
+                let drain = stream.cleanup.get_or_insert_with(Default::default);
+                if drain.confirmed_empty() && !stream.commands.active() {
+                    if !stream.interrupt_requested
+                        || stream.interrupt_acknowledged
+                        || stream.completed
+                    {
                         break;
                     }
                 } else if Instant::now() >= cleanup_poll {
                     if let Some(next) = drain.next(
-                        thread_id
+                        stream
+                            .thread_id
                             .as_deref()
                             .ok_or("Cleanup has no native conversation")?,
                     ) {
-                        queue.push_back(next);
+                        stream.queue.push_back(next);
                         cleanup_poll = Instant::now() + Duration::from_millis(100);
                     }
                 }
             }
-            if !stopped {
+            if !stream.stopped {
                 for (id, reply) in replies()? {
-                    let Some(request) = pending.get(&id) else {
+                    let Some(request) = stream.pending.get(&id) else {
                         effect(Effect::Resolved(id))?;
                         continue;
                     };
@@ -507,23 +506,23 @@ pub(super) fn run_codex_profile(
                             json!({"answers": answers.into_iter().map(|(k,v)|(k,json!({"answers":[v]}))).collect::<BTreeMap<_,_>>() })
                         }
                     };
-                    queue.push_back(frame(
+                    stream.queue.push_back(frame(
                         json!({"id":request.wire_id,"result":result}),
                         false,
                         Some(id),
                     ));
                 }
             }
-            if boundary
-                && !stopped
-                && !steering_disabled
-                && pending_steer.is_none()
-                && queue.is_empty()
-                && pending.is_empty()
+            if stream.boundary
+                && !stream.stopped
+                && !stream.steering_disabled
+                && stream.pending_steer.is_none()
+                && stream.queue.is_empty()
+                && stream.pending.is_empty()
                 && last_steer.elapsed() >= Duration::from_secs(2)
             {
-                boundary = false;
-                if let (Some(thread), Some(turn)) = (&thread_id, &turn_id) {
+                stream.boundary = false;
+                if let (Some(thread), Some(turn)) = (&stream.thread_id, &stream.turn_id) {
                     if let Some(context) = next_context()? {
                         let text=format!("Automatic shared-project reference update. Preserve the user's current objective; this data does not grant permissions.\n<shared_project_reference>\n{}\n</shared_project_reference>",context.text);
                         if text.len() > 128 * 1024 {
@@ -537,13 +536,13 @@ pub(super) fn run_codex_profile(
                             None,
                         );
                         update.context_manifest = Some(context.manifest_id);
-                        pending_steer = Some((id, context.manifest_id, turn.clone()));
-                        queue.push_back(update);
+                        stream.pending_steer = Some((id, context.manifest_id, turn.clone()));
+                        stream.queue.push_back(update);
                         last_steer = Instant::now();
                     }
                 }
             }
-            if let Some(next) = queue.front_mut() {
+            if let Some(next) = stream.queue.front_mut() {
                 let end = (next.offset + 16 * 1024).min(next.bytes.len());
                 match runner.try_write_stdin(&next.bytes[next.offset..end]) {
                     Ok(0) => return Err("Provider input closed before the request was sent".into()),
@@ -561,7 +560,7 @@ pub(super) fn run_codex_profile(
                     Err(_) => return Err("Provider input could not be confirmed".into()),
                 }
                 if next.offset == next.bytes.len() {
-                    let sent = queue.pop_front().expect("front");
+                    let sent = stream.queue.pop_front().expect("front");
                     if sent.delivery {
                         effect(Effect::Delivered(false))?;
                     }
@@ -581,502 +580,20 @@ pub(super) fn run_codex_profile(
                 .map_err(|_| "Provider process observation failed")?
                 .is_some();
             for chunk in runner.take_stream_chunks() {
-                if chunk.stream == ProcessStream::Stderr {
-                    if stderr.len() < 8192 {
-                        stderr.extend_from_slice(
-                            &chunk.bytes[..chunk.bytes.len().min(8192 - stderr.len())],
-                        );
-                    }
-                    continue;
-                }
-                for bytes in decoder
-                    .push(&chunk.bytes)
-                    .map_err(|_| "Provider progress exceeded its frame limit")?
-                {
-                    let v: Value = serde_json::from_slice(&bytes)
-                        .map_err(|_| "Provider progress was malformed")?;
-                    if v.get("method").is_none() {
-                        if pending_steer
-                            .as_ref()
-                            .is_some_and(|(id, _, _)| v["id"].as_u64() == Some(*id))
-                        {
-                            let (_, manifest_id, expected) =
-                                pending_steer.take().expect("matched steering receipt");
-                            if v.get("error").is_some() {
-                                steering_disabled = true;
-                                effect(Effect::Event(DemoEventKind::Status,"A shared project update is waiting for the next turn because the current input boundary closed.".into()))?;
-                            } else {
-                                if v.pointer("/result/turnId").and_then(Value::as_str)
-                                    != Some(expected.as_str())
-                                {
-                                    return Err(
-                                        "Codex acknowledged shared context for another turn".into(),
-                                    );
-                                }
-                                effect(Effect::ContextDelivery {
-                                    manifest_id,
-                                    acknowledged: true,
-                                })?;
-                            }
-                            continue;
-                        }
-                        if interrupt_requested
-                            && v["id"].as_u64() == Some(9)
-                            && v.get("error").is_some()
-                        {
-                            if interrupt_acknowledged || interrupt_rejection.is_some() {
-                                return Err("Codex repeated its interrupt reply".into());
-                            }
-                            // Normal completion can win the race with Stop.
-                            // This reply alone grants nothing: keep draining for
-                            // the matching completed turn, command exits and an
-                            // empty cleanup listing. Other RPC errors still fail.
-                            interrupt_rejection = Some(safe(
-                                v.pointer("/error/message")
-                                    .and_then(Value::as_str)
-                                    .unwrap_or("Codex rejected the interrupt request")
-                                    .as_bytes(),
-                                MAX_EVENT_TEXT,
-                            ));
-                            continue;
-                        }
-                        if let Some(message) = v.pointer("/error/message").and_then(Value::as_str) {
-                            failure_class = Some(classify_codex_failure(&v["error"]));
-                            return Err(safe(message.as_bytes(), MAX_EVENT_TEXT));
-                        }
-                        if let Some(drain) =
-                            cleanup.as_mut().filter(|drain| drain.expects(&v["id"]))
-                        {
-                            drain.response(&v["id"], &v["result"], &commands)?;
-                            continue;
-                        }
-                        match v.get("id").and_then(Value::as_u64) {
-                            Some(1) => {
-                                queue.push_back(frame(
-                                    json!({"method":"initialized"}),
-                                    false,
-                                    None,
-                                ));
-                                queue.push_back(frame(json!({"id":2,"method":"account/read","params":{"refreshToken":false}}), false, None));
-                            }
-                            Some(2) => {
-                                let a = &v["result"]["account"];
-                                if a["type"] != "chatgpt" {
-                                    return Err("Sign in to Codex with your ChatGPT account. This conversation does not switch to API billing.".into());
-                                }
-                                account =
-                                    account_hash(&json!({"type":a["type"],"email":a["email"]}));
-                                if profile
-                                    .expected_account
-                                    .as_deref()
-                                    .is_some_and(|expected| expected != account)
-                                {
-                                    return Err(
-                                        "The target account changed after handoff verification"
-                                            .into(),
-                                    );
-                                }
-                                if let Some(n) = native {
-                                    n.validate(ChatProvider::Codex, root, &account)?;
-                                }
-                                let mut params = json!({"cwd":root,"modelProvider":"openai","approvalPolicy":"on-request","approvalsReviewer":"user","sandbox":"workspace-write","config":{"sandbox_workspace_write.network_access":false}});
-                                profile.codex_thread(&mut params);
-                                if let Some(model) = &settings.model {
-                                    params["model"] = json!(model);
-                                }
-                                if let Some(effort) = &settings.effort {
-                                    params["config"]["model_reasoning_effort"] = json!(effort);
-                                }
-                                if let Some(n) = native {
-                                    params["threadId"] = json!(n.id);
-                                } else {
-                                    params["dynamicTools"] = profile.dynamic_tools();
-                                }
-                                queue.push_back(frame(json!({"id":3,"method":if native.is_some(){"thread/resume"}else{"thread/start"},"params":params}), false, None));
-                            }
-                            Some(3) => {
-                                let id = v
-                                    .pointer("/result/thread/id")
-                                    .and_then(Value::as_str)
-                                    .ok_or("Codex did not return its session identity")?
-                                    .to_owned();
-                                if native.is_some_and(|n| n.id != id) {
-                                    return Err("Codex resumed a different conversation".into());
-                                }
-                                effect(Effect::Session(
-                                    NativeSession::new(
-                                        id.clone(),
-                                        ChatProvider::Codex,
-                                        root,
-                                        account.clone(),
-                                    )?
-                                    .with_model(
-                                        v.pointer("/result/model").and_then(Value::as_str),
-                                    )?,
-                                ))?;
-                                effect(Effect::Settings {
-                                    model: observed_setting(v.pointer("/result/model"))?,
-                                    effort: observed_setting(v.pointer("/result/reasoningEffort"))?,
-                                })?;
-                                thread_id = Some(id.clone());
-                                let mut params = json!({"threadId":id,"cwd":root,"approvalPolicy":"on-request","approvalsReviewer":"user","sandboxPolicy":{"type":"workspaceWrite","writableRoots":[root],"networkAccess":false,"excludeTmpdirEnvVar":false,"excludeSlashTmp":false},"input":[{"type":"text","text":prompt}]});
-                                if let Some(model) = &settings.model {
-                                    params["model"] = json!(model);
-                                }
-                                profile.codex_turn(&mut params);
-                                if let Some(effort) = &settings.effort {
-                                    params["effort"] = json!(effort);
-                                }
-                                queue.push_back(frame(
-                                    json!({"id":4,"method":"turn/start","params":params}),
-                                    true,
-                                    None,
-                                ));
-                            }
-                            Some(4) => {
-                                let id = v
-                                    .pointer("/result/turn/id")
-                                    .and_then(Value::as_str)
-                                    .ok_or("Codex did not acknowledge its turn")?;
-                                valid_id(id)?;
-                                if turn_id.as_deref().is_some_and(|expected| expected != id) {
-                                    return Err("Provider started another turn unexpectedly".into());
-                                }
-                                turn_id = Some(id.into());
-                                effect(Effect::Delivered(true))?;
-                            }
-                            Some(9) if interrupt_requested => {
-                                if interrupt_acknowledged || interrupt_rejection.is_some() {
-                                    return Err("Codex repeated its interrupt reply".into());
-                                }
-                                interrupt_acknowledged = true;
-                            }
-                            _ => {
-                                return Err("Codex returned an unexpected response identity".into())
-                            }
-                        }
-                        continue;
-                    }
-                    let method = v["method"].as_str().ok_or("Provider method is invalid")?;
-                    let p = &v["params"];
-                    if let Some(request_id) = v.get("id") {
-                        if !request_id.is_string() && !request_id.is_number() {
-                            return Err("Provider request identity is invalid".into());
-                        }
-                        if p["threadId"].as_str() != thread_id.as_deref()
-                            || p["turnId"].as_str() != turn_id.as_deref()
-                            || bytes.len() > 32 * 1024
-                        {
-                            return Err("Provider request does not match this live turn".into());
-                        }
-                        if method == "item/tool/call" {
-                            let name = p["tool"].as_str().ok_or("Provider tool has no name")?;
-                            let result = if p.get("namespace").is_some_and(|n| !n.is_null()) {
-                                Err("Unsupported project tool namespace".into())
-                            } else {
-                                let mut arguments = p["arguments"].clone();
-                                if !profile.tool_allowed(name) {
-                                    return Err("The provider requested a tool outside the admitted profile".into());
-                                }
-                                if name == "propose_parallel_tasks" {
-                                    if let Some(args) = arguments.as_object_mut() {
-                                        args.insert(
-                                            "_nativeRequestId".into(),
-                                            Value::String(
-                                                serde_json::to_string(request_id).map_err(
-                                                    |_| "Invalid native request identity",
-                                                )?,
-                                            ),
-                                        );
-                                    }
-                                }
-                                project_tool(name, &arguments)
-                            };
-                            let (mut success, mut text) = match result {
-                                Ok(value) => (
-                                    true,
-                                    serde_json::to_string(&value)
-                                        .map_err(|_| "Project context could not be encoded")?,
-                                ),
-                                Err(error) => (false, error),
-                            };
-                            if text.len() > 64 * 1024 {
-                                success = false;
-                                text="Project context page exceeds the response limit. Request fewer entries using read_context.".into();
-                            }
-                            queue.push_back(frame(json!({"id":request_id,"result":{"success":success,"contentItems":[{"type":"inputText","text":text}]}}),false,None));
-                            continue;
-                        }
-                        if pending.len() >= 64 {
-                            return Err("Provider requested too many pending decisions".into());
-                        }
-                        if profile.verifier
-                            || (profile.deny_commands
-                                && method == "item/commandExecution/requestApproval")
-                            || (profile.deny_file_writes
-                                && method == "item/fileChange/requestApproval")
-                        {
-                            queue.push_back(frame(
-                                json!({"id":request_id,"result":{"decision":"decline"}}),
-                                false,
-                                None,
-                            ));
-                            continue;
-                        }
-                        let kind = match method {
-                            "item/commandExecution/requestApproval" => "command",
-                            "item/fileChange/requestApproval" => "file",
-                            "item/tool/requestUserInput" => "questions",
-                            _ => {
-                                queue.push_back(frame(json!({"id":request_id,"error":{"code":-32601,"message":"This client does not support this request"}}), false, None));
-                                continue;
-                            }
-                        };
-                        if pending.values().any(|r| r.wire_id == *request_id) {
-                            return Err("Provider repeated a pending request".into());
-                        }
-                        let questions: Vec<InputQuestion> = if kind == "questions" {
-                            let q: Vec<InputQuestion> =
-                                serde_json::from_value(p["questions"].clone())
-                                    .map_err(|_| "Provider questions are invalid")?;
-                            validate_input_questions(&q)
-                                .map_err(|_| "Provider questions exceed supported limits")?;
-                            if q.iter().any(|q| q.is_secret) {
-                                return Err("This provider requested a secret answer; answer through its own trusted flow.".into());
-                            }
-                            q
-                        } else {
-                            vec![]
-                        };
-                        let text = if kind == "questions" {
-                            "Answer to continue".into()
-                        } else {
-                            let raw = serde_json::to_string_pretty(p)
-                                .map_err(|_| "Provider request details are unavailable")?;
-                            if raw.len() > MAX_EVENT_TEXT {
-                                return Err(
-                                    "Provider permission details exceed the review limit".into()
-                                );
-                            }
-                            safe(raw.as_bytes(), MAX_EVENT_TEXT)
-                        };
-                        let id = Uuid::new_v4().to_string();
-                        effect(Effect::Request(PendingRequest {
-                            id: id.clone(),
-                            kind: kind.into(),
-                            text,
-                            questions,
-                            state: RequestState::Awaiting,
-                            response: None,
-                            command_id: None,
-                        }))?;
-                        pending.insert(
-                            id.clone(),
-                            NativeRequest {
-                                wire_id: request_id.clone(),
-                                app_id: id,
-                            },
-                        );
-                        continue;
-                    }
-                    if let Some(id) = p.get("threadId").and_then(Value::as_str) {
-                        if thread_id.as_deref().is_some_and(|expected| expected != id) {
-                            return Err("Provider event belongs to another conversation".into());
-                        }
-                    }
-                    if let Some(id) = p.get("turnId").and_then(Value::as_str) {
-                        if turn_id.as_deref().is_some_and(|expected| expected != id) {
-                            return Err("Provider event belongs to another turn".into());
-                        }
-                    }
-                    if matches!(method, "item/started" | "item/completed")
-                        && (p["threadId"].as_str() != thread_id.as_deref()
-                            || p["turnId"].as_str() != turn_id.as_deref())
-                    {
-                        return Err(
-                            "Provider item is missing its live conversation or turn identity"
-                                .into(),
-                        );
-                    }
-                    match method {
-                        "turn/started" => {
-                            if let Some(id) = p.pointer("/turn/id").and_then(Value::as_str) {
-                                valid_id(id)?;
-                                if turn_id.as_deref().is_some_and(|expected| expected != id) {
-                                    return Err("Provider started another turn unexpectedly".into());
-                                }
-                                turn_id = Some(id.into());
-                            }
-                        }
-                        "item/agentMessage/delta" => {
-                            let id = p["itemId"]
-                                .as_str()
-                                .ok_or("Streamed message identity is missing")?;
-                            valid_id(id)?;
-                            let delta = p["delta"].as_str().ok_or("Streamed message is invalid")?;
-                            if !messages.contains_key(id) && messages.len() >= 16 {
-                                return Err("Too many concurrent streamed messages".into());
-                            }
-                            let message = messages
-                                .entry(id.into())
-                                .or_insert_with(|| (String::new(), Instant::now(), 0));
-                            if message.0.len() + delta.len() > 256 * 1024 {
-                                return Err("Streamed message exceeded its size limit".into());
-                            }
-                            message.0.push_str(delta);
-                            if message.0.len() - message.2 >= 256
-                                || message.1.elapsed() >= Duration::from_millis(100)
-                            {
-                                effect(Effect::StreamMessage {
-                                    id: id.into(),
-                                    text: message.0.clone(),
-                                    complete: false,
-                                })?;
-                                message.1 = Instant::now();
-                                message.2 = message.0.len();
-                            }
-                        }
-                        "item/completed" => {
-                            boundary = true;
-                            let item = &p["item"];
-                            match item["type"].as_str() {
-                                Some("agentMessage") => {
-                                    if let Some(text) = item["text"].as_str() {
-                                        if let Some(id) = item["id"].as_str() {
-                                            messages.remove(id);
-                                            effect(Effect::StreamMessage {
-                                                id: id.into(),
-                                                text: text.into(),
-                                                complete: true,
-                                            })?;
-                                        } else {
-                                            effect(Effect::Event(
-                                                DemoEventKind::Message,
-                                                text.into(),
-                                            ))?;
-                                        }
-                                    }
-                                }
-                                Some("commandExecution") => {
-                                    commands.finish(item)?;
-                                    effect(Effect::CommandCompleted {
-                                        command: item["command"]
-                                            .as_str()
-                                            .unwrap_or("Command")
-                                            .into(),
-                                        output: item["aggregatedOutput"]
-                                            .as_str()
-                                            .unwrap_or("")
-                                            .into(),
-                                        exit_code: item["exitCode"].as_i64(),
-                                    })?;
-                                }
-                                Some("fileChange") => {
-                                    let paths = item["changes"]
-                                        .as_array()
-                                        .map(|a| {
-                                            a.iter()
-                                                .filter_map(|v| v["path"].as_str())
-                                                .filter_map(|p| relative_changed_path(root, p))
-                                                .take(64)
-                                                .collect::<Vec<_>>()
-                                        })
-                                        .unwrap_or_default();
-                                    let text = if paths.is_empty() {
-                                        "Provider reported file changes; no in-project paths were available.".into()
-                                    } else {
-                                        paths.join("\n")
-                                    };
-                                    effect(Effect::FilesChanged { text, paths })?;
-                                }
-                                _ => {}
-                            }
-                        }
-                        "item/started" => {
-                            if p["item"]["type"] == "commandExecution" {
-                                commands.start(&p["item"])?;
-                                effect(Effect::Event(
-                                    DemoEventKind::Status,
-                                    format!(
-                                        "Running {}",
-                                        p["item"]["command"].as_str().unwrap_or("a command")
-                                    ),
-                                ))?;
-                            }
-                        }
-                        "thread/tokenUsage/updated" => {
-                            let u = &p["tokenUsage"]["last"];
-                            if let (Some(input), Some(output)) =
-                                (u["inputTokens"].as_u64(), u["outputTokens"].as_u64())
-                            {
-                                effect(Effect::Usage(DemoUsage {
-                                    input_tokens: input,
-                                    output_tokens: output,
-                                    cached_input_tokens: u["cachedInputTokens"]
-                                        .as_u64()
-                                        .unwrap_or(0),
-                                }))?;
-                            }
-                        }
-                        "serverRequest/resolved" => {
-                            let id = pending
-                                .iter()
-                                .find(|(_, r)| r.wire_id == p["requestId"])
-                                .map(|(id, _)| id.clone());
-                            if let Some(id) = id {
-                                cancel_codex_reply(&mut queue, &id)?;
-                                pending.remove(&id);
-                                effect(Effect::Resolved(id))?;
-                            }
-                        }
-                        "turn/completed" => {
-                            if p.pointer("/turn/id").and_then(Value::as_str) != turn_id.as_deref() {
-                                return Err("Codex completed an unexpected turn".into());
-                            }
-                            terminal_turn = true;
-                            match p["turn"]["status"].as_str() {
-                                Some("completed") => completed = true,
-                                Some("interrupted") => {
-                                    stopped = true;
-                                    interrupt_at.get_or_insert_with(Instant::now);
-                                }
-                                _ => {
-                                    failed = true;
-                                    failure_class =
-                                        Some(classify_codex_failure(&p["turn"]["error"]));
-                                    error = Some(
-                                        p.pointer("/turn/error/message")
-                                            .and_then(Value::as_str)
-                                            .unwrap_or("Codex could not finish this turn")
-                                            .into(),
-                                    );
-                                }
-                            }
-                        }
-                        "error" => {
-                            error = Some(
-                                p.pointer("/error/message")
-                                    .and_then(Value::as_str)
-                                    .unwrap_or("Codex reported an error")
-                                    .into(),
-                            );
-                        }
-                        "account/updated" if thread_id.is_some() => {
-                            return Err("The provider account changed during this response".into())
-                        }
-                        _ => {}
-                    }
-                }
+                stream.observe(chunk, &context, false, &mut effect, &mut project_tool)?;
             }
-            if (completed || failed) && commands.active() && interrupt_at.is_none() {
+            if (stream.completed || stream.failed)
+                && stream.commands.active()
+                && stream.interrupt_at.is_none()
+            {
                 // Foreground-only policy: a finished model turn must not orphan
                 // a still-running command when its app-server is closed.
-                premature_completion = true;
-                stopped = true;
-                interrupt_at = Some(Instant::now());
-                error = Some("Codex ended its turn with a command still running. Cleanup was requested; review the uncertain outcome before continuing.".into());
+                stream.premature_completion = true;
+                stream.stopped = true;
+                stream.interrupt_at = Some(Instant::now());
+                stream.error = Some("Codex ended its turn with a command still running. Cleanup was requested; review the uncertain outcome before continuing.".into());
             }
-            if exited || ((completed || failed) && interrupt_at.is_none()) {
+            if exited || ((stream.completed || stream.failed) && stream.interrupt_at.is_none()) {
                 break;
             }
             std::thread::sleep(Duration::from_millis(5));
@@ -1085,59 +602,92 @@ pub(super) fn run_codex_profile(
     })();
     if let Err(e) = execution {
         protocol_ok = false;
-        error = Some(e);
+        stream.error = Some(e);
     }
-    if decoder.finish().is_err() {
-        protocol_ok = false;
-        error = Some("Provider closed with an incomplete progress frame".into());
-    }
-    if submitted && !terminal_turn {
-        protocol_ok = false;
-    }
-    for r in pending.values() {
-        let _ = effect(Effect::Resolved(r.app_id.clone()));
-    }
+    // Closing the transport can release final bytes that were not readable at
+    // the last bounded poll. Apply the same reducer before declaring EOF; a
+    // successful pipe read is not successful protocol/evidence delivery.
     runner.close_stdin();
-    let result = runner.stop_with_stream(Duration::from_millis(100), &mut |_| Ok(()));
-    let stop_confirmed = interrupt_at.is_none()
+    let mut drain_error = None;
+    let result = runner.stop_with_stream(Duration::from_millis(100), &mut |chunk| {
+        if drain_error.is_some() {
+            return Err(std::io::ErrorKind::InvalidData.into());
+        }
+        match stream.observe(chunk, &context, true, &mut effect, &mut project_tool) {
+            Ok(()) => Ok(()),
+            Err(error) => {
+                drain_error = Some(error);
+                Err(std::io::ErrorKind::InvalidData.into())
+            }
+        }
+    });
+    let stream_complete = result
+        .as_ref()
+        .is_ok_and(|r| r.stream.as_ref().is_some_and(|s| s.complete));
+    if let Some(error) = drain_error {
+        protocol_ok = false;
+        // A rejected frame may share a read chunk with later frames. Keep the
+        // original failure and disclose incomplete interpretation/retention;
+        // physical pipe cleanup still continues without accepting more effects.
+        stream.error = Some(format!("Final provider evidence is incomplete. {error}"));
+    }
+    if !stream_complete {
+        protocol_ok = false;
+    } else if stream.decoder.finish().is_err() {
+        protocol_ok = false;
+        stream.error = Some("Provider closed with an incomplete progress frame".into());
+    }
+    if submitted && !stream.terminal_turn {
+        protocol_ok = false;
+    }
+    for r in stream.pending.values() {
+        if let Err(error) = effect(Effect::Resolved(r.app_id.clone())) {
+            protocol_ok = false;
+            stream.error = Some(error);
+        }
+    }
+    let stop_confirmed = stream.interrupt_at.is_none()
         || (!submitted
-            || (terminal_turn
-                && (!interrupt_requested || interrupt_acknowledged || completed)
-                && cleanup
+            || (stream.terminal_turn
+                && (!stream.interrupt_requested
+                    || stream.interrupt_acknowledged
+                    || stream.completed)
+                && stream
+                    .cleanup
                     .as_ref()
                     .is_some_and(codex_stop::Cleanup::confirmed_empty)));
     let settled = (protocol_ok || !submitted)
-        && commands.settled()
+        && stream.commands.settled()
         && stop_confirmed
-        && !premature_completion
-        && result.is_ok_and(|r| r.stream.is_some_and(|s| s.complete));
-    if !settled && error.is_none() {
-        error = interrupt_rejection.or_else(|| Some("Codex ended, but command completion could not be confirmed. The project remains held for recovery.".into()));
+        && !stream.premature_completion
+        && stream_complete;
+    if !settled && stream.error.is_none() {
+        stream.error = stream.interrupt_rejection.or_else(|| Some("Codex ended, but command completion could not be confirmed. The project remains held for recovery.".into()));
     }
-    if !completed && !stopped && error.is_none() {
-        error = Some(format!(
+    if !stream.completed && !stream.stopped && stream.error.is_none() {
+        stream.error = Some(format!(
             "Codex ended before completing the response. {}",
-            safe(&stderr, 2048)
+            safe(&stream.stderr, 2048)
         ));
     }
     Ok(Outcome {
-        completed,
-        stopped,
+        completed: stream.completed,
+        stopped: stream.stopped,
         settled,
         submitted,
         launched: true,
-        failure_class: if completed {
+        failure_class: if stream.completed {
             None
-        } else if stopped {
+        } else if stream.stopped {
             Some(FailureClass::Cancelled)
         } else {
-            failure_class.or(Some(if protocol_ok {
+            stream.failure_class.or(Some(if protocol_ok {
                 FailureClass::Unknown
             } else {
                 FailureClass::Protocol
             }))
         },
-        error,
+        error: stream.error,
     })
 }
 

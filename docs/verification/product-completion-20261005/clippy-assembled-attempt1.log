@@ -1,0 +1,206 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.16s
+Private runner staged: d1641a15e8f26be02b1e3ec717dee6ee08e04367b3de153b0a166711b4cff814
+    Checking libc v0.2.189
+    Checking serde_core v1.0.229
+    Checking cfg-if v1.0.4
+    Checking bitflags v2.13.2
+    Checking serde v1.0.229
+    Checking getrandom v0.2.17
+    Checking rand_core v0.6.4
+    Checking typenum v1.20.1
+    Checking generic-array v0.14.7
+    Checking memchr v2.8.3
+    Checking crypto-common v0.1.7
+    Checking subtle v2.6.1
+    Checking itoa v1.0.18
+    Checking zmij v1.0.23
+    Checking core-foundation-sys v0.8.7
+    Checking serde_json v1.0.151
+    Checking thiserror v2.0.20
+    Checking block-buffer v0.10.4
+    Checking getrandom v0.4.3
+    Checking digest v0.10.7
+    Checking cpufeatures v0.2.17
+    Checking once_cell v1.21.4
+    Checking sha2 v0.10.9
+    Checking num-traits v0.2.19
+    Checking iana-time-zone v0.1.65
+    Checking errno v0.3.14
+    Checking rustix v1.1.4
+    Checking chrono v0.4.45
+    Checking fastrand v2.5.0
+    Checking tempfile v3.27.0
+    Checking zerofrom v0.1.8
+    Checking stable_deref_trait v1.2.1
+    Checking yoke v0.8.3
+    Checking uuid v1.26.1
+   Compiling num-conv v0.2.2
+   Compiling time-core v0.1.9
+    Checking zerovec v0.11.8
+    Checking codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Checking smallvec v1.16.1
+    Checking objc2-exception-helper v0.1.1
+    Checking tinystr v0.8.4
+    Checking writeable v0.6.4
+    Checking objc2-encode v4.1.0
+    Checking litemap v0.8.3
+    Checking icu_locale_core v2.3.0
+    Checking objc2 v0.6.4
+    Checking potential_utf v0.1.6
+    Checking zerotrie v0.2.5
+    Checking utf8_iter v1.0.4
+    Checking icu_collections v2.3.0
+    Checking icu_provider v2.3.1
+    Checking icu_properties_data v2.3.0
+    Checking icu_normalizer_data v2.3.0
+    Checking aho-corasick v1.1.5
+    Checking regex-syntax v0.8.11
+    Checking log v0.4.34
+    Checking regex-automata v0.4.18
+    Checking icu_normalizer v2.3.0
+    Checking icu_properties v2.3.0
+    Checking idna_adapter v1.2.2
+    Checking percent-encoding v2.3.2
+    Checking form_urlencoded v1.2.2
+    Checking idna v1.1.0
+    Checking base64 v0.22.1
+    Checking hashbrown v0.17.1
+    Checking simd-adler32 v0.3.10
+    Checking equivalent v1.0.2
+    Checking indexmap v2.14.2
+    Checking url v2.5.8
+    Checking crossbeam-utils v0.8.23
+   Compiling time-macros v0.2.32
+    Checking deranged v0.5.8
+    Checking powerfmt v0.2.0
+    Checking time v0.3.55
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking core-foundation v0.10.1
+    Checking same-file v1.0.6
+    Checking adler2 v2.0.1
+    Checking walkdir v2.5.0
+    Checking regex v1.13.1
+    Checking crc32fast v1.5.2
+    Checking zerocopy v0.8.57
+    Checking miniz_oxide v0.9.1
+    Checking quick-xml v0.42.0
+    Checking inout v0.1.4
+    Checking base64 v0.23.1
+    Checking plist v1.10.1
+    Checking cipher v0.4.4
+    Checking flate2 v1.1.10
+    Checking ppv-lite86 v0.2.21
+    Checking universal-hash v0.5.1
+   Compiling siphasher v1.0.3
+    Checking opaque-debug v0.3.1
+    Checking foldhash v0.1.5
+    Checking hashbrown v0.15.5
+    Checking polyval v0.6.2
+   Compiling phf_shared v0.13.1
+    Checking rand_chacha v0.3.1
+    Checking openssl-sys v0.9.117
+    Checking base64ct v1.8.3
+    Checking hex v0.4.3
+    Checking zeroize v1.9.0
+    Checking password-hash v0.5.0
+    Checking libsqlite3-sys v0.35.0
+    Checking rand v0.8.8
+    Checking ghash v0.5.1
+    Checking crossbeam-epoch v0.9.21
+    Checking hashlink v0.10.0
+    Checking libz-sys v1.1.29
+    Checking ctr v0.9.2
+    Checking aes v0.8.4
+    Checking blake2 v0.10.6
+    Checking hmac v0.12.1
+    Checking security-framework-sys v2.17.0
+    Checking aead v0.5.2
+    Checking bstr v1.13.1
+    Checking fallible-iterator v0.3.0
+    Checking fallible-streaming-iterator v0.1.9
+    Checking rusqlite v0.37.0
+   Compiling phf_generator v0.13.1
+    Checking globset v0.4.20
+    Checking aes-gcm v0.10.3
+    Checking security-framework v3.7.0
+    Checking hkdf v0.12.4
+    Checking argon2 v0.5.3
+    Checking libgit2-sys v0.18.8+1.9.7
+    Checking crossbeam-deque v0.8.8
+    Checking ignore v0.4.33
+    Checking git2 v0.20.4
+    Checking sha1 v0.10.7
+    Checking fs2 v0.4.3
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error: using `clone` on type `ChatEvidenceDeliveryState` which implements the `Copy` trait
+   --> crates/orchestrator/src/chat_evidence_outbox.rs:777:36
+    |
+777 |         || digest(&delivery(stage, value.state.clone()))?
+    |                                    ^^^^^^^^^^^^^^^^^^^ help: try removing the `clone` call: `value.state`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#clone_on_copy
+    = note: `-D clippy::clone-on-copy` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::clone_on_copy)]`
+
+error: this `impl` can be derived
+  --> crates/orchestrator/src/chat_export/types.rs:57:1
+   |
+57 | / impl Default for ArchiveExportTotals {
+58 | |     fn default() -> Self {
+59 | |         Self {
+60 | |             events: 0,
+...  |
+69 | | }
+   | |_^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#derivable_impls
+   = note: `-D clippy::derivable-impls` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::derivable_impls)]`
+help: replace the manual implementation with a derive attribute
+   |
+47 + #[derive(Default)]
+48 | pub struct ArchiveExportTotals {
+   |
+
+error: the borrowed expression implements the required traits
+   --> crates/orchestrator/src/native_process_evidence.rs:634:35
+    |
+634 |             &serde_json::to_value(&r).map_err(persist)?,
+    |                                   ^^ help: change this to: `r`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#needless_borrows_for_generic_args
+    = note: `-D clippy::needless-borrows-for-generic-args` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_borrows_for_generic_args)]`
+
+error: match expression looks like `matches!` macro
+   --> crates/orchestrator/src/native_process_evidence.rs:867:19
+    |
+867 |       let allowed = match (last, next) {
+    |  ___________________^
+868 | |         (None, LaunchIssued | LaunchNotStarted { .. }) => true,
+869 | |         (
+870 | |             Some(LaunchIssued),
+...   |
+879 | |         _ => false,
+880 | |     };
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#match_like_matches_macro
+    = note: `-D clippy::match-like-matches-macro` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::match_like_matches_macro)]`
+help: use `matches!` directly
+    |
+867 ~     let allowed = matches!((last, next), (None, LaunchIssued | LaunchNotStarted { .. }) | (
+868 +             Some(LaunchIssued),
+869 +             SpawnObserved { .. }
+870 +             | LaunchNotStarted { .. }
+871 +             | SpawnFailed { .. }
+872 +             | LeaderExited { .. }
+873 +             | ObservationUnknown { .. },
+874 ~         ) | (Some(SpawnObserved { .. }), LeaderExited { .. } | ObservationUnknown { .. }) | (Some(LeaderExited { .. }), ObservationUnknown { .. }));
+    |
+
+error: could not compile `codeswitch-orchestrator` (lib) due to 4 previous errors

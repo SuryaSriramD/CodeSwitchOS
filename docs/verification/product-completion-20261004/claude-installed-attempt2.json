@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "candidateCommit": "f77d748",
+  "artifact": "baseline-artifact.json",
+  "profile": "core-beta-20261004-claude",
+  "fixture": "/private/tmp/codeswitch-acceptance-20261004/claude",
+  "status": "failed_protocol_response",
+  "earlierAttempt": "claude-installed-baseline.json",
+  "observations": [
+    "User confirmed the Mac was unlocked and available; the original process39209 still had the explicit Claude verification profile before reconnecting UI tools.",
+    "Fresh window title and project path confirmed the isolated Claude fixture; folder registration had succeeded despite the earlier UI timeout.",
+    "Claude model discovery completed. Selected explicit Sonnet 5 and Medium effort through the installed model controls.",
+    "Sent one request to fix arithmetic.py add(a,b), preserve the two original tests, and run python3 -m unittest -v. No commit, Git configuration changes or other projects were requested.",
+    "The composer setValue call reported an error; a fresh UI observation confirmed the complete exact prompt before the Send click. The request was sent only once.",
+    "The original turn ended Needs attention with 'Claude replied to an unknown host request' and 'Usage unavailable'. No retry or follow-up was submitted.",
+    "Independent filesystem inspection showed arithmetic.py still returns a-b and Git remains clean. Both original unit tests still fail. No edit/check success or zero-inference claim is inferred from this protocol failure."
+  ],
+  "qualification": "Claude onboarding/model controls were observed. Edit/check, permissions/questions, Stop, commit and session reopen remain unqualified. Trace request correlation before trying a repaired candidate."
+}

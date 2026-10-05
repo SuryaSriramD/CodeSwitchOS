@@ -22,6 +22,7 @@ codeswitch-orchestrator = { path = "../../../crates/orchestrator" }
 codeswitch-storage = { path = "../../../crates/storage" }
 codeswitch-providers = { path = "../../../crates/providers" }
 codeswitch-workspace = { path = "../../../crates/workspace" }
+tar = { version = "=0.4.46", default-features = false }
 
 [dev-dependencies]
 codeswitch-providers = { path = "../../../crates/providers", features = ["fixture-history"] }

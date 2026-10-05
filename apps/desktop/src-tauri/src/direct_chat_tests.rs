@@ -4,6 +4,8 @@ use codeswitch_storage::Store;
 use fs2::FileExt;
 use std::{fs, os::unix::fs::PermissionsExt};
 
+#[path = "direct_chat_codex_drain_tests.rs"]
+mod codex_drain_tests;
 #[path = "direct_chat_codex_stop_tests.rs"]
 mod codex_stop_tests;
 #[path = "direct_chat_provider_acceptance_tests.rs"]
@@ -149,7 +151,7 @@ impl Fixture {
 // Synthetic native protocol, no model/authentication calls. The real process
 // owner, pipes, encrypted store, scheduler and writer leases remain exercised.
 const CODEX: &str = r#"
-import json,sys,os,pathlib,time,subprocess
+import json,sys,os,pathlib,time,subprocess,signal
 child=None
 delayed_interrupt=None
 if '--version' in sys.argv: print('codex-cli 0.153.4');sys.exit(0)
@@ -160,6 +162,41 @@ def done(status='completed'):
  send({'method':'turn/completed','params':{'threadId':'fixture-session','turn':{'id':'fixture-turn','status':status}}})
 def command_event(method,id,command,**extra):
  send({'method':method,'params':{'threadId':'fixture-session','turnId':'fixture-turn','item':{'id':id,'type':'commandExecution','command':command,**extra}}})
+# Small closing-tool tails use a full-write barrier after the ordinary poll
+# snapshot. Other tails are prepared before terminal publication but still rely
+# on the runner's unchanged signal grace; tests require their intended evidence.
+tail_suffix=b''
+prepared_tail=b''
+def tail_frame(v): return (json.dumps(v)+'\n').encode()
+def tail_message(text,turn='fixture-turn'):
+ return {'method':'item/completed','params':{'threadId':'fixture-session','turnId':turn,'item':{'id':'tail-message','type':'agentMessage','text':text}}}
+def closing_tool_tail():
+ payload=tail_frame({'id':2 if MODE=='tail-tool-bootstrap-id' else 'closing-tool','method':'item/tool/call','params':{'threadId':'fixture-session','turnId':'fixture-turn','tool':'propose_parallel_tasks','arguments':{'tasks':[]}}})
+ return payload+tail_frame(tail_message('This later frame must not be normalized after rejection'))
+def prepare_tail():
+ if MODE=='tail-large':payload=tail_frame(tail_message('TRAILING_NATIVE_EVIDENCE:'+('x'*(160*1024))))
+ elif MODE=='tail-split':payload=tail_suffix
+ elif MODE=='tail-wrong-turn':payload=tail_frame(tail_message('wrong-owner','other-turn'))
+ elif MODE=='tail-missing-scope':payload=tail_frame({'method':'item/agentMessage/delta','params':{'itemId':'tail-message','delta':'unattributed'}})
+ elif MODE=='tail-turn-missing-thread':payload=tail_frame({'method':'turn/completed','params':{'turn':{'id':'fixture-turn','status':'completed'}}})
+ elif MODE=='tail-failed-turn':payload=tail_frame({'method':'turn/completed','params':{'threadId':'fixture-session','turn':{'id':'fixture-turn','status':'failed','error':{'message':'Contradictory final failure'}}}})
+ elif MODE=='tail-completed-after-failed':payload=tail_frame({'method':'turn/completed','params':{'threadId':'fixture-session','turn':{'id':'fixture-turn','status':'completed'}}})
+ elif MODE=='tail-error':payload=tail_frame({'method':'error','params':{'threadId':'fixture-session','turnId':'fixture-turn','error':{'message':'Final fixture error'}}})
+ elif MODE=='tail-malformed':payload=b'{"method":"item/completed"'
+ elif MODE in ('tail-tool','tail-tool-bootstrap-id'):payload=closing_tool_tail()
+ elif MODE=='tail-synthetic':
+  base={'id':'closing-command','type':'commandExecution','command':'fixture closing command'}
+  payload=tail_frame({'method':'item/started','params':{'threadId':'fixture-session','turnId':'fixture-turn','item':{**base,'status':'inProgress'}}})
+  payload+=tail_frame({'method':'item/completed','params':{'threadId':'fixture-session','turnId':'fixture-turn','item':{**base,'status':'failed','exitCode':-1,'aggregatedOutput':'unconfirmed fixture status'}}})
+ else:raise AssertionError(MODE)
+ return payload
+def finish_tail(signum,frame):
+ signal.signal(signal.SIGTERM,signal.SIG_IGN)
+ payload=prepared_tail
+ count=len(payload)
+ while payload:payload=payload[os.write(1,payload):]
+ pathlib.Path('tail-written').write_text(str(count))
+ os._exit(0)
 def success():
  command_event('item/started','check-1','fixture check',status='inProgress')
  command_event('item/completed','check-1','fixture check',status='completed',exitCode=0,aggregatedOutput='3 checks passed')
@@ -179,8 +216,42 @@ for line in sys.stdin:
  elif method=='turn/start':
   pathlib.Path('turn-settings.json').write_text(json.dumps(p))
   pathlib.Path('received-prompt.txt').write_text(p['input'][0]['text']);pathlib.Path('calls').open('a').write('x');pathlib.Path('owned-pid').write_text(str(os.getpid()))
-  send({'id':mid,'result':{'turn':{'id':'fixture-turn'}}})
-  if MODE.startswith('stop-command'):
+  if MODE=='hold-tool-with-ack':
+   ack=tail_frame({'id':mid,'result':{'turn':{'id':'fixture-turn'}}})
+   request=tail_frame({'id':'stopped-tool','method':'item/tool/call','params':{'threadId':'fixture-session','turnId':'fixture-turn','tool':'propose_parallel_tasks','arguments':{'tasks':[]}}})
+   os.write(1,ack+request)
+  else:send({'id':mid,'result':{'turn':{'id':'fixture-turn'}}})
+  if MODE=='hold-tool-after-terminal':
+   terminal=tail_frame({'method':'turn/completed','params':{'threadId':'fixture-session','turn':{'id':'fixture-turn','status':'completed'}}})
+   request=tail_frame({'id':'closing-tool','method':'item/tool/call','params':{'threadId':'fixture-session','turnId':'fixture-turn','tool':'propose_parallel_tasks','arguments':{'tasks':[]}}})
+   os.write(1,terminal+request)
+  elif MODE=='hold-inline-error':
+   terminal=tail_frame({'method':'turn/completed','params':{'threadId':'fixture-session','turn':{'id':'fixture-turn','status':'completed'}}})
+   error=tail_frame({'method':'error','params':{'threadId':'fixture-session','turnId':'fixture-turn','error':{'message':'Error after terminal in same chunk'},'willRetry':False}})
+   os.write(1,terminal+error)
+  elif MODE.startswith('tail-'):
+   signal.signal(signal.SIGTERM,finish_tail)
+   if MODE in ('tail-tool','tail-tool-bootstrap-id'):
+    # The harness releases this barrier only while reducing the already-read
+    # original terminal frame. The small prepared payload fits the empty pipe;
+    # its full-write marker is observed before that callback returns to cleanup.
+    prepared_tail=prepare_tail()
+    done()
+    while not pathlib.Path('closing-tail-release').exists():time.sleep(.001)
+    finish_tail(None,None)
+   elif MODE=='tail-split':
+    payload=tail_frame(tail_message('split final frame retained exactly'))
+    split=payload.index(b'split final frame')+7
+    tail_suffix=payload[split:]
+    prepared_tail=prepare_tail()
+    # Both the terminal notification and the partial next frame are one write;
+    # the ordinary reducer must not call finish() before shutdown drains suffix.
+    terminal=tail_frame({'method':'turn/completed','params':{'threadId':'fixture-session','turn':{'id':'fixture-turn','status':'completed'}}})
+    os.write(1,terminal+payload[:split])
+   else:
+    prepared_tail=prepare_tail()
+    done('failed' if MODE=='tail-completed-after-failed' else 'completed')
+  elif MODE.startswith('stop-command'):
    child=subprocess.Popen([sys.executable,'-c',"import pathlib,os,time,signal; signal.alarm(15); pathlib.Path('fixture-child-started').write_text(str(os.getpid()));\nwhile not pathlib.Path('fixture-child-release').exists(): time.sleep(.01)\n"],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
    command_event('item/started','owned-command','fixture owned command',status='inProgress',processId='fixture-command-session')
   elif MODE=='proposal':
@@ -199,7 +270,7 @@ for line in sys.stdin:
    if MODE=='approval': method='item/commandExecution/requestApproval';p={'command':'fixture check','cwd':str(pathlib.Path.cwd()),'itemId':'fixture-item'}
    else:method='item/tool/requestUserInput';p={'itemId':'fixture-item','questions':[{'id':'database','header':'Database','question':'Which database?','isOther':True,'isSecret':False,'options':[{'label':'SQLite','description':'Local database'}]}]}
    p.update(threadId='fixture-session',turnId='fixture-turn');send({'id':'decision-1','method':method,'params':p})
-  elif MODE not in ('hold','hold-ack-late','hold-complete-first','hold-reject-first'):success()
+  elif MODE not in ('hold','hold-ack-late','hold-complete-first','hold-reject-first','hold-tool-on-stop','hold-tool-with-ack'):success()
  elif method=='turn/steer':
   pathlib.Path('steer.json').write_text(json.dumps(v))
   if MODE=='boundary-reject':send({'id':mid,'error':{'code':-32600,'message':'Turn already ended'}})
@@ -213,6 +284,7 @@ for line in sys.stdin:
    continue
   elif MODE=='hold-ack-late':delayed_interrupt=mid
   else:send({'id':mid,'result':{}})
+  if MODE=='hold-tool-on-stop':send({'id':'stopped-tool','method':'item/tool/call','params':{'threadId':'fixture-session','turnId':'fixture-turn','tool':'propose_parallel_tasks','arguments':{'tasks':[]}}})
   if MODE!='stop-command-no-terminal':done('interrupted')
  elif method=='thread/backgroundTerminals/list':
   data=[]
@@ -238,6 +310,8 @@ for line in sys.stdin:
   done()
  elif mid=='decision-1':
   pathlib.Path('answer.json').write_text(json.dumps(v));send({'method':'serverRequest/resolved','params':{'threadId':'fixture-session','requestId':'decision-1'}});success()
+if MODE.startswith('tail-'):
+ while True:signal.pause()
 "#;
 
 #[test]
