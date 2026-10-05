@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useSyncExternalStore, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, useState, type FormEvent } from "react";
 import { ArrowUp, ChevronDown, FileCode2, Folder, Laptop, MessageSquare, MoreHorizontal, RefreshCw, Square, Terminal } from "lucide-react";
 import type { ChatModelCatalog, ChatProvider, DirectChatApi, DirectChatPhase, DirectChatSummary, DirectChatTurn, DirectRequest, DirectRequestReply } from "./direct-chat-api";
 import { directChatOwner, directChatPromptTooLong, directChatTurnRunning, sameChatSettings } from "./direct-chat-owner";
@@ -9,6 +9,9 @@ import { ConversationContinuation } from "./ConversationContinuation";
 import { ConversationFailover } from "./ConversationFailover";
 import { ModelPicker } from "./ModelPicker";
 import { ClaudeSignIn } from "./ClaudeSignIn";
+import { DirectAsyncQuestionCard } from "./DirectAsyncQuestionCard";
+import type { DirectQuestionEvidenceGroup } from "./direct-async-question-api";
+import { questionEvidenceKey, useDirectQuestionHistory } from "./use-direct-question-history";
 
 interface Props {
   api: DirectChatApi;
@@ -49,15 +52,28 @@ function RequestCard({ request, busy, onReply }: { request: DirectRequest; busy:
   </section>;
 }
 
-function Turn({ turn, provider, busy, onReply, onChanges, onOpenFile }: { turn: DirectChatTurn; provider: string; busy: boolean; onReply: (turnId: string, requestId: string, reply: DirectRequestReply) => void; onChanges?: () => void; onOpenFile?: (path: string, line?: number) => void }) {
+function Turn({ turn, provider, busy, onReply, onChanges, onOpenFile, savedQuestions, savedQuestionsDisabled, onStageQuestion }: {
+  turn: DirectChatTurn; provider: string; busy: boolean;
+  onReply: (turnId: string, requestId: string, reply: DirectRequestReply) => void;
+  onChanges?: () => void; onOpenFile?: (path: string, line?: number) => void;
+  savedQuestions?: Map<number, DirectQuestionEvidenceGroup[]>;
+  savedQuestionsDisabled: boolean;
+  onStageQuestion: (group: DirectQuestionEvidenceGroup, answers: string[]) => Promise<boolean>;
+}) {
   const activity = turn.events.filter(event => event.kind !== "message");
   const messages = turn.events.filter(event => event.kind === "message");
   const running = directChatTurnRunning(turn);
+  const questionDisabled = savedQuestionsDisabled || !!turn.error || ["failed", "interrupted"].includes(turn.phase)
+    || !!turn.requests?.some(request => request.state === "awaiting");
   return <section className="dc-turn" aria-label="Conversation turn">
     <article className="dc-user-message" aria-label="Your message"><div className="dc-user-text">{turn.prompt}</div></article>
     <div className="dc-assistant-message">
       <div className="dc-assistant-label"><span className={running ? "dc-live-dot" : "dc-agent-mark"} />{provider}</div>
-      {messages.map(event => <ConversationMarkdown key={event.sequence} text={event.text} onOpenFile={onOpenFile} />)}
+      {messages.map(event => <Fragment key={event.sequence}>
+        <ConversationMarkdown text={event.text} onOpenFile={onOpenFile} />
+        {savedQuestions?.get(event.sequence)?.map(group => <DirectAsyncQuestionCard key={questionEvidenceKey(group)}
+          group={group} disabled={questionDisabled} onStageAnswer={answers => onStageQuestion(group, answers)} />)}
+      </Fragment>)}
       {running && <p className="dc-progress" role="status">{phaseLabel[turn.phase]}</p>}
       {!running && !messages.length && !turn.error && <p className="dc-progress">{phaseLabel[turn.phase]}{turn.phase === "completed" ? " without a text response." : "."}</p>}
       {!!activity.length && <details className="dc-activity"><summary><ChevronDown size={14} aria-hidden />{running ? "View activity" : "Activity"}<span>{activity.length}</span></summary>
@@ -89,6 +105,42 @@ export function DirectConversation({ api, project, conversationId, active = true
   const providerLabel = provider === "claude" ? "Claude Code" : "Codex";
   const conversation = value?.conversation;
   const runningTurn = conversation?.turns.find(directChatTurnRunning);
+  const latestTurn = conversation?.turns.at(-1);
+  const latestSettled = latestTurn && !directChatTurnRunning(latestTurn) ? `${latestTurn.id}:${latestTurn.phase}` : null;
+  const questionHistory = useDirectQuestionHistory({ api, projectId: project?.id ?? null, conversationId: conversation?.id ?? null,
+    active, accessAvailable: provider === "codex" && !!conversation && conversation.projectId === project?.id && (!conversationId || conversation.id === conversationId) && !error && !value?.error,
+    latestSettled });
+  const questionTargetTexts = useMemo(() => new Map<string, string>(), [owner]);
+  const questionsByTurn = useMemo(() => {
+    const index = new Map<string, Map<number, DirectQuestionEvidenceGroup[]>>();
+    const turns = new Map(conversation?.turns.map(turn => [turn.id, turn]));
+    for (const group of questionHistory.groups) {
+      const turn = turns.get(group.turnId);
+      if (!turn || turn.commandId !== group.originatingRequestId) continue;
+      const message = turn.events.find(event => event.kind === "message" && event.sequence === group.messageSequence);
+      const originalText = questionTargetTexts.get(questionEvidenceKey(group));
+      if (!message || (originalText !== undefined && message.text !== originalText)) continue;
+      let messages = index.get(group.turnId);
+      if (!messages) { messages = new Map(); index.set(group.turnId, messages); }
+      const groups = messages.get(group.messageSequence) ?? [];
+      messages.set(group.messageSequence, [...groups, group]);
+    }
+    return index;
+  }, [conversation, questionHistory.groups, questionTargetTexts]);
+  useLayoutEffect(() => {
+    const next = new Map<string, string>();
+    let changed = false;
+    for (const group of questionHistory.groups) {
+      const key = questionEvidenceKey(group);
+      const turn = conversation?.turns.find(turn => turn.id === group.turnId && turn.commandId === group.originatingRequestId);
+      const message = turn?.events.find(event => event.kind === "message" && event.sequence === group.messageSequence);
+      if (questionTargetTexts.has(key) && questionTargetTexts.get(key) !== message?.text) changed = true;
+      if (message) next.set(key, message.text);
+    }
+    questionTargetTexts.clear();
+    if (changed) questionHistory.invalidate();
+    else for (const [key, text] of next) questionTargetTexts.set(key, text);
+  }, [conversation, questionHistory.groups, questionTargetTexts]);
   const transcript = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const followBottom = useRef(true);
@@ -144,6 +196,28 @@ export function DirectConversation({ api, project, conversationId, active = true
   const model = settings.model ? catalog?.models.find(item => item.id === settings.model) : catalog?.models.find(item => item.isDefault);
   const settingsUnavailable = !!((settings.model && !model) || (settings.effort && !model?.efforts.includes(settings.effort)));
   const controlsDisabled = busy || checkingFiles || !!pending || !!runningTurn || uncertain;
+  const questionNeedsAttention = !!error || !!value?.error || latestTurn?.phase === "failed" || latestTurn?.phase === "interrupted"
+    || !!latestTurn?.error || !!latestTurn?.requests?.some(request => ["awaiting", "answered", "writing", "written"].includes(request.state));
+  const savedQuestionsDisabled = !active || controlsDisabled || questionNeedsAttention || !!writeBlockReason || !!questionHistory.error || questionHistory.busy
+    || !value?.runtimeAvailable || !value.signedIn || !api.readAsyncQuestion;
+  // A unique epoch for every view/eligibility transition prevents A→B→A from
+  // reviving a completion captured before navigation or a writer/file gate.
+  const questionView = useMemo(() => ({}), [owner, active, preferredWorkingCopyId, writeBlockReason, checkingFiles,
+    savedQuestionsDisabled, conversation?.workingCopy?.workingCopyId, conversation?.workingCopy?.rootGeneration]);
+  const liveQuestionView = useRef<object | null>(null);
+  useLayoutEffect(() => {
+    liveQuestionView.current = questionView;
+    return () => { liveQuestionView.current = null; };
+  }, [questionView]);
+  const stageQuestion = async (group: DirectQuestionEvidenceGroup, answers: string[]) => {
+    const accepted = await owner.stageQuestionAnswer(group, answers,
+      () => liveQuestionView.current === questionView && !savedQuestionsDisabled && questionHistory.isCurrent(group));
+    // A false result can mean the exact evidence is no longer accessible. The
+    // boolean contract deliberately reveals no access details: discard these
+    // controls and require a fresh explicit read, without clearing a newer view.
+    if (!accepted && liveQuestionView.current === questionView) questionHistory.invalidate();
+    return accepted;
+  };
   const tooLong = directChatPromptTooLong(draft);
   const canSend = !!project && !!value?.runtimeAvailable && value.signedIn && !value.error && !!draft.trim() && !busy && !checkingFiles && !runningTurn && !uncertain && !pending && !tooLong && !writeBlockReason && !settingsUnavailable;
   const send = async (event?: FormEvent) => {
@@ -171,9 +245,19 @@ export function DirectConversation({ api, project, conversationId, active = true
       {empty ? <div className="dc-welcome"><MessageSquare size={36} strokeWidth={1.25} aria-hidden />
         <h1>{project ? <>What should we work on in <button className="dc-project-title" onClick={onChooseProject}>{project.name}</button>?</> : "What should we build?"}</h1>
         <p>Ask a question, fix a bug, or build something new.</p>
-      </div> : <div className="dc-messages">{conversation?.legacyHistory&&<section className="dc-turn" aria-label="Imported conversation history"><article className="dc-user-message"><small>Imported objective</small><div className="dc-user-text">{conversation.legacyHistory.objective}</div></article><p className="dc-progress">Your saved objective is available as context. Send a message to continue with Codex.</p>{!!conversation.legacyHistory.historicalTasks.length&&<details className="dc-activity"><summary>Previous task references</summary><ul>{conversation.legacyHistory.historicalTasks.map(task=><li key={task.taskId}>{task.title}</li>)}</ul></details>}</section>}{conversation?.turns.map(turn => <Turn key={turn.id} turn={turn} provider={providerLabel} busy={busy} onOpenFile={onOpenFile} onReply={(turnId, requestId, reply) => void owner.reply(turnId, requestId, reply)} onChanges={onChanges ? () => onChanges(conversation.workingCopy?.workingCopyId ?? "original") : undefined} />)}
+      </div> : <div className="dc-messages">{conversation?.legacyHistory&&<section className="dc-turn" aria-label="Imported conversation history"><article className="dc-user-message"><small>Imported objective</small><div className="dc-user-text">{conversation.legacyHistory.objective}</div></article><p className="dc-progress">Your saved objective is available as context. Send a message to continue with Codex.</p>{!!conversation.legacyHistory.historicalTasks.length&&<details className="dc-activity"><summary>Previous task references</summary><ul>{conversation.legacyHistory.historicalTasks.map(task=><li key={task.taskId}>{task.title}</li>)}</ul></details>}</section>}{conversation?.turns.map(turn => <Turn key={turn.id} turn={turn} provider={providerLabel} busy={busy} onOpenFile={onOpenFile} onReply={(turnId, requestId, reply) => void owner.reply(turnId, requestId, reply)} onChanges={onChanges ? () => onChanges(conversation.workingCopy?.workingCopyId ?? "original") : undefined}
+        savedQuestions={questionsByTurn.get(turn.id)} savedQuestionsDisabled={savedQuestionsDisabled} onStageQuestion={stageQuestion} />)}
         {pending && <section className="dc-turn"><article className="dc-user-message" aria-label="Your pending message"><div className="dc-user-text">{pending.prompt}</div></article>
           <p className="dc-progress" role="status">{uncertain ? "Recovering your message…" : "Sending…"}</p></section>}
+      </div>}
+      {questionHistory.enabled && <div className="dc-question-history" aria-label="Saved question history">
+        {questionHistory.busy && <p className="dc-progress" role="status">Reading saved questions…</p>}
+        {questionHistory.error && <p className="dc-error" role="alert">{questionHistory.error}</p>}
+        {questionHistory.unavailableCount > 0 && <p className="dc-progress">Some saved messages could not be checked for questions.</p>}
+        {questionHistory.limited && <p className="dc-progress">Saved question cards reached this view’s limit of 256. Other messages remain available as text; additional question cards are not loaded.</p>}
+        {questionHistory.hasMore && <><p className="dc-progress">More saved messages remain to be checked.</p>
+          <button type="button" className="dc-refresh" disabled={questionHistory.busy} onClick={questionHistory.loadMore}>Load more saved questions</button></>}
+        <button type="button" className="dc-refresh" disabled={questionHistory.busy} onClick={questionHistory.refresh}>Refresh saved questions</button>
       </div>}
     </div>
     <div className="dc-composer-wrap"><div className="dc-composer-width">

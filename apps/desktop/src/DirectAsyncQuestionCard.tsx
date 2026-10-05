@@ -77,8 +77,8 @@ function QuestionChoices({ group, disabled, onStageAnswer }: Props) {
   }
 
   return <section className="dc-request" aria-label="Questions for your draft">
-    <h3>Your input is needed</h3>
-    <p>Add your answers to the draft, then review it before sending.</p>
+    <h3>Saved questions</h3>
+    <p>These questions came from this earlier message. Add your answers to the draft, then review it before sending.</p>
     {group.questions.map((question, index) => <fieldset key={index} disabled={locked}>
       <legend>{question.title}</legend>
       {question.options?.map((option, optionIndex) => <label className="dc-answer-option" key={optionIndex}>
