@@ -146,7 +146,7 @@ impl CodexStream {
                     drain.response(&v["id"], &v["result"], &self.commands)?;
                     continue;
                 }
-                if finalizing && matches!(v.get("id").and_then(Value::as_u64), Some(1 | 2 | 3)) {
+                if finalizing && matches!(v.get("id").and_then(Value::as_u64), Some(1..=3)) {
                     return Err("Provider returned a startup reply after its input closed.".into());
                 }
                 match v.get("id").and_then(Value::as_u64) {
