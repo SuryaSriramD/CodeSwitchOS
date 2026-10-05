@@ -670,6 +670,121 @@ sys.exit(0 if signed_in else 1)
 }
 
 #[test]
+fn login_invalidation_serializes_model_discovery_without_reversing_inspection_locks() {
+    use std::sync::{mpsc, TryLockError};
+
+    let f = Fixture::new("success");
+    // A cached signed-out result must disappear even though executable and
+    // official auth-file identities do not change in this synthetic fixture.
+    {
+        let mut inner = f.service.inner.lock().unwrap();
+        inner.runtime.insert(
+            ChatProvider::Codex,
+            Status {
+                runtime_available: true,
+                runtime_version: Some(ChatProvider::Codex.version().into()),
+                error: Some("Fixture is signed out".into()),
+                ..Status::default()
+            },
+        );
+        inner.inspected.insert(ChatProvider::Codex, Instant::now());
+    }
+    assert!(f
+        .service
+        .models(models::ModelsRequest {
+            provider: ChatProvider::Codex,
+            refresh: false,
+        })
+        .unwrap()
+        .models
+        .is_empty());
+
+    let broker = Arc::new(DirectChatBroker {
+        service: Mutex::new(Some(Arc::clone(&f.service))),
+        lifecycle: Arc::clone(&f.service.lifecycle),
+    });
+    // Hold inspection, which follows model-cache in the lock hierarchy.
+    // Invalidation must acquire the outer cache lock before it waits here. The observation hook is
+    // immediately after that real production lock, not a simulated invalidator.
+    let inspection = f.service.inspection.lock().unwrap();
+    let (cache_locked_tx, cache_locked_rx) = mpsc::channel();
+    let (release_tx, release_rx) = mpsc::channel();
+    let (invalidated_tx, invalidated_rx) = mpsc::channel();
+    let invalidator = std::thread::spawn(move || {
+        let result = broker.invalidate_provider_observed(ChatProvider::Codex, || {
+            let _ = cache_locked_tx.send(());
+            release_rx
+                .recv_timeout(Duration::from_secs(5))
+                .expect("fixture did not release cache invalidation");
+        });
+        let _ = invalidated_tx.send(result);
+    });
+    let cache_locked = cache_locked_rx.recv_timeout(Duration::from_secs(5));
+    let (reading_tx, reading_rx) = mpsc::channel();
+    let (models_tx, models_rx) = mpsc::channel();
+    let service = Arc::clone(&f.service);
+    // Only start the competing production catalogue read after the deterministic
+    // lock-order checkpoint. A reverted order times out at that checkpoint; we
+    // still release the fixture locks/channels before reporting the failure.
+    let reader = cache_locked.is_ok().then(|| {
+        std::thread::spawn(move || {
+            let blocked = matches!(
+                service.model_cache.try_lock(),
+                Err(TryLockError::WouldBlock)
+            );
+            let _ = reading_tx.send(blocked);
+            let result = service.models(models::ModelsRequest {
+                provider: ChatProvider::Codex,
+                refresh: false,
+            });
+            let _ = models_tx.send(result);
+        })
+    });
+    let reader_waiting = if reader.is_some() {
+        reading_rx.recv_timeout(Duration::from_secs(5)).ok()
+    } else {
+        None
+    };
+    drop(inspection);
+    let _ = release_tx.send(());
+    let invalidated = invalidated_rx.recv_timeout(Duration::from_secs(5));
+    let discovered = if reader.is_some() {
+        Some(models_rx.recv_timeout(Duration::from_secs(5)))
+    } else {
+        None
+    };
+    if invalidated.is_ok() {
+        invalidator.join().unwrap();
+    }
+    if let Some(reader) = reader {
+        if discovered.as_ref().is_some_and(|result| result.is_ok()) {
+            reader.join().unwrap();
+        }
+    }
+    assert!(
+        cache_locked.is_ok(),
+        "invalidation waited for inspection before owning the model cache"
+    );
+    assert_eq!(reader_waiting, Some(true));
+    invalidated
+        .expect("cache invalidation did not finish")
+        .unwrap();
+    let catalogue = discovered
+        .expect("catalogue reader did not start")
+        .expect("concurrent catalogue discovery did not finish")
+        .unwrap();
+    assert_eq!(catalogue.models.len(), 1);
+    assert_eq!(catalogue.models[0].id, "fixture-model");
+    assert!(catalogue.unavailable_reason.is_none());
+    assert!(f.service.inner.lock().unwrap().runtime[&ChatProvider::Codex].signed_in);
+    let methods = fs::read_to_string(f._temp.path().join("methods")).unwrap();
+    assert_eq!(methods.lines().filter(|m| *m == "model/list").count(), 1);
+    assert!(!methods
+        .lines()
+        .any(|m| m.starts_with("thread/") || m.starts_with("turn/")));
+}
+
+#[test]
 fn claude_profile_uses_host_permissions_without_customizations() {
     let f = Fixture::new("success");
     let bin = f._temp.path().join(".local/bin");
