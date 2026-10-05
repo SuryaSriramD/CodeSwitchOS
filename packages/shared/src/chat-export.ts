@@ -1,0 +1,51 @@
+/** Portable exports retain evidence and never confer execution authority. */
+export interface ChatExportTotals {
+  events: number; normalizedBytes: number; capturedRawReferences: number;
+  referencedRawBytes: number; omittedRaw: number; unavailableRaw: number; recoveredHistoricalEvents: number;
+}
+export interface ChatExportCoverage { domain: string; status: string; reason: string }
+export interface ChatExportPreviewSeal {
+  format: string; projectId: string; lifecycleGeneration: number; throughSequence: number;
+  totals: ChatExportTotals; evidenceDigest: string; previewDigest: string;
+  domainCoverage: ChatExportCoverage[]; omissions: string[];
+}
+export interface ChatExportSaveSeal {
+  previewDigest: string; manifestSha256: string; manifestBytes: number; partCount: number;
+  retainedBlobFiles: number; writtenBytes: number; fileName: string;
+}
+export interface ChatExportProgress {
+  revision: number; afterSequence: number; totals: ChatExportTotals; evidenceDigest: string;
+  writtenBytes: number; partCount: number; retainedBlobFiles: number;
+}
+export type ChatExportPhase =
+  | { phase: "preparing" | "choosingDestination" | "writing" | "cancelRequested" }
+  | { phase: "ready"; seal: ChatExportPreviewSeal }
+  | { phase: "saved"; seal: ChatExportSaveSeal }
+  | { phase: "cancelled"; partial: boolean }
+  | { phase: "failed" | "interrupted"; reason: string; partial: boolean };
+export type ChatExportOperation = ChatExportPhase & {
+  operationId: string; controlRevision: number; projectId: string; lifecycleGeneration: number;
+  operationKind: "preview" | "save"; watermark: number; progress: ChatExportProgress;
+  domainCoverage: ChatExportCoverage[]; omissions: string[]; fileName: string | null; executionAvailable: false;
+};
+export interface ChatExportContext {
+  projectId: string; lifecycleGeneration: number; available: boolean;
+  domainCoverage: ChatExportCoverage[]; omissions: string[]; executionAvailable: false;
+}
+export interface ChatExportPreviewRequest { requestId: string; expectedRevision: 0; projectId: string; expectedLifecycleGeneration: number }
+export interface ChatExportSaveRequest extends ChatExportPreviewRequest { previewOperationId: string; expectedPreviewRevision: number; previewDigest: string }
+export interface ChatExportInspectRequest { projectId: string; operationId: string }
+export interface ChatExportCancelRequest extends ChatExportInspectRequest { requestId: string; expectedRevision: number }
+export interface ChatExportListRequest { projectId: string; afterOperationId: string | null; throughOperationId: string | null; limit: number }
+export interface ChatExportPage {
+  projectId: string; lifecycleGeneration: number; operations: ChatExportOperation[];
+  nextOperationId: string | null; throughOperationId: string | null; hasMore: boolean; executionAvailable: false;
+}
+export interface ChatExportApi {
+  getChatExportContext(request: { projectId: string }): Promise<ChatExportContext>;
+  listChatExportOperations(request: ChatExportListRequest): Promise<ChatExportPage>;
+  previewChatExport(request: ChatExportPreviewRequest): Promise<ChatExportOperation>;
+  saveChatExport(request: ChatExportSaveRequest): Promise<ChatExportOperation>;
+  inspectChatExport(request: ChatExportInspectRequest): Promise<ChatExportOperation | null>;
+  cancelChatExport(request: ChatExportCancelRequest): Promise<ChatExportOperation>;
+}

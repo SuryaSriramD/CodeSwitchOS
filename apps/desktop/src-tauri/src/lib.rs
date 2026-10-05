@@ -42,6 +42,7 @@ use tauri::{Emitter, Manager, State};
 use uuid::Uuid;
 
 mod application_profile;
+mod chat_export;
 mod codex_demo;
 mod conversations;
 mod development;
@@ -224,6 +225,7 @@ struct DesktopRuntime {
 }
 
 struct DesktopState {
+    chat_exports: chat_export::ChatExportBroker,
     offline_backup: Arc<offline_backup::OfflineBackupBroker>,
     history: Arc<project_history::HistoryBroker>,
     provider_history: Arc<provider_history::ProviderHistoryBroker>,
@@ -1158,6 +1160,7 @@ pub fn run() {
             app.manage(Arc::new(ide_workspace::IdeServiceBroker::default()));
             app.manage(editor_lifecycle::EditorLifecycle::default());
             app.manage(DesktopState {
+                chat_exports: chat_export::ChatExportBroker::default(),
                 offline_backup,
                 history: Arc::new(project_history::HistoryBroker::default()),
                 provider_history: Arc::new(provider_history::ProviderHistoryBroker::default()),
@@ -1350,6 +1353,12 @@ pub fn run() {
             direct_chat::cancel_direct_chat_continuation,
             direct_chat::set_direct_chat_failover_policy,
             direct_chat::get_direct_chat_skills,
+            chat_export::get_chat_export_context,
+            chat_export::list_chat_export_operations,
+            chat_export::preview_chat_export,
+            chat_export::save_chat_export,
+            chat_export::inspect_chat_export,
+            chat_export::cancel_chat_export,
             direct_chat_archive::read_direct_chat_archive_page,
             direct_chat_archive::search_chat_evidence,
             direct_chat_archive::read_chat_evidence_event,
