@@ -558,7 +558,7 @@ pub async fn ide_service_stop(
 mod tests {
     use super::super::tests::Fixture;
     use super::*;
-    fn resources() -> PathBuf {
+    pub(super) fn resources() -> PathBuf {
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources/ide")
     }
     fn resource_fixture(root: &Path) -> PathBuf {

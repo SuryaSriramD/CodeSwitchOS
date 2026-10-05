@@ -137,7 +137,7 @@ pub(super) struct TerminalEvidenceSender {
     next_revision: u64,
 }
 impl TerminalEvidenceSender {
-    pub(super) fn observe(&mut self, data: NativeProcessData) -> Result<(), String> {
+    pub(super) fn observe(&mut self, data: NativeProcessData) -> Result<Uuid, String> {
         if self.next_revision > MAX_OBSERVATIONS as u64 {
             self.owner.metadata_failed.store(true, Ordering::SeqCst);
             return Err("Native process metadata bound reached; observation is incomplete".into());
@@ -167,6 +167,7 @@ impl TerminalEvidenceSender {
                     .saturating_sub(self.owner.metadata_retained.load(Ordering::SeqCst));
             }
         }
+        let event_id = observation.event_id;
         if self.sender.try_send(observation).is_err() {
             self.owner.metadata_failed.store(true, Ordering::SeqCst);
             return Err(
@@ -174,7 +175,7 @@ impl TerminalEvidenceSender {
                     .into(),
             );
         }
-        Ok(())
+        Ok(event_id)
     }
 }
 pub(super) fn start_delivery(
@@ -534,6 +535,102 @@ mod tests {
             .unwrap();
         assert!(!absent.found && !absent.stop_requested && !absent.execution_available);
         owner.done.store(true, Ordering::SeqCst);
+    }
+
+    #[test]
+    fn actual_channel_waits_for_store_without_blocking_original_stop_and_recovers_exact_event() {
+        let f = Fixture::new();
+        let broker = IdeWorkspaceBroker::default();
+        let evidence = prepared(&f);
+        let observation = final_observation(&evidence);
+        let pending_revision = evidence.receipt.revision;
+        let owner = retained_owner(&f, evidence, observation.clone(), true);
+        owner.metadata_enqueued.store(0, Ordering::SeqCst);
+        owner.done.store(false, Ordering::SeqCst);
+        register(&broker, &owner);
+        let evidence = owner.pending_evidence.lock().unwrap().take().unwrap();
+        // A second real Store handle shares the database's dispatch gate.
+        let held_store =
+            codeswitch_storage::Store::open(f.root.parent().unwrap().join("state.db"), &[71; 32])
+                .unwrap();
+        let gate = held_store.dispatch_guard().unwrap();
+        let mut delivery = start_delivery(Arc::clone(&owner), evidence);
+        let queued_event = delivery
+            .observe(NativeProcessData::LeaderExited {
+                started_at_ms: observation.started_at_ms,
+                ended_at_ms: observation.ended_at_ms.unwrap(),
+                duration_ms: observation.duration_ms.unwrap(),
+                exit_code: observation.exit_code,
+                signal: observation.signal.clone(),
+            })
+            .unwrap();
+        let before = owner.view(0).unwrap();
+        assert_eq!(before.evidence.as_ref().unwrap().persistence, "pending");
+        assert_eq!(before.evidence.unwrap().receipt.revision, pending_revision);
+        let started = Instant::now();
+        let stopped = broker
+            .stop_original(TerminalRequestInspectInput {
+                project_id: owner.project_id,
+                request_id: owner.request_id,
+            })
+            .unwrap();
+        assert!(stopped.found && stopped.stop_requested && !stopped.execution_available);
+        assert!(started.elapsed() < Duration::from_secs(1));
+        assert!(owner.stop.load(Ordering::SeqCst));
+        assert_eq!(owner.metadata_retained.load(Ordering::SeqCst), 0);
+        owner.done.store(true, Ordering::SeqCst);
+        drop(delivery);
+        drop(gate);
+        let deadline = Instant::now() + Duration::from_secs(5);
+        loop {
+            if owner.pending_evidence.lock().unwrap().is_some() {
+                break;
+            }
+            assert!(
+                Instant::now() < deadline,
+                "Original async evidence owner was not retained"
+            );
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        let history = f
+            .backend
+            .service
+            .native_process_history(&f.backend.session, owner.project_id, owner.id)
+            .unwrap();
+        assert_eq!(history.receipt.revision, pending_revision + 1);
+        assert_eq!(history.observations.last().unwrap().event_id, queued_event);
+        assert_eq!(
+            owner.view(0).unwrap().evidence.unwrap().receipt.revision,
+            pending_revision
+        );
+        let recovered = broker
+            .start(
+                f.backend(),
+                TerminalStart {
+                    request_id: owner.request_id,
+                    scope: f.scope.clone(),
+                    rows: 24,
+                    cols: 80,
+                },
+            )
+            .unwrap();
+        assert_eq!(recovered.phase, "exited");
+        assert_eq!(recovered.evidence.as_ref().unwrap().persistence, "retained");
+        assert_eq!(
+            recovered.evidence.unwrap().receipt.revision,
+            pending_revision + 1
+        );
+        assert_eq!(recovered.observation.ended_at_ms, observation.ended_at_ms);
+        let unchanged = f
+            .backend
+            .service
+            .native_process_history(&f.backend.session, owner.project_id, owner.id)
+            .unwrap();
+        assert_eq!(
+            unchanged.observations.last().unwrap().event_id,
+            queued_event
+        );
+        assert_eq!(unchanged.observations.len(), history.observations.len());
     }
 
     #[test]
