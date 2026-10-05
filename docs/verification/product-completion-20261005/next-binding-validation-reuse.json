@@ -1,0 +1,10 @@
+{
+  "recordedAt": "2026-10-05T15:26:11.660396+00:00",
+  "status": "source-reviewed-uncompiled",
+  "commit": "942311e5dfa697c5c4de628a13f40086a489e43b",
+  "base": "4835321db4c64ee296a649987074abdb96612897",
+  "branch": "codex/binding-validation-cache",
+  "scope": "Reuse the already-authenticated journal within the exact caller-held dispatch guard. Fresh guards still validate full history. No runtime, physical, hash, deadline or permission changes.",
+  "regression": "worker_artifact::tests::integration_candidate::integration_workspace::binding_read_pass_reuses_authenticated_history_only_within_the_current_guard",
+  "review": "Independent source review and rustfmt/diff checks passed. Native compilation and tests pending. Excluded from current candidate."
+}

@@ -1,0 +1,13 @@
+{
+  "recordedAt": "2026-10-05T15:41:26.521441+00:00",
+  "status": "passed",
+  "method": "Installed preview\u2192native save dialog\u2192saved receipt, followed by independent read-only TAR/member/index/event-byte and manifest-hash verification.",
+  "applicationSha256": "d3326d859d360ea8d346fc06c252ba33ce409e788c364f3fc8fdb35b77ae4654",
+  "archiveSha256": "fbbfe0e745def44b8c2deb74135b4114846489434c58d8950d939852664fe90f",
+  "archiveBytes": 16384,
+  "manifestSha256": "d04df2d742b09888085ed18da08e081a85c9d9facb00641059db79d4e857f897",
+  "eventCount": 5,
+  "retainedRawFiles": 0,
+  "scope": "Single failed Claude turn in an isolated test profile, five normalized observations. No provider protocol frames retained.",
+  "limitations": "This pass covers this ordinary-history export only; it neither establishes input acknowledgment nor full export/data lifecycle acceptance."
+}

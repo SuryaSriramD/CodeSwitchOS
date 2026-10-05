@@ -1,0 +1,15 @@
+{
+  "recordedAt": "2026-10-05T15:43:09.675859+00:00",
+  "pid": 46597,
+  "argv": "46597 /Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261005-4835321/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop --verification-profile=core-beta-20261005-claude",
+  "purpose": "Read-only reopen of interrupted chat; no provider resubmission.",
+  "observed": {
+    "windowProfile": "core-beta-20261005-claude",
+    "conversation": "Original user message and exact interruption preserved",
+    "model": "Sonnet 5",
+    "effort": "Medium",
+    "sourceControl": "Working tree clean, read-only ownership warning, create/switch branch and commit disabled",
+    "inference": "No resubmission",
+    "scope": "Uncertainty persistence only, not successful provider-native-session continuation"
+  }
+}

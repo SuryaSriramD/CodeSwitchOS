@@ -1,0 +1,27 @@
+{
+  "recordedAt": "2026-10-05T15:49:15.056139+00:00",
+  "applicationSha256": "d3326d859d360ea8d346fc06c252ba33ce409e788c364f3fc8fdb35b77ae4654",
+  "profile": "core-beta-20261005-codex",
+  "requestedModel": "gpt-6-astra",
+  "effort": "low",
+  "status": "partial-pass",
+  "edit": {
+    "diff": "diff --git a/arithmetic.py b/arithmetic.py\nindex 12ee743..4693ad3 100644\n--- a/arithmetic.py\n+++ b/arithmetic.py\n@@ -1,2 +1,2 @@\n def add(a, b):\n-    return a - b\n+    return a + b\n",
+    "status": " M arithmetic.py\n",
+    "unchangedTests": true,
+    "testSha256": "65eb3d78186238025a6c327ee8ecdf918f8c8d7ecf4535bba7dcc573c8bb96d0"
+  },
+  "checks": {
+    "installedActivity": "python3 -m unittest -v: Observed command exit 0, three tests OK",
+    "independentCommand": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "-v"
+    ],
+    "independentResult": "exit0; test_negative/test_positive/test_zero all OK (3 tests)",
+    "note": "Independent run was performed after installed turn settled; no assertions or test files changed."
+  },
+  "remaining": "Follow-up, inline control, Stop, diff/stage/commit and successful native-session reopen remain in progress."
+}

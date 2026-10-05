@@ -1,0 +1,180 @@
+[
+  {
+    "name": "Assembled Rust workspace",
+    "status": "failed",
+    "scope": "All native workspace targets and doc tests:3003pass,5fail,17ignored. Timing sensitivity remains unresolved.",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "--workspace",
+      "--no-fail-fast",
+      "--",
+      "--test-threads=1"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/rust-workspace-attempt2.log"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/assembled-native-execution-attempt2.json"
+      }
+    ],
+    "recordedAt": "2026-10-05T15:10:23.092759+00:00"
+  },
+  {
+    "name": "Five unchanged failing fixtures rerun serially",
+    "status": "passed",
+    "scope": "All five isolated exact cases passed on original binaries; this does not replace the failed assembled run.",
+    "method": "Invoke each original hashed test executable serially with the same test name and --exact --nocapture --test-threads=1.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/unchanged-native-fixtures-results.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/unchanged-native-fixture-binaries.json"
+      }
+    ],
+    "recordedAt": "2026-10-05T15:10:23.092759+00:00"
+  },
+  {
+    "name": "Complete frontend suite",
+    "status": "passed",
+    "scope": "2127passed,1skip,168files. Frontend/shared source trees unchanged from the tested revision.",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "test"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/frontend-assembled-attempt1.log"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-frontend-source-equivalence.json"
+      }
+    ],
+    "recordedAt": "2026-10-05T15:10:23.092759+00:00"
+  },
+  {
+    "name": "Strict all-target workspace Clippy",
+    "status": "passed",
+    "scope": "All workspace targets with warnings denied.",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/clippy-workspace-attempt4.log"
+      }
+    ],
+    "recordedAt": "2026-10-05T15:10:23.092759+00:00"
+  },
+  {
+    "name": "Rust formatting",
+    "status": "passed",
+    "scope": "All Rust workspace source.",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/rustfmt-attempt4.log"
+      }
+    ],
+    "recordedAt": "2026-10-05T15:10:23.092759+00:00"
+  },
+  {
+    "name": "Browser extension cohort",
+    "status": "passed",
+    "scope": "Actual pinned Prettier/YAML packages through source-browser harness in Chrome154 and WebKit26.6; not installed Tauri asset acceptance.",
+    "method": "Source-bound editor-browser-smoke harness with installed Chrome and disposable official Playwright WebKit.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/editor-browser-chromium-attempt2/report.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/editor-browser-webkit-attempt1/report.json"
+      }
+    ],
+    "recordedAt": "2026-10-05T15:10:23.092759+00:00"
+  },
+  {
+    "name": "Public distribution",
+    "status": "blocked",
+    "scope": "Developer ID/notarization, production updater and clean-machine acceptance.",
+    "reason": "This is a development candidate. Public distribution credentials/configuration and required acceptance remain open."
+  },
+  {
+    "name": "Packaging and evidence contracts",
+    "status": "passed",
+    "scope": "48 packaging, editor-host, native-environment and release-evidence cases; before candidate build.",
+    "recordedAt": "2026-10-05T15:16:07.484381+00:00",
+    "command": [
+      "pnpm",
+      "test:packaging"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/packaging-assembled-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Packaged IDE services",
+    "status": "passed",
+    "scope": "20 local language, debugger and named-task fixtures; installed controls still require acceptance.",
+    "recordedAt": "2026-10-05T15:16:07.484381+00:00",
+    "command": [
+      "pnpm",
+      "test:ide-services"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/ide-services-assembled-attempt2.log"
+      }
+    ]
+  },
+  {
+    "name": "Signed development candidate build",
+    "status": "passed",
+    "scope": "Apple Silicon debug candidate with explicit verification profiles; no notarization or release acceptance.",
+    "recordedAt": "2026-10-05T15:22:40.051809+00:00",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "tauri",
+      "build",
+      "--debug",
+      "--target",
+      "aarch64-apple-darwin",
+      "--bundles",
+      "app"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-build-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-build-attempt1.log"
+      }
+    ]
+  }
+]

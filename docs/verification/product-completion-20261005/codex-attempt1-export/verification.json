@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "recordedAt": "2026-10-05T16:07:33.586978+00:00",
+  "applicationSha256": "d3326d859d360ea8d346fc06c252ba33ce409e788c364f3fc8fdb35b77ae4654",
+  "archivePath": "/private/tmp/codeswitch-export-ui-20261005/codex-4835321-attempt1.codeswitch-history.tar",
+  "archiveSha256": "057e8784016a0a966a3dd67ac7c96e9bca5a419f43524e3e1c2408efeda87cc9",
+  "archiveBytes": 1790464,
+  "manifestSha256": "45cdcbe13502b76e1fec79fb7ab8b9308c7fe2e0e4f43764d3a736ea33489543",
+  "eventCount": 494,
+  "retainedRawFiles": 423,
+  "verified": "All member indexes, normalized event byte ranges, retained raw-file hashes, archive-prefix digest, manifest and installed saved receipt. No archive entries executed or extracted.",
+  "asyncQuestionFrameCount": 2,
+  "asyncScanNote": "Raw members use raw-*.json; corrected initial raw/ filter before qualifying any question result."
+}

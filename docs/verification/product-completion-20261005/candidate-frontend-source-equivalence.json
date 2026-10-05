@@ -1,0 +1,11 @@
+{
+  "recordedAt": "2026-10-05T15:10:23.092759+00:00",
+  "frontendTestCommit": "5e64dd9",
+  "candidateCommit": "4835321db4c64ee296a649987074abdb96612897",
+  "sourceTrees": {
+    "apps/desktop/src": "5caa6d35f2d01b1e1fd5a69b7f8618eb0ead0b78",
+    "packages": "b76f6cc2ab01145f7291575de7db618a90279aaa"
+  },
+  "equal": true,
+  "scope": "Exact Git trees for the complete frontend/shared packages are unchanged since assembled frontend verification. Build also reruns TypeScript and packaged asset validation."
+}

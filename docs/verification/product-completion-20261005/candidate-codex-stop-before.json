@@ -1,0 +1,7 @@
+{
+  "recordedAt": "2026-10-05T15:58:41.512666+00:00",
+  "stage": "before app Stop",
+  "processes": [
+    "72727 72366    00:14 /opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python -u -c import time; print(\"CODESWITCH_STOP_20261005_4835321\", flush=True); time.sleep(90)"
+  ]
+}

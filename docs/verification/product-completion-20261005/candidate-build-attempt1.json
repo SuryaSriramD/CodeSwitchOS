@@ -1,0 +1,24 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "tauri",
+    "build",
+    "--debug",
+    "--target",
+    "aarch64-apple-darwin",
+    "--bundles",
+    "app"
+  ],
+  "sourceCommit": "4835321db4c64ee296a649987074abdb96612897",
+  "sourceSha256": "f229a8e5bd851b99e71b6b13739ccb3fcfc7c93f9149f8830ef400fbdad3ee4e",
+  "startedAt": "2026-10-05T15:09:07.682986+00:00",
+  "buildMode": "debug Apple Silicon development qualification; not release acceptance",
+  "signingOverrideSha256": "911e0c8e0291f3770d71b45b16c5b0545a876c676cd3e329b125a93f4334be39",
+  "exitCode": 0,
+  "elapsedSeconds": 812.36,
+  "finishedAt": "2026-10-05T15:22:40.051809+00:00",
+  "status": "passed",
+  "log": "candidate-build-attempt1.log"
+}

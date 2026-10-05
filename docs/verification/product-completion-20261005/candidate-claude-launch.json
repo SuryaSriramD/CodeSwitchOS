@@ -1,0 +1,8 @@
+{
+  "recordedAt": "2026-10-05T15:30:53.472030+00:00",
+  "pid": 35270,
+  "argv": "35270 /Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261005-4835321/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop --verification-profile=core-beta-20261005-claude",
+  "application": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261005-4835321/CodeSwitchOS.app",
+  "profile": "core-beta-20261005-claude",
+  "sourceCommit": "4835321db4c64ee296a649987074abdb96612897"
+}

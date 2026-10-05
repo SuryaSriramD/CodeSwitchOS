@@ -1,0 +1,9 @@
+{
+  "status": "failed",
+  "recordedAt": "2026-10-05T15:25:27.295999+00:00",
+  "environment": "sandboxed",
+  "stage": "codesign --verify --deep --strict",
+  "exitCode": 1,
+  "error": "CSSMERR_TP_NOT_TRUSTED; In architecture: arm64",
+  "note": "Same strict check passed during unsandboxed staging. No trust settings or signature are changed; retry with access to normal macOS trust services."
+}

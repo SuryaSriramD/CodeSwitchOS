@@ -1,0 +1,10 @@
+{
+  "sourceCommit": "ee14387e7a41c8deb4b2db66fbdfcd1d3c458034",
+  "base": "3ad12c0",
+  "branch": "codex/canary-diagnostics",
+  "status": "isolated-not-integrated",
+  "scope": "Bounded cfg(test) timing, exact transport error categories/stages and input/terminal counters. No production behavior, deadline, assertion condition or lock-scope change.",
+  "review": "No source blocker reported; rustfmt and diff check passed.",
+  "runtimeVerification": "not-run",
+  "qualification": "Not included in4835321 candidate. Original full-run failures and unchanged reruns remain separate evidence."
+}

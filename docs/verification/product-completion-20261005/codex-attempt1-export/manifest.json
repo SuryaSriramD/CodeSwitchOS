@@ -1,0 +1,54 @@
+{
+  "archivePrefix": {
+    "bytes": 1786368,
+    "sha256": "859a667ffd32cb2b9dbeec87253b6d0a55512234ae241384431f21c2db2be58a"
+  },
+  "executionAvailable": false,
+  "format": "codeswitchos.ordinary-history.tar.v1",
+  "normalizedAndObjectParts": 124,
+  "operationId": "a7c2cf6c-a9df-4b6b-acdc-d152ec78c9ae",
+  "partsIndexes": {
+    "count": 62,
+    "entries": 547,
+    "order": "ascending zero-padded chunk number",
+    "pattern": "index-*.jsonl",
+    "sha256OfConcatenatedIndexBytes": "676420bb5942aa9726704575354560b5d2c223d16675bbd1e076ac8d0fd1c5cd"
+  },
+  "rawFilesMayRepeatReferences": true,
+  "retainedRawFiles": 423,
+  "scope": "canonical ordinary chat, including recovered journal snapshots",
+  "selection": {
+    "domainCoverage": [
+      {
+        "domain": "ordinaryCanonicalHistory",
+        "reason": "All authenticated canonical ordinary-chat events committed at or below the fixed event boundary, including recovered journal snapshots.",
+        "status": "selected"
+      },
+      {
+        "domain": "otherProjectDomains",
+        "reason": "Imported provider-history collections, memory versions, checkpoints outside canonical chat, terminal/task journals, repositories, credentials and executable grants require separate typed exports.",
+        "status": "notIncluded"
+      }
+    ],
+    "evidenceDigest": "c76d8a213361d22669360b0edc0aac4ff91adf20ef717afdf72520d2db8da53f",
+    "format": "codeswitchos.ordinary-history.v1",
+    "lifecycleGeneration": 0,
+    "omissions": [
+      "Raw provider evidence is included only when the original canonical event retained permitted redacted bytes. Omitted/unavailable reasons remain explicit per event.",
+      "Recovered journal snapshots preserve their source omissions and are not reconstructed raw provider history. Unbackfilled legacy data and events committed after the fixed boundary are outside this export.",
+      "This portable bundle grants no execution authority. Separately saved exports and backups remain outside project erasure."
+    ],
+    "previewDigest": "37d6cd396aeacb76f891efc97406510a380977b3b63f70f98df1a671f64cfdd9",
+    "projectId": "1b9a94b4-c989-48d9-8004-43d985cc5884",
+    "throughSequence": 537,
+    "totals": {
+      "capturedRawReferences": 423,
+      "events": 494,
+      "normalizedBytes": 627376,
+      "omittedRaw": 0,
+      "recoveredHistoricalEvents": 0,
+      "referencedRawBytes": 230715,
+      "unavailableRaw": 71
+    }
+  }
+}

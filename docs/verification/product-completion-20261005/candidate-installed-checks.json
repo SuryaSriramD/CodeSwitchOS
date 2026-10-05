@@ -1,0 +1,94 @@
+[
+  {
+    "name": "Claude everyday workflow",
+    "status": "failed",
+    "scope": "Exact installed candidate: profile/open/model selection passed; first edit/check turn interrupted before any observed file edit. Later workflow steps not run.",
+    "applicationSha256": "d3326d859d360ea8d346fc06c252ba33ce409e788c364f3fc8fdb35b77ae4654",
+    "recordedAt": "2026-10-05T15:37:59.599609+00:00",
+    "method": "Native CUA controls on the explicit verification profile plus independent read-only fixture Git/file inspection; no repeated inference.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-claude-launch.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-claude-attempt1.json"
+      }
+    ]
+  },
+  {
+    "name": "Codex everyday workflow",
+    "status": "failed",
+    "scope": "Same exact candidate: folder/model/effort, code edit, independent tests, follow-up and one-time permission passed. Structured async question was flattened to text; active-command Stop returned synthetic -1 with uncertainty retained, blocking stage/commit.",
+    "applicationSha256": "d3326d859d360ea8d346fc06c252ba33ce409e788c364f3fc8fdb35b77ae4654",
+    "recordedAt": "2026-10-05T16:10:27.596068+00:00",
+    "method": "Installed controls on isolated profile, independent Git/tests/process observation and authenticated saved protocol export; no inferred settlement or input replay.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-codex-edit.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-codex-stop.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-codex-stop-before.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-codex-stop-after.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/codex-attempt1-export/async-question-frames.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/codex-attempt1-export/verification.json"
+      }
+    ]
+  },
+  {
+    "name": "Installed ordinary-history search and portable export",
+    "status": "passed",
+    "scope": "One isolated failed Claude turn only: search found original user message; exact read and conversation page preserved five original observations and raw-unavailable labels. Preview/save exported five observations, independently verified all archive hashes. No raw protocol or large-history acceptance.",
+    "applicationSha256": "d3326d859d360ea8d346fc06c252ba33ce409e788c364f3fc8fdb35b77ae4654",
+    "recordedAt": "2026-10-05T15:43:30.638432+00:00",
+    "method": "CUA project library\u2192History & imports\u2192search/exact read/conversation page\u2192preview/save; independent TAR/hash inspection.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/claude-attempt1-export/verification.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/claude-attempt1-export/original.codeswitch-history.tar"
+      }
+    ]
+  },
+  {
+    "name": "Installed canonical export with retained raw protocol",
+    "status": "passed",
+    "scope": "494 observations,423 retained raw members from four disposable Codex turns; fixed-boundary preview/save and all hash/reference checks. Other domains, crash/revocation/deletion and large-history cases remain unqualified.",
+    "applicationSha256": "d3326d859d360ea8d346fc06c252ba33ce409e788c364f3fc8fdb35b77ae4654",
+    "recordedAt": "2026-10-05T16:10:27.596068+00:00",
+    "method": "Installed preview/save plus independent TAR/member/index/event-byte/raw-member hash checks.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/codex-attempt1-export/verification.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/codex-attempt1-export/manifest.json"
+      }
+    ]
+  },
+  {
+    "name": "Installed uncertainty persistence across quit/reopen",
+    "status": "passed",
+    "scope": "Both explicit profiles restored their original interrupted conversations and selected settings with repository write controls fenced; no inference replay or active authority restored. This is not successful continuation acceptance.",
+    "applicationSha256": "d3326d859d360ea8d346fc06c252ba33ce409e788c364f3fc8fdb35b77ae4654",
+    "recordedAt": "2026-10-05T16:11:31.895534+00:00",
+    "method": "Normal app Quit, process exit verification, exact-profile relaunch, UI readback of history/settings/ownership.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-claude-reopen.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-codex-reopen.json"
+      }
+    ]
+  }
+]

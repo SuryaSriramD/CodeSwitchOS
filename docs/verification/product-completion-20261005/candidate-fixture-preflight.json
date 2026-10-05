@@ -1,0 +1,26 @@
+{
+  "observedAt": "2026-10-05T15:17:50.334765+00:00",
+  "scope": "Disposable provider acceptance fixtures immediately before installing candidate4835321. No provider execution.",
+  "repositories": [
+    {
+      "provider": "claude",
+      "path": "/private/tmp/codeswitch-acceptance-20261005/claude",
+      "head": "71c921927416968ca8987f20616b5aff3d0baa7f",
+      "status": "",
+      "source": "def add(a, b):\n    return a - b\n",
+      "testFiles": [
+        "test_arithmetic.py"
+      ]
+    },
+    {
+      "provider": "codex",
+      "path": "/private/tmp/codeswitch-acceptance-20261005/codex",
+      "head": "71c921927416968ca8987f20616b5aff3d0baa7f",
+      "status": "",
+      "source": "def add(a, b):\n    return a - b\n",
+      "testFiles": [
+        "test_arithmetic.py"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "archivePrefix": {
+    "bytes": 12288,
+    "sha256": "8cf3826af7b5fa1c335c7cb4941aacaf0ebfa2b1df741c5bdaf0ac8ddada1d43"
+  },
+  "executionAvailable": false,
+  "format": "codeswitchos.ordinary-history.tar.v1",
+  "normalizedAndObjectParts": 2,
+  "operationId": "8ab45326-02c2-4434-bbce-97a1f9fd49ef",
+  "partsIndexes": {
+    "count": 1,
+    "entries": 2,
+    "order": "ascending zero-padded chunk number",
+    "pattern": "index-*.jsonl",
+    "sha256OfConcatenatedIndexBytes": "aab745bf1347584dd525e100ec2dbd26fbfa1a7032754b1fdb5cf64e525042e0"
+  },
+  "rawFilesMayRepeatReferences": true,
+  "retainedRawFiles": 0,
+  "scope": "canonical ordinary chat, including recovered journal snapshots",
+  "selection": {
+    "domainCoverage": [
+      {
+        "domain": "ordinaryCanonicalHistory",
+        "reason": "All authenticated canonical ordinary-chat events committed at or below the fixed event boundary, including recovered journal snapshots.",
+        "status": "selected"
+      },
+      {
+        "domain": "otherProjectDomains",
+        "reason": "Imported provider-history collections, memory versions, checkpoints outside canonical chat, terminal/task journals, repositories, credentials and executable grants require separate typed exports.",
+        "status": "notIncluded"
+      }
+    ],
+    "evidenceDigest": "66c39d1070c25bba339a278b984e19e379ed9065e1650781fc57fbcc5007720f",
+    "format": "codeswitchos.ordinary-history.v1",
+    "lifecycleGeneration": 0,
+    "omissions": [
+      "Raw provider evidence is included only when the original canonical event retained permitted redacted bytes. Omitted/unavailable reasons remain explicit per event.",
+      "Recovered journal snapshots preserve their source omissions and are not reconstructed raw provider history. Unbackfilled legacy data and events committed after the fixed boundary are outside this export.",
+      "This portable bundle grants no execution authority. Separately saved exports and backups remain outside project erasure."
+    ],
+    "previewDigest": "8e96af3666c13f9a9797c1ffb4623352ff4ab6a87843c91cee41eac26fbc77b9",
+    "projectId": "30e1a079-a2e5-4239-a5f4-cbda0b3a7406",
+    "throughSequence": 15,
+    "totals": {
+      "capturedRawReferences": 0,
+      "events": 5,
+      "normalizedBytes": 6306,
+      "omittedRaw": 0,
+      "recoveredHistoricalEvents": 0,
+      "referencedRawBytes": 0,
+      "unavailableRaw": 5
+    }
+  }
+}

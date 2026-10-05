@@ -1,0 +1,46 @@
+{
+  "recordedAt": "2026-10-05T15:37:59.599609+00:00",
+  "applicationSha256": "d3326d859d360ea8d346fc06c252ba33ce409e788c364f3fc8fdb35b77ae4654",
+  "sourceCommit": "4835321db4c64ee296a649987074abdb96612897",
+  "profile": "core-beta-20261005-claude",
+  "fixture": "/private/tmp/codeswitch-acceptance-20261005/claude",
+  "provider": "Claude Code",
+  "model": "Sonnet 5",
+  "effort": "Medium",
+  "steps": [
+    {
+      "step": "Launch explicit verification profile and open disposable repository",
+      "status": "passed",
+      "method": "Exact native process argv recorded before CUA; window title and chooser path observed."
+    },
+    {
+      "step": "Select supported model and effort",
+      "status": "passed",
+      "method": "Installed model picker showed Sonnet 5 and Medium effort before Send."
+    },
+    {
+      "step": "Edit and meaningful check request",
+      "status": "failed",
+      "observed": "Claude did not acknowledge the exact user input. Its delivery cannot be replayed safely.",
+      "uiStatus": "Interrupted; Usage unavailable; conversation Needs attention; Source Control read-only ownership warning",
+      "note": "No retry, follow-up, cancellation or mutation was issued after this uncertain outcome."
+    },
+    {
+      "step": "Inspect retained evidence via Project library, History & imports",
+      "status": "blocked",
+      "observed": "Reached Preview chat export control; click returned Mac locked; outcome of that click is not established."
+    }
+  ],
+  "fixtureHead": "71c921927416968ca8987f20616b5aff3d0baa7f",
+  "fixtureStatus": "",
+  "fixtureDiff": "",
+  "fixtureSource": "def add(a, b):\n    return a - b\n",
+  "processObservation": "At 15:35 UTC the candidate PID35270 remained; ps listing showed no Claude process. Absence is not settlement proof.",
+  "limits": [
+    "No installed edit/check pass",
+    "No native input-delivery claim",
+    "No source-owner settlement claim",
+    "Remaining follow-up/question/permission/Stop/Git/reopen journey not run",
+    "Likely adapter shape issue under review; exact original protocol evidence pending"
+  ]
+}

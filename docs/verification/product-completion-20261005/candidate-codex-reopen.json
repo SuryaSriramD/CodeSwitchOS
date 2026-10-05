@@ -1,0 +1,13 @@
+{
+  "recordedAt": "2026-10-05T16:09:01.430902+00:00",
+  "pid": 83201,
+  "argv": "83201 /Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261005-4835321/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop --verification-profile=core-beta-20261005-codex",
+  "purpose": "Read-only reopen after Stop uncertainty; no provider input replay.",
+  "observed": {
+    "conversation": "All four original turns restored; Stop interruption and Needs attention preserved",
+    "settings": "GPT-6-Astra Low",
+    "git": "Arithmetic change retained; original copy stays read-only; Stage, Commit, branch switching disabled",
+    "inference": "No new input or replay",
+    "scope": "Recovery of uncertainty; not successful provider continuation"
+  }
+}

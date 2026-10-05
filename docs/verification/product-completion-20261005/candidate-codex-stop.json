@@ -1,0 +1,15 @@
+{
+  "recordedAt": "2026-10-05T16:06:12.350875+00:00",
+  "applicationSha256": "d3326d859d360ea8d346fc06c252ba33ce409e788c364f3fc8fdb35b77ae4654",
+  "status": "failed",
+  "profile": "core-beta-20261005-codex",
+  "command": "python3 -u -c 'import time; print(\"CODESWITCH_STOP_20261005_4835321\", flush=True); time.sleep(90)'",
+  "observedPidBeforeStop": 72727,
+  "action": "Clicked installed Stop Codex while original command was observed running",
+  "activity": "Provider reported command status: -1; command exit is unconfirmed.",
+  "outcome": "Codex ended, but command completion could not be confirmed. The project remains held for recovery.",
+  "independentAfter": "Original fixture no longer present in process listing; not settlement proof",
+  "git": "Stage and branch/commit actions remain disabled by original uncertainty; no attempt to bypass",
+  "nativeQuestion": "Follow-up completed but only prose and bullet choices rendered. Async question metadata support under audit; provider claim alone does not qualify widget.",
+  "permission": "Installed one-time Allow once approved the exact harmless print command; activity recorded observed exit0 and marker. No persistent prefix rule selected."
+}
