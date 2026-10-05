@@ -295,12 +295,17 @@ impl CodexStream {
                 {
                     return Err("Provider request does not match this live turn".into());
                 }
-                if finalizing || self.stopped || stop.load(Ordering::Acquire) {
-                    self.stopped |= stop.load(Ordering::Acquire);
+                let stop_requested = stop.load(Ordering::Acquire);
+                let accepting_actions =
+                    !finalizing && !self.terminal_turn && !self.stopped && !stop_requested;
+                if !accepting_actions {
+                    self.stopped |= stop_requested;
                     return Err(if finalizing {
                         "Provider requested an action after its input closed. The request was retained without dispatch."
-                    } else {
+                    } else if self.stopped {
                         "Provider requested an action after Stop. The request was retained without dispatch."
+                    } else {
+                        "Provider requested an action after its terminal outcome. The request was retained without dispatch."
                     }.into());
                 }
                 if method == "item/tool/call" {

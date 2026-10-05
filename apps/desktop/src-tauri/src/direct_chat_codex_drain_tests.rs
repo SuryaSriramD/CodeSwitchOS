@@ -63,7 +63,11 @@ fn codex_final_drain_completes_a_frame_split_across_transport_close() {
 
 #[test]
 fn codex_final_drain_never_dispatches_a_closing_tool_request() {
-    for mode in ["tail-tool", "tail-tool-bootstrap-id"] {
+    for mode in [
+        "tail-tool",
+        "tail-tool-bootstrap-id",
+        "hold-tool-after-terminal",
+    ] {
         let (_, outcome, effects, tool_calls) = observe_fixture(mode);
         assert!(!outcome.settled);
         assert_eq!(tool_calls, 0);
@@ -79,11 +83,13 @@ fn codex_final_drain_never_dispatches_a_closing_tool_request() {
             effect,
             provider::Effect::Request(_) | provider::Effect::StreamMessage { .. }
         )));
-        assert!(outcome
-            .error
-            .as_deref()
-            .unwrap()
-            .contains("Final provider evidence is incomplete"));
+        if mode != "hold-tool-after-terminal" {
+            assert!(outcome
+                .error
+                .as_deref()
+                .unwrap()
+                .contains("Final provider evidence is incomplete"));
+        }
     }
 }
 
@@ -99,6 +105,7 @@ fn codex_final_drain_errors_and_synthetic_status_keep_original_writer_fenced() {
         "tail-failed-turn",
         "tail-completed-after-failed",
         "hold-inline-error",
+        "hold-tool-after-terminal",
     ] {
         let fixture = Fixture::held(mode);
         let request = fixture.request("Retain original final evidence", None);
