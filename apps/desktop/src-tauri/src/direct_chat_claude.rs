@@ -117,7 +117,11 @@ fn unsupported_progress(value: &Value) -> String {
                         byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.' | b'-')
                     }) =>
             {
-                text
+                if codeswitch_storage::screen_bytes(text.as_bytes()).is_err() {
+                    "<redacted>"
+                } else {
+                    text
+                }
             }
             Some(Value::String(_)) => "<invalid>",
             Some(_) => "<non-string>",
@@ -1351,6 +1355,24 @@ mod tests {
             for (value, expected) in [
                 (json!("A".repeat(64)), "A".repeat(64)),
                 (json!("A".repeat(65)), "<invalid>".into()),
+                (
+                    json!("ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"),
+                    "<redacted>".into(),
+                ),
+                (
+                    json!("sk-proj-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"),
+                    "<redacted>".into(),
+                ),
+                (
+                    json!("sk-ant-api03-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"),
+                    "<redacted>".into(),
+                ),
+                (
+                    json!("github_pat_ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"),
+                    "<redacted>".into(),
+                ),
+                (json!("AKIA1234567890ABCDEF"), "<redacted>".into()),
+                (json!("eyJabcdefgh.abcdefgh.abcdefgh"), "<redacted>".into()),
                 (json!(""), "<invalid>".into()),
                 (json!("private token"), "<invalid>".into()),
                 (json!("private\ntoken"), "<invalid>".into()),
