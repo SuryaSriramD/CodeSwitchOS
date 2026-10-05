@@ -162,14 +162,18 @@ def done(status='completed'):
  send({'method':'turn/completed','params':{'threadId':'fixture-session','turn':{'id':'fixture-turn','status':status}}})
 def command_event(method,id,command,**extra):
  send({'method':method,'params':{'threadId':'fixture-session','turnId':'fixture-turn','item':{'id':id,'type':'commandExecution','command':command,**extra}}})
-# Tail fixtures wait for the real native runner's shutdown signal. This makes
-# delivery through stop_with_stream deterministic instead of scheduler-dependent.
+# Small closing-tool tails use a full-write barrier after the ordinary poll
+# snapshot. Other tails are prepared before terminal publication but still rely
+# on the runner's unchanged signal grace; tests require their intended evidence.
 tail_suffix=b''
+prepared_tail=b''
 def tail_frame(v): return (json.dumps(v)+'\n').encode()
 def tail_message(text,turn='fixture-turn'):
  return {'method':'item/completed','params':{'threadId':'fixture-session','turnId':turn,'item':{'id':'tail-message','type':'agentMessage','text':text}}}
-def finish_tail(signum,frame):
- signal.signal(signal.SIGTERM,signal.SIG_IGN)
+def closing_tool_tail():
+ payload=tail_frame({'id':2 if MODE=='tail-tool-bootstrap-id' else 'closing-tool','method':'item/tool/call','params':{'threadId':'fixture-session','turnId':'fixture-turn','tool':'propose_parallel_tasks','arguments':{'tasks':[]}}})
+ return payload+tail_frame(tail_message('This later frame must not be normalized after rejection'))
+def prepare_tail():
  if MODE=='tail-large':payload=tail_frame(tail_message('TRAILING_NATIVE_EVIDENCE:'+('x'*(160*1024))))
  elif MODE=='tail-split':payload=tail_suffix
  elif MODE=='tail-wrong-turn':payload=tail_frame(tail_message('wrong-owner','other-turn'))
@@ -179,14 +183,16 @@ def finish_tail(signum,frame):
  elif MODE=='tail-completed-after-failed':payload=tail_frame({'method':'turn/completed','params':{'threadId':'fixture-session','turn':{'id':'fixture-turn','status':'completed'}}})
  elif MODE=='tail-error':payload=tail_frame({'method':'error','params':{'threadId':'fixture-session','turnId':'fixture-turn','error':{'message':'Final fixture error'}}})
  elif MODE=='tail-malformed':payload=b'{"method":"item/completed"'
- elif MODE in ('tail-tool','tail-tool-bootstrap-id'):
-  payload=tail_frame({'id':2 if MODE=='tail-tool-bootstrap-id' else 'closing-tool','method':'item/tool/call','params':{'threadId':'fixture-session','turnId':'fixture-turn','tool':'propose_parallel_tasks','arguments':{'tasks':[]}}})
-  payload+=tail_frame(tail_message('This later frame must not be normalized after rejection'))
+ elif MODE in ('tail-tool','tail-tool-bootstrap-id'):payload=closing_tool_tail()
  elif MODE=='tail-synthetic':
   base={'id':'closing-command','type':'commandExecution','command':'fixture closing command'}
   payload=tail_frame({'method':'item/started','params':{'threadId':'fixture-session','turnId':'fixture-turn','item':{**base,'status':'inProgress'}}})
   payload+=tail_frame({'method':'item/completed','params':{'threadId':'fixture-session','turnId':'fixture-turn','item':{**base,'status':'failed','exitCode':-1,'aggregatedOutput':'unconfirmed fixture status'}}})
  else:raise AssertionError(MODE)
+ return payload
+def finish_tail(signum,frame):
+ signal.signal(signal.SIGTERM,signal.SIG_IGN)
+ payload=prepared_tail
  count=len(payload)
  while payload:payload=payload[os.write(1,payload):]
  pathlib.Path('tail-written').write_text(str(count))
@@ -225,15 +231,26 @@ for line in sys.stdin:
    os.write(1,terminal+error)
   elif MODE.startswith('tail-'):
    signal.signal(signal.SIGTERM,finish_tail)
-   if MODE=='tail-split':
+   if MODE in ('tail-tool','tail-tool-bootstrap-id'):
+    # The harness releases this barrier only while reducing the already-read
+    # original terminal frame. The small prepared payload fits the empty pipe;
+    # its full-write marker is observed before that callback returns to cleanup.
+    prepared_tail=prepare_tail()
+    done()
+    while not pathlib.Path('closing-tail-release').exists():time.sleep(.001)
+    finish_tail(None,None)
+   elif MODE=='tail-split':
     payload=tail_frame(tail_message('split final frame retained exactly'))
     split=payload.index(b'split final frame')+7
     tail_suffix=payload[split:]
+    prepared_tail=prepare_tail()
     # Both the terminal notification and the partial next frame are one write;
     # the ordinary reducer must not call finish() before shutdown drains suffix.
     terminal=tail_frame({'method':'turn/completed','params':{'threadId':'fixture-session','turn':{'id':'fixture-turn','status':'completed'}}})
     os.write(1,terminal+payload[:split])
-   else:done('failed' if MODE=='tail-completed-after-failed' else 'completed')
+   else:
+    prepared_tail=prepare_tail()
+    done('failed' if MODE=='tail-completed-after-failed' else 'completed')
   elif MODE.startswith('stop-command'):
    child=subprocess.Popen([sys.executable,'-c',"import pathlib,os,time,signal; signal.alarm(15); pathlib.Path('fixture-child-started').write_text(str(os.getpid()));\nwhile not pathlib.Path('fixture-child-release').exists(): time.sleep(.01)\n"],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
    command_event('item/started','owned-command','fixture owned command',status='inProgress',processId='fixture-command-session')

@@ -12,6 +12,22 @@ fn observe_fixture(mode: &str) -> (Fixture, provider::Outcome, Vec<provider::Eff
         &ModelSettings::default(),
         &AtomicBool::new(false),
         |effect| {
+            if matches!(mode, "tail-tool" | "tail-tool-bootstrap-id")
+                && matches!(&effect, provider::Effect::ProtocolObservation { value, .. }
+                    if value["method"] == "turn/completed"
+                        && value["params"]["threadId"] == "fixture-session"
+                        && value["params"]["turn"]["id"] == "fixture-turn"
+                        && value["params"]["turn"]["status"] == "completed")
+            {
+                // runner.take_stream_chunks() has already taken this poll's
+                // snapshot. New bytes stay in its pipe for the real final drain.
+                // Never use this full-write barrier for the 160KiB fixture:
+                // blocking the reader while that payload fills the pipe deadlocks.
+                fs::write(fixture.root.join("closing-tail-release"), b"original terminal observed").unwrap();
+                eprintln!("Closing fixture {mode}: waiting for full tail emission under the existing fixture deadline");
+                fixture.until(|| fs::read_to_string(fixture.root.join("tail-written"))
+                    .ok().and_then(|value| value.parse::<usize>().ok()).filter(|count| *count > 0));
+            }
             effects.push(effect);
             Ok(())
         },
@@ -146,7 +162,37 @@ fn codex_final_drain_errors_and_synthetic_status_keep_original_writer_fenced() {
             .unwrap();
         let done = fixture.wait(&started.id);
         assert_eq!(done.turns[0].phase, Phase::Interrupted, "{mode}");
-        assert!(done.turns[0].error.is_some(), "{mode}");
+        let expected_error = match mode {
+            "tail-wrong-turn" | "tail-missing-scope" | "tail-turn-missing-thread" => {
+                "does not match the original conversation and turn"
+            }
+            "tail-malformed" => "incomplete progress frame",
+            "tail-synthetic" => "command completion could not be confirmed",
+            "tail-error" => "Final fixture error",
+            "tail-failed-turn" | "tail-completed-after-failed" => {
+                "changed the original turn's terminal outcome"
+            }
+            "hold-inline-error" => "Error after terminal in same chunk",
+            "hold-tool-after-terminal" => "retained without dispatch",
+            _ => unreachable!(),
+        };
+        assert!(
+            done.turns[0]
+                .error
+                .as_deref()
+                .is_some_and(|error| error.contains(expected_error)),
+            "{mode}: expected {expected_error:?}, received {:?}",
+            done.turns[0].error
+        );
+        if mode.starts_with("tail-") {
+            assert!(
+                fs::read_to_string(fixture.root.join("tail-written"))
+                    .ok()
+                    .and_then(|value| value.parse::<usize>().ok())
+                    .is_some_and(|count| count > 0),
+                "{mode}: fixture did not acknowledge complete tail emission"
+            );
+        }
         let original = fixture.service.send(request).unwrap().conversation.unwrap();
         assert_eq!(original.turns.len(), 1, "{mode}");
         assert!(
