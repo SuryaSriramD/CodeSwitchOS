@@ -11,10 +11,11 @@ export interface DirectAsyncQuestionGroup {
 interface Props {
   group: DirectAsyncQuestionGroup;
   disabled: boolean;
-  onStageAnswer: (answers: string[]) => boolean;
+  onStageAnswer: (answers: string[]) => boolean | Promise<boolean>;
 }
 
 type Choice = { kind: "option"; index: number } | { kind: "text"; value: string } | null;
+const MAX_ANSWER_LENGTH = 4000;
 
 /** The owner validates the group and atomically checks its draft before staging. */
 export function DirectAsyncQuestionCard(props: Props) {
@@ -29,6 +30,7 @@ function QuestionChoices({ group, disabled, onStageAnswer }: Props) {
   const [staged, setStaged] = useState(false);
   const [rejected, setRejected] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
+  const [pending, setPending] = useState(false);
   const staging = useRef(false);
   const live = useRef({ mounted: false, disabled, onStageAnswer });
   useLayoutEffect(() => {
@@ -41,27 +43,31 @@ function QuestionChoices({ group, disabled, onStageAnswer }: Props) {
     return choice?.kind === "option" ? question.options?.[choice.index] ?? "" : choice?.value ?? "";
   });
   const complete = answers.length > 0 && answers.every(answer => answer.trim().length > 0);
-  const locked = disabled || staged || unconfirmed;
+  const locked = disabled || pending || staged || unconfirmed;
   function choose(index: number, choice: Choice) {
     if (!live.current.mounted || live.current.disabled || staging.current) return;
+    if (choice?.kind === "text" && choice.value.length > MAX_ANSWER_LENGTH) return;
     setChoices(previous => previous.map((value, position) => position === index ? choice : value));
     setRejected(false);
   }
-  function stage() {
+  async function stage() {
     if (!live.current.mounted || live.current.disabled || staging.current || !complete) return;
-    // A synchronous callback may trigger another click or rerender before React
-    // commits the status. The latch prevents a second staging attempt meanwhile.
+    // Keep one attempt through evidence validation and its final draft update.
+    // The parent must fence the mutation against its current selection/draft.
     staging.current = true;
+    setPending(true);
+    setRejected(false);
     let accepted = false;
-    try { accepted = live.current.onStageAnswer([...answers]) === true; }
+    try { accepted = await live.current.onStageAnswer([...answers]) === true; }
     catch {
-      // The owner may have changed the draft before throwing. Preserve the
+      // The owner may have changed the draft before rejection. Preserve the
       // latch: neither failure nor success is confirmed, and retry could duplicate.
-      if (live.current.mounted) { setUnconfirmed(true); setRejected(false); }
+      if (live.current.mounted) { setPending(false); setUnconfirmed(true); }
       return;
     }
-    if (!accepted) staging.current = false;
     if (!live.current.mounted) return;
+    if (!accepted) staging.current = false;
+    setPending(false);
     setStaged(accepted);
     setRejected(!accepted);
   }
@@ -81,11 +87,12 @@ function QuestionChoices({ group, disabled, onStageAnswer }: Props) {
         <span>{option}</span>
       </label>)}
       <label className="dc-answer-text">{question.options?.length ? "Or write an answer" : "Your answer"}
-        <input type="text" value={choices[index]?.kind === "text" ? choices[index].value : ""}
+        <input type="text" maxLength={MAX_ANSWER_LENGTH} value={choices[index]?.kind === "text" ? choices[index].value : ""}
           onChange={event => choose(index, { kind: "text", value: event.target.value })} onKeyDown={keepInputLocal} />
       </label>
     </fieldset>)}
     <div className="dc-request-actions"><button type="button" disabled={locked || !complete} onClick={stage}>Add answer to draft</button></div>
+    {pending && <p role="status">Checking the original question…</p>}
     {staged && <p role="status">Added to draft</p>}
     {rejected && <p role="status">The answer was not added to the draft.</p>}
     {unconfirmed && <p role="status">The draft update could not be confirmed. Check the draft before continuing.</p>}
