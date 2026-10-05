@@ -1,0 +1,10 @@
+$ vitest run src/chat-export-validation.test.ts --maxWorkers=1 --no-file-parallelism
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  17:13:38
+   Duration  803ms (transform 105ms, setup 152ms, import 49ms, tests 14ms, environment 301ms)
+

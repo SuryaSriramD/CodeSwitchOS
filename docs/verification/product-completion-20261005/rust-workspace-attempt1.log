@@ -1,0 +1,573 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 27.62s
+Private runner staged: d1641a15e8f26be02b1e3ec717dee6ee08e04367b3de153b0a166711b4cff814
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling toml_datetime v0.6.3
+   Compiling serde_spanned v0.6.9
+   Compiling winnow v0.5.40
+   Compiling toml_edit v0.20.2
+   Compiling toml v0.8.2
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+warning: function `prepared_for_launch` is never used
+  --> crates/orchestrator/tests/admission/worker_context_reads.rs:42:15
+   |
+42 | pub(super) fn prepared_for_launch(
+   |               ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `append_peer_updates` is never used
+   --> crates/orchestrator/tests/admission/worker_context_reads.rs:313:15
+    |
+313 | pub(super) fn append_peer_updates(
+    |               ^^^^^^^^^^^^^^^^^^^
+
+warning: `codeswitch-orchestrator` (test "admission") generated 2 warnings
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8m 13s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-b94455d485923b4b)
+
+running 491 tests
+test application_profile::tests::cold_recovery_sets_initial_url_and_excludes_all_normal_initializers ... ok
+test application_profile::tests::no_argument_uses_normal_store ... ok
+test application_profile::tests::ordinary_launch_stays_automatic_and_recovery_preserves_profile_validation ... ok
+test application_profile::tests::rejects_path_traversal_and_multiple_profiles ... ok
+test codex_demo::tests::codex_demo_complete_turn_retains_diff_pinned_files_usage_and_provider_output ... ok
+test codex_demo::tests::codex_demo_concurrent_duplicate_request_starts_exactly_one_owned_child ... ok
+test codex_demo::tests::codex_demo_corrupt_history_and_root_replacement_fail_closed ... ok
+test codex_demo::tests::codex_demo_fixed_exec_arguments_and_environment_have_no_renderer_or_secret_overrides ... ok
+test codex_demo::tests::codex_demo_history_limit_returns_explicit_no_run_but_preserves_previous_receipts ... ok
+test codex_demo::tests::codex_demo_lost_child_ownership_never_signals_or_waits_on_a_reused_pid ... ok
+test codex_demo::tests::codex_demo_malformed_child_output_is_interrupted_and_never_replayed ... ok
+test codex_demo::tests::codex_demo_missing_git_returns_explicit_no_run_without_a_receipt ... ok
+test codex_demo::tests::codex_demo_native_verification_rejects_test_edits_new_files_aliases_and_baseline_changes ... ok
+test codex_demo::tests::codex_demo_non_chatgpt_login_is_blocked_without_starting_an_execution ... ok
+test codex_demo::tests::codex_demo_output_bound_and_timeout_are_uncertain_and_cleanup_is_bounded ... ok
+test codex_demo::tests::codex_demo_protocol_redacts_errors_omits_reasoning_and_rejects_untyped_or_duplicate_completion ... ok
+test codex_demo::tests::codex_demo_reported_check_requires_exact_command_cwd_and_is_invalidated_by_later_activity ... ok
+test codex_demo::tests::codex_demo_restart_fences_unfinished_run_and_preserves_command_receipt ... ok
+test codex_demo::tests::codex_demo_stop_owns_original_process_group_and_reaps_within_bound ... ok
+test conversations::tests::abandoned_reply_retains_application_lock_and_excludes_receipt_reads_until_worker_ends ... ok
+test conversations::tests::encrypted_conversation_journey_exports_original_native_wire ... ok
+test conversations::tests::oversized_success_is_uncertain_to_caller_and_releases_owned_resources ... ok
+test conversations::tests::valid_maximum_escaped_objective_and_title_fit_native_request_envelope ... ok
+test conversations::tests::wire_bounds_count_utf8_escapes_and_preserve_opaque_numeric_text ... ok
+test conversations::tests::worker_error_is_safe_and_releases_owned_lock_and_permit ... ok
+test conversations::tests::worker_unwind_releases_original_lock_and_permit ... ok
+test development::tests::desktop_graph_is_bound_to_selected_project_and_current_revision ... ok
+test development::tests::renderer_cannot_submit_worker_claims_reports_or_forge_note_provenance ... ok
+test direct_chat::auth::tests::already_authenticated_account_does_not_start_a_second_login ... ok
+test direct_chat::auth::tests::auth_url_is_bounded_and_origin_scoped ... ok
+test direct_chat::auth::tests::browser_fallback_code_is_sent_to_official_stdin_without_serialization ... ok
+test direct_chat::auth::tests::duplicate_start_joins_owned_attempt_cancel_stops_and_retries_require_new_identity ... ok
+test direct_chat::auth::tests::fragmented_url_waits_for_delimiter_and_raw_output_is_never_serialized ... ok
+test direct_chat::auth::tests::invalid_provider_output_is_classified_without_revealing_credentials ... ok
+test direct_chat::auth::tests::login_timeout_reaps_process_and_preserves_actionable_state ... ok
+test direct_chat::auth::tests::official_login_reconciles_actual_account_and_retains_request_identity ... ok
+test direct_chat::auth::tests::shutdown_cancels_an_in_flight_official_account_probe ... ok
+test direct_chat::auth::tests::shutdown_cancels_pending_login_and_prevents_new_launches ... ok
+test direct_chat::auth::tests::success_text_and_exit_zero_do_not_claim_authenticated ... ok
+test direct_chat::auth::tests::terminal_styling_and_hidden_hyperlinks_do_not_change_browser_destination ... ok
+test direct_chat::auth::tests::unsupported_runtime_is_actionable_and_never_opens_browser ... ok
+test direct_chat::continuation::tests::cleanup_and_stopped_labels_never_become_global_settlement ... ok
+test direct_chat::continuation::tests::complete_context_retains_old_constraints_and_refuses_partial_capture ... ok
+test direct_chat::continuation::tests::credentials_have_no_model_snapshot_read_path ... ok
+test direct_chat::continuation::tests::draft_denial_profile_cannot_launch_with_only_catalogue_filtering ... ok
+test direct_chat::continuation::tests::failover_defaults_off_with_one_attempt ... ok
+test direct_chat::continuation::tests::legacy_checkpoint_deserializes_without_verified_authority ... ok
+test direct_chat::continuation::tests::native_cancellation_renews_identity_without_replaying_old_request ... ok
+test direct_chat::continuation::tests::native_policy_refuses_unavailable_arming_but_retains_disable_receipt ... ok
+test direct_chat::continuation::tests::native_uncertain_cancelled_verifier_cannot_be_superseded ... ok
+test direct_chat::continuation::tests::no_launch_turn_cannot_erase_prior_uncontained_copy_effects ... ok
+test direct_chat::continuation::tests::no_runtime_start_is_the_only_current_safe_receipt_class ... ok
+test direct_chat::continuation::tests::restored_history_never_restores_verification_or_settlement_authority ... ok
+test direct_chat::continuation::tests::retained_native_replies_precede_editor_revalidation ... ok
+test direct_chat::continuation::tests::snapshot_tools_cannot_read_live_parent_paths ... ok
+test direct_chat::continuation::tests::unavailable_policy_refuses_arming_and_preserves_exact_receipts ... ok
+test direct_chat::evaluation::tests::evaluation_tools_expose_only_frozen_context_and_never_delegate ... ok
+test direct_chat::evidence::tests::exact_input_retention_reconciles_original_and_rejects_changed_retry ... ok
+test direct_chat::evidence::tests::exact_question_answers_survive_session_replacement_without_new_provenance ... ok
+test direct_chat::evidence::tests::failed_reply_evidence_never_publishes_an_answer_or_allows_transport ... ok
+test direct_chat::evidence::tests::failed_status_evidence_cannot_publish_completion_even_with_healthy_journal ... ok
+test direct_chat::evidence::tests::failed_status_journal_keeps_previous_visible_state_and_retains_candidate_evidence ... ok
+test direct_chat::evidence::tests::historical_retry_does_not_borrow_replaced_session_or_effective_settings ... ok
+test direct_chat::evidence::tests::journal_conflict_after_reply_staging_retains_choice_without_ack_or_transport ... ok
+test direct_chat::evidence::tests::missing_legacy_reply_evidence_is_retained_before_transport ... ok
+test direct_chat::evidence::tests::normalized_command_evidence_keeps_unknown_exit_and_raw_source_identity ... ok
+test direct_chat::evidence::tests::original_approval_receipt_precedes_transport_and_retry_does_not_rearm_it ... ok
+test direct_chat::evidence::tests::retained_input_without_journal_never_creates_a_replacement_turn ... ok
+test direct_chat::evidence::tests::retained_reply_without_confirmed_journal_never_rearms_original_request ... ok
+test direct_chat::evidence::tests::session_pin_does_not_claim_measured_runtime_or_execution_admission ... ok
+test direct_chat::models::tests::capability_choices_only_expose_advertised_efforts ... ok
+test direct_chat::models::tests::catalogue_pages_are_scoped_and_stale_cursors_do_not_skip_results ... ok
+test direct_chat::models::tests::installed_model_discovery_uses_official_metadata_without_turns ... ignored, read-only official runtime metadata qualification; no coding turn is submitted
+test direct_chat::models::tests::rejects_invalid_or_duplicate_models ... ok
+test direct_chat::parallel::tests::cycles_and_foreign_dependencies_rejected_before_launch ... ok
+test direct_chat::parallel::tests::dependency_order_does_not_follow_parentage ... ok
+test direct_chat::provider::claude::tests::changed_echo_does_not_confirm_delivery_or_release_as_success ... ok
+test direct_chat::provider::claude::tests::control_replay_requires_exact_fully_written_response_and_never_grants_again ... ok
+test direct_chat::provider::claude::tests::declined_command_does_not_execute_and_canceled_request_is_never_replied_to ... ok
+test direct_chat::provider::claude::tests::duplex_approvals_questions_edits_and_resume_have_exact_receipts ... ok
+test direct_chat::provider::claude::tests::initialization_and_interrupt_responses_require_sent_requests_and_single_success ... ok
+test direct_chat::provider::claude::tests::installed_claude_edits_checks_resumes_and_stops ... ignored, Uses the signed-in Claude subscription in a disposable local project
+test direct_chat::provider::claude::tests::sdk_mcp_initializes_and_binds_project_calls_to_native_request_identity ... ok
+test direct_chat::provider::claude::tests::sdk_mcp_rejects_foreign_server_inactive_calls_and_changed_identity_reuse ... ok
+test direct_chat::provider::claude::tests::selected_settings_reach_claude_launch_and_resume_without_fabricated_observation ... ok
+test direct_chat::provider::claude::tests::stop_interrupts_pending_permission_without_sending_approval ... ok
+test direct_chat::provider::codex_stop::tests::cleanup_collects_all_pages_then_reconciles_each_scoped_handle ... ok
+test direct_chat::provider::codex_stop::tests::cleanup_rejects_foreign_duplicate_and_oversized_handles ... ok
+test direct_chat::provider::codex_stop::tests::cleanup_rejects_repeated_or_excessive_cursors_and_stale_replies ... ok
+test direct_chat::provider::codex_stop::tests::command_exit_uncertainty_is_sticky_and_completions_are_identity_bound ... ok
+test direct_chat::provider::execution_profile::tests::verifier_exposes_only_immutable_tools ... ok
+test direct_chat::provider::transport_tests::cleared_provider_environment_retains_a_working_native_temporary_directory ... ok
+test direct_chat::provider::transport_tests::resolved_request_discards_only_its_unsent_answer ... ok
+test direct_chat::provider::transport_tests::resolving_a_partly_written_answer_retains_the_uncertain_frame ... ok
+test direct_chat::tests::catalogue_does_not_start_providers_and_model_discovery_is_shared_across_projects ... ok
+test direct_chat::tests::changed_provider_or_prompt_cannot_reuse_a_receipt ... ok
+test direct_chat::tests::check_results_require_recognized_native_command_and_do_not_parse_model_claims ... ok
+test direct_chat::tests::claude_login_invalidates_signed_out_cache_without_reprobing_codex ... ok
+test direct_chat::tests::claude_profile_uses_host_permissions_without_customizations ... ok
+test direct_chat::tests::codex_stop_tests::codex_stop_reconciles_completed_turn_racing_interrupt_rejection ... ok
+test direct_chat::tests::codex_stop_tests::codex_stop_rejection_missing_terminal_and_synthetic_exit_remain_uncertain ... ok
+test direct_chat::tests::codex_stop_tests::codex_stop_retains_unknown_commands_and_cannot_reactivate_after_broker_reopen ... ok
+test direct_chat::tests::codex_stop_tests::codex_stop_terminates_owned_command_before_releasing_writer ... FAILED
+test direct_chat::tests::codex_stop_tests::codex_stop_waits_for_late_interrupt_ack_without_relisting ... ok
+test direct_chat::tests::concurrent_duplicate_send_launches_one_native_turn ... ok
+test direct_chat::tests::cross_provider_checkpoint_retains_review_but_never_promotes_group_cleanup_to_authority ... ok
+test direct_chat::tests::evaluation_admission_tests::paired_native_grants_deliver_frozen_context_capture_model_and_never_replay ... ok
+test direct_chat::tests::exact_catalogue_lookup_finds_old_titles_without_providers_or_other_project_leaks ... ok
+test direct_chat::tests::independent_chats_keep_distinct_processes_and_frozen_working_copies ... ok
+test direct_chat::tests::inline_permission_exact_answer_is_sent_once ... ok
+test direct_chat::tests::inline_question_requires_all_original_questions ... ok
+test direct_chat::tests::installed_codex_acknowledges_an_automatic_context_boundary ... ignored, controlled installed Codex steering qualification; set CODESWITCH_VERIFY_LIVE_CODEX=1
+test direct_chat::tests::installed_codex_edits_checks_resumes_after_reopen_and_stops ... ignored, controlled installed Codex account verification; set CODESWITCH_VERIFY_LIVE_CODEX=1
+test direct_chat::tests::installed_independent_conversations_share_context_without_enabling_delegation ... ignored, controlled installed Codex parallel project verification; set CODESWITCH_VERIFY_LIVE_CODEX=1
+test direct_chat::tests::installed_selected_model_edit_check_and_default_reset_after_reopen ... ignored, controlled actual Codex model selection and same-session default-reset qualification
+test direct_chat::tests::legacy_conversation_migration_is_idempotent_codex_history_without_provider_runs ... ok
+test direct_chat::tests::legacy_journal_defaults_to_codex_and_recovery_does_not_replay ... ok
+test direct_chat::tests::malformed_after_submission_retains_uncertain_ownership ... ok
+test direct_chat::tests::native_context_tools_are_scoped_and_streamed_messages_are_not_duplicated ... ok
+test direct_chat::tests::native_followup_resumes_exact_session_and_retains_receipt ... FAILED
+test direct_chat::tests::native_session_is_fenced_after_account_or_folder_change ... ok
+test direct_chat::tests::proposals_launch_once_and_parent_stop_cancels_only_its_helpers ... ok
+test direct_chat::tests::provider_acceptance::claude_broker_preserves_evidence_reopens_and_stops_owned_command ... FAILED
+test direct_chat::tests::provider_acceptance::claude_broker_rejects_unqualified_runtime_before_inference ... ok
+test direct_chat::tests::provider_acceptance::installed_claude_broker_edits_checks_reopens_and_stops ... ignored, controlled Claude2.1.283 subscription broker qualification; set CODESWITCH_VERIFY_LIVE_CLAUDE=1
+test direct_chat::tests::provider_acceptance::installed_metadata_requires_both_qualified_provider_accounts ... ignored, read-only exact runtime/account/model qualification for both providers; set CODESWITCH_VERIFY_MODEL_CATALOGUE=1
+test direct_chat::tests::qualification::installed_helpers_integrate_reviewed_results_preserving_user_edits ... ignored, controlled installed Codex helper/integration verification; set CODESWITCH_VERIFY_LIVE_CODEX=1
+test direct_chat::tests::qualification::installed_paired_learning_has_actual_checks_reviewed_promotion_and_rollback ... ignored, controlled installed Codex paired learning verification; set CODESWITCH_VERIFY_LIVE_CODEX=1
+test direct_chat::tests::queued_skill_invocation_checks_revocation_before_native_launch ... ok
+test direct_chat::tests::quit_is_bounded_and_stops_the_retained_process ... ok
+test direct_chat::tests::same_conversation_cannot_admit_another_turn ... ok
+test direct_chat::tests::selected_models_efforts_are_retained_sent_and_reset_on_resume ... FAILED
+test direct_chat::tests::shared_updates_are_steered_at_boundaries_and_rejections_are_not_acknowledgments ... ok
+test direct_chat::tests::signed_out_preflight_never_creates_a_turn ... ok
+test direct_chat::tests::skill_instruction_delivery_requires_exact_approval_and_is_per_turn ... FAILED
+test direct_chat::tests::stop_expires_requests_and_only_targets_the_original_turn ... ok
+test direct_chat::tests::unavailable_folder_preserves_saved_history ... FAILED
+test editor_lifecycle::tests::late_old_renderer_and_out_of_order_updates_cannot_clear_new_drafts ... ok
+test editor_lifecycle::tests::native_quit_is_fenced_until_the_exact_draft_state_is_confirmed ... ok
+test experiment_broker::native::tests::both_runtime_hash_and_size_are_required_before_candidate_can_leave_preflight ... ok
+test experiment_broker::native::tests::live_read_failure_keeps_draining_without_rearming_deadline_or_claim ... ok
+test experiment_broker::native::tests::unavailable_signing_and_prior_stop_never_reach_file_measurement ... ok
+test experiment_broker::tests::a_new_broker_has_no_owner_and_empty_history_is_read_only ... ok
+test experiment_broker::tests::failed_lane_retains_real_original_application_lock_until_shutdown ... ok
+test experiment_broker::tests::failure_or_panic_keeps_original_owner_until_explicit_shutdown ... ok
+test experiment_broker::tests::incompatible_revisions_digests_order_and_reused_command_are_rejected ... ok
+test experiment_broker::tests::live_failure_continuation_services_original_stage_until_final_without_new_command ... ok
+test experiment_broker::tests::mailbox_and_status_keep_only_three_original_stage_commands ... ok
+test experiment_broker::tests::pending_ack_after_stop_can_recover_history_but_cannot_enable_next_stage ... ok
+test experiment_broker::tests::pending_ack_requires_explicit_exact_retry_and_retains_owner ... ok
+test experiment_broker::tests::preflight_failure_and_consumed_uncertainty_are_distinct_and_never_rearm ... ok
+test experiment_broker::tests::restart_history_keeps_original_identity_without_constructing_an_owner ... ok
+test experiment_broker::tests::stages_are_explicit_and_status_does_not_launch_or_repeat_commands ... ok
+test experiment_broker::tests::stop_before_owner_binding_is_sticky_and_cannot_target_another_experiment ... ok
+test experiment_broker::tests::stop_reaches_original_token_while_effect_is_blocked_and_reads_stay_responsive ... ok
+test experiment_controls::tests::all_requests_reject_extra_missing_and_duplicate_fields ... ok
+test experiment_controls::tests::blocking_adapter_calls_once_off_thread_and_redacts_private_errors ... ok
+test experiment_controls::tests::digests_have_no_normalization_or_unbounded_accepted_text ... ok
+test experiment_controls::tests::empty_and_reserved_history_preserve_actual_original_identities_only ... ok
+test experiment_controls::tests::enum_wire_names_are_exact_and_exhaustive ... ok
+test experiment_controls::tests::evidence_rejects_unsafe_numbers_ids_paths_and_oversized_receipt_text ... ok
+test experiment_controls::tests::history_rejects_partial_identities_or_evidence_without_reservation ... ok
+test experiment_controls::tests::identical_retries_preserve_all_supplied_ids_revisions_and_hashes ... ok
+test experiment_controls::tests::invalid_live_metadata_never_leaks_or_reports_execution_authority ... ok
+test experiment_controls::tests::live_view_whitelists_bounded_fields_and_preserves_explicit_nulls ... ok
+test experiment_controls::tests::slot_revision_caps_match_each_independent_journal ... ok
+test experiment_controls::tests::stage_revisions_require_exact_expected_values ... ok
+test experiment_controls::tests::status_and_stop_use_inert_broker_without_runtime_or_owner_creation ... ok
+test experiment_controls::tests::uuid_wire_accepts_only_canonical_nonnil_strings ... ok
+test extensions::tests::assets_require_exact_live_activation_and_are_revoked_on_every_lifecycle_change ... ok
+test extensions::tests::binary_assets_keep_exact_bytes_and_tampering_is_rejected_before_enable_and_each_read ... ok
+test extensions::tests::install_activation_rollback_and_uninstall_keep_exact_immutable_packages ... ok
+test extensions::tests::legacy_enabled_catalogues_gain_one_stable_generation_without_disabling_themes ... ok
+test extensions::tests::maintained_dracula_release_and_pinned_browser_fixture_match_named_profiles ... ok
+test extensions::tests::released_prettier_and_yaml_archives_expose_verified_browser_and_worker_assets ... ok
+test extensions::tests::repackaged_or_impersonating_archives_do_not_inherit_executable_profiles ... ok
+test extensions::tests::unsupported_node_browser_dependencies_and_traversal_are_rejected ... ok
+test ide_workspace::files::tests::creates_moves_and_trashes_without_overwriting_or_following_links ... ok
+test ide_workspace::files::tests::request_wire_accepts_scope_and_rejects_unrecognized_fields ... ok
+test ide_workspace::services::tests::actual_language_services_read_the_selected_managed_copy ... ok
+test ide_workspace::services::tests::packaged_debug_service_resources_use_the_executables_bundle ... ok
+test ide_workspace::services::tests::packaged_missing_service_resources_do_not_fall_back_to_source ... ok
+test ide_workspace::services::tests::real_native_language_service_is_bound_and_cleans_up_its_process ... ok
+test ide_workspace::services::tests::tools_share_human_editor_access_but_exclude_agents_until_process_cleanup ... ok
+test ide_workspace::services::tests::unbundled_debug_service_resources_use_the_development_tree ... ok
+test ide_workspace::services::tests::unbundled_release_service_resources_use_the_native_resolver ... ok
+test ide_workspace::tests::editor_gate_excludes_new_agent_admission_until_atomic_save_finishes ... ok
+test ide_workspace::tests::editor_write_gate_rejects_active_writers_and_stale_project_scope ... ok
+test ide_workspace::tests::file_save_detects_external_changes_preserves_permissions_and_does_not_follow_symlinks ... ok
+test ide_workspace::tests::files_and_terminals_follow_linked_and_managed_copy_bindings ... ok
+test ide_workspace::tests::git_history_handles_packed_repositories_and_linked_worktrees ... ok
+test ide_workspace::tests::git_history_pages_are_bound_to_repository_state_and_working_copy_generation ... ok
+test ide_workspace::tests::known_leader_exit_survives_unknown_descendant_settlement ... ok
+test ide_workspace::tests::output_tail_is_bounded_and_tells_old_cursors_to_reset ... ok
+test ide_workspace::tests::pinned_parent_descriptor_remains_safe_when_replaced_with_outside_symlink ... ok
+test ide_workspace::tests::pty_observes_nonzero_shell_exit_and_monotonic_duration_without_parsing_output ... ok
+test ide_workspace::tests::pty_retains_output_reuses_session_scopes_input_and_releases_writer_on_stop ... ok
+test ide_workspace::tests::search_skips_symlink_and_generated_trees_and_reports_bounded_results ... ok
+test ide_workspace::tests::special_binary_and_large_files_are_rejected_without_blocking ... ok
+test ide_workspace::tests::terminal_signal_status_does_not_invent_an_exit_code_or_command_success ... ok
+test ide_workspace::watch::tests::native_watcher_observes_real_external_file_edits ... ok
+test ide_workspace::watch::tests::overflow_and_error_require_rescan_and_retain_bounded_events ... ok
+test inbox_ingestion::tests::blocked_batch_keeps_status_responsive_and_lock_until_drop_stop_finishes ... ok
+test inbox_ingestion::tests::coverage_remembers_earlier_page_errors_without_claiming_global_sync ... ok
+test inbox_ingestion::tests::duplicate_start_and_shutdown_before_start_never_create_another_owner ... ok
+test inbox_ingestion::tests::fenced_owner_stops_and_never_polls_again ... ok
+test inbox_ingestion::tests::historical_trigger_count_is_not_backlog_or_execution_and_serializes_actual_wire ... ok
+test inbox_ingestion::tests::independent_check_discovery_never_changes_team_sweep_totals ... ok
+test inbox_ingestion::tests::operational_failure_keeps_prior_coverage_and_retries_without_new_owner ... ok
+test inbox_ingestion::tests::trigger_backlog_accumulates_separately_and_resets_on_the_next_fair_pass ... ok
+test inbox_ingestion::tests::trigger_failure_keeps_successful_ingestion_visible_without_claiming_classification ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_abandoned_await_keeps_original_worker_permits_and_lock ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_authenticates_saved_review_even_when_journal_absent ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_exact_read_retry_keeps_original_pins_and_stop ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_full_history_comparison_detects_same_counter_changes ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_maps_actual_core_wire_without_restoring_authority ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_maximum_escaped_step_pages_fit_twenty_mib ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_original_history_pin_and_core_generation_are_required ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_preserves_actual_mode_domain_and_execute_toggles ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_preserves_decimal_u64_identities ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_preserves_synthetic_independent_observation_slot ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_rejects_unknown_or_conflicting_step_schema ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_requires_every_nullable_claim_and_observation_field ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_cached_classification_is_frozen_and_new_id_observes_again ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_deadline_and_request_bounds_never_rearm ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_deadline_atomic_before_stop_reply_confirms_sticky_stop_once ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_decimal_identity_mapping_preserves_full_u64 ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_history_shutdown_between_preflight_and_registration_rejects_original_read ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_inspection_reports_actual_missing_blob_without_resume ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_lost_prepare_reply_retains_exact_single_original_sample ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_page_limit_covers_worst_case_escaped_metadata_shape ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_read_identity_and_stop_do_not_wait_for_data_lock ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_real_blob_failure_retry_preserves_original_sample ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_real_encrypted_prepare_reopen_classify_and_wire_roundtrip ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_restart_history_and_cursor_are_data_only_and_core_bound ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_shutdown_atomic_before_read_stop_reply_confirms_sticky_stop_once ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_stop_before_runtime_capture_is_independent_and_idempotent ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_stopped_incomplete_history_never_restores_owner ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_worker_reservations_survive_until_actual_work_drops ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_abandoned_await_keeps_permit_app_lock_through_panic ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_absent_lookup_cannot_settle_new_same_command ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_active_lookup_is_local_and_rejects_changed_request ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_actual_core_wire_and_native_journey_export ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_actual_save_ack_recovery_order_and_supersession ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_bounds_reject_unsafe_numbers_and_preserve_opaque_strings ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_context_authenticates_original_candidate_even_without_selection ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_context_changes_detect_catalog_and_saved_head_drift ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_exact_old_receipt_survives_disabled_catalog ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_retired_read_identity_budget_refuses_without_eviction ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_retired_read_recovers_only_finished_original_identity ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_shutdown_after_entry_allows_original_atomic_ack ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_shutdown_before_entry_keeps_authenticated_absence ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_strict_request_identity_and_pin_bounds ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_terminal_lookup_cannot_settle_completed_retry ... ok
+test integration_candidates::tests::abandoned_destination_await_keeps_actual_worker_reservations_until_exit ... ok
+test integration_candidates::tests::actual_core_request_roundtrips_through_native_ipc_without_relabeling ... ok
+test integration_candidates::tests::actual_destination_wire_requests_bind_native_pages_to_the_original_candidate ... ok
+test integration_candidates::tests::completed_owner_can_never_be_restarted_by_retry ... ok
+test integration_candidates::tests::destination_cannot_displace_original_creation_or_another_in_progress_read ... ok
+test integration_candidates::tests::destination_ipc_never_accepts_a_renderer_path_or_duplicate_identity ... ok
+test integration_candidates::tests::destination_page_requires_candidate_merge_and_observation_identity ... ok
+test integration_candidates::tests::destination_shutdown_reaches_the_original_in_progress_observation ... ok
+test integration_candidates::tests::destination_stop_after_terminal_read_does_not_create_a_sample ... ok
+test integration_candidates::tests::destination_stop_bypasses_read_and_sample_locks_and_uses_exact_original_token ... ok
+test integration_candidates::tests::destination_stop_is_registered_before_background_work_can_begin ... ok
+test integration_candidates::tests::duplicate_inspection_identity_fields_are_rejected ... ok
+test integration_candidates::tests::flat_inspection_request_accepts_only_exact_identity_and_page_fields ... ok
+test integration_candidates::tests::inspection_cannot_displace_an_unresolved_creation ... ok
+test integration_candidates::tests::inspection_is_single_flight_and_shutdown_cancels_construction_token ... ok
+test integration_candidates::tests::metadata_counting_rejects_oversized_and_escaped_input_without_payload_buffer ... ok
+test integration_candidates::tests::native_saved_summary_keeps_actual_core_receipt_and_remains_inert ... ok
+test integration_candidates::tests::original_request_is_retained_under_originating_project ... ok
+test integration_candidates::tests::read_lane_releases_after_error_without_buffering_requests ... ok
+test integration_candidates::tests::retry_requires_the_exact_retained_request_and_one_pending_ack ... ok
+test integration_candidates::tests::shutdown_stops_all_original_tokens_and_does_not_clear_retained_summaries ... ok
+test integration_candidates::tests::stop_reaches_original_token_even_when_retry_mailbox_is_full ... ok
+test integration_candidates::tests::stop_then_finish_is_terminal_without_claiming_saved_result ... ok
+test learning_hub::tests::learning_desktop_actual_encrypted_journey_exports_original_wire ... ok
+test learning_hub::tests::learning_desktop_barrier_old_lookup_rejects_completed_retry ... ok
+test learning_hub::tests::learning_desktop_changed_original_command_fields_are_rejected ... ok
+test learning_hub::tests::learning_desktop_counted_output_covers_real_maximum_bundle_and_worst_structural_page ... ok
+test learning_hub::tests::learning_desktop_entered_failure_requires_actual_absence_before_exact_retry ... ok
+test learning_hub::tests::learning_desktop_lookup_epoch_rejects_same_view_aba_replacement ... ok
+test learning_hub::tests::learning_desktop_lookup_sampled_none_cannot_settle_new_same_command ... ok
+test learning_hub::tests::learning_desktop_lost_ack_recovers_original_receipt_without_reentering ... ok
+test learning_hub::tests::learning_desktop_navigation_keeps_original_preparation_and_ack ... ok
+test learning_hub::tests::learning_desktop_old_ticket_never_resamples_after_bounded_eviction ... ok
+test learning_hub::tests::learning_desktop_original_blocking_worker_retains_lock_after_abandoned_await ... ok
+test learning_hub::tests::learning_desktop_panic_keeps_entered_attempt_unconfirmed_until_lookup ... ok
+test learning_hub::tests::learning_desktop_replacing_resolved_preview_updates_old_retry_facts ... ok
+test learning_hub::tests::learning_desktop_required_null_and_unknown_fields_are_strict ... ok
+test learning_hub::tests::learning_desktop_reservation_recovery_never_starts_read ... ok
+test learning_hub::tests::learning_desktop_retired_status_binds_exact_completed_identity ... ok
+test learning_hub::tests::learning_desktop_saved_history_lookup_does_not_restore_preparation ... ok
+test learning_hub::tests::learning_desktop_shutdown_after_entry_allows_original_atomic_completion ... ok
+test learning_hub::tests::learning_desktop_shutdown_before_entry_has_no_core_commit ... ok
+test learning_hub::tests::learning_desktop_tickets_bind_broker_core_and_refuse_exhaustion ... ok
+test learning_hub::tests::learning_desktop_unresolved_preparation_survives_navigation_and_new_preview_refusal ... ok
+test managed_runtime_probe::tests::control_schema_has_no_renderer_launch_or_actor_fields ... ok
+test managed_runtime_probe::tests::delayed_history_cannot_erase_a_concurrent_original_stop_or_newer_observation ... ok
+test managed_runtime_probe::tests::dropping_an_uninvoked_queued_task_preserves_uncertainty_and_pending_stop ... ok
+test managed_runtime_probe::tests::helper_resolution_has_one_bundle_path_and_rejects_missing_aliases_and_foreign_locations ... ok
+test managed_runtime_probe::tests::new_core_stops_retained_owner_without_reconstructing_or_claiming_its_result ... ok
+test managed_runtime_probe::tests::observed_preparing_failure_requires_fresh_absence_read_before_explicit_same_id_retry ... ok
+test managed_runtime_probe::tests::receipt_revisions_merge_independently_but_never_cross_original_identity ... ok
+test managed_runtime_probe::tests::retry_rejects_history_stop_pending_commit_stale_revision_and_missing_absence_proof ... ok
+test managed_runtime_probe::tests::same_id_retry_reservation_has_one_winner_and_never_reopens_uncertain_lanes ... ok
+test managed_runtime_probe::tests::shutdown_signals_both_native_preflight_and_turn_controls_without_joining ... ok
+test managed_runtime_probe::tests::transient_commit_failure_retains_same_owner_until_its_exact_completion ... ok
+test offline_backup::tests::another_real_application_lock_refuses_key_callback_and_destination_creation ... ok
+test offline_backup::tests::blocked_chooser_stop_keeps_worker_owner_and_discards_late_selection ... ok
+test offline_backup::tests::callback_error_and_panic_release_real_lock_only_after_worker_teardown ... ok
+test offline_backup::tests::changed_requests_stale_sessions_and_wrong_selection_kinds_never_dispatch ... ok
+test offline_backup::tests::chooser_cancel_preserves_selections_and_inspections_without_key_access ... ok
+test offline_backup::tests::cold_recovery_initializes_matching_broker_and_reentry_preserves_receipt ... ok
+test offline_backup::tests::destination_parent_replacement_and_permission_drift_refuse_before_creation ... ok
+test offline_backup::tests::destination_selection_is_read_only_and_protects_existing_source_and_private_parents ... ok
+test offline_backup::tests::encrypted_backup_inspect_restore_and_original_lookup_export_actual_wire ... ok
+test offline_backup::tests::lost_backup_reply_recovers_exact_original_without_reusing_destination ... ok
+test offline_backup::tests::missing_live_database_still_allows_inspection_and_restore_without_recreating_source ... ok
+test offline_backup::tests::normal_startup_and_fresh_maintenance_session_reject_old_native_work ... ok
+test offline_backup::tests::ordinary_launch_does_not_create_a_backup_session ... ok
+test offline_backup::tests::renderer_requests_cannot_supply_paths_keys_or_unknown_operation_fields ... ok
+test offline_backup::tests::restart_chooses_original_hidden_attempt_and_authenticates_published_data_only ... ok
+test offline_backup::tests::sealed_package_replacement_is_refused_before_creating_restore_container ... ok
+test offline_backup::tests::selection_limit_rejection_is_retained_without_dispatch_and_exactly_recovers_lost_reply ... ok
+test offline_recovery::inspection_tests::cached_inspection_still_requires_current_exclusive_maintenance_admission ... ok
+test offline_recovery::inspection_tests::changed_session_cannot_reuse_an_authenticated_inspection ... ok
+test offline_recovery::inspection_tests::exact_completed_inspection_resolves_only_its_native_generation ... ok
+test offline_recovery::inspection_tests::only_root_kinds_present_in_the_inspected_generation_are_admitted ... ok
+test offline_recovery::inspection_tests::other_recovery_operations_never_authorize_restored_file_reads ... ok
+test offline_recovery::inspection_tests::renderer_cannot_choose_a_generation_or_native_root_through_read_requests ... ok
+test offline_recovery::inspection_tests::unfinished_failed_cancelled_or_missing_inspections_do_not_admit_reads ... ok
+test offline_recovery::tests::encrypted_key_file_export_is_exclusive_private_and_does_not_follow_links ... ok
+test offline_recovery::tests::recovery_import_can_prepare_a_fresh_private_root_without_replacing_existing_data ... ok
+test offline_recovery::tests::renderer_requests_cannot_contain_keys_passwords_or_filesystem_destinations ... ok
+test peer_integration::checks::tests::configured_check_sandbox_denies_network_and_original_writes ... ok
+test peer_integration::checks::tests::native_executable_identity_rejects_replacement_before_spawn ... ok
+test peer_integration::checks::tests::selected_developer_checks_keep_private_temporary_files_and_denials ... ok
+test peer_integration::checks::tests::unbounded_native_discovery_output_retains_uncertain_ownership ... ok
+test project_capture::tests::capture_errors_are_bounded_screened_and_control_free ... ok
+test project_capture::tests::capture_retains_application_ownership_without_blocking_status_or_runtime ... ok
+test project_capture::tests::exact_pending_retry_resolves_a_project_fence_before_a_new_capture ... ok
+test project_capture::tests::fresh_desktop_owner_restores_exact_publication_after_all_memory_and_source_are_gone ... ok
+test project_capture::tests::restarted_unstaged_capture_has_a_usable_interrupted_outcome_and_new_command_path ... ok
+test project_capture::tests::slot_is_exclusive_until_work_finishes_and_releases_after_error_or_unwind ... ok
+test project_capture::tests::surviving_encrypted_storage_prevents_automatic_key_replacement ... ok
+test project_capture::tests::uncertain_commit_and_panic_retry_original_publication_without_recapture ... ok
+test project_diff::tests::inspection_permit_is_exclusive_and_releases_without_runtime_lock ... ok
+test project_history::save::tests::cancelled_save_preserves_original_hash_and_scope_without_write_claim ... ok
+test project_history::save::tests::directory_alias_is_rejected_before_any_file_is_created ... ok
+test project_history::save::tests::equal_length_content_drift_fails_original_fd_readback ... ok
+test project_history::save::tests::existing_files_and_symlinks_are_never_overwritten ... ok
+test project_history::save::tests::invalid_export_hash_is_rejected_before_creation ... ok
+test project_history::save::tests::partial_write_reports_exact_observed_count_without_claiming_rollback ... ok
+test project_history::save::tests::renamed_chosen_output_is_returned_and_contains_exact_export_bytes ... ok
+test project_history::save::tests::renderer_incompatible_basename_is_rejected_before_creation ... ok
+test project_history::tests::authenticated_absence_only_makes_original_preview_evictable_and_retry_keeps_bytes ... ok
+test project_history::tests::completed_exact_import_can_be_acknowledged_without_reconstructed_preview ... ok
+test project_history::tests::foreign_scope_or_digest_cannot_pin_an_original_preview ... ok
+test project_history::tests::one_lane_keeps_absence_checks_out_until_original_mutation_is_terminal ... ok
+test project_history::tests::original_preview_raw_budget_is_four_mib_with_no_unbounded_history ... ok
+test project_history::tests::preview_cache_keeps_at_most_four_original_previews ... ok
+test project_history::tests::save_dialog_has_independent_single_flight_and_does_not_lock_history_reads ... ok
+test project_history::tests::unresolved_imports_are_not_evicted_or_rebound ... ok
+test projects::tests::simultaneous_catalog_consumers_are_queued_without_busy_errors ... ok
+test projects_folder::tests::project_folder_cancel_returns_null_without_registration ... ok
+test projects_folder::tests::project_folder_choice_canonicalizes_alias_and_derives_unicode_name_without_registration ... ok
+test projects_folder::tests::project_folder_long_label_is_utf8_bounded_while_path_stays_exact ... ok
+test projects_folder::tests::project_folder_rechecks_selection_and_core_after_dialog_including_cancel ... ok
+test projects_folder::tests::project_folder_rejects_stale_scope_before_showing_dialog ... ok
+test projects_folder::tests::project_folder_request_accepts_only_selection_scope ... ok
+test projects_folder::tests::project_folder_selection_rejects_missing_files_non_utf8_and_control_paths ... ok
+test projects_folder::tests::project_folder_single_flight_and_app_lock_outlive_waiting_caller ... ok
+test provider_history::tests::actual_discovery_capture_preview_import_reads_exact_text_without_auto_context ... ok
+test provider_history::tests::bounded_discovery_evicts_old_handles_without_touching_saved_import_previews ... ok
+test provider_history::tests::cursor_is_opaque_query_bound_and_repeated_provider_cursor_is_rejected ... ok
+test provider_history::tests::native_read_permit_is_held_until_original_operation_finishes ... ok
+test provider_history::tests::opaque_sources_reject_other_project_revision_core_and_source_handles ... ok
+test provider_history::tests::pagination_refuses_changed_runtime_binding_before_retaining_another_page ... ok
+test provider_history::tests::sensitive_list_metadata_never_reaches_renderer_or_retained_cache ... ok
+test recovery::tests::blocked_recovery_keeps_status_responsive_and_retains_application_lock ... ok
+test recovery::tests::caught_panic_retains_exact_retry_and_rejects_a_different_core ... ok
+test recovery::tests::desktop_status_does_not_wait_for_the_foreground_runtime_mutex ... ok
+test recovery::tests::uncertain_ack_retries_same_command_before_reading_a_new_revision ... ok
+test runtime_inspection::tests::busy_probe_leaves_history_readable_and_rejects_new_probe_before_intent ... ok
+test runtime_inspection::tests::duplicate_and_panicked_probe_restore_history_without_reprobe ... ok
+test runtime_inspection::tests::failed_commit_retains_exact_result_for_retry_without_probe ... ok
+test signing_setup::tests::inspection_runs_once_in_background_without_database_or_native_query ... ok
+test signing_setup::tests::interrupted_background_read_returns_only_a_fixed_error ... ok
+test skills_hub::directory::tests::actual_directory_wire_import_export_and_portable_reimport_preserve_identity ... ok
+test skills_hub::directory::tests::cancelled_choice_preserves_original_capture_and_prepared_preview ... ok
+test skills_hub::directory::tests::directory_choice_and_preview_retain_exact_files_without_reopening_source ... ok
+test skills_hub::directory::tests::directory_preview_rejects_changed_capture_project_and_core_bindings ... ok
+test skills_hub::directory::tests::directory_request_rejects_paths_unknown_fields_and_oversized_declarations ... ok
+test skills_hub::directory::tests::every_original_file_needs_one_class_and_declarations_change_bundle_identity ... ok
+test skills_hub::directory::tests::missing_or_replaced_directory_handle_cannot_supply_a_preview ... ok
+test skills_hub::directory::tests::navigation_before_capture_and_after_capture_rejects_old_selection ... ok
+test skills_hub::directory::tests::unresolved_original_import_blocks_directory_replacement_until_receipt_recovery ... ok
+test skills_hub::tests::absent_preview_only_reaches_saved_ack_path ... ok
+test skills_hub::tests::acknowledged_import_releases_only_its_original_preview ... ok
+test skills_hub::tests::bounded_native_requests_reject_extra_payload ... ok
+test skills_hub::tests::exact_complete_export_uses_shared_exclusive_mode_and_readback ... ok
+test skills_hub::tests::metadata_serialization_stops_at_cap_without_retaining_a_second_payload ... ok
+test skills_hub::tests::native_save_lane_is_independent_but_single_flight ... ok
+test skills_hub::tests::null_receipt_does_not_accept_mismatched_original_identity ... ok
+test skills_hub::tests::one_unused_preview_can_be_replaced_without_reconstructing_it ... ok
+test skills_hub::tests::only_exact_terminal_original_outcome_allows_preview_replacement ... ok
+test skills_hub::tests::original_command_cannot_change_revision_hash_scope_or_id ... ok
+test skills_hub::tests::original_lane_survives_dropped_waiter_until_worker_finishes ... ok
+test skills_hub::tests::real_registry_wire_fixture_preserves_all_classes_and_inspection_semantics ... ok
+test skills_hub::tests::receipt_lookup_rejects_relabelled_saved_mutation ... ok
+test skills_hub::tests::unresolved_import_cannot_be_evicted_by_new_preview ... ok
+test source_control::tests::detached_git_owner_retains_application_lock_and_exact_request_after_reply ... ok
+test startup::tests::blocked_initializer_keeps_status_responsive_and_concurrent_retries_share_one_attempt ... ok
+test startup::tests::concurrent_maintenance_claims_allow_only_one_actual_operation ... ok
+test startup::tests::failed_normal_initializer_remains_normal_even_when_retried ... ok
+test startup::tests::failures_require_explicit_retry_and_ready_runtime_is_never_replaced ... ok
+test startup::tests::initial_choice_has_no_runtime_or_maintenance_owner_and_exact_status_fields ... ok
+test startup::tests::maintenance_entry_is_idempotent_and_never_invokes_normal_initializer ... ok
+test startup::tests::migration_boundary_and_stop_are_exclusive_and_progress_remains_readable ... ok
+test startup::tests::normal_start_and_maintenance_race_has_exactly_one_winner ... ok
+test startup::tests::panic_becomes_failed_status_and_errors_are_bounded_screened_and_control_free ... ok
+test startup::tests::poisoned_state_never_claims_maintenance_release ... ok
+test startup::tests::stale_maintenance_ids_cannot_leave_or_acquire_a_new_session ... ok
+test startup::tests::starting_and_ready_normal_owners_cannot_enter_maintenance ... ok
+test startup::tests::startup_stop_retains_the_worker_until_return_and_cannot_cancel_a_new_attempt ... ok
+test startup::tests::worker_guard_survives_dropped_reply_waiter_and_outlives_resource_teardown ... ok
+test startup::tests::worker_panic_drops_original_operation_without_poisoning_status ... ok
+test supervisor_dispatch::tests::blocked_stop_and_exact_retry_create_no_reconciliation_or_execution_authority ... ok
+test supervisor_dispatch::tests::dropping_actual_ticket_retains_receipt_without_recreating_authority ... ok
+test supervisor_dispatch::tests::duplicate_comparison_binds_selection_phase_and_current_revisions ... ok
+test supervisor_dispatch::tests::eligibility_blocked_requests_reject_oversized_review_before_retention_or_equality ... ok
+test supervisor_dispatch::tests::full_request_shape_is_checked_before_runtime_lock_access ... ok
+test supervisor_dispatch::tests::never_owned_blocked_history_allows_later_registration_but_owned_phases_do_not ... ok
+test supervisor_dispatch::tests::queued_stop_sets_original_token_before_any_worker_can_be_scheduled ... ok
+test supervisor_dispatch::tests::shutdown_reaches_every_original_pending_request ... ok
+test supervisor_review_selection::tests::abandoned_async_waiter_retains_original_blocking_worker_permit_and_app_lock ... ok
+test supervisor_review_selection::tests::selection_read_permit_refuses_parallel_reads_and_releases_on_owner_drop ... ok
+test supervisor_review_selection::tests::selection_wire_rejects_authority_fields_and_oversized_page_before_read ... ok
+test worker_dispatch::tests::completed_owner_drop_keeps_saved_dispatch_and_never_restores_configuration ... ok
+test worker_dispatch::tests::discarded_queued_owner_is_reconciliation_and_retains_exact_request ... ok
+test worker_tool_scope::tests::abandoned_mutation_keeps_lock_and_permit_while_status_and_exact_lookup_remain_independent ... ok
+test worker_tool_scope::tests::abandoned_read_retains_lock_and_read_permit_without_excluding_recovery ... ok
+test worker_tool_scope::tests::absence_sampled_before_any_operation_cannot_settle_a_new_same_command_attempt ... ok
+test worker_tool_scope::tests::durable_ack_can_be_recovered_while_original_worker_still_retains_its_permit ... ok
+test worker_tool_scope::tests::encrypted_scope_journey_exports_actual_native_wire ... ok
+test worker_tool_scope::tests::failed_worker_redacts_errors_and_requires_exact_absence_before_another_save ... ok
+test worker_tool_scope::tests::malformed_scope_is_refused_before_native_mutation_retention ... ok
+test worker_tool_scope::tests::native_wire_bounds_count_escaped_utf8_and_reject_unsafe_integer_tokens ... ok
+test worker_tool_scope::tests::oversized_read_response_is_refused_and_releases_its_original_permit ... ok
+test worker_tool_scope::tests::panic_unwind_releases_original_lock_and_permit_without_claiming_absence ... ok
+test worker_tool_scope::tests::queued_shutdown_prevents_service_entry_and_keeps_exact_uncertain_status ... ok
+test worker_tool_scope::tests::receipt_from_different_original_request_is_refused_by_native_boundary ... ok
+test worker_tool_scope::tests::renderer_cannot_supply_actor_qualification_or_executable_authority ... ok
+test worker_tool_scope::tests::replaced_core_refuses_original_queued_mutation_without_a_scope_record ... ok
+test worker_tool_scope::tests::restart_conflict_is_authenticated_rejection_and_does_not_block_a_later_valid_save ... ok
+test worker_tool_scope::tests::same_command_changed_payload_cannot_recover_or_replace_original_scope ... ok
+test worker_tool_scope::tests::stale_absence_cannot_settle_a_new_completed_exact_retry ... ok
+test workspace_executor::dependencies::tests::actual_core_wire_maps_to_exact_path_free_desktop_fixture ... ok
+test workspace_executor::dependencies::tests::changed_selection_cannot_replace_existing_owner_request ... ok
+test workspace_executor::dependencies::tests::dependency_attempt_fence_does_not_clear_or_impersonate_session_stop ... ok
+test workspace_executor::dependencies::tests::dropping_original_mutation_ticket_marks_its_attempt_terminal ... ok
+test workspace_executor::dependencies::tests::duplicate_ack_control_never_queues_a_second_advance ... ok
+test workspace_executor::dependencies::tests::duplicate_native_start_keeps_original_callback_and_its_retained_resources ... ok
+test workspace_executor::dependencies::tests::exact_preparation_identity_includes_scope_and_selected_version ... ok
+test workspace_executor::dependencies::tests::final_job_and_ended_phase_publish_atomically_after_original_scope_returns ... ok
+test workspace_executor::dependencies::tests::metadata_serialization_stops_before_unbounded_escaped_input_is_copied ... ok
+test workspace_executor::dependencies::tests::one_pending_control_mailbox_rejects_overlapping_new_commands ... ok
+test workspace_executor::dependencies::tests::only_explicit_worker_task_opts_into_retention_and_separate_attempt_control ... ok
+test workspace_executor::dependencies::tests::pre_ready_failure_retains_only_recovery_state_and_cannot_publish_ready ... ok
+test workspace_executor::dependencies::tests::racing_terminal_history_signals_stop_and_publishes_non_ready_with_job ... ok
+test workspace_executor::dependencies::tests::request_rejects_actor_path_and_unknown_fields ... ok
+test workspace_executor::dependencies::tests::retained_native_ack_is_visible_without_preparation_retry_or_new_task ... ok
+test workspace_executor::dependencies::tests::retained_session_wait_keeps_lock_and_status_available_until_exact_stop ... ok
+test workspace_executor::dependencies::tests::saved_prepared_history_never_creates_dependency_or_live_owner ... ok
+test workspace_executor::dependencies::tests::stale_or_ended_owner_does_not_accept_ack_control ... ok
+test workspace_executor::dependencies::tests::stale_prepared_history_never_signals_stop_or_overwrites_ready_state ... ok
+test workspace_executor::dependencies::tests::stop_between_final_job_retention_and_finish_cannot_restore_ready ... ok
+test workspace_executor::dependencies::tests::stop_reaches_original_token_while_pending_and_never_claims_quiescence ... ok
+test workspace_executor::dependencies::tests::terminal_effect_uncertainty_cannot_queue_any_advance ... ok
+test workspace_executor::tests::blocked_owner_retains_lock_and_exact_cancel_without_holding_status ... ok
+test workspace_executor::tests::cancellation_dto_rejects_renderer_authority_fields ... ok
+test workspace_executor::tests::disconnected_task_queue_requests_cancellation_without_claiming_owner_ended ... ok
+test workspace_executor::tests::metadata_refresh_cannot_steal_first_pending_launch_or_recreate_an_ended_owner ... ok
+test workspace_executor::tests::panic_leaves_fixed_reconciliation_status_and_no_live_controls ... ok
+test workspace_executor::tests::phase_progress_cannot_block_an_exact_older_stop_but_future_revisions_fail ... ok
+test workspace_executor::tests::queued_trusted_task_is_bounded_and_cancelled_before_it_can_run ... ok
+test workspace_executor::tests::restored_core_uncertainty_cancels_old_owner_without_claiming_it_stopped ... ok
+test workspace_executor::tests::restored_prepared_metadata_never_restores_a_live_scope_or_callback ... ok
+test workspace_recovery::tests::bounded_recovery_lane_releases_on_drop ... ok
+
+failures:
+
+---- direct_chat::tests::codex_stop_tests::codex_stop_terminates_owned_command_before_releasing_writer stdout ----
+
+thread 'direct_chat::tests::codex_stop_tests::codex_stop_terminates_owned_command_before_releasing_writer' (337879) panicked at apps/desktop/src-tauri/src/direct_chat_codex_stop_tests.rs:70:5:
+assertion failed: next.error.is_none()
+
+---- direct_chat::tests::native_followup_resumes_exact_session_and_retains_receipt stdout ----
+
+thread 'direct_chat::tests::native_followup_resumes_exact_session_and_retains_receipt' (345899) panicked at apps/desktop/src-tauri/src/direct_chat_tests.rs:282:5:
+assertion `left == right` failed
+  left: 1
+ right: 2
+
+---- direct_chat::tests::provider_acceptance::claude_broker_preserves_evidence_reopens_and_stops_owned_command stdout ----
+
+thread 'direct_chat::tests::provider_acceptance::claude_broker_preserves_evidence_reopens_and_stops_owned_command' (347215) panicked at apps/desktop/src-tauri/src/direct_chat_provider_acceptance_tests.rs:274:5:
+Some("Saved chat evidence is still being reconciled. Retry to continue local recovery; no provider request was sent.")
+
+---- direct_chat::tests::selected_models_efforts_are_retained_sent_and_reset_on_resume stdout ----
+
+thread 'direct_chat::tests::selected_models_efforts_are_retained_sent_and_reset_on_resume' (348881) panicked at apps/desktop/src-tauri/src/direct_chat_tests.rs:1954:5:
+assertion `left == right` failed
+  left: 1
+ right: 2
+
+---- direct_chat::tests::skill_instruction_delivery_requires_exact_approval_and_is_per_turn stdout ----
+
+thread 'direct_chat::tests::skill_instruction_delivery_requires_exact_approval_and_is_per_turn' (349492) panicked at apps/desktop/src-tauri/src/direct_chat_tests.rs:1307:29:
+index out of bounds: the len is 1 but the index is 1
+
+---- direct_chat::tests::unavailable_folder_preserves_saved_history stdout ----
+
+thread 'direct_chat::tests::unavailable_folder_preserves_saved_history' (349781) panicked at apps/desktop/src-tauri/src/direct_chat_tests.rs:552:5:
+assertion failed: v.error.unwrap().contains("folder is unavailable")
+
+
+failures:
+    direct_chat::tests::codex_stop_tests::codex_stop_terminates_owned_command_before_releasing_writer
+    direct_chat::tests::native_followup_resumes_exact_session_and_retains_receipt
+    direct_chat::tests::provider_acceptance::claude_broker_preserves_evidence_reopens_and_stops_owned_command
+    direct_chat::tests::selected_models_efforts_are_retained_sent_and_reset_on_resume
+    direct_chat::tests::skill_instruction_delivery_requires_exact_approval_and_is_per_turn
+    direct_chat::tests::unavailable_folder_preserves_saved_history
+
+test result: FAILED. 475 passed; 6 failed; 10 ignored; 0 measured; 0 filtered out; finished in 288.93s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

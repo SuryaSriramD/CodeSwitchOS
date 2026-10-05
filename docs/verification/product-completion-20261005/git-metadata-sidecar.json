@@ -1,0 +1,11 @@
+{
+  "action": "Preserved and removed extraneous AppleDouble sidecar from Git pack discovery",
+  "path": ".git/objects/pack/._pack-eda2934ba3895f41d6e3f751f352b69ffdd498b3.idx",
+  "bytes": 4096,
+  "magic": "00051607",
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "backup": "/private/tmp/codeswitch-git-metadata-20261005/._pack-eda2934ba3895f41d6e3f751f352b69ffdd498b3.idx",
+  "actualPackIndex": "pack-eda2934ba3895f41d6e3f751f352b69ffdd498b3.idx",
+  "actualPackValidation": "git verify-pack -s exited0; non-delta428 and chain-length1..8 counts245,90,62,51,32,18,5,3",
+  "gitObjectsOrHistoryRemoved": false
+}

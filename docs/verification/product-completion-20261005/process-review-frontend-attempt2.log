@@ -1,0 +1,10 @@
+$ vitest run src/features/ide/workspace.test.ts src/features/ide/process-history.test.ts src/features/ide/IdeWorkbench.test.tsx src/features/ide/ProcessHistoryPanel.test.tsx --maxWorkers=1 --no-file-parallelism
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  4 passed (4)
+      Tests  78 passed (78)
+   Start at  17:41:35
+   Duration  54.94s (transform 629ms, setup 5.59s, import 623ms, tests 2.47s, environment 43.25s)
+

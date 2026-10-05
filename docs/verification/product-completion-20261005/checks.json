@@ -233,6 +233,166 @@
       "filtered": 399,
       "elapsedTestSeconds": 164.32,
       "scope": "All enabled synthetic direct-chat cases, including six original assembled recovery failures. Ten live provider cases remain ignored; no installed acceptance. Same binary/assertions/deadlines as preceding sandboxed attempt."
+    },
+    {
+      "name": "Restricted canary focused host-access rerun",
+      "status": "passed",
+      "compiledSourceBase": "e8067e1",
+      "passed": 26,
+      "failed": 0,
+      "filtered": 1320,
+      "elapsedTestSeconds": 102.03,
+      "log": "restricted-canary-host-attempt2.log",
+      "scope": "Includes all four failures observed in interrupted old-binary baseline. No changed assertions/deadlines or canary source fix; does not establish a clean assembled suite or production confinement."
+    },
+    {
+      "name": "Native workbench first process integration",
+      "status": "failed",
+      "compiledSourceBase": "e8067e1",
+      "passed": 17,
+      "failed": 1,
+      "filtered": 493,
+      "elapsedTestSeconds": 20.16,
+      "log": "native-ide-workspace-attempt1.log",
+      "reason": "Earlier PTY fixture issues a new request but expects reuse of the active terminal; the intentional exact-request change refuses it and retains a distinct no-launch receipt. Original failure retained; fixture correction and new recovery paths pending."
+    },
+    {
+      "name": "Packaged IDE services and task evidence",
+      "status": "passed",
+      "sourceBase": "102b8f3",
+      "passed": 14,
+      "failed": 0,
+      "elapsedSeconds": 7.706,
+      "log": "ide-services-attempt1.log",
+      "scope": "Local fixture processes: language, real debugger, named-task evidence and Stop while ACK pending. No installed application acceptance."
+    },
+    {
+      "name": "Process history review repairs",
+      "status": "passed",
+      "sourceBase": "102b8f3",
+      "passed": 78,
+      "failed": 0,
+      "files": 4,
+      "elapsedSeconds": 54.94,
+      "log": "process-review-frontend-attempt2.log",
+      "scope": "Session/run identity checks, access failure clearing, history read epochs and manual refresh supersession."
+    },
+    {
+      "name": "Inventory cache standalone first compile",
+      "status": "failed",
+      "sourceBase": "8730919",
+      "log": "inventory-cache-tests-attempt1.log",
+      "scope": "Zero tests ran. Pre-existing event_pages fixture serialized UUID via a feature available only through unified dependencies; standalone storage lacked UUID serde."
+    },
+    {
+      "name": "Inventory cache regressions",
+      "status": "passed",
+      "sourceBase": "102b8f3",
+      "fixtureFix": "4b0a6b2",
+      "log": "inventory-cache-tests-attempt2.log",
+      "passed": 6,
+      "failed": 0,
+      "filtered": 241,
+      "elapsedTestSeconds": 0.32,
+      "scope": "Same fixture JSON value explicitly converted to string; assertions/deadlines unchanged. Maximum orchestrator capture regression and assembled storage run pending."
+    },
+    {
+      "name": "Complete standalone storage after page cache repair",
+      "status": "passed",
+      "sourceBase": "4b0a6b2",
+      "passed": 245,
+      "failed": 0,
+      "ignored": 2,
+      "elapsedTestSeconds": 57.4,
+      "log": "storage-suite-attempt3.log",
+      "scope": "Full storage library test suite; not full Rust workspace or installed migration acceptance."
+    },
+    {
+      "name": "Original maximum capture inventory after repair",
+      "status": "passed",
+      "sourceBase": "4b0a6b2",
+      "passed": 1,
+      "failed": 0,
+      "filtered": 1345,
+      "elapsedTestSeconds": 212.25,
+      "elapsedBuildSeconds": 140,
+      "log": "capture-inventory-repaired-attempt3.log",
+      "scope": "Same maximum-metadata fixture and original 5-second/32MiB page budgets. Unified desktop-feature build; desktop filter selected zero tests. Elapsed duration is not a product performance benchmark."
+    },
+    {
+      "name": "Explicit original task metadata redrive",
+      "status": "passed",
+      "sourceBase": "f2cb63a",
+      "passed": 7,
+      "failed": 0,
+      "elapsedSeconds": 0.185,
+      "log": "task-metadata-redrive-attempt1.log",
+      "scope": "Producer/timer fixtures only; native private dispatcher hookup pending. No real task restart or installed acceptance."
+    },
+    {
+      "name": "Terminal original inspection frontend first run",
+      "status": "passed",
+      "sourceBase": "f2cb63a",
+      "passed": 67,
+      "failed": 0,
+      "files": 2,
+      "elapsedSeconds": 19.41,
+      "log": "terminal-inspection-frontend-attempt1.log",
+      "scope": "Dirty lead inspection control, stale-reply fences and guarded original metadata recovery; native lookup integration pending. Later additional copy-binding guard needs follow-up regression."
+    },
+    {
+      "name": "Terminal inspection TypeScript first run",
+      "status": "passed",
+      "sourceBase": "f2cb63a",
+      "log": "terminal-inspection-typecheck-attempt1.log",
+      "scope": "Lead dirty inspection additions before subsequent explicit unknown-to-exited guard; fresh typecheck still required."
+    },
+    {
+      "name": "Terminal inspection and recovery TypeScript",
+      "status": "passed",
+      "sourceBase": "0ffa70e",
+      "log": "terminal-inspection-typecheck-attempt2.log",
+      "scope": "Lead dirty inspection, original Stop, failed-start acknowledgment and stale-reply fences. Native integration and installed acceptance remain pending."
+    },
+    {
+      "name": "Terminal inspection frontend second attempt",
+      "status": "failed",
+      "sourceBase": "0ffa70e",
+      "log": "terminal-inspection-frontend-attempt2.log",
+      "passed": 87,
+      "failed": 0,
+      "filesPassed": 2,
+      "unhandledErrors": 1,
+      "elapsedSeconds": 135.32,
+      "reason": "IdeWorkbench Vitest forks worker startup timed out. Workspace and process-history files passed; missing file rerun separately without changes."
+    },
+    {
+      "name": "Absorbing task metadata transport closure",
+      "status": "passed",
+      "sourceBase": "0ffa70e",
+      "log": "task-metadata-close-confirmed-source-attempt3.log",
+      "passed": 10,
+      "failed": 0,
+      "elapsedSeconds": 0.202,
+      "scope": "Exact immutable retry identities, exhausted retry budget and closed-transport late timer/ACK/exit behavior. Native dispatcher integration pending."
+    },
+    {
+      "name": "Rust formatting after storage diagnostic cleanup",
+      "status": "passed",
+      "sourceBase": "0ffa70e",
+      "log": "rust-format-attempt2.log",
+      "scope": "Current integrated native source plus dirty cfg(test) diagnostics. Does not include forthcoming terminal recovery native integration."
+    },
+    {
+      "name": "Terminal inspection UI unchanged missing-file rerun",
+      "status": "passed",
+      "sourceBase": "0ffa70e",
+      "log": "terminal-inspection-frontend-attempt3.log",
+      "passed": 6,
+      "failed": 0,
+      "files": 1,
+      "elapsedSeconds": 19.33,
+      "scope": "Previously unstarted IdeWorkbench file; no assertions, environment or timeout changed. Together with attempt2 this covers current three-file change, without presenting attempt2 as passed."
     }
   ],
   "preInterruptionToolResults": {

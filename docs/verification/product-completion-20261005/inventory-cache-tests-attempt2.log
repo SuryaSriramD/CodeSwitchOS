@@ -1,0 +1,14 @@
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.02s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-2bd0270e2b29c989)
+
+running 6 tests
+test inventory::scan::tests::cached_orphans_unmapped_and_stale_results_remain_unverified_per_edge ... ok
+test inventory::scan::tests::reference_cache_does_not_cache_partial_authentication_or_reference_overflow ... ok
+test inventory::scan::tests::reference_cache_hits_preserve_byte_splits_first_row_errors_and_deadlines ... ok
+test inventory::scan::tests::reference_cache_separates_kinds_and_records_and_bounds_retained_results ... ok
+test inventory::scan::tests::reference_page_results_cannot_survive_record_proof_or_reference_changes ... ok
+test inventory::scan::tests::reference_pages_authenticate_once_per_record_but_keep_all_edge_facts_and_charges ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 241 filtered out; finished in 0.32s
+

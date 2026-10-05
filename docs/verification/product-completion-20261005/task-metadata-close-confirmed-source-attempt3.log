@@ -1,0 +1,18 @@
+✔ lost ACK retransmits exact immutable metadata, never creates a second run (4.432917ms)
+✔ next observation waits for exact previous ACK and queue exhaustion stays pending (0.396667ms)
+✔ metadata identities, count and byte bounds fail before another launch (0.552166ms)
+✔ task output resembling private frames remains encoded output data (0.946292ms)
+✔ original metadata retry preserves active and exhausted automatic retry budgets (0.783625ms)
+✔ metadata recovery advances only through exact ACKs without restarting the task (1.86775ms)
+✔ metadata recovery cannot expand the queue or revive a closed transport (0.337208ms)
+✔ closed task control retains queued uncertainty and ignores late ACKs and captured timers (0.294666ms)
+✔ genuine helper exit after control EOF cannot emit metadata or restart delivery (0.742458ms)
+✔ closure during metadata send cannot install an automatic retry afterward (0.371125ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 201.683375
