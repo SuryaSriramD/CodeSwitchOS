@@ -1,0 +1,10 @@
+$ vitest run -- src/direct-chat-owner.test.ts
+
+ RUN  v4.1.11 /Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS/apps/desktop
+
+
+ Test Files  169 passed (169)
+      Tests  2208 passed | 1 skipped (2209)
+   Start at  22:53:48
+   Duration  43.28s (transform 7.44s, setup 24.41s, import 21.82s, tests 226.37s, environment 79.26s)
+

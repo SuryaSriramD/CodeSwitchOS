@@ -1,0 +1,19 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "startedAt": "2026-10-05T17:33:12.049909+00:00",
+  "exitCode": 0,
+  "elapsedSeconds": 1.963,
+  "status": "passed",
+  "change": "Only rustfmt-required module declaration ordering changed after the successful native/Clippy checks. Original failed formatting output is preserved.",
+  "directChatSha256": "545c673d7a4befc5bc8f3f149a77cd4296c0aeb1698e3a86fb9175baf1ae7114",
+  "log": "format-attempt2.log",
+  "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

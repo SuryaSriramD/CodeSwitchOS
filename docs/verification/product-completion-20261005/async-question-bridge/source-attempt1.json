@@ -1,0 +1,10 @@
+{
+  "base": "aced47f016772fbdfd5d321e0bcc619712f674f4",
+  "files": {
+    "apps/desktop/src-tauri/src/direct_chat_async_questions.rs": "bf21858c8acd45cd483e5dafc23d554e036c4e293f3fbef3a8a55374845fcb37",
+    "apps/desktop/src-tauri/src/direct_chat_async_question_parse.rs": "69ddd03ef7448cc3cc01704cd8b7108cc0489fd73fcc73f3b32cb41b2f5a150e",
+    "apps/desktop/src-tauri/src/direct_chat.rs": "60001c1edbb8800bf6f5bd18bebaf035f8cd9e622695ee346fe752339c0a6bc4",
+    "apps/desktop/src-tauri/src/lib.rs": "7c2910193a51bb52cf544d490929eba7f389e58f2b0272dffc21f744ed91e0d2"
+  },
+  "test": "direct_chat::async_questions::tests"
+}

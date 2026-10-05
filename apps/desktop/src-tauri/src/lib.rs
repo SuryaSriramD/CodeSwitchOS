@@ -1366,6 +1366,8 @@ pub fn run() {
             chat_export::inspect_chat_export,
             chat_export::cancel_chat_export,
             direct_chat_archive::read_direct_chat_archive_page,
+            direct_chat::async_questions::read_direct_chat_async_question,
+            direct_chat::async_questions::read_direct_chat_async_question_page,
             direct_chat_archive::search_chat_evidence,
             direct_chat_archive::read_chat_evidence_event,
             direct_chat_archive::read_direct_chat_archive_raw,

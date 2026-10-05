@@ -1,0 +1,17 @@
+{
+  "specialistCommit": "4c30bafa6afdf18cde9bd1c98efd8446462e943c",
+  "focusedTests": {
+    "passed": 54,
+    "failed": 0
+  },
+  "typecheck": "passed",
+  "sourceSha256": {
+    "apps/desktop/src/direct-chat-owner.ts": "7e202a76d50d9260a420717e357ae29126ca584e3ca4ae80db68483bc3961678",
+    "apps/desktop/src/direct-chat-owner.test.ts": "a89f5493d6a98f4f7fd534076035de4f4cbca49ee76e84f4fe195143f83eb0b2"
+  },
+  "logSha256": {
+    "codeswitch-async-question-owner-sparse-focused.log": "bc5e0c8d2b5b1028b6e0b1b669c13e136585cc91508832d9c589f0e47fee4ac7",
+    "codeswitch-async-question-owner-sparse-typecheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "scope": "Reject sparse options/answer arrays before any exact read or draft mutation; no provider calls."
+}

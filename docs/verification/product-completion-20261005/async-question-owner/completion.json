@@ -1,0 +1,58 @@
+{
+  "specialistCommit": "2a50a469cd27c2ba2ed298f1931e2458cad7f14a",
+  "integrationCommit": "c580aab",
+  "sourceSha256": {
+    "apps/desktop/src/direct-chat-owner.ts": "e85eef7189bd177e603c1b56ed0a61adc282e25a5977cfb5387e6267a19ab6b1",
+    "apps/desktop/src/direct-chat-owner.test.ts": "d501070585c59a2ddaae47bc3d1e0af2ec50c1a1b7df703728c377485562b72f"
+  },
+  "finalChecks": [
+    {
+      "name": "Focused owner tests",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@codeswitchos/desktop",
+        "exec",
+        "vitest",
+        "run",
+        "src/direct-chat-owner.test.ts",
+        "--maxWorkers=1"
+      ],
+      "passed": 53,
+      "failed": 0,
+      "log": "codeswitch-async-question-owner-focused-attempt3.log"
+    },
+    {
+      "name": "TypeScript",
+      "status": "passed",
+      "log": "codeswitch-async-question-owner-typecheck-attempt2.log"
+    }
+  ],
+  "earlierAttempts": [
+    {
+      "name": "Unexpected full frontend selection",
+      "passed": 2208,
+      "skipped": 1,
+      "filesPassed": 169,
+      "log": "codeswitch-async-question-owner-tests-attempt1.log",
+      "limitation": "Before lifecycleGeneration-zero and final input-validation test corrections; not final-source full-suite evidence."
+    },
+    {
+      "name": "Focused intermediate source",
+      "passed": 52,
+      "log": "codeswitch-async-question-owner-focused-attempt2.log"
+    }
+  ],
+  "logSha256": {
+    "codeswitch-async-question-owner-tests-attempt1.log": "c6b54eca85427ed11d7f12c93d912b34c79fea32488d76306128ba716a242bde",
+    "codeswitch-async-question-owner-focused-attempt2.log": "4ba847d094365026208d6015470ba02c2cfb0ed55e9ce60663464602d47fd921",
+    "codeswitch-async-question-owner-focused-attempt3.log": "4aee6942db882fd75f44830d85bdd6cb4fbc1d65c79ad56845527c3aad99cbf4",
+    "codeswitch-async-question-owner-typecheck-attempt1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "codeswitch-async-question-owner-typecheck-attempt2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "limitations": [
+    "Synthetic frontend evidence. No installed controls qualified.",
+    "Explicit draft staging only; existing Send is required for inference.",
+    "Selected-view and external writer/unsaved-work invalidation are UI integration obligations."
+  ]
+}

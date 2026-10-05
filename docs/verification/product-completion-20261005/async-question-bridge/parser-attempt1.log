@@ -1,0 +1,18 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s
+Private runner staged: 2521379be2fa3c002db3ff189b425cdd4cedf114d7ab4bfe666aa836651e0f9f
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.45s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/ef3ea0b2cc3ff00501413923/debug/deps/codeswitch_desktop-b651dc4b99a475ea)
+
+running 8 tests
+test direct_chat::question_parse::tests::claimed_async_metadata_requires_original_matching_evidence ... ok
+test direct_chat::question_parse::tests::every_native_identity_is_nonempty_bounded_and_control_free ... ok
+test direct_chat::question_parse::tests::installed_original_async_question_preserves_exact_metadata ... ok
+test direct_chat::question_parse::tests::malformed_or_oversized_questions_are_not_partially_projected ... ok
+test direct_chat::question_parse::tests::ordinary_and_nested_messages_do_not_create_question_controls ... ok
+test direct_chat::question_parse::tests::question_limits_count_utf8_bytes_and_preserve_untruncated_strings ... ok
+test direct_chat::question_parse::tests::redacted_missing_or_unknown_version_evidence_is_unavailable ... ok
+test direct_chat::question_parse::tests::total_question_content_has_an_exact_bound_independent_of_count ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 553 filtered out; finished in 0.04s
+

@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS/apps/desktop
+
+
+ Test Files  1 passed (1)
+      Tests  54 passed (54)
+   Start at  23:03:20
+   Duration  609ms (transform 30ms, setup 115ms, import 24ms, tests 13ms, environment 350ms)
+

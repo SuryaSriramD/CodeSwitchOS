@@ -28,6 +28,8 @@ const MAX_CONTEXT: usize = 128 * 1024;
 const MAX_EVENTS: usize = 256;
 const MAX_EVENT_TEXT: usize = 8192;
 
+#[path = "direct_chat_async_questions.rs"]
+pub(crate) mod async_questions;
 #[path = "direct_chat_auth.rs"]
 pub(crate) mod auth;
 #[path = "direct_chat_evidence.rs"]
@@ -38,6 +40,8 @@ mod migration;
 mod models;
 #[path = "direct_chat_provider.rs"]
 mod provider;
+#[path = "direct_chat_async_question_parse.rs"]
+mod question_parse;
 pub use auth::ClaudeLoginBroker;
 use codeswitch_orchestrator::project_activity::{
     ActivityKind, ActivityUpdate, ProjectRunHandle, ProjectRunInput, RunOutcome,

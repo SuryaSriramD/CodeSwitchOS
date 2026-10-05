@@ -1,0 +1,14 @@
+{
+  "nativeChecks": {
+    "passed": 131,
+    "failed": 0,
+    "ignored": 10
+  },
+  "clippy": "workspace all targets, strict warnings passed",
+  "format": "Initial module-order formatting failure retained; only module-order correction, second check passed.",
+  "limitations": [
+    "Focused native chat regression, not a full assembled workspace test run.",
+    "Ten live provider tests remain ignored; no installed proof from these fixtures.",
+    "Frontend UI wiring and exact new candidate build/acceptance still pending at this native checkpoint."
+  ]
+}

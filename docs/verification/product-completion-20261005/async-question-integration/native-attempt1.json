@@ -1,0 +1,63 @@
+[
+  {
+    "name": "direct-chat",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "direct_chat",
+      "--",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T17:27:27.083898+00:00",
+    "log": "direct-chat-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 219.956,
+    "finishedAt": "2026-10-05T17:31:07.041564+00:00",
+    "status": "passed",
+    "logSha256": "cf60c337402f16f440e3ac617f1f49f915f496b7f34b20231d5870b4e546dd3c"
+  },
+  {
+    "name": "clippy",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "startedAt": "2026-10-05T17:31:07.070542+00:00",
+    "log": "clippy-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 63.956,
+    "finishedAt": "2026-10-05T17:32:11.027301+00:00",
+    "status": "passed",
+    "logSha256": "f266306f7cf9e1d72ed44963e250423cd122b81fcb9f0ce801480e5a6e59549e"
+  },
+  {
+    "name": "format",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "startedAt": "2026-10-05T17:32:11.107840+00:00",
+    "log": "format-attempt1.log",
+    "exitCode": 1,
+    "elapsedSeconds": 24.794,
+    "finishedAt": "2026-10-05T17:32:35.902126+00:00",
+    "status": "failed",
+    "logSha256": "f8304a08568780c50ae15e4cace1233344b2f7122cfd4cf12d3e4b4dac2e3e26"
+  }
+]

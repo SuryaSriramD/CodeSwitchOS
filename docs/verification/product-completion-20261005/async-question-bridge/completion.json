@@ -1,0 +1,21 @@
+{
+  "commit": "547cae0da5551218e65fbec7f9b2ad519b922bcf",
+  "bridgeSourceMatchesTested": true,
+  "results": {
+    "bridge": {
+      "passed": 8,
+      "failed": 0
+    },
+    "parser": {
+      "passed": 8,
+      "failed": 0
+    }
+  },
+  "sha256": {
+    "parser-attempt1.log": "f16d09a2357726f73ac4360546482155be0d553057578e722f720ff64bb48461",
+    "parser-attempt1-exit.json": "982b9e9bfb10ffe83cad665807abcfd3fa97b37822db5ab7831157a499548a9e",
+    "bridge-attempt1-exit.json": "982b9e9bfb10ffe83cad665807abcfd3fa97b37822db5ab7831157a499548a9e",
+    "bridge-attempt1.log": "8064873676952117d9d127e6a8cd5a10159a45bc1d486fca335ea6d3ee90f589",
+    "source-attempt1.json": "e624e333e7825fb1e3d6eb79a49b265cc9d72d12d54391292dd3c7cd3985bea4"
+  }
+}
