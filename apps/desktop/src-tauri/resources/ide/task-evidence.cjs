@@ -3,7 +3,7 @@ const {randomUUID}=require('node:crypto');
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 exports.validRunId=value=>typeof value==='string'&&UUID.test(value)&&value!=='00000000-0000-0000-0000-000000000000';
 exports.createTaskEvidence=function(send,{setTimer=setTimeout,clearTimer=clearTimeout}={}){
-  let runId=null,sequence=0,queue=[],timer=null,attempts=0,exhausted=false;const seen=new Set();
+  let runId=null,sequence=0,queue=[],timer=null,attempts=0,exhausted=false,closed=false;const seen=new Set();
   const delays=[500,1000,2000,4000];
   const cancel=()=>{if(timer!==null)clearTimer(timer);timer=null;};
   const transmit=()=>{
@@ -21,9 +21,19 @@ exports.createTaskEvidence=function(send,{setTimer=setTimeout,clearTimer=clearTi
       queue.push(frame);if(queue.length===1){attempts=0;transmit();}
     },
     ack(frame){const first=queue[0];if(!first||frame.runId!==runId||frame.eventId!==first.eventId||frame.sequence!==first.sequence)return false;cancel();queue.shift();attempts=0;exhausted=false;if(queue.length)transmit();return true;},
+    // Only the native owner may explicitly recover this original run. Re-send
+    // one immutable metadata frame after automatic retries have exhausted; do
+    // not begin a run, reset its retry budget, advance the queue or create IDs.
+    retryOriginal(id){
+      if(!exports.validRunId(id)||id!==runId)throw Error('Task metadata recovery requires its original run identity');
+      if(closed)throw Error('Task metadata transport is closed');
+      const retransmitted=queue.length>0&&exhausted;
+      if(retransmitted)send(queue[0]);
+      return {runId,pending:queue.length,exhausted,retransmitted};
+    },
     pending(){return queue.length>0;},
     capacityAvailable(){return seen.size<128;},
     status(){return {runId,pending:queue.length,exhausted};},
-    close(){cancel();},
+    close(){closed=true;cancel();},
   };
 };
