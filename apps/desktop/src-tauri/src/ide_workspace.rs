@@ -38,6 +38,9 @@ mod files;
 mod terminal_evidence;
 pub use files::*;
 use terminal_evidence::{TerminalEvidence, TerminalEvidenceView};
+#[path = "ide_terminal_start.rs"]
+mod terminal_start;
+use terminal_start::{FailedStart, OriginalStart};
 #[path = "ide_watch.rs"]
 mod watch;
 pub use watch::*;
@@ -730,7 +733,7 @@ fn bound_worktrees(backend: &Backend, request: &Scope) -> Result<WorktreesView, 
     })
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TerminalStart {
     pub request_id: Uuid,
@@ -887,7 +890,7 @@ struct Terminal {
     output: Mutex<TerminalOutput>,
     input: Mutex<Box<dyn Write + Send>>,
     pty: Mutex<Box<dyn MasterPty + Send>>,
-    stop: AtomicBool,
+    stop: Arc<AtomicBool>,
     done: AtomicBool,
 }
 impl Terminal {
@@ -1025,6 +1028,8 @@ impl Terminal {
 #[derive(Default)]
 pub struct IdeWorkspaceBroker {
     sessions: Mutex<BTreeMap<Uuid, Arc<Terminal>>>,
+    starts: Mutex<BTreeMap<(Uuid, Uuid), Arc<OriginalStart>>>,
+    start_sequence: AtomicUsize,
     observed: Mutex<BTreeMap<(Uuid, Uuid), std::sync::Weak<Terminal>>>,
     closing: AtomicBool,
 }
@@ -1121,6 +1126,24 @@ impl IdeWorkspaceBroker {
         if request.project_id.is_nil() || request.request_id.is_nil() {
             return Err("Original terminal request identity is required".into());
         }
+        // This registry exists before Backend/Store waits. Never acquire a
+        // launch, output, metadata or child lock on the cancellation path.
+        let original = self
+            .starts
+            .lock()
+            .map_err(|_| "Terminal startup registry is unavailable")?
+            .get(&(request.project_id, request.request_id))
+            .cloned();
+        if let Some(original) = original {
+            original.request_stop();
+            return Ok(TerminalRequestStopResult {
+                project_id: request.project_id,
+                request_id: request.request_id,
+                found: true,
+                stop_requested: true,
+                execution_available: false,
+            });
+        }
         let terminal = self
             .observed
             .lock()
@@ -1186,24 +1209,72 @@ impl IdeWorkspaceBroker {
         terminal.flush_original_metadata()?;
         terminal.view(0).map(Some)
     }
+    #[cfg(test)]
     fn start(&self, backend: Backend, request: TerminalStart) -> Result<TerminalView, String> {
-        size(request.rows, request.cols)?;
-        if let Some(original) = self.recover_original(&backend, &request, None)? {
-            return Ok(original);
-        }
-        let mut command = CommandBuilder::new(shell());
-        command.arg("-l");
-        self.start_command(backend, request, command)
+        let (original, fresh) = self.register_start(&request, None)?;
+        self.start_registered(backend, request, original, fresh, None)
     }
+    fn start_registered(
+        &self,
+        backend: Backend,
+        request: TerminalStart,
+        original: Arc<OriginalStart>,
+        fresh: bool,
+        command: Option<CommandBuilder>,
+    ) -> Result<TerminalView, String> {
+        let result = (|| {
+            if !fresh {
+                if let Some(command) = &command {
+                    let argv = command_argv(command)?;
+                    let (program, args) =
+                        argv.split_first().ok_or("Terminal command is missing")?;
+                    if let Some(view) =
+                        self.recover_original(&backend, &request, Some((program, args)))?
+                    {
+                        return Ok(view);
+                    }
+                }
+                let inspected = self.recover_request(&backend, request)?;
+                return inspected.terminal.ok_or_else(|| {
+                    let detail = original.retained.try_lock().ok().and_then(|failed| failed.as_ref().map(|failed| failed.detail.clone()));
+                    format!("Original terminal request will not launch again; inspect its retained history. {}", detail.unwrap_or_default())
+                });
+            }
+            // Cancellation of a provisional lookup cannot change a historical
+            // request. History is classified before any fresh preparation.
+            if let Some(view) = self.recover_original(&backend, &request, None)? {
+                return Ok(view);
+            }
+            let command = command.unwrap_or_else(|| {
+                let mut command = CommandBuilder::new(shell());
+                command.arg("-l");
+                command
+            });
+            self.start_command_registered(backend, request, command, &original)
+        })();
+        if fresh {
+            original.finished.store(true, Ordering::SeqCst);
+        }
+        result
+    }
+    #[cfg(test)]
     fn start_command(
         &self,
         backend: Backend,
         request: TerminalStart,
-        mut command: CommandBuilder,
+        command: CommandBuilder,
     ) -> Result<TerminalView, String> {
-        if request.request_id.is_nil() {
-            return Err("Terminal request identity is required".into());
-        }
+        let argv = command_argv(&command)?;
+        let (original, fresh) = self.register_start(&request, Some(argv))?;
+        self.start_registered(backend, request, original, fresh, Some(command))
+    }
+    fn start_command_registered(
+        &self,
+        backend: Backend,
+        request: TerminalStart,
+        mut command: CommandBuilder,
+        original: &Arc<OriginalStart>,
+    ) -> Result<TerminalView, String> {
         let dimensions = size(request.rows, request.cols)?;
         let mut sessions = self
             .sessions
@@ -1212,21 +1283,13 @@ impl IdeWorkspaceBroker {
         if self.closing.load(Ordering::SeqCst) {
             return Err("CodeSwitchOS is closing".into());
         }
-        let argv: Vec<String> = command
-            .get_argv()
-            .iter()
-            .map(|value| {
-                value
-                    .to_str()
-                    .map(str::to_owned)
-                    .ok_or_else(|| "Terminal command must have exact UTF-8 arguments".to_string())
-            })
-            .collect::<Result<_, _>>()?;
+        let argv = command_argv(&command)?;
         let (program, args) = argv.split_first().ok_or("Terminal command is missing")?;
         if let Some(original) = self.recover_original(&backend, &request, Some((program, args)))? {
             return Ok(original);
         }
         let resolved = backend.resolve(&request.scope)?;
+        original.bind(&resolved.binding);
         let root = resolved.root;
         let descriptor = PrepareNativeProcess {
             request_id: request.request_id,
@@ -1256,15 +1319,55 @@ impl IdeWorkspaceBroker {
                 detail: detail.clone(),
             });
             let message = format!("{detail}. Inspect retained process {}.", evidence.run_id());
-            return Err(retained
+            let detail = retained
                 .err()
-                .map_or(message.clone(), |pending| format!("{message} {pending}")));
+                .map_or(message.clone(), |pending| format!("{message} {pending}"));
+            original.retain_failure(FailedStart {
+                backend,
+                evidence: Some(evidence),
+                writer: None,
+                child: None,
+                no_child_proven: true,
+                detail: detail.clone(),
+            });
+            return Err(detail);
+        }
+        if self.pending_start_in_copy(&request, &resolved.binding)? {
+            let mut evidence = TerminalEvidence::prepare(&backend, &descriptor)?;
+            let detail = "An original terminal request in this working copy still requires recovery; this request was not launched".to_string();
+            let _ = evidence.record(NativeProcessData::LaunchNotStarted {
+                detail: detail.clone(),
+            });
+            original.retain_failure(FailedStart {
+                backend,
+                evidence: Some(evidence),
+                writer: None,
+                child: None,
+                no_child_proven: true,
+                detail: detail.clone(),
+            });
+            return Err(detail);
         }
         sessions.retain(|_, s| s.active() || s.evidence_pending());
         if sessions.len() >= 8 {
             return Err("Stop an existing terminal before opening another".into());
         }
         let mut evidence = TerminalEvidence::prepare(&backend, &descriptor)?;
+        if original.cancelled() {
+            let detail = "Original terminal request was cancelled before spawn".to_string();
+            let _ = evidence.record(NativeProcessData::LaunchNotStarted {
+                detail: detail.clone(),
+            });
+            original.retain_failure(FailedStart {
+                backend,
+                evidence: Some(evidence),
+                writer: None,
+                child: None,
+                no_child_proven: true,
+                detail: detail.clone(),
+            });
+            return Err(detail);
+        }
         let writer = match backend
             .service
             .reserve_human_working_copy_writer(
@@ -1279,12 +1382,20 @@ impl IdeWorkspaceBroker {
                 let retained = evidence.record(NativeProcessData::LaunchNotStarted {
                     detail: error.clone(),
                 });
-                return Err(retained
+                let detail = retained
                     .err()
-                    .map_or(error.clone(), |pending| format!("{error}; {pending}")));
+                    .map_or(error.clone(), |pending| format!("{error}; {pending}"));
+                original.retain_failure(FailedStart {
+                    backend,
+                    evidence: Some(evidence),
+                    writer: None,
+                    child: None,
+                    no_child_proven: true,
+                    detail: detail.clone(),
+                });
+                return Err(detail);
             }
         };
-        let mut spawn_attempted = false;
         let setup = (|| {
             writer.verify().map_err(err)?;
             let pair = native_pty_system().openpty(dimensions).map_err(err)?;
@@ -1294,96 +1405,240 @@ impl IdeWorkspaceBroker {
             command.env("TERM_PROGRAM", "CodeSwitchOS");
             let reader = pair.master.try_clone_reader().map_err(err)?;
             let input = pair.master.take_writer().map_err(err)?;
+            let read_fd = pair.master.as_raw_fd();
+            if let Some(fd) = read_fd {
+                let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
+                if flags < 0
+                    || unsafe { libc::fcntl(fd, libc::F_SETFL, flags | libc::O_NONBLOCK) } < 0
+                {
+                    return Err("Terminal I/O could not be bounded before spawn".into());
+                }
+            }
+            let output_worker = prepare_output_worker()?;
+            let control_worker = prepare_control_worker(Arc::clone(original))?;
             evidence.record(NativeProcessData::LaunchIssued)?;
             writer.verify().map_err(err)?;
             let observation = TerminalObservation::started()?;
-            let started = Instant::now();
-            spawn_attempted = true;
-            let child = pair.slave.spawn_command(command).map_err(err)?;
-            drop(pair.slave);
-            Ok::<_, String>((pair.master, reader, input, child, observation, started))
+            Ok::<_, String>((
+                pair,
+                reader,
+                input,
+                read_fd,
+                output_worker,
+                control_worker,
+                observation,
+            ))
         })();
-        let (master, mut reader, input, mut child, observation, started) = match setup {
-            Ok(pair) => pair,
+        let (pair, reader, input, read_fd, output_worker, control_worker, observation) = match setup
+        {
+            Ok(setup) => setup,
             Err(error) => {
-                // If launchIssued itself could not be acknowledged, leave its
-                // original pending identity explicit; no spawn occurred.
-                if !evidence.pending() {
-                    let data = if spawn_attempted {
-                        NativeProcessData::SpawnFailed {
-                            detail: error.clone(),
+                // Capture the actual no-spawn observation once even when the
+                // preceding LaunchIssued append still needs exact redelivery.
+                let _ = evidence.record(NativeProcessData::LaunchNotStarted {
+                    detail: error.clone(),
+                });
+                let settled = backend.finish(&writer, true);
+                original.retain_failure(FailedStart {
+                    backend,
+                    evidence: Some(evidence),
+                    writer: settled.is_err().then_some(writer),
+                    child: None,
+                    no_child_proven: true,
+                    detail: error.clone(),
+                });
+                return Err(error);
+            }
+        };
+        let terminal = Arc::new(Terminal {
+            metadata_enqueued: AtomicUsize::new(0), metadata_retained: AtomicUsize::new(0),
+            metadata_failed: AtomicBool::new(false), pending_evidence: Mutex::new(None),
+            settlement_confirmed: AtomicBool::new(false), original_scope: request.scope.clone(),
+            original_rows: request.rows, original_cols: request.cols,
+            core_instance: backend.session.instance(), core_generation: backend.session.generation(),
+            project_id: request.scope.expected_project_id, request_id: request.request_id,
+            binding: resolved.binding, id: evidence.run_id(), root,
+            output: Mutex::new(TerminalOutput { chunks: VecDeque::new(), bytes: 0, sequence: 0,
+                phase: "running".into(), message: Some("Local shell in this working copy. Agent and Git writes wait until this session stops.".into()),
+                observation, evidence: Some(evidence.view()) }), input: Mutex::new(input),
+            pty: Mutex::new(pair.master), stop: Arc::clone(&original.stop), done: AtomicBool::new(false),
+        });
+        // This private owner is not an attachable Terminal until spawn returns.
+        original.retain_terminal(Arc::clone(&terminal));
+        let mut metadata =
+            match terminal_evidence::try_start_delivery(Arc::clone(&terminal), evidence) {
+                Ok(metadata) => metadata,
+                Err(error) => {
+                    // The failed metadata worker leaves the actual evidence owner in
+                    // pending_evidence; no child exists and no observations are invented.
+                    if let Ok(mut pending) = terminal.pending_evidence.lock() {
+                        if let Some(evidence) = pending.as_mut() {
+                            let _ = evidence.record(NativeProcessData::LaunchNotStarted {
+                                detail: error.clone(),
+                            });
+                            terminal.publish_evidence_view(evidence.view());
                         }
-                    } else {
-                        NativeProcessData::LaunchNotStarted {
-                            detail: error.clone(),
-                        }
-                    };
-                    let _ = evidence.record(data);
+                    }
+                    let settled = backend.finish(&writer, true);
+                    terminal.done.store(true, Ordering::SeqCst);
+                    original.retain_failure(FailedStart {
+                        backend,
+                        evidence: None,
+                        writer: settled.is_err().then_some(writer),
+                        child: None,
+                        no_child_proven: true,
+                        detail: error.clone(),
+                    });
+                    return Err(error);
                 }
-                backend.finish(&writer, true)?;
-                return Err(if evidence.pending() {
-                    format!(
-                        "{error}; process evidence {} needs inspection",
-                        evidence.run_id()
-                    )
-                } else {
-                    error
-                });
-            }
-        };
-        let Some(pid) = child.process_id().map(|pid| pid as i32) else {
-            let _ = child.kill();
-            let _ = evidence.record(NativeProcessData::ObservationUnknown {
-                detail: "Spawned PTY has no native process identity; cleanup is unverified".into(),
-            });
-            let _ = backend.finish(&writer, false);
-            return Err(
-                "Terminal process identity is unavailable; project ownership requires recovery"
-                    .into(),
-            );
-        };
-        let mut final_observation = observation.clone();
-        let terminal = Arc::new(Terminal {metadata_enqueued:AtomicUsize::new(0),metadata_retained:AtomicUsize::new(0),metadata_failed:AtomicBool::new(false),pending_evidence:Mutex::new(None),settlement_confirmed:AtomicBool::new(false),original_scope:request.scope.clone(),original_rows:request.rows,original_cols:request.cols,core_instance:backend.session.instance(),core_generation:backend.session.generation(),project_id:request.scope.expected_project_id,request_id:request.request_id,binding:resolved.binding,id:evidence.run_id(),root,output:Mutex::new(TerminalOutput {chunks:VecDeque::new(),bytes:0,sequence:0,phase:"running".into(),message:Some("Local shell in this working copy. Agent and Git writes wait until this session stops.".into()),observation,evidence:Some(evidence.view())}),input:Mutex::new(input),pty:Mutex::new(master),stop:AtomicBool::new(false),done:AtomicBool::new(false)});
-        // A polling fd prevents a detached child that kept the slave open from
-        // retaining our output reader forever after the owner has settled.
-        let read_fd = terminal
-            .pty
+            };
+        let started = Instant::now();
+        // The slot is acquired before the only cancellation-vs-spawn boundary.
+        // Child ownership goes into that slot immediately on return from spawn.
+        let mut launch = original
+            .launch
             .lock()
-            .map_err(|_| "Terminal handle is unavailable")?
-            .as_raw_fd();
-        if let Some(fd) = read_fd {
-            // PTY reads/writes must not pin a native worker when a process stops
-            // consuming input. Duplicated master handles share these flags.
-            let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
-            if flags < 0 || unsafe { libc::fcntl(fd, libc::F_SETFL, flags | libc::O_NONBLOCK) } < 0
-            {
-                let _ = child.kill();
-                let _ = evidence.record(NativeProcessData::ObservationUnknown {
-                    detail: "Spawned PTY I/O could not be bounded; cleanup is unverified".into(),
-                });
-                let _ = backend.finish(&writer, false);
-                return Err(
-                    "Terminal I/O could not be bounded; project ownership requires recovery".into(),
-                );
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut spawn_attempted = false;
+        let spawned = original.commit_spawn().and_then(|()| {
+            if self.closing.load(Ordering::SeqCst) {
+                return Err("CodeSwitchOS closed before the original terminal spawn".into());
             }
-        }
+            spawn_attempted = true;
+            pair.slave.spawn_command(command).map_err(err)
+        });
+        let child = match spawned {
+            Ok(child) => child,
+            Err(error) => {
+                let data = if spawn_attempted {
+                    NativeProcessData::SpawnFailed {
+                        detail: error.clone(),
+                    }
+                } else {
+                    NativeProcessData::LaunchNotStarted {
+                        detail: error.clone(),
+                    }
+                };
+                let _ = metadata.observe(data);
+                let _ = metadata.finish_before_launch();
+                let settled = backend.finish(&writer, true);
+                terminal.done.store(true, Ordering::SeqCst);
+                original.retain_failure(FailedStart {
+                    backend,
+                    evidence: None,
+                    writer: settled.is_err().then_some(writer),
+                    child: None,
+                    no_child_proven: true,
+                    detail: error.clone(),
+                });
+                return Err(error);
+            }
+        };
+        let pid = child.process_id().map(|pid| pid as i32);
+        *launch = Some(TerminalLaunch {
+            backend,
+            writer,
+            child,
+            terminal: Arc::clone(&terminal),
+            metadata,
+            started,
+            pid,
+        });
+        let started_at_ms = terminal
+            .output
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .observation
+            .started_at_ms;
+        let _ = launch
+            .as_mut()
+            .unwrap()
+            .metadata
+            .observe(NativeProcessData::SpawnObserved { started_at_ms });
+        drop(launch);
+        drop(pair.slave);
         {
             let mut observed = self
                 .observed
                 .lock()
-                .map_err(|_| "Terminal observations are unavailable")?;
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
             observed.retain(|_, terminal| terminal.strong_count() > 0);
             observed.insert(
                 (terminal.project_id, terminal.request_id),
                 Arc::downgrade(&terminal),
             );
         }
-        let mut metadata = terminal_evidence::start_delivery(Arc::clone(&terminal), evidence);
-        let _ = metadata.observe(NativeProcessData::SpawnObserved {
-            started_at_ms: final_observation.started_at_ms,
-        });
-        let output_owner = Arc::clone(&terminal);
-        std::thread::spawn(move || {
+        sessions.insert(terminal.id, Arc::clone(&terminal));
+        if output_worker
+            .send((Arc::clone(&terminal), reader, read_fd))
+            .is_err()
+        {
+            original.request_stop();
+        }
+        if !original.deliver_control(control_worker) {
+            original.request_stop();
+            if let Ok(mut output) = terminal.output.lock() {
+                output.phase = "unknown".into();
+                output.message = Some("Original terminal control handoff failed; native child ownership is retained for recovery".into());
+                if let Some(evidence) = output.evidence.as_mut() {
+                    evidence.persistence = "pending";
+                    evidence.detail = Some(
+                        "Original native control and final observation require recovery".into(),
+                    );
+                }
+            }
+            // Publish the frozen pending view before shutdown/recovery can admit
+            // the cleanup waiter; its final observation must advance that receipt.
+            original.publish_handoff_failure();
+            return Err("Original terminal control handoff failed; inspect and recover the original request".into());
+        }
+        terminal.view(0)
+    }
+    pub fn shutdown(&self) {
+        self.closing.store(true, Ordering::SeqCst);
+        let originals = self
+            .starts
+            .lock()
+            .map(|requests| requests.values().cloned().collect::<Vec<_>>())
+            .unwrap_or_default();
+        for original in &originals {
+            original.request_stop();
+            let _ = original.resume_retained_cleanup();
+        }
+        let all = self
+            .observed
+            .lock()
+            .map(|s| {
+                s.values()
+                    .filter_map(std::sync::Weak::upgrade)
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
+        for terminal in &all {
+            terminal.stop.store(true, Ordering::SeqCst);
+        }
+        let started = Instant::now();
+        while (all.iter().any(|s| s.active())
+            || originals.iter().any(|original| original.in_progress()))
+            && started.elapsed() < Duration::from_secs(6)
+        {
+            for original in &originals {
+                let _ = original.resume_retained_cleanup();
+            }
+            std::thread::sleep(Duration::from_millis(25));
+        }
+    }
+}
+type TerminalReader = Box<dyn Read + Send>;
+type TerminalOutputStart = (Arc<Terminal>, TerminalReader, Option<i32>);
+fn prepare_output_worker() -> Result<std::sync::mpsc::SyncSender<TerminalOutputStart>, String> {
+    let (sender, receiver) = std::sync::mpsc::sync_channel::<TerminalOutputStart>(1);
+    std::thread::Builder::new()
+        .name("terminal-output".into())
+        .spawn(move || {
+            let Ok((output_owner, mut reader, read_fd)) = receiver.recv() else {
+                return;
+            };
             let mut pending = Vec::new();
             let mut buffer = [0; 8192];
             loop {
@@ -1431,163 +1686,241 @@ impl IdeWorkspaceBroker {
                     output.append(String::from_utf8_lossy(&pending).into_owned());
                 }
             }
+        })
+        .map_err(err)?;
+    Ok(sender)
+}
+
+struct TerminalLaunch {
+    backend: Backend,
+    writer: DirectChatWriter,
+    child: Box<dyn portable_pty::Child + Send + Sync>,
+    terminal: Arc<Terminal>,
+    metadata: terminal_evidence::TerminalEvidenceSender,
+    started: Instant,
+    pid: Option<i32>,
+}
+fn prepare_control_worker(
+    original: Arc<OriginalStart>,
+) -> Result<std::sync::mpsc::SyncSender<()>, String> {
+    let (sender, receiver) = std::sync::mpsc::sync_channel(1);
+    std::thread::Builder::new()
+        .name("terminal-control".into())
+        .spawn(move || {
+            if receiver.recv().is_err() {
+                return;
+            }
+            run_original_terminal(original);
+        })
+        .map_err(err)?;
+    Ok(sender)
+}
+fn run_original_terminal(original: Arc<OriginalStart>) {
+    #[cfg(test)]
+    original.await_cleanup_take();
+    let launch = original
+        .launch
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .take();
+    let Some(TerminalLaunch {
+        backend,
+        writer,
+        mut child,
+        terminal: owner,
+        mut metadata,
+        started,
+        pid,
+    }) = launch
+    else {
+        return;
+    };
+    let mut final_observation = match owner.output.lock() {
+        Ok(output) => output.observation.clone(),
+        Err(_) => {
+            let _ = child.kill();
+            original.retain_failure(FailedStart {
+                backend,
+                evidence: None,
+                writer: Some(writer),
+                child: Some(child),
+                no_child_proven: false,
+                detail: "Terminal output lock failed; cleanup is unverified".into(),
+            });
+            return;
+        }
+    };
+    let Some(pid) = pid else {
+        let _ = child.kill();
+        let _ = metadata.observe(NativeProcessData::ObservationUnknown {
+            detail: "Spawned PTY has no native process identity; cleanup is unverified".into(),
         });
-        let owner = Arc::clone(&terminal);
-        std::thread::spawn(move || {
-            let mut stopping = None;
-            let mut uncertain = false;
-            loop {
-                if owner.stop.load(Ordering::SeqCst) && stopping.is_none() {
-                    stopping = Some(Instant::now());
-                    signal_session(pid, libc::SIGHUP);
-                    if let Ok(mut output) = owner.output.lock() {
-                        output.phase = "stopping".into();
-                    }
-                }
-                if stopping.is_some_and(|t| t.elapsed() > Duration::from_millis(400)) {
-                    signal_session(pid, libc::SIGKILL);
-                }
-                // Leave the child unreaped until session cleanup is complete:
-                // its PID must not be reused as a different process identity.
-                let mut info: libc::siginfo_t = unsafe { std::mem::zeroed() };
-                let observed = unsafe {
-                    libc::waitid(
-                        libc::P_PID,
-                        pid as u32,
-                        &mut info,
-                        libc::WEXITED | libc::WNOHANG | libc::WNOWAIT,
-                    )
-                };
-                if observed < 0 {
-                    uncertain = true;
-                    break;
-                }
-                if info.si_signo != 0 {
-                    // This leader observation survives later descendant cleanup uncertainty.
-                    // WNOWAIT keeps its identity reserved; it does not settle the session.
-                    final_observation.observed_leader_exit(&info, started);
-                    // Queue the actual leader observation before attempting
-                    // descendant cleanup. Metadata never settles writers.
-                    if let (Some(ended_at_ms), Some(duration_ms)) =
-                        (final_observation.ended_at_ms, final_observation.duration_ms)
-                    {
-                        let _ = metadata.observe(NativeProcessData::LeaderExited {
-                            started_at_ms: final_observation.started_at_ms,
-                            ended_at_ms,
-                            duration_ms,
-                            exit_code: final_observation.exit_code,
-                            signal: final_observation.signal.clone(),
-                        });
-                    } else {
-                        let _ = metadata.observe(NativeProcessData::ObservationUnknown {
-                            detail: "Leader exit was observed but its time metadata is unavailable"
-                                .into(),
-                        });
-                    }
-                    if let Ok(mut output) = owner.output.lock() {
-                        output.observation = final_observation.clone();
-                    }
-                    break;
-                }
-                if stopping.is_some_and(|t| t.elapsed() > Duration::from_secs(3)) {
-                    uncertain = true;
-                    break;
-                }
-                std::thread::sleep(Duration::from_millis(20));
-            }
-            // Interactive job control creates extra process groups in this
-            // shell session. Stop them as well before releasing project writes.
-            let ended = Instant::now();
-            loop {
-                match session_pids(pid).map(|pids| {
-                    pids.into_iter()
-                        .filter(|process| *process != pid)
-                        .collect::<Vec<_>>()
-                }) {
-                    Ok(pids) if pids.is_empty() => break,
-                    Ok(pids) => {
-                        for process in pids {
-                            unsafe {
-                                libc::kill(process, libc::SIGKILL);
-                            }
-                        }
-                    }
-                    Err(_) => {
-                        uncertain = true;
-                        break;
-                    }
-                }
-                if ended.elapsed() > Duration::from_secs(2) {
-                    uncertain = true;
-                    break;
-                }
-                std::thread::sleep(Duration::from_millis(25));
-            }
-            if uncertain {
-                unsafe {
-                    libc::kill(pid, libc::SIGKILL);
+        let _ = backend.finish(&writer, false);
+        if let Ok(mut output) = owner.output.lock() {
+            output.finish(final_observation, true);
+        }
+        owner.done.store(true, Ordering::SeqCst);
+        original.retain_failure(FailedStart {
+            backend,
+            evidence: None,
+            writer: Some(writer),
+            child: Some(child),
+            no_child_proven: false,
+            detail: "Original PTY has no native process identity; cleanup remains unverified"
+                .into(),
+        });
+        return;
+    };
+    let mut stopping = None;
+    let mut uncertain = false;
+    loop {
+        if owner.stop.load(Ordering::SeqCst) && stopping.is_none() {
+            stopping = Some(Instant::now());
+            signal_session(pid, libc::SIGHUP);
+            if let Ok(mut output) = owner.output.lock() {
+                if output.phase != "unknown" {
+                    output.phase = "stopping".into();
                 }
             }
-            // A successful waitid observation makes this wait nonblocking in
-            // normal operation. Uncertain cases retain the writer reservation.
-            let exit_status = if !uncertain {
-                match child.wait() {
-                    Ok(status) => Some(status),
-                    Err(_) => {
-                        uncertain = true;
-                        None
-                    }
-                }
+        }
+        if stopping.is_some_and(|t| t.elapsed() > Duration::from_millis(400)) {
+            signal_session(pid, libc::SIGKILL);
+        }
+        // Leave the child unreaped until session cleanup is complete:
+        // its PID must not be reused as a different process identity.
+        let mut info: libc::siginfo_t = unsafe { std::mem::zeroed() };
+        let observed = unsafe {
+            libc::waitid(
+                libc::P_PID,
+                pid as u32,
+                &mut info,
+                libc::WEXITED | libc::WNOHANG | libc::WNOWAIT,
+            )
+        };
+        if observed < 0 {
+            uncertain = true;
+            break;
+        }
+        if info.si_signo != 0 {
+            // This leader observation survives later descendant cleanup uncertainty.
+            // WNOWAIT keeps its identity reserved; it does not settle the session.
+            final_observation.observed_leader_exit(&info, started);
+            // Queue the actual leader observation before attempting
+            // descendant cleanup. Metadata never settles writers.
+            if let (Some(ended_at_ms), Some(duration_ms)) =
+                (final_observation.ended_at_ms, final_observation.duration_ms)
+            {
+                let _ = metadata.observe(NativeProcessData::LeaderExited {
+                    started_at_ms: final_observation.started_at_ms,
+                    ended_at_ms,
+                    duration_ms,
+                    exit_code: final_observation.exit_code,
+                    signal: final_observation.signal.clone(),
+                });
             } else {
-                None
-            };
-            let settled = backend.finish(&writer, !uncertain);
-            owner
-                .settlement_confirmed
-                .store(!uncertain && settled.is_ok(), Ordering::SeqCst);
-            if uncertain || settled.is_err() {
-                let _ = metadata.observe(NativeProcessData::ObservationUnknown { detail: "PTY session or writer cleanup remains unverified; the observed leader outcome does not settle descendants".into() });
+                let _ = metadata.observe(NativeProcessData::ObservationUnknown {
+                    detail: "Leader exit was observed but its time metadata is unavailable".into(),
+                });
             }
             if let Ok(mut output) = owner.output.lock() {
-                if let Some(status) = exit_status {
-                    final_observation.exited(&status);
-                }
-                output.finish(final_observation, uncertain || settled.is_err());
-                if owner.metadata_failed.load(Ordering::SeqCst)
-                    || owner.metadata_enqueued.load(Ordering::SeqCst)
-                        > owner.metadata_retained.load(Ordering::SeqCst)
-                {
-                    output.phase = "unknown".into();
-                    output.message = Some("Process observation persistence is pending. Retained metadata may be incomplete; inspect before retrying.".into());
+                output.observation = final_observation.clone();
+            }
+            break;
+        }
+        if stopping.is_some_and(|t| t.elapsed() > Duration::from_secs(3)) {
+            uncertain = true;
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    // Interactive job control creates extra process groups in this
+    // shell session. Stop them as well before releasing project writes.
+    let ended = Instant::now();
+    loop {
+        match session_pids(pid).map(|pids| {
+            pids.into_iter()
+                .filter(|process| *process != pid)
+                .collect::<Vec<_>>()
+        }) {
+            Ok(pids) if pids.is_empty() => break,
+            Ok(pids) => {
+                for process in pids {
+                    unsafe {
+                        libc::kill(process, libc::SIGKILL);
+                    }
                 }
             }
-            owner.done.store(true, Ordering::SeqCst);
-            drop(metadata);
-        });
-        let view = terminal.view(0)?;
-        sessions.insert(terminal.id, terminal);
-        Ok(view)
+            Err(_) => {
+                uncertain = true;
+                break;
+            }
+        }
+        if ended.elapsed() > Duration::from_secs(2) {
+            uncertain = true;
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(25));
     }
-    pub fn shutdown(&self) {
-        self.closing.store(true, Ordering::SeqCst);
-        let all = self
-            .observed
-            .lock()
-            .map(|s| {
-                s.values()
-                    .filter_map(std::sync::Weak::upgrade)
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
-        for terminal in &all {
-            terminal.stop.store(true, Ordering::SeqCst);
+    if uncertain {
+        unsafe {
+            libc::kill(pid, libc::SIGKILL);
         }
-        let started = Instant::now();
-        while all.iter().any(|s| s.active()) && started.elapsed() < Duration::from_secs(6) {
-            std::thread::sleep(Duration::from_millis(25));
+    }
+    // A successful waitid observation makes this wait nonblocking in
+    // normal operation. Uncertain cases retain the writer reservation.
+    let exit_status = if !uncertain {
+        match child.wait() {
+            Ok(status) => Some(status),
+            Err(_) => {
+                uncertain = true;
+                None
+            }
         }
+    } else {
+        None
+    };
+    let settled = backend.finish(&writer, !uncertain);
+    owner
+        .settlement_confirmed
+        .store(!uncertain && settled.is_ok(), Ordering::SeqCst);
+    if uncertain || settled.is_err() {
+        let _ = metadata.observe(NativeProcessData::ObservationUnknown { detail: "PTY session or writer cleanup remains unverified; the observed leader outcome does not settle descendants".into() });
+    }
+    if let Ok(mut output) = owner.output.lock() {
+        if let Some(status) = exit_status {
+            final_observation.exited(&status);
+        }
+        output.finish(final_observation, uncertain || settled.is_err());
+        if original.handoff_failed.load(Ordering::SeqCst)
+            || owner.metadata_failed.load(Ordering::SeqCst)
+            || owner.metadata_enqueued.load(Ordering::SeqCst)
+                > owner.metadata_retained.load(Ordering::SeqCst)
+        {
+            output.phase = "unknown".into();
+            output.message = Some("Process observation persistence is pending. Retained metadata may be incomplete; inspect before retrying.".into());
+        }
+    }
+    owner.done.store(true, Ordering::SeqCst);
+    drop(metadata);
+    if uncertain || settled.is_err() {
+        original.retain_failure(FailedStart { backend, evidence: None, writer: Some(writer),
+                    child: Some(child), no_child_proven: false,
+                    detail: "Original PTY cleanup is unverified; retained native handles are not replay authority".into() });
     }
 }
+fn command_argv(command: &CommandBuilder) -> Result<Vec<String>, String> {
+    command
+        .get_argv()
+        .iter()
+        .map(|value| {
+            value
+                .to_str()
+                .map(str::to_owned)
+                .ok_or_else(|| "Terminal command must have exact UTF-8 arguments".to_string())
+        })
+        .collect()
+}
+
 // PTY child starts a new Unix session. Session cleanup covers ordinary shell job
 // control; commands which deliberately daemonize/detach are external writers.
 fn session_pids(session: i32) -> Result<Vec<i32>, String> {
@@ -1719,11 +2052,37 @@ pub async fn ide_terminal_start(
     broker: State<'_, Arc<IdeWorkspaceBroker>>,
     request: TerminalStart,
 ) -> Result<TerminalView, String> {
+    let (original, fresh) = broker.register_start(&request, None)?;
+    let runtime = state.startup.runtime().inspect_err(|_| {
+        if fresh {
+            original.finished.store(true, Ordering::SeqCst);
+        }
+    })?;
+    let broker = Arc::clone(&broker);
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = Backend::open(&runtime).inspect_err(|_| {
+            if fresh {
+                original.finished.store(true, Ordering::SeqCst);
+            }
+        })?;
+        broker.start_registered(backend, request, original, fresh, None)
+    })
+    .await
+    .map_err(err)?
+}
+#[tauri::command]
+pub async fn ide_terminal_request_recover(
+    state: State<'_, DesktopState>,
+    broker: State<'_, Arc<IdeWorkspaceBroker>>,
+    request: TerminalStart,
+) -> Result<TerminalRequestInspectResult, String> {
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(&broker);
-    tauri::async_runtime::spawn_blocking(move || broker.start(Backend::open(&runtime)?, request))
-        .await
-        .map_err(err)?
+    tauri::async_runtime::spawn_blocking(move || {
+        broker.recover_request(&Backend::open(&runtime)?, request)
+    })
+    .await
+    .map_err(err)?
 }
 #[tauri::command]
 pub fn ide_terminal_read(
