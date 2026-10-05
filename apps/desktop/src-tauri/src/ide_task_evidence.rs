@@ -35,6 +35,18 @@ pub(super) struct TaskDelivery {
     receipt: NativeProcessReceipt,
     terminal_retained: bool,
     ack_pending: bool,
+    pending_ack: Option<TaskAck>,
+}
+#[derive(Clone, PartialEq, Eq)]
+struct TaskAck {
+    run_id: Uuid,
+    event_id: Uuid,
+    sequence: u64,
+}
+impl TaskAck {
+    fn wire(&self) -> serde_json::Value {
+        serde_json::json!({"control":"taskAckV1","runId":self.run_id,"eventId":self.event_id,"sequence":self.sequence})
+    }
 }
 impl TaskDelivery {
     fn view(&self, duplicate: bool) -> TaskStartView {
@@ -81,7 +93,11 @@ pub(super) fn renderer_payload_allowed(value: &serde_json::Value) -> bool {
 pub(super) fn pending(service: &Service, error: impl std::fmt::Display) {
     if let Ok(mut state) = service.task_delivery.lock() {
         if let Some(state) = state.as_mut() {
-            state.ack_pending = true;
+            // A retained terminal observation needs an exact undelivered ACK,
+            // not a late transport error, to make its metadata pending again.
+            if !state.terminal_retained || state.pending_ack.is_some() {
+                state.ack_pending = true;
+            }
         }
     }
     if let Ok(mut message) = service.error.lock() {
@@ -91,6 +107,42 @@ pub(super) fn pending(service: &Service, error: impl std::fmt::Display) {
         ));
     }
 }
+fn pending_frame(service: &Service, frame: &TaskFrame, error: impl std::fmt::Display) {
+    let Ok(mut state) = service.task_delivery.lock() else {
+        return;
+    };
+    let Some(state) = state
+        .as_mut()
+        .filter(|state| state.receipt.process_run_id == frame.run_id)
+    else {
+        return;
+    };
+    // Recovery may have ACKed this event while its earlier failed write was
+    // returning. A late failure cannot re-dirty that event or a newer frame.
+    let already_retained = frame
+        .sequence
+        .checked_add(2)
+        .is_some_and(|revision| state.receipt.revision >= revision);
+    let same_pending = state.pending_ack.as_ref().is_some_and(|ack| {
+        ack.run_id == frame.run_id
+            && ack.event_id == frame.event_id
+            && ack.sequence == frame.sequence
+    });
+    if already_retained && !same_pending {
+        return;
+    }
+    if state.terminal_retained && state.pending_ack.is_none() {
+        return;
+    }
+    state.ack_pending = true;
+    if let Ok(mut message) = service.error.lock() {
+        *message = Some(format!(
+            "Task metadata delivery was interrupted: {}",
+            codeswitch_storage::redact_text(&error.to_string())
+        ));
+    }
+}
+
 fn terminal(data: &NativeProcessData) -> bool {
     matches!(
         data,
@@ -189,6 +241,7 @@ pub(super) fn start_task(
         receipt: prepared.receipt,
         terminal_retained: false,
         ack_pending: true,
+        pending_ack: None,
     };
     *service
         .task_delivery
@@ -288,19 +341,31 @@ fn recover_original_task(
         && !service.stop.load(Ordering::SeqCst)
         && !service.done.load(Ordering::SeqCst)
     {
-        // One bounded metadata-only redrive. The host keeps original frame identities;
-        // neither this path nor its reply can begin a task or clear native delivery state.
-        let reply = service.request(serde_json::json!({"method":"_nativeTaskEvidenceRetry","taskRunId":history.intent.process_run_id}))?;
-        if reply["runId"].as_str() != Some(history.intent.process_run_id.to_string().as_str())
-            || reply["pending"].as_u64().is_none_or(|count| {
-                count > codeswitch_orchestrator::native_process_evidence::MAX_OBSERVATIONS as u64
-            })
-            || !reply["exhausted"].is_boolean()
-            || !reply["retransmitted"].is_boolean()
-        {
-            return Err(
-                "Original task metadata retry response is invalid; inspect retained history".into(),
-            );
+        // A duplicate terminal frame can arrive after its first ACK already
+        // emptied the host queue. Retry the exact retained ACK locally first.
+        // A host pending=0 status alone never settles native delivery state.
+        retry_pending_ack(service, request.request_id, history.intent.process_run_id)?;
+        let needs_redrive = service
+            .task_delivery
+            .lock()
+            .map_err(|_| "Task metadata unavailable")?
+            .as_ref()
+            .is_some_and(|current| current.request_id == request.request_id && current.ack_pending);
+        if needs_redrive {
+            let reply = service.request(serde_json::json!({"method":"_nativeTaskEvidenceRetry","taskRunId":history.intent.process_run_id}))?;
+            if reply["runId"].as_str() != Some(history.intent.process_run_id.to_string().as_str())
+                || reply["pending"].as_u64().is_none_or(|count| {
+                    count
+                        > codeswitch_orchestrator::native_process_evidence::MAX_OBSERVATIONS as u64
+                })
+                || !reply["exhausted"].is_boolean()
+                || !reply["retransmitted"].is_boolean()
+            {
+                return Err(
+                    "Original task metadata retry response is invalid; inspect retained history"
+                        .into(),
+                );
+            }
         }
     }
     let current = service
@@ -323,8 +388,8 @@ pub(super) fn consume(
     receiver: mpsc::Receiver<TaskFrame>,
 ) {
     while let Ok(frame) = receiver.recv() {
-        if let Err(error) = retain_and_ack(&service, &coordinator, &session, frame) {
-            pending(&service, error);
+        if let Err(error) = retain_and_ack(&service, &coordinator, &session, frame.clone()) {
+            pending_frame(&service, &frame, error);
         }
     }
     // A closed private control stream cannot later deliver authoritative task
@@ -391,23 +456,53 @@ fn retain_and_ack(
             state.terminal_retained = terminal(&frame.data);
         }
         state.ack_pending = true;
+        state.pending_ack = Some(TaskAck {
+            run_id: frame.run_id,
+            event_id: frame.event_id,
+            sequence: frame.sequence,
+        });
     }
     // This bounded write never waits for an ACK or response, and holds no Store,
     // task-state, or request-reply lock. A lost ACK yields an exact host retry.
-    write_ack(
+    deliver_ack(
         service,
-        &serde_json::json!({"control":"taskAckV1","runId":frame.run_id,"eventId":frame.event_id,"sequence":frame.sequence}),
-    )?;
+        &TaskAck {
+            run_id: frame.run_id,
+            event_id: frame.event_id,
+            sequence: frame.sequence,
+        },
+    )
+}
+fn retry_pending_ack(service: &Service, request_id: Uuid, run_id: Uuid) -> Result<(), String> {
+    let ack = service
+        .task_delivery
+        .lock()
+        .map_err(|_| "Task metadata unavailable")?
+        .as_ref()
+        .filter(|current| {
+            current.request_id == request_id && current.receipt.process_run_id == run_id
+        })
+        .ok_or("Original task metadata owner changed; inspect retained history")?
+        .pending_ack
+        .clone();
+    if let Some(ack) = ack {
+        deliver_ack(service, &ack)?;
+    }
+    Ok(())
+}
+fn deliver_ack(service: &Service, ack: &TaskAck) -> Result<(), String> {
+    write_ack(service, &ack.wire())?;
     if let Ok(mut state) = service.task_delivery.lock() {
-        if let Some(state) = state
-            .as_mut()
-            .filter(|s| s.receipt.process_run_id == frame.run_id)
-        {
+        if let Some(state) = state.as_mut().filter(|state| {
+            state.receipt.process_run_id == ack.run_id && state.pending_ack.as_ref() == Some(ack)
+        }) {
+            state.pending_ack = None;
             state.ack_pending = false;
         }
     }
     Ok(())
 }
+
 fn write_ack(service: &Service, value: &serde_json::Value) -> Result<(), String> {
     let mut bytes = serde_json::to_vec(value).map_err(err)?;
     bytes.push(b'\n');
@@ -439,4 +534,160 @@ fn write_ack(service: &Service, value: &serde_json::Value) -> Result<(), String>
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ide_workspace::tests::Fixture;
+
+    #[test]
+    fn duplicate_terminal_ack_failure_recovers_original_ack_with_empty_host_queue() {
+        let fixture = Fixture::new();
+        std::fs::create_dir(fixture.root.join(".vscode")).unwrap();
+        std::fs::write(fixture.root.join(".vscode/tasks.json"), serde_json::to_vec(&serde_json::json!({"tasks":[{
+            "type":"process", "label":"ack-proof", "command":"/bin/sh", "args":["-c", "printf x >> ack-task-count; exit 7"]
+        }]})).unwrap()).unwrap();
+        let broker = IdeServiceBroker::default();
+        let view = broker
+            .start(
+                fixture.backend(),
+                ServiceStart {
+                    scope: fixture.scope.clone(),
+                    mode: "tools".into(),
+                },
+                super::super::tests::resources(),
+            )
+            .unwrap();
+        let service = broker.service(view.session_id, &view.binding).unwrap();
+        let language = broker
+            .start(
+                fixture.backend(),
+                ServiceStart {
+                    scope: fixture.scope.clone(),
+                    mode: "language".into(),
+                },
+                super::super::tests::resources(),
+            )
+            .unwrap();
+        let definitions = broker
+            .service(language.session_id, &language.binding)
+            .unwrap()
+            .request(serde_json::json!({"method":"tasks"}))
+            .unwrap();
+        let version = definitions[0]["version"].as_str().unwrap().to_owned();
+        let request_id = Uuid::new_v4();
+        let request = || TaskStartRequest {
+            request_id,
+            session_id: view.session_id,
+            binding: view.binding.clone(),
+            expected_project_id: fixture.scope.expected_project_id,
+            expected_project_revision: fixture.scope.expected_project_revision,
+            task_id: "task:ack-proof".into(),
+            version: version.clone(),
+        };
+        let started = start_task(&service, &fixture.backend, request()).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(7);
+        let history = loop {
+            let history = fixture
+                .backend
+                .service
+                .native_process_history(
+                    &fixture.backend.session,
+                    fixture.scope.expected_project_id,
+                    started.task_run_id,
+                )
+                .unwrap();
+            let retained = service
+                .task_delivery
+                .lock()
+                .unwrap()
+                .as_ref()
+                .is_some_and(|current| current.terminal_retained && !current.ack_pending);
+            if history.phase == "leaderExited" && retained {
+                break history;
+            }
+            assert!(Instant::now() < deadline, "Task evidence did not settle");
+            std::thread::sleep(Duration::from_millis(25));
+        };
+        let empty = service.request(serde_json::json!({"method":"_nativeTaskEvidenceRetry", "taskRunId":started.task_run_id})).unwrap();
+        assert_eq!(empty["pending"], 0);
+        let original = history.observations.last().unwrap();
+        let duplicate = TaskFrame {
+            control: "taskObservationV1".into(),
+            run_id: started.task_run_id,
+            event_id: original.event_id,
+            sequence: original.sequence - 1,
+            observed_at_ms: original.observed_at_ms,
+            data: original.data.clone(),
+        };
+        // The exact terminal frame was already ACKed. Simulate a queued duplicate
+        // whose redundant ACK is temporarily blocked by the private control pipe.
+        let input = service.input.lock().unwrap();
+        let (failed_send, failed_receive) = mpsc::channel();
+        let (publish_send, publish_receive) = mpsc::channel();
+        let failing_service = Arc::clone(&service);
+        let coordinator = Arc::clone(&fixture.backend.service);
+        let session = Arc::clone(&fixture.backend.session);
+        let worker = std::thread::spawn(move || {
+            let failure =
+                retain_and_ack(&failing_service, &coordinator, &session, duplicate.clone())
+                    .unwrap_err();
+            failed_send.send(()).unwrap();
+            publish_receive.recv().unwrap();
+            pending_frame(&failing_service, &duplicate, failure);
+        });
+        failed_receive.recv_timeout(Duration::from_secs(2)).unwrap();
+        drop(input);
+        let pending = service
+            .task_delivery
+            .lock()
+            .unwrap()
+            .as_ref()
+            .unwrap()
+            .clone();
+        assert!(pending.ack_pending && pending.terminal_retained);
+        assert_eq!(
+            pending.pending_ack.as_ref().unwrap().event_id,
+            original.event_id
+        );
+        let empty = service.request(serde_json::json!({"method":"_nativeTaskEvidenceRetry", "taskRunId":started.task_run_id})).unwrap();
+        assert_eq!(empty["pending"], 0);
+        let recovered = start_task(&service, &fixture.backend, request()).unwrap();
+        assert!(recovered.duplicate);
+        assert_eq!(recovered.persistence, "retained");
+        assert_eq!(recovered.task_run_id, started.task_run_id);
+        // Release the old failure only after exact recovery succeeded. It must
+        // not restore pending=true after the immutable ACK owner was cleared.
+        publish_send.send(()).unwrap();
+        worker.join().unwrap();
+        let current = service
+            .task_delivery
+            .lock()
+            .unwrap()
+            .as_ref()
+            .unwrap()
+            .clone();
+        assert!(!current.ack_pending && current.pending_ack.is_none());
+        let after = fixture
+            .backend
+            .service
+            .native_process_history(
+                &fixture.backend.session,
+                fixture.scope.expected_project_id,
+                started.task_run_id,
+            )
+            .unwrap();
+        assert_eq!(after.receipt.revision, history.receipt.revision);
+        assert_eq!(after.observations.len(), history.observations.len());
+        assert_eq!(
+            after.observations.last().unwrap().event_id,
+            original.event_id
+        );
+        assert_eq!(
+            std::fs::read_to_string(fixture.root.join("ack-task-count")).unwrap(),
+            "x"
+        );
+        broker.shutdown();
+    }
 }
