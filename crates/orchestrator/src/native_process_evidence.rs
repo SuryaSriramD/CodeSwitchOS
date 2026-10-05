@@ -460,27 +460,41 @@ impl CoordinatorService {
         working_copy::check_session(self, session)?;
         crate::project_lifecycle::active_project_fence(&self.store, project)?;
         let head = load_run(&self.store, project, run)?;
-        let live_core_matches = head.intent.core_instance == session.instance()
-            && head.intent.core_generation == session.generation();
-        let observed_phase = phase(head.observations.last().map(|o| &o.data));
-        let observation_pending = matches!(
-            observed_phase,
-            "prepared" | "launchIssued" | "spawnObserved"
-        );
-        Ok(NativeProcessHistory {
-            intent: head.intent,
-            receipt: head.receipt,
-            observations: head.observations,
-            live_core_matches,
-            observation_pending,
-            phase: if observation_pending && !live_core_matches {
-                "unknown"
-            } else {
-                observed_phase
-            }
-            .into(),
-            execution_available: false,
-        })
+        Ok(history_from_head(session, head))
+    }
+    /// Observe an original request without reconstructing current launch input.
+    /// The bool identifies the original live core/lifecycle only; it is not a grant.
+    pub fn inspect_native_process_request(
+        &self,
+        session: &CoreSession,
+        project: Uuid,
+        request: Uuid,
+    ) -> Result<Option<(NativeProcessHistory, bool)>> {
+        if project.is_nil() || request.is_nil() {
+            return Err(invalid("Original process request identity is required."));
+        }
+        let _gate = self.store.dispatch_guard().map_err(persist)?;
+        working_copy::check_session(self, session)?;
+        let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;
+        let Some(original) = existing(&self.store, project, request)? else {
+            return Ok(None);
+        };
+        let intent = original
+            .intent
+            .ok_or_else(|| invalid("This request does not identify an original process intent."))?;
+        if intent.descriptor.request_id != request || original.receipt.command_id != request {
+            return Err(invalid(
+                "Original process request identity is inconsistent.",
+            ));
+        }
+        let head = load_run(&self.store, project, original.receipt.process_run_id)?;
+        if head.intent.descriptor.request_id != request {
+            return Err(invalid("Original process run identity is inconsistent."));
+        }
+        let live_owner_matches = head.intent.core_instance == session.instance()
+            && head.intent.core_generation == session.generation()
+            && head.intent.project_lifecycle_generation == lifecycle.generation;
+        Ok(Some((history_from_head(session, head), live_owner_matches)))
     }
     pub fn native_process_evidence_page(
         &self,
@@ -525,6 +539,29 @@ impl CoordinatorService {
             has_more: page.has_more,
             execution_available: false,
         })
+    }
+}
+fn history_from_head(session: &CoreSession, head: RunHead) -> NativeProcessHistory {
+    let live_core_matches = head.intent.core_instance == session.instance()
+        && head.intent.core_generation == session.generation();
+    let observed_phase = phase(head.observations.last().map(|o| &o.data));
+    let observation_pending = matches!(
+        observed_phase,
+        "prepared" | "launchIssued" | "spawnObserved"
+    );
+    NativeProcessHistory {
+        intent: head.intent,
+        receipt: head.receipt,
+        observations: head.observations,
+        live_core_matches,
+        observation_pending,
+        phase: if observation_pending && !live_core_matches {
+            "unknown"
+        } else {
+            observed_phase
+        }
+        .into(),
+        execution_available: false,
     }
 }
 fn commit(

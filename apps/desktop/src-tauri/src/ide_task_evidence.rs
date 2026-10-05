@@ -114,39 +114,38 @@ pub(super) fn start_task(
     {
         return Err("Task requires its original native tools service".into());
     }
+    if let Some(original) = recover_original_task(service, backend, &request)? {
+        return Ok(original);
+    }
     let _start = service
         .task_start_gate
         .lock()
         .map_err(|_| "Task launch is unavailable")?;
+    // Another original request may have been retained while this caller waited.
+    if let Some(original) = recover_original_task(service, backend, &request)? {
+        return Ok(original);
+    }
+    {
+        let current = service
+            .task_delivery
+            .lock()
+            .map_err(|_| "Task metadata unavailable")?;
+        if current
+            .as_ref()
+            .is_some_and(|current| current.ack_pending || !current.terminal_retained)
+        {
+            return Err(
+                "A task is active or has pending evidence. Inspect it before another launch."
+                    .into(),
+            );
+        }
+    }
     let scope = Scope {
         expected_project_id: request.expected_project_id,
         expected_project_revision: request.expected_project_revision,
         working_copy: Some(request.binding.clone()),
     };
     let root = backend.resolve(&scope)?.root;
-    {
-        let current = service
-            .task_delivery
-            .lock()
-            .map_err(|_| "Task metadata unavailable")?;
-        if let Some(current) = current.as_ref() {
-            if current.request_id == request.request_id {
-                if current.task_id != request.task_id
-                    || current.version != request.version
-                    || current.project_revision != request.expected_project_revision
-                {
-                    return Err("Task request already names different input".into());
-                }
-                return Ok(current.view(true));
-            }
-            if current.ack_pending || !current.terminal_retained {
-                return Err(
-                    "A task is active or has pending evidence. Inspect it before another launch."
-                        .into(),
-                );
-            }
-        }
-    }
     let definition:TaskDefinition=serde_json::from_value(service.request(serde_json::json!({"method":"_nativeTaskPrepare","taskId":request.task_id,"version":request.version}))?).map_err(err)?;
     if definition.id != request.task_id
         || definition.version != request.version
@@ -225,6 +224,96 @@ pub(super) fn start_task(
         .as_ref()
         .map(|s| s.view(false))
         .ok_or_else(|| "Task metadata unavailable".into())
+}
+
+fn recover_original_task(
+    service: &Service,
+    backend: &Backend,
+    request: &TaskStartRequest,
+) -> Result<Option<TaskStartView>, String> {
+    let retained = backend
+        .service
+        .inspect_native_process_request(
+            &backend.session,
+            request.expected_project_id,
+            request.request_id,
+        )
+        .map_err(err)?;
+    let Some((history, live_owner_matches)) = retained else {
+        if service
+            .task_delivery
+            .lock()
+            .map_err(|_| "Task metadata unavailable")?
+            .as_ref()
+            .is_some_and(|current| current.request_id == request.request_id)
+        {
+            return Err(
+                "Original task metadata is unavailable; this request cannot launch again".into(),
+            );
+        }
+        return Ok(None);
+    };
+    let descriptor = &history.intent.descriptor;
+    if !live_owner_matches
+        || descriptor.kind != NativeProcessKind::NamedTask
+        || descriptor.binding != request.binding
+        || descriptor.original_project_revision != request.expected_project_revision
+        || descriptor.native_service_session_id != Some(request.session_id)
+        || descriptor.definition.as_ref().is_none_or(|definition| {
+            definition.task_id != request.task_id || definition.version != request.version
+        })
+    {
+        return Err("Task request does not match its retained original owner and input; inspect history without replay".into());
+    }
+    let original = service
+        .task_delivery
+        .lock()
+        .map_err(|_| "Task metadata unavailable")?
+        .as_ref()
+        .filter(|current| {
+            current.request_id == request.request_id
+                && current.receipt.process_run_id == history.intent.process_run_id
+                && current.task_id == request.task_id
+                && current.version == request.version
+                && current.project_revision == request.expected_project_revision
+        })
+        .cloned()
+        .ok_or_else(|| {
+            format!(
+                "Task request already names retained process {} and cannot execute again.",
+                history.intent.process_run_id
+            )
+        })?;
+    if original.ack_pending
+        && !service.stop.load(Ordering::SeqCst)
+        && !service.done.load(Ordering::SeqCst)
+    {
+        // One bounded metadata-only redrive. The host keeps original frame identities;
+        // neither this path nor its reply can begin a task or clear native delivery state.
+        let reply = service.request(serde_json::json!({"method":"_nativeTaskEvidenceRetry","taskRunId":history.intent.process_run_id}))?;
+        if reply["runId"].as_str() != Some(history.intent.process_run_id.to_string().as_str())
+            || reply["pending"].as_u64().is_none_or(|count| {
+                count > codeswitch_orchestrator::native_process_evidence::MAX_OBSERVATIONS as u64
+            })
+            || !reply["exhausted"].is_boolean()
+            || !reply["retransmitted"].is_boolean()
+        {
+            return Err(
+                "Original task metadata retry response is invalid; inspect retained history".into(),
+            );
+        }
+    }
+    let current = service
+        .task_delivery
+        .lock()
+        .map_err(|_| "Task metadata unavailable")?;
+    Ok(Some(
+        current
+            .as_ref()
+            .filter(|current| current.request_id == request.request_id)
+            .unwrap_or(&original)
+            .view(true),
+    ))
 }
 
 pub(super) fn consume(

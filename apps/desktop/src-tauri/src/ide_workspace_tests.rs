@@ -252,11 +252,12 @@ fn pty_retains_output_reuses_session_scopes_input_and_releases_writer_on_stop() 
         "-c",
         "printf 'fixture-ready\\n'; read value; printf 'received:%s\\n' \"$value\"; sleep 30",
     ]);
+    let original_request = Uuid::new_v4();
     let first = broker
         .start_command(
             f.backend(),
             TerminalStart {
-                request_id: Uuid::new_v4(),
+                request_id: original_request,
                 scope: f.scope.clone(),
                 rows: 24,
                 cols: 80,
@@ -274,10 +275,10 @@ fn pty_retains_output_reuses_session_scopes_input_and_releases_writer_on_stop() 
         .start(
             f.backend(),
             TerminalStart {
-                request_id: Uuid::new_v4(),
+                request_id: original_request,
                 scope: f.scope.clone(),
-                rows: 30,
-                cols: 100,
+                rows: 24,
+                cols: 80,
             },
         )
         .unwrap();
@@ -324,11 +325,23 @@ fn pty_retains_output_reuses_session_scopes_input_and_releases_writer_on_stop() 
     }
     terminal.stop.store(true, Ordering::SeqCst);
     let deadline = Instant::now() + Duration::from_secs(7);
-    while terminal.active() {
+    while terminal.active() || terminal.evidence_pending() {
         assert!(Instant::now() < deadline);
         std::thread::sleep(Duration::from_millis(25));
     }
-    let stopped = terminal.view(0).unwrap();
+    // Metadata completion is independent of process control. Recover the exact
+    // original request if its final evidence arrived after the native waiter.
+    let stopped = broker
+        .start(
+            f.backend(),
+            TerminalStart {
+                request_id: original_request,
+                scope: f.scope.clone(),
+                rows: 24,
+                cols: 80,
+            },
+        )
+        .unwrap();
     assert_eq!(stopped.phase, "exited");
     assert!(stopped.observation.ended_at_ms.is_some());
     assert!(stopped.observation.duration_ms.is_some());
@@ -675,11 +688,12 @@ fn pty_observes_nonzero_shell_exit_and_monotonic_duration_without_parsing_output
     let broker = IdeWorkspaceBroker::default();
     let mut command = CommandBuilder::new("/bin/sh");
     command.args(["-c", "printf 'all tests passed\\n'; sleep 0.1; exit 7"]);
+    let original_request = Uuid::new_v4();
     let first = broker
         .start_command(
             f.backend(),
             TerminalStart {
-                request_id: Uuid::new_v4(),
+                request_id: original_request,
                 scope: f.scope.clone(),
                 rows: 24,
                 cols: 80,
@@ -694,11 +708,21 @@ fn pty_observes_nonzero_shell_exit_and_monotonic_duration_without_parsing_output
     };
     let terminal = broker.session(&request).unwrap();
     let deadline = Instant::now() + Duration::from_secs(7);
-    while terminal.active() {
+    while terminal.active() || terminal.evidence_pending() {
         assert!(Instant::now() < deadline);
         std::thread::sleep(Duration::from_millis(25));
     }
-    let view = terminal.view(0).unwrap();
+    let view = broker
+        .start(
+            f.backend(),
+            TerminalStart {
+                request_id: original_request,
+                scope: f.scope.clone(),
+                rows: 24,
+                cols: 80,
+            },
+        )
+        .unwrap();
     assert_eq!(view.phase, "exited");
     assert_eq!(view.observation.exit_code, Some(7));
     assert!(view.observation.signal.is_none());
@@ -1026,5 +1050,187 @@ fn pty_missing_request_identity_is_rejected_before_launch() {
         )
         .unwrap()
         .batches
+        .is_empty());
+}
+
+#[test]
+fn original_terminal_inspection_bypasses_start_mutex_and_selection_without_replay() {
+    let f = Fixture::new();
+    let broker = Arc::new(IdeWorkspaceBroker::default());
+    let request_id = Uuid::new_v4();
+    let mut command = CommandBuilder::new("/bin/sh");
+    command.args([
+        "-c",
+        "printf x >> original-launch-count; IFS= read -r value",
+    ]);
+    let original = || TerminalStart {
+        request_id,
+        scope: f.scope.clone(),
+        rows: 24,
+        cols: 80,
+    };
+    let started = broker
+        .start_command(f.backend(), original(), command)
+        .unwrap();
+    let other = f.root.parent().unwrap().join("selected-other");
+    std::fs::create_dir(&other).unwrap();
+    f.backend
+        .service
+        .execute(Command {
+            command_id: Uuid::new_v4().to_string(),
+            expected_revision: f.scope.expected_project_revision,
+            actor: Actor::User,
+            operation: Operation::CreateProject {
+                name: "Other selection".into(),
+                root_path: other.to_str().unwrap().into(),
+            },
+        })
+        .unwrap();
+    assert!(f.backend.resolve(&f.scope).is_err());
+    let gate = broker.sessions.lock().unwrap();
+    let (send, receive) = std::sync::mpsc::channel();
+    let observing = Arc::clone(&broker);
+    let backend = f.backend();
+    let project_id = f.scope.expected_project_id;
+    let join = std::thread::spawn(move || {
+        let result = observing.inspect_request(
+            &backend,
+            TerminalRequestInspectInput {
+                project_id,
+                request_id,
+            },
+        );
+        send.send(result).unwrap();
+    });
+    let observed = receive
+        .recv_timeout(Duration::from_secs(2))
+        .expect("Read-only inspection waited for the launch mutex")
+        .unwrap();
+    let terminal = broker
+        .session(&TerminalRequest {
+            project_id,
+            session_id: started.session_id,
+            after_sequence: 0,
+        })
+        .unwrap();
+    assert_eq!(observed.terminal.unwrap().session_id, started.session_id);
+    assert_eq!(
+        observed.history.unwrap().intent.descriptor.request_id,
+        request_id
+    );
+    assert!(!observed.execution_available);
+    drop(gate);
+    join.join().unwrap();
+    assert_eq!(
+        broker.start(f.backend(), original()).unwrap().session_id,
+        started.session_id
+    );
+    let mut changed = original();
+    changed.rows = 30;
+    assert!(broker
+        .start(f.backend(), changed)
+        .unwrap_err()
+        .contains("dimensions"));
+    let deadline = Instant::now() + Duration::from_secs(2);
+    while !f.root.join("original-launch-count").exists() && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert!(f.root.join("original-launch-count").exists());
+    assert!(terminal.active());
+    let stopped = broker
+        .stop_original(TerminalRequestInspectInput {
+            project_id,
+            request_id,
+        })
+        .unwrap();
+    assert!(stopped.found && stopped.stop_requested && !stopped.execution_available);
+    broker.shutdown();
+    assert_eq!(
+        std::fs::read_to_string(f.root.join("original-launch-count")).unwrap(),
+        "x"
+    );
+    let history = f
+        .backend
+        .service
+        .native_process_history(&f.backend.session, project_id, started.session_id)
+        .unwrap();
+    assert_eq!(
+        history.intent.descriptor.original_project_revision,
+        f.scope.expected_project_revision
+    );
+}
+
+#[test]
+fn missing_or_historical_terminal_inspection_never_creates_a_live_handle() {
+    let f = Fixture::new();
+    let broker = IdeWorkspaceBroker::default();
+    let request_id = Uuid::new_v4();
+    let missing = broker
+        .inspect_request(
+            &f.backend,
+            TerminalRequestInspectInput {
+                project_id: f.scope.expected_project_id,
+                request_id,
+            },
+        )
+        .unwrap();
+    assert!(missing.history.is_none());
+    assert!(missing.terminal.is_none());
+    assert!(!missing.execution_available);
+    let resolved = f.backend.resolve(&f.scope).unwrap();
+    let original = PrepareNativeProcess {
+        request_id,
+        project_id: f.scope.expected_project_id,
+        original_project_revision: f.scope.expected_project_revision,
+        binding: resolved.binding,
+        kind: NativeProcessKind::PtyShell,
+        canonical_cwd: resolved.root.to_str().unwrap().into(),
+        program: "/bin/sh".into(),
+        args: vec!["-l".into()],
+        definition: None,
+        native_service_session_id: None,
+    };
+    let retained = f
+        .backend
+        .service
+        .prepare_native_process(&f.backend.session, &original)
+        .unwrap();
+    let historical = broker
+        .inspect_request(
+            &f.backend,
+            TerminalRequestInspectInput {
+                project_id: f.scope.expected_project_id,
+                request_id,
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        historical.history.unwrap().intent.process_run_id,
+        retained.receipt.process_run_id
+    );
+    assert!(historical.terminal.is_none());
+    let error = broker
+        .start(
+            f.backend(),
+            TerminalStart {
+                request_id,
+                scope: f.scope.clone(),
+                rows: 24,
+                cols: 80,
+            },
+        )
+        .unwrap_err();
+    assert!(error.contains("will not launch again"));
+    assert!(broker.observed.lock().unwrap().is_empty());
+    assert!(f
+        .backend
+        .service
+        .native_process_history(
+            &f.backend.session,
+            f.scope.expected_project_id,
+            retained.receipt.process_run_id
+        )
+        .unwrap()
+        .observations
         .is_empty());
 }
