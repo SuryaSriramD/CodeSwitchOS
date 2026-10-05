@@ -11,7 +11,14 @@ Implementation commits, in order:
 - `2d92c26`: bounded candidate scan (including empty matching pages) and truthful
   exact-retry interruption after a core restart.
 - `23e0932`: Rust serde golden fixture and durable settled-cancel request identity.
-- `1b3db1d`: asynchronous native broker, chooser and exclusive JSONL bundle writer.
+- `1b3db1d`: asynchronous native broker, chooser and initial JSONL directory writer.
+  Source review rejected the directory writer's `mkdirat`/`openat` identity gap;
+  a replacement directory could be adopted between those calls.
+- `bbc4a9f`: registry-to-Store lock ordering across prepare/reserve and
+  snapshot/observation, with deterministic interleaving fixtures.
+- `5c7a5cf`: lead-owned exact `tar = 0.4.46` dependency and locked resolution.
+- Current source replaces directory creation with an exclusive regular tar file;
+  source review and execution results remain pending.
 
 ## Coverage and portable format
 
@@ -33,13 +40,25 @@ authority. Listing is bounded live UUID-range discovery, **not** a frozen snapsh
 An operation retains its original generation even when listing returns a newer
 project generation. A missing inspected request returns null.
 
-The saved directory contains bounded `events-*.jsonl` normalized parts,
-`objects-*.jsonl` event/file maps, retained redacted `raw-*.json` objects, a streamed
-`parts.jsonl` hash/size index and a final small `manifest.json`. The latter records
-format `codeswitchos.ordinary-history.bundle.v1`, the exact preview seal and index
-hash. Raw files may repeat a blob referenced by multiple events; totals distinguish
-references from output file counts. Missing/omitted raw evidence and historical
-source omissions stay explicit. No raw protocol bytes are reconstructed.
+The saved uncompressed `.tar` file contains bounded `events-*.jsonl` normalized
+members, `objects-*.jsonl` event maps, retained redacted `raw-*.json` members,
+one bounded `index-*.jsonl` descriptor member per chunk, and a final small
+`manifest.json` member. Only the two tar end blocks follow the manifest. Its
+format is `codeswitchos.ordinary-history.tar.v1`; it records the exact preview
+seal, counts, the SHA-256 of concatenated index member bytes in ascending chunk
+order, and the byte count/hash of the archive prefix before the manifest header.
+Each index records member names, payload sizes and hashes. Raw members may repeat
+a blob referenced by multiple events; totals distinguish references from output
+file counts. Missing/omitted raw evidence and historical source omissions stay
+explicit. No raw protocol bytes are reconstructed.
+
+`manifestSha256` and `manifestBytes` describe the JSON manifest member payload.
+`writtenBytes` describes the complete regular file, including all member headers,
+payloads, 512-byte alignment padding and the two final zero blocks. During a
+failure it counts actual bytes written, including an incomplete header or member;
+no destructor appends completion bytes. `partCount` counts completed normalized
+and event-map members; `retainedBlobFiles` counts completed raw members. Index
+members, headers and end blocks contribute bytes but not those domain counts.
 
 There is no aggregate history/export byte cap or aggregate in-memory object list.
 Per-event and per-chunk bounds follow the existing canonical append contract;
@@ -57,15 +76,35 @@ active workers to four and reports a missing original worker as Interrupted.
 Ready previews remain historical selections; saving one requires a new explicit
 request and current project lifecycle validation.
 
-The native chooser accepts a new local bundle name. The writer holds original
-parent/directory/file descriptors, creates a private directory/files exclusively,
-and refuses preexisting destinations and symlinks. It revalidates current native
-owner/core/project lifecycle around bounded effects, verifies file hashes and
-identities, and syncs parts before advancing progress. It streams final file
-verification from the disk index. The final manifest is created once, after a
-durable seal intent, under the Store dispatch/lifecycle fence. It cannot be
-reissued after an unknown final reply. A filesystem-complete manifest alone does
-not establish that the final durable Saved receipt was acknowledged.
+The native chooser accepts a new local `.tar` filename. The writer opens that
+exact basename with `O_CREAT | O_EXCL | O_NOFOLLOW` and mode 0600, atomically
+receiving the original file descriptor. It never creates or adopts an output
+directory. Existing files/directories/symlinks are refused; path replacement
+cannot become the held output descriptor. Native owner/core/project lifecycle
+fences surround bounded effects. Every write checks original held/path identity
+and length; progress includes only actual bytes written. The full prefix is
+independently reread and checked against its native rolling digest before final
+preparation. No in-memory list grows with the total export.
+
+The final manifest/end blocks are written once after a durable seal intent under
+the Store dispatch/lifecycle fence. File identity, size and timestamp checks
+reject changes observed after prefix verification. Member/index/prefix hashes
+make subsequent alteration detectable; this does not claim filesystem bytes can
+never be changed by another process. The original final effect is consumed even
+when writing fails and is never replayed. A filesystem-complete manifest alone
+does not establish that the final durable Saved receipt was acknowledged.
+
+Tar header encoding uses the audited upstream `tar` crate version 0.4.46,
+`default-features = false`, licensed MIT OR Apache-2.0. Production calls only
+`Header::new_ustar`, bounded path/size/metadata setters, `set_cksum` and `as_bytes`;
+no `Builder` or extraction runs, and no archive destructor performs hidden writes.
+Tests use upstream `Archive` to independently parse members. Upstream provenance:
+[crate manifest](https://docs.rs/crate/tar/0.4.46/source/Cargo.toml) and
+[header implementation](https://docs.rs/tar/0.4.46/src/tar/header.rs.html).
+The lead retained the inspected upstream extracts in
+`.firecrawl/tar-header-20261005.md` and `.firecrawl/tar-manifest-20261005.md` in the
+integration checkout. Dependency license texts remain with the upstream crate;
+release license collection must include its MIT/Apache-2.0 notices and filetime.
 
 Stop, deletion, stale ownership, write failures and unknown replies preserve
 partial output. Inspection/listing do not resume writes. Metadata-only worker
@@ -81,9 +120,11 @@ exclusion, exact preview/save/cancel retries, restart discovery, progress versus
 control revisions, abandoned chunks, incomplete/changed previews, deletion before
 reads/writes/final sealing, and once-only final effects. Storage fixtures cover
 bounded sparse/empty windows and 260-event traversal. Native writer fixtures cover
-existing file/directory/symlink refusal, precise partial bytes after a fence stops
-writing, streaming more than 24 MiB, manifest-last output, retained redaction and
-altered original-part detection. None has executed for this export checkpoint.
+existing file/directory/symlink refusal, replacement immediately after exclusive
+creation and between bounded writes, precise partial bytes and no destructor
+output after cancellation, streaming more than 24 MiB, independently parsed tar
+members, manifest-last output, header/padding/end-block accounting, retained
+redaction, changed-prefix detection and rejected final-effect replay. None has executed for this export checkpoint.
 
 Required desktop integration remains lead-owned: module declaration,
 `DesktopState.chat_exports: ChatExportBroker` initialized with Default, and the six

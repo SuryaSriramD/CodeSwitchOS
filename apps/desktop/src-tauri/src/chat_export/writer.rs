@@ -1,18 +1,18 @@
-//! Bounded, exclusive original-FD directory output. Parts stay on disk on every
-//! failure. A manifest is the final small effect; its hashes detect alteration.
+//! One exclusively created original FD; bounded, uncompressed tar members.
+//! The final manifest is the last member, followed only by the tar end blocks.
+//! Partial regular files remain available for inspection after every failure.
 use codeswitch_orchestrator::{chat_evidence::RawChatEvidence, chat_export::*};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 use std::{
     ffi::CString,
-    fs::{File, OpenOptions},
-    io::{BufRead, BufReader, Read, Seek, SeekFrom},
+    fs::{File, Metadata, OpenOptions},
     os::{
         fd::{AsRawFd, FromRawFd},
         unix::{
             ffi::OsStrExt,
-            fs::{MetadataExt, OpenOptionsExt},
+            fs::{FileExt, MetadataExt, OpenOptionsExt},
         },
     },
     path::{Path, PathBuf},
@@ -21,8 +21,9 @@ use std::{
 type Result<T> = std::result::Result<T, String>;
 pub(super) type Fence<'a> = dyn FnMut(&mut dyn FnMut() -> Result<()>) -> Result<()> + 'a;
 const IO_CHUNK: usize = 64 * 1024;
-const INDEX_LINE: usize = 2048;
-const INDEX_NAME: &str = "parts.jsonl";
+const TAR_BLOCK: usize = 512;
+const MEMBER_LIMIT: usize = 16 * 1024 * 1024 + 8;
+const INDEX_LIMIT: usize = 64 * 1024;
 
 pub(super) struct Destination {
     parent: File,
@@ -73,7 +74,8 @@ impl Destination {
         &self.name
     }
     pub fn audit(&self) -> serde_json::Value {
-        json!({"format":1,"parentPath":self.parent_path,"parentDevice":self.dev,"parentInode":self.ino,"fileName":self.name,"authorityRestorable":false})
+        json!({"format":2,"container":"uncompressedTar","parentPath":self.parent_path,
+            "parentDevice":self.dev,"parentInode":self.ino,"fileName":self.name,"authorityRestorable":false})
     }
     fn verify(&self) -> Result<()> {
         let visible = std::fs::symlink_metadata(&self.parent_path)
@@ -92,7 +94,7 @@ impl Destination {
         Ok(())
     }
 }
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Descriptor {
     path: String,
@@ -100,78 +102,47 @@ struct Descriptor {
     sha256: String,
     bytes: u64,
 }
-struct Part {
-    file: File,
-    name: String,
-    kind: &'static str,
-    hash: Sha256,
-    len: u64,
+#[derive(Clone, PartialEq, Eq)]
+struct FileStamp {
+    dev: u64,
+    ino: u64,
+    bytes: u64,
+    links: u64,
+    mtime: i64,
+    mtime_nsec: i64,
+    ctime: i64,
+    ctime_nsec: i64,
 }
-impl Part {
-    fn new(root: &File, name: &str, kind: &'static str, fence: &mut Fence<'_>) -> Result<Self> {
-        let mut file = None;
-        fence(&mut || {
-            file = Some(new_file(root, name)?);
-            Ok(())
-        })?;
-        Ok(Self {
-            file: file.ok_or("The export file was not opened.")?,
-            name: name.into(),
-            kind,
-            hash: Sha256::new(),
-            len: 0,
-        })
-    }
-    fn write(
-        &mut self,
-        bytes: &[u8],
-        stats: &mut ArchiveExportWriteProgress,
-        fence: &mut Fence<'_>,
-    ) -> Result<()> {
-        for chunk in bytes.chunks(IO_CHUNK) {
-            fence(&mut || {
-                let (written, error) =
-                    match crate::native_export_save::write_bytes(&mut self.file, chunk) {
-                        Ok(n) => (n, None),
-                        Err((n, e)) => (n, Some(e)),
-                    };
-                self.hash.update(&chunk[..written]);
-                self.len = add(self.len, written as u64)?;
-                stats.written_bytes = add(stats.written_bytes, written as u64)?;
-                match error {
-                    Some(_) => Err("Export writing stopped. Partial output was retained.".into()),
-                    None => Ok(()),
-                }
-            })?;
-        }
-        Ok(())
-    }
-    fn descriptor(&self) -> Descriptor {
-        Descriptor {
-            path: self.name.clone(),
-            kind: self.kind.into(),
-            sha256: format!("{:x}", self.hash.clone().finalize()),
-            bytes: self.len,
+impl From<&Metadata> for FileStamp {
+    fn from(meta: &Metadata) -> Self {
+        Self {
+            dev: meta.dev(),
+            ino: meta.ino(),
+            bytes: meta.len(),
+            links: meta.nlink(),
+            mtime: meta.mtime(),
+            mtime_nsec: meta.mtime_nsec(),
+            ctime: meta.ctime(),
+            ctime_nsec: meta.ctime_nsec(),
         }
     }
-    fn verify(&mut self, root: &File, fence: &mut Fence<'_>) -> Result<Descriptor> {
-        fence(&mut || Ok(()))?;
-        self.file.sync_all().map_err(|_|"Output was written, but its durable save could not be confirmed. Partial output was retained.")?;
-        let descriptor = self.descriptor();
-        verify_file(&mut self.file, root, &descriptor, fence)?;
-        Ok(descriptor)
-    }
 }
-
+struct PreparedManifest {
+    stamp: FileStamp,
+    seal: ArchiveExportSaveSeal,
+}
 pub(super) struct BundleWriter {
     destination: Destination,
-    root: File,
-    root_dev: u64,
-    root_ino: u64,
-    index: Part,
+    file: File,
+    file_dev: u64,
+    file_ino: u64,
+    archive_hash: Sha256,
+    index_hash: Sha256,
     index_entries: u64,
     chunks: u64,
     stats: ArchiveExportWriteProgress,
+    prepared: Option<PreparedManifest>,
+    final_attempted: bool,
 }
 pub(super) struct FinalManifest {
     pub bytes: Vec<u8>,
@@ -179,94 +150,135 @@ pub(super) struct FinalManifest {
 }
 impl BundleWriter {
     pub fn create(destination: Destination, fence: &mut Fence<'_>) -> Result<Self> {
-        let mut root = None;
+        Self::create_with_hook(destination, fence, |_| Ok(()))
+    }
+    fn create_with_hook(
+        destination: Destination,
+        fence: &mut Fence<'_>,
+        after_create: impl FnOnce(&File) -> Result<()>,
+    ) -> Result<Self> {
+        let mut file = None;
+        let mut after_create = Some(after_create);
         fence(&mut || {
             destination.verify()?;
-            let name = c_name(&destination.name)?;
-            // SAFETY: an original held directory descriptor plus a single safe
-            // basename. mkdirat fails if any existing file/link/directory exists.
-            if unsafe { libc::mkdirat(destination.parent.as_raw_fd(), name.as_ptr(), 0o700) } < 0 {
-                return Err(if std::io::Error::last_os_error().kind()==std::io::ErrorKind::AlreadyExists {"That name already exists. Choose a new export name; existing output is never overwritten."}else{"The new export directory could not be created."}.into());
-            }
-            root = Some(open_at(
-                &destination.parent,
-                &destination.name,
-                libc::O_RDONLY | libc::O_DIRECTORY,
-            )?);
+            // O_EXCL returns the newly created object's FD in the same syscall.
+            // Unlike mkdirat + openat, a replacement cannot become our writer.
+            let original = new_file(&destination.parent, &destination.name)?;
+            after_create
+                .take()
+                .ok_or("The output creation was already attempted.")?(&original)?;
+            file = Some(original);
             destination.parent.sync_all().map_err(io_error)?;
             Ok(())
         })?;
-        let root = root.ok_or("The export directory was not opened.")?;
-        let meta = root.metadata().map_err(io_error)?;
-        let index = Part::new(&root, INDEX_NAME, "partIndex", fence)?;
+        let file = file.ok_or("The export file was not opened.")?;
+        let meta = file.metadata().map_err(io_error)?;
         let writer = Self {
             destination,
-            root,
-            root_dev: meta.dev(),
-            root_ino: meta.ino(),
-            index,
+            file,
+            file_dev: meta.dev(),
+            file_ino: meta.ino(),
+            archive_hash: Sha256::new(),
+            index_hash: Sha256::new(),
             index_entries: 0,
             chunks: 0,
             stats: ArchiveExportWriteProgress::default(),
+            prepared: None,
+            final_attempted: false,
         };
-        writer.verify_root()?;
+        writer.verify_file()?;
         Ok(writer)
     }
     pub fn progress(&self) -> ArchiveExportWriteProgress {
         self.stats
     }
-    fn verify_root(&self) -> Result<()> {
+    fn verify_file(&self) -> Result<Metadata> {
         self.destination.verify()?;
+        let held = self.file.metadata().map_err(io_error)?;
         let visible = open_at(
             &self.destination.parent,
             &self.destination.name,
-            libc::O_RDONLY | libc::O_DIRECTORY,
+            libc::O_RDONLY,
         )?
         .metadata()
         .map_err(io_error)?;
-        let held = self.root.metadata().map_err(io_error)?;
-        if visible.dev() != self.root_dev
-            || visible.ino() != self.root_ino
-            || held.dev() != self.root_dev
-            || held.ino() != self.root_ino
+        if !held.is_file()
+            || !visible.is_file()
+            || held.nlink() != 1
+            || visible.nlink() != 1
+            || held.dev() != self.file_dev
+            || held.ino() != self.file_ino
+            || visible.dev() != self.file_dev
+            || visible.ino() != self.file_ino
+            || held.len() != self.stats.written_bytes
         {
-            return Err("The export directory changed. Partial output was retained.".into());
+            return Err("The original export file changed. Partial output was retained.".into());
+        }
+        Ok(held)
+    }
+    fn write_bytes(&mut self, bytes: &[u8], fence: &mut Fence<'_>) -> Result<()> {
+        for chunk in bytes.chunks(IO_CHUNK) {
+            fence(&mut || {
+                self.verify_file()?;
+                let (written, error) =
+                    match crate::native_export_save::write_bytes(&mut self.file, chunk) {
+                        Ok(n) => (n, None),
+                        Err((n, e)) => (n, Some(e)),
+                    };
+                self.archive_hash.update(&chunk[..written]);
+                self.stats.written_bytes = add(self.stats.written_bytes, written as u64)?;
+                if error.is_some() {
+                    return Err("Export writing stopped. Partial output was retained.".into());
+                }
+                self.verify_file()?;
+                Ok(())
+            })?;
         }
         Ok(())
     }
-    fn index_part(&mut self, descriptor: &Descriptor, fence: &mut Fence<'_>) -> Result<()> {
-        let mut line = serde_json::to_vec(descriptor).map_err(io_error)?;
-        line.push(b'\n');
-        if line.len() > INDEX_LINE {
-            return Err("The export part descriptor exceeded its bound.".into());
+    fn write_member(
+        &mut self,
+        name: &str,
+        kind: &str,
+        bytes: &[u8],
+        fence: &mut Fence<'_>,
+    ) -> Result<Descriptor> {
+        if !safe_name(name) || name.len() > 100 || bytes.len() > MEMBER_LIMIT {
+            return Err("The export member exceeds its bounded contract.".into());
         }
-        self.index.write(&line, &mut self.stats, fence)?;
-        self.index_entries = add(self.index_entries, 1)?;
-        Ok(())
+        let header = member_header(name, bytes.len() as u64)?;
+        self.write_bytes(&header, fence)?;
+        self.write_bytes(bytes, fence)?;
+        let padding = (TAR_BLOCK - bytes.len() % TAR_BLOCK) % TAR_BLOCK;
+        self.write_bytes(&[0; TAR_BLOCK][..padding], fence)?;
+        Ok(Descriptor {
+            path: name.into(),
+            kind: kind.into(),
+            sha256: format!("{:x}", Sha256::digest(bytes)),
+            bytes: bytes.len() as u64,
+        })
     }
     pub fn write_chunk(&mut self, chunk: &ArchiveExportChunk, fence: &mut Fence<'_>) -> Result<()> {
-        self.verify_root()?;
+        if self.prepared.is_some() || self.final_attempted {
+            return Err("The final export was already prepared.".into());
+        }
+        self.verify_file()?;
         if chunk.rows.is_empty() {
             return Ok(());
         }
+        if chunk.rows.len() > 8 {
+            return Err("The source chunk exceeded its bounded contract.".into());
+        }
         self.chunks = add(self.chunks, 1)?;
         let suffix = format!("{:016}", self.chunks);
-        let mut events = Part::new(
-            &self.root,
-            &format!("events-{suffix}.jsonl"),
-            "normalizedEvents",
-            fence,
-        )?;
-        let mut objects = Part::new(
-            &self.root,
-            &format!("objects-{suffix}.jsonl"),
-            "eventManifest",
-            fence,
-        )?;
+        let events_name = format!("events-{suffix}.jsonl");
+        let mut events = Vec::new();
+        let mut objects = Vec::new();
+        let mut descriptors = Vec::new(); // At most 8 raw members + 2 JSONL members.
         for (i, row) in chunk.rows.iter().enumerate() {
-            let offset = events.len;
-            events.write(&row.normalized, &mut self.stats, fence)?;
-            events.write(b"\n", &mut self.stats, fence)?;
+            let offset = events.len();
+            append_bounded(&mut events, &row.normalized, MEMBER_LIMIT)?;
+            append_bounded(&mut events, b"\n", MEMBER_LIMIT)?;
             let raw_file = match (&row.event.raw, &row.raw) {
                 (RawChatEvidence::Captured { blob, .. }, Some(bytes)) => {
                     if blob.size != bytes.len() as u64
@@ -274,16 +286,14 @@ impl BundleWriter {
                     {
                         return Err("The retained original raw bytes changed.".into());
                     }
-                    let mut raw = Part::new(
-                        &self.root,
+                    let descriptor = self.write_member(
                         &format!("raw-{suffix}-{i:02}.json"),
                         "retainedRaw",
+                        bytes,
                         fence,
                     )?;
-                    raw.write(bytes, &mut self.stats, fence)?;
-                    let descriptor = raw.verify(&self.root, fence)?;
                     self.stats.retained_blob_files = add(self.stats.retained_blob_files, 1)?;
-                    self.index_part(&descriptor, fence)?;
+                    descriptors.push(descriptor.clone());
                     Some(descriptor)
                 }
                 (RawChatEvidence::Captured { .. }, None) | (_, Some(_)) => {
@@ -291,25 +301,77 @@ impl BundleWriter {
                 }
                 _ => None,
             };
-            let object = json!({"format":"codeswitchos.ordinary-history.object.v1","sourceSequence":row.sequence,"projectId":row.event.identity.project_id,"conversationId":row.event.identity.conversation_id,"commandId":row.event.command_id,"eventId":row.event.event_id,"normalized":{"path":events.name,"offset":offset,"bytes":row.normalized.len()+1,"sha256":format!("{:x}",Sha256::digest([row.normalized.as_slice(),b"\n"].concat()))},"raw":row.event.raw,"retainedRawFile":raw_file,"executionAvailable":false});
+            let mut normalized_hash = Sha256::new();
+            normalized_hash.update(&row.normalized);
+            normalized_hash.update(b"\n");
+            let object = json!({"format":"codeswitchos.ordinary-history.object.v1","sourceSequence":row.sequence,
+                "projectId":row.event.identity.project_id,"conversationId":row.event.identity.conversation_id,
+                "commandId":row.event.command_id,"eventId":row.event.event_id,
+                "normalized":{"path":events_name,"offset":offset,"bytes":row.normalized.len()+1,"sha256":format!("{:x}",normalized_hash.finalize())},
+                "raw":row.event.raw,"retainedRawFile":raw_file,"executionAvailable":false});
             let mut bytes = serde_json::to_vec(&object).map_err(io_error)?;
             bytes.push(b'\n');
-            // The per-event manifest contains references/omissions, never the
-            // entire project or a growing aggregate of prior object descriptors.
-            if bytes.len() > 65536 {
+            if bytes.len() > INDEX_LIMIT {
                 return Err("The event manifest exceeds its bounded contract.".into());
             }
-            objects.write(&bytes, &mut self.stats, fence)?;
+            append_bounded(&mut objects, &bytes, MEMBER_LIMIT)?;
         }
-        let events = events.verify(&self.root, fence)?;
-        self.index_part(&events, fence)?;
-        let objects = objects.verify(&self.root, fence)?;
-        self.index_part(&objects, fence)?;
-        self.stats.part_count = add(self.stats.part_count, 2)?;
-        self.index.file.sync_all().map_err(io_error)?;
-        self.root.sync_all().map_err(io_error)?;
-        self.verify_root()?;
+        descriptors.push(self.write_member(&events_name, "normalizedEvents", &events, fence)?);
+        self.stats.part_count = add(self.stats.part_count, 1)?;
+        descriptors.push(self.write_member(
+            &format!("objects-{suffix}.jsonl"),
+            "eventManifest",
+            &objects,
+            fence,
+        )?);
+        self.stats.part_count = add(self.stats.part_count, 1)?;
+        let mut index = Vec::new();
+        for descriptor in &descriptors {
+            let mut line = serde_json::to_vec(descriptor).map_err(io_error)?;
+            line.push(b'\n');
+            append_bounded(&mut index, &line, INDEX_LIMIT)?;
+        }
+        self.write_member(&format!("index-{suffix}.jsonl"), "partIndex", &index, fence)?;
+        self.index_hash.update(&index);
+        self.index_entries = add(self.index_entries, descriptors.len() as u64)?;
+        fence(&mut || {
+            self.file.sync_all().map_err(io_error)?;
+            self.verify_file()?;
+            Ok(())
+        })?;
         Ok(())
+    }
+    fn verify_prefix(&self, fence: &mut Fence<'_>) -> Result<FileStamp> {
+        let before = FileStamp::from(&self.verify_file()?);
+        let mut hash = Sha256::new();
+        let mut offset = 0u64;
+        let mut buffer = [0; IO_CHUNK];
+        while offset < self.stats.written_bytes {
+            let limit = usize::try_from((self.stats.written_bytes - offset).min(IO_CHUNK as u64))
+                .map_err(io_error)?;
+            let mut count = 0;
+            fence(&mut || {
+                self.verify_file()?;
+                count = self
+                    .file
+                    .read_at(&mut buffer[..limit], offset)
+                    .map_err(io_error)?;
+                Ok(())
+            })?;
+            if count == 0 {
+                return Err("The original archive was truncated.".into());
+            }
+            hash.update(&buffer[..count]);
+            offset = add(offset, count as u64)?;
+        }
+        let after = FileStamp::from(&self.verify_file()?);
+        if before != after || hash.finalize() != self.archive_hash.clone().finalize() {
+            return Err(
+                "Original archive bytes changed during verification. Partial output was retained."
+                    .into(),
+            );
+        }
+        Ok(after)
     }
     pub fn prepare_manifest(
         &mut self,
@@ -317,140 +379,113 @@ impl BundleWriter {
         selection: &ArchiveExportPreviewSeal,
         fence: &mut Fence<'_>,
     ) -> Result<FinalManifest> {
-        self.verify_root()?;
-        let index = self.index.verify(&self.root, fence)?;
-        // Stream the disk index and independently authenticate every referenced
-        // file. Memory stays bounded even for arbitrarily many export parts.
-        self.index.file.seek(SeekFrom::Start(0)).map_err(io_error)?;
-        let mut reader = BufReader::new(&mut self.index.file);
-        let mut entries = 0u64;
-        let mut index_hash = Sha256::new();
-        let mut index_bytes = 0u64;
-        loop {
-            let mut line = Vec::new();
-            loop {
-                let available = reader.fill_buf().map_err(io_error)?;
-                if available.is_empty() {
-                    break;
-                }
-                let count = available
-                    .iter()
-                    .position(|c| *c == b'\n')
-                    .map_or(available.len(), |i| i + 1);
-                if line.len() + count > INDEX_LINE {
-                    return Err("The original export index changed.".into());
-                }
-                line.extend_from_slice(&available[..count]);
-                reader.consume(count);
-                if line.last() == Some(&b'\n') {
-                    break;
-                }
-            }
-            if line.is_empty() {
-                break;
-            }
-            if line.last() != Some(&b'\n') {
-                return Err("The original export index was truncated.".into());
-            }
-            index_hash.update(&line);
-            index_bytes = add(index_bytes, line.len() as u64)?;
-            let descriptor: Descriptor = serde_json::from_slice(&line).map_err(io_error)?;
-            if !valid_descriptor(&descriptor) {
-                return Err("The original export descriptor changed.".into());
-            }
-            let mut file = open_at(&self.root, &descriptor.path, libc::O_RDONLY)?;
-            verify_file(&mut file, &self.root, &descriptor, fence)?;
-            entries = add(entries, 1)?;
+        if self.prepared.is_some() || self.final_attempted {
+            return Err("The final export was already prepared.".into());
         }
-        if entries != self.index_entries
-            || entries != add(self.stats.part_count, self.stats.retained_blob_files)?
-            || index_bytes != index.bytes
-            || format!("{:x}", index_hash.finalize()) != index.sha256
-        {
-            return Err("The original export index changed during final verification.".into());
+        if self.index_entries != add(self.stats.part_count, self.stats.retained_blob_files)? {
+            return Err("The export index count changed.".into());
         }
-        self.verify_root()?;
-        let bytes=serde_json::to_vec_pretty(&json!({"format":"codeswitchos.ordinary-history.bundle.v1","operationId":operation,"selection":selection,"partsIndex":index,"partIndexEntries":entries,"normalizedAndObjectParts":self.stats.part_count,"retainedRawFiles":self.stats.retained_blob_files,"rawFilesMayRepeatReferences":true,"scope":"canonical ordinary chat, including recovered journal snapshots","executionAvailable":false})).map_err(io_error)?;
-        if bytes.is_empty() || bytes.len() > 65536 {
+        fence(&mut || {
+            self.file.sync_all().map_err(io_error)?;
+            Ok(())
+        })?;
+        let stamp = self.verify_prefix(fence)?;
+        let bytes = serde_json::to_vec_pretty(&json!({"format":"codeswitchos.ordinary-history.tar.v1",
+            "operationId":operation,"selection":selection,
+            "partsIndexes":{"pattern":"index-*.jsonl","order":"ascending zero-padded chunk number","count":self.chunks,
+                "entries":self.index_entries,"sha256OfConcatenatedIndexBytes":format!("{:x}",self.index_hash.clone().finalize())},
+            "archivePrefix":{"bytes":self.stats.written_bytes,"sha256":format!("{:x}",self.archive_hash.clone().finalize())},
+            "normalizedAndObjectParts":self.stats.part_count,"retainedRawFiles":self.stats.retained_blob_files,
+            "rawFilesMayRepeatReferences":true,"scope":"canonical ordinary chat, including recovered journal snapshots",
+            "executionAvailable":false})).map_err(io_error)?;
+        if bytes.is_empty() || bytes.len() > INDEX_LIMIT {
             return Err("The final export manifest exceeds its bounded contract.".into());
         }
+        // Manifest digest/size cover its member payload. Archive bytes include
+        // every header, payload, alignment byte, and the two final zero blocks.
+        let final_bytes = add(
+            add(self.stats.written_bytes, member_size(bytes.len() as u64)?)?,
+            (TAR_BLOCK * 2) as u64,
+        )?;
+        let digest = format!("{:x}", Sha256::digest(&bytes));
         let seal = ArchiveExportSaveSeal {
             preview_digest: selection.preview_digest.clone(),
-            manifest_sha256: format!("{:x}", Sha256::digest(&bytes)),
+            manifest_sha256: digest,
             manifest_bytes: bytes.len() as u64,
             part_count: self.stats.part_count,
             retained_blob_files: self.stats.retained_blob_files,
-            written_bytes: add(self.stats.written_bytes, bytes.len() as u64)?,
+            written_bytes: final_bytes,
             file_name: self.destination.name.clone(),
         };
+        self.prepared = Some(PreparedManifest {
+            stamp,
+            seal: seal.clone(),
+        });
         Ok(FinalManifest { bytes, seal })
     }
-    /// Invoked once inside CoordinatorService::seal_chat_export's short fence.
-    /// No callback may reacquire the Store gate from inside this function.
+    /// Called once under the coordinator's short final effect fence. Do not
+    /// acquire Store here; the plain fence only preserves bounded IO/FD checks.
     pub fn write_final_manifest(&mut self, manifest: &FinalManifest) -> Result<()> {
-        self.verify_root()?;
-        let mut fence = |effect: &mut dyn FnMut() -> Result<()>| effect();
-        let mut part = Part::new(&self.root, "manifest.json", "finalManifest", &mut fence)?;
-        part.write(&manifest.bytes, &mut self.stats, &mut fence)?;
-        let descriptor = part.verify(&self.root, &mut fence)?;
-        if descriptor.sha256 != manifest.seal.manifest_sha256
-            || descriptor.bytes != manifest.seal.manifest_bytes
-            || self.stats.written_bytes != manifest.seal.written_bytes
-        {
-            return Err("The final manifest differs from its durable seal intent.".into());
+        if self.final_attempted {
+            return Err("The original final export effect cannot be replayed.".into());
         }
-        self.root.sync_all().map_err(io_error)?;
+        self.final_attempted = true;
+        let prepared = self
+            .prepared
+            .take()
+            .ok_or("The exact final export was not prepared.")?;
+        if FileStamp::from(&self.verify_file()?) != prepared.stamp
+            || prepared.seal.manifest_sha256 != format!("{:x}", Sha256::digest(&manifest.bytes))
+            || manifest.seal != prepared.seal
+            || manifest.seal.manifest_bytes != manifest.bytes.len() as u64
+        {
+            return Err("The final manifest differs from its original prepared selection.".into());
+        }
+        let mut plain = |effect: &mut dyn FnMut() -> Result<()>| effect();
+        self.write_member(
+            "manifest.json",
+            "finalManifest",
+            &manifest.bytes,
+            &mut plain,
+        )?;
+        self.write_bytes(&[0; TAR_BLOCK * 2], &mut plain)?;
+        if self.stats.written_bytes != prepared.seal.written_bytes {
+            return Err("The final archive byte count changed.".into());
+        }
+        self.file.sync_all().map_err(io_error)?;
         self.destination.parent.sync_all().map_err(io_error)?;
-        self.verify_root()
+        self.verify_file()?;
+        Ok(())
     }
 }
-fn verify_file(
-    file: &mut File,
-    root: &File,
-    descriptor: &Descriptor,
-    fence: &mut Fence<'_>,
-) -> Result<()> {
-    let before = file.metadata().map_err(io_error)?;
-    if !before.is_file() || before.nlink() != 1 || before.len() != descriptor.bytes {
-        return Err("An original export part changed or has another link.".into());
+fn member_header(name: &str, bytes: u64) -> Result<[u8; TAR_BLOCK]> {
+    // Use the upstream tar header implementation only; no Builder destructor can
+    // append end blocks after cancellation or outside a native lifecycle fence.
+    let mut header = tar::Header::new_ustar();
+    header.set_path(name).map_err(io_error)?;
+    header.set_size(bytes);
+    header.set_mode(0o600);
+    header.set_uid(0);
+    header.set_gid(0);
+    header.set_mtime(0);
+    header.set_entry_type(tar::EntryType::Regular);
+    header.set_cksum();
+    Ok(*header.as_bytes())
+}
+fn member_size(bytes: u64) -> Result<u64> {
+    add(
+        TAR_BLOCK as u64,
+        add(
+            bytes,
+            (TAR_BLOCK as u64 - bytes % TAR_BLOCK as u64) % TAR_BLOCK as u64,
+        )?,
+    )
+}
+fn append_bounded(target: &mut Vec<u8>, bytes: &[u8], limit: usize) -> Result<()> {
+    if bytes.len() > limit.saturating_sub(target.len()) {
+        return Err("The export member exceeds its bounded contract.".into());
     }
-    file.seek(SeekFrom::Start(0)).map_err(io_error)?;
-    let mut hash = Sha256::new();
-    let mut size = 0u64;
-    let mut buffer = [0; IO_CHUNK];
-    loop {
-        fence(&mut || Ok(()))?;
-        let count = file.read(&mut buffer).map_err(io_error)?;
-        if count == 0 {
-            break;
-        }
-        size = add(size, count as u64)?;
-        if size > descriptor.bytes {
-            return Err("An export part grew during verification.".into());
-        }
-        hash.update(&buffer[..count]);
-    }
-    let after = file.metadata().map_err(io_error)?;
-    let visible = open_at(root, &descriptor.path, libc::O_RDONLY)?
-        .metadata()
-        .map_err(io_error)?;
-    if size != descriptor.bytes
-        || format!("{:x}", hash.finalize()) != descriptor.sha256
-        || before.dev() != after.dev()
-        || before.ino() != after.ino()
-        || before.len() != after.len()
-        || before.mtime() != after.mtime()
-        || before.mtime_nsec() != after.mtime_nsec()
-        || before.ctime() != after.ctime()
-        || before.ctime_nsec() != after.ctime_nsec()
-        || after.nlink() != 1
-        || visible.dev() != after.dev()
-        || visible.ino() != after.ino()
-    {
-        return Err(
-            "An original export part changed during verification. Output was retained.".into(),
-        );
-    }
+    target.extend_from_slice(bytes);
     Ok(())
 }
 fn safe_name(name: &str) -> bool {
@@ -469,8 +504,8 @@ fn c_name(name: &str) -> Result<CString> {
 }
 fn new_file(parent: &File, name: &str) -> Result<File> {
     let name = c_name(name)?;
-    // SAFETY: a held directory FD plus one validated basename. Exclusive create
-    // and no-follow prohibit replacing/truncating files or following links.
+    // SAFETY: original directory FD, one validated basename, atomic exclusive
+    // creation and returned original file descriptor; never follow a link.
     let fd = unsafe {
         libc::openat(
             parent.as_raw_fd(),
@@ -480,16 +515,12 @@ fn new_file(parent: &File, name: &str) -> Result<File> {
         )
     };
     if fd < 0 {
-        return Err(
-            "The new export file could not be created exclusively. Existing output was retained."
-                .into(),
-        );
+        return Err("The new export file could not be created exclusively. Choose a new name; existing output was retained.".into());
     }
     Ok(unsafe { File::from_raw_fd(fd) })
 }
 fn open_at(parent: &File, name: &str, flags: i32) -> Result<File> {
     let name = c_name(name)?;
-    // SAFETY: descriptor is returned as a new owner only on successful openat.
     let fd = unsafe {
         libc::openat(
             parent.as_raw_fd(),
@@ -498,22 +529,9 @@ fn open_at(parent: &File, name: &str, flags: i32) -> Result<File> {
         )
     };
     if fd < 0 {
-        return Err("An original export file or directory is unavailable.".into());
+        return Err("The original export file or directory is unavailable.".into());
     }
     Ok(unsafe { File::from_raw_fd(fd) })
-}
-fn valid_descriptor(d: &Descriptor) -> bool {
-    safe_name(&d.path)
-        && d.path != INDEX_NAME
-        && d.path != "manifest.json"
-        && d.sha256.len() == 64
-        && d.sha256
-            .bytes()
-            .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
-        && matches!(
-            d.kind.as_str(),
-            "normalizedEvents" | "eventManifest" | "retainedRaw"
-        )
 }
 fn add(value: u64, amount: u64) -> Result<u64> {
     value
@@ -523,7 +541,6 @@ fn add(value: u64, amount: u64) -> Result<u64> {
 fn io_error(_: impl std::fmt::Display) -> String {
     "The export file operation could not be verified. Existing partial output was retained.".into()
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -633,86 +650,150 @@ mod tests {
             (save.work.unwrap(), seal)
         }
     }
+    use std::{collections::BTreeMap, io::Read};
+    fn members(path: &Path) -> Vec<(String, Vec<u8>)> {
+        let mut archive = tar::Archive::new(File::open(path).unwrap());
+        archive
+            .entries()
+            .unwrap()
+            .map(|entry| {
+                let mut entry = entry.unwrap();
+                assert!(entry.header().entry_type().is_file());
+                assert_eq!(entry.header().mode().unwrap(), 0o600);
+                let name = entry.path().unwrap().to_str().unwrap().to_owned();
+                let mut bytes = vec![];
+                entry.read_to_end(&mut bytes).unwrap();
+                (name, bytes)
+            })
+            .collect()
+    }
     #[test]
-    fn exclusive_bundle_refuses_existing_file_directory_and_symlink_without_overwrite() {
+    fn exclusive_archive_refuses_existing_file_directory_and_symlink_without_overwrite() {
         let dir = tempfile::tempdir().unwrap();
-        let file = target(&dir, "existing");
+        let file = target(&dir, "existing.tar");
         std::fs::write(&file, b"keep").unwrap();
         assert!(BundleWriter::create(Destination::open(&file).unwrap(), &mut plain).is_err());
-        assert_eq!(std::fs::read(&file).unwrap(), b"keep");
         let folder = target(&dir, "folder");
         std::fs::create_dir(&folder).unwrap();
         assert!(BundleWriter::create(Destination::open(&folder).unwrap(), &mut plain).is_err());
-        let link = target(&dir, "link");
+        let link = target(&dir, "link.tar");
         std::os::unix::fs::symlink(&file, &link).unwrap();
         assert!(BundleWriter::create(Destination::open(&link).unwrap(), &mut plain).is_err());
         assert_eq!(std::fs::read(&file).unwrap(), b"keep");
     }
     #[test]
-    fn bounded_writes_stop_at_fence_and_keep_exact_partial_bytes() {
+    fn replacement_after_exclusive_create_never_becomes_the_output_descriptor() {
         let dir = tempfile::tempdir().unwrap();
-        let path = target(&dir, "partial");
+        let path = target(&dir, "history.tar");
+        let moved = target(&dir, "original-partial.tar");
+        let result = BundleWriter::create_with_hook(
+            Destination::open(&path).unwrap(),
+            &mut plain,
+            |original| {
+                assert_eq!(original.metadata().unwrap().len(), 0);
+                std::fs::rename(&path, &moved).unwrap();
+                std::fs::write(&path, b"existing replacement must stay unchanged").unwrap();
+                Ok(())
+            },
+        );
+        assert!(result.is_err());
+        assert_eq!(
+            std::fs::read(&path).unwrap(),
+            b"existing replacement must stay unchanged"
+        );
+        assert_eq!(std::fs::metadata(moved).unwrap().len(), 0);
+    }
+    #[test]
+    fn bounded_writes_stop_at_fence_and_keep_truthful_partial_archive_bytes() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = target(&dir, "partial.tar");
         let mut output =
             BundleWriter::create(Destination::open(&path).unwrap(), &mut plain).unwrap();
-        let mut part = Part::new(
-            &output.root,
-            "events-0000000000000001.jsonl",
-            "normalizedEvents",
-            &mut plain,
-        )
-        .unwrap();
-        let calls = std::cell::Cell::new(0usize);
+        let mut calls = 0;
         let mut fence = |effect: &mut dyn FnMut() -> Result<()>| {
-            let n = calls.get();
-            calls.set(n + 1);
-            if n == 1 {
+            calls += 1;
+            if calls == 3 {
                 Err("cancelled".into())
             } else {
                 effect()
             }
         };
-        assert!(part
-            .write(&vec![b'x'; IO_CHUNK * 3], &mut output.stats, &mut fence)
+        assert!(output
+            .write_member(
+                "events.jsonl",
+                "normalizedEvents",
+                &vec![b'x'; IO_CHUNK * 3],
+                &mut fence
+            )
             .is_err());
-        assert_eq!(output.stats.written_bytes, IO_CHUNK as u64);
+        assert_eq!(output.stats.written_bytes, (TAR_BLOCK + IO_CHUNK) as u64);
         assert_eq!(
-            std::fs::metadata(path.join(&part.name)).unwrap().len(),
-            IO_CHUNK as u64
+            std::fs::metadata(&path).unwrap().len(),
+            output.stats.written_bytes
         );
-        assert!(!path.join("manifest.json").exists());
+        let after_stop = std::fs::read(&path).unwrap();
+        drop(output); // No archive Builder/Drop appends headers or end blocks.
+        assert_eq!(std::fs::read(path).unwrap(), after_stop);
     }
     #[test]
-    fn retained_parts_are_streamed_without_an_aggregate_24mib_limit() {
+    fn path_replacement_between_bounded_writes_preserves_the_replacement() {
         let dir = tempfile::tempdir().unwrap();
-        let path = target(&dir, "large");
+        let path = target(&dir, "history.tar");
+        let moved = target(&dir, "original-partial.tar");
+        let mut output =
+            BundleWriter::create(Destination::open(&path).unwrap(), &mut plain).unwrap();
+        let mut calls = 0;
+        let mut fence = |effect: &mut dyn FnMut() -> Result<()>| {
+            calls += 1;
+            if calls == 2 {
+                std::fs::rename(&path, &moved).unwrap();
+                std::fs::write(&path, b"keep existing content").unwrap();
+            }
+            effect()
+        };
+        assert!(output
+            .write_member("events.jsonl", "normalizedEvents", b"{}\n", &mut fence)
+            .is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), b"keep existing content");
+        assert_eq!(std::fs::metadata(moved).unwrap().len(), TAR_BLOCK as u64);
+        assert_eq!(output.stats.written_bytes, TAR_BLOCK as u64);
+    }
+    #[test]
+    fn member_streaming_has_no_aggregate_24mib_export_limit() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = target(&dir, "large.tar");
         let mut output =
             BundleWriter::create(Destination::open(&path).unwrap(), &mut plain).unwrap();
         let bytes = vec![b'x'; 1024 * 1024];
         for n in 0..25 {
-            let mut part = Part::new(
-                &output.root,
-                &format!("events-{n:016}.jsonl"),
-                "normalizedEvents",
-                &mut plain,
-            )
-            .unwrap();
-            part.write(&bytes, &mut output.stats, &mut plain).unwrap();
-            let descriptor = part.verify(&output.root, &mut plain).unwrap();
-            output.index_part(&descriptor, &mut plain).unwrap();
+            output
+                .write_member(
+                    &format!("events-{n:016}.jsonl"),
+                    "normalizedEvents",
+                    &bytes,
+                    &mut plain,
+                )
+                .unwrap();
         }
+        assert_eq!(
+            output.stats.written_bytes,
+            25 * member_size(bytes.len() as u64).unwrap()
+        );
         assert!(output.stats.written_bytes > 24 * 1024 * 1024);
-        assert_eq!(output.index_entries, 25);
-        assert!(!path.join("manifest.json").exists());
+        assert_eq!(
+            std::fs::metadata(path).unwrap().len(),
+            output.stats.written_bytes
+        );
     }
     #[test]
-    fn canonical_export_seals_manifest_last_and_detects_altered_original_parts() {
+    fn canonical_tar_manifest_is_last_with_independent_member_and_archive_accounting() {
         let f = Fixture::new();
         for _ in 0..11 {
             f.append();
         }
         let (work, selection) = f.save();
         let dir = tempfile::tempdir().unwrap();
-        let path = target(&dir, "history.bundle");
+        let path = target(&dir, "history.tar");
         let destination = Destination::open(&path).unwrap();
         f.service
             .select_chat_export_destination(
@@ -744,8 +825,8 @@ mod tests {
                 break;
             }
         }
-        assert!(!path.join("manifest.json").exists());
         assert_eq!(output.progress().retained_blob_files, 11);
+        let prefix_bytes = output.progress().written_bytes;
         let manifest = output
             .prepare_manifest(work.operation_id(), &selection, &mut fence)
             .unwrap();
@@ -758,32 +839,118 @@ mod tests {
             })
             .unwrap();
         assert!(matches!(sealed.state, ArchiveExportPhase::Saved { .. }));
+        let entries = members(&path);
         assert_eq!(
-            std::fs::read(path.join("manifest.json")).unwrap(),
-            manifest.bytes
+            entries.last().unwrap(),
+            &("manifest.json".into(), manifest.bytes.clone())
         );
+        let expected_bytes = entries
+            .iter()
+            .map(|(_, bytes)| member_size(bytes.len() as u64).unwrap())
+            .sum::<u64>()
+            + 1024;
+        let archive_bytes = std::fs::read(&path).unwrap();
+        assert_eq!(manifest.seal.written_bytes, expected_bytes);
+        assert_eq!(archive_bytes.len() as u64, expected_bytes);
+        assert_eq!(output.progress().written_bytes, expected_bytes);
+        assert_eq!(&archive_bytes[archive_bytes.len() - 1024..], &[0; 1024]);
         assert_eq!(
             format!("{:x}", Sha256::digest(&manifest.bytes)),
             manifest.seal.manifest_sha256
         );
-        let raw = std::fs::read(path.join("raw-0000000000000001-00.json")).unwrap();
+        assert_eq!(manifest.seal.manifest_bytes, manifest.bytes.len() as u64);
         assert_eq!(
-            serde_json::from_slice::<serde_json::Value>(&raw).unwrap()["authorization"],
-            "[REDACTED]"
+            expected_bytes,
+            prefix_bytes + member_size(manifest.seal.manifest_bytes).unwrap() + 1024
         );
-        // Re-verification independently detects changed bytes even if length is
-        // retained. It cannot replace the original, exclusively created manifest.
-        let first = path.join("events-0000000000000001.jsonl");
-        let mut bytes = std::fs::read(&first).unwrap();
-        bytes[0] = b'!';
-        std::fs::write(&first, bytes).unwrap();
-        assert!(output
-            .prepare_manifest(work.operation_id(), &selection, &mut plain)
-            .is_err());
-        assert!(output.write_final_manifest(&manifest).is_err());
+        let manifest_json: serde_json::Value = serde_json::from_slice(&manifest.bytes).unwrap();
+        assert_eq!(manifest_json["archivePrefix"]["bytes"], prefix_bytes);
         assert_eq!(
-            std::fs::read(path.join("manifest.json")).unwrap(),
-            manifest.bytes
+            manifest_json["archivePrefix"]["sha256"],
+            format!(
+                "{:x}",
+                Sha256::digest(&archive_bytes[..prefix_bytes as usize])
+            )
         );
+        let table: BTreeMap<_, _> = entries.iter().cloned().collect();
+        assert_eq!(
+            table.len(),
+            entries.len(),
+            "Tar member names must be unique"
+        );
+        let mut index_hash = Sha256::new();
+        let mut indexed = 0;
+        for (name, bytes) in &table {
+            if !name.starts_with("index-") {
+                continue;
+            }
+            index_hash.update(bytes);
+            for line in bytes.split(|b| *b == b'\n').filter(|s| !s.is_empty()) {
+                let descriptor: Descriptor = serde_json::from_slice(line).unwrap();
+                let original = table.get(&descriptor.path).unwrap();
+                assert_eq!(original.len() as u64, descriptor.bytes);
+                assert_eq!(format!("{:x}", Sha256::digest(original)), descriptor.sha256);
+                indexed += 1;
+            }
+        }
+        assert_eq!(manifest_json["partsIndexes"]["entries"], indexed);
+        assert_eq!(
+            manifest_json["partsIndexes"]["sha256OfConcatenatedIndexBytes"],
+            format!("{:x}", index_hash.finalize())
+        );
+        let raw: serde_json::Value =
+            serde_json::from_slice(table.get("raw-0000000000000001-00.json").unwrap()).unwrap();
+        assert_eq!(raw["authorization"], "[REDACTED]");
+        assert!(
+            output.write_final_manifest(&manifest).is_err(),
+            "Original seal must never be replayed"
+        );
+        assert_eq!(std::fs::read(&path).unwrap(), archive_bytes);
+    }
+    #[test]
+    fn altered_prefix_cannot_be_sealed_and_changed_prepared_output_cannot_be_retried() {
+        let f = Fixture::new();
+        let (_, selection) = f.save();
+        for alter_after_prepare in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let path = target(&dir, "history.tar");
+            let mut output =
+                BundleWriter::create(Destination::open(&path).unwrap(), &mut plain).unwrap();
+            output
+                .write_member(
+                    "events.jsonl",
+                    "normalizedEvents",
+                    b"{\"original\":true}\n",
+                    &mut plain,
+                )
+                .unwrap();
+            let prepared = if alter_after_prepare {
+                Some(
+                    output
+                        .prepare_manifest(Uuid::new_v4(), &selection, &mut plain)
+                        .unwrap(),
+                )
+            } else {
+                None
+            };
+            let external = OpenOptions::new().write(true).open(&path).unwrap();
+            external.write_at(b"!", TAR_BLOCK as u64).unwrap();
+            external.sync_all().unwrap();
+            if let Some(manifest) = prepared {
+                assert!(output.write_final_manifest(&manifest).is_err());
+                assert!(output.write_final_manifest(&manifest).is_err());
+            } else {
+                assert!(output
+                    .prepare_manifest(Uuid::new_v4(), &selection, &mut plain)
+                    .is_err());
+            }
+            assert_eq!(
+                std::fs::metadata(&path).unwrap().len(),
+                output.progress().written_bytes
+            );
+            assert!(!members(&path)
+                .iter()
+                .any(|(name, _)| name == "manifest.json"));
+        }
     }
 }
