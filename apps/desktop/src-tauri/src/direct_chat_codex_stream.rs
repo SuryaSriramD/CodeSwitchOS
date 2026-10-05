@@ -22,6 +22,8 @@ pub(super) struct CodexStream {
     pub(super) interrupt_acknowledged: bool,
     pub(super) interrupt_rejection: Option<String>,
     pub(super) terminal_turn: bool,
+    // One terminal object, bounded by the existing maximum native frame size.
+    terminal_completion: Option<Value>,
     pub(super) premature_completion: bool,
     pub(super) commands: codex_stop::Commands,
     pub(super) cleanup: Option<codex_stop::Cleanup>,
@@ -563,6 +565,20 @@ impl CodexStream {
                     if p.pointer("/turn/id").and_then(Value::as_str) != self.turn_id.as_deref() {
                         return Err("Codex completed an unexpected turn".into());
                     }
+                    if self
+                        .terminal_completion
+                        .as_ref()
+                        .is_some_and(|prior| prior != &p["turn"])
+                    {
+                        return Err("Codex changed the original turn's terminal outcome.".into());
+                    }
+                    if !matches!(
+                        p["turn"]["status"].as_str(),
+                        Some("completed" | "interrupted" | "failed")
+                    ) {
+                        return Err("Codex returned an invalid terminal turn status.".into());
+                    }
+                    self.terminal_completion = Some(p["turn"].clone());
                     self.terminal_turn = true;
                     match p["turn"]["status"].as_str() {
                         Some("completed") => self.completed = true,
@@ -588,7 +604,7 @@ impl CodexStream {
                         .and_then(Value::as_str)
                         .unwrap_or("Codex reported an error")
                         .to_owned();
-                    if finalizing {
+                    if finalizing || self.terminal_turn {
                         return Err(message);
                     }
                     self.error = Some(message);

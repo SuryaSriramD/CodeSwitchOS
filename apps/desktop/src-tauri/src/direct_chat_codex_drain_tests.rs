@@ -96,6 +96,9 @@ fn codex_final_drain_errors_and_synthetic_status_keep_original_writer_fenced() {
         "tail-error",
         "tail-missing-scope",
         "tail-turn-missing-thread",
+        "tail-failed-turn",
+        "tail-completed-after-failed",
+        "hold-inline-error",
     ] {
         let fixture = Fixture::held(mode);
         let request = fixture.request("Retain original final evidence", None);
