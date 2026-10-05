@@ -476,7 +476,7 @@ if saved.exists():
 else:
  assert '--session-id' in sys.argv;saved.write_text(sid)
 send({'type':'system','subtype':'init','session_id':sid,'model':'fixture-claude'})
-send(user)
+send({**user,'isReplay':True,'parent_tool_use_id':None})
 def tool(name,identity,data):send({'type':'assistant','session_id':sid,'message':{'id':'message-'+identity,'content':[{'type':'tool_use','id':identity,'name':name,'input':data}]}})
 def result(identity,content,failed=False):send({'type':'user','session_id':sid,'message':{'content':[{'type':'tool_result','tool_use_id':identity,'content':content,'is_error':failed}]}})
 def write(name,content):

@@ -681,7 +681,7 @@ if '--version' in sys.argv:print('__CLAUDE_VERSION__ (Claude Code)');sys.exit(0)
 if 'auth' in sys.argv:print(json.dumps({'loggedIn':True,'authMethod':'claude.ai','apiProvider':'firstParty','email':'fixture@example.test'}));sys.exit(0)
 pathlib.Path('claude-args').write_text(json.dumps(sys.argv))
 init=json.loads(sys.stdin.readline());print(json.dumps({'type':'control_response','response':{'subtype':'success','request_id':init['request_id'],'response':{}}}),flush=True)
-v=json.loads(sys.stdin.readline());sid=v['session_id']
+v=json.loads(sys.stdin.readline());sid=v['session_id'];v.update({'isReplay':True,'parent_tool_use_id':None})
 for message in [{'type':'system','subtype':'init','session_id':sid},v,{'type':'assistant','session_id':sid,'message':{'content':[{'type':'text','text':'Edited project files.'}]}},{'type':'result','session_id':sid,'subtype':'success','is_error':False,'usage':{'input_tokens':5,'output_tokens':3}}]:print(json.dumps(message),flush=True)
 "#.replace("__CLAUDE_VERSION__", ChatProvider::Claude.version())).unwrap();
     fs::set_permissions(&path, fs::Permissions::from_mode(0o700)).unwrap();

@@ -41,6 +41,45 @@ pub fn claude_account_with_stop(
     ))
 }
 
+/// Claude Code 2.1.283 replays its normalized user message. A single text
+/// block is the same exact input representation as a string, but concatenated,
+/// mixed, changed, foreign or prematurely replayed input is not a receipt.
+fn exact_input_replay(
+    value: &Value,
+    input_id: &str,
+    session_id: &str,
+    prompt: &str,
+    fully_written: bool,
+) -> Result<bool> {
+    if value["uuid"] != input_id {
+        return Ok(false);
+    }
+    if !fully_written {
+        return Err("Claude acknowledged input before its frame was fully written".into());
+    }
+    if value["session_id"] != session_id {
+        return Err("Claude input acknowledgment has a different or missing session".into());
+    }
+    if value["type"] != "user"
+        || value["message"]["role"] != "user"
+        || value["isReplay"] != true
+        || !value["parent_tool_use_id"].is_null()
+    {
+        return Err("Claude input acknowledgment does not match its original message".into());
+    }
+    let exact = match &value["message"]["content"] {
+        Value::String(text) => text == prompt,
+        Value::Array(blocks) if blocks.len() == 1 && blocks[0].is_object() => {
+            blocks[0]["type"] == "text" && blocks[0]["text"].as_str() == Some(prompt)
+        }
+        _ => false,
+    };
+    if !exact {
+        return Err("Claude acknowledged different input".into());
+    }
+    Ok(true)
+}
+
 struct ClaudeRequest {
     wire_id: String,
     input: Value,
@@ -476,6 +515,7 @@ pub(crate) fn run_claude_profile(
     let mut initialized = false;
     let mut observed_session = false;
     let mut submitted = false;
+    let mut input_fully_written = false;
     let mut acknowledged = false;
     let mut completed = false;
     let mut failed = false;
@@ -564,6 +604,7 @@ pub(crate) fn run_claude_profile(
                     let sent = queue.pop_front().expect("queued frame");
                     control_replies.written(&sent.bytes, &init_id, &interrupt_id)?;
                     if sent.delivery {
+                        input_fully_written = true;
                         effect(Effect::Delivered(false))?;
                     }
                     if let Some(request) = sent.request {
@@ -650,10 +691,14 @@ pub(crate) fn run_claude_profile(
                             observed_session = true;
                         }
                         Some("user") => {
-                            if value["uuid"] == input_id {
-                                if value["message"]["content"] != prompt {
-                                    return Err("Claude acknowledged different input".into());
-                                }
+                            if exact_input_replay(
+                                &value,
+                                &input_id,
+                                &id,
+                                prompt,
+                                input_fully_written,
+                            )? && !acknowledged
+                            {
                                 acknowledged = true;
                                 effect(Effect::Delivered(true))?;
                             }
@@ -986,11 +1031,11 @@ pub(crate) fn run_claude_profile(
     }
     if decoder.finish().is_err() && !stopped {
         protocol_ok = false;
-        error = Some("Claude closed an incomplete progress frame".into());
+        error.get_or_insert_with(|| "Claude closed an incomplete progress frame".into());
     }
     if submitted && !acknowledged && !stopped {
         protocol_ok = false;
-        error=Some("Claude did not acknowledge the exact user input. Its delivery cannot be replayed safely.".into());
+        error.get_or_insert_with(|| "Claude did not acknowledge the exact user input. Its delivery cannot be replayed safely.".into());
     }
     if submitted && !completed && !failed && !stopped {
         protocol_ok = false;
@@ -1065,6 +1110,161 @@ mod tests {
                 root,
                 tools,
             }
+        }
+    }
+    #[test]
+    fn input_replay_preserves_exact_identity_and_text_across_wire_representations() {
+        let prompt = "Exact input 🦀\n  spacing stays  ";
+        let original = json!({"type":"user","uuid":"original-input","session_id":"original-session","isReplay":true,"parent_tool_use_id":null,"message":{"role":"user","content":prompt}});
+        for content in [json!(prompt), json!([{"type":"text","text":prompt}])] {
+            let mut replay = original.clone();
+            replay["message"]["content"] = content;
+            assert!(exact_input_replay(
+                &replay,
+                "original-input",
+                "original-session",
+                prompt,
+                true
+            )
+            .unwrap());
+            assert!(exact_input_replay(
+                &replay,
+                "original-input",
+                "original-session",
+                prompt,
+                false
+            )
+            .unwrap_err()
+            .contains("fully written"));
+        }
+        let mut foreign = original.clone();
+        foreign["uuid"] = json!("other-input");
+        assert!(
+            !exact_input_replay(&foreign, "original-input", "original-session", prompt, true)
+                .unwrap()
+        );
+        for (path, value) in [
+            ("/session_id", json!("other-session")),
+            ("/session_id", Value::Null),
+            ("/type", json!("assistant")),
+            ("/message/role", json!("assistant")),
+            ("/isReplay", json!(false)),
+            ("/parent_tool_use_id", json!("foreign-tool")),
+            ("/message/content", json!(prompt.trim())),
+            ("/message/content", json!([])),
+            (
+                "/message/content",
+                json!([{"type":"text","text":prompt}, {"type":"text","text":""}]),
+            ),
+            (
+                "/message/content",
+                json!([{"type":"text","text":prompt}, {"type":"tool_result","content":"unrelated"}]),
+            ),
+            (
+                "/message/content",
+                json!([{"type":"text","text":"changed"}]),
+            ),
+            (
+                "/message/content",
+                json!([{"type":"tool_result","text":prompt}]),
+            ),
+            ("/message/content", json!([prompt])),
+        ] {
+            let mut changed = original.clone();
+            *changed.pointer_mut(path).unwrap() = value;
+            assert!(
+                exact_input_replay(&changed, "original-input", "original-session", prompt, true)
+                    .is_err(),
+                "{path}"
+            );
+        }
+        for field in ["session_id", "isReplay"] {
+            let mut missing = original.clone();
+            missing.as_object_mut().unwrap().remove(field);
+            assert!(
+                exact_input_replay(&missing, "original-input", "original-session", prompt, true)
+                    .is_err(),
+                "missing {field}"
+            );
+        }
+        let mut root = original;
+        root.as_object_mut().unwrap().remove("parent_tool_use_id");
+        assert!(
+            exact_input_replay(&root, "original-input", "original-session", prompt, true).unwrap()
+        );
+    }
+    #[test]
+    fn normalized_input_replay_is_retained_before_one_delivery_acknowledgment() {
+        for mode in ["array-echo", "duplicate-echo", "conflicting-echo"] {
+            let fixture = Fixture::new(mode);
+            let mut raw_replays = 0;
+            let mut confirmations = 0;
+            let result = run_claude(
+                &fixture.tools,
+                &fixture.root,
+                "Exact input 🦀\n  spacing stays  ",
+                None,
+                &AtomicBool::new(false),
+                |event| {
+                    match event {
+                        Effect::ProtocolObservation { value, .. }
+                            if value["type"] == "user" && value["isReplay"] == true =>
+                        {
+                            assert!(value["message"]["content"].is_array());
+                            raw_replays += 1;
+                        }
+                        Effect::Delivered(true) => {
+                            assert!(raw_replays > 0, "raw receipt must be retained first");
+                            confirmations += 1;
+                        }
+                        _ => {}
+                    }
+                    Ok(())
+                },
+                || Ok(vec![]),
+                |_, _| Err("Unexpected fixture project tool".into()),
+            )
+            .unwrap();
+            if mode == "conflicting-echo" {
+                assert!(!result.completed && !result.settled, "{:?}", result.error);
+                assert_eq!(
+                    result.error.as_deref(),
+                    Some("Claude acknowledged different input")
+                );
+            } else {
+                assert!(
+                    result.completed && result.settled,
+                    "{mode}: {:?}",
+                    result.error
+                );
+            }
+            assert_eq!(confirmations, 1, "{mode}");
+            assert_eq!(
+                raw_replays,
+                if mode == "array-echo" { 1 } else { 2 },
+                "{mode}"
+            );
+        }
+    }
+    #[test]
+    fn invalid_replay_stays_uncertain_and_preserves_the_first_protocol_error() {
+        for (mode, expected) in [
+            ("changed-array", "Claude acknowledged different input"),
+            ("mixed-array", "Claude acknowledged different input"),
+            ("extra-array", "Claude acknowledged different input"),
+            ("protocol-before-echo", "Claude returned unsupported progress"),
+            ("protocol-before-partial", "Claude returned unsupported progress"),
+            ("missing-echo", "Claude did not acknowledge the exact user input. Its delivery cannot be replayed safely."),
+        ] {
+            let fixture = Fixture::new(mode);
+            let mut confirmed = false;
+            let result = run_claude(
+                &fixture.tools, &fixture.root, "Exact input", None, &AtomicBool::new(false),
+                |event| { confirmed |= matches!(event, Effect::Delivered(true)); Ok(()) },
+                || Ok(vec![]), |_, _| Err("Unexpected fixture project tool".into()),
+            ).unwrap();
+            assert!(result.submitted && !result.completed && !result.settled && !confirmed, "{mode}: {:?}", result.error);
+            assert_eq!(result.error.as_deref(), Some(expected), "{mode}");
         }
     }
     #[test]
@@ -1206,8 +1406,20 @@ send({'type':'control_response','response':{'subtype':'success','request_id':ini
 user=json.loads(sys.stdin.readline());sid=user['session_id'];pathlib.Path('session-id').write_text(sid)
 assert user['type']=='user'
 send({'type':'system','subtype':'init','session_id':sid,'model':sys.argv[sys.argv.index('--model')+1] if '--model' in sys.argv else 'fixture-claude','effort':sys.argv[sys.argv.index('--effort')+1] if '--effort' in sys.argv else None})
-if MODE=='wrong-echo':user['message']['content']='wrong input'
-send(user)
+replay={**user,'isReplay':True,'parent_tool_use_id':None,'message':dict(user['message'])}
+if MODE=='wrong-echo':replay['message']['content']='wrong input'
+if MODE in ['array-echo','duplicate-echo','conflicting-echo','changed-array','mixed-array','extra-array']:
+ replay['message']['content']=[{'type':'text','text':user['message']['content']}]
+if MODE=='changed-array':replay['message']['content'][0]['text']+=' changed'
+if MODE=='mixed-array':replay['message']['content'].append({'type':'tool_result','tool_use_id':'foreign','content':'unrelated'})
+if MODE=='extra-array':replay['message']['content'].append({'type':'text','text':''})
+if MODE in ['protocol-before-echo','protocol-before-partial']:
+ tail='{"type":' if MODE=='protocol-before-partial' else ''
+ sys.stdout.write(json.dumps({'type':'unsupported-fixture-progress'})+'\n'+tail);sys.stdout.flush();sys.exit(0)
+if MODE!='missing-echo':send(replay)
+if MODE=='duplicate-echo':send(replay)
+if MODE=='conflicting-echo':
+ replay['message']['content'][0]['text']+=' changed';send(replay)
 if MODE=='mcp':
  assert not mcp(3,'tools/call',{'name':'read_project_activity','arguments':{}})['result']['isError']
  proposal={'name':'propose_parallel_tasks','arguments':{'tasks':[{'id':'worker','objective':'Fixture only','dependsOn':[]}]}}
