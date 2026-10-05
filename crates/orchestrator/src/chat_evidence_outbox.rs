@@ -774,7 +774,7 @@ fn read_record(service: &CoordinatorService, stage: &Stage) -> Result<Option<(u6
 }
 fn validate_delivery(stage: &Stage, value: &ChatEvidenceDelivery) -> Result<()> {
     if value.execution_available
-        || digest(&delivery(stage, value.state.clone()))?
+        || digest(&delivery(stage, value.state))?
             != digest(&ChatEvidenceDelivery {
                 canonical_receipt: None,
                 omission: None,

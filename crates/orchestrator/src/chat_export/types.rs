@@ -42,7 +42,7 @@ pub enum ArchiveExportKind {
     Save,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ArchiveExportTotals {
     pub events: u64,
@@ -53,19 +53,6 @@ pub struct ArchiveExportTotals {
     pub omitted_raw: u64,
     pub unavailable_raw: u64,
     pub recovered_historical_events: u64,
-}
-impl Default for ArchiveExportTotals {
-    fn default() -> Self {
-        Self {
-            events: 0,
-            normalized_bytes: 0,
-            captured_raw_references: 0,
-            referenced_raw_bytes: 0,
-            omitted_raw: 0,
-            unavailable_raw: 0,
-            recovered_historical_events: 0,
-        }
-    }
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
