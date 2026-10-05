@@ -70,3 +70,40 @@ test('metadata recovery cannot expand the queue or revive a closed transport',()
   channel.close();const before=sent.length;
   assert.throws(()=>channel.retryOriginal(id),/closed/);assert.equal(sent.length,before);assert.equal(timers.size,0);
 });
+
+test('closed task control retains queued uncertainty and ignores late ACKs and captured timers',()=>{
+  const {channel,sent,timers}=boundedFixture();const id=randomUUID();channel.begin(id);
+  channel.publish({kind:'spawnObserved',startedAtMs:10},11);
+  channel.publish({kind:'leaderExited',startedAtMs:10,endedAtMs:20,durationMs:10,exitCode:3,signal:null},20);
+  const first=sent[0],captured=[...timers.values()][0];assert.equal(channel.status().pending,2);
+  channel.close();const before=sent.length;assert.equal(timers.size,0);
+  captured();assert.equal(sent.length,before);assert.equal(timers.size,0);
+  assert.equal(channel.ack(first),false);assert.equal(channel.status().pending,2);
+  assert.equal(channel.publish({kind:'observationUnknown',detail:'late callback'},21),false);
+  assert.equal(channel.status().pending,2);assert.equal(sent.length,before);assert.equal(timers.size,0);
+  assert.throws(()=>channel.begin(randomUUID()),/closed/);assert.throws(()=>channel.retryOriginal(id),/closed/);
+  assert.equal(channel.capacityAvailable(),false);channel.close();captured();assert.equal(sent.length,before);
+});
+test('genuine helper exit after control EOF cannot emit metadata or restart delivery',()=>{
+  const {EventEmitter}=require('node:events');const {launchTask}=require('./task-observation.cjs');
+  const {channel,sent,timers}=boundedFixture();const id=randomUUID();
+  const child=new EventEmitter();child.stdout=new EventEmitter();child.stderr=new EventEmitter();
+  let taskStarts=0,completions=0;const exits=[];channel.begin(id);
+  launchTask({id:'task:fixture',version:'a'.repeat(64),label:'Fixture',command:'synthetic-no-process',args:[]},'/synthetic',event=>{
+    if(event.kind!=='task')return;const o=event.observation;
+    if(o.phase==='running')channel.publish({kind:'spawnObserved',startedAtMs:o.startedAtMs},o.startedAtMs);
+    if(o.phase==='exited')exits.push(channel.publish({kind:'leaderExited',startedAtMs:o.startedAtMs,endedAtMs:o.endedAtMs,durationMs:o.durationMs,exitCode:o.exitCode,signal:o.signal},o.endedAtMs));
+  },()=>{completions++;},()=>{taskStarts++;return child;},id);
+  child.emit('spawn');const original=sent[0];channel.close();
+  assert.doesNotThrow(()=>child.emit('exit',7,null));child.emit('close');
+  assert.deepEqual(exits,[false]);assert.equal(taskStarts,1);assert.equal(completions,1);
+  assert.deepEqual(sent,[original]);assert.equal(channel.status().pending,1);assert.equal(timers.size,0);
+  assert.equal(channel.ack(original),false);assert.equal(channel.status().pending,1);
+});
+test('closure during metadata send cannot install an automatic retry afterward',()=>{
+  const sent=[],timers=[];let channel;
+  channel=createTaskEvidence(frame=>{sent.push(frame);channel.close();},{setTimer:fn=>{timers.push(fn);return timers.length;},clearTimer:()=>{}});
+  const id=randomUUID();channel.begin(id);channel.publish({kind:'spawnObserved',startedAtMs:10},11);
+  assert.equal(sent.length,1);assert.equal(timers.length,0);assert.equal(channel.pending(),true);
+  assert.equal(channel.ack(sent[0]),false);assert.throws(()=>channel.retryOriginal(id),/closed/);
+});
