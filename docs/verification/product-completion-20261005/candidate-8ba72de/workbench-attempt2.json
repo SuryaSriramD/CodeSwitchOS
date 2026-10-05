@@ -1,0 +1,36 @@
+{
+  "recordedAt": "2026-10-05T17:18:10.966623+00:00",
+  "applicationSha256": "9a2c3079d7ad57a827afffcfeed51068e8b50febeaca640b4435f788b099e7b7",
+  "profile": "core-beta-20261005-8ba72de-workbench",
+  "pid": 21585,
+  "method": "CUA native accessibility controls after user unlock, with process argv independently checked beforehand.",
+  "observations": [
+    {
+      "action": "Confirm exact running process",
+      "status": "passed",
+      "detail": "PID 21585 retained the exact candidate binary and --verification-profile=core-beta-20261005-8ba72de-workbench."
+    },
+    {
+      "action": "Open disposable project folder",
+      "status": "passed",
+      "path": "/private/tmp/codeswitch-acceptance-20261005-8ba72de/workbench",
+      "detail": "Native Open Project dialog showed workbench path. Application showed workbench project, original working-copy path, enabled empty Codex composer and Source Control reading the working copy."
+    },
+    {
+      "action": "Open Code panel",
+      "status": "blocked",
+      "detail": "After clicking the Code toggle, CUA reported Mac locked; editor/terminal state was not observed. A new unlock request was sent."
+    }
+  ],
+  "providerInferenceStarted": false,
+  "terminalCommandStarted": false,
+  "remaining": [
+    "Editor/terminal control acceptance",
+    "Actual terminal exit/history and metadata recovery",
+    "Complete provider and Git workflows"
+  ],
+  "limitations": [
+    "No installed terminal or editor pass is implied.",
+    "The initial lock and this later successful folder-open observation are separate attempts."
+  ]
+}

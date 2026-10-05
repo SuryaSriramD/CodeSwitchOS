@@ -1,0 +1,29 @@
+{
+  "createdAt": "2026-10-05T16:34:03.616924+00:00",
+  "fixtures": [
+    {
+      "name": "claude",
+      "path": "/private/tmp/codeswitch-acceptance-20261005-8ba72de/claude",
+      "head": "5f7d55a7bcb992c383da4686797b24cee4976010",
+      "baselineChecksExitCode": 1,
+      "baselineChecks": "test_negative (test_arithmetic.ArithmeticTests) ... FAIL\ntest_positive (test_arithmetic.ArithmeticTests) ... FAIL\ntest_zero (test_arithmetic.ArithmeticTests) ... ok\n\n======================================================================\nFAIL: test_negative (test_arithmetic.ArithmeticTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/codeswitch-acceptance-20261005-8ba72de/claude/test_arithmetic.py\", line 8, in test_negative\n    self.assertEqual(add(-2, -3), -5)\nAssertionError: 1 != -5\n\n======================================================================\nFAIL: test_positive (test_arithmetic.ArithmeticTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/codeswitch-acceptance-20261005-8ba72de/claude/test_arithmetic.py\", line 6, in test_positive\n    self.assertEqual(add(2, 3), 5)\nAssertionError: -1 != 5\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nFAILED (failures=2)\n",
+      "files": {
+        "arithmetic.py": "e1a894022d1a082987b87adecb623438c9e386d86b2b621cff4a5fe7fdf7edc8",
+        "test_arithmetic.py": "8aa75134e27bca0eba3bca197d073959be1fc2de0fc19fc28a01e9ee2acd4989",
+        ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b"
+      }
+    },
+    {
+      "name": "workbench",
+      "path": "/private/tmp/codeswitch-acceptance-20261005-8ba72de/workbench",
+      "head": "5f7d55a7bcb992c383da4686797b24cee4976010",
+      "baselineChecksExitCode": 1,
+      "baselineChecks": "test_negative (test_arithmetic.ArithmeticTests) ... FAIL\ntest_positive (test_arithmetic.ArithmeticTests) ... FAIL\ntest_zero (test_arithmetic.ArithmeticTests) ... ok\n\n======================================================================\nFAIL: test_negative (test_arithmetic.ArithmeticTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/codeswitch-acceptance-20261005-8ba72de/workbench/test_arithmetic.py\", line 8, in test_negative\n    self.assertEqual(add(-2, -3), -5)\nAssertionError: 1 != -5\n\n======================================================================\nFAIL: test_positive (test_arithmetic.ArithmeticTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/codeswitch-acceptance-20261005-8ba72de/workbench/test_arithmetic.py\", line 6, in test_positive\n    self.assertEqual(add(2, 3), 5)\nAssertionError: -1 != 5\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nFAILED (failures=2)\n",
+      "files": {
+        "arithmetic.py": "e1a894022d1a082987b87adecb623438c9e386d86b2b621cff4a5fe7fdf7edc8",
+        "test_arithmetic.py": "8aa75134e27bca0eba3bca197d073959be1fc2de0fc19fc28a01e9ee2acd4989",
+        ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b"
+      }
+    }
+  ]
+}

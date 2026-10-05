@@ -1,0 +1,341 @@
+[
+  {
+    "name": "frontend",
+    "status": "passed",
+    "scope": "89 focused terminal/workbench UI regressions; not the complete frontend suite.",
+    "recordedAt": "2026-10-05T16:23:54.120106+00:00",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "exec",
+      "vitest",
+      "run",
+      "src/features/ide/workspace.test.ts",
+      "src/features/ide/IdeWorkbench.test.tsx",
+      "--maxWorkers=1"
+    ],
+    "testedSourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "candidateSourceRelationship": "8ba72de adds documentation/evidence only after tested application source fb56d28.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/frontend-attempt1.log"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/attempt1.json"
+      }
+    ]
+  },
+  {
+    "name": "typecheck",
+    "status": "passed",
+    "scope": "All desktop TypeScript types.",
+    "recordedAt": "2026-10-05T16:24:32.765364+00:00",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "typecheck"
+    ],
+    "testedSourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "candidateSourceRelationship": "8ba72de adds documentation/evidence only after tested application source fb56d28.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/typecheck-attempt1.log"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/attempt1.json"
+      }
+    ]
+  },
+  {
+    "name": "claude-and-direct-chat",
+    "status": "passed",
+    "scope": "111 enabled desktop direct-chat native cases; ten live-provider cases ignored.",
+    "recordedAt": "2026-10-05T16:27:48.987780+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "direct_chat",
+      "--",
+      "--test-threads=1"
+    ],
+    "testedSourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "candidateSourceRelationship": "8ba72de adds documentation/evidence only after tested application source fb56d28.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/claude-and-direct-chat-attempt1.log"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/attempt1.json"
+      }
+    ]
+  },
+  {
+    "name": "workbench",
+    "status": "passed",
+    "scope": "52 native workbench cases, including original terminal ownership, recovery and failed-start settlement.",
+    "recordedAt": "2026-10-05T16:28:12.014621+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "ide_workspace::",
+      "--",
+      "--test-threads=1"
+    ],
+    "testedSourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "candidateSourceRelationship": "8ba72de adds documentation/evidence only after tested application source fb56d28.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/workbench-attempt1.log"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/attempt1.json"
+      }
+    ]
+  },
+  {
+    "name": "binding-read-pass",
+    "status": "passed",
+    "scope": "One authenticated per-dispatch-guard journal reuse regression.",
+    "recordedAt": "2026-10-05T16:28:38.149518+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "--lib",
+      "binding_read_pass_reuses_authenticated_history_only_within_the_current_guard",
+      "--",
+      "--test-threads=1"
+    ],
+    "testedSourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "candidateSourceRelationship": "8ba72de adds documentation/evidence only after tested application source fb56d28.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/binding-read-pass-attempt1.log"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/attempt1.json"
+      }
+    ]
+  },
+  {
+    "name": "integration-timeout",
+    "status": "passed",
+    "scope": "One unchanged actual timeout fixture; prior assembled failure remains retained.",
+    "recordedAt": "2026-10-05T16:28:47.150543+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "--lib",
+      "actual_execution_timeout_records_interruption_without_rearming",
+      "--",
+      "--test-threads=1"
+    ],
+    "testedSourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "candidateSourceRelationship": "8ba72de adds documentation/evidence only after tested application source fb56d28.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/integration-timeout-attempt1.log"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/attempt1.json"
+      }
+    ]
+  },
+  {
+    "name": "integration-launch-guard",
+    "status": "passed",
+    "scope": "One unchanged launch-guard exclusion fixture; prior assembled failure remains retained.",
+    "recordedAt": "2026-10-05T16:28:54.592380+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "--lib",
+      "final_launch_guard_excludes_second_connection_revocation_until_child_is_retained",
+      "--",
+      "--test-threads=1"
+    ],
+    "testedSourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "candidateSourceRelationship": "8ba72de adds documentation/evidence only after tested application source fb56d28.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/integration-launch-guard-attempt1.log"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/attempt1.json"
+      }
+    ]
+  },
+  {
+    "name": "integration-selection",
+    "status": "passed",
+    "scope": "One unchanged selected-full-list fixture; prior assembled failure remains retained.",
+    "recordedAt": "2026-10-05T16:29:05.083377+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "--lib",
+      "selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+      "--",
+      "--test-threads=1"
+    ],
+    "testedSourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "candidateSourceRelationship": "8ba72de adds documentation/evidence only after tested application source fb56d28.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/integration-selection-attempt1.log"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/attempt1.json"
+      }
+    ]
+  },
+  {
+    "name": "restricted-canary",
+    "status": "passed",
+    "scope": "26 restricted-canary fixtures; production confinement remains unavailable.",
+    "recordedAt": "2026-10-05T16:30:10.978453+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "--lib",
+      "restricted_canary::tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "testedSourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "candidateSourceRelationship": "8ba72de adds documentation/evidence only after tested application source fb56d28.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/restricted-canary-attempt1.log"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/attempt1.json"
+      }
+    ]
+  },
+  {
+    "name": "clippy",
+    "status": "passed",
+    "scope": "Strict all-target workspace Clippy with warnings denied.",
+    "recordedAt": "2026-10-05T16:30:45.813803+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "testedSourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "candidateSourceRelationship": "8ba72de adds documentation/evidence only after tested application source fb56d28.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/clippy-attempt1.log"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/attempt1.json"
+      }
+    ]
+  },
+  {
+    "name": "rustfmt",
+    "status": "passed",
+    "scope": "All Rust workspace formatting.",
+    "recordedAt": "2026-10-05T16:30:51.619062+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "testedSourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "candidateSourceRelationship": "8ba72de adds documentation/evidence only after tested application source fb56d28.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/rustfmt-attempt1.log"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/integrated-repairs/attempt1.json"
+      }
+    ]
+  },
+  {
+    "name": "Assembled Rust workspace at current candidate",
+    "status": "not-run",
+    "scope": "All workspace targets and doc tests.",
+    "reason": "The prior 3ad12c0 assembled run failed five cases; focused unchanged reruns and current selected cases pass, but do not replace full assembled qualification."
+  },
+  {
+    "name": "Complete frontend suite at current candidate",
+    "status": "not-run",
+    "scope": "Whole frontend suite.",
+    "reason": "Terminal UI changed after the earlier 2127-pass run. Current focused changed-owner/UI checks pass; full assembled rerun remains required."
+  },
+  {
+    "name": "Public distribution",
+    "status": "blocked",
+    "scope": "Developer ID/notarization, production updater, clean-machine acceptance.",
+    "reason": "Development candidate only; release prerequisites and acceptance remain open."
+  },
+  {
+    "name": "Development candidate build",
+    "status": "passed",
+    "scope": "Apple Silicon debug build and packaged editor asset validation; no installed or public release acceptance.",
+    "recordedAt": "2026-10-05T16:35:37.493473+00:00",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "tauri",
+      "build",
+      "--debug",
+      "--target",
+      "aarch64-apple-darwin",
+      "--bundles",
+      "app"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-8ba72de/build-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-8ba72de/build-attempt1.log"
+      }
+    ]
+  }
+]

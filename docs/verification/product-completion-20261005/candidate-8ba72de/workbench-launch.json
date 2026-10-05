@@ -1,0 +1,10 @@
+{
+  "recordedAt": "2026-10-05T16:44:43.202775+00:00",
+  "pid": 21585,
+  "argv": "21585 /Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261005-8ba72de/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop --verification-profile=core-beta-20261005-8ba72de-workbench",
+  "application": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261005-8ba72de/CodeSwitchOS.app",
+  "profile": "core-beta-20261005-8ba72de-workbench",
+  "sourceCommit": "8ba72de53a2477ce669c0e68abeac9caf425de8c",
+  "applicationSha256": "9a2c3079d7ad57a827afffcfeed51068e8b50febeaca640b4435f788b099e7b7",
+  "previousProfileQuitObserved": true
+}

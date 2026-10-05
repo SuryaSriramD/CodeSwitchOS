@@ -1,0 +1,34 @@
+{
+  "recordedAt": "2026-10-05T16:43:18.242488+00:00",
+  "applicationSha256": "9a2c3079d7ad57a827afffcfeed51068e8b50febeaca640b4435f788b099e7b7",
+  "sourceCommit": "8ba72de53a2477ce669c0e68abeac9caf425de8c",
+  "profile": "core-beta-20261005-8ba72de-claude",
+  "fixture": "/private/tmp/codeswitch-acceptance-20261005-8ba72de/claude",
+  "provider": "Claude Code",
+  "model": "Sonnet 5",
+  "effort": "Medium",
+  "steps": [
+    {
+      "step": "Exact profile launch and disposable repository selection",
+      "status": "passed",
+      "method": "Process argv and verification window title observed; exact path in chooser/sidebar."
+    },
+    {
+      "step": "Explicit supported model/effort selection",
+      "status": "passed",
+      "method": "Model picker and sender showed Sonnet 5, Medium effort before Send."
+    },
+    {
+      "step": "Edit and observed checks",
+      "status": "failed",
+      "observed": "Claude returned unsupported progress",
+      "ui": "Interrupted, Usage unavailable, Needs attention, read-only project ownership fence",
+      "note": "No resubmission or fence bypass. First underlying error is now preserved; unsupported frame type still unknown."
+    }
+  ],
+  "fixtureStatus": "",
+  "fixtureDiff": "",
+  "fixtureSource": "def add(a, b):\n    return a - b\n",
+  "testSha256": "8aa75134e27bca0eba3bca197d073959be1fc2de0fc19fc28a01e9ee2acd4989",
+  "remaining": "Follow-up/question/permission/Stop/Git/native session continuation not run after uncertain input."
+}

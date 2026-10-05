@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Claude edit and checks",
+    "status": "failed",
+    "scope": "Fresh isolated profile, Sonnet 5 / Medium, one bounded coding request; no observed edit.",
+    "recordedAt": "2026-10-05T16:43:18.242488+00:00",
+    "applicationSha256": "9a2c3079d7ad57a827afffcfeed51068e8b50febeaca640b4435f788b099e7b7",
+    "method": "Installed app controls plus independent disposable fixture Git and file reads.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-8ba72de/claude-launch.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-8ba72de/claude-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-8ba72de/fixtures-preflight.json"
+      }
+    ]
+  },
+  {
+    "name": "Installed terminal/workbench",
+    "status": "blocked",
+    "scope": "Original terminal ownership and exit-history controls.",
+    "reason": "Separate candidate profile launched with verified argv, then CUA reported Mac locked before any project/terminal action. User unlock requested; no provider inference in this profile."
+  },
+  {
+    "name": "Complete provider journeys",
+    "status": "not-run",
+    "scope": "Both provider complete same-candidate workflows.",
+    "reason": "Claude failed at input protocol; remaining Claude steps and Codex repeat not qualified. Original uncertain turns are not replayed."
+  },
+  {
+    "name": "Installed workbench retry after unlock",
+    "status": "blocked",
+    "scope": "Folder opening passed in exact verification profile; Mac locked at Code-panel interaction before editor/terminal state could be observed.",
+    "applicationSha256": "9a2c3079d7ad57a827afffcfeed51068e8b50febeaca640b4435f788b099e7b7",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/candidate-8ba72de/workbench-attempt2.json"
+      }
+    ]
+  }
+]
