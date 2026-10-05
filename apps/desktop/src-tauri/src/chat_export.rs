@@ -317,7 +317,7 @@ fn run_save(app: tauri::AppHandle, c: &Context, work: &ArchiveExportWork) {
         let Some(path) = choose_destination(
             app,
             format!(
-                "ordinary-history-{}.codeswitch-history",
+                "ordinary-history-{}.codeswitch-history.tar",
                 work.operation_id()
             ),
         )?
@@ -428,7 +428,7 @@ fn choose_on_main_thread(name: &str) -> Result<Option<std::path::PathBuf>> {
     panel.setTitle(Some(&NSString::from_str(
         "Save ordinary conversation history",
     )));
-    panel.setMessage(Some(&NSString::from_str("Choose a new bundle name. The export creates a directory of JSONL parts and retained raw evidence. Existing files and folders are not overwritten.")));
+    panel.setMessage(Some(&NSString::from_str("Choose a new .tar file name. The export contains JSONL parts, retained raw evidence and a final manifest. Existing files and folders are not overwritten. Partial files remain available if saving stops.")));
     panel.setNameFieldStringValue(&NSString::from_str(name));
     panel.setCanCreateDirectories(false);
     panel.setExtensionHidden(false);
