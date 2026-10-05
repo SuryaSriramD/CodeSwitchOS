@@ -410,7 +410,54 @@ describe("Claude authentication in the composer", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(fields.error);
     expect(screen.getByRole("button", { name: "Refresh" })).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Sign in with Claude" })).not.toBeInTheDocument();
-    expect(api.claudeLogin.status).not.toHaveBeenCalled();
+    if (fields.runtimeAvailable) expect(api.claudeLogin.status).toHaveBeenCalledWith(undefined);
+    else expect(api.claudeLogin.status).not.toHaveBeenCalled();
+    expect(api.claudeLogin.start).not.toHaveBeenCalled();
+  });
+
+  it("blocks Send and Enter during signed-in renewal while cancellation stays available", async () => {
+    const api = { ...apiFor(status({ provider: "claude" })), claudeLogin: loginApi() };
+    const waiting: ClaudeLoginStatus = { id: "renewal-1", phase: "waiting", message: "Waiting for sign-in", canOpenBrowser: true };
+    api.claudeLogin.start.mockResolvedValue(waiting);
+    api.claudeLogin.status.mockResolvedValue(idle);
+    const cancelled = deferred<ClaudeLoginStatus>(); api.claudeLogin.cancel.mockReturnValue(cancelled.promise);
+    render(<DirectConversation {...propsFor(api)} />); await ready();
+    const composer = await screen.findByRole("textbox", { name: "Message Claude Code" });
+    await userEvent.type(composer, "Keep my task");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Send message" })).toBeEnabled());
+    await openOptions(); await userEvent.click(screen.getByText("Connection", { selector: "summary" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sign in again" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Sign in with Claude" }));
+    expect(api.claudeLogin.start).toHaveBeenCalledWith({ commandId: expect.any(String), reauthenticate: true });
+    expect(screen.getByRole("button", { name: "Send message" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Hide sign-in" })).toBeDisabled();
+    await userEvent.type(composer, "{Enter}"); expect(api.send).not.toHaveBeenCalled();
+    const cancel = await screen.findByRole("button", { name: "Cancel sign-in" }); expect(cancel).toBeEnabled();
+    await userEvent.click(cancel); expect(api.claudeLogin.cancel).toHaveBeenCalledWith({ id: "renewal-1" });
+    await act(async () => cancelled.resolve({ ...waiting, phase: "cancelled", canOpenBrowser: false }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Send message" })).toBeEnabled());
+    expect(composer).toHaveValue("Keep my task"); expect(api.send).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])("rejects a pending file-check Send after another view starts renewal (settled=%s)", async settled => {
+    const { claudeLoginState } = await import("./claude-login-state");
+    const api = { ...apiFor(status({ provider: "claude" })), claudeLogin: loginApi() };
+    const files = deferred<boolean>();
+    render(<DirectConversation {...propsFor(api)} beforeSend={() => files.promise} />); await ready();
+    const composer = await screen.findByRole("textbox", { name: "Message Claude Code" });
+    await userEvent.type(composer, "Task queued before renewal");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Send message" })).toBeEnabled());
+    await userEvent.click(screen.getByRole("button", { name: "Send message" }));
+    const state = claudeLoginState(api.claudeLogin);
+    const observed: ClaudeLoginStatus = { id: "other-view-login", phase: settled ? "completed" : "waiting", message: "Other view sign-in", canOpenBrowser: false };
+    api.claudeLogin.start.mockResolvedValue(observed);
+    api.claudeLogin.status.mockResolvedValue(observed);
+    // A second mounted view uses this same API-scoped owner; its authentication
+    // action can outlive and fully settle while the first view's save is pending.
+    await act(async () => { await state.start(true); });
+    if (settled) await waitFor(() => expect(state.snapshot().blocked).toBe(false));
+    await act(async () => files.resolve(true));
+    expect(api.send).not.toHaveBeenCalled(); expect(composer).toHaveValue("Task queued before renewal");
   });
 
   it("does not refresh a newly selected owner when an old sign-in reply arrives", async () => {
