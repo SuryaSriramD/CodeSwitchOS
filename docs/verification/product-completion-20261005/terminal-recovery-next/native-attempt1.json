@@ -1,0 +1,20 @@
+{
+  "sourceCommit": "ff14570c11184c0f8f39eb6e947d66e8db78d83b",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "ide_workspace::",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-05T16:12:27.009252+00:00",
+  "scope": "Focused native terminal/task/workbench regressions on isolated ff14570; root candidate unchanged.",
+  "exitCode": 0,
+  "elapsedSeconds": 372.238,
+  "finishedAt": "2026-10-05T16:18:39.248640+00:00",
+  "status": "passed"
+}

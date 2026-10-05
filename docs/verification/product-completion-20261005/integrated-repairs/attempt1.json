@@ -1,0 +1,231 @@
+[
+  {
+    "name": "frontend",
+    "sourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "exec",
+      "vitest",
+      "run",
+      "src/features/ide/workspace.test.ts",
+      "src/features/ide/IdeWorkbench.test.tsx",
+      "--maxWorkers=1"
+    ],
+    "startedAt": "2026-10-05T16:23:27.067931+00:00",
+    "log": "frontend-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 27.052,
+    "finishedAt": "2026-10-05T16:23:54.120106+00:00",
+    "status": "passed"
+  },
+  {
+    "name": "typecheck",
+    "sourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "typecheck"
+    ],
+    "startedAt": "2026-10-05T16:23:54.124110+00:00",
+    "log": "typecheck-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 38.641,
+    "finishedAt": "2026-10-05T16:24:32.765364+00:00",
+    "status": "passed"
+  },
+  {
+    "name": "claude-and-direct-chat",
+    "sourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "direct_chat",
+      "--",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T16:24:32.766949+00:00",
+    "log": "claude-and-direct-chat-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 196.22,
+    "finishedAt": "2026-10-05T16:27:48.987780+00:00",
+    "status": "passed"
+  },
+  {
+    "name": "workbench",
+    "sourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "ide_workspace::",
+      "--",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T16:27:49.117928+00:00",
+    "log": "workbench-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 22.897,
+    "finishedAt": "2026-10-05T16:28:12.014621+00:00",
+    "status": "passed"
+  },
+  {
+    "name": "binding-read-pass",
+    "sourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "--lib",
+      "binding_read_pass_reuses_authenticated_history_only_within_the_current_guard",
+      "--",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T16:28:12.016545+00:00",
+    "log": "binding-read-pass-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 26.133,
+    "finishedAt": "2026-10-05T16:28:38.149518+00:00",
+    "status": "passed"
+  },
+  {
+    "name": "integration-timeout",
+    "sourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "--lib",
+      "actual_execution_timeout_records_interruption_without_rearming",
+      "--",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T16:28:38.167638+00:00",
+    "log": "integration-timeout-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 8.983,
+    "finishedAt": "2026-10-05T16:28:47.150543+00:00",
+    "status": "passed"
+  },
+  {
+    "name": "integration-launch-guard",
+    "sourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "--lib",
+      "final_launch_guard_excludes_second_connection_revocation_until_child_is_retained",
+      "--",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T16:28:47.152162+00:00",
+    "log": "integration-launch-guard-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 7.44,
+    "finishedAt": "2026-10-05T16:28:54.592380+00:00",
+    "status": "passed"
+  },
+  {
+    "name": "integration-selection",
+    "sourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "--lib",
+      "selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+      "--",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T16:28:54.688523+00:00",
+    "log": "integration-selection-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 10.395,
+    "finishedAt": "2026-10-05T16:29:05.083377+00:00",
+    "status": "passed"
+  },
+  {
+    "name": "restricted-canary",
+    "sourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "--lib",
+      "restricted_canary::tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T16:29:05.084918+00:00",
+    "log": "restricted-canary-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 65.893,
+    "finishedAt": "2026-10-05T16:30:10.978453+00:00",
+    "status": "passed"
+  },
+  {
+    "name": "clippy",
+    "sourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "startedAt": "2026-10-05T16:30:10.980157+00:00",
+    "log": "clippy-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 34.833,
+    "finishedAt": "2026-10-05T16:30:45.813803+00:00",
+    "status": "passed"
+  },
+  {
+    "name": "rustfmt",
+    "sourceCommit": "fb56d28658e211e4f5a210ec8475cbe60d33d491",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "startedAt": "2026-10-05T16:30:45.830522+00:00",
+    "log": "rustfmt-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 5.789,
+    "finishedAt": "2026-10-05T16:30:51.619062+00:00",
+    "status": "passed"
+  }
+]

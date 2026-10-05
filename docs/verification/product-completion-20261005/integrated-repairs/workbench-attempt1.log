@@ -1,0 +1,68 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s
+Private runner staged: d1641a15e8f26be02b1e3ec717dee6ee08e04367b3de153b0a166711b4cff814
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-b651dc4b99a475ea)
+
+running 52 tests
+test ide_workspace::files::tests::creates_moves_and_trashes_without_overwriting_or_following_links ... ok
+test ide_workspace::files::tests::request_wire_accepts_scope_and_rejects_unrecognized_fields ... ok
+test ide_workspace::services::task_evidence::tests::duplicate_terminal_ack_failure_recovers_original_ack_with_empty_host_queue ... ok
+test ide_workspace::services::tests::actual_language_services_read_the_selected_managed_copy ... ok
+test ide_workspace::services::tests::native_named_task_persists_host_results_independently_from_renderer_polling ... ok
+test ide_workspace::services::tests::packaged_debug_service_resources_use_the_executables_bundle ... ok
+test ide_workspace::services::tests::packaged_missing_service_resources_do_not_fall_back_to_source ... ok
+test ide_workspace::services::tests::real_native_language_service_is_bound_and_cleans_up_its_process ... ok
+test ide_workspace::services::tests::renderer_cannot_submit_task_launch_or_private_control_payloads ... ok
+test ide_workspace::services::tests::tools_share_human_editor_access_but_exclude_agents_until_process_cleanup ... ok
+test ide_workspace::services::tests::unbundled_debug_service_resources_use_the_development_tree ... ok
+test ide_workspace::services::tests::unbundled_release_service_resources_use_the_native_resolver ... ok
+test ide_workspace::terminal_evidence::tests::actual_channel_waits_for_store_without_blocking_original_stop_and_recovers_exact_event ... ok
+test ide_workspace::terminal_evidence::tests::durable_failed_start_requires_real_writer_release_and_survives_owner_retirement ... ok
+test ide_workspace::terminal_evidence::tests::exact_original_retry_drains_retained_final_event_without_replay_or_settlement_invention ... ok
+test ide_workspace::terminal_evidence::tests::failed_start_preserves_exact_pending_observations_and_copy_barrier_until_recovery ... ok
+test ide_workspace::terminal_evidence::tests::final_pending_metadata_keeps_its_copy_owner_and_rejects_new_request_without_launch ... ok
+test ide_workspace::terminal_evidence::tests::late_success_after_native_exit_keeps_pending_receipt_until_exact_original_retry ... ok
+test ide_workspace::terminal_evidence::tests::original_stop_uses_only_live_owner_even_when_output_metadata_and_start_are_locked ... ok
+test ide_workspace::terminal_evidence::tests::partial_late_delivery_does_not_advance_published_receipt_or_hide_missing_observations ... ok
+test ide_workspace::terminal_start::tests::cached_failed_start_proof_rejects_changed_receipt_and_core ... ok
+test ide_workspace::terminal_start::tests::cancellation_at_spawn_boundary_records_no_launch_and_late_stop_owns_actual_child ... ok
+test ide_workspace::terminal_start::tests::failed_control_handoff_retains_actual_child_and_recovers_cleanup_without_reexecution ... ok
+test ide_workspace::terminal_start::tests::later_registration_cannot_preempt_original_and_settled_owners_do_not_block_new_work ... ok
+test ide_workspace::terminal_start::tests::registered_original_stop_precedes_store_wait_and_duplicate_cannot_replace_owner ... ok
+test ide_workspace::terminal_start::tests::restart_missing_original_and_provisional_historical_cancel_never_launch_or_relabel ... ok
+test ide_workspace::terminal_start::tests::settlement_cache_saturation_and_conflict_preserve_original_owner_without_launch ... ok
+test ide_workspace::terminal_start::tests::shutdown_resumes_child_when_handoff_failure_is_published_after_initial_scan ... ok
+test ide_workspace::terminal_start::tests::shutdown_waits_for_original_after_spawn_commit_and_vetoes_unattempted_os_spawn ... ok
+test ide_workspace::terminal_start::tests::unresolved_start_owners_are_bounded_and_never_evicted_to_admit_new_work ... ok
+test ide_workspace::tests::editor_gate_excludes_new_agent_admission_until_atomic_save_finishes ... ok
+test ide_workspace::tests::editor_write_gate_rejects_active_writers_and_stale_project_scope ... ok
+test ide_workspace::tests::file_save_detects_external_changes_preserves_permissions_and_does_not_follow_symlinks ... ok
+test ide_workspace::tests::files_and_terminals_follow_linked_and_managed_copy_bindings ... ok
+test ide_workspace::tests::git_history_handles_packed_repositories_and_linked_worktrees ... ok
+test ide_workspace::tests::git_history_pages_are_bound_to_repository_state_and_working_copy_generation ... ok
+test ide_workspace::tests::known_leader_exit_survives_unknown_descendant_settlement ... ok
+test ide_workspace::tests::missing_or_historical_terminal_inspection_never_creates_a_live_handle ... ok
+test ide_workspace::tests::original_terminal_inspection_bypasses_start_mutex_and_selection_without_replay ... ok
+test ide_workspace::tests::output_tail_is_bounded_and_tells_old_cursors_to_reset ... ok
+test ide_workspace::tests::pinned_parent_descriptor_remains_safe_when_replaced_with_outside_symlink ... ok
+test ide_workspace::tests::pty_conflicting_request_retains_no_launch_and_cannot_start_after_original_exits ... ok
+test ide_workspace::tests::pty_failed_spawn_retains_original_intent_and_failed_observation_without_fake_exit ... ok
+test ide_workspace::tests::pty_missing_request_identity_is_rejected_before_launch ... ok
+test ide_workspace::tests::pty_observes_nonzero_shell_exit_and_monotonic_duration_without_parsing_output ... ok
+test ide_workspace::tests::pty_request_retry_after_broker_reopen_never_reexecutes_and_changed_live_input_rejects ... ok
+test ide_workspace::tests::pty_retains_output_reuses_session_scopes_input_and_releases_writer_on_stop ... ok
+test ide_workspace::tests::search_skips_symlink_and_generated_trees_and_reports_bounded_results ... ok
+test ide_workspace::tests::special_binary_and_large_files_are_rejected_without_blocking ... ok
+test ide_workspace::tests::terminal_signal_status_does_not_invent_an_exit_code_or_command_success ... ok
+test ide_workspace::watch::tests::native_watcher_observes_real_external_file_edits ... ok
+test ide_workspace::watch::tests::overflow_and_error_require_rescan_and_retain_bounded_events ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 489 filtered out; finished in 21.91s
+
+     Running unittests src/main.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-bfb4dc9f5b87bc4f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
