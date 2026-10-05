@@ -1,0 +1,62 @@
+[
+  {
+    "member": "raw-0000000000000029-00.json",
+    "sha256": "51c1db80ee50503c0b0c05e5b118c92edb0038b748692cfd33760db7cd28f674",
+    "frame": {
+      "emittedAtMs": 1791215335219,
+      "method": "item/started",
+      "params": {
+        "item": {
+          "delivery": "async",
+          "id": "call_y0XjD7FYTohUlIlrkqRxBHh1",
+          "memoryCitation": null,
+          "phase": "final_answer",
+          "questions": [
+            {
+              "options": [
+                "Reviewed",
+                "Needs changes"
+              ],
+              "title": "How do you assess the one-line arithmetic fix (`return a + b`)?"
+            }
+          ],
+          "text": "How do you assess the one-line arithmetic fix (`return a + b`)?\n- Reviewed\n- Needs changes",
+          "type": "agentMessage"
+        },
+        "startedAtMs": 1791215335219,
+        "threadId": "01a10cbe-a040-7800-9499-f62c5f98b845",
+        "turnId": "01a10cc0-c511-7091-bce4-539aa1e5e734"
+      }
+    }
+  },
+  {
+    "member": "raw-0000000000000029-01.json",
+    "sha256": "76c5f44a4276af3870d8c3fabc25e0eb48a24bf0a278c2e2829eb2bb705ea607",
+    "frame": {
+      "emittedAtMs": 1791215335221,
+      "method": "item/completed",
+      "params": {
+        "completedAtMs": 1791215335219,
+        "item": {
+          "delivery": "async",
+          "id": "call_y0XjD7FYTohUlIlrkqRxBHh1",
+          "memoryCitation": null,
+          "phase": "final_answer",
+          "questions": [
+            {
+              "options": [
+                "Reviewed",
+                "Needs changes"
+              ],
+              "title": "How do you assess the one-line arithmetic fix (`return a + b`)?"
+            }
+          ],
+          "text": "How do you assess the one-line arithmetic fix (`return a + b`)?\n- Reviewed\n- Needs changes",
+          "type": "agentMessage"
+        },
+        "threadId": "01a10cbe-a040-7800-9499-f62c5f98b845",
+        "turnId": "01a10cc0-c511-7091-bce4-539aa1e5e734"
+      }
+    }
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "frontend": {
+    "filesPassed": 170,
+    "filesFailed": 1,
+    "passed": 2248,
+    "failed": 1,
+    "skipped": 1,
+    "failure": "TeamInbox outcome0 timed out under the unchanged5000ms deadline."
+  },
+  "unchangedFollowup": {
+    "filesPassed": 1,
+    "testsPassed": 43,
+    "testsFailed": 0,
+    "doesNotReplaceAssembledFailure": true
+  },
+  "otherChecks": {
+    "typescript": "passed",
+    "parser": 8,
+    "bridge": 8,
+    "format": "Initial include_str layout failure retained; formatting-only correction passed."
+  },
+  "hostObservations": {
+    "duringSlowGitAndTests": "load averages1.79/2.57/3.43; swap used5692.88MiB of7168MiB; no cause of the test timeout established."
+  },
+  "limitations": [
+    "Development qualification only; no clean current assembled frontend/native workspace result.",
+    "Installed app controls remain blocked by desktop lock; latest live Claude adapter attempt failed on expired OAuth refresh.",
+    "A 256-group UI cap and explicit remaining/unavailable notices preserve bounded historical controls; ordinary text remains available.",
+    "The native question fixture was copied byte-for-byte into docs/fixtures so release evidence fingerprints it; original installed evidence retained."
+  ]
+}

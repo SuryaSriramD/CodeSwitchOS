@@ -1,0 +1,100 @@
+[
+  {
+    "name": "frontend",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "exec",
+      "vitest",
+      "run",
+      "--maxWorkers=1"
+    ],
+    "startedAt": "2026-10-05T17:44:37.432713+00:00",
+    "log": "frontend-attempt1.log",
+    "exitCode": 1,
+    "elapsedSeconds": 376.584,
+    "finishedAt": "2026-10-05T17:50:54.017993+00:00",
+    "status": "failed",
+    "logSha256": "7f6372f28acabe77d22f928c1e683037ed607be4a3425713f69c7375215245d7"
+  },
+  {
+    "name": "typecheck",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "typecheck"
+    ],
+    "startedAt": "2026-10-05T17:50:54.020535+00:00",
+    "log": "typecheck-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 28.111,
+    "finishedAt": "2026-10-05T17:51:22.131347+00:00",
+    "status": "passed",
+    "logSha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92"
+  },
+  {
+    "name": "parser",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "--lib",
+      "direct_chat::question_parse::tests",
+      "--",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T17:51:22.132840+00:00",
+    "log": "parser-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 9.334,
+    "finishedAt": "2026-10-05T17:51:31.466684+00:00",
+    "status": "passed",
+    "logSha256": "db83a41a01cfcf73c30e551b0f9b85e8ab7b3908d7303f66e6bd23bdf54e2aaa"
+  },
+  {
+    "name": "bridge",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "--lib",
+      "direct_chat::async_questions::tests",
+      "--",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T17:51:31.468325+00:00",
+    "log": "bridge-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 1.304,
+    "finishedAt": "2026-10-05T17:51:32.772806+00:00",
+    "status": "passed",
+    "logSha256": "fdc58a7f62ecfdd13833e10d9b97fd75e5c477ba107e7ab373f25c8a08c24deb"
+  },
+  {
+    "name": "format",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "startedAt": "2026-10-05T17:51:32.773871+00:00",
+    "log": "format-attempt1.log",
+    "exitCode": 1,
+    "elapsedSeconds": 7.954,
+    "finishedAt": "2026-10-05T17:51:40.727836+00:00",
+    "status": "failed",
+    "logSha256": "318f2ac4088d4d8c3871403cafce7f7fd42c5d1bca46a1a52fd3a472758495a4"
+  }
+]

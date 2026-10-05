@@ -1,0 +1,18 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "startedAt": "2026-10-05T17:53:24.104353+00:00",
+  "exitCode": 0,
+  "elapsedSeconds": 1.952,
+  "change": "Only rustfmt layout of the relocated include_str fixture path; identical fixture bytes and test assertions preserved.",
+  "log": "format-attempt2.log",
+  "status": "passed",
+  "sourceSha256": "892ebc858fcdd294bff66c2b103fb838e16a5b2c640a2bcad3ef431edc16cb34"
+}

@@ -185,7 +185,7 @@ mod tests {
 
     fn fixture() -> (OrderedChatObservations, Value) {
         let retained: Value = serde_json::from_str(include_str!(
-            "../../../../docs/verification/product-completion-20261005/codex-attempt1-export/async-question-frames.json"
+            "../../../../docs/fixtures/codex-async-question-frames-v1.json"
         ))
         .unwrap();
         let raw = retained[1]["frame"].clone();

@@ -1,0 +1,12 @@
+{
+  "baseCommit": "cf20614f5726396d43e3c096cd5721e38e54e703",
+  "changes": "Copied identical question fixture bytes into source-fingerprinted docs/fixtures and changed only the two test include paths. Original installed evidence retained.",
+  "files": {
+    "apps/desktop/src/use-direct-question-history.ts": "5fad23e614b241f22f1e669ccfd9c379f1ea8a126cefc0ae4fb36a4ba411522f",
+    "apps/desktop/src/DirectConversation.tsx": "4fd8772ee4cadfff1f93a2804ad2b70ee196f055790ddc2239886eb2d008da53",
+    "apps/desktop/src/direct-chat-owner.ts": "7e202a76d50d9260a420717e357ae29126ca584e3ca4ae80db68483bc3961678",
+    "apps/desktop/src-tauri/src/direct_chat_async_question_parse.rs": "d5643345e2e6d4aff1271c1fb03a6af1acd3722f64df5d1dbd0ed2dbc03a91cb",
+    "apps/desktop/src-tauri/src/direct_chat_async_questions.rs": "24009b8c50924890e56132497fb770d21b26828a6fcdd6a4137a9eda13e05f7c",
+    "docs/fixtures/codex-async-question-frames-v1.json": "b4489c3269f4485b0bf5245478c7c3bd0df8b9b5d652910c54bf3fb3e55da4e1"
+  }
+}

@@ -1,0 +1,18 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+Private runner staged: d1641a15e8f26be02b1e3ec717dee6ee08e04367b3de153b0a166711b4cff814
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-b651dc4b99a475ea)
+
+running 8 tests
+test direct_chat::async_questions::tests::authenticated_question_page_and_exact_read_leave_execution_and_history_unchanged ... ok
+test direct_chat::async_questions::tests::changed_truncated_reassigned_or_pruned_target_never_reuses_its_question_identity ... ok
+test direct_chat::async_questions::tests::exact_question_read_rejects_other_scope_pair_and_expected_identity ... ok
+test direct_chat::async_questions::tests::original_folder_replacement_and_lifecycle_changes_fence_question_reads ... ok
+test direct_chat::async_questions::tests::original_native_account_copy_and_request_identity_changes_invalidate_staged_reference ... ok
+test direct_chat::async_questions::tests::question_identity_ignores_phase_and_unrelated_message_changes ... ok
+test direct_chat::async_questions::tests::readonly_question_lookup_does_not_open_an_absent_broker ... ok
+test direct_chat::async_questions::tests::split_first_batch_pair_preserves_frozen_watermark_and_excludes_late_arrivals ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 553 filtered out; finished in 0.92s
+

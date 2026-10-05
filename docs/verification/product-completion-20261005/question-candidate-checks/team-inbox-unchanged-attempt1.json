@@ -1,0 +1,22 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/TeamInbox.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "startedAt": "2026-10-05T17:52:58.985716+00:00",
+  "assertionsAndDeadline": "unchanged",
+  "testSourceSha256": "d96fff527d2741e9a1a8f674de1b5f371e0373822e84a254de205f2e422bf5d1",
+  "log": "team-inbox-unchanged-attempt1.log",
+  "exitCode": 0,
+  "elapsedSeconds": 19.814,
+  "finishedAt": "2026-10-05T17:53:18.800028+00:00",
+  "status": "passed",
+  "logSha256": "9bcf0811524618ecfe73ede62957922f1c64aee1c72ed57ec3be6101d914587e",
+  "scope": "Unchanged isolated TeamInbox file after full-run timeout. This cannot replace the original failed assembled frontend run."
+}

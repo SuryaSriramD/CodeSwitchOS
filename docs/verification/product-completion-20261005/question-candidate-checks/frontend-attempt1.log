@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+ ❯ src/TeamInbox.test.tsx (43 tests | 1 failed) 17900ms
+     × shows outcome 0 as a short unvalidated summary with expandable metadata 16897ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/TeamInbox.test.tsx > actual check observation inbox display > shows outcome 0 as a short unvalidated summary with expandable metadata
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/TeamInbox.test.tsx:340:24
+    338|
+    339| describe("actual check observation inbox display", () => {
+    340|   it.each([0, 1, 2, 3])("shows outcome %i as a short unvalidated summa…
+       |                        ^
+    341|     const wire = JSON.parse(readFileSync(resolve(process.cwd(), "src/_…
+    342|     const c = wire.cases[index]; const observed = c.entry as Recipient…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 170 passed (171)
+      Tests  1 failed | 2248 passed | 1 skipped (2250)
+   Start at  23:14:38
+   Duration  375.84s (transform 161.99s, setup 9.27s, import 171.63s, tests 126.89s, environment 38.29s)
+
+undefined
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL] Command failed with exit code 1: vitest run '--maxWorkers=1'

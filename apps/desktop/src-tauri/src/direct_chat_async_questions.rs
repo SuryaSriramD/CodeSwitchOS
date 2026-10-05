@@ -579,7 +579,10 @@ mod tests {
             }
         }
         fn append_question(&self, item: &str) {
-            let retained: Value = serde_json::from_str(include_str!("../../../../docs/verification/product-completion-20261005/codex-attempt1-export/async-question-frames.json")).unwrap();
+            let retained: Value = serde_json::from_str(include_str!(
+                "../../../../docs/fixtures/codex-async-question-frames-v1.json"
+            ))
+            .unwrap();
             let mut raw = retained[1]["frame"].clone();
             raw["params"]["threadId"] = json!("fixture-native-thread");
             raw["params"]["turnId"] = json!("fixture-native-turn");

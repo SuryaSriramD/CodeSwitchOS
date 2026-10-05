@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-10-05T17:44:31.124927+00:00",
+  "path": ".git/objects/pack/._pack-144fb4371c66986b749e50695106ebac04c3fa0a.idx",
+  "size": 4096,
+  "magic": "00051607",
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "backup": "/private/tmp/codeswitch-git-metadata-20261005/._pack-144fb4371c66986b749e50695106ebac04c3fa0a.idx",
+  "classification": "AppleDouble sidecar, not the actual pack index",
+  "actualPackVerification": {
+    "command": [
+      "git",
+      "verify-pack",
+      "-s",
+      ".git/objects/pack/pack-144fb4371c66986b749e50695106ebac04c3fa0a.idx"
+    ],
+    "exitCode": 0
+  },
+  "action": "Preserved exact bytes outside Git and removed only the verified sidecar from pack discovery. Actual index/pack/objects unchanged."
+}

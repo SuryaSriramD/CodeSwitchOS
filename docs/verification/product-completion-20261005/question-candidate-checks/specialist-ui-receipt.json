@@ -1,0 +1,26 @@
+{
+  "kind": "observed_frontend_tool_result_receipt",
+  "sourceCommit": "389777c8508ba3772f5519b68c93a02339c4924f",
+  "sourceTiming": "The source was tested as an uncommitted UI delta on 5e7cd76, then committed without source changes as 389777c. Temporary dependency symlinks were removed before commit.",
+  "checkout": "/Users/suryasriramduvvuri/.codex/worktrees/process-ui-review/CodeSwitchOS",
+  "date": "2026-10-05",
+  "timezone": "Asia/Kolkata",
+  "tests": {
+    "workingDirectory": "apps/desktop",
+    "command": "node /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/node_modules/vitest/vitest.mjs run src/use-direct-question-history.test.tsx src/DirectConversation.questions.test.tsx src/DirectAsyncQuestionCard.test.tsx src/DirectConversation.test.tsx src/direct-chat-owner.test.ts --maxWorkers=1",
+    "execSession": 19026,
+    "exitCode": 0,
+    "returnedStdout": "RUN v4.1.11 /Users/suryasriramduvvuri/.codex/worktrees/process-ui-review/CodeSwitchOS/apps/desktop\nTest Files 5 passed (5)\nTests 146 passed (146)\nStart at 23:10:07\nDuration 59.17s (transform 275ms, setup 10.16s, import 6.66s, tests 9.47s, environment 31.55s)"
+  },
+  "typecheck": {
+    "workingDirectory": "apps/desktop",
+    "command": "node /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/node_modules/typescript/bin/tsc --noEmit",
+    "execSession": 95759,
+    "exitCode": 0,
+    "returnedStdout": ""
+  },
+  "limitations": [
+    "This receipt transcribes the actual tool-returned summary and exit codes. These invocations did not separately redirect stdout to log files.",
+    "Focused frontend verification only; no native build, native test, installed acceptance or live-provider qualification is claimed."
+  ]
+}
