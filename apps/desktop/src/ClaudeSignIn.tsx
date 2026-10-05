@@ -1,152 +1,100 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, RefreshCw } from "lucide-react";
-import type { ClaudeLoginStatus, DirectChatApi } from "./direct-chat-api";
+import type { ClaudeLoginApi } from "./direct-chat-api";
+import { claudeLoginPending, useClaudeLoginState } from "./claude-login-state";
 import "./ClaudeSignIn.css";
 
-type LoginApi = NonNullable<DirectChatApi["claudeLogin"]>;
 interface Props {
-  api: LoginApi;
+  api: ClaudeLoginApi;
   active: boolean;
   disabled?: boolean;
   reauthenticate?: boolean;
   onCompleted: () => void;
+  /** True only after fresh, current-view connection inspection; never an inference. */
+  onConnectionChanged?: () => Promise<boolean>;
 }
-const pending = (status: ClaudeLoginStatus | null) => status?.phase === "starting" || status?.phase === "waiting";
 
-/** The native broker owns authentication and its lifetime, including while this view is closed. */
-export function ClaudeSignIn({ api, active, disabled = false, reauthenticate = false, onCompleted }: Props) {
-  const [status, setStatus] = useState<ClaudeLoginStatus | null>(null);
-  const [action, setAction] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [uncertain, setUncertain] = useState(false);
-  const [code, setCode] = useState("");
-  const generation = useRef(0);
-  const alive = useRef(false);
-  const completed = useRef(new Set<string>());
-  const callback = useRef(onCompleted);
-  callback.current = onCompleted;
-
-  const accept = (next: ClaudeLoginStatus, token: number) => {
-    if (!alive.current || generation.current !== token) return false;
-    setStatus(next);
-    setError(null);
-    if (next.phase !== "idle") setUncertain(false);
-    if (next.phase === "completed") {
-      const key = next.id ?? "completed";
-      if (!completed.current.has(key)) { completed.current.add(key); callback.current(); }
-    }
-    return true;
-  };
-
-  const reconcile = async (token: number) => {
-    try { accept(await api.status(), token); }
-    catch {
-      if (alive.current && generation.current === token) setError("Could not check Claude sign-in. Check status before trying again.");
-    }
-  };
-
+/** Authentication outlives this view. Hiding it never releases the retained UI gate. */
+export function ClaudeSignIn({ api, active, disabled = false, reauthenticate = false, onCompleted, onConnectionChanged }: Props) {
+  const { state, snapshot } = useClaudeLoginState(api);
+  const { status, action, error, uncertain, refreshing } = snapshot;
+  const view = useMemo(() => ({}), [state, active, reauthenticate]);
+  const currentView = useRef(view); currentView.current = view;
+  const callbacks = useRef({ onCompleted, onConnectionChanged }); callbacks.current = { onCompleted, onConnectionChanged };
+  const [codeDraft, setCodeDraft] = useState({ view, value: "" });
+  const code = codeDraft.view === view ? codeDraft.value : "";
+  const clearCode = () => setCodeDraft({ view, value: "" });
+  const ownedRefresh = useRef<ReturnType<typeof state.beginConnectionRefresh>>(null);
+  const autoRefresh = useRef<{ view: object; key: string } | null>(null);
+  const current = () => active && currentView.current === view;
+  useLayoutEffect(() => {
+    currentView.current = view;
+    return () => {
+      if (currentView.current === view) currentView.current = {};
+      if (ownedRefresh.current) { state.abandonConnectionRefresh(ownedRefresh.current); ownedRefresh.current = null; }
+    };
+  }, [state, view]);
+  useEffect(() => { if (active) state.resume(); }, [state, active]);
+  useEffect(() => { clearCode(); }, [status?.id, status?.phase, view]);
   useEffect(() => {
-    if (!active) return;
-    alive.current = true;
-    const token = ++generation.current;
-    setAction("checking");
-    void reconcile(token).finally(() => {
-      if (alive.current && generation.current === token) setAction(null);
-    });
-    return () => { alive.current = false; generation.current++; };
-  }, [api, active, reauthenticate]);
-
-  useEffect(() => { setCode(""); }, [status?.id, status?.phase, active]);
-
-  useEffect(() => {
-    if (!active || action || error || !pending(status)) return;
-    const timer = window.setTimeout(() => {
-      const token = ++generation.current;
-      setAction("polling");
-      void reconcile(token).finally(() => {
-        if (alive.current && generation.current === token) setAction(null);
-      });
-    }, 1000);
+    if (!active || error || !claudeLoginPending(status) || action && action !== "starting") return;
+    const timer = window.setTimeout(() => { void state.check(true); }, 1000);
     return () => window.clearTimeout(timer);
-  }, [api, active, action, error, status]);
+  }, [state, active, action, error, status]);
 
-  const check = async () => {
-    if (action || !active) return;
-    const token = ++generation.current;
-    setAction("checking");
-    await reconcile(token);
-    if (alive.current && generation.current === token) setAction(null);
+  const refreshConnection = async (automatic = false) => {
+    if (!current()) return;
+    const refresh = callbacks.current.onConnectionChanged;
+    if (!refresh) { callbacks.current.onCompleted(); return; }
+    const token = state.beginConnectionRefresh(); if (!token) return;
+    if (automatic) autoRefresh.current = { view, key: token.key };
+    ownedRefresh.current = token;
+    let accepted = false;
+    try { accepted = await refresh(); } catch { /* A failed refresh cannot confirm the account. */ }
+    if (current()) state.finishConnectionRefresh(token, accepted === true);
+    else state.abandonConnectionRefresh(token);
+    if (ownedRefresh.current === token) ownedRefresh.current = null;
   };
+  const terminalKey = state.terminalKey();
+  useEffect(() => {
+    if (!active || !terminalKey || state.snapshot().action) return;
+    if (!callbacks.current.onConnectionChanged) { state.notifyCompleted(() => callbacks.current.onCompleted()); return; }
+    if (autoRefresh.current?.view === view && autoRefresh.current.key === terminalKey) return;
+    void refreshConnection(true);
+  }, [state, active, view, terminalKey, action, refreshing]);
 
-  const start = async () => {
-    if (action || !active || disabled || uncertain || !status || pending(status)) return;
-    const token = ++generation.current;
-    setAction("starting"); setError(null);
-    try { accept(await api.start({ commandId: crypto.randomUUID(),
-      ...(reauthenticate || status.phase === "completed" ? { reauthenticate: true } : {}) }), token); }
-    catch {
-      if (!alive.current || generation.current !== token) return;
-      setUncertain(true);
-      setError("The sign-in response was interrupted. Checking the existing sign-in…");
-      await reconcile(token);
-    } finally { if (alive.current && generation.current === token) setAction(null); }
+  const start = () => {
+    if (!current() || disabled) return;
+    clearCode(); void state.start(reauthenticate || status?.phase === "completed");
   };
-
-  const cancel = async () => {
-    if ((action && action !== "polling") || !active || !status?.id) return;
-    const token = ++generation.current;
-    setAction("cancelling"); setError(null); setCode("");
-    try { accept(await api.cancel({ id: status.id }), token); }
-    catch {
-      if (!alive.current || generation.current !== token) return;
-      setUncertain(true);
-      await reconcile(token);
-    } finally { if (alive.current && generation.current === token) setAction(null); }
-  };
-
-  const submitCode = async () => {
-    if ((action && action !== "polling") || !active || !status?.id || !status.canSubmitCode || !api.submitCode || !code.trim()) return;
-    const token = ++generation.current;
-    const value = code.trim();
-    setCode(""); setAction("submitting"); setError(null);
-    try { accept(await api.submitCode({ id: status.id, code: value }), token); }
-    catch {
-      if (!alive.current || generation.current !== token) return;
-      setUncertain(true);
-      await reconcile(token);
-    } finally { if (alive.current && generation.current === token) setAction(null); }
-  };
-
-  const openBrowser = async () => {
-    if ((action && action !== "polling") || !active || !status?.id || !status.canOpenBrowser) return;
-    const token = ++generation.current;
-    setAction("opening"); setError(null);
-    try { await api.openBrowser({ id: status.id }); }
-    catch { if (alive.current && generation.current === token) setError("Could not open the browser. Check sign-in status and try Open browser again."); }
-    finally { if (alive.current && generation.current === token) setAction(null); }
-  };
-
-  const waiting = pending(status) || action === "starting";
-  const blocked = (!!action && action !== "polling") || !active || disabled;
+  const cancel = () => { if (current()) { clearCode(); void state.cancel(); } };
+  const submitCode = () => { if (current() && !disabled) { const submitted = code; clearCode(); void state.submitCode(submitted); } };
+  const waiting = claudeLoginPending(status);
+  const blocked = (!!action && action !== "polling") || !active || disabled || refreshing;
+  const statusBlocked = !active;
+  const cancelBlocked = !active || !!action && !["starting", "polling", "checking"].includes(action);
   const message = error ?? (uncertain ? "Checking the existing sign-in. It will not be started again." : action === "starting" ? "Opening the official Claude sign-in…"
+    : refreshing ? "Checking your current Claude connection…"
     : status?.phase === "idle" ? "Connect your Claude subscription through the official Claude Code sign-in."
     : status?.phase === "completed" ? "Sign-in completed. Checking your Claude connection…"
     : status?.message || "Checking Claude sign-in…");
+  if (!active) return null;
   return <section className="claude-sign-in" aria-label="Claude sign-in">
     <div className="claude-sign-in-copy"><strong>{waiting ? "Finish signing in to Claude" : "Connect Claude Code"}</strong>
       <p role={error || status?.phase === "failed" ? "alert" : "status"}>{message}</p></div>
     <div className="claude-sign-in-actions">
       {waiting ? <>
-        {status?.canOpenBrowser && <button type="button" disabled={blocked} onClick={() => void openBrowser()}>Open browser<ArrowUpRight size={14} aria-hidden /></button>}
-        {status?.id && <button type="button" disabled={blocked} onClick={() => void cancel()}>Cancel sign-in</button>}
-      </> : status?.phase === "completed" ? <><button type="button" className="claude-sign-in-primary" disabled={blocked} onClick={() => void start()}>Sign in again</button><button type="button" disabled={blocked} onClick={() => callback.current()}>Refresh connection</button></>
-        : status && !uncertain && <button type="button" className="claude-sign-in-primary" disabled={blocked} onClick={() => void start()}>{status.phase === "idle" ? "Sign in with Claude" : "Try sign-in again"}<ArrowUpRight size={14} aria-hidden /></button>}
-      {(error || uncertain || (!status && !action)) && <button type="button" disabled={blocked} onClick={() => void check()}><RefreshCw size={14} aria-hidden />Check sign-in status</button>}
+        {status?.canOpenBrowser && !uncertain && <button type="button" disabled={blocked} onClick={() => { if (current()) void state.openBrowser(); }}>Open browser<ArrowUpRight size={14} aria-hidden /></button>}
+        {status?.id && <button type="button" disabled={cancelBlocked} onClick={cancel}>Cancel sign-in</button>}
+      </> : status?.phase === "completed" ? <button type="button" className="claude-sign-in-primary" disabled={blocked || !!action || uncertain || !!error} onClick={start}>Sign in again</button>
+        : status && !uncertain && <button type="button" className="claude-sign-in-primary" disabled={blocked || !!action || !!error} onClick={start}>{status.phase === "idle" ? "Sign in with Claude" : "Try sign-in again"}<ArrowUpRight size={14} aria-hidden /></button>}
+      {terminalKey && <button type="button" disabled={blocked} onClick={() => void refreshConnection()}>Refresh connection</button>}
+      {(error || uncertain || waiting || action || !status) && <button type="button" disabled={statusBlocked} onClick={() => { if (current()) void state.check(); }}><RefreshCw size={14} aria-hidden />Check sign-in status</button>}
     </div>
-    {waiting && status?.canSubmitCode && api.submitCode && <details className="claude-sign-in-code"><summary>Use a sign-in code</summary>
+    {waiting && status?.canSubmitCode && api.submitCode && !uncertain && <details className="claude-sign-in-code"><summary>Use a sign-in code</summary>
       <p>If Claude shows a code in your browser, paste it here to finish signing in.</p>
-      <form onSubmit={event => { event.preventDefault(); void submitCode(); }}>
-        <label>Sign-in code<input type="password" autoComplete="off" spellCheck={false} maxLength={4096} value={code} disabled={blocked} onChange={event => setCode(event.target.value)} /></label>
+      <form onSubmit={event => { event.preventDefault(); submitCode(); }}>
+        <label>Sign-in code<input type="password" autoComplete="off" spellCheck={false} maxLength={4096} value={code} disabled={blocked} onChange={event => setCodeDraft({ view, value: event.target.value })} /></label>
         <button type="submit" disabled={blocked || !code.trim()}>Submit sign-in code</button>
       </form>
     </details>}

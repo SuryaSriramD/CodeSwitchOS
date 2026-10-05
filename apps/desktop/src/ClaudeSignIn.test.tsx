@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ClaudeSignIn } from "./ClaudeSignIn";
 import type { ClaudeLoginApi, ClaudeLoginStatus } from "./direct-chat-api";
+import { claudeLoginState, isClaudeAuthenticationBlocked, useClaudeAuthenticationBlocked } from "./claude-login-state";
 
 const idle: ClaudeLoginStatus = { id: null, phase: "idle", message: "Ready", canOpenBrowser: false };
 const waiting: ClaudeLoginStatus = { id: "login-1", phase: "waiting", message: "Continue in your browser.", canOpenBrowser: true, canSubmitCode: true };
@@ -14,6 +15,7 @@ const apiFor = () => ({
   submitCode: vi.fn<NonNullable<ClaudeLoginApi["submitCode"]>>().mockResolvedValue({ ...waiting, canSubmitCode: false }),
 });
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(yes => { resolve = yes; }); return { promise, resolve }; }
+function ExecutionControl({ api }: { api: ClaudeLoginApi }) { const blocked = useClaudeAuthenticationBlocked(api); return <button disabled={blocked}>Send healthy signed-in draft</button>; }
 
 describe("Claude sign-in", () => {
   it("only reads retained status on mount and starts once from an explicit click", async () => {
@@ -152,5 +154,122 @@ describe("Claude sign-in", () => {
     await screen.findByRole("button", { name: "Cancel sign-in" });
     expect(screen.queryByRole("button", { name: "Open browser" })).not.toBeInTheDocument();
     expect(screen.queryByText("Use a sign-in code")).not.toBeInTheDocument();
+  });
+
+  it("blocks healthy signed-in execution synchronously through renewal, cancellation and fresh connection confirmation", async () => {
+    const api = apiFor(), refresh = deferred<boolean>(), changed = vi.fn().mockReturnValue(refresh.promise);
+    const view = render(<><ExecutionControl api={api} /><ClaudeSignIn api={api} active reauthenticate onCompleted={vi.fn()} onConnectionChanged={changed} /></>);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Send healthy signed-in draft" })).toBeEnabled());
+    await userEvent.click(screen.getByRole("button", { name: "Sign in with Claude" }));
+    expect(screen.getByRole("button", { name: "Send healthy signed-in draft" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Cancel sign-in" })).toBeEnabled();
+    api.status.mockResolvedValue(waiting);
+    view.rerender(<ExecutionControl api={api} />);
+    expect(isClaudeAuthenticationBlocked(api)).toBe(true);
+    view.rerender(<><ExecutionControl api={api} /><ClaudeSignIn api={api} active reauthenticate onCompleted={vi.fn()} onConnectionChanged={changed} /></>);
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel sign-in" }));
+    await waitFor(() => expect(changed).toHaveBeenCalledOnce());
+    expect(api.status).toHaveBeenLastCalledWith({ commandId: api.start.mock.calls[0][0].commandId });
+    expect(screen.getByRole("button", { name: "Send healthy signed-in draft" })).toBeDisabled();
+    await act(async () => refresh.resolve(true));
+    expect(screen.getByRole("button", { name: "Send healthy signed-in draft" })).toBeEnabled();
+    expect(api.start).toHaveBeenCalledOnce();
+  });
+
+  it("recovers the original unresolved start across remount and ignores its late reply", async () => {
+    const api = apiFor(), original = deferred<ClaudeLoginStatus>(); api.start.mockReturnValue(original.promise);
+    const first = render(<ClaudeSignIn api={api} active reauthenticate onCompleted={vi.fn()} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Sign in with Claude" }));
+    const command = api.start.mock.calls[0][0]; first.unmount();
+    api.status.mockResolvedValue(waiting);
+    render(<ClaudeSignIn api={api} active reauthenticate onCompleted={vi.fn()} />);
+    const cancel = await screen.findByRole("button", { name: "Cancel sign-in" });
+    expect(cancel).toBeEnabled(); expect(api.status).toHaveBeenLastCalledWith({ commandId: command.commandId });
+    await act(async () => original.resolve({ ...waiting, phase: "completed" }));
+    expect(screen.getByRole("button", { name: "Cancel sign-in" })).toBeEnabled();
+    expect(isClaudeAuthenticationBlocked(api)).toBe(true); expect(api.start).toHaveBeenCalledOnce();
+  });
+
+  it.each(["failed", "cancelled", "completed"] as const)("keeps %s settlement gated after rejected fresh inspection and allows explicit refresh", async phase => {
+    const api = apiFor(), completed = vi.fn(), changed = vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true);
+    api.status.mockResolvedValue({ ...waiting, phase, canOpenBrowser: false });
+    render(<ClaudeSignIn api={api} active onCompleted={completed} onConnectionChanged={changed} />);
+    await screen.findByText("Sign-in has settled, but the current connection is not confirmed. Refresh connection before continuing.");
+    expect(isClaudeAuthenticationBlocked(api)).toBe(true); expect(changed).toHaveBeenCalledOnce(); expect(completed).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Refresh connection" }));
+    await waitFor(() => expect(isClaudeAuthenticationBlocked(api)).toBe(false));
+    expect(changed).toHaveBeenCalledTimes(2); expect(api.start).not.toHaveBeenCalled();
+  });
+
+  it("retains the block when fresh connection inspection throws", async () => {
+    const api = apiFor(), changed = vi.fn().mockRejectedValue(new Error("Lost connection read"));
+    api.status.mockResolvedValue({ ...waiting, phase: "completed" });
+    render(<ClaudeSignIn api={api} active onCompleted={vi.fn()} onConnectionChanged={changed} />);
+    await screen.findByText("Sign-in has settled, but the current connection is not confirmed. Refresh connection before continuing.");
+    expect(isClaudeAuthenticationBlocked(api)).toBe(true); expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it("does not release a remounted view from an old connection refresh completion", async () => {
+    const api = apiFor(), old = deferred<boolean>(), next = deferred<boolean>();
+    api.status.mockResolvedValue({ ...waiting, phase: "completed" });
+    const firstChanged = vi.fn().mockReturnValue(old.promise), nextChanged = vi.fn().mockReturnValue(next.promise);
+    const first = render(<ClaudeSignIn api={api} active onCompleted={vi.fn()} onConnectionChanged={firstChanged} />);
+    await waitFor(() => expect(firstChanged).toHaveBeenCalledOnce()); first.unmount();
+    render(<ClaudeSignIn api={api} active onCompleted={vi.fn()} onConnectionChanged={nextChanged} />);
+    await waitFor(() => expect(nextChanged).toHaveBeenCalledOnce());
+    await act(async () => old.resolve(true)); expect(isClaudeAuthenticationBlocked(api)).toBe(true);
+    await act(async () => next.resolve(true)); expect(isClaudeAuthenticationBlocked(api)).toBe(false);
+  });
+
+  it("fences a hidden-to-visible ABA transition while connection refresh is pending", async () => {
+    const api = apiFor(), first = deferred<boolean>(), second = deferred<boolean>();
+    api.status.mockResolvedValue({ ...waiting, phase: "completed" });
+    const changed = vi.fn().mockReturnValueOnce(first.promise).mockReturnValue(second.promise);
+    const view = render(<ClaudeSignIn api={api} active onCompleted={vi.fn()} onConnectionChanged={changed} />);
+    await waitFor(() => expect(changed).toHaveBeenCalledOnce());
+    view.rerender(<ClaudeSignIn api={api} active={false} onCompleted={vi.fn()} onConnectionChanged={changed} />);
+    view.rerender(<ClaudeSignIn api={api} active onCompleted={vi.fn()} onConnectionChanged={changed} />);
+    await waitFor(() => expect(changed).toHaveBeenCalledTimes(2));
+    await act(async () => first.resolve(true)); expect(isClaudeAuthenticationBlocked(api)).toBe(true);
+    await act(async () => second.resolve(true)); expect(isClaudeAuthenticationBlocked(api)).toBe(false);
+  });
+
+  it("refuses duplicate start from another mounted card and keeps status recovery usable", async () => {
+    const api = apiFor(), original = deferred<ClaudeLoginStatus>(); api.start.mockReturnValue(original.promise);
+    render(<><ClaudeSignIn api={api} active onCompleted={vi.fn()} /><ClaudeSignIn api={api} active onCompleted={vi.fn()} /></>);
+    const buttons = await screen.findAllByRole("button", { name: "Sign in with Claude" });
+    fireEvent.click(buttons[0]); fireEvent.click(buttons[1]);
+    expect(api.start).toHaveBeenCalledOnce();
+    api.status.mockResolvedValue(waiting);
+    await userEvent.click(screen.getAllByRole("button", { name: "Check sign-in status" })[0]);
+    expect(screen.getAllByRole("button", { name: "Cancel sign-in" })[0]).toBeEnabled();
+    expect(api.start).toHaveBeenCalledOnce();
+  });
+
+  it("does not clear authentication uncertainty when an exact original request disappears", async () => {
+    const api = apiFor(); render(<ClaudeSignIn api={api} active onCompleted={vi.fn()} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Sign in with Claude" }));
+    api.status.mockRejectedValue(new Error("Original request not retained"));
+    await act(async () => { await claudeLoginState(api).check(); });
+    expect(isClaudeAuthenticationBlocked(api)).toBe(true);
+    expect(screen.queryByRole("button", { name: "Sign in with Claude" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Check sign-in status" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Cancel sign-in" })).toBeEnabled();
+  });
+
+  it("recovers a never-returning cancel across remount without issuing another cancel", async () => {
+    const api = apiFor(), reply = deferred<ClaudeLoginStatus>(); api.cancel.mockReturnValue(reply.promise);
+    const first = render(<ClaudeSignIn api={api} active onCompleted={vi.fn()} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Sign in with Claude" }));
+    await userEvent.click(screen.getByRole("button", { name: "Cancel sign-in" }));
+    expect(screen.getByRole("button", { name: "Check sign-in status" })).toBeEnabled(); first.unmount();
+    api.status.mockResolvedValue({ ...waiting, phase: "cancelled", canOpenBrowser: false });
+    const changed = vi.fn().mockResolvedValue(true);
+    render(<ClaudeSignIn api={api} active onCompleted={vi.fn()} onConnectionChanged={changed} />);
+    await waitFor(() => expect(isClaudeAuthenticationBlocked(api)).toBe(false));
+    expect(api.status).toHaveBeenLastCalledWith({ commandId: api.start.mock.calls[0][0].commandId });
+    await act(async () => reply.resolve(waiting));
+    expect(screen.queryByRole("button", { name: "Cancel sign-in" })).not.toBeInTheDocument();
+    expect(isClaudeAuthenticationBlocked(api)).toBe(false); expect(api.cancel).toHaveBeenCalledOnce(); expect(api.start).toHaveBeenCalledOnce();
   });
 });
