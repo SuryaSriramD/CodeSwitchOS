@@ -69,9 +69,9 @@ export function validateProcessPage(page: NativeProcessPage, projectId: string, 
 }
 interface HistoryView {
   entries: NativeProcessHistory[]; next: number | null; through: number | null; hasMore: boolean;
-  loaded: boolean; loading: boolean; error: string | null;
+  loaded: boolean; loading: boolean; error: string | null; epoch: number;
 }
-const empty = (): HistoryView => ({ entries: [], next: null, through: null, hasMore: false, loaded: false, loading: false, error: null });
+const empty = (): HistoryView => ({ entries: [], next: null, through: null, hasMore: false, loaded: false, loading: false, error: null, epoch: 0 });
 /** Read-only projections. Neither pagination nor inspection can recreate execution authority. */
 export class ProcessHistory {
   private views = new Map<string, HistoryView>();
@@ -80,9 +80,15 @@ export class ProcessHistory {
   private binding: WorkingCopyBinding | null = null;
   constructor(private api: IdeApi, private changed: () => void) {}
   bind(projectId: string | null, binding: WorkingCopyBinding | null) {
+    const key = projectId ? JSON.stringify([projectId, binding?.workingCopyId ?? 'original', binding?.rootGeneration ?? '']) : null;
+    if (this.key !== key && this.key) this.invalidate(this.views.get(this.key)!);
     this.projectId = projectId; this.binding = binding ? { ...binding } : null;
-    this.key = projectId ? JSON.stringify([projectId, binding?.workingCopyId ?? 'original', binding?.rootGeneration ?? '']) : null;
+    this.key = key;
     if (this.key && !this.views.has(this.key)) this.views.set(this.key, empty());
+  }
+  private invalidate(view: HistoryView) {
+    const epoch = view.epoch + 1;
+    Object.assign(view, empty(), { epoch });
   }
   get view() { return this.key ? this.views.get(this.key)! : empty(); }
   get available() { return !!this.api.terminalEvidencePage && !!this.api.terminalHistory; }
@@ -94,19 +100,32 @@ export class ProcessHistory {
     const key = this.key, projectId = this.projectId, binding = this.binding;
     if (!key || !projectId) return;
     const view = this.views.get(key)!;
-    if (view.loading || view.loaded && !view.hasMore && !refresh) return;
+    if (!refresh && (view.loading || view.loaded && !view.hasMore)) return;
+    // Refresh is an independent access check and can supersede a lost reply.
+    // Cached command details are hidden until that check completes successfully.
+    if (refresh) this.invalidate(view);
+    const epoch = ++view.epoch;
+    const current = () => this.key === key && this.views.get(key) === view && view.epoch === epoch;
     view.loading = true; view.error = null; this.changed();
     const after = refresh ? null : view.next, through = refresh ? null : view.through;
     try {
       if (!this.api.terminalEvidencePage || !this.api.terminalHistory) throw Error('Native process history is unavailable.');
       const page = await this.api.terminalEvidencePage({ projectId, afterRevision: after, throughRevision: through, limit: 16 });
+      if (!current()) return;
       validateProcessPage(page, projectId, after, through);
       const runs = [...new Set(page.batches.map(batch => batch.receipt.processRunId))];
       const histories = await Promise.all(runs.map(processRunId => this.read({ projectId, processRunId })));
+      if (!current()) return;
       const entries = new Map<string, NativeProcessHistory>((refresh ? [] : view.entries).map(history => [history.intent.processRunId, history]));
       for (const history of histories) if (binding ? sameProcessCopy(history.intent.descriptor.binding, binding) : history.intent.descriptor.binding.workingCopyId === 'original') entries.set(history.intent.processRunId, history);
       view.entries = [...entries.values()]; view.next = page.nextRevision; view.through = page.throughRevision; view.hasMore = page.hasMore; view.loaded = true;
-    } catch (error) { view.error = error instanceof Error ? error.message : String(error); }
-    finally { view.loading = false; if (this.key === key) this.changed(); }
+    } catch (error) {
+      if (current()) {
+        // A denied exact read can mean the project or its retained content was erased.
+        // Do not leave earlier pages visible after that access failure.
+        this.invalidate(view); view.error = error instanceof Error ? error.message : String(error); this.changed();
+      }
+    }
+    finally { if (current()) { view.loading = false; this.changed(); } }
   }
 }

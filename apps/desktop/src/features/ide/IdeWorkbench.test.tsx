@@ -15,8 +15,8 @@ async function fixture() {
     listDirectory: vi.fn(), readFile: vi.fn().mockResolvedValue({ projectId: "one", path: "app.ts", content: "original", version: "v1" }),
     saveFile: vi.fn().mockImplementation(async request => ({ projectId: "one", path: request.path, content: request.content, version: "v2" })),
     search: vi.fn(), gitHistory: vi.fn(), worktrees: vi.fn(),
-    startTerminal: vi.fn().mockImplementation(async request=>({...session,evidence:terminalEvidence(request.requestId)})), readTerminal: vi.fn(), writeTerminal: vi.fn(), resizeTerminal: vi.fn(),
-    stopTerminal: vi.fn().mockImplementation(async ()=>({ ...session, evidence:terminalEvidence(vi.mocked(api.startTerminal).mock.calls[0][0].requestId), phase: "exited" })),
+    startTerminal: vi.fn().mockImplementation(async request=>({...session,evidence:terminalEvidence(request.requestId,session.projectId,session.sessionId)})), readTerminal: vi.fn(), writeTerminal: vi.fn(), resizeTerminal: vi.fn(),
+    stopTerminal: vi.fn().mockImplementation(async ()=>({ ...session, evidence:terminalEvidence(vi.mocked(api.startTerminal).mock.calls[0][0].requestId,session.projectId,session.sessionId), phase: "exited" })),
   };
   const workspace = new IdeWorkspace(api); workspace.bind("one", 2); await workspace.openFile("app.ts");
   function Harness() { useSyncExternalStore(workspace.subscribe, workspace.snapshot, workspace.snapshot); return <IdeWorkbench workspace={workspace} />; }
