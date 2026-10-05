@@ -60,6 +60,13 @@ impl Default for ClaudeLoginStatus {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ClaudeLoginStartRequest {
     pub command_id: String,
+    #[serde(default)]
+    pub reauthenticate: bool,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClaudeLoginStatusRequest {
+    pub command_id: String,
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -75,6 +82,8 @@ pub struct ClaudeLoginCodeRequest {
 
 struct Attempt {
     status: ClaudeLoginStatus,
+    // Frozen with every original command, including aliases of an active attempt.
+    reauthenticate: bool,
     stop: Arc<AtomicBool>,
     // Never serialized, logged or persisted.
     browser_url: Option<String>,
@@ -122,6 +131,19 @@ impl ClaudeLoginBroker {
             .map(|a| a.status.clone())
             .unwrap_or_default())
     }
+    fn original_status(&self, request: ClaudeLoginStatusRequest) -> Result<ClaudeLoginStatus> {
+        valid_id(&request.command_id)?;
+        let inner = self
+            .inner
+            .lock()
+            .map_err(|_| "Claude sign-in status is unavailable")?;
+        // Observation only: a missing retained command cannot admit or alias a
+        // new login, including after app restart or a lost start response.
+        let attempt = inner.commands.get(&request.command_id)
+            .and_then(|id| inner.attempts.get(id))
+            .ok_or("The original Claude sign-in request is no longer available. Its outcome is unconfirmed.")?;
+        Ok(attempt.status.clone())
+    }
     fn start(
         self: &Arc<Self>,
         request: ClaudeLoginStartRequest,
@@ -137,18 +159,26 @@ impl ClaudeLoginBroker {
             return Err("The app is closing. Reopen it before signing in.".into());
         }
         if let Some(id) = inner.commands.get(&request.command_id) {
-            return Ok(inner.attempts[id].status.clone());
+            let attempt = &inner.attempts[id];
+            if attempt.reauthenticate != request.reauthenticate {
+                return Err("The original Claude sign-in request used a different authentication mode. Recover that request without changing it.".into());
+            }
+            return Ok(attempt.status.clone());
         }
         if inner.commands.len() >= MAX_ATTEMPTS {
             return Err("Too many sign-in attempts. Reopen the app before trying again.".into());
         }
         if let Some(id) = inner.current.clone() {
             if let Some(attempt) = inner.attempts.get(&id).filter(|a| a.status.phase.active()) {
+                if attempt.reauthenticate != request.reauthenticate {
+                    return Err("Another Claude sign-in mode is already active. Finish or cancel the original attempt before starting a different mode.".into());
+                }
                 let status = attempt.status.clone();
                 inner.commands.insert(request.command_id, id);
                 return Ok(status);
             }
         }
+        let reauthenticate = request.reauthenticate;
         let id = Uuid::new_v4().to_string();
         let status = ClaudeLoginStatus {
             id: Some(id.clone()),
@@ -164,6 +194,7 @@ impl ClaudeLoginBroker {
             id.clone(),
             Attempt {
                 status: status.clone(),
+                reauthenticate,
                 stop: Arc::clone(&stop),
                 browser_url: None,
                 code: None,
@@ -173,7 +204,7 @@ impl ClaudeLoginBroker {
         let broker = Arc::clone(self);
         let thread_id = id.clone();
         if std::thread::Builder::new().name("claude-sign-in".into()).spawn(move || {
-            let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| broker.run(&thread_id, &tools, &stop, LOGIN_TIMEOUT)));
+            let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| broker.run(&thread_id, &tools, &stop, LOGIN_TIMEOUT, reauthenticate)));
             let mut result = outcome.unwrap_or_else(|_| Err("Claude sign-in was interrupted. Try signing in again.".into()));
             // A cancellation can race credential persistence, so invalidate even
             // unsuccessful attempts before the next ordinary status inspection.
@@ -196,8 +227,20 @@ impl ClaudeLoginBroker {
     fn finish(&self, id: &str, phase: ClaudeLoginPhase, message: &str) {
         if let Ok(mut inner) = self.inner.lock() {
             if let Some(attempt) = inner.attempts.get_mut(id) {
-                attempt.status.phase = phase;
-                attempt.status.message = message.into();
+                // Cancel and final publication share this lock. In particular,
+                // cancellation during account/cache reconciliation cannot become
+                // a successful new sign-in merely because old credentials remain.
+                let cancelled = attempt.stop.load(Ordering::Acquire);
+                attempt.status.phase = if cancelled {
+                    ClaudeLoginPhase::Cancelled
+                } else {
+                    phase
+                };
+                attempt.status.message = if cancelled {
+                    "Sign-in cancelled. You can try again when ready.".into()
+                } else {
+                    message.into()
+                };
                 attempt.status.can_open_browser = false;
                 attempt.status.can_submit_code = false;
                 attempt.browser_url = None;
@@ -293,23 +336,57 @@ impl ClaudeLoginBroker {
         attempt.status.message = "Completing Claude sign-in…".into();
         Ok(attempt.status.clone())
     }
-    fn open_browser(&self, request: ClaudeLoginRequest) -> Result<()> {
-        valid_id(&request.id)?;
-        let url = {
-            let inner = self
-                .inner
-                .lock()
-                .map_err(|_| "Claude sign-in is unavailable")?;
-            let attempt = inner
-                .attempts
-                .get(&request.id)
-                .filter(|a| a.status.phase.active() && !a.stop.load(Ordering::Acquire))
-                .ok_or("Start a new sign-in before reopening the browser")?;
+    fn browser_snapshot(&self, id: &str) -> Result<(String, bool)> {
+        valid_id(id)?;
+        let inner = self
+            .inner
+            .lock()
+            .map_err(|_| "Claude sign-in is unavailable")?;
+        let attempt = inner
+            .attempts
+            .get(id)
+            .filter(|a| {
+                a.status.phase == ClaudeLoginPhase::Waiting && !a.stop.load(Ordering::Acquire)
+            })
+            .ok_or("Start a new sign-in before reopening the browser")?;
+        Ok((
             attempt
                 .browser_url
                 .clone()
-                .ok_or("Claude has not provided its sign-in page yet. Try again shortly.")?
-        };
+                .ok_or("Claude has not provided its sign-in page yet. Try again shortly.")?,
+            attempt.reauthenticate,
+        ))
+    }
+    fn dispatch_browser<T>(
+        &self,
+        id: &str,
+        reauthenticate: bool,
+        url: &str,
+        dispatch: impl FnOnce() -> Result<T>,
+    ) -> Result<T> {
+        let inner = self
+            .inner
+            .lock()
+            .map_err(|_| "Claude sign-in is unavailable")?;
+        let attempt = inner
+            .attempts
+            .get(id)
+            .ok_or("This sign-in attempt is no longer available")?;
+        if self.closing.load(Ordering::Acquire)
+            || attempt.status.phase != ClaudeLoginPhase::Waiting
+            || attempt.stop.load(Ordering::Acquire)
+            || attempt.reauthenticate != reauthenticate
+            || attempt.browser_url.as_deref() != Some(url)
+        {
+            return Err("The original sign-in page is no longer available.".into());
+        }
+        // Keep only process creation inside the final admission boundary. A
+        // cancelled, completed or replaced page must not launch from a stale
+        // snapshot; waiting for the browser process happens after this unlocks.
+        dispatch()
+    }
+    fn open_browser(&self, request: ClaudeLoginRequest) -> Result<()> {
+        let (url, reauthenticate) = self.browser_snapshot(&request.id)?;
         if !approved_auth_url(&url) {
             return Err(
                 "Claude returned an unsupported sign-in address. Use its official app to sign in."
@@ -321,14 +398,18 @@ impl ClaudeLoginBroker {
             &tools,
             PathBuf::from("/usr/bin/open"),
             &tools.home,
-            vec![url.into()],
+            vec![url.clone().into()],
         );
         spec.max_output_bytes = 1024;
-        let outcome = NativeRunner::spawn(&spec)
-            .and_then(|runner| runner.wait(Duration::from_secs(8)))
-            .map_err(|_| {
+        let runner = self.dispatch_browser(&request.id, reauthenticate, &url, || {
+            NativeRunner::spawn(&spec).map_err(|_| {
                 "Could not open your browser. Check the default browser setting and try again."
-            })?;
+                    .into()
+            })
+        })?;
+        let outcome = runner.wait(Duration::from_secs(8)).map_err(|_| {
+            "Could not open your browser. Check the default browser setting and try again."
+        })?;
         if !outcome.status.success() || outcome.timed_out {
             return Err(
                 "Could not open your browser. Check the default browser setting and try again."
@@ -337,7 +418,14 @@ impl ClaudeLoginBroker {
         }
         Ok(())
     }
-    fn run(&self, id: &str, tools: &Tools, stop: &AtomicBool, timeout: Duration) -> Result<()> {
+    fn run(
+        &self,
+        id: &str,
+        tools: &Tools,
+        stop: &AtomicBool,
+        timeout: Duration,
+        reauthenticate: bool,
+    ) -> Result<()> {
         let program = provider::ChatProvider::Claude
             .program(tools)
             .ok_or("Install the official Claude Code runtime, then try Sign in again.")?;
@@ -362,7 +450,7 @@ impl ClaudeLoginBroker {
         {
             return Err(format!("This connection supports Claude Code {}. Install that runtime version, then try again.", provider::ChatProvider::Claude.version()));
         }
-        if provider::claude_account_with_stop(tools, &program, stop).is_ok() {
+        if !reauthenticate && provider::claude_account_with_stop(tools, &program, stop).is_ok() {
             return Ok(());
         }
         if stop.load(Ordering::Acquire) {
@@ -449,6 +537,14 @@ impl ClaudeLoginBroker {
                             .map_err(std::io::Error::other)
                     })
                     .map_err(|_| "Claude sign-in was interrupted. Try signing in again.")?;
+                if stop.load(Ordering::Acquire) {
+                    return Err("Sign-in cancelled".into());
+                }
+                // Old credentials can remain usable after a failed explicit
+                // re-authentication. They do not make the new login successful.
+                if reauthenticate && !outcome.status.success() {
+                    return Err(output.failure());
+                }
                 // Exit alone is not evidence of authentication. Verify the official
                 // runtime's account mode rather than trusting its printed message.
                 if provider::claude_account_with_stop(tools, &program, stop).is_ok() {
@@ -626,8 +722,12 @@ impl Drop for LoginOutput {
 #[tauri::command]
 pub fn get_claude_login_status(
     state: State<'_, Arc<ClaudeLoginBroker>>,
+    request: Option<ClaudeLoginStatusRequest>,
 ) -> Result<ClaudeLoginStatus> {
-    state.status()
+    match request {
+        Some(request) => state.original_status(request),
+        None => state.status(),
+    }
 }
 #[tauri::command]
 pub fn start_claude_login(
@@ -727,12 +827,312 @@ if [ "$1 $2 $3" != 'auth login --claudeai' ]; then exit 23; fi
             .start(
                 ClaudeLoginStartRequest {
                     command_id: command_id.into(),
+                    reauthenticate: false,
                 },
                 fixture.tools.clone(),
                 None,
             )
             .unwrap()
     }
+    fn start_mode(
+        broker: &Arc<ClaudeLoginBroker>,
+        fixture: &Fixture,
+        command: &str,
+        reauthenticate: bool,
+    ) -> Result<ClaudeLoginStatus> {
+        broker.start(
+            ClaudeLoginStartRequest {
+                command_id: command.into(),
+                reauthenticate,
+            },
+            fixture.tools.clone(),
+            None,
+        )
+    }
+    fn launch_count(fixture: &Fixture) -> usize {
+        fs::read_to_string(fixture.tools.home.join("launches"))
+            .unwrap()
+            .lines()
+            .count()
+    }
+    #[test]
+    fn omitted_reauthentication_flag_preserves_default_contract() {
+        let command = Uuid::new_v4().to_string();
+        let parse = |value| serde_json::from_value::<ClaudeLoginStartRequest>(value);
+        assert!(
+            !parse(serde_json::json!({"commandId":command}))
+                .unwrap()
+                .reauthenticate
+        );
+        assert!(
+            parse(serde_json::json!({"commandId":command,"reauthenticate":true}))
+                .unwrap()
+                .reauthenticate
+        );
+        assert!(parse(serde_json::json!({"commandId":command,"reauthenticate":"true"})).is_err());
+        assert!(parse(serde_json::json!({"commandId":command,"reauthenticate":null})).is_err());
+    }
+    #[test]
+    fn signed_in_explicit_reauthentication_runs_login_once_and_retains_mode() {
+        let fixture = Fixture::new("echo launched >> \"$HOME/launches\"\necho 'https://claude.ai/oauth/authorize?response_type=code&state=fixture'\nwhile [ ! -f \"$HOME/release-login\" ]; do sleep 0.01; done\nexit 0");
+        fs::write(fixture.tools.home.join("signed-in"), "").unwrap();
+        let broker = Arc::new(ClaudeLoginBroker::default());
+        let command = Uuid::new_v4().to_string();
+        let original = start_mode(&broker, &fixture, &command, true).unwrap();
+        wait(&broker, |s| s.can_open_browser);
+        assert_eq!(
+            start_mode(&broker, &fixture, &command, true).unwrap().id,
+            original.id
+        );
+        assert!(start_mode(&broker, &fixture, &command, false).is_err());
+        assert!(start_mode(&broker, &fixture, &Uuid::new_v4().to_string(), false).is_err());
+        assert_eq!(launch_count(&fixture), 1);
+        fs::write(fixture.tools.home.join("release-login"), "").unwrap();
+        let completed = wait(&broker, |s| s.phase == ClaudeLoginPhase::Completed);
+        assert_eq!(completed.id, original.id);
+        assert_eq!(
+            start_mode(&broker, &fixture, &command, true).unwrap().phase,
+            ClaudeLoginPhase::Completed
+        );
+        assert!(start_mode(&broker, &fixture, &command, false).is_err());
+        assert_eq!(launch_count(&fixture), 1);
+    }
+    #[test]
+    fn active_default_login_rejects_different_mode_without_alias_or_cancellation() {
+        let fixture = Fixture::new("echo launched >> \"$HOME/launches\"\necho 'https://claude.ai/oauth/authorize?response_type=code&state=fixture'\nwhile :; do sleep 1; done");
+        let broker = Arc::new(ClaudeLoginBroker::default());
+        let command = Uuid::new_v4().to_string();
+        let rejected = Uuid::new_v4().to_string();
+        let original = start(&broker, &fixture, &command);
+        wait(&broker, |s| s.can_open_browser);
+        assert!(start_mode(&broker, &fixture, &command, true).is_err());
+        assert!(start_mode(&broker, &fixture, &rejected, true).is_err());
+        {
+            let inner = broker.inner.lock().unwrap();
+            assert!(!inner.commands.contains_key(&rejected));
+            assert!(!inner.attempts[original.id.as_ref().unwrap()]
+                .stop
+                .load(Ordering::Acquire));
+        }
+        assert_eq!(launch_count(&fixture), 1);
+        broker
+            .cancel(ClaudeLoginRequest {
+                id: original.id.unwrap(),
+            })
+            .unwrap();
+        wait(&broker, |s| s.phase == ClaudeLoginPhase::Cancelled);
+    }
+    #[test]
+    fn failed_explicit_reauthentication_is_not_success_when_old_account_remains() {
+        let fixture = Fixture::new("echo launched >> \"$HOME/launches\"\nexit 1");
+        fs::write(fixture.tools.home.join("signed-in"), "").unwrap();
+        let broker = Arc::new(ClaudeLoginBroker::default());
+        let command = Uuid::new_v4().to_string();
+        start_mode(&broker, &fixture, &command, true).unwrap();
+        wait(&broker, |s| s.phase == ClaudeLoginPhase::Failed);
+        assert_eq!(
+            start_mode(&broker, &fixture, &command, true).unwrap().phase,
+            ClaudeLoginPhase::Failed
+        );
+        assert!(fixture.tools.home.join("signed-in").exists());
+        assert_eq!(launch_count(&fixture), 1);
+    }
+    #[test]
+    fn cancelled_explicit_reauthentication_retains_original_and_old_account() {
+        let fixture = Fixture::new("echo launched >> \"$HOME/launches\"\necho 'https://claude.ai/oauth/authorize?response_type=code&state=fixture'\nwhile :; do sleep 1; done");
+        fs::write(fixture.tools.home.join("signed-in"), "").unwrap();
+        let broker = Arc::new(ClaudeLoginBroker::default());
+        let command = Uuid::new_v4().to_string();
+        let original = start_mode(&broker, &fixture, &command, true).unwrap();
+        wait(&broker, |s| s.can_open_browser);
+        broker
+            .cancel(ClaudeLoginRequest {
+                id: original.id.clone().unwrap(),
+            })
+            .unwrap();
+        let cancelled = wait(&broker, |s| s.phase == ClaudeLoginPhase::Cancelled);
+        assert_eq!(cancelled.id, original.id);
+        assert_eq!(
+            start_mode(&broker, &fixture, &command, true).unwrap().phase,
+            ClaudeLoginPhase::Cancelled
+        );
+        assert!(fixture.tools.home.join("signed-in").exists());
+        assert_eq!(launch_count(&fixture), 1);
+    }
+    #[test]
+    fn cancellation_before_final_publication_cannot_become_completed() {
+        let broker = ClaudeLoginBroker::default();
+        let id = Uuid::new_v4().to_string();
+        {
+            let mut inner = broker.inner.lock().unwrap();
+            inner.current = Some(id.clone());
+            inner.attempts.insert(
+                id.clone(),
+                Attempt {
+                    status: ClaudeLoginStatus {
+                        id: Some(id.clone()),
+                        phase: ClaudeLoginPhase::Waiting,
+                        message: "Reconciling".into(),
+                        can_open_browser: false,
+                        can_submit_code: false,
+                    },
+                    reauthenticate: true,
+                    stop: Arc::new(AtomicBool::new(false)),
+                    browser_url: None,
+                    code: None,
+                },
+            );
+        }
+        broker
+            .cancel(ClaudeLoginRequest { id: id.clone() })
+            .unwrap();
+        broker.finish(&id, ClaudeLoginPhase::Completed, "Connected");
+        assert_eq!(broker.status().unwrap().phase, ClaudeLoginPhase::Cancelled);
+    }
+
+    #[test]
+    fn browser_dispatch_rechecks_original_after_captured_page_is_revoked() {
+        use std::sync::mpsc;
+        for change in ["cancel", "finish", "url", "mode", "shutdown", "unchanged"] {
+            let broker = Arc::new(ClaudeLoginBroker::default());
+            let id = Uuid::new_v4().to_string();
+            broker.inner.lock().unwrap().attempts.insert(
+                id.clone(),
+                Attempt {
+                    status: ClaudeLoginStatus {
+                        id: Some(id.clone()),
+                        phase: ClaudeLoginPhase::Waiting,
+                        message: "waiting".into(),
+                        can_open_browser: true,
+                        can_submit_code: false,
+                    },
+                    reauthenticate: true,
+                    stop: Arc::new(AtomicBool::new(false)),
+                    browser_url: Some(
+                        "https://claude.ai/oauth/authorize?response_type=code&state=original"
+                            .into(),
+                    ),
+                    code: None,
+                },
+            );
+            let (captured_tx, captured_rx) = mpsc::channel();
+            let (resume_tx, resume_rx) = mpsc::channel();
+            let called = Arc::new(AtomicBool::new(false));
+            let worker_broker = Arc::clone(&broker);
+            let worker_called = Arc::clone(&called);
+            let worker_id = id.clone();
+            let worker = std::thread::spawn(move || {
+                let (url, mode) = worker_broker.browser_snapshot(&worker_id).unwrap();
+                captured_tx.send(()).unwrap();
+                resume_rx.recv_timeout(Duration::from_secs(5)).unwrap();
+                worker_broker.dispatch_browser(&worker_id, mode, &url, || {
+                    assert!(
+                        worker_broker.inner.try_lock().is_err(),
+                        "creation must hold the final dispatch gate"
+                    );
+                    worker_called.store(true, Ordering::Release);
+                    Ok(())
+                })
+            });
+            captured_rx.recv_timeout(Duration::from_secs(5)).unwrap();
+            match change {
+                "cancel" => {
+                    broker
+                        .cancel(ClaudeLoginRequest { id: id.clone() })
+                        .unwrap();
+                }
+                "finish" => broker.finish(&id, ClaudeLoginPhase::Completed, "connected"),
+                "url" => {
+                    broker
+                        .inner
+                        .lock()
+                        .unwrap()
+                        .attempts
+                        .get_mut(&id)
+                        .unwrap()
+                        .browser_url = Some(
+                        "https://claude.ai/oauth/authorize?response_type=code&state=replaced"
+                            .into(),
+                    )
+                }
+                "mode" => {
+                    broker
+                        .inner
+                        .lock()
+                        .unwrap()
+                        .attempts
+                        .get_mut(&id)
+                        .unwrap()
+                        .reauthenticate = false
+                }
+                "shutdown" => broker.shutdown(),
+                _ => {}
+            }
+            resume_tx.send(()).unwrap();
+            let result = worker.join().unwrap();
+            assert_eq!(result.is_ok(), change == "unchanged", "{change}");
+            assert_eq!(
+                called.load(Ordering::Acquire),
+                change == "unchanged",
+                "{change}"
+            );
+            // The process-wait phase may run only after the guard is released.
+            assert!(broker.inner.try_lock().is_ok());
+        }
+    }
+
+    #[test]
+    fn original_status_is_read_only_and_survives_a_new_current_attempt() {
+        let fixture =
+            Fixture::new("echo launched >> \"$HOME/launches\"\ntouch \"$HOME/signed-in\"\nexit 0");
+        let broker = Arc::new(ClaudeLoginBroker::default());
+        let original_command = Uuid::new_v4().to_string();
+        let original = start(&broker, &fixture, &original_command);
+        assert_eq!(
+            broker
+                .original_status(ClaudeLoginStatusRequest {
+                    command_id: original_command.clone()
+                })
+                .unwrap()
+                .id,
+            original.id
+        );
+        wait(&broker, |s| s.phase == ClaudeLoginPhase::Completed);
+        let new_command = Uuid::new_v4().to_string();
+        let current = start_mode(&broker, &fixture, &new_command, true).unwrap();
+        wait(&broker, |s| s.phase == ClaudeLoginPhase::Completed);
+        assert_ne!(original.id, current.id);
+        assert_eq!(broker.status().unwrap().id, current.id);
+        let historical = broker
+            .original_status(ClaudeLoginStatusRequest {
+                command_id: original_command.clone(),
+            })
+            .unwrap();
+        assert_eq!(historical.id, original.id);
+        assert_eq!(historical.phase, ClaudeLoginPhase::Completed);
+        let missing = Uuid::new_v4().to_string();
+        for command_id in [&missing, "invalid", "00000000-0000-0000-0000-000000000000"] {
+            assert!(broker
+                .original_status(ClaudeLoginStatusRequest {
+                    command_id: command_id.into()
+                })
+                .is_err());
+        }
+        let inner = broker.inner.lock().unwrap();
+        assert_eq!(inner.commands.len(), 2);
+        assert_eq!(inner.attempts.len(), 2);
+        assert!(!inner.commands.contains_key(&missing));
+        assert_eq!(inner.current, current.id);
+        assert_eq!(launch_count(&fixture), 2);
+        drop(inner);
+        // Process-local history cannot be reconstructed by a read after restart.
+        assert!(ClaudeLoginBroker::default()
+            .original_status(ClaudeLoginStatusRequest {
+                command_id: original_command
+            })
+            .is_err());
+    }
+
     #[test]
     fn auth_url_is_bounded_and_origin_scoped() {
         assert!(approved_auth_url(
@@ -823,6 +1223,15 @@ if [ "$1 $2 $3" != 'auth login --claudeai' ]; then exit 23; fi
         let cancelled = wait(&broker, |s| s.phase == ClaudeLoginPhase::Cancelled);
         assert!(!cancelled.can_open_browser);
         assert_eq!(
+            broker
+                .original_status(ClaudeLoginStatusRequest {
+                    command_id: two.clone()
+                })
+                .unwrap()
+                .id,
+            cancelled.id
+        );
+        assert_eq!(
             start(&broker, &fixture, &two).phase,
             ClaudeLoginPhase::Cancelled
         );
@@ -845,7 +1254,8 @@ if [ "$1 $2 $3" != 'auth login --claudeai' ]; then exit 23; fi
         assert!(broker
             .start(
                 ClaudeLoginStartRequest {
-                    command_id: Uuid::new_v4().to_string()
+                    command_id: Uuid::new_v4().to_string(),
+                    reauthenticate: false,
                 },
                 fixture.tools.clone(),
                 None
@@ -905,6 +1315,7 @@ if [ "$1 $2 $3" != 'auth login --claudeai' ]; then exit 23; fi
                 &fixture.tools,
                 &AtomicBool::new(false),
                 Duration::from_millis(60),
+                false,
             )
             .unwrap_err();
         assert!(error.contains("timed out"));
