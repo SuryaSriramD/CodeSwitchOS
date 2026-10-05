@@ -5,7 +5,7 @@ import { terminalEvidence } from "./process-evidence.fixtures";
 
 function deferred<T>() { let resolve!: (value: T) => void, reject!: (error: unknown) => void; const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; }); return { resolve, reject, promise }; }
 function file(projectId = "one", content = "original", version = "v1"): IdeFile { return { projectId, path: "src/app.ts", content, version }; }
-function terminal(projectId = "one", requestId = "fixture-request"): IdeTerminal { return { evidence: terminalEvidence(requestId, projectId), projectId, rootPath: `/projects/${projectId}`, sessionId: `shell-${projectId}`, phase: "running", output: "", nextSequence: 0, reset: false, message: null, observation:{startedAtMs:1000,endedAtMs:null,durationMs:null,exitCode:null,signal:null,commandCoverage:"unstructured",outputCoverage:"partial"} }; }
+function terminal(projectId = "one", requestId = "fixture-request", sessionId = `shell-${projectId}`): IdeTerminal { return { evidence: terminalEvidence(requestId, projectId, sessionId), projectId, rootPath: `/projects/${projectId}`, sessionId, phase: "running", output: "", nextSequence: 0, reset: false, message: null, observation:{startedAtMs:1000,endedAtMs:null,durationMs:null,exitCode:null,signal:null,commandCoverage:"unstructured",outputCoverage:"partial"} }; }
 function history(projectId = "one", ids = ["abc123"], hasMore = false): IdeGitHistory {
   return { projectId, workingCopy: { projectId, workingCopyId: "original", rootGeneration: "original-root" }, repositoryId: `${projectId}-repository`, refsToken: "refs-current", nextCursor: hasMore ? { refsToken: "refs-current", offset: ids.length } : null,
     commits: ids.map(id => ({ id, parents: [], subject: `Commit ${id}`, author: "Example author", authoredAt: "2026-09-26T10:00:00Z", refs: [] })) };
@@ -346,10 +346,10 @@ describe("working-copy editor ownership",()=>{
   });
   it("keeps terminal sessions in each copy and refuses a mismatched terminal binding",async()=>{
     const {workspace,api}=fixture();workspace.bind("one",4,original);
-    vi.mocked(api.startTerminal).mockImplementationOnce(async request=>({...terminal("one",request.requestId),binding:original,sessionId:"original-shell"}));await workspace.startTerminal();
+    vi.mocked(api.startTerminal).mockImplementationOnce(async request=>({...terminal("one",request.requestId,"original-shell"),binding:original}));await workspace.startTerminal();
     workspace.bind("one",4,peer);expect(workspace.terminal).toBeNull();
     vi.mocked(api.startTerminal).mockImplementationOnce(async request=>({...terminal("one",request.requestId),binding:original}));await workspace.startTerminal();expect(workspace.terminalError).toMatch(/another working copy/);expect(workspace.terminal).toBeNull();
-    vi.mocked(api.startTerminal).mockImplementationOnce(async request=>({...terminal("one",request.requestId),binding:peer,sessionId:"peer-shell"}));await workspace.recoverTerminalStart();
+    vi.mocked(api.startTerminal).mockImplementationOnce(async request=>({...terminal("one",request.requestId,"peer-shell"),binding:peer}));await workspace.recoverTerminalStart();
     workspace.bind("one",4,original);expect(workspace.terminal?.sessionId).toBe("original-shell");workspace.bind("one",4,peer);expect(workspace.terminal?.sessionId).toBe("peer-shell");
   });
   it("never adopts old-root drafts into a replacement folder with the same copy ID",async()=>{
@@ -470,6 +470,22 @@ it('retains observed shell metadata for the original session without changing ou
 
 
 describe('terminal original-request recovery',()=>{
+ it('rejects a response whose terminal session and retained process run differ',async()=>{
+  const {api,workspace}=fixture();
+  vi.mocked(api.startTerminal).mockImplementationOnce(async request=>({...terminal('one',request.requestId),sessionId:'foreign-session'}));
+  await workspace.startTerminal();
+  expect(workspace.terminal).toBeNull();expect(workspace.terminalRecoveryRequired).toBe(true);
+  expect(workspace.terminalError).toContain('native session');
+  const input=vi.mocked(api.startTerminal).mock.calls[0][0];await workspace.recoverTerminalStart();
+  expect(vi.mocked(api.startTerminal).mock.calls[1][0]).toEqual(input);
+  expect(workspace.terminal?.sessionId).toBe(workspace.terminal?.evidence?.processRunId);
+ });
+ it('ignores metadata carrying another process run for the same terminal session',async()=>{
+  const {workspace}=fixture();await workspace.startTerminal();const original=workspace.terminal!;
+  const evidence=terminalEvidence(original.evidence!.requestId,'one','foreign-run');
+  workspace.updateTerminal({...original,phase:'exited',evidence});
+  expect(workspace.terminal).toBe(original);expect(workspace.terminal?.phase).toBe('running');
+ });
  it('keeps the same request and exact settings after a lost reply and A → B → A',async()=>{
   const {api,workspace}=fixture();const original={projectId:'one',workingCopyId:'original',rootGeneration:'root-one'};
   workspace.bind('one',4,original);

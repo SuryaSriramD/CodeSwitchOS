@@ -2,8 +2,8 @@ import type { NativeProcessHistory, NativeProcessReceipt, TaskStartInput, Termin
 export function processReceipt(projectId = 'one', runId = 'run-one', revision = 1): NativeProcessReceipt {
   return {projectId,processRunId:runId,commandId:`event-${revision}`,eventId:revision===1?null:`event-${revision}`,revision,projectSequence:revision,requestDigest:'digest',duplicate:false,executionAvailable:false};
 }
-export function terminalEvidence(requestId: string, projectId = 'one'): TerminalEvidence {
-  return {requestId,processRunId:`run-${requestId}`,receipt:processReceipt(projectId,`run-${requestId}`),persistence:'retained',pendingObservations:0,detail:null,executionAvailable:false};
+export function terminalEvidence(requestId: string, projectId = 'one', processRunId = `run-${requestId}`): TerminalEvidence {
+  return {requestId,processRunId,receipt:processReceipt(projectId,processRunId),persistence:'retained',pendingObservations:0,detail:null,executionAvailable:false};
 }
 export function taskHistory(input: TaskStartInput, command = 'npm', args: string[] = [], phase: NativeProcessHistory['phase'] = 'launchIssued'): NativeProcessHistory {
   const revision=phase==='leaderExited'?4:phase==='spawnObserved'?3:2;

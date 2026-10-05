@@ -481,7 +481,7 @@ export class IdeWorkspace {
       const terminal=await this.api.startTerminal(input);this.checkProject(terminal.projectId,input);
       if(input.workingCopy&&(!terminal.binding||!sameProcessCopy(input.workingCopy,terminal.binding)))throw Error("Terminal belongs to another working copy.");
       const evidence=terminal.evidence;
-      if(!evidence||evidence.requestId!==input.requestId||evidence.executionAvailable!==false||!Number.isSafeInteger(evidence.pendingObservations)||evidence.pendingObservations<0)throw Error("Terminal response does not identify the original request.");
+      if(!evidence||evidence.requestId!==input.requestId||evidence.processRunId!==terminal.sessionId||evidence.executionAvailable!==false||!Number.isSafeInteger(evidence.pendingObservations)||evidence.pendingObservations<0)throw Error("Terminal response does not identify the original request and native session.");
       validateProcessReceipt(evidence.receipt,input.expectedProjectId,evidence.processRunId);
       const previous=this.terminals.get(key);
       if(previous?.evidence?.requestId===input.requestId&&previous.sessionId!==terminal.sessionId)throw Error("Original terminal request changed its native session.");
@@ -496,7 +496,7 @@ export class IdeWorkspace {
     const [key,previous]=pair;if(previous.binding&&(!terminal.binding||!sameProcessCopy(terminal.binding,previous.binding)))return;
     if(previous.evidence){
       const next=terminal.evidence;
-      if(!next||next.requestId!==previous.evidence.requestId||next.processRunId!==previous.evidence.processRunId||next.receipt.revision<previous.evidence.receipt.revision)return;
+      if(!next||next.processRunId!==terminal.sessionId||next.requestId!==previous.evidence.requestId||next.processRunId!==previous.evidence.processRunId||next.receipt.revision<previous.evidence.receipt.revision)return;
       try{validateProcessReceipt(next.receipt,previous.projectId,previous.evidence.processRunId);}catch{return;}
     }
     // Stop/read replies can arrive out of order. Observed terminal outcomes never regress.
