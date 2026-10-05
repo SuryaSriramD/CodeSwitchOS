@@ -90,11 +90,11 @@
     "seal": {
       "previewDigest": "82e1de5617b619a8436d8b38147451f4664663cc66e8dba6fd39696124e6820c",
       "manifestSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "manifestBytes": 200,
+      "manifestBytes": 2048,
       "partCount": 2,
       "retainedBlobFiles": 1,
-      "writtenBytes": 700,
-      "fileName": "history.codeswitch-history"
+      "writtenBytes": 10240,
+      "fileName": "history.codeswitch-history.tar"
     },
     "watermark": 42,
     "progress": {
@@ -110,7 +110,7 @@
         "recoveredHistoricalEvents": 0
       },
       "evidenceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "writtenBytes": 700,
+      "writtenBytes": 10240,
       "partCount": 2,
       "retainedBlobFiles": 1
     },
@@ -124,7 +124,7 @@
     "omissions": [
       "Other project domains are outside this export."
     ],
-    "fileName": "history.codeswitch-history",
+    "fileName": "history.codeswitch-history.tar",
     "executionAvailable": false
   },
   "page": {
@@ -206,11 +206,11 @@
         "seal": {
           "previewDigest": "82e1de5617b619a8436d8b38147451f4664663cc66e8dba6fd39696124e6820c",
           "manifestSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "manifestBytes": 200,
+          "manifestBytes": 2048,
           "partCount": 2,
           "retainedBlobFiles": 1,
-          "writtenBytes": 700,
-          "fileName": "history.codeswitch-history"
+          "writtenBytes": 10240,
+          "fileName": "history.codeswitch-history.tar"
         },
         "watermark": 42,
         "progress": {
@@ -226,7 +226,7 @@
             "recoveredHistoricalEvents": 0
           },
           "evidenceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "writtenBytes": 700,
+          "writtenBytes": 10240,
           "partCount": 2,
           "retainedBlobFiles": 1
         },
@@ -240,7 +240,7 @@
         "omissions": [
           "Other project domains are outside this export."
         ],
-        "fileName": "history.codeswitch-history",
+        "fileName": "history.codeswitch-history.tar",
         "executionAvailable": false
       }
     ],

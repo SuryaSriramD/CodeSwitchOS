@@ -66,6 +66,10 @@ filesystem writes and verification reads use 64 KiB steps. The small final
 manifest is limited to 64 KiB. The golden DTO source and matching Rust assertion
 are in `crates/orchestrator/src/chat_export/fixtures/wire-v1.json` and `tests.rs`.
 The assertion has **not run**, so its wire agreement remains queued validation.
+The golden Saved example is explicitly synthetic DTO data: its `.tar` name,
+2,048-byte manifest payload and 10,240-byte archive total illustrate separate
+counters, not an actual generated archive or filesystem receipt. Only the
+separate native writer fixtures parse real members and check exact accounting.
 
 ## Output ownership and interruption
 
@@ -87,10 +91,14 @@ independently reread and checked against its native rolling digest before final
 preparation. No in-memory list grows with the total export.
 
 The final manifest/end blocks are written once after a durable seal intent under
-the Store dispatch/lifecycle fence. File identity, size and timestamp checks
-reject changes observed after prefix verification. Member/index/prefix hashes
+the Store dispatch/lifecycle fence. The prepared file stamp rejects changes
+between prefix verification and the start of final append. Before Saved can be
+recorded, the original FD independently rereads and compares the exact final
+header, JSON manifest, padding and end blocks (at most 67,072 bytes), checking
+file identity and timestamps around that bounded read. It does not reread the
+complete archive while holding the final Store fence. Member/index/prefix hashes
 make subsequent alteration detectable; this does not claim filesystem bytes can
-never be changed by another process. The original final effect is consumed even
+never be changed by another process during or after final writing. The original final effect is consumed even
 when writing fails and is never replayed. A filesystem-complete manifest alone
 does not establish that the final durable Saved receipt was acknowledged.
 
@@ -124,7 +132,8 @@ existing file/directory/symlink refusal, replacement immediately after exclusive
 creation and between bounded writes, precise partial bytes and no destructor
 output after cancellation, streaming more than 24 MiB, independently parsed tar
 members, manifest-last output, header/padding/end-block accounting, retained
-redaction, changed-prefix detection and rejected final-effect replay. None has executed for this export checkpoint.
+redaction, changed-prefix detection, same-length final header/manifest/padding/
+terminator mutation rejected before Saved, and rejected final-effect replay. None has executed for this export checkpoint.
 
 Required desktop integration remains lead-owned: module declaration,
 `DesktopState.chat_exports: ChatExportBroker` initialized with Default, and the six

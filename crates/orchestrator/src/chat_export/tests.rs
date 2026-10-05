@@ -537,6 +537,9 @@ fn live_discovery_reopens_original_operations_without_restoring_workers() {
 
 #[test]
 fn public_context_ready_saved_and_page_match_golden_wire_format() {
+    // Synthetic DTO serialization only, not an archive or filesystem receipt.
+    // Counters illustrate a tar-sized output; writer tests independently parse
+    // real members and verify exact header/padding/end-block accounting.
     let project_id = "11111111-1111-4111-8111-111111111111".parse().unwrap();
     let preview_id = "22222222-2222-4222-8222-222222222222".parse().unwrap();
     let save_id = "33333333-3333-4333-8333-333333333333".parse().unwrap();
@@ -594,20 +597,20 @@ fn public_context_ready_saved_and_page_match_golden_wire_format() {
     saved.operation_id = save_id;
     saved.control_revision = 4;
     saved.operation_kind = ArchiveExportKind::Save;
-    saved.file_name = Some("history.codeswitch-history".into());
+    saved.file_name = Some("history.codeswitch-history.tar".into());
     saved.progress.revision = 5;
-    saved.progress.written_bytes = 700;
+    saved.progress.written_bytes = 10240;
     saved.progress.part_count = 2;
     saved.progress.retained_blob_files = 1;
     saved.state = ArchiveExportPhase::Saved {
         seal: ArchiveExportSaveSeal {
             preview_digest: seal.preview_digest,
             manifest_sha256: "b".repeat(64),
-            manifest_bytes: 200,
+            manifest_bytes: 2048,
             part_count: 2,
             retained_blob_files: 1,
-            written_bytes: 700,
-            file_name: "history.codeswitch-history".into(),
+            written_bytes: 10240,
+            file_name: "history.codeswitch-history.tar".into(),
         },
     };
     let context = ArchiveExportContext {

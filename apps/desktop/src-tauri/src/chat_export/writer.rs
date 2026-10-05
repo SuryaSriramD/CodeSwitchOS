@@ -426,6 +426,13 @@ impl BundleWriter {
     /// Called once under the coordinator's short final effect fence. Do not
     /// acquire Store here; the plain fence only preserves bounded IO/FD checks.
     pub fn write_final_manifest(&mut self, manifest: &FinalManifest) -> Result<()> {
+        self.write_final_manifest_with_hook(manifest, |_, _| Ok(()))
+    }
+    fn write_final_manifest_with_hook(
+        &mut self,
+        manifest: &FinalManifest,
+        after_write: impl FnOnce(&File, u64) -> Result<()>,
+    ) -> Result<()> {
         if self.final_attempted {
             return Err("The original final export effect cannot be replayed.".into());
         }
@@ -452,9 +459,57 @@ impl BundleWriter {
         if self.stats.written_bytes != prepared.seal.written_bytes {
             return Err("The final archive byte count changed.".into());
         }
+        after_write(&self.file, prepared.stamp.bytes)?;
         self.file.sync_all().map_err(io_error)?;
         self.destination.parent.sync_all().map_err(io_error)?;
-        self.verify_file()?;
+        self.verify_final_region(manifest, prepared.stamp.bytes)?;
+        Ok(())
+    }
+    fn verify_final_region(&self, manifest: &FinalManifest, offset: u64) -> Result<()> {
+        // Independently read only the bounded final region under the existing
+        // Store fence. Do not rehash the complete historical archive here.
+        let before = FileStamp::from(&self.verify_file()?);
+        let mut expected = Vec::with_capacity(INDEX_LIMIT + TAR_BLOCK * 3);
+        expected.extend_from_slice(&member_header(
+            "manifest.json",
+            manifest.bytes.len() as u64,
+        )?);
+        expected.extend_from_slice(&manifest.bytes);
+        let padding = (TAR_BLOCK - manifest.bytes.len() % TAR_BLOCK) % TAR_BLOCK;
+        expected.extend_from_slice(&[0; TAR_BLOCK][..padding]);
+        expected.extend_from_slice(&[0; TAR_BLOCK * 2]);
+        if expected.len() > INDEX_LIMIT + TAR_BLOCK * 3
+            || add(offset, expected.len() as u64)? != self.stats.written_bytes
+        {
+            return Err("The final archive region exceeded its prepared bound.".into());
+        }
+        let mut actual = [0; IO_CHUNK];
+        let mut read_offset = offset;
+        for chunk in expected.chunks(IO_CHUNK) {
+            let mut read = 0;
+            while read < chunk.len() {
+                let count = self
+                    .file
+                    .read_at(
+                        &mut actual[read..chunk.len()],
+                        add(read_offset, read as u64)?,
+                    )
+                    .map_err(io_error)?;
+                if count == 0 {
+                    return Err("The final archive region was truncated.".into());
+                }
+                read += count;
+            }
+            if &actual[..chunk.len()] != chunk {
+                return Err("The final archive bytes differ from the durable manifest intent. Partial output was retained.".into());
+            }
+            read_offset = add(read_offset, chunk.len() as u64)?;
+        }
+        if FileStamp::from(&self.verify_file()?) != before {
+            return Err(
+                "The archive changed during final read-back. Partial output was retained.".into(),
+            );
+        }
         Ok(())
     }
 }
@@ -906,6 +961,112 @@ mod tests {
             "Original seal must never be replayed"
         );
         assert_eq!(std::fs::read(&path).unwrap(), archive_bytes);
+    }
+    #[test]
+    fn same_length_final_region_mutations_never_receive_a_saved_receipt() {
+        // Header, manifest payload, alignment padding and the tar end blocks
+        // each carry an independently observed failure path. No archive scan or
+        // final write is replayed after the failed original effect.
+        for region in ["header", "manifest", "padding", "terminator"] {
+            let f = Fixture::new();
+            let (work, selection) = f.save();
+            let dir = tempfile::tempdir().unwrap();
+            let path = target(&dir, "history.tar");
+            let destination = Destination::open(&path).unwrap();
+            f.service
+                .select_chat_export_destination(
+                    &f.session,
+                    &work,
+                    destination.name(),
+                    destination.audit(),
+                )
+                .unwrap();
+            let mut fence = |effect: &mut dyn FnMut() -> Result<()>| {
+                let _guard = f
+                    .service
+                    .lock_chat_export_effect(&f.session, &work)
+                    .map_err(|e| e.to_string())?;
+                effect()
+            };
+            let mut output = BundleWriter::create(destination, &mut fence).unwrap();
+            let chunk = f
+                .service
+                .read_chat_export_chunk(&f.session, &f.blobs, &work)
+                .unwrap();
+            assert!(chunk.final_chunk);
+            output.write_chunk(&chunk, &mut fence).unwrap();
+            f.service
+                .acknowledge_chat_export_chunk(&f.session, &work, chunk, output.progress())
+                .unwrap();
+            let manifest = output
+                .prepare_manifest(work.operation_id(), &selection, &mut fence)
+                .unwrap();
+            let padding = (TAR_BLOCK - manifest.bytes.len() % TAR_BLOCK) % TAR_BLOCK;
+            assert!(
+                padding > 0,
+                "The padding mutation fixture needs an alignment region"
+            );
+            let result =
+                f.service
+                    .seal_chat_export(&f.session, &work, manifest.seal.clone(), || {
+                        output
+                            .write_final_manifest_with_hook(&manifest, |original, start| {
+                                let position = match region {
+                                    "header" => start,
+                                    "manifest" => start + TAR_BLOCK as u64,
+                                    "padding" => {
+                                        start + TAR_BLOCK as u64 + manifest.bytes.len() as u64
+                                    }
+                                    "terminator" => manifest.seal.written_bytes - 1,
+                                    _ => unreachable!(),
+                                };
+                                let length = original.metadata().unwrap().len();
+                                assert_eq!(original.write_at(b"!", position).unwrap(), 1);
+                                assert_eq!(original.metadata().unwrap().len(), length);
+                                Ok(())
+                            })
+                            .map_err(codeswitch_orchestrator::Error::Persistence)
+                    });
+            assert!(
+                result.is_err(),
+                "Altered {region} must fail the original seal"
+            );
+            let observed = f
+                .service
+                .inspect_chat_export(
+                    &f.session,
+                    &ArchiveExportInspectRequest {
+                        project_id: f.project,
+                        operation_id: work.operation_id(),
+                    },
+                )
+                .unwrap()
+                .unwrap();
+            assert!(!matches!(observed.state, ArchiveExportPhase::Saved { .. }));
+            let before_retry = std::fs::read(&path).unwrap();
+            assert!(output.write_final_manifest(&manifest).is_err());
+            assert_eq!(std::fs::read(&path).unwrap(), before_retry);
+            let failed = f
+                .service
+                .finish_chat_export_work(
+                    &f.session,
+                    &work,
+                    codeswitch_orchestrator::chat_export::ArchiveExportEnd::Failed(
+                        "Final archive read-back failed".into(),
+                    ),
+                    true,
+                    output.progress(),
+                )
+                .unwrap();
+            assert!(matches!(
+                failed.state,
+                ArchiveExportPhase::Failed { partial: true, .. }
+            ));
+            assert_eq!(
+                failed.progress.written_bytes,
+                std::fs::metadata(&path).unwrap().len()
+            );
+        }
     }
     #[test]
     fn altered_prefix_cannot_be_sealed_and_changed_prepared_output_cannot_be_retried() {
