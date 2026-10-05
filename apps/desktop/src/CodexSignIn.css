@@ -1,0 +1,19 @@
+.codex-sign-in { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin: 0 0 12px; padding: 14px 16px; border: 1px solid var(--ui-border); border-radius: 16px; background: var(--ui-surface); color: var(--ui-text); }
+.codex-sign-in-copy { flex: 1 1 260px; min-width: 0; }
+.codex-sign-in-copy strong { font-size: 13px; font-weight: 600; }
+.codex-sign-in .codex-sign-in-copy p { margin: 4px 0 0; color: var(--ui-muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.codex-sign-in .codex-sign-in-copy p[role="alert"] { color: var(--ui-warning); }
+.codex-sign-in-flows { display: flex; flex-wrap: wrap; gap: 8px 16px; flex-basis: 100%; border: 0; padding: 0; margin: 0; font-size: 12px; }
+.codex-sign-in-flows legend { margin-bottom: 6px; font-weight: 600; }
+.codex-sign-in-flows label { display: inline-flex; align-items: center; gap: 6px; }
+.codex-sign-in-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.codex-sign-in-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 7px 11px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-bg); color: var(--ui-text); font: inherit; font-size: 12px; cursor: pointer; }
+.codex-sign-in-actions .codex-sign-in-primary { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-primary-ink); }
+.codex-sign-in-actions button:hover:enabled { background: var(--ui-hover); }
+.codex-sign-in-actions .codex-sign-in-primary:hover:enabled { background: color-mix(in srgb, var(--ui-primary) 92%, var(--ui-primary-ink)); }
+.codex-sign-in-actions button:disabled { opacity: .5; cursor: default; }
+.codex-sign-in :is(button, input):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.codex-sign-in-device { flex: 1 0 100%; min-width: 0; font-size: 12px; }
+.codex-sign-in-device code { display: block; width: fit-content; max-width: 100%; margin-top: 8px; padding: 7px 12px; border: 1px solid var(--ui-border); border-radius: 8px; font-size: 18px; letter-spacing: .08em; overflow-wrap: anywhere; user-select: all; }
+@media (prefers-contrast: more) { .codex-sign-in .codex-sign-in-copy p { color: var(--ui-text); } }
+@media (forced-colors: active) { .codex-sign-in, .codex-sign-in-actions button, .codex-sign-in-device code { border: 1px solid CanvasText; } }
