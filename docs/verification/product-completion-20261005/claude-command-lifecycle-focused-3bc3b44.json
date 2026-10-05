@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "3bc3b44ea3ccd3cbc85f1a18e14ddf6158623a75",
+  "command": "env -u CARGO_INCREMENTAL MACOSX_DEPLOYMENT_TARGET=14.0 CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo test -p codeswitch-desktop direct_chat::provider::claude::tests -- --test-threads=1",
+  "exitCode": 0,
+  "libraryTests": {
+    "passed": 16,
+    "failed": 0,
+    "ignored": 1,
+    "filtered": 528,
+    "durationSeconds": 12.79
+  },
+  "ignoredReason": "Signed-in installed Claude test; no live provider inference was run.",
+  "mainTargetTests": 0,
+  "logFile": "claude-command-lifecycle-focused-3bc3b44.log",
+  "logSha256": "0840b39876f95532ac312d5d975ee802eb3a865b0ccf2000d18b272fa73bc262",
+  "testBinary": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/4f48ddfd17e4e96a06534946/debug/deps/codeswitch_desktop-b651dc4b99a475ea",
+  "testBinarySha256": "4572248b6f04c6d633ae608bbc880ee44141c1316ea201a617705058f7097c68",
+  "sourceFileSha256": "0c1cad0c3f800eee9a591fb76d459b9417d3ba8f16420ef9afa30d0353aa4bcf",
+  "limitations": [
+    "Focused synthetic adapter tests only; no assembled suite or installed acceptance performed for this source.",
+    "Original installed unsupported-progress frame remains unproven; original request was not replayed."
+  ]
+}
