@@ -27,6 +27,7 @@ async function handle(request){
   if(request.method==='events'){const after=request.afterSequence??0;return {events:events.filter(event=>event.sequence>after),sequence,reset:events[0]?.sequence>after+1};}
   if(language){if(request.method==='tasks')return taskDefinitions();if(request.language==='rust')return (await rustService())(request);return language(request);}
   if(request.method==='taskStart')throw Error('Task launch requires the native durable task-start API');
+  if(request.method==='_nativeTaskEvidenceRetry')return taskEvidence.retryOriginal(request.taskRunId);
   if(request.method==='_nativeTaskPrepare'){
     if(task||taskEvidence.pending())throw Error('A task is active or its evidence is pending');if(!taskEvidence.capacityAvailable())throw Error('Task service identity bound reached; restart after retained completion');
     const selected=taskDefinitions().find(value=>value.id===request.taskId);if(!selected||selected.version!==request.version)throw Error('Task configuration changed. Review it before running.');return selected;

@@ -743,3 +743,82 @@ fn new_observations_require_original_project_lifecycle_generation() {
         1
     );
 }
+
+#[test]
+fn original_request_lookup_is_read_only_across_selection_filesystem_and_lifecycle_changes() {
+    let f = Fixture::new();
+    let prepared = f.prepare();
+    let other = f.dir.path().join("other");
+    std::fs::create_dir(&other).unwrap();
+    f.service
+        .execute(Command {
+            command_id: Uuid::new_v4().to_string(),
+            expected_revision: f.request.original_project_revision,
+            actor: Actor::User,
+            operation: Operation::CreateProject {
+                name: "Other project".into(),
+                root_path: other.to_str().unwrap().into(),
+            },
+        })
+        .unwrap();
+    let root = std::path::Path::new(&f.request.canonical_cwd);
+    std::fs::rename(root, root.with_extension("moved")).unwrap();
+    let inspect = || {
+        f.service
+            .inspect_native_process_request(&f.session, f.request.project_id, f.request.request_id)
+            .unwrap()
+            .unwrap()
+    };
+    let (history, live) = inspect();
+    assert!(live);
+    assert_eq!(
+        history.intent.process_run_id,
+        prepared.receipt.process_run_id
+    );
+    assert!(history.observations.is_empty());
+    assert_eq!(history.receipt.revision, 1);
+    assert!(f
+        .service
+        .inspect_native_process_request(&f.session, f.request.project_id, Uuid::new_v4())
+        .unwrap()
+        .is_none());
+    f.service.store.commit(&crate::project_lifecycle::project_lifecycle_key(f.request.project_id),0,"original-lookup-next-lifecycle",&serde_json::json!({"schema_version":1,"project_id":f.request.project_id,"generation":1,"state":"active"}),&[]).unwrap();
+    let (same, live) = inspect();
+    assert!(!live);
+    assert_eq!(same.receipt.revision, 1);
+    assert_eq!(same.intent.project_lifecycle_generation, 0);
+    f.service.store.commit(&crate::project_lifecycle::project_lifecycle_key(f.request.project_id),1,"original-lookup-deleting",&serde_json::json!({"schema_version":1,"project_id":f.request.project_id,"generation":2,"state":"deleting"}),&[]).unwrap();
+    assert!(f
+        .service
+        .inspect_native_process_request(&f.session, f.request.project_id, f.request.request_id)
+        .is_err());
+}
+
+#[test]
+fn original_request_lookup_after_restart_is_history_only_and_does_not_create_receipts() {
+    let f = Fixture::new();
+    let prepared = f.prepare();
+    let Fixture {
+        dir,
+        service,
+        request,
+        ..
+    } = f;
+    drop(service);
+    let service =
+        CoordinatorService::new(Store::open(dir.path().join("store.db"), &[65; 32]).unwrap());
+    let session = service.begin_execution_lifecycle().unwrap();
+    let (history, live) = service
+        .inspect_native_process_request(&session, request.project_id, request.request_id)
+        .unwrap()
+        .unwrap();
+    assert!(!live);
+    assert!(!history.live_core_matches);
+    assert_eq!(history.phase, "unknown");
+    assert_eq!(
+        history.receipt.process_run_id,
+        prepared.receipt.process_run_id
+    );
+    assert_eq!(history.receipt.revision, 1);
+    assert!(history.observations.is_empty());
+}

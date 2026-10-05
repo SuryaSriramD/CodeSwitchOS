@@ -71,6 +71,12 @@ impl TerminalEvidence {
             observed_at_ms,
             data,
         });
+        self.flush_pending()
+    }
+    pub(super) fn flush_pending(&mut self) -> Result<(), String> {
+        if self.pending.is_empty() {
+            return self.detail.clone().map_or(Ok(()), Err);
+        }
         while let Some(input) = self.pending.front() {
             let result = if matches!(input.data, NativeProcessData::LeaderExited { .. }) {
                 self.service
@@ -114,5 +120,441 @@ impl TerminalEvidence {
     }
     pub(super) fn pending(&self) -> bool {
         !self.pending.is_empty() || self.detail.is_some()
+    }
+}
+
+/// Post-spawn observations have immutable identity before entering the bounded
+/// queue. Metadata persistence never runs on the native process-control waiter.
+struct QueuedTerminalObservation {
+    event_id: Uuid,
+    expected_revision: u64,
+    observed_at_ms: u64,
+    data: NativeProcessData,
+}
+pub(super) struct TerminalEvidenceSender {
+    sender: std::sync::mpsc::SyncSender<QueuedTerminalObservation>,
+    owner: Arc<Terminal>,
+    next_revision: u64,
+}
+impl TerminalEvidenceSender {
+    pub(super) fn observe(&mut self, data: NativeProcessData) -> Result<(), String> {
+        if self.next_revision > MAX_OBSERVATIONS as u64 {
+            self.owner.metadata_failed.store(true, Ordering::SeqCst);
+            return Err("Native process metadata bound reached; observation is incomplete".into());
+        }
+        let observed_at_ms = match terminal_timestamp_ms() {
+            Ok(value) => value,
+            Err(error) => {
+                self.owner.metadata_failed.store(true, Ordering::SeqCst);
+                return Err(error);
+            }
+        };
+        let observation = QueuedTerminalObservation {
+            event_id: Uuid::new_v4(),
+            expected_revision: self.next_revision,
+            observed_at_ms,
+            data,
+        };
+        self.next_revision += 1;
+        self.owner.metadata_enqueued.fetch_add(1, Ordering::SeqCst);
+        if let Ok(mut output) = self.owner.output.lock() {
+            if let Some(evidence) = &mut output.evidence {
+                evidence.persistence = "pending";
+                evidence.pending_observations = self
+                    .owner
+                    .metadata_enqueued
+                    .load(Ordering::SeqCst)
+                    .saturating_sub(self.owner.metadata_retained.load(Ordering::SeqCst));
+            }
+        }
+        if self.sender.try_send(observation).is_err() {
+            self.owner.metadata_failed.store(true, Ordering::SeqCst);
+            return Err(
+                "Native process metadata delivery is unavailable; outcome remains incomplete"
+                    .into(),
+            );
+        }
+        Ok(())
+    }
+}
+pub(super) fn start_delivery(
+    owner: Arc<Terminal>,
+    mut evidence: TerminalEvidence,
+) -> TerminalEvidenceSender {
+    let initial_revision = evidence.receipt.revision;
+    let (sender, receiver) =
+        std::sync::mpsc::sync_channel::<QueuedTerminalObservation>(MAX_OBSERVATIONS);
+    let recipient = Arc::clone(&owner);
+    std::thread::spawn(move || {
+        while let Ok(observation) = receiver.recv() {
+            let expected = evidence.receipt.revision + evidence.pending.len() as u64;
+            if observation.expected_revision != expected
+                || evidence.pending.len() >= MAX_OBSERVATIONS
+            {
+                recipient.metadata_failed.store(true, Ordering::SeqCst);
+                evidence.detail = Some("Original native metadata sequence is inconsistent".into());
+            } else {
+                evidence.pending.push_back(AppendNativeProcessObservation {
+                    event_id: observation.event_id,
+                    project_id: evidence.receipt.project_id,
+                    process_run_id: evidence.run_id(),
+                    expected_revision: observation.expected_revision,
+                    observed_at_ms: observation.observed_at_ms,
+                    data: observation.data,
+                });
+                let _ = evidence.flush_pending();
+                recipient.metadata_retained.store(
+                    evidence.receipt.revision.saturating_sub(initial_revision) as usize,
+                    Ordering::SeqCst,
+                );
+            }
+            recipient.publish_evidence_view(evidence.view());
+        }
+        recipient.publish_evidence_view(evidence.view());
+        if evidence.pending() {
+            if let Ok(mut pending) = recipient.pending_evidence.lock() {
+                *pending = Some(evidence);
+            }
+        }
+    });
+    TerminalEvidenceSender {
+        sender,
+        owner,
+        next_revision: initial_revision,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::tests::Fixture;
+    use super::*;
+
+    fn prepared(f: &Fixture) -> TerminalEvidence {
+        let resolved = f.backend.resolve(&f.scope).unwrap();
+        let mut evidence = TerminalEvidence::prepare(
+            &f.backend,
+            &PrepareNativeProcess {
+                request_id: Uuid::new_v4(),
+                project_id: f.scope.expected_project_id,
+                original_project_revision: f.scope.expected_project_revision,
+                binding: resolved.binding,
+                kind: NativeProcessKind::PtyShell,
+                canonical_cwd: resolved.root.to_str().unwrap().into(),
+                program: "/bin/sh".into(),
+                args: vec!["-l".into()],
+                definition: None,
+                native_service_session_id: None,
+            },
+        )
+        .unwrap();
+        evidence.record(NativeProcessData::LaunchIssued).unwrap();
+        evidence
+            .record(NativeProcessData::SpawnObserved {
+                started_at_ms: terminal_timestamp_ms().unwrap(),
+            })
+            .unwrap();
+        evidence
+    }
+    fn final_observation(evidence: &TerminalEvidence) -> TerminalObservation {
+        let history = evidence
+            .service
+            .native_process_history(
+                &evidence.session,
+                evidence.receipt.project_id,
+                evidence.run_id(),
+            )
+            .unwrap();
+        let started_at_ms = history
+            .observations
+            .iter()
+            .find_map(|observation| match observation.data {
+                NativeProcessData::SpawnObserved { started_at_ms } => Some(started_at_ms),
+                _ => None,
+            })
+            .unwrap();
+        let now = terminal_timestamp_ms().unwrap();
+        TerminalObservation {
+            started_at_ms,
+            ended_at_ms: Some(now),
+            duration_ms: Some(0),
+            exit_code: Some(0),
+            signal: None,
+            command_coverage: "unstructured",
+            output_coverage: "partial",
+        }
+    }
+    fn final_input(
+        evidence: &TerminalEvidence,
+        observation: &TerminalObservation,
+    ) -> AppendNativeProcessObservation {
+        AppendNativeProcessObservation {
+            event_id: Uuid::new_v4(),
+            project_id: evidence.receipt.project_id,
+            process_run_id: evidence.run_id(),
+            expected_revision: evidence.receipt.revision,
+            observed_at_ms: terminal_timestamp_ms().unwrap(),
+            data: NativeProcessData::LeaderExited {
+                started_at_ms: observation.started_at_ms,
+                ended_at_ms: observation.ended_at_ms.unwrap(),
+                duration_ms: observation.duration_ms.unwrap(),
+                exit_code: observation.exit_code,
+                signal: observation.signal.clone(),
+            },
+        }
+    }
+    fn retained_owner(
+        f: &Fixture,
+        evidence: TerminalEvidence,
+        observation: TerminalObservation,
+        settled: bool,
+    ) -> Arc<Terminal> {
+        let pair = native_pty_system().openpty(size(24, 80).unwrap()).unwrap();
+        let input = pair.master.take_writer().unwrap();
+        drop(pair.slave);
+        let view = evidence.view();
+        Arc::new(Terminal {
+            metadata_enqueued: AtomicUsize::new(1),
+            metadata_retained: AtomicUsize::new(0),
+            metadata_failed: AtomicBool::new(false),
+            pending_evidence: Mutex::new(Some(evidence)),
+            settlement_confirmed: AtomicBool::new(settled),
+            original_scope: f.scope.clone(),
+            original_rows: 24,
+            original_cols: 80,
+            core_instance: f.backend.session.instance(),
+            core_generation: f.backend.session.generation(),
+            project_id: f.scope.expected_project_id,
+            request_id: view.request_id,
+            binding: f.backend.resolve(&f.scope).unwrap().binding,
+            id: view.process_run_id,
+            root: f.root.clone(),
+            output: Mutex::new(TerminalOutput {
+                chunks: VecDeque::new(),
+                bytes: 0,
+                sequence: 0,
+                phase: "unknown".into(),
+                message: None,
+                observation,
+                evidence: Some(view),
+            }),
+            input: Mutex::new(input),
+            pty: Mutex::new(pair.master),
+            stop: AtomicBool::new(false),
+            done: AtomicBool::new(true),
+        })
+    }
+    fn register(broker: &IdeWorkspaceBroker, owner: &Arc<Terminal>) {
+        broker
+            .sessions
+            .lock()
+            .unwrap()
+            .insert(owner.id, Arc::clone(owner));
+        broker
+            .observed
+            .lock()
+            .unwrap()
+            .insert((owner.project_id, owner.request_id), Arc::downgrade(owner));
+    }
+
+    #[test]
+    fn exact_original_retry_drains_retained_final_event_without_replay_or_settlement_invention() {
+        for (already_committed, native_settled) in [(false, true), (true, true), (true, false)] {
+            let f = Fixture::new();
+            let broker = IdeWorkspaceBroker::default();
+            let mut evidence = prepared(&f);
+            let observation = final_observation(&evidence);
+            let input = final_input(&evidence, &observation);
+            if already_committed {
+                f.backend
+                    .service
+                    .append_native_waitid_observation(&f.backend.session, &input)
+                    .unwrap();
+            }
+            let old_revision = evidence.receipt.revision;
+            evidence.pending.push_back(input.clone());
+            evidence.detail = Some("Original final observation delivery was interrupted".into());
+            let owner = retained_owner(&f, evidence, observation.clone(), native_settled);
+            register(&broker, &owner);
+            let before = broker
+                .inspect_request(
+                    &f.backend,
+                    TerminalRequestInspectInput {
+                        project_id: owner.project_id,
+                        request_id: owner.request_id,
+                    },
+                )
+                .unwrap();
+            assert_eq!(
+                before.terminal.unwrap().evidence.unwrap().receipt.revision,
+                old_revision
+            );
+            assert_eq!(
+                owner
+                    .pending_evidence
+                    .lock()
+                    .unwrap()
+                    .as_ref()
+                    .unwrap()
+                    .pending
+                    .front()
+                    .unwrap()
+                    .event_id,
+                input.event_id
+            );
+            let mut changed = TerminalStart {
+                request_id: owner.request_id,
+                scope: f.scope.clone(),
+                rows: 30,
+                cols: 80,
+            };
+            assert!(broker
+                .start(f.backend(), changed)
+                .unwrap_err()
+                .contains("dimensions"));
+            changed = TerminalStart {
+                request_id: owner.request_id,
+                scope: f.scope.clone(),
+                rows: 24,
+                cols: 80,
+            };
+            let recovered = broker.start(f.backend(), changed).unwrap();
+            assert_eq!(recovered.session_id, owner.id);
+            assert_eq!(
+                recovered.phase,
+                if native_settled { "exited" } else { "unknown" }
+            );
+            assert_eq!(recovered.observation.ended_at_ms, observation.ended_at_ms);
+            assert_eq!(recovered.observation.exit_code, observation.exit_code);
+            assert_eq!(
+                recovered.evidence.as_ref().unwrap().receipt.revision,
+                old_revision + 1
+            );
+            assert_eq!(recovered.evidence.unwrap().persistence, "retained");
+            assert!(owner.pending_evidence.lock().unwrap().is_none());
+            let history = f
+                .backend
+                .service
+                .native_process_history(&f.backend.session, owner.project_id, owner.id)
+                .unwrap();
+            assert_eq!(history.observations.len(), 3);
+            assert_eq!(
+                history.observations.last().unwrap().event_id,
+                input.event_id
+            );
+            owner.flush_original_metadata().unwrap();
+            assert_eq!(
+                f.backend
+                    .service
+                    .native_process_history(&f.backend.session, owner.project_id, owner.id)
+                    .unwrap()
+                    .receipt
+                    .revision,
+                old_revision + 1
+            );
+        }
+    }
+
+    #[test]
+    fn final_pending_metadata_keeps_its_copy_owner_and_rejects_new_request_without_launch() {
+        let f = Fixture::new();
+        let broker = IdeWorkspaceBroker::default();
+        let mut evidence = prepared(&f);
+        let observation = final_observation(&evidence);
+        evidence
+            .pending
+            .push_back(final_input(&evidence, &observation));
+        let owner = retained_owner(&f, evidence, observation, true);
+        register(&broker, &owner);
+        let rejected_request = Uuid::new_v4();
+        let retry = || TerminalStart {
+            request_id: rejected_request,
+            scope: f.scope.clone(),
+            rows: 24,
+            cols: 80,
+        };
+        let command = || {
+            let mut command = CommandBuilder::new("/bin/sh");
+            command.args(["-c", "printf wrong > unexpected-launch"]);
+            command
+        };
+        assert!(broker
+            .start_command(f.backend(), retry(), command())
+            .is_err());
+        assert!(broker.sessions.lock().unwrap().contains_key(&owner.id));
+        assert!(owner.pending_evidence.lock().unwrap().is_some());
+        owner.flush_original_metadata().unwrap();
+        assert!(broker
+            .start_command(f.backend(), retry(), command())
+            .unwrap_err()
+            .contains("will not launch again"));
+        let rejected = f
+            .backend
+            .service
+            .inspect_native_process_request(&f.backend.session, owner.project_id, rejected_request)
+            .unwrap()
+            .unwrap()
+            .0;
+        assert_eq!(rejected.phase, "launchNotStarted");
+        assert_eq!(rejected.observations.len(), 1);
+        assert!(!f.root.join("unexpected-launch").exists());
+    }
+
+    #[test]
+    fn original_stop_uses_only_live_owner_even_when_output_metadata_and_start_are_locked() {
+        let f = Fixture::new();
+        let broker = IdeWorkspaceBroker::default();
+        let evidence = prepared(&f);
+        let observation = final_observation(&evidence);
+        let owner = retained_owner(&f, evidence, observation, false);
+        owner.done.store(false, Ordering::SeqCst);
+        register(&broker, &owner);
+        let _start = broker.sessions.lock().unwrap();
+        let _metadata = owner.pending_evidence.lock().unwrap();
+        let _output = owner.output.lock().unwrap();
+        let stopped = broker
+            .stop_original(TerminalRequestInspectInput {
+                project_id: owner.project_id,
+                request_id: owner.request_id,
+            })
+            .unwrap();
+        assert!(stopped.found && stopped.stop_requested);
+        assert!(!stopped.execution_available);
+        assert!(owner.stop.load(Ordering::SeqCst));
+        let absent = broker
+            .stop_original(TerminalRequestInspectInput {
+                project_id: owner.project_id,
+                request_id: Uuid::new_v4(),
+            })
+            .unwrap();
+        assert!(!absent.found && !absent.stop_requested && !absent.execution_available);
+        owner.done.store(true, Ordering::SeqCst);
+    }
+
+    #[test]
+    fn late_metadata_only_clears_unknown_during_original_retry_and_never_clears_omission() {
+        let f = Fixture::new();
+        let mut evidence = prepared(&f);
+        let observation = final_observation(&evidence);
+        let input = final_input(&evidence, &observation);
+        evidence.pending.push_back(input);
+        let owner = retained_owner(&f, evidence, observation, true);
+        let mut evidence = owner.pending_evidence.lock().unwrap().take().unwrap();
+        evidence.flush_pending().unwrap();
+        owner.metadata_retained.store(1, Ordering::SeqCst);
+        owner.publish_evidence_view(evidence.view());
+        assert_eq!(owner.view(0).unwrap().phase, "unknown");
+        owner.flush_original_metadata().unwrap();
+        assert_eq!(owner.view(0).unwrap().phase, "exited");
+
+        owner.metadata_failed.store(true, Ordering::SeqCst);
+        owner.output.lock().unwrap().phase = "unknown".into();
+        owner.publish_evidence_view(evidence.view());
+        owner.flush_original_metadata().unwrap();
+        let omitted = owner.view(0).unwrap();
+        assert_eq!(omitted.phase, "unknown");
+        assert_eq!(omitted.evidence.unwrap().persistence, "pending");
+        evidence.detail = Some("An observation could not be captured".into());
+        assert!(evidence.flush_pending().is_err());
+        assert_eq!(evidence.view().persistence, "pending");
     }
 }

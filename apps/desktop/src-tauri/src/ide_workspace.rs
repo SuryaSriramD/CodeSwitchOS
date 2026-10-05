@@ -24,7 +24,7 @@ use std::{
     },
     path::{Component, Path, PathBuf},
     sync::{
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicUsize, Ordering},
         Arc, Mutex,
     },
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
@@ -869,6 +869,16 @@ impl TerminalOutput {
     }
 }
 struct Terminal {
+    metadata_enqueued: AtomicUsize,
+    metadata_retained: AtomicUsize,
+    metadata_failed: AtomicBool,
+    pending_evidence: Mutex<Option<TerminalEvidence>>,
+    settlement_confirmed: AtomicBool,
+    original_scope: Scope,
+    original_rows: u16,
+    original_cols: u16,
+    core_instance: Uuid,
+    core_generation: u64,
     project_id: Uuid,
     request_id: Uuid,
     binding: codeswitch_orchestrator::working_copy::WorkingCopyBinding,
@@ -910,6 +920,79 @@ impl Terminal {
             evidence: output.evidence.clone(),
         })
     }
+    fn evidence_pending(&self) -> bool {
+        self.metadata_failed.load(Ordering::SeqCst)
+            || self.metadata_enqueued.load(Ordering::SeqCst)
+                > self.metadata_retained.load(Ordering::SeqCst)
+            || self
+                .output
+                .lock()
+                .map(|output| {
+                    output
+                        .evidence
+                        .as_ref()
+                        .is_some_and(|evidence| evidence.persistence == "pending")
+                })
+                .unwrap_or(true)
+    }
+    fn publish_evidence_view(&self, mut evidence: TerminalEvidenceView) {
+        if let Ok(mut output) = self.output.lock() {
+            // Sample queue counters under the same lock used when publishing a
+            // newly queued observation. A late receipt cannot hide new work.
+            let pending = self
+                .metadata_enqueued
+                .load(Ordering::SeqCst)
+                .saturating_sub(self.metadata_retained.load(Ordering::SeqCst));
+            if pending > 0 || self.metadata_failed.load(Ordering::SeqCst) {
+                evidence.persistence = "pending";
+                evidence.pending_observations = evidence.pending_observations.max(pending);
+                evidence
+                    .detail
+                    .get_or_insert_with(|| "Original native metadata is not fully retained".into());
+            }
+            // Late metadata does not itself clear an already reported unknown
+            // outcome. Only an explicit original-request retry can do that.
+            output.evidence = Some(evidence);
+        }
+    }
+    fn flush_original_metadata(&self) -> Result<(), String> {
+        let mut owner = self
+            .pending_evidence
+            .lock()
+            .map_err(|_| "Original terminal metadata is unavailable")?;
+        if let Some(evidence) = owner.as_mut() {
+            let result = evidence.flush_pending();
+            if !evidence.pending() && !self.metadata_failed.load(Ordering::SeqCst) {
+                self.metadata_retained.store(
+                    self.metadata_enqueued.load(Ordering::SeqCst),
+                    Ordering::SeqCst,
+                );
+            }
+            self.publish_evidence_view(evidence.view());
+            if !evidence.pending() && !self.metadata_failed.load(Ordering::SeqCst) {
+                *owner = None;
+            }
+            result?;
+        }
+        let mut output = self
+            .output
+            .lock()
+            .map_err(|_| "Terminal output is unavailable")?;
+        if self.done.load(Ordering::SeqCst)
+            && self.settlement_confirmed.load(Ordering::SeqCst)
+            && !self.metadata_failed.load(Ordering::SeqCst)
+            && self.metadata_enqueued.load(Ordering::SeqCst)
+                == self.metadata_retained.load(Ordering::SeqCst)
+            && output
+                .evidence
+                .as_ref()
+                .is_some_and(|evidence| evidence.persistence == "retained")
+        {
+            output.phase = "exited".into();
+            output.message = Some("Original process metadata retained. The native terminal owner already confirmed settlement.".into());
+        }
+        Ok(())
+    }
     fn active(&self) -> bool {
         !self.done.load(Ordering::SeqCst)
     }
@@ -917,6 +1000,7 @@ impl Terminal {
 #[derive(Default)]
 pub struct IdeWorkspaceBroker {
     sessions: Mutex<BTreeMap<Uuid, Arc<Terminal>>>,
+    observed: Mutex<BTreeMap<(Uuid, Uuid), std::sync::Weak<Terminal>>>,
     closing: AtomicBool,
 }
 fn size(rows: u16, cols: u16) -> Result<PtySize, String> {
@@ -938,15 +1022,150 @@ fn shell() -> PathBuf {
 }
 impl IdeWorkspaceBroker {
     fn session(&self, request: &TerminalRequest) -> Result<Arc<Terminal>, String> {
-        self.sessions
+        self.observed
             .lock()
-            .map_err(|_| "Terminal registry is unavailable")?
-            .get(&request.session_id)
-            .filter(|s| s.project_id == request.project_id)
-            .cloned()
+            .map_err(|_| "Terminal observations are unavailable")?
+            .values()
+            .filter_map(std::sync::Weak::upgrade)
+            .find(|s| s.id == request.session_id && s.project_id == request.project_id)
             .ok_or_else(|| "This terminal does not belong to the requested project".into())
     }
+    fn inspect_original(
+        &self,
+        backend: &Backend,
+        project: Uuid,
+        request: Uuid,
+    ) -> Result<
+        (
+            Option<codeswitch_orchestrator::native_process_evidence::NativeProcessHistory>,
+            Option<Arc<Terminal>>,
+        ),
+        String,
+    > {
+        let Some((history, live_owner_matches)) = backend
+            .service
+            .inspect_native_process_request(&backend.session, project, request)
+            .map_err(err)?
+        else {
+            return Ok((None, None));
+        };
+        let terminal = if live_owner_matches {
+            self.observed
+                .lock()
+                .map_err(|_| "Terminal observations are unavailable")?
+                .get(&(project, request))
+                .and_then(std::sync::Weak::upgrade)
+                .filter(|terminal| {
+                    terminal.id == history.intent.process_run_id
+                        && terminal.project_id == project
+                        && terminal.request_id == request
+                        && terminal.binding == history.intent.descriptor.binding
+                        && terminal.core_instance == backend.session.instance()
+                        && terminal.core_generation == backend.session.generation()
+                        && history.intent.descriptor.kind == NativeProcessKind::PtyShell
+                        && history
+                            .intent
+                            .descriptor
+                            .native_service_session_id
+                            .is_none()
+                })
+        } else {
+            None
+        };
+        Ok((Some(history), terminal))
+    }
+    fn inspect_request(
+        &self,
+        backend: &Backend,
+        request: TerminalRequestInspectInput,
+    ) -> Result<TerminalRequestInspectResult, String> {
+        let (history, terminal) =
+            self.inspect_original(backend, request.project_id, request.request_id)?;
+        Ok(TerminalRequestInspectResult {
+            project_id: request.project_id,
+            request_id: request.request_id,
+            history,
+            terminal: terminal.map(|terminal| terminal.view(0)).transpose()?,
+            execution_available: false,
+        })
+    }
+    fn stop_original(
+        &self,
+        request: TerminalRequestInspectInput,
+    ) -> Result<TerminalRequestStopResult, String> {
+        if request.project_id.is_nil() || request.request_id.is_nil() {
+            return Err("Original terminal request identity is required".into());
+        }
+        let terminal = self
+            .observed
+            .lock()
+            .map_err(|_| "Terminal observations are unavailable")?
+            .get(&(request.project_id, request.request_id))
+            .and_then(std::sync::Weak::upgrade);
+        let stop_requested = terminal.as_ref().is_some_and(|terminal| terminal.active());
+        if stop_requested {
+            terminal
+                .as_ref()
+                .unwrap()
+                .stop
+                .store(true, Ordering::SeqCst);
+        }
+        Ok(TerminalRequestStopResult {
+            project_id: request.project_id,
+            request_id: request.request_id,
+            found: terminal.is_some(),
+            stop_requested,
+            execution_available: false,
+        })
+    }
+    fn recover_original(
+        &self,
+        backend: &Backend,
+        request: &TerminalStart,
+        command: Option<(&String, &[String])>,
+    ) -> Result<Option<TerminalView>, String> {
+        let (history, terminal) = self.inspect_original(
+            backend,
+            request.scope.expected_project_id,
+            request.request_id,
+        )?;
+        let Some(history) = history else {
+            return Ok(None);
+        };
+        let descriptor = &history.intent.descriptor;
+        if descriptor.kind != NativeProcessKind::PtyShell
+            || descriptor.original_project_revision != request.scope.expected_project_revision
+            || request
+                .scope
+                .working_copy
+                .as_ref()
+                .is_some_and(|binding| binding != &descriptor.binding)
+            || command.is_some_and(|(program, args)| {
+                program != &descriptor.program || args != descriptor.args
+            })
+        {
+            return Err("Terminal request already names different original input".into());
+        }
+        let terminal = terminal.ok_or_else(|| format!("Terminal request was already retained as process {}. Inspect its history; this request will not launch again.", history.intent.process_run_id))?;
+        if terminal.original_scope.expected_project_id != request.scope.expected_project_id
+            || terminal.original_scope.expected_project_revision
+                != request.scope.expected_project_revision
+            || terminal.original_scope.working_copy != request.scope.working_copy
+            || terminal.original_rows != request.rows
+            || terminal.original_cols != request.cols
+        {
+            return Err(
+                "Terminal request already names different original input or dimensions".into(),
+            );
+        }
+        terminal.flush_original_metadata()?;
+        terminal.view(0).map(Some)
+    }
     fn start(&self, backend: Backend, request: TerminalStart) -> Result<TerminalView, String> {
+        size(request.rows, request.cols)?;
+        if let Some(original) = self.recover_original(&backend, &request, None)? {
+            return Ok(original);
+        }
         let mut command = CommandBuilder::new(shell());
         command.arg("-l");
         self.start_command(backend, request, command)
@@ -961,8 +1180,6 @@ impl IdeWorkspaceBroker {
             return Err("Terminal request identity is required".into());
         }
         let dimensions = size(request.rows, request.cols)?;
-        let resolved = backend.resolve(&request.scope)?;
-        let root = resolved.root;
         let mut sessions = self
             .sessions
             .lock()
@@ -981,6 +1198,11 @@ impl IdeWorkspaceBroker {
             })
             .collect::<Result<_, _>>()?;
         let (program, args) = argv.split_first().ok_or("Terminal command is missing")?;
+        if let Some(original) = self.recover_original(&backend, &request, Some((program, args)))? {
+            return Ok(original);
+        }
+        let resolved = backend.resolve(&request.scope)?;
+        let root = resolved.root;
         let descriptor = PrepareNativeProcess {
             request_id: request.request_id,
             project_id: request.scope.expected_project_id,
@@ -993,24 +1215,9 @@ impl IdeWorkspaceBroker {
             definition: None,
             native_service_session_id: None,
         };
-        if let Some(existing) = sessions.values().find(|s| {
-            s.request_id == request.request_id && s.project_id == request.scope.expected_project_id
-        }) {
-            if existing.binding != resolved.binding {
-                return Err("Terminal request belongs to an earlier working copy.".into());
-            }
-            let retained = backend
-                .service
-                .prepare_native_process(&backend.session, &descriptor)
-                .map_err(err)?;
-            if !retained.receipt.duplicate || retained.receipt.process_run_id != existing.id {
-                return Err("Terminal request identity is inconsistent".into());
-            }
-            return existing.view(0);
-        }
         if let Some(existing) = sessions
             .values()
-            .find(|s| s.binding == resolved.binding && s.active())
+            .find(|s| s.binding == resolved.binding && (s.active() || s.evidence_pending()))
         {
             // Returning another request's terminal would acknowledge this request
             // without retaining its identity. A later exact retry could then spawn.
@@ -1028,7 +1235,7 @@ impl IdeWorkspaceBroker {
                 .err()
                 .map_or(message.clone(), |pending| format!("{message} {pending}")));
         }
-        sessions.retain(|_, s| s.active());
+        sessions.retain(|_, s| s.active() || s.evidence_pending());
         if sessions.len() >= 8 {
             return Err("Stop an existing terminal before opening another".into());
         }
@@ -1099,9 +1306,6 @@ impl IdeWorkspaceBroker {
                 });
             }
         };
-        let _ = evidence.record(NativeProcessData::SpawnObserved {
-            started_at_ms: observation.started_at_ms,
-        });
         let Some(pid) = child.process_id().map(|pid| pid as i32) else {
             let _ = child.kill();
             let _ = evidence.record(NativeProcessData::ObservationUnknown {
@@ -1114,7 +1318,7 @@ impl IdeWorkspaceBroker {
             );
         };
         let mut final_observation = observation.clone();
-        let terminal = Arc::new(Terminal {project_id:request.scope.expected_project_id,request_id:request.request_id,binding:resolved.binding,id:evidence.run_id(),root,output:Mutex::new(TerminalOutput {chunks:VecDeque::new(),bytes:0,sequence:0,phase:"running".into(),message:Some("Local shell in this working copy. Agent and Git writes wait until this session stops.".into()),observation,evidence:Some(evidence.view())}),input:Mutex::new(input),pty:Mutex::new(master),stop:AtomicBool::new(false),done:AtomicBool::new(false)});
+        let terminal = Arc::new(Terminal {metadata_enqueued:AtomicUsize::new(0),metadata_retained:AtomicUsize::new(0),metadata_failed:AtomicBool::new(false),pending_evidence:Mutex::new(None),settlement_confirmed:AtomicBool::new(false),original_scope:request.scope.clone(),original_rows:request.rows,original_cols:request.cols,core_instance:backend.session.instance(),core_generation:backend.session.generation(),project_id:request.scope.expected_project_id,request_id:request.request_id,binding:resolved.binding,id:evidence.run_id(),root,output:Mutex::new(TerminalOutput {chunks:VecDeque::new(),bytes:0,sequence:0,phase:"running".into(),message:Some("Local shell in this working copy. Agent and Git writes wait until this session stops.".into()),observation,evidence:Some(evidence.view())}),input:Mutex::new(input),pty:Mutex::new(master),stop:AtomicBool::new(false),done:AtomicBool::new(false)});
         // A polling fd prevents a detached child that kept the slave open from
         // retaining our output reader forever after the owner has settled.
         let read_fd = terminal
@@ -1138,6 +1342,21 @@ impl IdeWorkspaceBroker {
                 );
             }
         }
+        {
+            let mut observed = self
+                .observed
+                .lock()
+                .map_err(|_| "Terminal observations are unavailable")?;
+            observed.retain(|_, terminal| terminal.strong_count() > 0);
+            observed.insert(
+                (terminal.project_id, terminal.request_id),
+                Arc::downgrade(&terminal),
+            );
+        }
+        let mut metadata = terminal_evidence::start_delivery(Arc::clone(&terminal), evidence);
+        let _ = metadata.observe(NativeProcessData::SpawnObserved {
+            started_at_ms: final_observation.started_at_ms,
+        });
         let output_owner = Arc::clone(&terminal);
         std::thread::spawn(move || {
             let mut pending = Vec::new();
@@ -1222,12 +1441,12 @@ impl IdeWorkspaceBroker {
                     // This leader observation survives later descendant cleanup uncertainty.
                     // WNOWAIT keeps its identity reserved; it does not settle the session.
                     final_observation.observed_leader_exit(&info, started);
-                    // Retain the actual leader observation before attempting
-                    // descendant cleanup. This receipt cannot settle writers.
+                    // Queue the actual leader observation before attempting
+                    // descendant cleanup. Metadata never settles writers.
                     if let (Some(ended_at_ms), Some(duration_ms)) =
                         (final_observation.ended_at_ms, final_observation.duration_ms)
                     {
-                        let _ = evidence.record(NativeProcessData::LeaderExited {
+                        let _ = metadata.observe(NativeProcessData::LeaderExited {
                             started_at_ms: final_observation.started_at_ms,
                             ended_at_ms,
                             duration_ms,
@@ -1235,14 +1454,13 @@ impl IdeWorkspaceBroker {
                             signal: final_observation.signal.clone(),
                         });
                     } else {
-                        let _ = evidence.record(NativeProcessData::ObservationUnknown {
+                        let _ = metadata.observe(NativeProcessData::ObservationUnknown {
                             detail: "Leader exit was observed but its time metadata is unavailable"
                                 .into(),
                         });
                     }
                     if let Ok(mut output) = owner.output.lock() {
                         output.observation = final_observation.clone();
-                        output.evidence = Some(evidence.view());
                     }
                     break;
                 }
@@ -1299,21 +1517,27 @@ impl IdeWorkspaceBroker {
                 None
             };
             let settled = backend.finish(&writer, !uncertain);
+            owner
+                .settlement_confirmed
+                .store(!uncertain && settled.is_ok(), Ordering::SeqCst);
             if uncertain || settled.is_err() {
-                let _ = evidence.record(NativeProcessData::ObservationUnknown { detail: "PTY session or writer cleanup remains unverified; the observed leader outcome does not settle descendants".into() });
+                let _ = metadata.observe(NativeProcessData::ObservationUnknown { detail: "PTY session or writer cleanup remains unverified; the observed leader outcome does not settle descendants".into() });
             }
             if let Ok(mut output) = owner.output.lock() {
                 if let Some(status) = exit_status {
                     final_observation.exited(&status);
                 }
                 output.finish(final_observation, uncertain || settled.is_err());
-                if evidence.pending() {
+                if owner.metadata_failed.load(Ordering::SeqCst)
+                    || owner.metadata_enqueued.load(Ordering::SeqCst)
+                        > owner.metadata_retained.load(Ordering::SeqCst)
+                {
                     output.phase = "unknown".into();
                     output.message = Some("Process observation persistence is pending. Retained metadata may be incomplete; inspect before retrying.".into());
                 }
-                output.evidence = Some(evidence.view());
             }
             owner.done.store(true, Ordering::SeqCst);
+            drop(metadata);
         });
         let view = terminal.view(0)?;
         sessions.insert(terminal.id, terminal);
@@ -1322,9 +1546,13 @@ impl IdeWorkspaceBroker {
     pub fn shutdown(&self) {
         self.closing.store(true, Ordering::SeqCst);
         let all = self
-            .sessions
+            .observed
             .lock()
-            .map(|s| s.values().cloned().collect::<Vec<_>>())
+            .map(|s| {
+                s.values()
+                    .filter_map(std::sync::Weak::upgrade)
+                    .collect::<Vec<_>>()
+            })
             .unwrap_or_default();
         for terminal in &all {
             terminal.stop.store(true, Ordering::SeqCst);
@@ -1362,6 +1590,51 @@ fn signal_session(session: i32, signal: i32) {
     unsafe {
         libc::kill(-session, signal);
     }
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TerminalRequestInspectInput {
+    pub project_id: Uuid,
+    pub request_id: Uuid,
+}
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TerminalRequestInspectResult {
+    pub project_id: Uuid,
+    pub request_id: Uuid,
+    pub history: Option<codeswitch_orchestrator::native_process_evidence::NativeProcessHistory>,
+    pub terminal: Option<TerminalView>,
+    pub execution_available: bool,
+}
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TerminalRequestStopResult {
+    pub project_id: Uuid,
+    pub request_id: Uuid,
+    pub found: bool,
+    pub stop_requested: bool,
+    pub execution_available: bool,
+}
+#[tauri::command]
+pub fn ide_terminal_request_stop(
+    broker: State<'_, Arc<IdeWorkspaceBroker>>,
+    request: TerminalRequestInspectInput,
+) -> Result<TerminalRequestStopResult, String> {
+    broker.stop_original(request)
+}
+#[tauri::command]
+pub async fn ide_terminal_request_inspect(
+    state: State<'_, DesktopState>,
+    broker: State<'_, Arc<IdeWorkspaceBroker>>,
+    request: TerminalRequestInspectInput,
+) -> Result<TerminalRequestInspectResult, String> {
+    let runtime = state.startup.runtime()?;
+    let broker = Arc::clone(&broker);
+    tauri::async_runtime::spawn_blocking(move || {
+        broker.inspect_request(&Backend::open(&runtime)?, request)
+    })
+    .await
+    .map_err(err)?
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
