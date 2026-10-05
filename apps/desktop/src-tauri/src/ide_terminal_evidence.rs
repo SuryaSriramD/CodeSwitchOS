@@ -787,6 +787,147 @@ mod tests {
         assert_eq!(evidence.view().persistence, "pending");
     }
     #[test]
+    fn durable_failed_start_requires_real_writer_release_and_survives_owner_retirement() {
+        let f = Fixture::new();
+        let broker = IdeWorkspaceBroker::default();
+        let request = TerminalStart {
+            request_id: Uuid::new_v4(),
+            scope: f.scope.clone(),
+            rows: 24,
+            cols: 80,
+        };
+        let resolved = f.backend.resolve(&request.scope).unwrap();
+        let (original, _) = broker.register_start(&request, None).unwrap();
+        original.bind(&resolved.binding);
+        let mut evidence = TerminalEvidence::prepare(
+            &f.backend,
+            &PrepareNativeProcess {
+                request_id: request.request_id,
+                project_id: request.scope.expected_project_id,
+                original_project_revision: request.scope.expected_project_revision,
+                binding: resolved.binding.clone(),
+                kind: NativeProcessKind::PtyShell,
+                canonical_cwd: resolved.root.to_str().unwrap().into(),
+                program: "/bin/sh".into(),
+                args: vec!["-c".into(), "printf wrong > unexpected-launch".into()],
+                definition: None,
+                native_service_session_id: None,
+            },
+        )
+        .unwrap();
+        let writer = f
+            .backend
+            .service
+            .reserve_human_working_copy_writer(
+                &f.backend.session,
+                &resolved.binding,
+                evidence.run_id(),
+            )
+            .unwrap();
+        evidence.record(NativeProcessData::LaunchIssued).unwrap();
+        evidence
+            .record(NativeProcessData::LaunchNotStarted {
+                detail: "No OS spawn; native writer release pending".into(),
+            })
+            .unwrap();
+        original.retain_failure(FailedStart {
+            backend: f.backend(),
+            evidence: Some(evidence),
+            writer: Some(writer),
+            child: None,
+            no_child_proven: true,
+            detail: "Original setup failure".into(),
+        });
+        let inspect = || {
+            broker
+                .inspect_request(
+                    &f.backend,
+                    TerminalRequestInspectInput {
+                        project_id: request.scope.expected_project_id,
+                        request_id: request.request_id,
+                    },
+                )
+                .unwrap()
+        };
+        let before = inspect();
+        assert!(!before.failed_start_settled);
+        assert_eq!(before.history.as_ref().unwrap().phase, "launchNotStarted");
+        assert!(!before.history.as_ref().unwrap().observation_pending);
+        assert!(original
+            .retained
+            .lock()
+            .unwrap()
+            .as_ref()
+            .unwrap()
+            .writer
+            .is_some());
+        assert!(f
+            .backend
+            .service
+            .reserve_working_copy_writer(
+                &f.backend.session,
+                &f.backend.resolve(&f.scope).unwrap().binding,
+                Uuid::new_v4()
+            )
+            .is_err());
+        let recovered = broker.recover_request(&f.backend, request.clone()).unwrap();
+        assert!(recovered.failed_start_settled && recovered.terminal.is_none());
+        assert!(original
+            .retained
+            .lock()
+            .unwrap()
+            .as_ref()
+            .unwrap()
+            .writer
+            .is_none());
+        let prior_history = serde_json::to_value(before.history.unwrap()).unwrap();
+        assert_eq!(
+            serde_json::to_value(recovered.history.unwrap()).unwrap(),
+            prior_history
+        );
+        let next = TerminalStart {
+            request_id: Uuid::new_v4(),
+            ..request.clone()
+        };
+        broker.register_start(&next, None).unwrap();
+        assert!(!broker
+            .starts
+            .lock()
+            .unwrap()
+            .contains_key(&(request.scope.expected_project_id, request.request_id)));
+        assert!(inspect().failed_start_settled);
+        assert!(
+            broker
+                .recover_request(&f.backend, request.clone())
+                .unwrap()
+                .failed_start_settled
+        );
+        assert_eq!(
+            serde_json::to_value(inspect().history.unwrap()).unwrap(),
+            prior_history
+        );
+        let mut changed = request.clone();
+        changed.rows += 1;
+        assert!(broker
+            .recover_request(&f.backend, changed.clone())
+            .err()
+            .unwrap()
+            .contains("dimensions"));
+        assert!(broker.register_start(&changed, None).is_err());
+        assert!(broker.register_start(&request, None).is_err());
+        assert!(!f.root.join("unexpected-launch").exists());
+        let writer = f
+            .backend
+            .service
+            .reserve_working_copy_writer(&f.backend.session, &resolved.binding, Uuid::new_v4())
+            .unwrap();
+        f.backend.finish(&writer, true).unwrap();
+        let reopened = IdeWorkspaceBroker::default();
+        let historical = reopened.recover_request(&f.backend, request).unwrap();
+        assert!(!historical.failed_start_settled && historical.terminal.is_none());
+    }
+
+    #[test]
     fn failed_start_preserves_exact_pending_observations_and_copy_barrier_until_recovery() {
         for launch_ack_lost in [false, true] {
             let f = Fixture::new();
@@ -902,7 +1043,11 @@ mod tests {
             assert_eq!(again.receipt.revision, history.receipt.revision);
             assert_eq!(again.observations.len(), 2);
             assert!(!f.root.join("unexpected-launch").exists());
-            let writer = f.backend.reserve(&f.scope).unwrap();
+            let writer = f
+                .backend
+                .service
+                .reserve_working_copy_writer(&f.backend.session, &resolved.binding, Uuid::new_v4())
+                .unwrap();
             f.backend.finish(&writer, true).unwrap();
         }
     }

@@ -40,7 +40,7 @@ pub use files::*;
 use terminal_evidence::{TerminalEvidence, TerminalEvidenceView};
 #[path = "ide_terminal_start.rs"]
 mod terminal_start;
-use terminal_start::{FailedStart, OriginalStart};
+use terminal_start::{FailedStart, OriginalStart, SettledFailure};
 #[path = "ide_watch.rs"]
 mod watch;
 pub use watch::*;
@@ -1029,6 +1029,7 @@ impl Terminal {
 pub struct IdeWorkspaceBroker {
     sessions: Mutex<BTreeMap<Uuid, Arc<Terminal>>>,
     starts: Mutex<BTreeMap<(Uuid, Uuid), Arc<OriginalStart>>>,
+    settled_failures: Mutex<BTreeMap<(Uuid, Uuid), SettledFailure>>,
     start_sequence: AtomicUsize,
     observed: Mutex<BTreeMap<(Uuid, Uuid), std::sync::Weak<Terminal>>>,
     closing: AtomicBool,
@@ -1050,6 +1051,11 @@ fn shell() -> PathBuf {
         .filter(|p| p.is_absolute() && p.is_file())
         .unwrap_or_else(|| PathBuf::from("/bin/zsh"))
 }
+struct OriginalInspection {
+    history: Option<codeswitch_orchestrator::native_process_evidence::NativeProcessHistory>,
+    terminal: Option<Arc<Terminal>>,
+    live_owner_matches: bool,
+}
 impl IdeWorkspaceBroker {
     fn session(&self, request: &TerminalRequest) -> Result<Arc<Terminal>, String> {
         self.observed
@@ -1065,19 +1071,17 @@ impl IdeWorkspaceBroker {
         backend: &Backend,
         project: Uuid,
         request: Uuid,
-    ) -> Result<
-        (
-            Option<codeswitch_orchestrator::native_process_evidence::NativeProcessHistory>,
-            Option<Arc<Terminal>>,
-        ),
-        String,
-    > {
+    ) -> Result<OriginalInspection, String> {
         let Some((history, live_owner_matches)) = backend
             .service
             .inspect_native_process_request(&backend.session, project, request)
             .map_err(err)?
         else {
-            return Ok((None, None));
+            return Ok(OriginalInspection {
+                history: None,
+                terminal: None,
+                live_owner_matches: false,
+            });
         };
         let terminal = if live_owner_matches {
             self.observed
@@ -1102,16 +1106,35 @@ impl IdeWorkspaceBroker {
         } else {
             None
         };
-        Ok((Some(history), terminal))
+        Ok(OriginalInspection {
+            history: Some(history),
+            terminal,
+            live_owner_matches,
+        })
     }
     fn inspect_request(
         &self,
         backend: &Backend,
         request: TerminalRequestInspectInput,
     ) -> Result<TerminalRequestInspectResult, String> {
-        let (history, terminal) =
-            self.inspect_original(backend, request.project_id, request.request_id)?;
+        let OriginalInspection {
+            history,
+            terminal,
+            live_owner_matches,
+        } = self.inspect_original(backend, request.project_id, request.request_id)?;
+        let failed_start_settled = live_owner_matches
+            && terminal.is_none()
+            && history.as_ref().is_some_and(|history| {
+                history.live_core_matches
+                    && !history.observation_pending
+                    && matches!(history.phase.as_str(), "launchNotStarted" | "spawnFailed")
+            })
+            && self.failed_start_is_settled(
+                backend,
+                history.as_ref().expect("failed history checked above"),
+            )?;
         Ok(TerminalRequestInspectResult {
+            failed_start_settled,
             project_id: request.project_id,
             request_id: request.request_id,
             history,
@@ -1172,7 +1195,9 @@ impl IdeWorkspaceBroker {
         request: &TerminalStart,
         command: Option<(&String, &[String])>,
     ) -> Result<Option<TerminalView>, String> {
-        let (history, terminal) = self.inspect_original(
+        let OriginalInspection {
+            history, terminal, ..
+        } = self.inspect_original(
             backend,
             request.scope.expected_project_id,
             request.request_id,
@@ -1958,6 +1983,7 @@ pub struct TerminalRequestInspectInput {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TerminalRequestInspectResult {
+    pub failed_start_settled: bool,
     pub project_id: Uuid,
     pub request_id: Uuid,
     pub history: Option<codeswitch_orchestrator::native_process_evidence::NativeProcessHistory>,

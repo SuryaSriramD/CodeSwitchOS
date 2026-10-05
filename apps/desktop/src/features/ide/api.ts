@@ -25,6 +25,7 @@ export interface IdeTerminal {
 }
 export interface IdeTerminalScope { projectId: string; sessionId: string; }
 export interface TerminalRequestInspection extends TerminalRequestInspectInput {
+  failedStartSettled?: boolean;
   history: NativeProcessHistory | null; terminal: IdeTerminal | null; executionAvailable: false;
 }
 export type IdeEntryOperation = { kind: "createFile" | "createDirectory"; path: string } | { kind: "rename"; path: string; destination: string; expectedVersion: string } | { kind: "trash"; path: string; expectedVersion: string };
@@ -44,6 +45,7 @@ export interface IdeApi {
   gitHistory(request: IdeScope & { cursor?: GitHistoryCursor }): Promise<IdeGitHistory>;
   worktrees(request: IdeScope): Promise<{ projectId: string; workingCopies: ScmWorkingCopy[] }>;
   startTerminal(request: TerminalStartInput): Promise<IdeTerminal>;
+  recoverTerminalRequest?(request: TerminalStartInput): Promise<TerminalRequestInspection>;
   inspectTerminalRequest?(request: TerminalRequestInspectInput): Promise<TerminalRequestInspection>;
   stopTerminalRequest?(request: TerminalRequestInspectInput): Promise<TerminalRequestStopResult>;
   readTerminal(request: IdeTerminalScope & { afterSequence: number }): Promise<IdeTerminal>;
@@ -78,6 +80,7 @@ export function createIdeApi(native: boolean): IdeApi {
     gitHistory: request => call("ide_git_history", request),
     worktrees: request => call("ide_worktrees", request),
     startTerminal: request => call("ide_terminal_start", request),
+    recoverTerminalRequest: request => call("ide_terminal_request_recover", request),
     inspectTerminalRequest: request => call("ide_terminal_request_inspect", request),
     stopTerminalRequest: request => call("ide_terminal_request_stop", request),
     readTerminal: request => call("ide_terminal_read", request),

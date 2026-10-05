@@ -7,6 +7,55 @@ const PENDING: u8 = 0;
 const CANCELLED: u8 = 1;
 const SPAWN_COMMITTED: u8 = 2;
 const START_OWNER_LIMIT: usize = 8;
+const SETTLED_FAILURE_LIMIT: usize = 128;
+
+// Inert, process-local proof only: no Backend, writer, child, or Stop capability.
+// Entries are never evicted to admit new starts; saturation preserves the owner.
+#[derive(Clone)]
+pub(super) struct SettledFailure {
+    request: TerminalStart,
+    core_instance: Uuid,
+    core_generation: u64,
+    receipt: codeswitch_orchestrator::native_process_evidence::NativeProcessReceipt,
+}
+fn same_start(a: &TerminalStart, b: &TerminalStart) -> bool {
+    a.request_id == b.request_id
+        && a.scope.expected_project_id == b.scope.expected_project_id
+        && a.scope.expected_project_revision == b.scope.expected_project_revision
+        && a.scope.working_copy == b.scope.working_copy
+        && a.rows == b.rows
+        && a.cols == b.cols
+}
+impl SettledFailure {
+    fn matches_history(
+        &self,
+        backend: &Backend,
+        history: &codeswitch_orchestrator::native_process_evidence::NativeProcessHistory,
+    ) -> bool {
+        let a = &self.receipt;
+        let b = &history.receipt;
+        self.core_instance == backend.session.instance()
+            && self.core_generation == backend.session.generation()
+            && history.intent.descriptor.request_id == self.request.request_id
+            && history.intent.descriptor.original_project_revision
+                == self.request.scope.expected_project_revision
+            && self
+                .request
+                .scope
+                .working_copy
+                .as_ref()
+                .is_none_or(|binding| binding == &history.intent.descriptor.binding)
+            && a.project_id == b.project_id
+            && a.process_run_id == b.process_run_id
+            && a.command_id == b.command_id
+            && a.event_id == b.event_id
+            && a.revision == b.revision
+            && a.project_sequence == b.project_sequence
+            && a.request_digest == b.request_digest
+            && !a.execution_available
+            && !b.execution_available
+    }
+}
 #[cfg(test)]
 type SpawnBoundary = Mutex<
     Option<(
@@ -183,6 +232,36 @@ impl OriginalStart {
         }
         result
     }
+    pub(super) fn failed_start_settled(&self) -> bool {
+        // A durable no-spawn observation can precede writer release. Do not let
+        // the UI discard this recovery identity until the actual owner is done.
+        self.evictable()
+            && self.retained.try_lock().ok().is_some_and(|retained| {
+                retained.as_ref().is_some_and(|failed| {
+                    failed.no_child_proven && failed.child.is_none() && failed.writer.is_none()
+                })
+            })
+    }
+    fn settled_failure(&self) -> Option<SettledFailure> {
+        if !self.failed_start_settled() {
+            return None;
+        }
+        let retained = self.retained.try_lock().ok()?;
+        let failed = retained.as_ref()?;
+        let receipt = if let Some(evidence) = failed.evidence.as_ref() {
+            evidence.view().receipt
+        } else {
+            let terminal = self.terminal.try_lock().ok()?;
+            let output = terminal.as_ref()?.output.try_lock().ok()?;
+            output.evidence.as_ref()?.receipt.clone()
+        };
+        Some(SettledFailure {
+            request: self.request.clone(),
+            core_instance: failed.backend.session.instance(),
+            core_generation: failed.backend.session.generation(),
+            receipt,
+        })
+    }
     fn evictable(&self) -> bool {
         if !self.finished.load(Ordering::SeqCst) {
             return false;
@@ -260,6 +339,18 @@ impl IdeWorkspaceBroker {
             }
             return Ok((Arc::clone(original), false));
         }
+        let mut settled = self
+            .settled_failures
+            .lock()
+            .map_err(|_| "Terminal settlement records are unavailable")?;
+        if let Some(proof) = settled.get(&key) {
+            if !same_start(&proof.request, request) {
+                return Err(
+                    "Terminal request already names different original input or dimensions".into(),
+                );
+            }
+            return Err("Original terminal start already settled without a child. Inspect its history; this request will not launch again.".into());
+        }
         let live = self
             .observed
             .lock()
@@ -281,7 +372,52 @@ impl IdeWorkspaceBroker {
         if self.closing.load(Ordering::SeqCst) && live.is_none() {
             return Err("CodeSwitchOS is closing".into());
         }
-        requests.retain(|_, original| !original.evictable());
+        let mut retired = Vec::new();
+        for (key, original) in requests.iter() {
+            if !original.evictable() {
+                continue;
+            }
+            // Failed starts retain their proof before the actual owner is dropped.
+            if original
+                .retained
+                .try_lock()
+                .ok()
+                .is_none_or(|failed| failed.is_some())
+            {
+                let Some(proof) = original.settled_failure() else {
+                    continue;
+                };
+                if !settled.contains_key(key) && settled.len() >= SETTLED_FAILURE_LIMIT {
+                    return Err("Terminal failed-start settlement records reached their process-local capacity; original recovery records remain retained".into());
+                }
+                if let Some(previous) = settled.get(key) {
+                    if !same_start(&previous.request, &proof.request)
+                        || previous.core_instance != proof.core_instance
+                        || previous.core_generation != proof.core_generation
+                        || previous.receipt.project_id != proof.receipt.project_id
+                        || previous.receipt.process_run_id != proof.receipt.process_run_id
+                        || previous.receipt.command_id != proof.receipt.command_id
+                        || previous.receipt.event_id != proof.receipt.event_id
+                        || previous.receipt.revision != proof.receipt.revision
+                        || previous.receipt.project_sequence != proof.receipt.project_sequence
+                        || previous.receipt.request_digest != proof.receipt.request_digest
+                        || previous.receipt.execution_available != proof.receipt.execution_available
+                    {
+                        return Err(
+                            "Original terminal settlement record conflicts; no start was admitted"
+                                .into(),
+                        );
+                    }
+                } else {
+                    settled.insert(*key, proof);
+                }
+            }
+            retired.push(*key);
+        }
+        for key in retired {
+            requests.remove(&key);
+        }
+        drop(settled);
         if requests.len() >= START_OWNER_LIMIT {
             return Err("Original terminal requests still require settlement or recovery".into());
         }
@@ -371,7 +507,48 @@ impl IdeWorkspaceBroker {
                 "Terminal request already names different original input or dimensions".into(),
             );
         }
+        if original.is_none()
+            && self
+                .settled_failures
+                .lock()
+                .map_err(|_| "Terminal settlement records are unavailable")?
+                .get(&(request.scope.expected_project_id, request.request_id))
+                .is_some_and(|proof| !same_start(&proof.request, request))
+        {
+            return Err(
+                "Terminal request already names different original input or dimensions".into(),
+            );
+        }
         Ok(original)
+    }
+    pub(super) fn failed_start_is_settled(
+        &self,
+        backend: &Backend,
+        history: &codeswitch_orchestrator::native_process_evidence::NativeProcessHistory,
+    ) -> Result<bool, String> {
+        let key = (
+            history.intent.descriptor.project_id,
+            history.intent.descriptor.request_id,
+        );
+        let original = self
+            .starts
+            .lock()
+            .map_err(|_| "Terminal startup registry is unavailable")?
+            .get(&key)
+            .cloned();
+        if original
+            .as_ref()
+            .and_then(|owner| owner.settled_failure())
+            .is_some_and(|proof| proof.matches_history(backend, history))
+        {
+            return Ok(true);
+        }
+        Ok(self
+            .settled_failures
+            .lock()
+            .map_err(|_| "Terminal settlement records are unavailable")?
+            .get(&key)
+            .is_some_and(|proof| proof.matches_history(backend, history)))
     }
     pub(super) fn recover_request(
         &self,
@@ -383,21 +560,15 @@ impl IdeWorkspaceBroker {
             project_id: request.scope.expected_project_id,
             request_id: request.request_id,
         };
-        let (history, terminal) =
-            self.inspect_original(backend, input.project_id, input.request_id)?;
+        let OriginalInspection {
+            history,
+            terminal,
+            live_owner_matches,
+        } = self.inspect_original(backend, input.project_id, input.request_id)?;
         // A historical read grants no cleanup/evidence authority. The actual
         // retained owner must belong to this exact native core and request.
         if let Some(original) = original {
-            let authenticated = backend
-                .service
-                .inspect_native_process_request(
-                    &backend.session,
-                    input.project_id,
-                    input.request_id,
-                )
-                .map_err(err)?
-                .is_some_and(|(_, live_owner_matches)| live_owner_matches);
-            if authenticated && original.finished.load(Ordering::SeqCst) {
+            if live_owner_matches && original.finished.load(Ordering::SeqCst) {
                 if let Ok(mut retained) = original.retained.try_lock() {
                     if let Some(failed) = retained.as_mut() {
                         if failed.backend.session.instance() == backend.session.instance()
@@ -615,6 +786,32 @@ mod tests {
                     .history
                     .unwrap();
                 assert_eq!(history.phase, "launchNotStarted");
+                assert!(original.terminal.lock().unwrap().is_some());
+                assert!(original
+                    .retained
+                    .lock()
+                    .unwrap()
+                    .as_ref()
+                    .unwrap()
+                    .evidence
+                    .is_none());
+                assert!(
+                    broker
+                        .recover_request(&f.backend, request.clone())
+                        .unwrap()
+                        .failed_start_settled
+                );
+                let next = TerminalStart {
+                    request_id: Uuid::new_v4(),
+                    ..request.clone()
+                };
+                broker.register_start(&next, None).unwrap();
+                let retired = broker.recover_request(&f.backend, request.clone()).unwrap();
+                assert!(retired.failed_start_settled && retired.terminal.is_none());
+                assert_eq!(
+                    retired.history.unwrap().receipt.request_digest,
+                    history.receipt.request_digest
+                );
                 assert!(!f.root.join("launch-count").exists());
             } else {
                 result.unwrap();
@@ -640,7 +837,15 @@ mod tests {
                     assert_eq!(count, "x");
                 }
             }
-            let writer = f.backend.reserve(&f.scope).unwrap();
+            let writer = f
+                .backend
+                .service
+                .reserve_working_copy_writer(
+                    &f.backend.session,
+                    &f.backend.resolve(&f.scope).unwrap().binding,
+                    Uuid::new_v4(),
+                )
+                .unwrap();
             f.backend.finish(&writer, true).unwrap();
         }
     }
@@ -689,7 +894,15 @@ mod tests {
         assert_eq!(before.phase, "unknown");
         let old_receipt = before.evidence.unwrap();
         assert_eq!(old_receipt.persistence, "pending");
-        assert!(f.backend.reserve(&f.scope).is_err());
+        assert!(f
+            .backend
+            .service
+            .reserve_working_copy_writer(
+                &f.backend.session,
+                &f.backend.resolve(&f.scope).unwrap().binding,
+                Uuid::new_v4()
+            )
+            .is_err());
         let (cleanup_entered, release_cleanup) = boundary(&original.before_cleanup_take);
         broker.recover_request(&f.backend, request.clone()).unwrap();
         cleanup_entered
@@ -737,7 +950,15 @@ mod tests {
         if let Ok(count) = std::fs::read_to_string(f.root.join("launch-count")) {
             assert_eq!(count, "x");
         }
-        let writer = f.backend.reserve(&f.scope).unwrap();
+        let writer = f
+            .backend
+            .service
+            .reserve_working_copy_writer(
+                &f.backend.session,
+                &f.backend.resolve(&f.scope).unwrap().binding,
+                Uuid::new_v4(),
+            )
+            .unwrap();
         f.backend.finish(&writer, true).unwrap();
     }
 
@@ -798,6 +1019,141 @@ mod tests {
             std::fs::read_to_string(f.root.join("launch-count")).unwrap(),
             "x"
         );
+    }
+
+    #[test]
+    fn cached_failed_start_proof_rejects_changed_receipt_and_core() {
+        let f = Fixture::new();
+        let broker = IdeWorkspaceBroker::default();
+        let request = request(&f);
+        let (original, fresh) = broker.register_start(&request, None).unwrap();
+        original.request_stop();
+        assert!(broker
+            .start_registered(
+                f.backend(),
+                request.clone(),
+                original,
+                fresh,
+                Some(command("printf wrong > unexpected-launch"))
+            )
+            .is_err());
+        let next = TerminalStart {
+            request_id: Uuid::new_v4(),
+            ..request.clone()
+        };
+        broker.register_start(&next, None).unwrap();
+        let key = (request.scope.expected_project_id, request.request_id);
+        let proof = broker
+            .settled_failures
+            .lock()
+            .unwrap()
+            .get(&key)
+            .unwrap()
+            .clone();
+        assert!(
+            broker
+                .recover_request(&f.backend, request.clone())
+                .unwrap()
+                .failed_start_settled
+        );
+        for wrong_core in [false, true] {
+            let mut changed = proof.clone();
+            if wrong_core {
+                changed.core_instance = Uuid::new_v4();
+            } else {
+                changed.receipt.request_digest = "unrelated retained receipt".into();
+            }
+            broker.settled_failures.lock().unwrap().insert(key, changed);
+            assert!(
+                !broker
+                    .recover_request(&f.backend, request.clone())
+                    .unwrap()
+                    .failed_start_settled
+            );
+        }
+        broker.settled_failures.lock().unwrap().insert(key, proof);
+        let mut new_core = f.backend();
+        new_core.session = Arc::new(new_core.service.begin_execution_lifecycle().unwrap());
+        let history_only = broker.recover_request(&new_core, request).unwrap();
+        assert!(!history_only.failed_start_settled && history_only.terminal.is_none());
+        assert!(!f.root.join("unexpected-launch").exists());
+    }
+
+    #[test]
+    fn settlement_cache_saturation_and_conflict_preserve_original_owner_without_launch() {
+        for conflict in [false, true] {
+            let f = Fixture::new();
+            let broker = IdeWorkspaceBroker::default();
+            let request = request(&f);
+            let (original, fresh) = broker.register_start(&request, None).unwrap();
+            original.request_stop();
+            assert!(broker
+                .start_registered(
+                    f.backend(),
+                    request.clone(),
+                    Arc::clone(&original),
+                    fresh,
+                    Some(command("printf wrong > unexpected-launch"))
+                )
+                .is_err());
+            let proof = original.settled_failure().unwrap();
+            {
+                let mut cache = broker.settled_failures.lock().unwrap();
+                if conflict {
+                    let mut changed = proof.clone();
+                    changed.receipt.request_digest = "different".into();
+                    cache.insert(
+                        (request.scope.expected_project_id, request.request_id),
+                        changed,
+                    );
+                } else {
+                    for _ in 0..SETTLED_FAILURE_LIMIT {
+                        let mut inert = proof.clone();
+                        inert.request.request_id = Uuid::new_v4();
+                        cache.insert(
+                            (request.scope.expected_project_id, inert.request.request_id),
+                            inert,
+                        );
+                    }
+                }
+            }
+            let before: Vec<_> = broker
+                .settled_failures
+                .lock()
+                .unwrap()
+                .iter()
+                .map(|(key, value)| (*key, value.receipt.request_digest.clone()))
+                .collect();
+            let next = TerminalStart {
+                request_id: Uuid::new_v4(),
+                ..request.clone()
+            };
+            let error = broker.register_start(&next, None).err().unwrap();
+            assert!(error.contains(if conflict { "conflicts" } else { "capacity" }));
+            assert!(Arc::ptr_eq(
+                broker
+                    .starts
+                    .lock()
+                    .unwrap()
+                    .get(&(request.scope.expected_project_id, request.request_id))
+                    .unwrap(),
+                &original
+            ));
+            assert!(!broker
+                .starts
+                .lock()
+                .unwrap()
+                .contains_key(&(next.scope.expected_project_id, next.request_id)));
+            let after: Vec<_> = broker
+                .settled_failures
+                .lock()
+                .unwrap()
+                .iter()
+                .map(|(key, value)| (*key, value.receipt.request_digest.clone()))
+                .collect();
+            assert_eq!(before, after);
+            assert!(!f.root.join("unexpected-launch").exists());
+        }
     }
 
     #[test]

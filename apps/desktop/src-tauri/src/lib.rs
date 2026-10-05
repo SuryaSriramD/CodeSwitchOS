@@ -1209,6 +1209,7 @@ pub fn run() {
             ide_workspace::ide_task_start,
             ide_workspace::ide_terminal_start,
             ide_workspace::ide_terminal_request_inspect,
+            ide_workspace::ide_terminal_request_recover,
             ide_workspace::ide_terminal_request_stop,
             ide_workspace::ide_terminal_read,
             ide_workspace::ide_terminal_write,
