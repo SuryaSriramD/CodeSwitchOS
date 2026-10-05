@@ -78,15 +78,18 @@
 .ide-working-copies article > div > span { color: var(--muted); font-size: 10px; margin-left: auto; }
 .ide-working-copies article > code { display: block; margin-top: 9px; font-size: 10px; overflow-wrap: anywhere; color: var(--muted); }
 .ide-working-copies article p { font-size: 11px; color: var(--muted); margin-bottom: 0; }
-.ide-terminal-panel { display: flex; flex-direction: column; height: 265px; flex: 0 0 265px; min-height: 120px; max-height: 45%; border-top: 1px solid var(--border); background: var(--ui-selected); color: var(--ui-subtle); }
-.ide-terminal-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 10px; min-height: 33px; border-bottom: 1px solid var(--ui-border); }
+.ide-terminal-panel { display: flex; flex-direction: column; height: 265px; flex: 0 0 265px; min-height: 220px; max-height: 45%; border-top: 1px solid var(--border); background: var(--ui-selected); color: var(--ui-subtle); }
+.ide-terminal-panel > header { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 10px; min-height: 33px; border-bottom: 1px solid var(--ui-border); }
 .ide-terminal-panel > header > span, .ide-terminal-panel > header > div { display: flex; align-items: center; gap: 7px; font-size: 11px; }
 .ide-terminal-panel > header small { color: var(--ui-link); font-size: 10px; }
 .ide-terminal-panel > header button { border: 0; background: transparent; display: flex; align-items: center; gap: 5px; font-size: 10px; padding: 4px 6px; }
 .ide-terminal-panel .ide-icon-button { color: var(--ui-subtle); }
 .ide-terminal-panel .ide-icon-button:hover { background: var(--ui-selected); color: var(--ui-subtle); }
 .ide-terminal-note { padding: 5px 10px; margin: 0; color: var(--ui-subtle); font-size: 10px; background: var(--ui-selected); }
-.ide-terminal-canvas { flex: 1; min-height: 0; padding: 7px 8px; overflow: hidden; }
+.ide-terminal-view { display: flex; flex: 1 0 144px; min-height: 144px; min-width: 0; padding: 7px 8px; overflow: hidden; }
+.ide-terminal-context { flex: 0 1 auto; min-height: 0; max-height: 88px; overflow: auto; overflow-wrap: anywhere; border-top: 1px solid var(--ui-border); }
+.ide-terminal-context:focus-visible { outline: 2px solid var(--ui-focus, var(--ui-link)); outline-offset: -2px; }
+.ide-terminal-canvas { flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
 .ide-terminal-canvas > .xterm { height: 100%; }
 .ide-terminal-welcome { margin: auto; padding: 15px; text-align: center; color: var(--ui-subtle); font-size: 12px; }
 .ide-terminal-welcome span { font-size: 10px; }

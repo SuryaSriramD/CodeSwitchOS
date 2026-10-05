@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import type { IdeTerminal } from "./api";
@@ -9,6 +9,8 @@ import { terminalTheme } from "./terminal-theme";
 
 export default function TerminalPane({ workspace, session, visible }: { workspace: IdeWorkspace; session: IdeTerminal; visible: boolean }) {
   const host = useRef<HTMLDivElement>(null), fitRef = useRef<(() => void) | null>(null);
+  const visibleRef = useRef(visible);
+  useLayoutEffect(() => { visibleRef.current = visible; }, [visible]);
   useEffect(() => {
     if (!host.current) return;
     const terminal = new Terminal({ cursorBlink: true, fontSize: 12, fontFamily: "Menlo, Monaco, monospace", scrollback: 3000, allowProposedApi: false, theme: terminalTheme(getAppearanceSnapshot().resolved) });
@@ -19,11 +21,26 @@ export default function TerminalPane({ workspace, session, visible }: { workspac
     const scope = { projectId: session.projectId, sessionId: session.sessionId };
     if (session.output) terminal.write(session.output);
     const resize = () => {
-      if (stopped || !host.current || !host.current.clientWidth || !host.current.clientHeight) return;
-      fit.fit(); const size = `${terminal.rows}:${terminal.cols}`;
+      if (stopped || !visibleRef.current || !host.current || !host.current.clientWidth || !host.current.clientHeight) return;
+      // FitAddon permits a one-row/two-column grid, while the native PTY
+      // accepts rows 2..300 and columns 10..500. Wait for a usable measured
+      // viewport instead of shrinking to an invalid hidden/loading layout.
+      const proposed = fit.proposeDimensions();
+      if (!proposed || !Number.isInteger(proposed.rows) || !Number.isInteger(proposed.cols)
+        || proposed.rows < 2 || proposed.cols < 10) return;
+      const rows = Math.min(proposed.rows, 300), cols = Math.min(proposed.cols, 500);
+      if (terminal.rows !== rows || terminal.cols !== cols) terminal.resize(cols, rows);
+      const size = `${rows}:${cols}`;
       if (size !== lastSize) {
         lastSize = size;
-        void workspace.api.resizeTerminal({ ...scope, rows: terminal.rows, cols: terminal.cols }).catch(error => { if (!stopped) workspace.reportTerminalError(error); });
+        void workspace.api.resizeTerminal({ ...scope, rows, cols }).catch(error => {
+          if (!stopped) {
+            // A later layout observation may retry the same size after a real
+            // native failure. Preserve the error until the owner resolves it.
+            if (lastSize === size) lastSize = "";
+            workspace.reportTerminalError(error);
+          }
+        });
       }
     };
     fitRef.current = resize;

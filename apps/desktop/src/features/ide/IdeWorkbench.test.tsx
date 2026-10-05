@@ -152,3 +152,21 @@ it('keeps read-only original inspection available while the start reply is pendi
  await screen.findByText('Stop requested. Inspect the original request for its outcome.');
  expect(api.startTerminal).toHaveBeenCalledOnce();expect(api.stopTerminalRequest).toHaveBeenCalledOnce();
 });
+
+
+it('keeps terminal output separate from scrollable status, errors and history', async () => {
+  const { workspace } = await fixture();
+  fireEvent.click(screen.getByRole('button', { name: 'Show terminal' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Start terminal' }));
+  await screen.findByRole('button', { name: 'Stop terminal' });
+  await act(async () => workspace.reportTerminalError(Error('Original terminal permission failed')));
+  const context = screen.getByRole('region', { name: 'Terminal status and history' });
+  expect(context).toHaveAttribute('tabindex', '0');
+  expect(within(context).getByRole('alert')).toHaveTextContent('Original terminal permission failed');
+  expect(within(context).getByText('Retained process history')).toBeInTheDocument();
+  expect(within(context).getByRole('region', { name: 'Shell session observation' })).toBeInTheDocument();
+  const output = await screen.findByText('Terminal output');
+  expect(context).not.toContainElement(output);
+  expect(output.closest('.ide-terminal-view')).not.toBeNull();
+  expect(context).not.toContainElement(screen.getByRole('button', { name: 'Stop terminal' }));
+});
