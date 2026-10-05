@@ -7,10 +7,12 @@ use codeswitch_orchestrator::{
 use codeswitch_storage::BlobStore;
 use std::{
     collections::BTreeSet,
-    sync::{Arc, Mutex},
+    sync::{Arc, Mutex, MutexGuard},
 };
 use tauri::State;
 use uuid::Uuid;
+#[cfg(test)]
+mod tests;
 #[cfg(unix)]
 mod writer;
 
@@ -30,26 +32,98 @@ impl Drop for ExportOwner {
         }
     }
 }
+// Registry → Store is the only nested lock order. Creation retains this guard
+// from before its durable intent until reservation; readers retain it from before
+// the Store snapshot until observation. Workers never hold it while choosing,
+// reading evidence, or writing files, and release their Store gate before Drop.
+struct ExportRegistry<'a> {
+    broker: &'a ChatExportBroker,
+    active: MutexGuard<'a, BTreeSet<Uuid>>,
+}
+struct PreparedExport {
+    operation: ArchiveExportOperation,
+    worker: Option<(ArchiveExportWork, ExportOwner)>,
+}
 impl ChatExportBroker {
-    fn reserve(&self, id: Uuid) -> Result<ExportOwner> {
-        let mut active = self
-            .active
-            .lock()
-            .map_err(|_| "The export workers are unavailable.")?;
-        if active.len() >= 4 || !active.insert(id) {
+    fn registry(&self) -> Result<ExportRegistry<'_>> {
+        Ok(ExportRegistry {
+            broker: self,
+            active: self
+                .active
+                .lock()
+                .map_err(|_| "The export workers are unavailable.")?,
+        })
+    }
+    fn prepare(
+        &self,
+        c: &Context,
+        prepare: impl FnOnce() -> Result<ArchiveExportPrepared>,
+    ) -> Result<PreparedExport> {
+        let mut registry = self.registry()?;
+        let prepared = prepare()?;
+        let Some(work) = prepared.work else {
+            return Ok(PreparedExport {
+                operation: registry.observe(prepared.operation),
+                worker: None,
+            });
+        };
+        match registry.reserve(work.operation_id()) {
+            Ok(owner) => Ok(PreparedExport {
+                operation: prepared.operation,
+                worker: Some((work, owner)),
+            }),
+            Err(reason) => Ok(PreparedExport {
+                operation: c
+                    .service
+                    .finish_chat_export_work(
+                        &c.session,
+                        &work,
+                        ArchiveExportEnd::Failed(reason),
+                        false,
+                        ArchiveExportWriteProgress::default(),
+                    )
+                    .map_err(failure)?,
+                worker: None,
+            }),
+        }
+    }
+    fn inspect(
+        &self,
+        read: impl FnOnce() -> Result<Option<ArchiveExportOperation>>,
+    ) -> Result<Option<ArchiveExportOperation>> {
+        let registry = self.registry()?;
+        Ok(read()?.map(|operation| registry.observe(operation)))
+    }
+    fn list(&self, read: impl FnOnce() -> Result<ArchiveExportList>) -> Result<ArchiveExportList> {
+        let registry = self.registry()?;
+        let mut page = read()?;
+        page.operations = page
+            .operations
+            .into_iter()
+            .map(|operation| registry.observe(operation))
+            .collect();
+        Ok(page)
+    }
+    fn cancel(
+        &self,
+        cancel: impl FnOnce() -> Result<ArchiveExportOperation>,
+    ) -> Result<ArchiveExportOperation> {
+        let registry = self.registry()?;
+        Ok(registry.observe(cancel()?))
+    }
+}
+impl ExportRegistry<'_> {
+    fn reserve(&mut self, id: Uuid) -> Result<ExportOwner> {
+        if self.active.len() >= 4 || !self.active.insert(id) {
             return Err("Four export workers are already active. Inspect or stop their original operations before starting another.".into());
         }
         Ok(ExportOwner {
-            broker: self.clone(),
+            broker: self.broker.clone(),
             id,
         })
     }
-    fn observe(&self, mut operation: ArchiveExportOperation) -> Result<ArchiveExportOperation> {
-        let active = self
-            .active
-            .lock()
-            .map_err(|_| "The export workers are unavailable.")?;
-        if !active.contains(&operation.operation_id)
+    fn observe(&self, mut operation: ArchiveExportOperation) -> ArchiveExportOperation {
+        if !self.active.contains(&operation.operation_id)
             && matches!(
                 operation.state,
                 ArchiveExportPhase::Preparing
@@ -60,7 +134,7 @@ impl ChatExportBroker {
         {
             operation.state=ArchiveExportPhase::Interrupted{reason:"The original export worker is unavailable. No chooser or file output was replayed. Inspect retained partial output before explicitly starting another export.".into(),partial:operation.file_name.is_some()};
         }
-        Ok(operation)
+        operation
     }
 }
 #[derive(Clone)]
@@ -109,16 +183,11 @@ pub async fn list_chat_export_operations(
     let c = context(&state)?;
     let broker = state.chat_exports.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let mut page = c
-            .service
-            .list_chat_exports(&c.session, &request)
-            .map_err(failure)?;
-        page.operations = page
-            .operations
-            .into_iter()
-            .map(|operation| broker.observe(operation))
-            .collect::<Result<Vec<_>>>()?;
-        Ok(page)
+        broker.list(|| {
+            c.service
+                .list_chat_exports(&c.session, &request)
+                .map_err(failure)
+        })
     })
     .await
     .map_err(joined)?
@@ -131,11 +200,11 @@ pub async fn inspect_chat_export(
     let c = context(&state)?;
     let broker = state.chat_exports.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        c.service
-            .inspect_chat_export(&c.session, &request)
-            .map_err(failure)?
-            .map(|op| broker.observe(op))
-            .transpose()
+        broker.inspect(|| {
+            c.service
+                .inspect_chat_export(&c.session, &request)
+                .map_err(failure)
+        })
     })
     .await
     .map_err(joined)?
@@ -148,11 +217,11 @@ pub async fn cancel_chat_export(
     let c = context(&state)?;
     let broker = state.chat_exports.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        broker.observe(
+        broker.cancel(|| {
             c.service
                 .cancel_chat_export(&c.session, &request)
-                .map_err(failure)?,
-        )
+                .map_err(failure)
+        })
     })
     .await
     .map_err(joined)?
@@ -165,26 +234,12 @@ pub async fn preview_chat_export(
     let c = context(&state)?;
     let broker = state.chat_exports.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let prepared = c
-            .service
-            .prepare_chat_export_preview(&c.session, &request)
-            .map_err(failure)?;
-        if let Some(work) = prepared.work {
-            let owner = match broker.reserve(work.operation_id()) {
-                Ok(owner) => owner,
-                Err(reason) => {
-                    return c
-                        .service
-                        .finish_chat_export_work(
-                            &c.session,
-                            &work,
-                            ArchiveExportEnd::Failed(reason),
-                            false,
-                            ArchiveExportWriteProgress::default(),
-                        )
-                        .map_err(failure)
-                }
-            };
+        let prepared = broker.prepare(&c, || {
+            c.service
+                .prepare_chat_export_preview(&c.session, &request)
+                .map_err(failure)
+        })?;
+        if let Some((work, owner)) = prepared.worker {
             tauri::async_runtime::spawn_blocking(move || {
                 let _owner = owner;
                 if let Err(reason) = run_preview(&c, &work) {
@@ -197,10 +252,8 @@ pub async fn preview_chat_export(
                     );
                 }
             });
-            Ok(prepared.operation)
-        } else {
-            broker.observe(prepared.operation)
         }
+        Ok(prepared.operation)
     })
     .await
     .map_err(joined)?
@@ -236,34 +289,18 @@ pub async fn save_chat_export(
     tauri::async_runtime::spawn_blocking(move || {
         // This durable intent is completed before the background worker can
         // enqueue a chooser, inspect a destination, or write a single byte.
-        let prepared = c
-            .service
-            .prepare_chat_export_save(&c.session, &request)
-            .map_err(failure)?;
-        if let Some(work) = prepared.work {
-            let owner = match broker.reserve(work.operation_id()) {
-                Ok(owner) => owner,
-                Err(reason) => {
-                    return c
-                        .service
-                        .finish_chat_export_work(
-                            &c.session,
-                            &work,
-                            ArchiveExportEnd::Failed(reason),
-                            false,
-                            ArchiveExportWriteProgress::default(),
-                        )
-                        .map_err(failure)
-                }
-            };
+        let prepared = broker.prepare(&c, || {
+            c.service
+                .prepare_chat_export_save(&c.session, &request)
+                .map_err(failure)
+        })?;
+        if let Some((work, owner)) = prepared.worker {
             tauri::async_runtime::spawn_blocking(move || {
                 let _owner = owner;
                 run_save(app, &c, &work);
             });
-            Ok(prepared.operation)
-        } else {
-            broker.observe(prepared.operation)
         }
+        Ok(prepared.operation)
     })
     .await
     .map_err(joined)?
