@@ -1,0 +1,15 @@
+{
+  "recordedAt": "2026-10-05T18:21:39.407067+00:00",
+  "head": "2a4a670",
+  "nativeAuthOrigin": "a2af52eee6b03a58e462e152e7c04e775610a96a",
+  "uiOrigin": "e932ca56fb29357b4120597db7762c08e4f8fe46",
+  "lockFixOrigin": "e383fc4c431011c52c668aca90a565e287ac34af",
+  "scope": "Official browser/device authentication only. Process-local request retention, no submitted inference, no new account admission or authorization policy. Native auth15 and UI24 specialist tests passed; cache fix2 focused cases passed. Root integration and installed authentication pending. Runtime startup confinement is not claimed.",
+  "sources": {
+    "apps/desktop/src-tauri/src/direct_chat.rs": "535502181d0d132bf74c9472fad1a76d343775ea7f910e9a96cef9ddff427936",
+    "apps/desktop/src-tauri/src/lib.rs": "e07a446c44ce7ad85a7b2279a6ae7b5ed40e7dfbe4fe1d5ac6bcf904c236e565",
+    "apps/desktop/src-tauri/src/direct_chat_tests.rs": "00d7a8b798005b963feac14390365efdbbd6e08bbe0612e75c9012846c7088f8",
+    "apps/desktop/src-tauri/src/direct_chat_codex_auth.rs": "271aa2aca7acf4ab52c731b6e6dab4c9c5c83a5e793e73245c543cb4de1625c6",
+    "apps/desktop/src-tauri/src/direct_chat_codex_auth_tests.rs": "0e2dfa17dd564e6993ddc5724e1d47b7930ce40df04d478acb60691a69089aa2"
+  }
+}

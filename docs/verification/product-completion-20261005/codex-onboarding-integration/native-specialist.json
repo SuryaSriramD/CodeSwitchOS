@@ -1,0 +1,33 @@
+{
+  "commit": "a2af52eee6b03a58e462e152e7c04e775610a96a",
+  "scope": "synthetic fixtures only; no real provider login, inference, or credential reads",
+  "sourceSha256": {
+    "apps/desktop/src-tauri/src/direct_chat_codex_auth.rs": "271aa2aca7acf4ab52c731b6e6dab4c9c5c83a5e793e73245c543cb4de1625c6",
+    "apps/desktop/src-tauri/src/direct_chat_codex_auth_tests.rs": "0e2dfa17dd564e6993ddc5724e1d47b7930ce40df04d478acb60691a69089aa2"
+  },
+  "test": {
+    "command": "env -u CARGO_INCREMENTAL MACOSX_DEPLOYMENT_TARGET=14.0 CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo test -p codeswitch-desktop direct_chat::codex_auth::tests -- --test-threads=1",
+    "log": "/private/tmp/codeswitch-codex-onboarding-native-attempt1.log",
+    "wiringPatch": "/private/tmp/codeswitch-codex-onboarding-test-wiring.patch",
+    "passed": 15,
+    "failed": 0,
+    "ignored": 0,
+    "filtered": 561,
+    "seconds": 8.49,
+    "warnings": "39 library unused-import/dead-code warnings from minimal module-only harness;5 test warnings (4 duplicates). No lint suppression.",
+    "binary": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/4f48ddfd17e4e96a06534946/debug/deps/codeswitch_desktop-b651dc4b99a475ea",
+    "binarySha256": "64fbb2aead01438397e9635dec55a2309e2a736ae225b74c803519039e161353",
+    "logSha256": "5a47a50d1ef3593fdc36aa47b297a49dd88116d8d3e48657852a5dce116580fb",
+    "wiringPatchSha256": "d52083d01bb3e515e0bbde3ca7bc782a126ff5ff92ebbfd22819c7aaa41a6783"
+  },
+  "clippy": {
+    "command": "env -u CARGO_INCREMENTAL MACOSX_DEPLOYMENT_TARGET=14.0 CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo clippy -p codeswitch-desktop --all-targets -- -D warnings",
+    "log": "/private/tmp/codeswitch-codex-onboarding-clippy-attempt1.log",
+    "wiringPatch": "/private/tmp/codeswitch-codex-onboarding-clippy-wiring.patch",
+    "status": "passed",
+    "seconds": 99,
+    "logSha256": "8b3bc64641b9f75e39d93e4edaf389681c60297460c91eddae003623755acb7b",
+    "wiringPatchSha256": "241f29d3d585d45444d6cd81c1eaad7a8f93399ad6c491c8a7d833f4cdf8440f"
+  },
+  "temporarySharedWiringRestored": true
+}

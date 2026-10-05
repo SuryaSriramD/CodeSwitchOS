@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DirectConversation } from "./DirectConversation";
-import { createDirectChatApi, type ClaudeLoginStatus, type ContinuationPreview, type DirectChatApi, type DirectChatConversation, type DirectChatStatus, type DirectChatTurn } from "./direct-chat-api";
+import { createDirectChatApi, type ClaudeLoginStatus, type CodexLoginStatus, type ContinuationPreview, type DirectChatApi, type DirectChatConversation, type DirectChatStatus, type DirectChatTurn } from "./direct-chat-api";
 
 const project = { id: "project-a", name: "Fieldnotes", rootPath: "/projects/fieldnotes" };
 const turn = (fields: Partial<DirectChatTurn> = {}): DirectChatTurn => ({ id: "turn-1", commandId: "prior-command", prompt: "Fix the filter",
@@ -428,5 +428,114 @@ describe("Claude authentication in the composer", () => {
     expect(api.status).toHaveBeenCalledTimes(calls);
     expect(input()).toHaveValue("Other draft");
     expect(api.send).not.toHaveBeenCalled();
+  });
+});
+
+
+describe("Codex authentication in the composer", () => {
+  const idle: CodexLoginStatus = { id: null, flow: null, phase: "idle", message: "Ready", canOpenBrowser: false, deviceCode: null };
+  const loginApi = () => ({ status: vi.fn().mockResolvedValue(idle), start: vi.fn(), cancel: vi.fn(), openBrowser: vi.fn() });
+
+  it("refreshes connection and models after explicit login without changing the draft or selected controls", async () => {
+    let signedIn = false;
+    const api = { ...apiFor(), codexLogin: loginApi(), models: vi.fn().mockResolvedValue(modelCatalog("codex")) };
+    api.status.mockImplementation(async () => status({ provider: "codex", signedIn, error: signedIn ? null : "Codex is signed out." }));
+    api.codexLogin.start.mockImplementation(async request => {
+      signedIn = true;
+      return { id: request.commandId, flow: request.flow, phase: "completed", message: "Signed in", canOpenBrowser: false, deviceCode: null };
+    });
+    const { directChatOwner } = await import("./direct-chat-owner");
+    const owner = directChatOwner(api, { projectId: project.id, conversationId: null });
+    const selected = { model: "codex-fast", effort: null };
+    owner.setSettings(selected); owner.setParallelEnabled(true);
+    const props = { ...propsFor(api), preferredWorkingCopyId: "copy-a" };
+    render(<DirectConversation {...props} />);
+    const start = await screen.findByRole("button", { name: "Start Codex sign-in" });
+    expect(api.codexLogin.start).not.toHaveBeenCalled();
+    fireEvent.change(input(), { target: { value: "  keep exact draft\nsecond line  " } });
+    await userEvent.click(screen.getByRole("radio", { name: "Browser" }));
+    await userEvent.click(start); await ready();
+    expect(input()).toHaveValue("  keep exact draft\nsecond line  ");
+    expect(owner.snapshot().settings).toEqual(selected);
+    expect(owner.snapshot().parallelEnabled).toBe(true);
+    await waitFor(() => expect(api.models).toHaveBeenLastCalledWith({ provider: "codex", refresh: true }));
+    expect(api.send).not.toHaveBeenCalled(); expect(api.stop).not.toHaveBeenCalled();
+    expect(api.codexLogin.start).toHaveBeenCalledOnce();
+  });
+
+  it("ignores an old login reply after preferred-copy A to B to A navigation", async () => {
+    const response = deferred<CodexLoginStatus>();
+    const api = { ...apiFor(status({ signedIn: false })), codexLogin: loginApi() };
+    api.codexLogin.start.mockReturnValue(response.promise);
+    const props = propsFor(api); const view = render(<DirectConversation {...props} preferredWorkingCopyId="copy-a" />);
+    await screen.findByRole("button", { name: "Start Codex sign-in" });
+    await userEvent.click(screen.getByRole("radio", { name: "Browser" }));
+    await userEvent.click(screen.getByRole("button", { name: "Start Codex sign-in" }));
+    const request = api.codexLogin.start.mock.calls[0][0];
+    view.rerender(<DirectConversation {...props} preferredWorkingCopyId="copy-b" />);
+    await waitFor(() => expect(api.codexLogin.status).toHaveBeenCalledTimes(2));
+    view.rerender(<DirectConversation {...props} preferredWorkingCopyId="copy-a" />);
+    await waitFor(() => expect(api.codexLogin.status).toHaveBeenCalledTimes(3));
+    const calls = api.status.mock.calls.length;
+    await act(async () => response.resolve({ ...request, id: request.commandId, phase: "completed", message: "Signed in", canOpenBrowser: false, deviceCode: null }));
+    expect(api.status).toHaveBeenCalledTimes(calls); expect(api.send).not.toHaveBeenCalled();
+  });
+
+  it("retains setup errors while exposing signed-out controls", async () => {
+    const api = { ...apiFor(status({ signedIn: false, error: "Codex runtime version is unsupported." })), codexLogin: loginApi() };
+    render(<DirectConversation {...propsFor(api)} />);
+    await screen.findByRole("button", { name: "Start Codex sign-in" });
+    expect(screen.getByRole("alert")).toHaveTextContent("Codex runtime version is unsupported.");
+    expect(api.codexLogin.start).not.toHaveBeenCalled(); expect(api.send).not.toHaveBeenCalled();
+  });
+
+  it("does not refresh another owner or replace its draft after a late start reply", async () => {
+    const response = deferred<CodexLoginStatus>();
+    const api = { ...apiFor(), codexLogin: loginApi() };
+    api.status.mockImplementation(async request => status({ signedIn: request.projectId !== project.id }));
+    api.codexLogin.start.mockReturnValue(response.promise);
+    const props = propsFor(api); const view = render(<DirectConversation {...props} />);
+    await screen.findByRole("button", { name: "Start Codex sign-in" });
+    await userEvent.click(screen.getByRole("radio", { name: "Browser" }));
+    await userEvent.click(screen.getByRole("button", { name: "Start Codex sign-in" }));
+    const request = api.codexLogin.start.mock.calls[0][0];
+    view.rerender(<DirectConversation {...props} project={{ id: "project-b", name: "Other" }} />); await ready();
+    fireEvent.change(input(), { target: { value: "Other draft" } });
+    const calls = api.status.mock.calls.length;
+    await act(async () => response.resolve({ ...request, id: request.commandId, phase: "completed", message: "Signed in", canOpenBrowser: false, deviceCode: null }));
+    expect(api.status).toHaveBeenCalledTimes(calls);
+    expect(input()).toHaveValue("Other draft"); expect(api.send).not.toHaveBeenCalled();
+  });
+});
+
+describe("explicit account reconnection", () => {
+  const loginApi = () => ({ status: vi.fn().mockResolvedValue({ id: null, phase: "idle", message: "Ready", canOpenBrowser: false }), start: vi.fn(), cancel: vi.fn(), openBrowser: vi.fn() });
+  const openConnection = async () => { await openOptions(); await userEvent.click(screen.getByText("Connection", { selector: "summary" })); };
+
+  it("does not advertise Codex account replacement through its already-connected onboarding check", async () => {
+    const api = { ...apiFor(), codexLogin: { ...loginApi(), status: vi.fn().mockResolvedValue({ id: null, flow: null, phase: "idle", message: "Ready", canOpenBrowser: false, deviceCode: null }) } };
+    render(<DirectConversation {...propsFor(api)} />); await ready(); await openConnection();
+    expect(screen.queryByRole("button", { name: "Sign in again" })).not.toBeInTheDocument();
+    expect(api.codexLogin.start).not.toHaveBeenCalled();
+  });
+
+  it("offers manual Claude re-auth when status still says signed in, without interpreting or hiding its error", async () => {
+    const api = { ...apiFor(status({ provider: "claude", signedIn: true, error: "The last authentication attempt failed." })), claudeLogin: loginApi() };
+    render(<DirectConversation {...propsFor(api)} />);
+    await screen.findByRole("alert"); await openConnection();
+    await userEvent.click(screen.getByRole("button", { name: "Sign in again" }));
+    await screen.findByRole("button", { name: "Sign in with Claude" });
+    expect(screen.getByRole("alert")).toHaveTextContent("The last authentication attempt failed.");
+    expect(api.claudeLogin.start).not.toHaveBeenCalled(); expect(api.send).not.toHaveBeenCalled();
+  });
+
+  it("keeps sign-in initiation disabled during an active turn while Stop remains available", async () => {
+    const chat = { ...conversation([turn({ phase: "running" })]), provider: "claude" as const };
+    const api = { ...apiFor(withConversation(chat)), claudeLogin: loginApi() };
+    render(<DirectConversation {...propsFor(api)} conversationId={chat.id} />);
+    await screen.findByRole("button", { name: "Stop Claude Code" }); await openConnection();
+    expect(screen.getByRole("button", { name: "Sign in again" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Stop Claude Code" })).toBeEnabled();
+    expect(api.claudeLogin.start).not.toHaveBeenCalled(); expect(api.send).not.toHaveBeenCalled();
   });
 });

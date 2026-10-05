@@ -1,0 +1,17 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::tests::claude_login_invalidates_signed_out_cache_without_reprobing_codex",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 1.4415130615234375
+}

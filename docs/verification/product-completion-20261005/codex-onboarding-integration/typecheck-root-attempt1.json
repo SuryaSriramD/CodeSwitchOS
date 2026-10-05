@@ -1,0 +1,23 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "typecheck"
+  ],
+  "startedAt": "2026-10-05T18:26:31.535595+00:00",
+  "sources": {
+    "apps/desktop/src/DirectConversation.tsx": "240d65cdfc793c4cc328a777af2c741ea6c4b22210a07b2d4635b54e8e9c80be",
+    "apps/desktop/src/DirectConversation.test.tsx": "553b582ed1f79a5fab08053341e0c218169046831e7fef6ec164b37446de8fc9",
+    "apps/desktop/src/direct-chat-api.ts": "7f5bf7d3be1298cb48038e86d74cb7e6b5af72be8ff1fdacabaf70851a411a6d",
+    "apps/desktop/src/CodexSignIn.tsx": "82c2bf1ad153c6bbd3303ca3cbe36f139cd03c727c3a440ab2dcd9c3968b84df",
+    "apps/desktop/src/CodexSignIn.test.tsx": "ba249f97069909104d2ecb488394780f9a03048e6393141f201f32ebd095c50a",
+    "apps/desktop/src/direct-chat-owner.ts": "31a3c03aa647b335ebb9e9179da89bccd33ee25b5922766037ad417a4d83f4b0",
+    "apps/desktop/src/direct-chat-owner.test.ts": "e65ccbb67d8e22179f658fab99102073fae6239f42216d2fd7af4151229bbfc5"
+  },
+  "exitCode": 0,
+  "status": "passed",
+  "elapsedSeconds": 30.782,
+  "finishedAt": "2026-10-05T18:27:02.318232+00:00",
+  "logSha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92"
+}

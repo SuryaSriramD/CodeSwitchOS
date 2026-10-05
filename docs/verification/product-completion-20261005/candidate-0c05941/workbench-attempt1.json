@@ -1,0 +1,56 @@
+{
+  "recordedAt": "2026-10-05T18:18:49.640952+00:00",
+  "applicationSha256": "937db65f4391192a5489ae00796d8d03c125566eef0e86231ec78e86053fa132",
+  "candidateCommit": "0c05941a60d555c991f0882912badb19c98440c3",
+  "profile": "core-beta-20261005-0c05941-workbench",
+  "pid": 63122,
+  "repository": "/private/tmp/codeswitch-acceptance-20261005-8ba72de/workbench",
+  "method": "Native CUA controls and accessibility/screenshot observations; this record transcribes observed results rather than being an automatic raw UI event log. Independent exec verification was read-only Git diff plus the same three fixture tests.",
+  "status": "partial",
+  "observations": [
+    {
+      "action": "Launch",
+      "result": "Exact isolated process arguments and Verification window title checked; previous candidate PID21585 exited after native Quit."
+    },
+    {
+      "action": "Open folder",
+      "result": "Opened the named disposable repository via native picker; correct original working copy shown."
+    },
+    {
+      "action": "Editor",
+      "result": "Opened arithmetic.py in the packaged Dark editor; original subtraction visible. Replaced exactly with def add(a, b): newline four spaces return a + b newline. Unsaved indicator and recovery-save status appeared; explicit Save completed with Saved status."
+    },
+    {
+      "action": "Independent verification",
+      "result": "Git diff was one subtraction-to-addition line; python3 -m unittest -v returned 0, all three arithmetic cases passed."
+    },
+    {
+      "action": "Terminal start",
+      "result": "Clicked Start terminal once. Original request16daace6-496c-45ae-9d1a-ec5493276a55 resolved from Starting to Running, retained runadb9b373-641d-4c54-9683-781a5f9e72d7 displayed."
+    },
+    {
+      "action": "Terminal layout",
+      "result": "FAILED: Terminal size is out of range shown. Default Split layout displayed only one xterm row beneath header, ownership hint, error and retained-history disclosure. Shell observation occupied remaining lower panel."
+    },
+    {
+      "action": "Terminal check",
+      "result": "Entered python3 -m unittest -v once through Terminal input and Return. Only prompt was visible afterward; command output and exit could not be read because viewport was clipped. This does not qualify installed check evidence."
+    },
+    {
+      "action": "Terminal Stop",
+      "result": "CUA Stop-terminal click returned Mac locked before a state observation. No Stop outcome or ownership release is claimed. Original session must be inspected without replaying start."
+    }
+  ],
+  "notRun": [
+    "Working/staged diff, stage and commit after terminal ownership settlement",
+    "File/Trash/conflict/draft-recovery/copy-switching journeys",
+    "Quit/reopen on this exact candidate",
+    "Provider or sign-in journeys on this profile"
+  ],
+  "limitations": [
+    "Debug Apple Development candidate, not production/release acceptance.",
+    "No provider inference submitted in this workbench attempt.",
+    "No stage/commit or ownership-fence bypass.",
+    "Earlier Mac-unlock question remains pending; no lock preference changed."
+  ]
+}

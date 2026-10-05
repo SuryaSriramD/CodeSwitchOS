@@ -1,22 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, RefreshCw } from "lucide-react";
+import type { CodexLoginApi, CodexLoginFlow, CodexLoginStatus } from "./direct-chat-api";
 import "./CodexSignIn.css";
 
-export type CodexLoginFlow = "browser" | "deviceCode";
-export interface CodexLoginStatus {
-  id: string | null;
-  flow: CodexLoginFlow | null;
-  phase: "idle" | "starting" | "waiting" | "cancelling" | "reconciling" | "completed" | "failed" | "cancelled" | "unconfirmed";
-  message: string;
-  canOpenBrowser: boolean;
-  deviceCode: string | null;
-}
-export interface CodexLoginApi {
-  start(request: { commandId: string; flow: CodexLoginFlow }): Promise<CodexLoginStatus>;
-  status(): Promise<CodexLoginStatus>;
-  cancel(request: { id: string }): Promise<CodexLoginStatus>;
-  openBrowser(request: { id: string }): Promise<void>;
-}
 interface Props {
   api: CodexLoginApi;
   active: boolean;

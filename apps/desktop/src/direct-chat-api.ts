@@ -20,6 +20,21 @@ export interface ClaudeLoginApi {
   openBrowser(request: { id: string }): Promise<void>;
   submitCode?(request: { id: string; code: string }): Promise<ClaudeLoginStatus>;
 }
+export type CodexLoginFlow = "browser" | "deviceCode";
+export interface CodexLoginStatus {
+  id: string | null;
+  flow: CodexLoginFlow | null;
+  phase: "idle" | "starting" | "waiting" | "cancelling" | "reconciling" | "completed" | "failed" | "cancelled" | "unconfirmed";
+  message: string;
+  canOpenBrowser: boolean;
+  deviceCode: string | null;
+}
+export interface CodexLoginApi {
+  start(request: { commandId: string; flow: CodexLoginFlow }): Promise<CodexLoginStatus>;
+  status(): Promise<CodexLoginStatus>;
+  cancel(request: { id: string }): Promise<CodexLoginStatus>;
+  openBrowser(request: { id: string }): Promise<void>;
+}
 export type DirectChatPhase = "queued" | "preparing" | "running" | "completed" | "failed" | "stopping" | "stopped" | "interrupted";
 export type DirectRequestReply = { kind: "approval"; decision: "approveOnce" | "decline" } | { kind: "questions"; answers: Record<string, string> };
 export interface DirectRequest {
@@ -82,6 +97,7 @@ export interface DirectChatApi {
   asyncQuestionsPage?(request: DirectQuestionPageRequest): Promise<DirectQuestionPage>;
   readAsyncQuestion?(request: DirectQuestionReadRequest): Promise<DirectQuestionEvidenceGroup>;
   claudeLogin?: ClaudeLoginApi;
+  codexLogin?: CodexLoginApi;
   status(request: DirectChatScope & { commandId?: string; provider?: ChatProvider }): Promise<DirectChatStatus>;
   send(request: DirectChatScope & { commandId: string; prompt: string; provider?: ChatProvider; parallelEnabled?: boolean; workingCopyId?: string; selectedSkill?:SkillVersionRef; settings?: ChatExecutionSettings }): Promise<DirectChatStatus>;
   models?(request: { provider: ChatProvider; refresh?: boolean }): Promise<ChatModelCatalog>;
@@ -112,6 +128,12 @@ export function createDirectChatApi(native: boolean): DirectChatApi {
       cancel: request => invoke<ClaudeLoginStatus>("cancel_claude_login", { request }),
       openBrowser: request => invoke<void>("open_claude_login_browser", { request }),
       submitCode: request => invoke<ClaudeLoginStatus>("submit_claude_login_code", { request }),
+    },
+    codexLogin: {
+      start: request => invoke<CodexLoginStatus>("start_codex_login", { request }),
+      status: () => invoke<CodexLoginStatus>("get_codex_login_status"),
+      cancel: request => invoke<CodexLoginStatus>("cancel_codex_login", { request }),
+      openBrowser: request => invoke<void>("open_codex_login_browser", { request }),
     },
     status: request => invoke<DirectChatStatus>("get_direct_chat_status", { request }),
     models: request => invoke<ChatModelCatalog>("get_direct_chat_models", { request }),

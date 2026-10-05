@@ -9,6 +9,7 @@ import { ConversationContinuation } from "./ConversationContinuation";
 import { ConversationFailover } from "./ConversationFailover";
 import { ModelPicker } from "./ModelPicker";
 import { ClaudeSignIn } from "./ClaudeSignIn";
+import { CodexSignIn } from "./CodexSignIn";
 import { DirectAsyncQuestionCard } from "./DirectAsyncQuestionCard";
 import type { DirectQuestionEvidenceGroup } from "./direct-async-question-api";
 import { questionEvidenceKey, useDirectQuestionHistory } from "./use-direct-question-history";
@@ -196,6 +197,16 @@ export function DirectConversation({ api, project, conversationId, active = true
   const model = settings.model ? catalog?.models.find(item => item.id === settings.model) : catalog?.models.find(item => item.isDefault);
   const settingsUnavailable = !!((settings.model && !model) || (settings.effort && !model?.efforts.includes(settings.effort)));
   const controlsDisabled = busy || checkingFiles || !!pending || !!runningTurn || uncertain;
+  const connectionView = useMemo(() => ({}), [owner, active, provider, preferredWorkingCopyId]);
+  const currentConnectionView = useRef(connectionView);
+  currentConnectionView.current = connectionView;
+  const [reauthView, setReauthView] = useState<object | null>(null);
+  const refreshConnection = () => {
+    if (currentConnectionView.current !== connectionView || !active || currentOwner.current.owner !== owner
+      || owner.snapshot().provider !== provider) return;
+    setModelRefresh(n => n + 1);
+    void owner.refreshConnection();
+  };
   const questionNeedsAttention = !!error || !!value?.error || latestTurn?.phase === "failed" || latestTurn?.phase === "interrupted"
     || !!latestTurn?.error || !!latestTurn?.requests?.some(request => ["awaiting", "answered", "writing", "written"].includes(request.state));
   const savedQuestionsDisabled = !active || controlsDisabled || questionNeedsAttention || !!writeBlockReason || !!questionHistory.error || questionHistory.busy
@@ -231,9 +242,12 @@ export function DirectConversation({ api, project, conversationId, active = true
     }
     followBottom.current = true; await owner.send(preferredWorkingCopyId);
   };
-  const claudeSignedOut = !!project && provider === "claude" && !!value?.runtimeAvailable && !value.signedIn;
+  const showLogin = !!project && !!value?.runtimeAvailable && (!value.signedIn || reauthView === connectionView);
+  const showClaudeLogin = showLogin && provider === "claude" && !!api.claudeLogin;
+  const showCodexLogin = showLogin && provider === "codex" && !!api.codexLogin;
+  const hasLoginControls = showClaudeLogin || showCodexLogin;
   const connection = !project ? "Choose a project to begin" : !value ? `Connecting to ${providerLabel}…` : !value.runtimeAvailable ? `${providerLabel} is unavailable`
-    : !value.signedIn ? provider === "claude" && api.claudeLogin ? "Sign in with Claude to start coding" : `Sign in with ${provider === "claude" ? "claude auth login" : "codex login"}, then refresh` : `Uses your ${providerLabel} account`;
+    : !value.signedIn ? provider === "claude" && api.claudeLogin ? "Sign in with Claude to start coding" : provider === "codex" && api.codexLogin ? "Sign in with Codex to start coding" : `Sign in with ${provider === "claude" ? "claude auth login" : "codex login"}, then refresh` : `Uses your ${providerLabel} account`;
   const empty = !conversation?.turns.length && !pending && !conversation?.legacyHistory;
   const workingCopyId=conversation?.workingCopy?.workingCopyId??(conversation?"original":pending?.workingCopyId??preferredWorkingCopyId??"original");
   const workingCopyLabel=workingCopyId==="original"?"Local":workingCopyId.startsWith("agent:")?"Isolated copy":"Linked worktree";
@@ -262,13 +276,10 @@ export function DirectConversation({ api, project, conversationId, active = true
     </div>
     <div className="dc-composer-wrap"><div className="dc-composer-width">
       {writeBlockReason && <p className="dc-connection-error" role="status">{writeBlockReason}</p>}
-      {claudeSignedOut && api.claudeLogin && <ClaudeSignIn key={`${project?.id}:${conversationId ?? "new"}`} api={api.claudeLogin} active={active} disabled={controlsDisabled} onCompleted={() => {
-        if (currentOwner.current.owner !== owner || !currentOwner.current.active || owner.snapshot().provider !== "claude") return;
-        setModelRefresh(n => n + 1);
-        void owner.refresh();
-      }} />}
+      {showClaudeLogin && api.claudeLogin && <ClaudeSignIn key={`${project?.id}:${conversationId ?? "new"}:${preferredWorkingCopyId ?? "original"}`} api={api.claudeLogin} active={active} disabled={controlsDisabled} onCompleted={refreshConnection} />}
+      {showCodexLogin && api.codexLogin && <CodexSignIn key={`${project?.id}:${conversationId ?? "new"}:${preferredWorkingCopyId ?? "original"}`} api={api.codexLogin} active={active} disabled={controlsDisabled} onConnectionChanged={refreshConnection} />}
       {tooLong ? <div className="dc-connection-error" role="alert">This message is too long. Shorten it before sending.</div>
-        : (error || (!(claudeSignedOut && api.claudeLogin) && value?.error)) && <div className="dc-connection-error" role="alert"><p>{error || value?.error}</p><button type="button" className="dc-reconnect" disabled={busy} onClick={() => void owner.refresh()}>Refresh</button></div>}
+        : (error || value?.error) && <div className="dc-connection-error" role="alert"><p>{error || value?.error}</p>{!hasLoginControls && <button type="button" className="dc-reconnect" disabled={busy} onClick={() => void owner.refresh()}>Refresh</button>}</div>}
       {settingsUnavailable && value?.signedIn && <p className="dc-model-warning" role="status">{modelState.loading ? "Checking the selected model…" : "The saved model or effort is unavailable. Open the model picker to choose Provider default or refresh models."}</p>}
       <div className="dc-composer-shell">
       <form className="dc-composer" onSubmit={send}>
@@ -282,7 +293,9 @@ export function DirectConversation({ api, project, conversationId, active = true
               <label className="dc-parallel-choice" title="Allow optional task delegation. Workers inherit this message’s provider and model settings."><input type="checkbox" checked={parallelEnabled} disabled={controlsDisabled} onChange={e => owner.setParallelEnabled(e.target.checked)} />Parallel agents</label>
               {project&&<ConversationFailover key={project.id} api={api} projectId={project.id} policy={value?.failoverPolicy} disabled={controlsDisabled} onChanged={()=>void owner.refresh()} />}
               {project&&<ConversationSkills key={`${project.id}:${provider}`} api={api} projectId={project.id} provider={provider} value={selectedSkill} disabled={controlsDisabled} onChange={owner.setSkill}/>}
-              <details className="dc-provider"><summary>Connection<ChevronDown size={12} aria-hidden /></summary><div><strong>{providerLabel}</strong><p>{connection}</p>{value?.runtimeVersion && <small>{value.runtimeVersion}</small>}{value?.capabilities?.detail && <p>{value.capabilities.detail}</p>}</div></details>
+              <details className="dc-provider"><summary>Connection<ChevronDown size={12} aria-hidden /></summary><div><strong>{providerLabel}</strong><p>{connection}</p>{value?.runtimeVersion && <small>{value.runtimeVersion}</small>}{value?.capabilities?.detail && <p>{value.capabilities.detail}</p>}
+                {project && provider === "claude" && api.claudeLogin && value?.runtimeAvailable && value.signedIn && <button type="button" disabled={controlsDisabled} onClick={() => setReauthView(reauthView === connectionView ? null : connectionView)}>{reauthView === connectionView ? "Hide sign-in" : "Sign in again"}</button>}
+              </div></details>
       {project&&conversation&&(!!conversation.turns.length||!!conversation.legacyHistory)&&<ConversationContinuation key={`${project.id}:${conversation.id}`} api={api} projectId={project.id} conversationId={conversation.id} provider={provider} disabled={controlsDisabled} beforeHandoff={beforeHandoff} onCreated={next=>{
         if(currentOwner.current.owner!==owner||!currentOwner.current.active||!next.conversation)return;
         directChatOwner(api,{projectId:project.id,conversationId:next.conversation.id}).adopt(next);

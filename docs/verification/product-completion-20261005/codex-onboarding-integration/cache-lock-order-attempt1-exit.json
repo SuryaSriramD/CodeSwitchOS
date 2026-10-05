@@ -1,0 +1,17 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::tests::login_invalidation_serializes_model_discovery_without_reversing_inspection_locks",
+    "--",
+    "--exact",
+    "--test-threads=1"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 18.360644102096558
+}

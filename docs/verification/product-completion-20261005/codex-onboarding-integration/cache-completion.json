@@ -1,0 +1,9 @@
+{
+  "commit": "e383fc4c431011c52c668aca90a565e287ac34af",
+  "testedSourceMatchesCommit": true,
+  "logs": {
+    "lock-order-attempt1.log": "7a0c1123408fb6ebb3fc9e9459202805ff86924eccb633ea5bfcd3e53d0530b0",
+    "existing-cache-attempt1.log": "b03cde17d4e423f83dea17d45505f6a83d724f08f6b29667bccca41009beac71"
+  },
+  "nativeSlotReleased": true
+}

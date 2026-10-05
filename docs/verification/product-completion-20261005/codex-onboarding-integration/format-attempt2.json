@@ -1,0 +1,19 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "startedAt": "2026-10-05T18:21:39.410441+00:00",
+  "sourceReceipt": "native-root-source-attempt2.json",
+  "scope": "Root integration synthetic/native regression; live-provider tests remain ignored.",
+  "exitCode": 0,
+  "status": "passed",
+  "elapsedSeconds": 3.971,
+  "finishedAt": "2026-10-05T18:21:43.381781+00:00",
+  "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

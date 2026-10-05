@@ -1,0 +1,353 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+Private runner staged: 761559f30ae5255ec8317e3bd5ce1743469af4888b34b2beed51e225cea7ff3b
+   Compiling codeswitch-storage v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS/apps/desktop/src-tauri)
+warning: unused import: `codex_auth::CodexLoginBroker`
+  --> apps/desktop/src-tauri/src/direct_chat.rs:48:9
+   |
+48 | pub use codex_auth::CodexLoginBroker;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `MAX_ATTEMPTS` is never used
+  --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:25:7
+   |
+25 | const MAX_ATTEMPTS: usize = 128;
+   |       ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `MAX_OUTPUT` is never used
+  --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:26:7
+   |
+26 | const MAX_OUTPUT: usize = 64 * 1024;
+   |       ^^^^^^^^^^
+
+warning: constant `MAX_FRAMES` is never used
+  --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:27:7
+   |
+27 | const MAX_FRAMES: usize = 256;
+   |       ^^^^^^^^^^
+
+warning: constant `MAX_EARLY_COMPLETIONS` is never used
+  --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:28:7
+   |
+28 | const MAX_EARLY_COMPLETIONS: usize = 8;
+   |       ^^^^^^^^^^^^^^^^^^^^^
+
+warning: constant `RPC_TIMEOUT` is never used
+  --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:29:7
+   |
+29 | const RPC_TIMEOUT: Duration = Duration::from_secs(15);
+   |       ^^^^^^^^^^^
+
+warning: constant `CANCEL_TIMEOUT` is never used
+  --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:30:7
+   |
+30 | const CANCEL_TIMEOUT: Duration = Duration::from_secs(1);
+   |       ^^^^^^^^^^^^^^
+
+warning: constant `CLEANUP_GRACE` is never used
+  --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:31:7
+   |
+31 | const CLEANUP_GRACE: Duration = Duration::from_millis(100);
+   |       ^^^^^^^^^^^^^
+
+warning: constant `PROTOCOL_ERROR` is never used
+  --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:32:7
+   |
+32 | const PROTOCOL_ERROR: &str = "Codex sign-in returned an unsupported or inconsistent response.";
+   |       ^^^^^^^^^^^^^^
+
+warning: constant `TRANSPORT_ERROR` is never used
+  --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:33:7
+   |
+33 | const TRANSPORT_ERROR: &str = "Codex sign-in transport could not be confirmed.";
+   |       ^^^^^^^^^^^^^^^
+
+warning: enum `CodexLoginFlow` is never used
+  --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:37:10
+   |
+37 | pub enum CodexLoginFlow {
+   |          ^^^^^^^^^^^^^^
+
+warning: methods `wire_type` and `timeout` are never used
+  --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:42:8
+   |
+41 | impl CodexLoginFlow {
+   | ------------------- methods in this implementation
+42 |     fn wire_type(self) -> &'static str {
+   |        ^^^^^^^^^
+...
+48 |     fn timeout(self) -> Duration {
+   |        ^^^^^^^
+
+warning: enum `CodexLoginPhase` is never used
+  --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:57:10
+   |
+57 | pub enum CodexLoginPhase {
+   |          ^^^^^^^^^^^^^^^
+
+warning: method `active` is never used
+  --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:69:8
+   |
+68 | impl CodexLoginPhase {
+   | -------------------- method in this implementation
+69 |     fn active(self) -> bool {
+   |        ^^^^^^
+
+warning: struct `CodexLoginStatus` is never constructed
+  --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:78:12
+   |
+78 | pub struct CodexLoginStatus {
+   |            ^^^^^^^^^^^^^^^^
+
+warning: struct `CodexLoginStartRequest` is never constructed
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:100:12
+    |
+100 | pub struct CodexLoginStartRequest {
+    |            ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `CodexLoginRequest` is never constructed
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:106:12
+    |
+106 | pub struct CodexLoginRequest {
+    |            ^^^^^^^^^^^^^^^^^
+
+warning: struct `Attempt` is never constructed
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:109:8
+    |
+109 | struct Attempt {
+    |        ^^^^^^^
+
+warning: struct `Inner` is never constructed
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:116:8
+    |
+116 | struct Inner {
+    |        ^^^^^
+
+warning: struct `CodexLoginBroker` is never constructed
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:121:12
+    |
+121 | pub struct CodexLoginBroker {
+    |            ^^^^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:127:12
+    |
+126 | impl CodexLoginBroker {
+    | --------------------- methods in this implementation
+127 |     pub fn shutdown(&self) {
+    |            ^^^^^^^^
+...
+142 |     fn status(&self) -> Result<CodexLoginStatus> {
+    |        ^^^^^^
+...
+154 |     fn start(
+    |        ^^^^^
+...
+233 |     fn finish(&self, id: &str, mut end: End) {
+    |        ^^^^^^
+...
+247 |     fn progress(
+    |        ^^^^^^^^
+...
+278 |     fn cancel(&self, request: CodexLoginRequest) -> Result<CodexLoginStatus> {
+    |        ^^^^^^
+...
+298 |     fn browser_snapshot(&self, id: &str) -> Result<(String, CodexLoginFlow)> {
+    |        ^^^^^^^^^^^^^^^^
+...
+319 |     fn dispatch_browser<T>(
+    |        ^^^^^^^^^^^^^^^^
+...
+347 |     fn open_browser(&self, request: CodexLoginRequest) -> Result<()> {
+    |        ^^^^^^^^^^^^
+...
+371 |     fn run(
+    |        ^^^
+
+warning: struct `End` is never constructed
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:539:8
+    |
+539 | struct End {
+    |        ^^^
+
+warning: associated functions `failed`, `unconfirmed`, and `cancelled` are never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:544:8
+    |
+543 | impl End {
+    | -------- associated functions in this implementation
+544 |     fn failed(message: &str) -> Self {
+    |        ^^^^^^
+...
+550 |     fn unconfirmed(message: &str) -> Self {
+    |        ^^^^^^^^^^^
+...
+556 |     fn cancelled() -> Self {
+    |        ^^^^^^^^^
+
+warning: function `clear_code` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:561:4
+    |
+561 | fn clear_code(code: &mut Option<String>) {
+    |    ^^^^^^^^^^
+
+warning: function `valid_id` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:568:4
+    |
+568 | fn valid_id(value: &str) -> Result<()> {
+    |    ^^^^^^^^
+
+warning: function `approved_auth_url` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:575:4
+    |
+575 | fn approved_auth_url(value: &str, flow: CodexLoginFlow) -> bool {
+    |    ^^^^^^^^^^^^^^^^^
+
+warning: struct `LoginStart` is never constructed
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:604:8
+    |
+604 | struct LoginStart {
+    |        ^^^^^^^^^^
+
+warning: associated function `parse` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:610:8
+    |
+609 | impl LoginStart {
+    | --------------- associated function in this implementation
+610 |     fn parse(value: Value, flow: CodexLoginFlow) -> Result<Self> {
+    |        ^^^^^
+
+warning: enum `AccountState` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:651:6
+    |
+651 | enum AccountState {
+    |      ^^^^^^^^^^^^
+
+warning: function `account_state` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:656:4
+    |
+656 | fn account_state(value: &Value) -> Result<AccountState> {
+    |    ^^^^^^^^^^^^^
+
+warning: struct `Protocol` is never constructed
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:707:8
+    |
+707 | struct Protocol {
+    |        ^^^^^^^^
+
+warning: methods `fail`, `push`, and `observe` are never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:718:8
+    |
+717 | impl Protocol {
+    | ------------- methods in this implementation
+718 |     fn fail<T>(&mut self, error: &'static str) -> Result<T> {
+    |        ^^^^
+...
+722 |     fn push(&mut self, chunk: OutputChunk) -> Result<()> {
+    |        ^^^^
+...
+752 |     fn observe(&mut self, value: Value) -> Result<()> {
+    |        ^^^^^^^
+
+warning: struct `Wire` is never constructed
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:806:8
+    |
+806 | struct Wire {
+    |        ^^^^
+
+warning: associated items `spawn`, `initialize`, `send`, `rpc`, `pump`, and `close` are never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:812:8
+    |
+811 | impl Wire {
+    | --------- associated items in this implementation
+812 |     fn spawn(tools: &Tools, program: &Path) -> Result<Self> {
+    |        ^^^^^
+...
+838 |     fn initialize(&mut self, stop: &AtomicBool) -> Result<()> {
+    |        ^^^^^^^^^^
+...
+853 |     fn send(&mut self, value: Value, deadline: Instant, stop: &AtomicBool) -> Result<()> {
+    |        ^^^^
+...
+897 |     fn rpc(
+    |        ^^^
+...
+923 |     fn pump(&mut self) -> Result<bool> {
+    |        ^^^^
+...
+931 |     fn close(mut self) -> (Protocol, bool) {
+    |        ^^^^^
+
+warning: function `probe_account` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:947:4
+    |
+947 | fn probe_account(tools: &Tools, program: &Path, closing: &AtomicBool) -> Result<AccountState> {
+    |    ^^^^^^^^^^^^^
+
+warning: function `get_codex_login_status` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:967:8
+    |
+967 | pub fn get_codex_login_status(state: State<'_, Arc<CodexLoginBroker>>) -> Result<CodexLoginStatus> {
+    |        ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `start_codex_login` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:971:8
+    |
+971 | pub fn start_codex_login(
+    |        ^^^^^^^^^^^^^^^^^
+
+warning: function `cancel_codex_login` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:981:8
+    |
+981 | pub fn cancel_codex_login(
+    |        ^^^^^^^^^^^^^^^^^^
+
+warning: function `open_codex_login_browser` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:988:14
+    |
+988 | pub async fn open_codex_login_browser(
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `codeswitch-desktop` (lib) generated 39 warnings (run `cargo fix --lib -p codeswitch-desktop` to apply 1 suggestion)
+warning: function `get_codex_login_status` is never used
+   --> apps/desktop/src-tauri/src/direct_chat_codex_auth.rs:967:8
+    |
+967 | pub fn get_codex_login_status(state: State<'_, Arc<CodexLoginBroker>>) -> Result<CodexLoginStatus> {
+    |        ^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `codeswitch-desktop` (lib test) generated 5 warnings (4 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 19s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/4f48ddfd17e4e96a06534946/debug/deps/codeswitch_desktop-b651dc4b99a475ea)
+
+running 15 tests
+test direct_chat::codex_auth::tests::account_mode_is_observed_independently_of_success_messages ... ok
+test direct_chat::codex_auth::tests::bounded_timeout_uses_exact_cancel_and_shutdown_stays_responsive ... ok
+test direct_chat::codex_auth::tests::browser_and_device_complete_only_after_fresh_account_read_without_inference ... ok
+test direct_chat::codex_auth::tests::browser_dispatch_revalidates_snapshot_after_cancel_finish_or_replacement ... ok
+test direct_chat::codex_auth::tests::cancellation_before_start_never_sends_an_authentication_request ... ok
+test direct_chat::codex_auth::tests::cancellation_racing_success_never_logs_out_or_relabels_original_attempt ... ok
+test direct_chat::codex_auth::tests::early_completion_is_bounded_exact_and_cannot_replace_start_response ... ok
+test direct_chat::codex_auth::tests::exact_flow_identity_and_native_only_urls_are_validated ... ok
+test direct_chat::codex_auth::tests::existing_chatgpt_account_never_starts_login_and_api_mode_is_not_replaced ... ok
+test direct_chat::codex_auth::tests::failed_completion_is_retained_and_explicit_new_attempt_requires_another_id ... ok
+test direct_chat::codex_auth::tests::lost_start_reply_is_retained_and_cannot_dispatch_another_login ... ok
+test direct_chat::codex_auth::tests::malformed_foreign_responses_requests_and_secret_errors_fail_closed ... ok
+test direct_chat::codex_auth::tests::retained_status_is_bounded_and_cancel_wins_late_terminal_publication ... ok
+test direct_chat::codex_auth::tests::server_requests_and_truncated_final_frames_never_create_dispatch_or_success ... ok
+test direct_chat::codex_auth::tests::success_without_persisted_chatgpt_account_and_foreign_completion_remain_unconfirmed ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 561 filtered out; finished in 8.49s
+
+     Running unittests src/main.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/4f48ddfd17e4e96a06534946/debug/deps/codeswitch_desktop-bfb4dc9f5b87bc4f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

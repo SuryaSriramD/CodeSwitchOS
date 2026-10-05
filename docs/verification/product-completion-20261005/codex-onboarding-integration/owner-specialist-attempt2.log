@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /Users/suryasriramduvvuri/.codex/worktrees/process-ui-review/CodeSwitchOS/apps/desktop
+
+
+ Test Files  1 passed (1)
+      Tests  66 passed (66)
+   Start at  23:52:39
+   Duration  44.62s (transform 89ms, setup 9.77s, import 33ms, tests 16ms, environment 33.86s)
+

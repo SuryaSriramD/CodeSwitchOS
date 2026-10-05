@@ -1,0 +1,21 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "direct_chat",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-05T18:21:43.422895+00:00",
+  "sourceReceipt": "native-root-source-attempt2.json",
+  "scope": "Root integration synthetic/native regression; live-provider tests remain ignored.",
+  "exitCode": 0,
+  "status": "passed",
+  "elapsedSeconds": 197.88,
+  "finishedAt": "2026-10-05T18:25:01.302693+00:00",
+  "logSha256": "1c71d4bd86b20fe838f7ee0850153650e21448c5093a9fe436b2cc7bf1d10b5a"
+}

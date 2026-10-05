@@ -1,0 +1,22 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "-p",
+    "codeswitch-desktop",
+    "--all-targets",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "startedAt": "2026-10-05T18:25:01.408017+00:00",
+  "sourceReceipt": "native-root-source-attempt2.json",
+  "scope": "Root integration synthetic/native regression; live-provider tests remain ignored.",
+  "exitCode": 0,
+  "status": "passed",
+  "elapsedSeconds": 37.606,
+  "finishedAt": "2026-10-05T18:25:39.014392+00:00",
+  "logSha256": "f8103e3558ade3c21df9e021eb87047747d9df1c55437500d490ec3939ca0d61"
+}

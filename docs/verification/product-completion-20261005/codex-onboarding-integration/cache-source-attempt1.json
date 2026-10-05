@@ -1,0 +1,7 @@
+{
+  "base": "93411dc9be2faaf49a96f12dbd1706c0c408a849",
+  "sources": {
+    "apps/desktop/src-tauri/src/direct_chat.rs": "b9d40b44099cc4bb38195f17a281ad19d69317c65d4017b88df50498b455c723",
+    "apps/desktop/src-tauri/src/direct_chat_tests.rs": "00d7a8b798005b963feac14390365efdbbd6e08bbe0612e75c9012846c7088f8"
+  }
+}

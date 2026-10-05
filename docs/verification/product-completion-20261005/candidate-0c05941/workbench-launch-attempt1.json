@@ -1,0 +1,11 @@
+{
+  "pid": 63122,
+  "profile": "core-beta-20261005-0c05941-workbench",
+  "command": [
+    "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261005-0c05941/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+    "--verification-profile=core-beta-20261005-0c05941-workbench"
+  ],
+  "launchedAt": "2026-10-05T18:14:52.766540+00:00",
+  "applicationSha256": "937db65f4391192a5489ae00796d8d03c125566eef0e86231ec78e86053fa132",
+  "scope": "Explicit fresh isolated debug profile. Existing normal profile and previous bundle are not selected."
+}

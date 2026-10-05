@@ -1156,6 +1156,7 @@ pub fn run() {
             app.manage(Arc::new(codex_demo::DemoBroker::default()));
             app.manage(Arc::new(direct_chat::DirectChatBroker::default()));
             app.manage(Arc::new(direct_chat::ClaudeLoginBroker::default()));
+            app.manage(Arc::new(direct_chat::CodexLoginBroker::default()));
             app.manage(Arc::new(ide_workspace::IdeWorkspaceBroker::default()));
             app.manage(Arc::new(ide_workspace::IdeServiceBroker::default()));
             app.manage(editor_lifecycle::EditorLifecycle::default());
@@ -1233,6 +1234,10 @@ pub fn run() {
             direct_chat::auth::cancel_claude_login,
             direct_chat::auth::open_claude_login_browser,
             direct_chat::auth::submit_claude_login_code,
+            direct_chat::codex_auth::start_codex_login,
+            direct_chat::codex_auth::get_codex_login_status,
+            direct_chat::codex_auth::cancel_codex_login,
+            direct_chat::codex_auth::open_codex_login_browser,
             direct_chat::get_direct_chat_models,
             direct_chat::get_direct_chat_catalogue,
             direct_chat::send_direct_chat_message,
@@ -1471,6 +1476,7 @@ pub fn run() {
                 app.state::<Arc<codex_demo::DemoBroker>>().shutdown();
                 app.state::<Arc<direct_chat::DirectChatBroker>>().shutdown();
                 app.state::<Arc<direct_chat::ClaudeLoginBroker>>().shutdown();
+                app.state::<Arc<direct_chat::CodexLoginBroker>>().shutdown();
                 learning_evaluation::stop_all_learning_checks();
                 peer_integration::stop_all_checks();
                 app.state::<Arc<ide_workspace::IdeWorkspaceBroker>>().shutdown();

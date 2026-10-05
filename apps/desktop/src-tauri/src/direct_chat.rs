@@ -32,6 +32,8 @@ const MAX_EVENT_TEXT: usize = 8192;
 pub(crate) mod async_questions;
 #[path = "direct_chat_auth.rs"]
 pub(crate) mod auth;
+#[path = "direct_chat_codex_auth.rs"]
+pub(crate) mod codex_auth;
 #[path = "direct_chat_evidence.rs"]
 mod evidence;
 #[path = "direct_chat_migration.rs"]
@@ -46,6 +48,7 @@ pub use auth::ClaudeLoginBroker;
 use codeswitch_orchestrator::project_activity::{
     ActivityKind, ActivityUpdate, ProjectRunHandle, ProjectRunInput, RunOutcome,
 };
+pub use codex_auth::CodexLoginBroker;
 use models::ModelSettings;
 use provider::{ChatProvider, Effect, NativeSession, PendingRequest, RequestReply, RequestState};
 
@@ -262,14 +265,29 @@ pub struct DirectChatBroker {
 }
 impl DirectChatBroker {
     fn invalidate_provider(&self, provider: ChatProvider) -> Result<()> {
+        self.invalidate_provider_observed(provider, || {})
+    }
+    fn invalidate_provider_observed(
+        &self,
+        provider: ChatProvider,
+        model_cache_locked: impl FnOnce(),
+    ) -> Result<()> {
         let service = self
             .service
             .lock()
             .map_err(|_| "Conversation connection is unavailable")?
             .clone();
         if let Some(service) = service {
-            // Wait for an in-flight inspection before expiring its result. A
-            // completed login must not race an older signed-out cache write.
+            // Model discovery holds the cache while inspecting its provider.
+            // Use that same cache -> inspection -> inner order here, so login
+            // completion cannot deadlock with an in-flight catalogue refresh.
+            let mut cache = service
+                .model_cache
+                .lock()
+                .map_err(|_| "Model discovery is unavailable")?;
+            model_cache_locked();
+            // Expire both results after older discovery/inspection has finished;
+            // it must not republish a stale account result after invalidation.
             let _inspection = service
                 .inspection
                 .lock()
@@ -282,11 +300,7 @@ impl DirectChatBroker {
                 inner.inspected.remove(&provider);
                 inner.runtime.remove(&provider);
             }
-            service
-                .model_cache
-                .lock()
-                .map_err(|_| "Model discovery is unavailable")?
-                .invalidate(provider);
+            cache.invalidate(provider);
         }
         Ok(())
     }

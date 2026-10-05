@@ -1,0 +1,14 @@
+{
+  "status": "failed",
+  "exitCode": 1,
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "scope": "Tool-returned formatting result: CodexLoginBroker reexport needs sorting after codeswitch_orchestrator import; source-only ordering fixed. Original code semantics unchanged."
+}

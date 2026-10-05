@@ -1,0 +1,11 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+Private runner staged: 2521379be2fa3c002db3ff189b425cdd4cedf114d7ab4bfe666aa836651e0f9f
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/ef3ea0b2cc3ff00501413923/debug/deps/codeswitch_desktop-b651dc4b99a475ea)
+
+running 1 test
+test direct_chat::tests::claude_login_invalidates_signed_out_cache_without_reprobing_codex ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 561 filtered out; finished in 0.76s
+

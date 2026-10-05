@@ -1,0 +1,46 @@
+{
+  "recordedAt": "2026-10-05T18:28:16.497386+00:00",
+  "origins": {
+    "nativeAuth": "a2af52eee6b03a58e462e152e7c04e775610a96a",
+    "ui": "e932ca56fb29357b4120597db7762c08e4f8fe46",
+    "cacheLockOrder": "e383fc4c431011c52c668aca90a565e287ac34af",
+    "ownerRefresh": "82d6399307fbe28b4de2816b99dffdb5abf4c252"
+  },
+  "rootVerification": {
+    "nativeChat": {
+      "passed": 147,
+      "failed": 0,
+      "ignoredLiveProvider": 10
+    },
+    "strictDesktopClippy": "passed",
+    "format": "passed after import-order-only correction; initial failure retained",
+    "frontendFocused": {
+      "passed": 166,
+      "failed": 0,
+      "files": 5
+    },
+    "typescript": "passed"
+  },
+  "behavior": [
+    "Official Codex browser or device-code authentication, no submitted inference.",
+    "Original start UUID identifies every status/Stop/browser action; exact replay cannot create duplicate login.",
+    "Native-only approved OAuth URL; provider-issued device code is shown only during its active waiting state.",
+    "Original transport cleanup precedes fresh account-mode inspection. Cancellation is not logout or credential rollback.",
+    "Final native Tauri broker/command/shutdown wiring and shared TypeScript DTOs/API.",
+    "Consistent model-cache then inspection lock ordering prevents login/discovery deadlock.",
+    "Connection refresh coalesces behind original reads/mutations, preserves pending command identity and rejects foreign provider status.",
+    "Explicit Claude Sign in again can expose existing login despite cached signed-in status; no error-string expiration classifier.",
+    "Draft/settings and original chat ownership remain intact; manual Send remains necessary.",
+    "Copy/view changes invalidate delayed UI completion; native attempts remain recoverable by their original identity."
+  ],
+  "limits": [
+    "Installed authentication on this source has not run.",
+    "Process-local native login attempt records do not survive application restart.",
+    "Account read confirms official auth mode/shape; not a new stable account/billing admission binding.",
+    "No persistent profile allowlist, dispatch permit or spending policy was changed.",
+    "No runtime startup confinement or zero startup effects claim.",
+    "Current Claude OAuth refresh is unresolved.",
+    "Previous assembled frontend timeout and whole-workspace native failures remain open; these focused results do not replace them.",
+    "No phase exit or core-beta/distribution qualification."
+  ]
+}
