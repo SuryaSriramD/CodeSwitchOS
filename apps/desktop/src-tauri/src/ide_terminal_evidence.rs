@@ -135,8 +135,18 @@ pub(super) struct TerminalEvidenceSender {
     sender: std::sync::mpsc::SyncSender<QueuedTerminalObservation>,
     owner: Arc<Terminal>,
     next_revision: u64,
+    worker: std::thread::JoinHandle<()>,
 }
 impl TerminalEvidenceSender {
+    // There is no child on these paths. Retain the actual failed-start metadata
+    // before returning the rejection; Stop still uses only its atomic owner.
+    pub(super) fn finish_before_launch(self) -> Result<(), String> {
+        let Self { sender, worker, .. } = self;
+        drop(sender);
+        worker
+            .join()
+            .map_err(|_| "Native process metadata worker ended unexpectedly".into())
+    }
     pub(super) fn observe(&mut self, data: NativeProcessData) -> Result<Uuid, String> {
         if self.next_revision > MAX_OBSERVATIONS as u64 {
             self.owner.metadata_failed.store(true, Ordering::SeqCst);
@@ -178,46 +188,82 @@ impl TerminalEvidenceSender {
         Ok(event_id)
     }
 }
+#[cfg(test)]
 pub(super) fn start_delivery(
     owner: Arc<Terminal>,
-    mut evidence: TerminalEvidence,
+    evidence: TerminalEvidence,
 ) -> TerminalEvidenceSender {
+    try_start_delivery(owner, evidence).expect("fixture metadata worker")
+}
+pub(super) fn try_start_delivery(
+    owner: Arc<Terminal>,
+    evidence: TerminalEvidence,
+) -> Result<TerminalEvidenceSender, String> {
     let initial_revision = evidence.receipt.revision;
+    let retained = Arc::new(Mutex::new(Some(evidence)));
+    let delivery = Arc::clone(&retained);
     let (sender, receiver) =
         std::sync::mpsc::sync_channel::<QueuedTerminalObservation>(MAX_OBSERVATIONS);
     let recipient = Arc::clone(&owner);
-    std::thread::spawn(move || {
-        while let Ok(observation) = receiver.recv() {
-            let expected = evidence.receipt.revision + evidence.pending.len() as u64;
-            if observation.expected_revision != expected
-                || evidence.pending.len() >= MAX_OBSERVATIONS
-            {
-                recipient.metadata_failed.store(true, Ordering::SeqCst);
-                evidence.detail = Some("Original native metadata sequence is inconsistent".into());
-            } else {
-                evidence.pending.push_back(AppendNativeProcessObservation {
-                    event_id: observation.event_id,
-                    project_id: evidence.receipt.project_id,
-                    process_run_id: evidence.run_id(),
-                    expected_revision: observation.expected_revision,
-                    observed_at_ms: observation.observed_at_ms,
-                    data: observation.data,
-                });
-                let _ = evidence.flush_pending();
-                recipient.metadata_retained.store(
-                    evidence.receipt.revision.saturating_sub(initial_revision) as usize,
-                    Ordering::SeqCst,
-                );
+    let worker = std::thread::Builder::new()
+        .name("terminal-evidence".into())
+        .spawn(move || {
+            let Some(mut evidence) = delivery
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner())
+                .take()
+            else {
+                return;
+            };
+            while let Ok(observation) = receiver.recv() {
+                let expected = evidence.receipt.revision + evidence.pending.len() as u64;
+                if observation.expected_revision != expected
+                    || evidence.pending.len() >= MAX_OBSERVATIONS
+                {
+                    recipient.metadata_failed.store(true, Ordering::SeqCst);
+                    evidence.detail =
+                        Some("Original native metadata sequence is inconsistent".into());
+                } else {
+                    evidence.pending.push_back(AppendNativeProcessObservation {
+                        event_id: observation.event_id,
+                        project_id: evidence.receipt.project_id,
+                        process_run_id: evidence.run_id(),
+                        expected_revision: observation.expected_revision,
+                        observed_at_ms: observation.observed_at_ms,
+                        data: observation.data,
+                    });
+                    let _ = evidence.flush_pending();
+                    recipient.metadata_retained.store(
+                        evidence.receipt.revision.saturating_sub(initial_revision) as usize,
+                        Ordering::SeqCst,
+                    );
+                }
+                recipient.publish_evidence_view(evidence.view());
             }
-            recipient.publish_evidence_view(evidence.view());
+            retain_delivery_owner(&recipient, evidence);
+        });
+    let worker = match worker {
+        Ok(worker) => worker,
+        Err(error) => {
+            let evidence = retained
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner())
+                .take();
+            *owner
+                .pending_evidence
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner()) = evidence;
+            return Err(format!(
+                "Native process metadata worker could not start: {error}"
+            ));
         }
-        retain_delivery_owner(&recipient, evidence);
-    });
-    TerminalEvidenceSender {
+    };
+    Ok(TerminalEvidenceSender {
         sender,
         owner,
         next_revision: initial_revision,
-    }
+        worker,
+    })
 }
 
 fn retain_delivery_owner(owner: &Terminal, evidence: TerminalEvidence) {
@@ -346,7 +392,7 @@ mod tests {
             }),
             input: Mutex::new(input),
             pty: Mutex::new(pair.master),
-            stop: AtomicBool::new(false),
+            stop: Arc::new(AtomicBool::new(false)),
             done: AtomicBool::new(true),
         })
     }
@@ -739,5 +785,125 @@ mod tests {
         evidence.detail = Some("An observation could not be captured".into());
         assert!(evidence.flush_pending().is_err());
         assert_eq!(evidence.view().persistence, "pending");
+    }
+    #[test]
+    fn failed_start_preserves_exact_pending_observations_and_copy_barrier_until_recovery() {
+        for launch_ack_lost in [false, true] {
+            let f = Fixture::new();
+            let broker = IdeWorkspaceBroker::default();
+            let request = TerminalStart {
+                request_id: Uuid::new_v4(),
+                scope: f.scope.clone(),
+                rows: 24,
+                cols: 80,
+            };
+            let resolved = f.backend.resolve(&request.scope).unwrap();
+            let (original, _) = broker.register_start(&request, None).unwrap();
+            original.bind(&resolved.binding);
+            let mut evidence = TerminalEvidence::prepare(
+                &f.backend,
+                &PrepareNativeProcess {
+                    request_id: request.request_id,
+                    project_id: request.scope.expected_project_id,
+                    original_project_revision: request.scope.expected_project_revision,
+                    binding: resolved.binding.clone(),
+                    kind: NativeProcessKind::PtyShell,
+                    canonical_cwd: resolved.root.to_str().unwrap().into(),
+                    program: "/bin/sh".into(),
+                    args: vec!["-c".into(), "printf wrong > unexpected-launch".into()],
+                    definition: None,
+                    native_service_session_id: None,
+                },
+            )
+            .unwrap();
+            let writer = f
+                .backend
+                .service
+                .reserve_human_working_copy_writer(
+                    &f.backend.session,
+                    &resolved.binding,
+                    evidence.run_id(),
+                )
+                .unwrap();
+            let issued = AppendNativeProcessObservation {
+                event_id: Uuid::new_v4(),
+                project_id: request.scope.expected_project_id,
+                process_run_id: evidence.run_id(),
+                expected_revision: evidence.receipt.revision,
+                observed_at_ms: terminal_timestamp_ms().unwrap(),
+                data: NativeProcessData::LaunchIssued,
+            };
+            if launch_ack_lost {
+                f.backend
+                    .service
+                    .append_native_launcher_observation(&f.backend.session, &issued)
+                    .unwrap();
+            }
+            let not_started = AppendNativeProcessObservation {
+                event_id: Uuid::new_v4(), expected_revision: issued.expected_revision + 1,
+                data: NativeProcessData::LaunchNotStarted { detail: "Native setup stopped before any OS spawn; original metadata delivery was interrupted".into() },
+                ..issued.clone()
+            };
+            evidence.pending.push_back(issued.clone());
+            evidence.pending.push_back(not_started.clone());
+            evidence.detail = Some("Original setup failure metadata was not acknowledged".into());
+            // Actual native owner never invoked spawn in this fixture. Its writer
+            // token and the immutable observations survive the failed reply.
+            original.retain_failure(FailedStart {
+                backend: f.backend(),
+                evidence: Some(evidence),
+                writer: Some(writer),
+                child: None,
+                no_child_proven: true,
+                detail: "Original setup failure".into(),
+            });
+            let next = TerminalStart {
+                request_id: Uuid::new_v4(),
+                ..request.clone()
+            };
+            let (next_original, next_fresh) = broker.register_start(&next, None).unwrap();
+            assert!(next_fresh);
+            assert!(broker
+                .pending_start_in_copy(&next, &resolved.binding)
+                .unwrap());
+            let mut command = CommandBuilder::new("/bin/sh");
+            command.args(["-c", "printf wrong > unexpected-launch"]);
+            assert!(broker
+                .start_registered(
+                    f.backend(),
+                    next.clone(),
+                    next_original,
+                    next_fresh,
+                    Some(command)
+                )
+                .unwrap_err()
+                .contains("still requires recovery"));
+            assert!(!f.root.join("unexpected-launch").exists());
+            let recovered = broker.recover_request(&f.backend, request.clone()).unwrap();
+            assert!(recovered.terminal.is_none());
+            let history = recovered.history.unwrap();
+            assert_eq!(history.phase, "launchNotStarted");
+            assert_eq!(
+                history
+                    .observations
+                    .iter()
+                    .map(|o| o.event_id)
+                    .collect::<Vec<_>>(),
+                vec![issued.event_id, not_started.event_id]
+            );
+            assert!(!broker
+                .pending_start_in_copy(&next, &resolved.binding)
+                .unwrap());
+            let again = broker
+                .recover_request(&f.backend, request)
+                .unwrap()
+                .history
+                .unwrap();
+            assert_eq!(again.receipt.revision, history.receipt.revision);
+            assert_eq!(again.observations.len(), 2);
+            assert!(!f.root.join("unexpected-launch").exists());
+            let writer = f.backend.reserve(&f.scope).unwrap();
+            f.backend.finish(&writer, true).unwrap();
+        }
     }
 }
