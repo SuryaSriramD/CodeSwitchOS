@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type { IdeApi } from './api';
 import { DevelopmentPanel } from './DevelopmentPanel';
 import { IdeWorkspace } from './workspace';
+import { taskHistory } from './process-evidence.fixtures';
 
 afterEach(cleanup);
 function Panel({workspace}:{workspace:IdeWorkspace}){
@@ -45,4 +46,18 @@ it('shows structured task status and bounded retention without deriving success 
  expect(screen.getByText(/Up to 100 recent task runs/)).toHaveTextContent('Output is partial. Process exit status does not establish that a check passed.');
  expect(screen.getByText('Run run-one · Task version reviewed-hash')).toBeInTheDocument();
  expect(screen.getByText('"npm" "run" "test"')).toBeInTheDocument();
+});
+
+
+it('shows original task recovery after a lost reply and does not offer a replacement launch',async()=>{
+ const binding={projectId:'one',workingCopyId:'original',rootGeneration:'root'};
+ let workspace:IdeWorkspace;
+ const api={available:true,serviceStart:vi.fn(async()=>({sessionId:'tools',binding,mode:'tools',phase:'running',error:null})),startTask:vi.fn(async()=>{throw Error('Reply lost after dispatch');}),terminalHistory:vi.fn(async()=>taskHistory(workspace.development.taskRequest!.input)),serviceRequest:vi.fn(),serviceStop:vi.fn()} as unknown as IdeApi;
+ workspace=new IdeWorkspace(api);workspace.bind('one',1,binding);vi.spyOn(workspace.development,'refresh').mockResolvedValue();
+ const task={id:'test',label:'test',command:'npm',args:[],preview:'npm test',version:'reviewed'};workspace.development.tasks=[task];
+ render(<Panel workspace={workspace}/>);fireEvent.click(screen.getByRole('button',{name:'Tasks'}));fireEvent.click(screen.getByRole('button',{name:'Run'}));
+ await screen.findByText('Task request: Reply unconfirmed');expect(screen.getByRole('button',{name:'Recover original task request'})).toBeEnabled();
+ fireEvent.click(screen.getByRole('button',{name:'Tasks'}));expect(screen.getByRole('button',{name:'Run'})).toBeDisabled();
+ const request=vi.mocked(api.startTask!).mock.calls[0][0];fireEvent.click(screen.getByRole('button',{name:'Recover original task request'}));
+ await waitFor(()=>expect(api.startTask).toHaveBeenCalledTimes(2));expect(vi.mocked(api.startTask!).mock.calls[1][0]).toEqual(request);
 });

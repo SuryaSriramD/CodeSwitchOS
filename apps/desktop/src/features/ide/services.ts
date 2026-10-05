@@ -1,6 +1,7 @@
-import type { WorkingCopyBinding } from '@codeswitchos/shared';
+import type { WorkingCopyBinding, TaskStartInput, NativeProcessHistory } from '@codeswitchos/shared';
 import type { IdeApi } from './api';
 import type { IdeWorkspace } from './workspace';
+import { sameProcessCopy, validateProcessReceipt } from './process-history';
 export interface DevelopmentSession { sessionId:string; binding:WorkingCopyBinding; mode:'language'|'tools'; phase:string; error:string|null; }
 export interface SourceLocation { path:string; line:number; column:number; endLine:number; endColumn:number; start:number; length:number; }
 export interface ProjectProblem extends SourceLocation { message:string; severity:'error'|'warning'|'info'; code:number|string; }
@@ -12,6 +13,11 @@ export interface TaskProcessObservation {
   exitCode:number|null; signal:string|null; commandCoverage:'structuredTask'; outputCoverage:'partial';
 }
 export interface ObservedTask extends TaskProcessObservation { serviceSessionId:string; binding:WorkingCopyBinding; }
+export interface TaskRequest {
+  input:TaskStartInput; task:TaskDefinition; processRunId:string|null; pending:boolean;
+  persistence:'retained'|'pending'|null; error:string|null; historyRevision:number;
+  state:'submitting'|'unconfirmed'|'awaitingObservation'|'running'|'exited'|'notStarted'|'unknown';
+}
 interface ServiceEvent { sequence:number;kind:string;phase?:string;exitCode?:number;message?:string;text?:string;sessionId?:string;event?:string;body?:Record<string,unknown>;observation?:TaskProcessObservation; }
 interface Events {events:ServiceEvent[];sequence:number;reset:boolean;}
 export interface DebugFrame {id:number;name:string;line:number;source?:{path?:string};}
@@ -25,6 +31,7 @@ interface DebugOwner {
   revision:number; sessionId:string; threadId:number|null;
 }
 const emptyDebug=():DebugState=>({sessionId:null,threadId:null,phase:'idle',frames:[],variables:[],selectedFrameId:null,evaluation:'',evaluating:false,revision:0,inspection:0,evaluationSequence:0});
+const pendingTaskObservation='Task observation is not retained yet. Waiting for original native evidence.';
 const errorText=(error:unknown)=>error instanceof Error?error.message:String(error);
 /** Native sessions remain tied to their own copy even when project selection changes. */
 export class DevelopmentServices {
@@ -36,9 +43,14 @@ export class DevelopmentServices {
   private starting:Promise<DevelopmentSession>|null=null;
   private sequence=new Map<string,number>();
   private polling=false; private generation=0;
+  private taskRequests=new Map<string,TaskRequest>();
+  private taskAttempts=new Map<string,TaskRequest[]>();
+  private taskPreparing=new Set<string>();
   private diagnosticTimer:ReturnType<typeof setTimeout>|null=null;
   problems:ProjectProblem[]=[]; tasks:TaskDefinition[]=[]; output=''; error:string|null=null;busy=false;
   taskPhase='idle';taskObservations:ObservedTask[]=[];
+  get taskRequest(){return this.workspace.scopeKey?this.taskRequests.get(this.workspace.scopeKey)??null:null;}
+  get taskBlocked(){const attempt=this.taskRequest;return !!this.workspace.scopeKey&&this.taskPreparing.has(this.workspace.scopeKey)||!!attempt&&(attempt.pending||attempt.persistence!=='retained'||!['exited','notStarted'].includes(attempt.state));}
   get debugSessionId(){return this.debug.sessionId;}
   get debugThreadId(){return this.debug.threadId;}
   get debugPhase(){return this.debug.phase;}
@@ -73,8 +85,79 @@ export class DevelopmentServices {
   scheduleDiagnostics(){if(this.diagnosticTimer)clearTimeout(this.diagnosticTimer);if(!this.available)return;this.diagnosticTimer=setTimeout(()=>void this.refresh(),650);}
   async refresh(){if(!this.available)return;const generation=this.generation;try{const problems=await this.languageRequest<ProjectProblem[]>({method:'diagnostics'});if(this.workspace.documents.some(doc=>doc.path.endsWith('.rs')))problems.push(...await this.languageRequest<ProjectProblem[]>({method:'diagnostics',language:'rust'}));const session=await this.session('language'),tasks=await this.request<TaskDefinition[]>(session,{method:'tasks'});if(generation!==this.generation)return;this.problems=problems;this.tasks=tasks;this.error=null;}catch(error){if(generation===this.generation)this.error=errorText(error);}this.changed();}
   async applyRename(path:string,offset:number,name:string){const generation=this.generation;try{const groups=await this.languageRequest<RenameGroup[]>({method:'rename',path,offset,name});if(generation!==this.generation)return false;return await this.workspace.applyLanguageEdits(groups);}catch(error){this.error=errorText(error);this.changed();return false;}}
-  private async toolsRequest<T>(payload:unknown):Promise<T>{const session=await this.session('tools');return this.request<T>(session,payload);}
-  async runTask(task:TaskDefinition){const projectId=this.workspace.scopeKey;this.busy=true;this.error=null;this.changed();try{if(!await this.workspace.saveAll())throw Error('Save or resolve editor changes before running this task.');if(projectId!==this.workspace.scopeKey)throw Error('Working copy changed before the task started.');await this.toolsRequest({method:'taskStart',taskId:task.id,version:task.version});if(projectId!==this.workspace.scopeKey)return;this.taskPhase='running';this.output+=`\n> ${task.label}: ${task.preview}\n`;}catch(error){this.error=errorText(error);}finally{this.busy=false;this.changed();}}
+  async runTask(task:TaskDefinition){
+    const key=this.workspace.scopeKey,scope=this.workspace.scope;
+    if(!key||!scope||this.taskBlocked)return;
+    const selected={...task,args:[...task.args]},frozenScope={...scope,...(scope.workingCopy?{workingCopy:{...scope.workingCopy}}:{})};
+    this.taskPreparing.add(key);this.error=null;this.changed();
+    try{
+      if(!this.api.startTask||!this.api.terminalHistory)throw Error('Native task execution and history are unavailable.');
+      if(!await this.workspace.saveAll())throw Error('Save or resolve editor changes before running this task.');
+      if(key!==this.workspace.scopeKey||frozenScope.expectedProjectRevision!==this.workspace.projectRevision)throw Error('Working copy changed before the task started.');
+      const session=await this.session('tools');
+      if(key!==this.workspace.scopeKey||frozenScope.expectedProjectRevision!==this.workspace.projectRevision)throw Error('Working copy changed before the task started.');
+      const attempt:TaskRequest={input:{requestId:crypto.randomUUID(),sessionId:session.sessionId,binding:{...session.binding},expectedProjectId:frozenScope.expectedProjectId,expectedProjectRevision:frozenScope.expectedProjectRevision,taskId:selected.id,version:selected.version},task:selected,processRunId:null,pending:false,persistence:null,state:'submitting',error:null,historyRevision:0};
+      this.taskRequests.set(key,attempt);this.taskAttempts.set(key,[...(this.taskAttempts.get(key)??[]),attempt]);
+      this.output+=`\n> ${selected.label}: ${selected.preview}\n`;
+      await this.dispatchTask(key,attempt);
+    }catch(error){if(this.workspace.scopeKey===key)this.error=errorText(error);}
+    finally{this.taskPreparing.delete(key);this.changed();}
+  }
+  async recoverTaskRequest(){
+    const key=this.workspace.scopeKey,attempt=this.taskRequest;
+    if(!key||!attempt||attempt.pending)return;
+    await this.dispatchTask(key,attempt);
+  }
+  private setTaskPhase(key:string,phase:string){if(this.workspace.scopeKey===key)this.taskPhase=phase;else{const view=this.views.get(key);if(view)view.taskPhase=phase;}}
+  private async readTaskHistory(attempt:TaskRequest,processRunId:string){
+    const input=attempt.input;
+    const history=await this.workspace.processHistory.read({projectId:input.expectedProjectId,processRunId,requestId:input.requestId,binding:input.binding,kind:'namedTask',serviceSessionId:input.sessionId,projectRevision:input.expectedProjectRevision,taskId:input.taskId,version:input.version});
+    if(history.intent.descriptor.program!==attempt.task.command||JSON.stringify(history.intent.descriptor.args)!==JSON.stringify(attempt.task.args))throw Error('Task history changed the reviewed command.');
+    return history;
+  }
+  private applyTaskHistory(key:string,attempt:TaskRequest,history:NativeProcessHistory){
+    if(!this.taskAttempts.get(key)?.includes(attempt)||attempt.processRunId&&attempt.processRunId!==history.intent.processRunId)throw Error('Original task request changed its process identity.');
+    if(history.receipt.revision<attempt.historyRevision)return;
+    attempt.historyRevision=history.receipt.revision;attempt.processRunId=history.intent.processRunId;
+    const phase=history.observationPending&&this.tools.get(key)?.sessionId!==attempt.input.sessionId?'unknown':history.phase;
+    attempt.state=phase==='spawnObserved'?'running':phase==='leaderExited'?'exited':phase==='launchNotStarted'||phase==='spawnFailed'?'notStarted':phase==='unknown'?'unknown':'awaitingObservation';
+    attempt.error=null;if(this.taskRequests.get(key)===attempt)this.setTaskPhase(key,attempt.state);
+  }
+  private async dispatchTask(key:string,attempt:TaskRequest){
+    if(attempt.pending)return;
+    attempt.pending=true;attempt.error=null;if(this.workspace.scopeKey===key)this.error=null;
+    if(attempt.state==='unconfirmed')attempt.state='submitting';
+    this.setTaskPhase(key,attempt.state);this.changed();
+    try{
+      if(!this.api.startTask)throw Error('Native task execution is unavailable.');
+      // Recovery never resolves a new service or regenerates a request/task version.
+      const result=await this.api.startTask(attempt.input);
+      validateProcessReceipt(result.receipt,attempt.input.expectedProjectId,result.taskRunId);
+      if(result.executionAvailable!==false||!['pending','retained'].includes(result.persistence)||attempt.processRunId&&attempt.processRunId!==result.taskRunId)throw Error('Task acknowledgment changed the original process identity.');
+      attempt.processRunId=result.taskRunId;attempt.persistence=result.persistence;
+      // An acknowledgment alone is not a running observation.
+      if(attempt.state==='submitting')attempt.state='awaitingObservation';
+      this.setTaskPhase(key,attempt.state);
+      this.applyTaskHistory(key,attempt,await this.readTaskHistory(attempt,result.taskRunId));
+    }catch(error){
+      if(['submitting','awaitingObservation'].includes(attempt.state))attempt.state='unconfirmed';
+      attempt.error=errorText(error);this.setTaskPhase(key,attempt.state);if(this.workspace.scopeKey===key)this.error=attempt.error;
+    }finally{attempt.pending=false;this.changed();}
+  }
+  private async observeTask(key:string,session:DevelopmentSession,observation:TaskProcessObservation){
+    const attempt=this.taskAttempts.get(key)?.find(value=>value.input.sessionId===session.sessionId&&value.processRunId===observation.taskRunId)??this.taskRequests.get(key);
+    if(!attempt||attempt.input.sessionId!==session.sessionId||!sameProcessCopy(attempt.input.binding,session.binding)||observation.taskId!==attempt.input.taskId||observation.taskVersion!==attempt.input.version||attempt.processRunId&&attempt.processRunId!==observation.taskRunId)throw Error('Task observation belongs to another original request.');
+    const history=await this.readTaskHistory(attempt,observation.taskRunId);
+    if(observation.cwd!==history.intent.descriptor.canonicalCwd||observation.command!==history.intent.descriptor.program||JSON.stringify(observation.args)!==JSON.stringify(history.intent.descriptor.args))throw Error('Task observation changed its original command or folder.');
+    if(['prepared','launchIssued'].includes(history.phase)||history.phase==='spawnObserved'&&observation.phase!=='running')throw Error(pendingTaskObservation);
+    const result=history.observations.at(-1)?.data;
+    if(observation.commandCoverage!=='structuredTask'||observation.outputCoverage!=='partial'||
+      [observation.startedAtMs,observation.endedAtMs,observation.durationMs].some(value=>value!==null&&(!Number.isSafeInteger(value)||value<0))||
+      observation.exitCode!==null&&!Number.isSafeInteger(observation.exitCode)||
+      observation.phase==='exited'&&result?.kind==='leaderExited'&&(observation.startedAtMs!==result.startedAtMs||observation.endedAtMs!==result.endedAtMs||observation.durationMs!==result.durationMs||observation.exitCode!==result.exitCode||observation.signal!==result.signal))throw Error('Task outcome differs from retained native evidence.');
+    this.applyTaskHistory(key,attempt,history);
+    return observation.phase===attempt.state||observation.phase==='failed'&&attempt.state==='notStarted';
+  }
   private invalidateDebug(state=this.debug){
     state.revision++;state.inspection++;state.evaluationSequence++;
     state.frames=[];state.variables=[];state.selectedFrameId=null;state.evaluation='';state.evaluating=false;
@@ -104,8 +187,11 @@ export class DevelopmentServices {
       if(this.tools.get(id)!==session)return;
       if(result?.phase==='exited'&&!result.error){
         this.tools.delete(id);state.phase='stopped';state.sessionId=null;state.threadId=null;
-        if(this.workspace.scopeKey===id&&this.debug===state)this.taskPhase='stopped';
-        else{const view=this.views.get(id);if(view?.debug===state)view.taskPhase='stopped';}
+        const attempt=this.taskRequests.get(id);
+        if(attempt&&!['exited','notStarted'].includes(attempt.state)){
+          attempt.state='unknown';this.setTaskPhase(id,'unknown');
+          if(attempt.processRunId){try{this.applyTaskHistory(id,attempt,await this.readTaskHistory(attempt,attempt.processRunId));}catch(error){attempt.error=errorText(error);}}
+        }
       }else if(generation===this.generation)this.error=result?.error??'Processes are still stopping. Wait before starting another run.';
     }catch(error){if(generation===this.generation)this.error=errorText(error);}
     this.changed();
@@ -170,12 +256,26 @@ export class DevelopmentServices {
     try{
       const view=await this.request<Events>(session,{method:'events',afterSequence:this.sequence.get(session.sessionId)??0});
       if(!current()||state.revision!==revision)return;
+      let prior=view.reset?0:this.sequence.get(session.sessionId)??0;
+      if(!Number.isSafeInteger(view.sequence)||view.sequence<prior)throw Error('Development event cursor is invalid.');
+      const acceptedTasks=new Map<number,boolean>();
+      for(const event of view.events){
+        if(!Number.isSafeInteger(event.sequence)||event.sequence<=prior||event.sequence>view.sequence)throw Error('Development event identity is invalid.');
+        prior=event.sequence;
+        if(event.kind==='task'&&event.observation){acceptedTasks.set(event.sequence,await this.observeTask(id,session,event.observation));if(!current()||state.revision!==revision)return;}
+      }
+      if(this.error===pendingTaskObservation)this.error=null;
       this.sequence.set(session.sessionId,view.sequence);
       if(view.reset)this.output+='\n[Earlier output truncated]\n';
       // Apply the complete event batch before awaiting inspection: newer target events invalidate older handles.
       for(const event of view.events){
         if(event.kind==='output')this.output=(this.output+(event.text??'')).slice(-1024*1024);
-        if(event.kind==='task'){if(event.observation){const observed={...event.observation,serviceSessionId:session.sessionId,binding:session.binding};const index=this.taskObservations.findIndex(value=>value.taskRunId===observed.taskRunId);this.taskObservations=index<0?[...this.taskObservations,observed].slice(-100):this.taskObservations.map((value,position)=>position===index?observed:value);}this.taskPhase=event.phase??'';if(event.phase==='exited')this.output+=`\nTask exited (${event.exitCode ?? 'signal'}).\n`;if(event.message)this.error=event.message;}
+        if(event.kind==='task'&&event.observation){
+          const accepted=acceptedTasks.get(event.sequence)===true;
+          if(accepted){const observed={...event.observation,serviceSessionId:session.sessionId,binding:session.binding};const index=this.taskObservations.findIndex(value=>value.taskRunId===observed.taskRunId);const previous=this.taskObservations[index];if(!previous||!['exited','failed','unknown'].includes(previous.phase)){this.taskObservations=index<0?[...this.taskObservations,observed].slice(-100):this.taskObservations.map((value,position)=>position===index?observed:value);}}
+          if(event.observation.phase==='exited'&&accepted)this.output+=`\nTask exited (${event.observation.exitCode ?? event.observation.signal ?? 'status unavailable'}).\n`;
+          if(event.message)this.error=event.message;
+        }
         if(event.kind==='debug'&&event.event==='stopped'&&event.sessionId&&state.phase!=='stopping'){
           this.invalidateDebug(state);state.sessionId=event.sessionId;state.threadId=Number(event.body?.threadId);state.phase='paused';
         }

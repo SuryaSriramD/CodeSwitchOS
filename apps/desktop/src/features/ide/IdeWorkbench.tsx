@@ -1,3 +1,4 @@
+import { ProcessHistoryPanel } from "./ProcessHistoryPanel";
 import { TerminalSessionDetails } from "./TerminalSessionDetails";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { AlertCircle, Circle, FileCode2, GitBranch, Network, Play, RefreshCw, Save, Square, Terminal, X } from "lucide-react";
@@ -84,11 +85,13 @@ export function IdeWorkbench({ workspace, visible = true }: { workspace: IdeWork
     {developmentVisible && <DevelopmentPanel workspace={workspace} onClose={() => setDevelopmentVisible(false)} />}
     <section className="ide-terminal-panel" aria-label="Project terminal" hidden={!workspace.terminalVisible}>
       <header><span><Terminal size={14} />Terminal {workspace.terminal && <small>{workspace.terminal.phase}</small>}</span><div>
-        {workspace.terminalOwnsProject ? <button type="button" onClick={() => void workspace.stopTerminal()}><Square size={12} />Stop terminal</button> : <button type="button" disabled={!workspace.api.available || !workspace.projectId || workspace.terminalStarting} onClick={() => void workspace.startTerminal()}><Play size={13} />{workspace.terminalStarting ? "Starting…" : "Start terminal"}</button>}
+        {workspace.terminalOwnsProject ? <button type="button" onClick={() => void workspace.stopTerminal()}><Square size={12} />Stop terminal</button> : <button type="button" disabled={!workspace.api.available || !workspace.projectId || workspace.terminalStarting || workspace.terminalRecoveryRequired} onClick={() => void workspace.startTerminal()}><Play size={13} />{workspace.terminalStarting ? "Starting…" : "Start terminal"}</button>}
         <button type="button" className="ide-icon-button" aria-label="Close terminal panel" title="Close terminal panel" onClick={() => workspace.setTerminalVisible(false)}><X size={14} /></button>
       </div></header>
       {workspace.terminalOwnsProject && <p className="ide-terminal-note">You can edit and save while this shell is open. Stop it before starting agent or Git writes.</p>}
       {workspace.terminalError && <p className="ide-error" role="alert">{workspace.terminalError}</p>}
+      {workspace.terminalRecoveryRequired && <div className="ide-terminal-note"><p>The original terminal request is unresolved. Recovery keeps its original request ID and settings.</p><button type="button" disabled={workspace.terminalStarting} onClick={() => void workspace.recoverTerminalStart()}>Recover original terminal request</button><small>Request {workspace.terminalRequest?.input.requestId}</small></div>}
+      <ProcessHistoryPanel history={workspace.processHistory} />
       {workspace.terminal ? <Suspense fallback={<p className="ide-note">Opening terminal…</p>}><TerminalPane workspace={workspace} session={workspace.terminal} visible={visible && workspace.terminalVisible} /></Suspense>
         : <div className="ide-terminal-welcome"><p>A local shell in your project folder.</p><span>Commands run with your account’s permissions.</span></div>}
       {workspace.terminal && <TerminalSessionDetails session={workspace.terminal} />}
