@@ -100,6 +100,9 @@ function ExportContent({ api, projectId, snapshotRevision }: { api: Api; project
   }
   async function cancel() {
     if (!native || !operation || exportOperationSettled(operation) || !api.cancelChatExport) return;
+    if (selected.current !== operation.operationId || unresolved.current && unresolved.current !== operation.operationId) {
+      setError("The selected export changed. Inspect the original request before stopping it."); return;
+    }
     const identity = { projectId, operationId: operation.operationId };
     const request = cancelAttempt.current?.operationId === operation.operationId ? cancelAttempt.current : { ...identity, requestId: crypto.randomUUID(), expectedRevision: operation.controlRevision };
     cancelAttempt.current = request; unresolved.current = identity.operationId; setCancelPending(true); setUnknown(identity); const access = accessEpoch.current;

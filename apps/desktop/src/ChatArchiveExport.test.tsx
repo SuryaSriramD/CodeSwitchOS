@@ -160,6 +160,23 @@ describe("portable chat export controls", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Retry unconfirmed Stop" }));
     await waitFor(() => expect(api.cancelChatExport).toHaveBeenCalledTimes(2)); expect(api.cancelChatExport.mock.calls[1][0]).toEqual(stop);
   });
+  it("does not let a stale Context instance replace a newer unresolved operation with Stop", async () => {
+    const api = apiFixture(); api.saveChatExport.mockImplementation(async request => ({ ...preparing(request.requestId), operationKind: "save", phase: "writing" }));
+    const first = render(<ChatArchiveExport api={api} snapshot={snapshot()} />); fireEvent.click(await preview());
+    await screen.findByRole("button", { name: "Stop export" }); const original = api.saveChatExport.mock.calls[0][0].requestId;
+    api.inspectChatExport.mockResolvedValue({ ...structuredClone(fixture.saved), operationId: original });
+    const second = render(<ChatArchiveExport api={api} snapshot={snapshot()} />);
+    fireEvent.click(within(second.container).getByRole("button", { name: "Inspect original export status" }));
+    await within(second.container).findByText(/Saved history.codeswitch-history.tar/);
+    api.previewChatExport.mockImplementation(() => new Promise(() => {}));
+    fireEvent.click(within(second.container).getByRole("button", { name: "Preview chat export" })); await waitFor(() => expect(api.previewChatExport).toHaveBeenCalledTimes(2));
+    const next = api.previewChatExport.mock.calls[1][0].requestId;
+    fireEvent.click(within(first.container).getByRole("button", { name: "Stop export" }));
+    expect(api.cancelChatExport).not.toHaveBeenCalled(); expect(await within(first.container).findByRole("alert")).toHaveTextContent("selected export changed");
+    first.unmount(); second.unmount(); render(<ChatArchiveExport api={api} snapshot={snapshot()} />);
+    expect(screen.getByText(new RegExp(`original request is ${next}`))).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Preview chat export" })).toBeDisabled();
+  });
   it("discards a late old-project response and never exposes export in browser preview", async () => {
     const api = apiFixture(), pending = deferred<ChatExportOperation>(); api.previewChatExport.mockReturnValue(pending.promise);
     const view = render(<ChatArchiveExport api={api} snapshot={snapshot()} />);
