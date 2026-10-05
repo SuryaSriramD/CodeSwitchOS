@@ -17,6 +17,153 @@ function makeApi() {
 }
 beforeEach(() => localStorage.clear());
 
+describe("coalesced connection refresh", () => {
+  it("fences a pre-login read and coalesces notifications into one fresh observation", async () => {
+    const api = makeApi(), old = deferred<DirectChatStatus>(), fresh = deferred<DirectChatStatus>();
+    api.status.mockReturnValueOnce(old.promise).mockReturnValueOnce(fresh.promise);
+    const owner = directChatOwner(api, scope); const seen: (boolean | undefined)[] = [];
+    owner.subscribe(() => seen.push(owner.snapshot().value?.signedIn));
+    const first = owner.refresh();
+    const requested = owner.refreshConnection();
+    expect(owner.refreshConnection()).toBe(requested); expect(owner.refreshConnection()).toBe(requested);
+    let settled = false; void requested.then(() => { settled = true; });
+    expect(api.status).toHaveBeenCalledTimes(1);
+    old.resolve(ready({ signedIn: false })); await first;
+    expect(api.status).toHaveBeenCalledTimes(2); expect(settled).toBe(false);
+    expect(owner.snapshot().value).toBeNull(); expect(seen).not.toContain(false);
+    fresh.resolve(ready()); await requested;
+    expect(owner.snapshot().value?.signedIn).toBe(true); expect(settled).toBe(true);
+    expect(api.status.mock.calls.map(([request]) => request)).toEqual([
+      { ...scope, provider: "codex" }, { ...scope, provider: "codex" },
+    ]);
+    expect(api.send).not.toHaveBeenCalled(); expect(api.stop).not.toHaveBeenCalled();
+  });
+
+  it("admits one more read for notifications during the replacement read without a retry loop", async () => {
+    const api = makeApi(), first = deferred<DirectChatStatus>(), latest = deferred<DirectChatStatus>();
+    api.status.mockReturnValueOnce(first.promise).mockReturnValueOnce(latest.promise);
+    const owner = directChatOwner(api, scope); const requested = owner.refreshConnection();
+    expect(owner.refreshConnection()).toBe(requested); expect(owner.refreshConnection()).toBe(requested);
+    first.resolve(ready({ signedIn: false })); await first.promise; await Promise.resolve();
+    expect(api.status).toHaveBeenCalledTimes(2); expect(owner.snapshot().value).toBeNull();
+    latest.resolve(ready()); await requested; await Promise.resolve();
+    expect(owner.snapshot().value?.signedIn).toBe(true); expect(api.status).toHaveBeenCalledTimes(2);
+  });
+
+  it("ignores the stale read's failure, then consumes a failed fresh read without automatic retry", async () => {
+    const api = makeApi(), old = deferred<DirectChatStatus>();
+    api.status.mockReturnValueOnce(old.promise).mockRejectedValueOnce(new Error("fresh read failed"));
+    const owner = directChatOwner(api, scope); const prior = owner.refresh(); const requested = owner.refreshConnection();
+    old.reject(new Error("old signed-out read failed")); await prior; await requested; await Promise.resolve();
+    expect(api.status).toHaveBeenCalledTimes(2);
+    expect(owner.snapshot().error).toBe("Could not refresh this conversation. Try refreshing again.");
+    api.status.mockResolvedValueOnce(ready()); await owner.refreshConnection();
+    expect(owner.snapshot().error).toBeNull(); expect(owner.snapshot().value?.signedIn).toBe(true);
+    expect(api.status).toHaveBeenCalledTimes(3);
+  });
+
+  it("reads the currently selected provider after the prior provider's in-flight read settles", async () => {
+    const api = makeApi(), old = deferred<DirectChatStatus>();
+    api.status.mockReturnValueOnce(old.promise).mockResolvedValueOnce(ready({ provider: "claude" }));
+    const owner = directChatOwner(api, scope); owner.setDraft("Keep the draft"); const prior = owner.refresh();
+    const requested = owner.refreshConnection(); owner.setProvider("claude"); owner.setSettings(selection);
+    old.resolve(ready({ provider: "codex", signedIn: false })); await prior; await requested;
+    expect(api.status).toHaveBeenLastCalledWith({ ...scope, provider: "claude" });
+    expect(owner.snapshot()).toMatchObject({ provider: "claude", draft: "Keep the draft", settings: selection });
+    expect(api.send).not.toHaveBeenCalled();
+  });
+
+  it("waits for an unresolved send and retains its exact request, draft, settings, Skill, copy and failure", async () => {
+    const api = makeApi(), send = deferred<DirectChatStatus>(), read = deferred<DirectChatStatus>();
+    api.send.mockReturnValueOnce(send.promise); api.status.mockReturnValueOnce(read.promise);
+    const owner = directChatOwner(api, scope); owner.adopt(ready()); owner.setSettings(selection);
+    const skill = { namespace: "project", name: "Instructions", version: "1", bundleHash: "a".repeat(64) };
+    owner.setSkill(skill); owner.setParallelEnabled(true); owner.setDraft("Original request");
+    const sending = owner.send("copy-a"); const original = owner.snapshot().pending;
+    const requested = owner.refreshConnection(); expect(owner.refreshConnection()).toBe(requested);
+    let settled = false; void requested.then(() => { settled = true; }); await Promise.resolve();
+    expect(api.status).not.toHaveBeenCalled(); expect(owner.snapshot().busy).toBe(true); expect(settled).toBe(false);
+    send.reject(new Error("lost original reply")); await sending;
+    expect(api.status).toHaveBeenCalledExactlyOnceWith({ ...scope, provider: "codex", commandId: original!.commandId });
+    const error = owner.snapshot().error;
+    read.resolve(ready()); await requested;
+    expect(owner.snapshot()).toMatchObject({ busy: false, uncertain: true, pending: original, draft: "Original request", settings: selection,
+      selectedSkill: skill, parallelEnabled: true, error });
+    expect(owner.snapshot().pending).toBe(original); expect(original?.workingCopyId).toBe("copy-a");
+    expect(error).toMatch(/send reply was interrupted/);
+    expect(api.send).toHaveBeenCalledTimes(1); expect(api.stop).not.toHaveBeenCalled();
+  });
+
+  it("can settle the exact pending receipt without clearing a newer unsent draft", async () => {
+    const api = makeApi(); api.send.mockRejectedValueOnce(new Error("lost reply"));
+    const owner = directChatOwner(api, scope); owner.adopt(ready()); owner.setSettings(selection); owner.setDraft("Original task");
+    await owner.send("copy-a"); const original = api.send.mock.calls[0][0]; owner.setDraft("New unsent draft");
+    api.status.mockResolvedValueOnce(ready({ conversation: { id: "accepted", projectId: scope.projectId, title: "Accepted", updatedAt: 1,
+      provider: "codex", settings: selection, workingCopy: { projectId: scope.projectId, workingCopyId: "copy-a", rootGeneration: "root-1" },
+      turns: [{ id: "turn", commandId: original.commandId, prompt: original.prompt, phase: "completed", events: [], usage: null,
+        error: null, requestedSettings: selection }] } }));
+    await owner.refreshConnection();
+    expect(api.status).toHaveBeenCalledExactlyOnceWith({ ...scope, provider: "codex", commandId: original.commandId });
+    expect(owner.snapshot()).toMatchObject({ pending: null, uncertain: false, draft: "New unsent draft", settings: selection, error: null });
+    expect(owner.snapshot().value?.conversation?.workingCopy?.workingCopyId).toBe("copy-a");
+    expect(api.send).toHaveBeenCalledOnce(); expect(api.stop).not.toHaveBeenCalled();
+  });
+
+  it.each(["stop", "reply"] as const)("waits behind the original %s without dispatching another action", async action => {
+    const f = questionFixture(), pending = deferred<DirectChatStatus>();
+    f.status.conversation!.turns[0].phase = "running";
+    f.status.conversation!.turns[0].requests = [{ id: "permission", kind: "command", text: "Run check", questions: [], state: "awaiting", response: null, commandId: null }];
+    f.owner.adopt(clone(f.status)); f.api[action].mockReturnValueOnce(pending.promise);
+    const mutation = action === "stop" ? f.owner.stop() : f.owner.reply(f.group.turnId, "permission", { kind: "approval", decision: "decline" });
+    const requested = f.owner.refreshConnection(); await Promise.resolve();
+    expect(f.api.status).not.toHaveBeenCalled(); expect(f.owner.snapshot().busy).toBe(true);
+    const settled = clone(f.status); settled.conversation!.turns[0].phase = "stopped";
+    settled.conversation!.turns[0].requests![0].state = "resolved";
+    f.api.status.mockResolvedValueOnce(settled); pending.resolve(settled); await mutation; await requested;
+    expect(f.api.status).toHaveBeenCalledExactlyOnceWith({ ...f.ownerScope, provider: "codex" });
+    expect(f.api[action]).toHaveBeenCalledTimes(1); expect(f.api.send).not.toHaveBeenCalled();
+    expect(f.owner.snapshot().draft).toBe("Keep my existing draft.  ");
+    expect(f.owner.snapshot().value?.conversation?.workingCopy).toEqual(f.group.workingCopy);
+  });
+
+  it("does not let a connection read overwrite a mutation that starts while that read is pending", async () => {
+    const api = makeApi(), read = deferred<DirectChatStatus>(), send = deferred<DirectChatStatus>();
+    api.status.mockReturnValueOnce(read.promise); api.send.mockReturnValueOnce(send.promise);
+    const owner = directChatOwner(api, scope); owner.adopt(ready()); owner.setDraft("New task");
+    const requested = owner.refreshConnection(); const sending = owner.send("copy-a");
+    const original = api.send.mock.calls[0][0]; read.resolve(ready({ signedIn: false })); await read.promise; await Promise.resolve();
+    expect(owner.snapshot()).toMatchObject({ busy: true, pending: { commandId: original.commandId } });
+    expect(owner.snapshot().value?.signedIn).toBe(true); expect(api.status).toHaveBeenCalledTimes(1);
+    const accepted = ready({ conversation: { id: "accepted", projectId: scope.projectId, title: "Accepted", updatedAt: 1,
+      provider: "codex", turns: [{ id: "turn", commandId: original.commandId, prompt: original.prompt, phase: "completed",
+        events: [], error: null, usage: null, requestedSettings: original.settings }] } });
+    api.status.mockResolvedValueOnce(accepted); send.resolve(accepted); await sending; await requested;
+    expect(api.status).toHaveBeenLastCalledWith({ ...scope, conversationId: "accepted", provider: "codex" });
+    expect(api.send).toHaveBeenCalledOnce(); expect(owner.snapshot().value?.conversation?.id).toBe("accepted");
+  });
+
+  it("rejects foreign fresh evidence without erasing the selected conversation or retrying", async () => {
+    const f = questionFixture(); const before = f.owner.snapshot();
+    const foreign = clone(f.status); foreign.conversation!.projectId = "foreign-project";
+    f.api.status.mockResolvedValueOnce(foreign); await f.owner.refreshConnection(); await Promise.resolve();
+    expect(f.owner.snapshot().value).toEqual(before.value); expect(f.owner.snapshot().draft).toBe(before.draft);
+    expect(f.api.status).toHaveBeenCalledOnce(); expect(f.api.send).not.toHaveBeenCalled(); expect(f.api.reply).not.toHaveBeenCalled();
+    expect(f.owner.snapshot().error).toBe("Could not refresh this conversation. Try refreshing again.");
+  });
+
+  it.each(["status", "conversation"] as const)("rejects a conflicting %s provider without changing the selected model, Skill or copy", async field => {
+    const f = questionFixture(); f.owner.setSettings(selection);
+    const skill = { namespace: "project", name: "Keep instructions", version: "1", bundleHash: "b".repeat(64) };
+    f.owner.setSkill(skill); const before = f.owner.snapshot(); const foreign = clone(f.status);
+    if (field === "status") foreign.provider = "claude";
+    else foreign.conversation!.provider = "claude";
+    f.api.status.mockResolvedValueOnce(foreign); await f.owner.refreshConnection();
+    expect(f.owner.snapshot()).toMatchObject({ provider: "codex", settings: selection, selectedSkill: skill, draft: before.draft, value: before.value });
+    expect(f.api.status).toHaveBeenCalledExactlyOnceWith({ ...f.ownerScope, provider: "codex" });
+    expect(f.api.send).not.toHaveBeenCalled(); expect(f.api.reply).not.toHaveBeenCalled(); expect(f.api.stop).not.toHaveBeenCalled();
+  });
+});
+
 describe("retained chat execution settings", () => {
   it("uses provider defaults for migrated conversations and native saved settings when present", async () => {
     const api = makeApi();

@@ -7,6 +7,7 @@ type State = { value: DirectChatStatus | null; draft: string; busy: boolean; err
 const owners = new WeakMap<DirectChatApi, Map<string, DirectChatOwner>>();
 const key = (scope: DirectChatScope) => JSON.stringify([scope.projectId, scope.conversationId]);
 const defaultSettings = (): ChatExecutionSettings => ({ model: null, effort: null });
+const refreshError = "Could not refresh this conversation. Try refreshing again.";
 export const sameChatSettings = (a: ChatExecutionSettings | null | undefined, b: ChatExecutionSettings | null | undefined) =>
   (a?.model ?? null) === (b?.model ?? null) && (a?.effort ?? null) === (b?.effort ?? null);
 const preferenceKey = (scope: DirectChatScope, provider: ChatProvider) => `codeswitchos.chat-settings.v1:${JSON.stringify([scope.projectId, scope.conversationId, provider])}`;
@@ -70,6 +71,8 @@ class DirectChatOwner {
   private listeners = new Set<() => void>();
   private reading = false;
   private generation = 0;
+  private connectionReadGeneration = 0;
+  private connectionRefreshRequest: { pending: boolean; promise: Promise<void>; resolve: () => void } | null = null;
   private draftRevision = 0;
   private stagedQuestionPairs = new Set<string>();
   private questionStage: { group: DirectQuestionEvidenceGroup; context: string; invalidated: boolean } | null = null;
@@ -81,12 +84,18 @@ class DirectChatOwner {
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   snapshot = () => this.state;
   private update(patch: Partial<State>) {
+    const busySettled = this.state.busy && patch.busy === false;
     if (Object.prototype.hasOwnProperty.call(patch, "draft")) ++this.draftRevision;
     this.state = { ...this.state, ...patch };
     // A scope/eligibility change invalidates an in-flight read even if later
     // observations return to the same copy or state (A → B → A).
     if (this.questionStage && this.questionContext(this.questionStage.group) !== this.questionStage.context) this.questionStage.invalidated = true;
-    this.listeners.forEach(listener => listener());
+    try { this.listeners.forEach(listener => listener()); }
+    finally {
+      // A connection observation waits for the original mutation to settle;
+      // neither a timeout nor a sign-in callback can release its busy owner.
+      if (busySettled && this.connectionRefreshRequest?.pending) void this.refresh();
+    }
   }
   private questionContext(group: DirectQuestionEvidenceGroup): string | null {
     const { value, busy, pending, uncertain, error, provider } = this.state;
@@ -153,7 +162,7 @@ class DirectChatOwner {
   setParallelEnabled = (parallelEnabled: boolean) => {
     if (!this.state.busy && !this.state.pending && !this.state.uncertain && !this.state.value?.conversation?.turns.some(directChatTurnRunning)) this.update({ parallelEnabled });
   };
-  private accept(value: DirectChatStatus) {
+  private accept(value: DirectChatStatus, connectionRefresh = false) {
     const conversation = value.conversation;
     const expected = this.state.value?.conversation?.id ?? this.scope.conversationId;
     if (conversation && (conversation.projectId !== this.scope.projectId || (expected && conversation.id !== expected))) {
@@ -184,27 +193,62 @@ class DirectChatOwner {
     // An unresolved receipt must not erase the already displayed conversation.
     const displayed = !conversation && pending && this.state.value?.conversation
       ? { ...value, conversation: this.state.value.conversation } : value;
+    const unresolvedError = connectionRefresh && !accepted && (pending || this.state.uncertain)
+      && this.state.error !== refreshError ? this.state.error : null;
     this.update({ value: displayed, provider, settings,
-      ...(!this.state.value?.conversation && conversation ? { parallelEnabled: conversation.turns.at(-1)?.parallelEnabled ?? this.state.parallelEnabled } : {}), error: null, ...(accepted ? { pending: null, uncertain: false,
+      ...(!this.state.value?.conversation && conversation ? { parallelEnabled: conversation.turns.at(-1)?.parallelEnabled ?? this.state.parallelEnabled } : {}), error: unresolvedError, ...(accepted ? { pending: null, uncertain: false,
       draft: this.state.draft.trim() === pending!.prompt ? "" : this.state.draft,selectedSkill:null } : {}) });
   }
   adopt = (value:DirectChatStatus) => this.accept(value);
+  /** Coalesce connection notifications behind the current read/mutation. This
+   * invalidates status observations only; original execution authority stays put. */
+  refreshConnection(): Promise<void> {
+    let request = this.connectionRefreshRequest;
+    if (!request) {
+      let resolve!: () => void;
+      const promise = new Promise<void>(done => { resolve = done; });
+      request = { pending: false, promise, resolve };
+      this.connectionRefreshRequest = request;
+    }
+    if (!request.pending) { request.pending = true; this.connectionReadGeneration++; }
+    void this.refresh();
+    return request.promise;
+  }
   async refresh() {
     if (this.reading || this.state.busy) return;
     this.reading = true;
     const generation = this.generation;
+    const connectionGeneration = this.connectionReadGeneration;
+    const connectionRefresh = this.connectionRefreshRequest;
+    const provider = this.state.provider;
+    if (connectionRefresh) connectionRefresh.pending = false;
     try {
       const value = await this.api.status({ projectId: this.scope.projectId,
-        provider: this.state.provider,
+        provider,
         conversationId: this.state.value?.conversation?.id ?? this.scope.conversationId,
         ...(this.state.pending ? { commandId: this.state.pending.commandId } : {}) });
-      if (generation === this.generation) this.accept(value);
+      if (generation === this.generation && connectionGeneration === this.connectionReadGeneration) {
+        if (connectionRefresh && [value.provider, value.conversation?.provider].some(observed => observed !== undefined && observed !== provider)) {
+          throw new Error("The connection observation belongs to another provider.");
+        }
+        this.accept(value, !!connectionRefresh);
+      }
     } catch {
-      if (generation === this.generation) this.update({ error: "Could not refresh this conversation. Try refreshing again." });
+      if (generation === this.generation && connectionGeneration === this.connectionReadGeneration) {
+        const originalError = connectionRefresh && (this.state.pending || this.state.uncertain) ? this.state.error : null;
+        this.update({ error: originalError ?? refreshError });
+      }
     } finally {
       this.reading = false;
+      const stale = generation !== this.generation || connectionGeneration !== this.connectionReadGeneration;
+      const queued = this.connectionRefreshRequest;
+      if (queued && stale) queued.pending = true;
       // A provider choice can arrive while the old status request is in flight.
-      if (generation !== this.generation && !this.state.busy) void this.refresh();
+      if ((stale || queued?.pending) && !this.state.busy) void this.refresh();
+      else if (queued && !queued.pending) {
+        this.connectionRefreshRequest = null;
+        queued.resolve();
+      }
     }
   }
   async send(preferredWorkingCopyId?:string|null) {
