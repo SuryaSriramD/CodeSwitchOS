@@ -1,0 +1,29 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/DirectConversation.test.tsx",
+    "src/DirectConversation.questions.test.tsx",
+    "src/ClaudeSignIn.test.tsx",
+    "src/claude-login-state.test.tsx",
+    "src/CodexSignIn.test.tsx",
+    "src/direct-chat-owner.test.ts",
+    "src/features/ide/TerminalPane.test.tsx",
+    "src/features/ide/IdeWorkbench.test.tsx",
+    "src/features/ide/ProcessHistoryPanel.test.tsx",
+    "src/features/ide/process-history.test.ts",
+    "--maxWorkers=1"
+  ],
+  "startedAt": "2026-10-05T19:06:25.379143+00:00",
+  "frontendSourceDigest": "312953660228d8dcc49720c7fa2d70983f944d149be3fa2b1c1fe3e82b01c65d",
+  "frontendFileCount": 426,
+  "exitCode": 0,
+  "status": "passed",
+  "elapsedSeconds": 23.989,
+  "finishedAt": "2026-10-05T19:06:49.368089+00:00",
+  "logSha256": "b3e27633e38a792aef77b06769ce4e8f1dd5ebddc9269e0c8c95e6630f86c259"
+}

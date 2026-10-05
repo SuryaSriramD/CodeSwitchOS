@@ -1,0 +1,46 @@
+{
+  "recordedAt": "2026-10-05T18:55:44.974152+00:00",
+  "applicationSha256": "937db65f4391192a5489ae00796d8d03c125566eef0e86231ec78e86053fa132",
+  "candidateCommit": "0c05941a60d555c991f0882912badb19c98440c3",
+  "profile": "core-beta-20261005-0c05941-workbench",
+  "repository": "/private/tmp/codeswitch-acceptance-20261005-8ba72de/workbench",
+  "method": "Transcription of observed native CUA actions and accessibility state, plus read-only Git verification; not an automated raw UI trace.",
+  "status": "partial",
+  "observations": [
+    {
+      "action": "Resume original terminal",
+      "result": "Exact PID63122/verification argv confirmed. Original request16daace6-496c-45ae-9d1a-ec5493276a55/runadb9b373-641d-4c54-9683-781a5f9e72d7 still Running; no new start or check replay."
+    },
+    {
+      "action": "Stop",
+      "result": "Clicked Stop terminal. UI reported Terminal exited, Shell exit code1, observed duration2036.33s, retained original request/run and Project writes are available. This is a shell/native ownership observation, not proof all possible descendants exited."
+    },
+    {
+      "action": "Working diff",
+      "result": "Installed side-by-side review showed exactly return a-b to return a+b in arithmetic.py."
+    },
+    {
+      "action": "Stage and staged diff",
+      "result": "Stage operation succeeded. Installed staged HEAD-to-index diff showed same one-line patch; independent cached diff --check passed and no unstaged changes remained."
+    },
+    {
+      "action": "Commit",
+      "result": "Commit staged changes succeeded through UI. Requestee87db98-750d-40a1-8771-59bf03131a0b, workingCopy3676462d725af13003e31cbf8bb2dfea40e8d4c739d90f99841e7a83754bc061, commit015d04e40dd05c9923ca0365a4f8e6b1599bc27e subject Fix arithmetic addition in disposable acceptance fixture. UI and read-only Git both reported clean working tree."
+    },
+    {
+      "action": "Quit/reopen",
+      "result": "Native CmdQ exited PID63122. Explicit same-bundle/profile launch at2026-10-05T18:53:31.751441Z PID12250. Correct Verification window, project, main branch and clean Source Control restored. Editor tab was not restored automatically; file explicitly reopened and Saved state observed."
+    },
+    {
+      "action": "Historical terminal",
+      "result": "No new shell launched. Expanding Retained process history initially showed no rows. Explicit Refresh process history displayed original request/run revision4, Historical app session, Leader exited, exit1 duration2036.33s."
+    }
+  ],
+  "limitations": [
+    "Original invalid terminal sizing and unreadable entered check output remain failures in attempt1; this candidate does not contain the sizing repair.",
+    "No provider inference or authentication performed; no complete provider journey qualified.",
+    "Historical process output is intentionally omitted. A retained leader exit is not descendant-cleanup proof.",
+    "No remote configured; nothing pushed.",
+    "Development debug candidate, not final release or core-beta acceptance."
+  ]
+}

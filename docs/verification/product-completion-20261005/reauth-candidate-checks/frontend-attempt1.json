@@ -1,0 +1,19 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "--maxWorkers=1"
+  ],
+  "startedAt": "2026-10-05T19:07:08.436389+00:00",
+  "frontendSourceDigest": "312953660228d8dcc49720c7fa2d70983f944d149be3fa2b1c1fe3e82b01c65d",
+  "frontendFileCount": 426,
+  "exitCode": 0,
+  "status": "passed",
+  "elapsedSeconds": 186.901,
+  "finishedAt": "2026-10-05T19:10:15.338330+00:00",
+  "logSha256": "887e75225f68fd532768d3e4ddf0593dd59ffe6b34524434371f07180e7df7bf"
+}

@@ -1,0 +1,30 @@
+$ pnpm --filter @codeswitchos/desktop test:ide-services
+$ node --test src-tauri/resources/ide/*.test.cjs
+✔ Installed Rust LSP follows modules and renames against unsaved buffers without running project hooks (185.544542ms)
+✔ TypeScript follows tsconfig aliases and changes all references against unsaved snapshots (209.721791ms)
+✔ Named task streams output and completes with its exit code (304.101792ms)
+✔ Real js-debug hits a breakpoint, reports stack/variables and continues (438.666625ms)
+✔ TypeScript source maps bind a source breakpoint while launching emitted JavaScript (438.131792ms)
+✔ Named task pending evidence blocks another start while Stop and request replies stay responsive (301.069333ms)
+✔ lost ACK retransmits exact immutable metadata, never creates a second run (1.8915ms)
+✔ next observation waits for exact previous ACK and queue exhaustion stays pending (0.197ms)
+✔ metadata identities, count and byte bounds fail before another launch (0.158875ms)
+✔ task output resembling private frames remains encoded output data (0.529709ms)
+✔ original metadata retry preserves active and exhausted automatic retry budgets (0.228625ms)
+✔ metadata recovery advances only through exact ACKs without restarting the task (0.717292ms)
+✔ metadata recovery cannot expand the queue or revive a closed transport (0.112958ms)
+✔ closed task control retains queued uncertainty and ignores late ACKs and captured timers (0.105ms)
+✔ genuine helper exit after control EOF cannot emit metadata or restart delivery (0.423791ms)
+✔ closure during metadata send cannot install an automatic retry afterward (0.158833ms)
+✔ retains exact structured task identity and observed nonzero status independently of output (1.645916ms)
+✔ signal termination keeps exitCode null and spawn failure never claims process start (0.245291ms)
+✔ never manufactures an exit status from a close-only observation (0.116708ms)
+✔ process observation does not wait for inherited output pipes to close (0.132875ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1765.89

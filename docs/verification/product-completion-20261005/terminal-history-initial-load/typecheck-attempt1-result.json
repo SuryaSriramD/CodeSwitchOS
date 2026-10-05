@@ -1,0 +1,11 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "typecheck"
+  ],
+  "started": "2026-10-05T19:00:56.732343+00:00",
+  "exitCode": 0,
+  "ended": "2026-10-05T19:01:03.137700+00:00"
+}

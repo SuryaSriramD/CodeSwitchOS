@@ -1,0 +1,14 @@
+{
+  "command": [
+    "pnpm",
+    "test:ide-services"
+  ],
+  "startedAt": "2026-10-05T19:10:28.276439+00:00",
+  "frontendSourceDigest": "312953660228d8dcc49720c7fa2d70983f944d149be3fa2b1c1fe3e82b01c65d",
+  "frontendFileCount": 426,
+  "exitCode": 1,
+  "status": "failed",
+  "elapsedSeconds": 2.361,
+  "finishedAt": "2026-10-05T19:10:30.637189+00:00",
+  "logSha256": "156d34d76cda78e755b4a580fca9def2d14ddd25db35d86d85d61f0ad44f1b17"
+}

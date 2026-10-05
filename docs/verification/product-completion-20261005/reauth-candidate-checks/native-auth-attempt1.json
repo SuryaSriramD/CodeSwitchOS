@@ -1,0 +1,24 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::auth::tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-05T18:56:42.674595+00:00",
+  "sources": {
+    "apps/desktop/src-tauri/src/direct_chat_auth.rs": "633c5675781292a0abfad0375519b53c7d1e46f3dfdb86aa0bf463fea04bb3f0",
+    "apps/desktop/src-tauri/src/lib.rs": "e07a446c44ce7ad85a7b2279a6ae7b5ed40e7dfbe4fe1d5ac6bcf904c236e565"
+  },
+  "exitCode": 1,
+  "status": "failed",
+  "elapsedSeconds": 0.7,
+  "finishedAt": "2026-10-05T18:56:43.374753+00:00",
+  "logSha256": "ee7bd96353e04c2b7d5ce19692996330fcdc109b6b597fbf66aaf530e1077f4a"
+}

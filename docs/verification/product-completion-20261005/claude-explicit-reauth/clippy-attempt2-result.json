@@ -1,0 +1,21 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "-p",
+    "codeswitch-desktop",
+    "--all-targets",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "source": "apps/desktop/src-tauri/src/direct_chat_auth.rs",
+  "sha256": "3a8d50efb14318d4c77dd34813d3fed2505b483a51d19737120732b164a3e8ff",
+  "started": "2026-10-05T18:40:26.016172+00:00",
+  "base": "740e847",
+  "exitCode": 0,
+  "ended": "2026-10-05T18:40:34.070219+00:00",
+  "afterSha256": "3a8d50efb14318d4c77dd34813d3fed2505b483a51d19737120732b164a3e8ff"
+}

@@ -1,0 +1,50 @@
+{
+  "recordedAt": "2026-10-05T19:09:01.424296+00:00",
+  "origins": {
+    "claudeNative": {
+      "specialist": "824f382241cd81e37fe3062ecca3b965482a42ee",
+      "integrated": "a74e5df"
+    },
+    "terminalSizing": {
+      "specialist": "88e42a9d5713d6acfc43d27f91b45db703b071f0",
+      "integrated": "a869c53"
+    },
+    "terminalHistory": {
+      "specialist": "b3b44845d9a0f5feec09cee821260694b1f699a1",
+      "integrated": "35e592e"
+    },
+    "claudeGate": {
+      "specialist": "db35be720ddf50cba23427bff166d0d2d8c66f35",
+      "integrated": "306f98b"
+    }
+  },
+  "sources": {
+    "apps/desktop/src/DirectConversation.tsx": "1be36d1d535d68eaa4f6baa2021c873f4d9765c9502aa08caeb2d5aca1227c73",
+    "apps/desktop/src/DirectConversation.test.tsx": "4e85941318684ae37cf5e5091f26adb7a9d6ab4cf0c624ef4c1df3e76d7e9f7f",
+    "apps/desktop/src/ClaudeSignIn.tsx": "d7654c4b17952e1f8124eaa541b6c43db24e5e2407cb0548c083c72014e905f6",
+    "apps/desktop/src/claude-login-state.ts": "963edab8864a1ccfc389e8c7fcfe0b379745789bfedb35a8916fefe6559dbf01",
+    "apps/desktop/src/features/ide/ProcessHistoryPanel.tsx": "b1983a8044472e6ca7b0a429d08f8c53d941c45a3a1846996253d2188af3217d",
+    "apps/desktop/src/features/ide/TerminalPane.tsx": "2590b5c2e042af7863163e8d48a0864878d1130152c6241414682509a7513719",
+    "apps/desktop/src-tauri/src/direct_chat_auth.rs": "633c5675781292a0abfad0375519b53c7d1e46f3dfdb86aa0bf463fea04bb3f0"
+  },
+  "rootChecks": {
+    "nativeAuthentication": "21 passed; native-auth-attempt2.json. Attempt1 cache-lock sandbox failure retained.",
+    "strictDesktopClippy": "passed; clippy-attempt2.json. Attempt1 cache-lock sandbox failure retained.",
+    "formatting": "passed; format-attempt1.json",
+    "focusedFrontend": "237 passed across10files; ui-focused-attempt1.json",
+    "typescript": "passed; typecheck-attempt1.json",
+    "assembledFrontend": "2332 passed, one skipped,173files; frontend-attempt1.json",
+    "packaging": "48 passed; packaging-attempt1.json",
+    "ideServices": "Attempt1:18passed2faileddebuggerstartup; unchanged permitted attempt2:20passed. Both retained."
+  },
+  "limits": [
+    "UI authentication gate coordinates stable API instances; it does not grant/revoke native inference, freeze stable account/billing identity or finish ACCOUNT-02/EXEC admission.",
+    "Native authentication attempts remain process-local/bounded; missing original after restart remains unconfirmed rather than replayed.",
+    "No authentication token, existing provider credential file or raw login transcript imported into the application.",
+    "App-controlled continuity confinement and provider Stop uncertainty are unchanged.",
+    "Assembled frontend/packaging/IDE-service checks and new exact installed candidate evidence are separate records.",
+    "Original0c terminal resize/check failure remains retained; later local commit/reopen does not qualify the fixed source.",
+    "No schema/migration or source-provider session conversion introduced."
+  ],
+  "leadIntegrationCommit": "ba2e704"
+}

@@ -1,0 +1,5 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+Private runner staged: 2521379be2fa3c002db3ff189b425cdd4cedf114d7ab4bfe666aa836651e0f9f
+    Checking codeswitch-desktop v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.71s

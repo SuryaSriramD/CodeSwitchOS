@@ -1,0 +1,20 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/features/ide/ProcessHistoryPanel.test.tsx",
+    "src/features/ide/process-history.test.ts",
+    "src/features/ide/IdeWorkbench.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "sourceSha256": {
+    "apps/desktop/src/features/ide/ProcessHistoryPanel.tsx": "b1983a8044472e6ca7b0a429d08f8c53d941c45a3a1846996253d2188af3217d",
+    "apps/desktop/src/features/ide/ProcessHistoryPanel.test.tsx": "508242f000de08f65b7eb4fcc37101dd56aecc896a1b4c9532f63dc92bab9f60"
+  },
+  "base": "a74e5df",
+  "started": "2026-10-05T19:00:56.205638+00:00"
+}

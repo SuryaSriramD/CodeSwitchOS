@@ -1,0 +1,14 @@
+{
+  "command": [
+    "pnpm",
+    "test:packaging"
+  ],
+  "startedAt": "2026-10-05T19:10:15.343306+00:00",
+  "frontendSourceDigest": "312953660228d8dcc49720c7fa2d70983f944d149be3fa2b1c1fe3e82b01c65d",
+  "frontendFileCount": 426,
+  "exitCode": 0,
+  "status": "passed",
+  "elapsedSeconds": 12.927,
+  "finishedAt": "2026-10-05T19:10:28.270310+00:00",
+  "logSha256": "8319d7881bcd58fce57736dcc2749e62a0bad67776e4a20ab02d90cda417bd3d"
+}

@@ -1,0 +1,45 @@
+{
+  "commit": "824f382241cd81e37fe3062ecca3b965482a42ee",
+  "branch": "codex/claude-explicit-reauth",
+  "base": "740e847",
+  "status": "",
+  "source": "apps/desktop/src-tauri/src/direct_chat_auth.rs",
+  "sourceSha256": "633c5675781292a0abfad0375519b53c7d1e46f3dfdb86aa0bf463fea04bb3f0",
+  "checks": {
+    "auth-attempt1": {
+      "exitCode": 0,
+      "sourceSha256": "0865eeb83e29b00e2184367064fd639afa10df666c559472b1239d558422a015",
+      "logSha256": "a2dd46c0a830eb1ba55b6000bb702d577cca9815b707978591ce3378e5e33d27"
+    },
+    "clippy-attempt1": {
+      "exitCode": 0,
+      "sourceSha256": "0865eeb83e29b00e2184367064fd639afa10df666c559472b1239d558422a015",
+      "logSha256": "ed998382df9b2eeffc8d5dd8d30d3a1308efd20765238b42cefad5964f89f339"
+    },
+    "auth-attempt2": {
+      "exitCode": 0,
+      "sourceSha256": "3a8d50efb14318d4c77dd34813d3fed2505b483a51d19737120732b164a3e8ff",
+      "logSha256": "80592ed8d96efbc497df7f569d8d60b101ad4c0530dd4c5ba96ba80edb3aa52c"
+    },
+    "clippy-attempt2": {
+      "exitCode": 0,
+      "sourceSha256": "3a8d50efb14318d4c77dd34813d3fed2505b483a51d19737120732b164a3e8ff",
+      "logSha256": "bb31e1e0f62baae9303e30d8b04d3057512a801a0b208556d97fda7c132b4a58"
+    },
+    "auth-attempt3": {
+      "exitCode": 0,
+      "sourceSha256": "633c5675781292a0abfad0375519b53c7d1e46f3dfdb86aa0bf463fea04bb3f0",
+      "logSha256": "031b08af464611e5b74b0c71c117c8945941ade3f63965ef06636b525153bd5d"
+    },
+    "clippy-attempt3": {
+      "exitCode": 0,
+      "sourceSha256": "633c5675781292a0abfad0375519b53c7d1e46f3dfdb86aa0bf463fea04bb3f0",
+      "logSha256": "184e7dd267e17ab7ca0c8c5aba3c53997dabd5344865931e3f105b21b8c615f5"
+    }
+  },
+  "limitations": [
+    "Synthetic runtime/browser-dispatch tests; no live login or installed-app acceptance",
+    "Attempt/command records are bounded and process-local; absent original after restart is unconfirmed and never recreated by status",
+    "Connected proof verifies official subscription mode, not stable account identity, replacement identity, billing/spending admission, or global queued revocation"
+  ]
+}

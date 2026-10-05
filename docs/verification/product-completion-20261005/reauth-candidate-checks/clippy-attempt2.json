@@ -1,0 +1,24 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "-p",
+    "codeswitch-desktop",
+    "--all-targets",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "startedAt": "2026-10-05T18:57:38.024128+00:00",
+  "sources": {
+    "apps/desktop/src-tauri/src/direct_chat_auth.rs": "633c5675781292a0abfad0375519b53c7d1e46f3dfdb86aa0bf463fea04bb3f0",
+    "apps/desktop/src-tauri/src/lib.rs": "e07a446c44ce7ad85a7b2279a6ae7b5ed40e7dfbe4fe1d5ac6bcf904c236e565"
+  },
+  "exitCode": 0,
+  "status": "passed",
+  "elapsedSeconds": 13.004,
+  "finishedAt": "2026-10-05T18:57:51.028307+00:00",
+  "logSha256": "6db7fa9f7530b09eddaae2a4e8750b59604f62d683d756fd813fb357598b829e"
+}

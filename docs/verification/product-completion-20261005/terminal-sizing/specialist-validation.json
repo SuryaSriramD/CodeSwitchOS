@@ -1,0 +1,44 @@
+{
+  "commit": "88e42a9d5713d6acfc43d27f91b45db703b071f0",
+  "base": "2a4a6708df9220398e11d88e07f099e6a821cf27",
+  "checks": [
+    {
+      "command": "pnpm --filter @codeswitchos/desktop exec vitest run src/features/ide/TerminalPane.test.tsx src/features/ide/IdeWorkbench.test.tsx --maxWorkers=1",
+      "result": "14 passed"
+    },
+    {
+      "command": "pnpm --filter @codeswitchos/desktop exec tsc --noEmit",
+      "result": "passed"
+    },
+    {
+      "command": "PLAYWRIGHT_MODULE_PATH=/Volumes/HD-B1/HD-Projects/FSapp/web/node_modules/playwright-core PLAYWRIGHT_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' node scripts/terminal-browser-smoke.cjs",
+      "result": "attempt2: four cases passed with unchanged source hashes"
+    }
+  ],
+  "initial_browser_attempt": "Attempt1 reported four passes, but geometry synchronization and inherited application min-height prevented it proving requested short geometry. Original result retained. Harness corrected; attempt2 proves exact dimensions. Product source unchanged between attempts.",
+  "limits": "Source-browser fixture uses real xterm/workbench and synthetic IPC. No installed Tauri/Wry/native PTY, Stop or command completion qualification. Installed acceptance remains required.",
+  "report": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-layout-gzNksh/report.json",
+  "artifacts": [
+    {
+      "path": "/private/tmp/codeswitch-terminal-sizing-focused-attempt1.log",
+      "sha256": "5905c706f0d66c07c97d0946269ab2c510714bd9790d6bf82bb2b0572daa8128"
+    },
+    {
+      "path": "/private/tmp/codeswitch-terminal-sizing-typecheck-attempt1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/private/tmp/codeswitch-terminal-sizing-browser-attempt1.log",
+      "sha256": "7493c0cd06a4a952255c815454436fb62214af72a1d3ca37a1ec847f2da0512b"
+    },
+    {
+      "path": "/private/tmp/codeswitch-terminal-sizing-browser-attempt2.log",
+      "sha256": "5885141b0e254b17203b6cb317bc3b121e8ec77bad7947f1cf20bebf6f793cea"
+    },
+    {
+      "path": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-layout-gzNksh/report.json",
+      "sha256": "1aa06876d4a80143cac0a1ea0b4ff4b11cd7f623507e3c5b3af7e996b41cb4a5"
+    }
+  ],
+  "peer_review": "process_review: product source and tightened geometry harness no remaining blocker; no execution by reviewer."
+}

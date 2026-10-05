@@ -1,0 +1,21 @@
+{
+  "recordedAt": "2026-10-05T19:08:07.354902+00:00",
+  "fixtures": [
+    {
+      "provider": "claude",
+      "path": "/private/tmp/codeswitch-acceptance-20261006/claude",
+      "head": "3c8eed1a8e2910d0d57369c402696a073e756e44",
+      "baselineExit": 1,
+      "baselineOutput": "test_negative (test_arithmetic.AdditionTests) ... FAIL\ntest_positive (test_arithmetic.AdditionTests) ... FAIL\ntest_zero (test_arithmetic.AdditionTests) ... ok\n\n======================================================================\nFAIL: test_negative (test_arithmetic.AdditionTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/codeswitch-acceptance-20261006/claude/test_arithmetic.py\", line 6, in test_negative\n    def test_negative(self): self.assertEqual(add(-2, -3), -5)\nAssertionError: 1 != -5\n\n======================================================================\nFAIL: test_positive (test_arithmetic.AdditionTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/codeswitch-acceptance-20261006/claude/test_arithmetic.py\", line 5, in test_positive\n    def test_positive(self): self.assertEqual(add(2, 3), 5)\nAssertionError: -1 != 5\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nFAILED (failures=2)\n",
+      "remotes": ""
+    },
+    {
+      "provider": "codex",
+      "path": "/private/tmp/codeswitch-acceptance-20261006/codex",
+      "head": "3c8eed1a8e2910d0d57369c402696a073e756e44",
+      "baselineExit": 1,
+      "baselineOutput": "test_negative (test_arithmetic.AdditionTests) ... FAIL\ntest_positive (test_arithmetic.AdditionTests) ... FAIL\ntest_zero (test_arithmetic.AdditionTests) ... ok\n\n======================================================================\nFAIL: test_negative (test_arithmetic.AdditionTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/codeswitch-acceptance-20261006/codex/test_arithmetic.py\", line 6, in test_negative\n    def test_negative(self): self.assertEqual(add(-2, -3), -5)\nAssertionError: 1 != -5\n\n======================================================================\nFAIL: test_positive (test_arithmetic.AdditionTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/codeswitch-acceptance-20261006/codex/test_arithmetic.py\", line 5, in test_positive\n    def test_positive(self): self.assertEqual(add(2, 3), 5)\nAssertionError: -1 != 5\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nFAILED (failures=2)\n",
+      "remotes": ""
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+Private runner staged: 2521379be2fa3c002db3ff189b425cdd4cedf114d7ab4bfe666aa836651e0f9f
+   Compiling codeswitch-desktop v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.96s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/ef3ea0b2cc3ff00501413923/debug/deps/codeswitch_desktop-b651dc4b99a475ea)
+
+running 19 tests
+test direct_chat::auth::tests::active_default_login_rejects_different_mode_without_alias_or_cancellation ... ok
+test direct_chat::auth::tests::already_authenticated_account_does_not_start_a_second_login ... ok
+test direct_chat::auth::tests::auth_url_is_bounded_and_origin_scoped ... ok
+test direct_chat::auth::tests::browser_fallback_code_is_sent_to_official_stdin_without_serialization ... ok
+test direct_chat::auth::tests::cancellation_before_final_publication_cannot_become_completed ... ok
+test direct_chat::auth::tests::cancelled_explicit_reauthentication_retains_original_and_old_account ... ok
+test direct_chat::auth::tests::duplicate_start_joins_owned_attempt_cancel_stops_and_retries_require_new_identity ... ok
+test direct_chat::auth::tests::failed_explicit_reauthentication_is_not_success_when_old_account_remains ... ok
+test direct_chat::auth::tests::fragmented_url_waits_for_delimiter_and_raw_output_is_never_serialized ... ok
+test direct_chat::auth::tests::invalid_provider_output_is_classified_without_revealing_credentials ... ok
+test direct_chat::auth::tests::login_timeout_reaps_process_and_preserves_actionable_state ... ok
+test direct_chat::auth::tests::official_login_reconciles_actual_account_and_retains_request_identity ... ok
+test direct_chat::auth::tests::omitted_reauthentication_flag_preserves_default_contract ... ok
+test direct_chat::auth::tests::shutdown_cancels_an_in_flight_official_account_probe ... ok
+test direct_chat::auth::tests::shutdown_cancels_pending_login_and_prevents_new_launches ... ok
+test direct_chat::auth::tests::signed_in_explicit_reauthentication_runs_login_once_and_retains_mode ... ok
+test direct_chat::auth::tests::success_text_and_exit_zero_do_not_claim_authenticated ... ok
+test direct_chat::auth::tests::terminal_styling_and_hidden_hyperlinks_do_not_change_browser_destination ... ok
+test direct_chat::auth::tests::unsupported_runtime_is_actionable_and_never_opens_browser ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 564 filtered out; finished in 5.18s
+

@@ -1,0 +1,130 @@
+{
+  "qualification": "Headless browser fixture using actual xterm/workbench source and synthetic IPC. Installed Tauri/Wry and native PTY acceptance remain separate.",
+  "started": "2026-10-05T18:28:55.167Z",
+  "cases": [
+    {
+      "name": "split",
+      "containerWidth": 480,
+      "containerHeight": 620,
+      "panelBottom": 620,
+      "containerBottom": 620,
+      "panelHeight": 265,
+      "canvasHeight": 130,
+      "contextHeight": 81,
+      "contextScrollHeight": 215,
+      "lastResize": {
+        "projectId": "fixture-project",
+        "sessionId": "fixture-original-terminal",
+        "rows": 9,
+        "cols": 62
+      },
+      "errors": []
+    },
+    {
+      "name": "narrow-short",
+      "containerWidth": 360,
+      "containerHeight": 440,
+      "panelBottom": 440,
+      "containerBottom": 440,
+      "panelHeight": 220,
+      "canvasHeight": 130,
+      "contextHeight": 36,
+      "contextScrollHeight": 248,
+      "lastResize": {
+        "projectId": "fixture-project",
+        "sessionId": "fixture-original-terminal",
+        "rows": 9,
+        "cols": 45
+      },
+      "errors": []
+    },
+    {
+      "name": "expanded-history",
+      "containerWidth": 360,
+      "containerHeight": 440,
+      "panelBottom": 440,
+      "containerBottom": 440,
+      "panelHeight": 220,
+      "canvasHeight": 130,
+      "contextHeight": 36,
+      "contextScrollHeight": 371,
+      "lastResize": {
+        "projectId": "fixture-project",
+        "sessionId": "fixture-original-terminal",
+        "rows": 9,
+        "cols": 45
+      },
+      "errors": []
+    },
+    {
+      "name": "hidden-reopened",
+      "containerWidth": 480,
+      "containerHeight": 620,
+      "panelBottom": 620,
+      "containerBottom": 620,
+      "panelHeight": 265,
+      "canvasHeight": 130,
+      "contextHeight": 81,
+      "contextScrollHeight": 299,
+      "lastResize": {
+        "projectId": "fixture-project",
+        "sessionId": "fixture-original-terminal",
+        "rows": 9,
+        "cols": 62
+      },
+      "errors": []
+    }
+  ],
+  "errors": [],
+  "sourceBefore": {
+    "scripts/terminal-browser-smoke.cjs": "994094d663a9a436635bf100541c5a07449277c68177ecde49cc247126973951",
+    "apps/desktop/src/features/ide/TerminalPane.tsx": "2590b5c2e042af7863163e8d48a0864878d1130152c6241414682509a7513719",
+    "apps/desktop/src/features/ide/IdeWorkbench.tsx": "432bde20cb50b144a085261032b3c790cc87a6debd770608af7dd4683ac782c4",
+    "apps/desktop/src/features/ide/ide.css": "4f410fb426543d4a9c6dff484901b02c6c95ffddd4a337b8276a38569b2d16fc",
+    "apps/desktop/src/features/ide/TerminalSessionDetails.tsx": "aaf73f2cb66e97ffbca68e65f9bad74db3b547f322529d65b759edc32b37e150",
+    "apps/desktop/src/features/ide/ProcessHistoryPanel.tsx": "6ceff197d21cb7564fd8fb17c48487d78a2cf171ab989128bf7d5c4f5252d2f6",
+    "apps/desktop/src/styles.css": "659f1fae72956ffbb6985cc34076f612dde99546a5cfee1fa7f3e041f666a437",
+    "apps/desktop/src/conversation-shell.css": "1c025740cf30200fec8ec0626939b8b022b8f30916c581c97fe2162996d5f5be",
+    "apps/desktop/src/workspace-ui.css": "ad80ace075abcbcd79d580910506fa0b29db2ecffcb841477dea92d8e2f5fa13",
+    "apps/desktop/src/codex-shell.css": "998c585e61536f20dfcdc78d4b19a2e770a62132d26bc5a513933d7f2ba6b7f3",
+    "apps/desktop/src/appearance.css": "ff155a26850808919c01d60822c036b9a58b71d5cd1a752a216fd71693de0178",
+    "pnpm-lock.yaml": "d0c24217ab52c8c4f0ba48a5b56653cb581b0b7c2bbfae4c3246315e4f341ab0"
+  },
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "browserVersion": "154.0.8037.93",
+  "resizes": [
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "rows": 9,
+      "cols": 62
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "rows": 9,
+      "cols": 45
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "rows": 9,
+      "cols": 62
+    }
+  ],
+  "sourceAfter": {
+    "scripts/terminal-browser-smoke.cjs": "994094d663a9a436635bf100541c5a07449277c68177ecde49cc247126973951",
+    "apps/desktop/src/features/ide/TerminalPane.tsx": "2590b5c2e042af7863163e8d48a0864878d1130152c6241414682509a7513719",
+    "apps/desktop/src/features/ide/IdeWorkbench.tsx": "432bde20cb50b144a085261032b3c790cc87a6debd770608af7dd4683ac782c4",
+    "apps/desktop/src/features/ide/ide.css": "4f410fb426543d4a9c6dff484901b02c6c95ffddd4a337b8276a38569b2d16fc",
+    "apps/desktop/src/features/ide/TerminalSessionDetails.tsx": "aaf73f2cb66e97ffbca68e65f9bad74db3b547f322529d65b759edc32b37e150",
+    "apps/desktop/src/features/ide/ProcessHistoryPanel.tsx": "6ceff197d21cb7564fd8fb17c48487d78a2cf171ab989128bf7d5c4f5252d2f6",
+    "apps/desktop/src/styles.css": "659f1fae72956ffbb6985cc34076f612dde99546a5cfee1fa7f3e041f666a437",
+    "apps/desktop/src/conversation-shell.css": "1c025740cf30200fec8ec0626939b8b022b8f30916c581c97fe2162996d5f5be",
+    "apps/desktop/src/workspace-ui.css": "ad80ace075abcbcd79d580910506fa0b29db2ecffcb841477dea92d8e2f5fa13",
+    "apps/desktop/src/codex-shell.css": "998c585e61536f20dfcdc78d4b19a2e770a62132d26bc5a513933d7f2ba6b7f3",
+    "apps/desktop/src/appearance.css": "ff155a26850808919c01d60822c036b9a58b71d5cd1a752a216fd71693de0178",
+    "pnpm-lock.yaml": "d0c24217ab52c8c4f0ba48a5b56653cb581b0b7c2bbfae4c3246315e4f341ab0"
+  },
+  "passed": true
+}

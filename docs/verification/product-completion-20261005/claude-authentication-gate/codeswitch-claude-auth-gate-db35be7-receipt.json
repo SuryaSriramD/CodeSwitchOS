@@ -1,0 +1,58 @@
+{
+  "commit": "db35be720ddf50cba23427bff166d0d2d8c66f35",
+  "base": "6b6b92d",
+  "branch": "codex/claude-authentication-gate-v2",
+  "checkout": "/Users/suryasriramduvvuri/.codex/worktrees/process-ui-review/CodeSwitchOS",
+  "workingTree": "clean",
+  "sourceHashes": {
+    "apps/desktop/src/ClaudeSignIn.tsx": "d7654c4b17952e1f8124eaa541b6c43db24e5e2407cb0548c083c72014e905f6",
+    "apps/desktop/src/ClaudeSignIn.test.tsx": "b5ad0ad62aaeffe987efbac2463790eb0c9df7d0c5b87b556523a9f35cf951d3",
+    "apps/desktop/src/claude-login-state.ts": "963edab8864a1ccfc389e8c7fcfe0b379745789bfedb35a8916fefe6559dbf01",
+    "apps/desktop/src/claude-login-state.test.tsx": "ddb6a28823d2dc89372e6157db6d731ac5a63d1b956f27433675f0ac384ea4c9"
+  },
+  "checks": [
+    {
+      "command": "node /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/node_modules/vitest/vitest.mjs run src/ClaudeSignIn.test.tsx src/claude-login-state.test.tsx --maxWorkers=1",
+      "cwd": "/Users/suryasriramduvvuri/.codex/worktrees/process-ui-review/CodeSwitchOS/apps/desktop",
+      "exitCode": 0,
+      "passed": 39,
+      "failed": 0,
+      "filesPassed": 2,
+      "durationSeconds": 3.61,
+      "log": "/private/tmp/codeswitch-claude-auth-gate-focused-attempt3.log"
+    },
+    {
+      "command": "node /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/node_modules/typescript/bin/tsc --noEmit",
+      "cwd": "/Users/suryasriramduvvuri/.codex/worktrees/process-ui-review/CodeSwitchOS/apps/desktop",
+      "exitCode": 0,
+      "log": "/private/tmp/codeswitch-claude-auth-gate-typecheck-attempt3.log"
+    },
+    {
+      "command": "git diff --cached --check",
+      "exitCode": 0
+    }
+  ],
+  "logHashes": {
+    "/private/tmp/codeswitch-claude-auth-gate-focused-attempt3.log": "65192f38f9979838ea3fce06baf8441c10284fe5ebc4bb7ba0f8e33fb4b5c29b",
+    "/private/tmp/codeswitch-claude-auth-gate-typecheck-attempt3.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "priorRuns": [
+    {
+      "run": "attempt1",
+      "focusedPassed": 35,
+      "typecheckExit": 0
+    },
+    {
+      "run": "attempt2",
+      "focusedPassed": 38,
+      "typecheckExit": 0
+    }
+  ],
+  "review": "export_repair and process_review read-only peer review: no remaining scoped blocker after generation and exact-mutation recovery repairs.",
+  "limitations": [
+    "Frontend-only coordination scoped to a stable ClaudeLoginApi instance; not global native ACCOUNT-02 admission.",
+    "No native builds, live sign-ins or installed acceptance executed for this component increment.",
+    "Missing original or changed discovered native attempt remains blocked; no request replay.",
+    "Lead owns DirectConversation integration and exact current-view fresh connection acceptance."
+  ]
+}

@@ -1,0 +1,64 @@
+$ pnpm --filter @codeswitchos/desktop test:ide-services
+$ node --test src-tauri/resources/ide/*.test.cjs
+✔ Installed Rust LSP follows modules and renames against unsaved buffers without running project hooks (428.959209ms)
+✔ TypeScript follows tsconfig aliases and changes all references against unsaved snapshots (559.476667ms)
+✔ Named task streams output and completes with its exit code (363.837708ms)
+✖ Real js-debug hits a breakpoint, reports stack/variables and continues (273.769417ms)
+✖ TypeScript source maps bind a source breakpoint while launching emitted JavaScript (173.033917ms)
+✔ Named task pending evidence blocks another start while Stop and request replies stay responsive (302.635666ms)
+✔ lost ACK retransmits exact immutable metadata, never creates a second run (1.71625ms)
+✔ next observation waits for exact previous ACK and queue exhaustion stays pending (0.141167ms)
+✔ metadata identities, count and byte bounds fail before another launch (0.154542ms)
+✔ task output resembling private frames remains encoded output data (0.0635ms)
+✔ original metadata retry preserves active and exhausted automatic retry budgets (0.214333ms)
+✔ metadata recovery advances only through exact ACKs without restarting the task (0.688917ms)
+✔ metadata recovery cannot expand the queue or revive a closed transport (0.108083ms)
+✔ closed task control retains queued uncertainty and ignores late ACKs and captured timers (0.088625ms)
+✔ genuine helper exit after control EOF cannot emit metadata or restart delivery (0.239958ms)
+✔ closure during metadata send cannot install an automatic retry afterward (0.112375ms)
+✔ retains exact structured task identity and observed nonzero status independently of output (1.623292ms)
+✔ signal termination keeps exitCode null and spawn failure never claims process start (0.226792ms)
+✔ never manufactures an exit status from a close-only observation (0.114667ms)
+✔ process observation does not wait for inherited output pipes to close (0.127583ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 18
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1769.566583
+
+✖ failing tests:
+
+test at src-tauri/resources/ide/services.test.cjs:10:1
+✖ Real js-debug hits a breakpoint, reports stack/variables and continues (273.769417ms)
+  Error: Debug adapter exited during startup
+      at Interface.<anonymous> (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/resources/ide/services.test.cjs:7:596)
+      at Interface.emit (node:events:508:20)
+      at [_onLine] [as _onLine] (node:internal/readline/interface:465:12)
+      at [_normalWrite] [as _normalWrite] (node:internal/readline/interface:647:22)
+      at Socket.ondata (node:internal/readline/interface:263:23)
+      at Socket.emit (node:events:508:20)
+      at addChunk (node:internal/streams/readable:564:12)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:515:3)
+      at Readable.push (node:internal/streams/readable:395:5)
+      at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+
+test at src-tauri/resources/ide/services.test.cjs:11:1
+✖ TypeScript source maps bind a source breakpoint while launching emitted JavaScript (173.033917ms)
+  Error: Debug adapter exited during startup
+      at Interface.<anonymous> (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/resources/ide/services.test.cjs:7:596)
+      at Interface.emit (node:events:508:20)
+      at [_onLine] [as _onLine] (node:internal/readline/interface:465:12)
+      at [_normalWrite] [as _normalWrite] (node:internal/readline/interface:647:22)
+      at Socket.ondata (node:internal/readline/interface:263:23)
+      at Socket.emit (node:events:508:20)
+      at addChunk (node:internal/streams/readable:564:12)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:515:3)
+      at Readable.push (node:internal/streams/readable:395:5)
+      at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @codeswitchos/desktop@0.1.0 test:ide-services: `node --test src-tauri/resources/ide/*.test.cjs`
+Exit status 1
+[ELIFECYCLE] Command failed with exit code 1.
