@@ -55,6 +55,12 @@ export interface TerminalEvidence {
   detail: string | null; executionAvailable: false;
 }
 export interface TerminalHistoryInput { projectId: string; processRunId: string }
+/** Read only: absence is an unobserved request, never permission to dispatch. */
+export interface TerminalRequestInspectInput { projectId: string; requestId: string }
+/** A Stop acknowledgment is not a process/descendant settlement receipt. */
+export interface TerminalRequestStopResult extends TerminalRequestInspectInput {
+  found: boolean; stopRequested: boolean; executionAvailable: false;
+}
 export interface TerminalEvidencePageInput {
   projectId: string; afterRevision?: number | null;
   throughRevision?: number | null; limit: number; // 1..16

@@ -91,6 +91,13 @@ describe('read-only process history',()=>{
   const record=history();record.phase='leaderExited';record.observationPending=false;
   expect(()=>validateProcessHistory(record,{projectId:'one'})).toThrow(/native observations/);
  });
+ it('retains monotonic duration when the wall clock moved backwards before exit',()=>{
+  const record=taskHistory(input,'npm',['test'],'leaderExited');
+  const data=record.observations[0].data;if(data.kind!=='leaderExited')throw Error('fixture needs exit');
+  data.startedAtMs=2000;data.endedAtMs=1000;data.durationMs=500;
+  expect(validateProcessHistory(record,{projectId:'one'})).toBe(record);
+  data.durationMs=-1;expect(()=>validateProcessHistory(record,{projectId:'one'})).toThrow(/timing/);
+ });
  it('accepts legacy lifecycle generation zero but requires unknown state for incomplete records from an older core',()=>{
   const record=history();expect(validateProcessHistory(record,{projectId:'one',processRunId:'run-one'})).toBe(record);
   record.liveCoreMatches=false;expect(()=>validateProcessHistory(record,{projectId:'one'})).toThrow(/recovery state/);

@@ -130,3 +130,18 @@ it('offers explicit original terminal recovery and blocks replacement launch aft
  await screen.findByRole('button',{name:'Stop terminal'});expect(vi.mocked(api.startTerminal).mock.calls[1][0]).toEqual(original);
  expect(workspace.terminalRecoveryRequired).toBe(false);
 });
+
+it('keeps read-only original inspection available while the start reply is pending',async()=>{
+ const {api}=await fixture();vi.mocked(api.startTerminal).mockReturnValueOnce(new Promise(()=>{}));
+ api.inspectTerminalRequest=vi.fn().mockImplementation(async request=>({...request,history:null,terminal:null,executionAvailable:false}));
+ api.stopTerminalRequest=vi.fn().mockImplementation(async request=>({...request,found:true,stopRequested:true,executionAvailable:false}));
+ fireEvent.click(screen.getByRole('button',{name:'Show terminal'}));fireEvent.click(screen.getByRole('button',{name:'Start terminal'}));
+ const inspect=await screen.findByRole('button',{name:'Inspect original terminal request'});
+ expect(inspect).toBeEnabled();expect(screen.getByRole('button',{name:'Recover original terminal request'})).toBeDisabled();
+ fireEvent.click(inspect);await screen.findByText('No result observed yet. The original request remains unresolved.');
+ expect(api.startTerminal).toHaveBeenCalledOnce();expect(api.inspectTerminalRequest).toHaveBeenCalledOnce();
+ expect(inspect).toBeEnabled();expect(screen.getByRole('button',{name:'Recover original terminal request'})).toBeDisabled();
+ fireEvent.click(screen.getByRole('button',{name:'Stop original terminal request'}));
+ await screen.findByText('Stop requested. Inspect the original request for its outcome.');
+ expect(api.startTerminal).toHaveBeenCalledOnce();expect(api.stopTerminalRequest).toHaveBeenCalledOnce();
+});

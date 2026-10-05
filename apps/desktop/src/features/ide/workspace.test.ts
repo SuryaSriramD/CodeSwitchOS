@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import type { IdeApi, IdeDirectory, IdeFile, IdeGitHistory, IdeTerminal } from "./api";
+import type { IdeApi, IdeDirectory, IdeFile, IdeGitHistory, IdeTerminal, TerminalRequestInspection } from "./api";
+import type { TerminalStartInput } from "@codeswitchos/shared";
 import { IdeWorkspace } from "./workspace";
-import { terminalEvidence } from "./process-evidence.fixtures";
+import { taskHistory, terminalEvidence } from "./process-evidence.fixtures";
 
 function deferred<T>() { let resolve!: (value: T) => void, reject!: (error: unknown) => void; const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; }); return { resolve, reject, promise }; }
 function file(projectId = "one", content = "original", version = "v1"): IdeFile { return { projectId, path: "src/app.ts", content, version }; }
@@ -470,6 +471,96 @@ it('retains observed shell metadata for the original session without changing ou
 
 
 describe('terminal original-request recovery',()=>{
+ function inspection(input:TerminalStartInput):TerminalRequestInspection {
+  const binding=input.workingCopy??{projectId:input.expectedProjectId,workingCopyId:'original',rootGeneration:'root-one'};
+  const live={...terminal(input.expectedProjectId,input.requestId),binding};
+  const history=taskHistory({...input,binding,sessionId:'unused',taskId:'unused',version:'unused'},'/bin/zsh',[], 'spawnObserved');
+  history.intent.descriptor.kind='ptyShell';history.intent.descriptor.definition=null;history.intent.descriptor.nativeServiceSessionId=null;
+  history.intent.processRunId=live.sessionId;history.receipt.processRunId=live.sessionId;
+  history.observations[0].source='nativeLauncher';live.evidence!.receipt=history.receipt;
+  return {projectId:input.expectedProjectId,requestId:input.requestId,history,terminal:live,executionAvailable:false};
+ }
+ it('finds the original live terminal while start is unresolved and preserves Stop after a late rejection',async()=>{
+  const {api,workspace}=fixture(),start=deferred<IdeTerminal>();
+  vi.mocked(api.startTerminal).mockReturnValueOnce(start.promise);
+  const pending=workspace.startTerminal();const input=vi.mocked(api.startTerminal).mock.calls[0][0];
+  api.inspectTerminalRequest=vi.fn().mockResolvedValue(inspection(input));
+  expect(workspace.terminalStarting).toBe(true);await workspace.inspectTerminalRequest();
+  expect(api.inspectTerminalRequest).toHaveBeenCalledExactlyOnceWith({projectId:'one',requestId:input.requestId});
+  expect(api.startTerminal).toHaveBeenCalledOnce();expect(workspace.terminalOwnsProject).toBe(true);
+  expect(workspace.terminalStarting).toBe(false);expect(workspace.terminalRecoveryRequired).toBe(false);
+  start.reject(Error('Late lost reply'));await pending;
+  expect(workspace.terminalError).toBeNull();expect(workspace.terminalRecoveryRequired).toBe(false);
+  await workspace.stopTerminal();expect(api.stopTerminal).toHaveBeenCalledExactlyOnceWith({projectId:'one',sessionId:'shell-one'});
+ });
+ it.each(['unobserved','history-only'] as const)('keeps %s inspection unresolved without a replacement launch',async mode=>{
+  const {api,workspace}=fixture();vi.mocked(api.startTerminal).mockRejectedValueOnce(Error('Reply lost'));
+  await workspace.startTerminal();const input=vi.mocked(api.startTerminal).mock.calls[0][0],result=inspection(input);
+  result.terminal=null;if(mode==='unobserved')result.history=null;
+  api.inspectTerminalRequest=vi.fn().mockResolvedValue(result);await workspace.inspectTerminalRequest();
+  expect(workspace.terminal).toBeNull();expect(workspace.terminalRecoveryRequired).toBe(true);
+  await workspace.startTerminal();expect(api.startTerminal).toHaveBeenCalledOnce();
+ });
+ it.each(['request','copy'] as const)('rejects another %s in inspection without adopting its live handle',async mismatch=>{
+  const {api,workspace}=fixture();vi.mocked(api.startTerminal).mockRejectedValueOnce(Error('Reply lost'));
+  await workspace.startTerminal();const input=vi.mocked(api.startTerminal).mock.calls[0][0],result=inspection(input);
+  if(mismatch==='request')result.history!.intent.descriptor.requestId='foreign';
+  else result.terminal!.binding={...result.terminal!.binding!,workingCopyId:'foreign-copy'};
+  api.inspectTerminalRequest=vi.fn().mockResolvedValue(result);await workspace.inspectTerminalRequest();
+  expect(workspace.terminal).toBeNull();expect(workspace.terminalRecoveryRequired).toBe(true);
+  expect(workspace.terminalRequest?.inspectionStatus).toContain(mismatch==='request'?'another request':'matching live terminal');
+ });
+ it('lets a fresh inspection supersede a stuck inspection and ignores its late reply',async()=>{
+  const {api,workspace}=fixture(),first=deferred<TerminalRequestInspection>();
+  vi.mocked(api.startTerminal).mockRejectedValueOnce(Error('Reply lost'));await workspace.startTerminal();
+  const input=vi.mocked(api.startTerminal).mock.calls[0][0],result=inspection(input);
+  api.inspectTerminalRequest=vi.fn().mockReturnValueOnce(first.promise).mockResolvedValueOnce(result);
+  const old=workspace.inspectTerminalRequest();await workspace.inspectTerminalRequest();
+  first.resolve({...result,terminal:null,history:null});await old;
+  expect(workspace.terminal?.sessionId).toBe('shell-one');expect(workspace.terminalRequest?.inspectionStatus).toBe('Original terminal found.');
+  expect(workspace.terminalRecoveryRequired).toBe(false);expect(api.startTerminal).toHaveBeenCalledOnce();
+ });
+ it('does not resurrect an inspection after A → B → A without a fresh native read',async()=>{
+  const {api,workspace}=fixture(),read=deferred<TerminalRequestInspection>();
+  vi.mocked(api.startTerminal).mockRejectedValueOnce(Error('Reply lost'));await workspace.startTerminal();
+  const input=vi.mocked(api.startTerminal).mock.calls[0][0];api.inspectTerminalRequest=vi.fn().mockReturnValueOnce(read.promise);
+  const pending=workspace.inspectTerminalRequest();workspace.bind('two',5);workspace.bind('one',6);
+  read.resolve(inspection(input));await pending;
+  expect(workspace.terminal).toBeNull();expect(workspace.terminalRecoveryRequired).toBe(true);expect(workspace.terminalRequest?.inspecting).toBe(false);
+ });
+ it.each(['launchNotStarted','spawnFailed'] as const)('requires acknowledgment of retained %s before a fresh user start',async phase=>{
+  const {api,workspace}=fixture(),lost=deferred<IdeTerminal>();vi.mocked(api.startTerminal).mockReturnValueOnce(lost.promise);
+  const first=workspace.startTerminal(),input=vi.mocked(api.startTerminal).mock.calls[0][0],result=inspection(input);
+  result.terminal=null;result.history!.phase=phase;result.history!.observationPending=false;
+  result.history!.observations[0].data={kind:phase,detail:'Observed native start failure'};
+  api.inspectTerminalRequest=vi.fn().mockResolvedValue(result);await workspace.inspectTerminalRequest();
+  expect(workspace.terminalRequest?.failedStart?.processRunId).toBe('shell-one');
+  await workspace.startTerminal();expect(api.startTerminal).toHaveBeenCalledOnce();
+  workspace.acknowledgeTerminalStartFailure();expect(workspace.terminalRecoveryRequired).toBe(false);
+  expect(api.startTerminal).toHaveBeenCalledOnce();await workspace.startTerminal();
+  expect(api.startTerminal).toHaveBeenCalledTimes(2);expect(vi.mocked(api.startTerminal).mock.calls[1][0].requestId).not.toBe(input.requestId);
+  lost.reject(Error('Old failed-start reply'));await first;expect(workspace.terminalOwnsProject).toBe(true);expect(workspace.terminalError).toBeNull();
+ });
+ it('does not dismiss an unobserved request or turn Stop acknowledgment into settlement',async()=>{
+  const {api,workspace}=fixture(),lost=deferred<IdeTerminal>();vi.mocked(api.startTerminal).mockReturnValueOnce(lost.promise);
+  const pending=workspace.startTerminal(),input=vi.mocked(api.startTerminal).mock.calls[0][0];
+  api.stopTerminalRequest=vi.fn().mockResolvedValue({projectId:'one',requestId:input.requestId,found:true,stopRequested:true,executionAvailable:false});
+  await workspace.stopOriginalTerminalRequest();workspace.acknowledgeTerminalStartFailure();
+  expect(api.stopTerminalRequest).toHaveBeenCalledExactlyOnceWith({projectId:'one',requestId:input.requestId});
+  expect(workspace.terminalRecoveryRequired).toBe(true);expect(workspace.terminalStarting).toBe(true);expect(workspace.terminal).toBeNull();
+  expect(workspace.terminalRequest?.stopStatus).toContain('Inspect the original request');
+  await workspace.startTerminal();expect(api.startTerminal).toHaveBeenCalledOnce();
+  lost.reject(Error('Reply unavailable'));await pending;
+ });
+ it('rejects Stop acknowledgments for another request and allows a fresh exact retry after a lost reply',async()=>{
+  const {api,workspace}=fixture();vi.mocked(api.startTerminal).mockRejectedValueOnce(Error('Reply lost'));await workspace.startTerminal();
+  const input=vi.mocked(api.startTerminal).mock.calls[0][0];
+  api.stopTerminalRequest=vi.fn().mockResolvedValueOnce({projectId:'one',requestId:'foreign',found:true,stopRequested:true,executionAvailable:false})
+   .mockResolvedValueOnce({projectId:'one',requestId:input.requestId,found:false,stopRequested:false,executionAvailable:false});
+  await workspace.stopOriginalTerminalRequest();expect(workspace.terminalRequest?.stopStatus).toContain('does not match');
+  await workspace.stopOriginalTerminalRequest();expect(workspace.terminalRequest?.stopStatus).toContain('remains unresolved');
+  expect(vi.mocked(api.stopTerminalRequest).mock.calls[1]).toEqual(vi.mocked(api.stopTerminalRequest).mock.calls[0]);expect(api.startTerminal).toHaveBeenCalledOnce();
+ });
  it('rejects a response whose terminal session and retained process run differ',async()=>{
   const {api,workspace}=fixture();
   vi.mocked(api.startTerminal).mockImplementationOnce(async request=>({...terminal('one',request.requestId),sessionId:'foreign-session'}));
@@ -514,5 +605,24 @@ describe('terminal original-request recovery',()=>{
   expect(workspace.terminal?.evidence?.receipt.revision).toBe(1);
   workspace.updateTerminal({...pending,evidence:{...pending.evidence,persistence:'retained',pendingObservations:0}});
   expect(workspace.terminalRecoveryRequired).toBe(false);
+ });
+ it('accepts a retained final exit only through explicit original metadata recovery',async()=>{
+  const {api,workspace}=fixture();await workspace.startTerminal();const original=workspace.terminal!;
+  const pending={...original,phase:'unknown' as const,observation:{...original.observation,endedAtMs:2000,durationMs:1000,exitCode:7},evidence:{...original.evidence!,persistence:'pending' as const,pendingObservations:1}};
+  workspace.updateTerminal(pending);
+  const recovered={...pending,phase:'exited' as const,evidence:{...pending.evidence,persistence:'retained' as const,pendingObservations:0,receipt:{...pending.evidence.receipt,revision:2}}};
+  workspace.updateTerminal(recovered);expect(workspace.terminal?.phase).toBe('unknown');
+  vi.mocked(api.startTerminal).mockResolvedValueOnce(recovered);await workspace.recoverTerminalStart();
+  expect(vi.mocked(api.startTerminal).mock.calls[1][0]).toEqual(vi.mocked(api.startTerminal).mock.calls[0][0]);
+  expect(workspace.terminal?.phase).toBe('exited');expect(workspace.terminalRecoveryRequired).toBe(false);
+ });
+ it.each(['missing final observation','changed final observation','no new receipt'] as const)('refuses an exit recovery with %s',async mode=>{
+  const {api,workspace}=fixture();await workspace.startTerminal();const original=workspace.terminal!;
+  const observation=mode==='missing final observation'?original.observation:{...original.observation,endedAtMs:2000,durationMs:1000,exitCode:7};
+  const pending={...original,phase:'unknown' as const,observation,evidence:{...original.evidence!,persistence:'pending' as const,pendingObservations:1}};
+  workspace.updateTerminal(pending);
+  const recovered={...pending,phase:'exited' as const,observation:mode==='changed final observation'?{...observation,exitCode:0}:observation,evidence:{...pending.evidence,persistence:'retained' as const,pendingObservations:0,receipt:{...pending.evidence.receipt,revision:mode==='no new receipt'?1:2}}};
+  vi.mocked(api.startTerminal).mockResolvedValueOnce(recovered);await workspace.recoverTerminalStart();
+  expect(workspace.terminal?.phase).toBe('unknown');expect(workspace.terminalRecoveryRequired).toBe(true);
  });
 });

@@ -1,4 +1,4 @@
-import type { TerminalEvidence, TerminalStartInput, TerminalHistoryInput, TerminalEvidencePageInput, NativeProcessHistory, NativeProcessPage, TaskStartInput, TaskStartResult } from "@codeswitchos/shared";
+import type { TerminalEvidence, TerminalStartInput, TerminalHistoryInput, TerminalRequestInspectInput, TerminalRequestStopResult, TerminalEvidencePageInput, NativeProcessHistory, NativeProcessPage, TaskStartInput, TaskStartResult } from "@codeswitchos/shared";
 import { invoke } from "@tauri-apps/api/core";
 import type { ScmWorkingCopy } from "@codeswitchos/shared";
 import type { WorkingCopyBinding } from "@codeswitchos/shared";
@@ -24,6 +24,9 @@ export interface IdeTerminal {
   evidence?: TerminalEvidence;
 }
 export interface IdeTerminalScope { projectId: string; sessionId: string; }
+export interface TerminalRequestInspection extends TerminalRequestInspectInput {
+  history: NativeProcessHistory | null; terminal: IdeTerminal | null; executionAvailable: false;
+}
 export type IdeEntryOperation = { kind: "createFile" | "createDirectory"; path: string } | { kind: "rename"; path: string; destination: string; expectedVersion: string } | { kind: "trash"; path: string; expectedVersion: string };
 export interface IdeEntryChange { projectId: string; commandId: string; path: string; destination: string | null; }
 export interface IdeWatch { watchId: string; binding: WorkingCopyBinding; sequence: number; changes: { sequence: number; path: string }[]; rescan: boolean; error: string | null; }
@@ -41,6 +44,8 @@ export interface IdeApi {
   gitHistory(request: IdeScope & { cursor?: GitHistoryCursor }): Promise<IdeGitHistory>;
   worktrees(request: IdeScope): Promise<{ projectId: string; workingCopies: ScmWorkingCopy[] }>;
   startTerminal(request: TerminalStartInput): Promise<IdeTerminal>;
+  inspectTerminalRequest?(request: TerminalRequestInspectInput): Promise<TerminalRequestInspection>;
+  stopTerminalRequest?(request: TerminalRequestInspectInput): Promise<TerminalRequestStopResult>;
   readTerminal(request: IdeTerminalScope & { afterSequence: number }): Promise<IdeTerminal>;
   writeTerminal(request: IdeTerminalScope & { data: string }): Promise<void>;
   resizeTerminal(request: IdeTerminalScope & { rows: number; cols: number }): Promise<void>;
@@ -73,6 +78,8 @@ export function createIdeApi(native: boolean): IdeApi {
     gitHistory: request => call("ide_git_history", request),
     worktrees: request => call("ide_worktrees", request),
     startTerminal: request => call("ide_terminal_start", request),
+    inspectTerminalRequest: request => call("ide_terminal_request_inspect", request),
+    stopTerminalRequest: request => call("ide_terminal_request_stop", request),
     readTerminal: request => call("ide_terminal_read", request),
     writeTerminal: request => call("ide_terminal_write", request),
     resizeTerminal: request => call("ide_terminal_resize", request),

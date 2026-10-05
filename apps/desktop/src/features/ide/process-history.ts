@@ -43,7 +43,7 @@ export function validateProcessHistory(history: NativeProcessHistory, expected: 
     const data = observation.data;
     if (!['launchIssued', 'spawnObserved', 'launchNotStarted', 'spawnFailed', 'observationUnknown', 'leaderExited'].includes(data.kind)) throw Error('Unknown native process observation.');
     if (data.kind === 'spawnObserved' && !count(data.startedAtMs) || data.kind === 'leaderExited' &&
-      (!count(data.startedAtMs) || !count(data.endedAtMs) || !count(data.durationMs) || data.endedAtMs < data.startedAtMs ||
+      (!count(data.startedAtMs) || !count(data.endedAtMs) || !count(data.durationMs) ||
         data.exitCode !== null && !Number.isSafeInteger(data.exitCode))) throw Error("Process timing or exit evidence is invalid.");
   }
   const lastKind = history.observations.at(-1)?.data.kind;

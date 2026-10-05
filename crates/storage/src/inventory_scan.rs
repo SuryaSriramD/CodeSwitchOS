@@ -144,9 +144,9 @@ impl InventoryScan<'_> {
         }
         let result = self.read_page(limit);
         if result.is_err() {
-            // Temporary debug diagnostic; no request IDs, paths, SQL, JSON or
+            // Test diagnostic; no request IDs, paths, SQL, JSON or
             // user content may be included in this failure classification.
-            #[cfg(debug_assertions)]
+            #[cfg(test)]
             eprintln!(
                 "inventory next_page failed: phase={:?} page={} limit={} error_class={}",
                 self.state.phase,
@@ -216,7 +216,7 @@ impl InventoryScan<'_> {
                 InventoryScanPhase::Complete => return Err(Error::InvalidInput),
             })
         })();
-        #[cfg(debug_assertions)]
+        #[cfg(test)]
         if phase_result.is_err() {
             let now = Instant::now();
             eprintln!(
