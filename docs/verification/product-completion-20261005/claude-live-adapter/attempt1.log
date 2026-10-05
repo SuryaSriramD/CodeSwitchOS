@@ -1,0 +1,22 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s
+Private runner staged: d1641a15e8f26be02b1e3ec717dee6ee08e04367b3de153b0a166711b4cff814
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.88s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-b651dc4b99a475ea)
+
+running 1 test
+test direct_chat::provider::claude::tests::installed_claude_edits_checks_resumes_and_stops ... 
+thread 'direct_chat::provider::claude::tests::installed_claude_edits_checks_resumes_and_stops' (2033597) panicked at apps/desktop/src-tauri/src/direct_chat_claude.rs:2052:13:
+Claude turn 42: Some("Failed to authenticate: OAuth session expired and could not be refreshed")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    direct_chat::provider::claude::tests::installed_claude_edits_checks_resumes_and_stops
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 560 filtered out; finished in 1.66s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

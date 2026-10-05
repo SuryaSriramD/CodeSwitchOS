@@ -1,0 +1,21 @@
+{
+  "sourceCommit": "941d8b4fd6d3e6cc9aa6fcd100e2de0b86754c94",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::provider::claude::tests::installed_claude_edits_checks_resumes_and_stops",
+    "--",
+    "--exact",
+    "--ignored",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-05T17:38:58.788003+00:00",
+  "scope": "Existing authorized live Claude adapter fixture only, using a newly allocated temporary project. Two bounded edit/check turns, exact Bash approval, then cancellation at a sleep permission request. No installed GUI claim and no replay of prior uncertain request.",
+  "log": "attempt1.log"
+}
