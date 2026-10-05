@@ -1012,7 +1012,21 @@ impl IdeWorkspaceBroker {
             .values()
             .find(|s| s.binding == resolved.binding && s.active())
         {
-            return existing.view(0);
+            // Returning another request's terminal would acknowledge this request
+            // without retaining its identity. A later exact retry could then spawn.
+            // Retain a separate no-launch result before rejecting the conflict.
+            let mut evidence = TerminalEvidence::prepare(&backend, &descriptor)?;
+            let detail = format!(
+                "Terminal process {} is already active in this working copy; this request was not launched",
+                existing.id
+            );
+            let retained = evidence.record(NativeProcessData::LaunchNotStarted {
+                detail: detail.clone(),
+            });
+            let message = format!("{detail}. Inspect retained process {}.", evidence.run_id());
+            return Err(retained
+                .err()
+                .map_or(message.clone(), |pending| format!("{message} {pending}")));
         }
         sessions.retain(|_, s| s.active());
         if sessions.len() >= 8 {

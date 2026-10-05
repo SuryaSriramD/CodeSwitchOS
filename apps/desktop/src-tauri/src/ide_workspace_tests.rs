@@ -838,6 +838,118 @@ fn pty_request_retry_after_broker_reopen_never_reexecutes_and_changed_live_input
     ));
 }
 #[test]
+fn pty_conflicting_request_retains_no_launch_and_cannot_start_after_original_exits() {
+    let f = Fixture::new();
+    let broker = IdeWorkspaceBroker::default();
+    let original_id = Uuid::new_v4();
+    let rejected_id = Uuid::new_v4();
+    let request = |request_id| TerminalStart {
+        request_id,
+        scope: f.scope.clone(),
+        rows: 24,
+        cols: 80,
+    };
+    let original_command = || {
+        let mut command = CommandBuilder::new("/bin/sh");
+        command.args([
+            "-c",
+            "printf x >> started-count; IFS= read -r release; exit 3",
+        ]);
+        command
+    };
+    let rejected_command = || {
+        let mut command = CommandBuilder::new("/bin/sh");
+        command.args(["-c", "printf wrong >> unexpected-launch"]);
+        command
+    };
+    let original = broker
+        .start_command(f.backend(), request(original_id), original_command())
+        .unwrap();
+    let terminal = broker
+        .session(&TerminalRequest {
+            project_id: original.project_id,
+            session_id: original.session_id,
+            after_sequence: 0,
+        })
+        .unwrap();
+    assert!(terminal.active());
+    let rejection = broker
+        .start_command(f.backend(), request(rejected_id), rejected_command())
+        .unwrap_err();
+    assert!(rejection.contains("this request was not launched"));
+    assert_eq!(
+        broker
+            .start_command(f.backend(), request(original_id), original_command())
+            .unwrap()
+            .session_id,
+        original.session_id
+    );
+    let page = f
+        .backend
+        .service
+        .native_process_evidence_page(&f.backend.session, original.project_id, None, None, 16)
+        .unwrap();
+    let rejected = page
+        .batches
+        .iter()
+        .find(|batch| batch.receipt.command_id == rejected_id)
+        .unwrap();
+    assert_ne!(rejected.receipt.process_run_id, original.session_id);
+    assert!(!rejected.receipt.execution_available);
+    let rejected_run_id = rejected.receipt.process_run_id;
+    let no_launch = f
+        .backend
+        .service
+        .native_process_history(&f.backend.session, original.project_id, rejected_run_id)
+        .unwrap();
+    assert_eq!(no_launch.phase, "launchNotStarted");
+    assert_eq!(no_launch.observations.len(), 1);
+    assert!(matches!(
+        &no_launch.observations[0].data,
+        NativeProcessData::LaunchNotStarted { detail }
+            if detail.contains(&original.session_id.to_string())
+    ));
+    assert!(broker
+        .start_command(f.backend(), request(rejected_id), rejected_command())
+        .unwrap_err()
+        .contains("will not launch again"));
+    terminal
+        .input
+        .lock()
+        .unwrap()
+        .write_all(b"continue\n")
+        .unwrap();
+    let deadline = Instant::now() + Duration::from_secs(7);
+    while terminal.active() {
+        assert!(Instant::now() < deadline);
+        std::thread::sleep(Duration::from_millis(25));
+    }
+    assert!(broker
+        .start_command(f.backend(), request(rejected_id), rejected_command())
+        .unwrap_err()
+        .contains("will not launch again"));
+    broker.shutdown();
+    drop(broker);
+    let reopened = IdeWorkspaceBroker::default();
+    assert!(reopened
+        .start_command(f.backend(), request(rejected_id), rejected_command())
+        .unwrap_err()
+        .contains("will not launch again"));
+    let unchanged = f
+        .backend
+        .service
+        .native_process_history(&f.backend.session, original.project_id, rejected_run_id)
+        .unwrap();
+    assert_eq!(unchanged.receipt.revision, no_launch.receipt.revision);
+    assert_eq!(unchanged.observations.len(), 1);
+    assert_eq!(
+        std::fs::read_to_string(f.root.join("started-count")).unwrap(),
+        "x"
+    );
+    assert!(!f.root.join("unexpected-launch").exists());
+}
+
+#[test]
 fn pty_failed_spawn_retains_original_intent_and_failed_observation_without_fake_exit() {
     let f = Fixture::new();
     let broker = IdeWorkspaceBroker::default();
