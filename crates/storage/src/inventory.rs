@@ -15,6 +15,15 @@ const BINDINGS_BYTES: usize = 128 * 1024;
 // the same bound in writes, authenticated receipts and both reader paths.
 const RECORD_RESOURCE_LIMIT: usize = 516;
 
+/// Original command bytes authenticated against their retained inventory proof.
+/// This is read evidence, never execution or deletion authority.
+#[derive(Clone, Debug)]
+pub struct AuthenticatedCommandProjection {
+    pub projection: Value,
+    pub result: CommitResult,
+    pub ownership: InventoryOwnership,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct InventoryOwnership {
@@ -298,6 +307,67 @@ impl Store {
         budget.check()?;
         tx.commit()?;
         Ok(Some(attribution.ownership))
+    }
+
+    /// Read a bounded original command projection and its result in the same
+    /// transaction that authenticates their bytes and original attribution.
+    /// Unlike a candidate command index, the returned revision can establish
+    /// ordering within its projection. Referenced events require their own reads.
+    pub fn authenticated_command_projection(
+        &self,
+        key: &str,
+        command_id: &str,
+    ) -> Result<Option<AuthenticatedCommandProjection>> {
+        validate_id(key)?;
+        validate_id(command_id)?;
+        let mut connection = self.lock()?;
+        let tx = connection.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let mut budget = ReadBudget::new();
+        let Some(hash) = record_hash(&tx, InventoryRecordKind::Command, command_id, &mut budget)?
+        else {
+            return Ok(None);
+        };
+        let saved = tx.query_row("SELECT content_hash, ownership_json, origin_command_id FROM data_inventory_records WHERE record_kind='command' AND record_id=?1", [command_id], |row| Ok((bounded_text(row, 0, 64)?, bounded_text(row, 1, 4096)?, bounded_text(row, 2, 256)?))).optional()?.ok_or(Error::IntegrityFailed)?;
+        if hash != saved.0 {
+            return Err(Error::IntegrityFailed);
+        }
+        let attribution = authenticated_attribution(
+            &tx,
+            InventoryRecordKind::Command,
+            command_id,
+            &saved.2,
+            &mut budget,
+        )?;
+        if serde_json::from_str::<InventoryOwnership>(&saved.1)? != attribution.ownership {
+            return Err(Error::IntegrityFailed);
+        }
+        let (stored_key, projection, result) = tx.query_row(
+            "SELECT projection_key, projection_json, result_json FROM commands WHERE command_id=?1",
+            [command_id],
+            |row| {
+                Ok((
+                    bounded_text(row, 0, 256)?,
+                    bounded_text(row, 1, METADATA_BYTES)?,
+                    bounded_text(row, 2, 1024)?,
+                ))
+            },
+        )?;
+        budget.add(stored_key.len() + projection.len() + result.len())?;
+        if stored_key != key {
+            return Err(Error::IdempotencyConflict);
+        }
+        let result: CommitResult = serde_json::from_str(&result)?;
+        if result.revision == 0 || result.revision > i64::MAX as u64 || result.duplicate {
+            return Err(Error::IntegrityFailed);
+        }
+        let value = AuthenticatedCommandProjection {
+            projection: serde_json::from_str(&projection)?,
+            result,
+            ownership: attribution.ownership,
+        };
+        budget.check()?;
+        tx.commit()?;
+        Ok(Some(value))
     }
 
     /// All SQL rows are scanned, so unmapped data from a namespace with unknown

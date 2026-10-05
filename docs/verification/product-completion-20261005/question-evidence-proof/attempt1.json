@@ -1,0 +1,66 @@
+[
+  {
+    "name": "storage",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-storage",
+      "authenticated_command_projection",
+      "--",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T16:53:27.272152+00:00",
+    "log": "storage-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 6.428,
+    "finishedAt": "2026-10-05T16:53:33.700671+00:00",
+    "status": "passed"
+  },
+  {
+    "name": "outbox",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "--lib",
+      "ordered_chat_observations",
+      "--",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T16:53:33.793054+00:00",
+    "log": "outbox-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 41.978,
+    "finishedAt": "2026-10-05T16:54:15.771418+00:00",
+    "status": "passed"
+  },
+  {
+    "name": "clippy",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "clippy",
+      "-p",
+      "codeswitch-storage",
+      "-p",
+      "codeswitch-orchestrator",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "startedAt": "2026-10-05T16:54:15.792976+00:00",
+    "log": "clippy-attempt1.log",
+    "exitCode": 0,
+    "elapsedSeconds": 174.273,
+    "finishedAt": "2026-10-05T16:57:10.067117+00:00",
+    "status": "passed"
+  }
+]

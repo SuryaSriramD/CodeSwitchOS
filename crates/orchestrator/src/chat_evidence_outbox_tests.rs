@@ -187,6 +187,200 @@ fn staged_content_reopens_and_receipts_never_copy_descriptor_plaintext() {
     }
 }
 
+fn ordered_requests(f: &Fixture) -> (AppendChatEvidence, AppendChatEvidence) {
+    let mut first = f.request();
+    first.identity.run_id = Some(Uuid::new_v4());
+    first.identity.native_session_id = Some("native-thread".into());
+    first.observations[0].source_event_id = Some("native-item".into());
+    first.observations[0].data = ChatEvidenceData::ProviderObservation {
+        name: "providerProtocol".into(),
+        summary: "item/completed".into(),
+    };
+    let mut second = first.clone();
+    second.command_id = Uuid::new_v4();
+    second.observations[0].event_id = Uuid::new_v4();
+    second.observations[0].data = ChatEvidenceData::AssistantMessage {
+        text: "Question text".into(),
+        complete: true,
+    };
+    (first, second)
+}
+fn observation_ref(
+    request: &AppendChatEvidence,
+) -> crate::chat_evidence_query::ChatEvidenceEventRequest {
+    crate::chat_evidence_query::ChatEvidenceEventRequest {
+        project_id: request.identity.project_id,
+        conversation_id: request.identity.conversation_id,
+        command_id: request.command_id,
+        event_id: request.observations[0].event_id,
+    }
+}
+fn deliver(f: &Fixture, request: &AppendChatEvidence) {
+    f.service.stage_chat_evidence(&f.session, request).unwrap();
+    f.service
+        .flush_chat_evidence(&f.session, &f.blobs, request.command_id)
+        .unwrap();
+}
+
+#[test]
+fn ordered_chat_observations_authenticate_original_order_across_restart() {
+    let f = Fixture::new();
+    let (first, second) = ordered_requests(&f);
+    deliver(&f, &first);
+    deliver(&f, &second);
+    let f = f.reopen();
+    let pair = f
+        .service
+        .read_ordered_chat_observations(
+            &f.session,
+            &observation_ref(&first),
+            &observation_ref(&second),
+        )
+        .unwrap();
+    assert_eq!(pair.first.event_id, first.observations[0].event_id);
+    assert_eq!(pair.second.event_id, second.observations[0].event_id);
+    assert_eq!(pair.first_stage_revision, 1);
+    assert_eq!(pair.lifecycle_generation, 0);
+    assert!(f
+        .service
+        .read_ordered_chat_observations(
+            &f.session,
+            &observation_ref(&second),
+            &observation_ref(&first)
+        )
+        .is_err());
+    f.deleted();
+    assert!(f
+        .service
+        .read_ordered_chat_observations(
+            &f.session,
+            &observation_ref(&first),
+            &observation_ref(&second)
+        )
+        .is_err());
+}
+
+#[test]
+fn ordered_chat_observations_reject_canonical_adjacency_created_by_delayed_delivery() {
+    let f = Fixture::new();
+    let (raw, normalized) = ordered_requests(&f);
+    // An earlier accepted normalized callback remains pending while a later
+    // rejected raw frame is persisted first. Canonical order is misleading.
+    f.service
+        .stage_chat_evidence(&f.session, &normalized)
+        .unwrap();
+    deliver(&f, &raw);
+    f.service
+        .flush_chat_evidence(&f.session, &f.blobs, normalized.command_id)
+        .unwrap();
+    let page = f
+        .service
+        .read_chat_evidence(
+            &f.session,
+            f.project,
+            raw.identity.conversation_id,
+            None,
+            None,
+            16,
+        )
+        .unwrap();
+    assert_eq!(
+        page.batches[0].events[0].event_id,
+        raw.observations[0].event_id
+    );
+    assert_eq!(
+        page.batches[1].events[0].event_id,
+        normalized.observations[0].event_id
+    );
+    assert!(f
+        .service
+        .read_ordered_chat_observations(
+            &f.session,
+            &observation_ref(&raw),
+            &observation_ref(&normalized)
+        )
+        .is_err());
+}
+
+#[test]
+fn ordered_chat_observations_preserve_original_order_when_delivery_reverses_it() {
+    let f = Fixture::new();
+    let (raw, normalized) = ordered_requests(&f);
+    f.service.stage_chat_evidence(&f.session, &raw).unwrap();
+    f.service
+        .stage_chat_evidence(&f.session, &normalized)
+        .unwrap();
+    f.service
+        .flush_chat_evidence(&f.session, &f.blobs, normalized.command_id)
+        .unwrap();
+    f.service
+        .flush_chat_evidence(&f.session, &f.blobs, raw.command_id)
+        .unwrap();
+    let pair = f
+        .service
+        .read_ordered_chat_observations(
+            &f.session,
+            &observation_ref(&raw),
+            &observation_ref(&normalized),
+        )
+        .unwrap();
+    assert!(pair.first.conversation_sequence > pair.second.conversation_sequence);
+    assert_eq!(pair.first_stage_revision, 1);
+}
+
+#[test]
+fn ordered_chat_observations_reject_pending_interleaved_and_changed_provenance() {
+    for variant in 0..5 {
+        let f = Fixture::new();
+        let (first, mut second) = ordered_requests(&f);
+        deliver(&f, &first);
+        if variant == 0 {
+            deliver(&f, &f.request());
+        }
+        if variant == 1 {
+            second.identity.run_id = Some(Uuid::new_v4());
+        }
+        if variant == 2 {
+            second.observations.push(ChatObservationInput {
+                event_id: Uuid::new_v4(),
+                ..second.observations[0].clone()
+            });
+        }
+        f.service.stage_chat_evidence(&f.session, &second).unwrap();
+        if variant != 3 {
+            f.service
+                .flush_chat_evidence(&f.session, &f.blobs, second.command_id)
+                .unwrap();
+        }
+        let mut reference = observation_ref(&second);
+        if variant == 4 {
+            reference.event_id = Uuid::new_v4();
+        }
+        assert!(
+            f.service
+                .read_ordered_chat_observations(&f.session, &observation_ref(&first), &reference)
+                .is_err(),
+            "accepted unproven pair variant {variant}"
+        );
+        if variant == 3 {
+            assert_eq!(
+                f.service
+                    .chat_evidence_delivery(&f.session, second.command_id)
+                    .unwrap()
+                    .unwrap()
+                    .state,
+                ChatEvidenceDeliveryState::Pending
+            );
+            assert_eq!(
+                f.service
+                    .chat_evidence_revision(&f.session, f.project, first.identity.conversation_id)
+                    .unwrap(),
+                1
+            );
+        }
+    }
+}
+
 #[test]
 fn pre_staging_redaction_is_retained_and_original_secret_changes_do_not_replay() {
     let f = Fixture::new();

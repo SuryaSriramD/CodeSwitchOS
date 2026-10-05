@@ -90,7 +90,94 @@ enum Prepared {
     Closed(ChatEvidenceDelivery),
 }
 
+/// Exact historical observations with authenticated original staging order.
+/// Canonical append order can change during recovery and is not this proof.
+pub struct OrderedChatObservations {
+    pub first: ChatEvidenceEvent,
+    pub second: ChatEvidenceEvent,
+    pub first_stage_revision: u64,
+    pub lifecycle_generation: u64,
+}
+
 impl CoordinatorService {
+    /// Read only: this never flushes pending outbox data, recreates requests or
+    /// claims that no later observation exists. Both original live callbacks
+    /// must already have authenticated canonical delivery and adjacent staging.
+    pub fn read_ordered_chat_observations(
+        &self,
+        session: &CoreSession,
+        first: &crate::chat_evidence_query::ChatEvidenceEventRequest,
+        second: &crate::chat_evidence_query::ChatEvidenceEventRequest,
+    ) -> Result<OrderedChatObservations> {
+        if first.project_id != second.project_id
+            || first.conversation_id != second.conversation_id
+            || first.command_id == second.command_id
+            || [
+                first.project_id,
+                first.conversation_id,
+                first.command_id,
+                first.event_id,
+                second.command_id,
+                second.event_id,
+            ]
+            .iter()
+            .any(Uuid::is_nil)
+        {
+            return Err(invalid(
+                "Choose two distinct observations from the same conversation.",
+            ));
+        }
+        let _gate = self.store.dispatch_guard().map_err(persist)?;
+        working_copy::check_session(self, session)?;
+        let lifecycle =
+            crate::project_lifecycle::active_project_fence(&self.store, first.project_id)?;
+        let read = |reference: &crate::chat_evidence_query::ChatEvidenceEventRequest| -> Result<(u64, ChatEvidenceEvent)> {
+            let original = self.store.authenticated_command_projection(INDEX, &stage_key(reference.command_id)).map_err(persist)?
+                .ok_or_else(|| invalid("Original live observation staging is unavailable."))?;
+            if original.ownership != application_attribution().ownership
+                || original.result.first_sequence.is_some() || original.result.last_sequence.is_some()
+            {
+                return Err(invalid("Original observation staging ownership changed."));
+            }
+            let stage: Stage = serde_json::from_value(original.projection).map_err(persist)?;
+            validate_stage(&stage)?;
+            if stage.command_id != reference.command_id
+                || stage.identity.project_id != reference.project_id
+                || stage.identity.conversation_id != reference.conversation_id
+                || stage.event_ids != [reference.event_id]
+                || stage.identity.run_id.is_none_or(|id| id.is_nil())
+                || stage.identity.native_session_id.as_ref().is_none_or(|id| id.trim().is_empty() || id.len() > 1024)
+            {
+                return Err(invalid("Original observation staging identity changed."));
+            }
+            let (_, record) = read_record(self, &stage)?.ok_or_else(|| invalid("Original observation delivery is unavailable."))?;
+            if record.delivery.state != ChatEvidenceDeliveryState::Delivered {
+                return Err(invalid("The original observation has no confirmed canonical delivery."));
+            }
+            verify_delivered(self, &stage, &record)?;
+            let (_, event) = crate::chat_evidence_query::exact_event(self, reference.project_id, reference.conversation_id, reference.command_id, reference.event_id)?;
+            if digest(&event.identity)? != digest(&stage.identity)? {
+                return Err(invalid("Original observation provenance changed."));
+            }
+            Ok((original.result.revision, event))
+        };
+        let (first_revision, first_event) = read(first)?;
+        let (second_revision, second_event) = read(second)?;
+        if first_revision.checked_add(1) != Some(second_revision)
+            || digest(&first_event.identity)? != digest(&second_event.identity)?
+        {
+            return Err(invalid(
+                "The observations were not adjacent callbacks from the same native run.",
+            ));
+        }
+        Ok(OrderedChatObservations {
+            first: first_event,
+            second: second_event,
+            first_stage_revision: first_revision,
+            lifecycle_generation: lifecycle.generation,
+        })
+    }
+
     /// Trusted adapter input only. Stage before saving/acknowledging a legacy
     /// journal turn or showing a callback as durably retained. Exact original
     /// input and sanitized descriptor hashes both survive descriptor retirement.

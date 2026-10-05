@@ -1104,3 +1104,135 @@ fn exact_event_owner_rejects_unknown_and_forged_source_attribution() {
         );
     }
 }
+
+#[test]
+fn authenticated_command_projection_retains_original_revision_and_scope() {
+    let (_d, s) = fixture();
+    assert!(s
+        .authenticated_command_projection("head", "absent")
+        .unwrap()
+        .is_none());
+    assert!(s.authenticated_command_projection("", "one").is_err());
+    save(&s, "head", "one", P);
+    s.commit_with_inventory(
+        "head",
+        1,
+        "two",
+        &json!({"new":true}),
+        &[],
+        &[],
+        &[],
+        &CommitInventory::project(P, 0),
+    )
+    .unwrap();
+    let original = s
+        .authenticated_command_projection("head", "one")
+        .unwrap()
+        .unwrap();
+    assert_eq!(original.result.revision, 1);
+    assert_eq!(original.projection, json!({"synthetic":true}));
+    assert_eq!(original.ownership, InventoryOwnership::project(P));
+    assert_eq!(
+        s.authenticated_command_projection("head", "two")
+            .unwrap()
+            .unwrap()
+            .result
+            .revision,
+        2
+    );
+    assert!(matches!(
+        s.authenticated_command_projection("other", "one"),
+        Err(Error::IdempotencyConflict)
+    ));
+    // Older generic command receipts remain readable through their existing API,
+    // but cannot acquire ownership/causal proof merely by being well formed.
+    s.commit("legacy", 0, "old", &json!({"old":true}), &[])
+        .unwrap();
+    assert!(s.load_command_evidence("legacy", "old").unwrap().is_some());
+    assert!(s.authenticated_command_projection("legacy", "old").is_err());
+}
+
+#[test]
+fn authenticated_command_projection_rejects_forged_bytes_revision_and_attribution() {
+    for variant in 0..9 {
+        let (_d, s) = fixture();
+        save(&s, "head", "one", P);
+        save(&s, "other", "other", Q);
+        let c = s.lock().unwrap();
+        match variant {
+            0 => {
+                c.execute("DELETE FROM data_inventory_records WHERE record_kind='command' AND record_id='one'", []).unwrap();
+            }
+            1 => {
+                c.execute("UPDATE data_inventory_records SET content_hash=?1 WHERE record_kind='command' AND record_id='one'", ["0".repeat(64)]).unwrap();
+            }
+            2 => {
+                c.execute("UPDATE data_inventory_records SET origin_command_id='other' WHERE record_kind='command' AND record_id='one'", []).unwrap();
+            }
+            3 => {
+                c.execute("UPDATE data_inventory_records SET ownership_json=?1 WHERE record_kind='command' AND record_id='one'", [serde_json::to_string(&InventoryOwnership::project(Q)).unwrap()]).unwrap();
+            }
+            4 => {
+                c.execute(
+                    "UPDATE data_inventory_commits SET inventory_json=?1 WHERE command_id='one'",
+                    [serde_json::to_string(&CommitInventory::project(Q, 1)).unwrap()],
+                )
+                .unwrap();
+            }
+            5 => {
+                c.execute(
+                    "UPDATE commands SET projection_json='{}' WHERE command_id='one'",
+                    [],
+                )
+                .unwrap();
+            }
+            6 => {
+                c.execute("UPDATE commands SET result_json=json_set(result_json,'$.revision',77) WHERE command_id='one'", []).unwrap();
+            }
+            7 => {
+                c.execute(
+                    "UPDATE commands SET projection_key='other' WHERE command_id='one'",
+                    [],
+                )
+                .unwrap();
+            }
+            _ => {
+                c.execute(
+                    "UPDATE commands SET recorded_at='changed' WHERE command_id='one'",
+                    [],
+                )
+                .unwrap();
+            }
+        }
+        drop(c);
+        assert!(
+            s.authenticated_command_projection("head", "one").is_err(),
+            "accepted command corruption {variant}"
+        );
+    }
+}
+
+#[test]
+fn authenticated_command_projection_refuses_oversized_metadata_without_changing_receipts() {
+    let (_d, s) = fixture();
+    let value = json!({"text":"x".repeat(METADATA_BYTES)});
+    s.commit_with_inventory(
+        "head",
+        0,
+        "one",
+        &value,
+        &[],
+        &[],
+        &[],
+        &CommitInventory::project(P, 0),
+    )
+    .unwrap();
+    assert!(s.authenticated_command_projection("head", "one").is_err());
+    assert_eq!(
+        s.load_command_evidence("head", "one")
+            .unwrap()
+            .unwrap()
+            .projection,
+        value
+    );
+}

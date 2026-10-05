@@ -1,0 +1,10 @@
+{
+  "head": "8ba72de53a2477ce669c0e68abeac9caf425de8c",
+  "files": {
+    "crates/storage/src/inventory.rs": "8daedb0dfbc362598720db8430e5b1979ef10fb83f3fd408680deba2d5a5080b",
+    "crates/storage/src/inventory_tests.rs": "460a4068ae4bd1ec4d480ad0f3dcec2cff4adb27a505dd4f60ec9da600327e95",
+    "crates/storage/src/lib.rs": "d258b2027b9272233f99c54505e502c587d565bdbb3f4ebdc5d6f151ce3d1c87",
+    "crates/orchestrator/src/chat_evidence_outbox.rs": "33111fc6998fda5309e386d15ef73acb121d42d31b45d83aefbe9856adb8ff79",
+    "crates/orchestrator/src/chat_evidence_outbox_tests.rs": "dc81a593baeecd146602ed98f5a5f685092011d6d77741cbc4434ca325f9b369"
+  }
+}

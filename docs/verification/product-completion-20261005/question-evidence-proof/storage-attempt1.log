@@ -1,0 +1,11 @@
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.17s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-2bd0270e2b29c989)
+
+running 3 tests
+test inventory::tests::authenticated_command_projection_refuses_oversized_metadata_without_changing_receipts ... ok
+test inventory::tests::authenticated_command_projection_rejects_forged_bytes_revision_and_attribution ... ok
+test inventory::tests::authenticated_command_projection_retains_original_revision_and_scope ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 247 filtered out; finished in 0.33s
+
