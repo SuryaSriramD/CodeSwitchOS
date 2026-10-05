@@ -294,15 +294,35 @@ impl ChatService {
         Ok(())
     }
     pub(super) fn recover_pending_chat_evidence(&self) -> Result<()> {
-        let progress = self
-            .backend
-            .service
-            .recover_chat_evidence_step(&self.backend.session, &self.backend.blobs, 16)
-            .map_err(|error| error.to_string())?;
-        if progress.has_more {
-            return Err("Saved chat evidence is still being reconciled. Retry to continue local recovery; no provider request was sent.".into());
+        let mut through = None;
+        loop {
+            if self.lifecycle.closing.load(Ordering::Acquire) {
+                return Err("CodeSwitchOS is closing. No provider request was sent.".into());
+            }
+            // has_more describes staged receipt pages, including delivered
+            // history. Drain the captured prefix without holding Inner or a
+            // Store gate across pages, and never chase other turns' new events.
+            let progress = self
+                .backend
+                .service
+                .recover_chat_evidence_step_through(
+                    &self.backend.session,
+                    &self.backend.blobs,
+                    16,
+                    through,
+                )
+                .map_err(|error| error.to_string())?;
+            if through.is_some_and(|expected| expected != progress.through_stage_revision) {
+                return Err("Original evidence recovery watermark changed.".into());
+            }
+            through = Some(progress.through_stage_revision);
+            if !progress.has_more {
+                if self.lifecycle.closing.load(Ordering::Acquire) {
+                    return Err("CodeSwitchOS is closing. No provider request was sent.".into());
+                }
+                return Ok(());
+            }
         }
-        Ok(())
     }
     pub(super) fn retain_effect(
         &self,

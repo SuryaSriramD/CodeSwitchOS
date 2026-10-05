@@ -637,3 +637,95 @@ fn failed_status_journal_keeps_previous_visible_state_and_retains_candidate_evid
     assert_eq!(f.persisted_turn().phase, Phase::Running);
     assert_eq!(f.page().batches.len(), 1);
 }
+
+fn preflight_evidence_request(f: &Fixture) -> AppendChatEvidence {
+    AppendChatEvidence {
+        command_id: Uuid::new_v4(),
+        expected_revision: 0,
+        identity: identity(&f.conversation, &f.conversation.turns[0], None).unwrap(),
+        observations: vec![observation(
+            Uuid::new_v4(),
+            ChatEvidenceData::ProviderObservation {
+                name: "preflight-fixture".into(),
+                summary: "Previously observed local evidence".into(),
+            },
+            None,
+        )],
+    }
+}
+
+#[test]
+fn preflight_recovers_more_than_one_delivered_page_and_pending_later_evidence() {
+    let f = Fixture::new();
+    for _ in 0..17 {
+        f.service
+            .retain_chat_evidence(&preflight_evidence_request(&f))
+            .unwrap();
+    }
+    let pending = preflight_evidence_request(&f);
+    f.service
+        .backend
+        .service
+        .stage_chat_evidence(&f.service.backend.session, &pending)
+        .unwrap();
+    assert_eq!(
+        f.service
+            .backend
+            .service
+            .chat_evidence_delivery(&f.service.backend.session, pending.command_id)
+            .unwrap()
+            .unwrap()
+            .state,
+        ChatEvidenceDeliveryState::Pending
+    );
+    f.service.recover_pending_chat_evidence().unwrap();
+    assert_eq!(
+        f.service
+            .backend
+            .service
+            .chat_evidence_delivery(&f.service.backend.session, pending.command_id)
+            .unwrap()
+            .unwrap()
+            .state,
+        ChatEvidenceDeliveryState::Delivered
+    );
+    let complete = f
+        .service
+        .backend
+        .service
+        .recover_chat_evidence_step(&f.service.backend.session, &f.service.backend.blobs, 16)
+        .unwrap();
+    assert_eq!(complete.after_stage_revision, 18);
+    assert!(complete.deliveries.is_empty());
+    assert!(!complete.has_more);
+    assert!(!complete.execution_available);
+    assert!(f.service.inner.lock().unwrap().active.is_empty());
+}
+
+#[test]
+fn shutdown_refuses_preflight_without_flushing_or_starting_provider_work() {
+    let f = Fixture::new();
+    let pending = preflight_evidence_request(&f);
+    f.service
+        .backend
+        .service
+        .stage_chat_evidence(&f.service.backend.session, &pending)
+        .unwrap();
+    f.service.lifecycle.closing.store(true, Ordering::Release);
+    assert!(f
+        .service
+        .recover_pending_chat_evidence()
+        .unwrap_err()
+        .contains("closing"));
+    assert_eq!(
+        f.service
+            .backend
+            .service
+            .chat_evidence_delivery(&f.service.backend.session, pending.command_id)
+            .unwrap()
+            .unwrap()
+            .state,
+        ChatEvidenceDeliveryState::Pending
+    );
+    assert!(f.service.inner.lock().unwrap().active.is_empty());
+}

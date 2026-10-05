@@ -594,3 +594,226 @@ fn active_duplicate_acknowledgment_requires_current_exact_project_attribution() 
             .is_none());
     }
 }
+
+#[test]
+fn frozen_recovery_drains_delivered_pages_and_later_pending_evidence_without_chasing_arrivals() {
+    let f = Fixture::new();
+    let mut commands = Vec::new();
+    for index in 0..18 {
+        let request = f.request();
+        f.service.stage_chat_evidence(&f.session, &request).unwrap();
+        if index < 17 {
+            f.service
+                .flush_chat_evidence(&f.session, &f.blobs, request.command_id)
+                .unwrap();
+        }
+        commands.push(request.command_id);
+    }
+    let first = f
+        .service
+        .recover_chat_evidence_step_through(&f.session, &f.blobs, 16, None)
+        .unwrap();
+    assert_eq!(first.through_stage_revision, 18);
+    assert_eq!(first.after_stage_revision, 16);
+    assert_eq!(first.deliveries.len(), 16);
+    assert!(first.has_more);
+    assert!(first
+        .deliveries
+        .iter()
+        .all(|delivery| delivery.state == ChatEvidenceDeliveryState::Delivered));
+    assert_eq!(
+        f.service
+            .chat_evidence_delivery(&f.session, commands[17])
+            .unwrap()
+            .unwrap()
+            .state,
+        ChatEvidenceDeliveryState::Pending
+    );
+
+    let later = f.request();
+    f.service.stage_chat_evidence(&f.session, &later).unwrap();
+    let last = f
+        .service
+        .recover_chat_evidence_step_through(
+            &f.session,
+            &f.blobs,
+            16,
+            Some(first.through_stage_revision),
+        )
+        .unwrap();
+    assert_eq!(last.after_stage_revision, 18);
+    assert_eq!(last.through_stage_revision, 18);
+    assert_eq!(last.deliveries.len(), 2);
+    assert!(!last.has_more);
+    assert!(!last.execution_available);
+    assert_eq!(
+        f.service
+            .chat_evidence_delivery(&f.session, commands[17])
+            .unwrap()
+            .unwrap()
+            .state,
+        ChatEvidenceDeliveryState::Delivered
+    );
+    assert_eq!(
+        f.service
+            .chat_evidence_delivery(&f.session, later.command_id)
+            .unwrap()
+            .unwrap()
+            .state,
+        ChatEvidenceDeliveryState::Pending
+    );
+
+    let next = f
+        .service
+        .recover_chat_evidence_step(&f.session, &f.blobs, 16)
+        .unwrap();
+    assert_eq!(next.after_stage_revision, 19);
+    assert_eq!(next.deliveries.len(), 1);
+    let original = f
+        .service
+        .recover_chat_evidence_step_through(&f.session, &f.blobs, 16, Some(18))
+        .unwrap();
+    assert_eq!(original.after_stage_revision, 18);
+    assert_eq!(original.through_stage_revision, 18);
+    assert!(original.deliveries.is_empty());
+    assert!(!original.has_more);
+    let _gate = f.service.store.dispatch_guard().unwrap();
+    assert_eq!(read_recovery_cursor(&f.service).unwrap().1, 19);
+}
+
+#[test]
+fn overlapping_recovery_pages_accept_advanced_cursor_without_rewind_or_skipping_pending_entries() {
+    let f = Fixture::new();
+    let mut commands = Vec::new();
+    for _ in 0..24 {
+        let request = f.request();
+        commands.push(request.command_id);
+        f.service.stage_chat_evidence(&f.session, &request).unwrap();
+    }
+    // Both actual reconciliation pages observe the same original cursor. Their
+    // final commits run on different threads, deliberately completing the larger
+    // page first so the older smaller page must accept authenticated progress.
+    let shorter = prepare_recovery_page(&f.service, &f.session, &f.blobs, 8, None).unwrap();
+    let longer = prepare_recovery_page(&f.service, &f.session, &f.blobs, 16, None).unwrap();
+    assert_eq!(shorter.after, 0);
+    assert_eq!(longer.after, 0);
+    let (sender, receiver) = std::sync::mpsc::sync_channel(1);
+    let (large, small) = std::thread::scope(|scope| {
+        let fixture = &f;
+        let large = scope.spawn(move || {
+            let result = finish_recovery_page(&fixture.service, &fixture.session, longer);
+            sender.send(()).unwrap();
+            result
+        });
+        let fixture = &f;
+        let small = scope.spawn(move || {
+            receiver.recv().unwrap();
+            finish_recovery_page(&fixture.service, &fixture.session, shorter)
+        });
+        (
+            large.join().unwrap().unwrap(),
+            small.join().unwrap().unwrap(),
+        )
+    });
+    for page in [large, small] {
+        assert_eq!(page.after_stage_revision, 16);
+        assert_eq!(page.through_stage_revision, 24);
+        assert!(page.has_more);
+    }
+    assert_eq!(
+        f.service
+            .chat_evidence_delivery(&f.session, commands[16])
+            .unwrap()
+            .unwrap()
+            .state,
+        ChatEvidenceDeliveryState::Pending
+    );
+    let last = f
+        .service
+        .recover_chat_evidence_step_through(&f.session, &f.blobs, 16, Some(24))
+        .unwrap();
+    assert_eq!(last.after_stage_revision, 24);
+    assert_eq!(last.deliveries.len(), 8);
+    assert!(!last.has_more);
+    for command in commands {
+        assert_eq!(
+            f.service
+                .chat_evidence_delivery(&f.session, command)
+                .unwrap()
+                .unwrap()
+                .state,
+            ChatEvidenceDeliveryState::Delivered
+        );
+    }
+}
+
+#[test]
+fn recovery_does_not_advance_past_unreconciled_later_page() {
+    let f = Fixture::new();
+    let mut requests = Vec::new();
+    for _ in 0..18 {
+        let request = f.request();
+        f.service.stage_chat_evidence(&f.session, &request).unwrap();
+        requests.push(request);
+    }
+    let first = f
+        .service
+        .recover_chat_evidence_step(&f.session, &f.blobs, 16)
+        .unwrap();
+    assert_eq!(first.after_stage_revision, 16);
+    let key = record_key(requests[16].command_id);
+    let record = f.service.store.load_projection(&key).unwrap().unwrap();
+    // A valid encrypted rewrite without authenticated original attribution must
+    // block reconciliation, rather than letting the cursor skip this descriptor.
+    f.service
+        .store
+        .commit(
+            &key,
+            record.revision,
+            "unclassified-later-page",
+            &record.value,
+            &[],
+        )
+        .unwrap();
+    assert!(f
+        .service
+        .recover_chat_evidence_step_through(&f.session, &f.blobs, 16, Some(18))
+        .is_err());
+    {
+        let _gate = f.service.store.dispatch_guard().unwrap();
+        assert_eq!(read_recovery_cursor(&f.service).unwrap().1, 16);
+    }
+    assert_eq!(
+        f.service
+            .chat_evidence_delivery(&f.session, requests[17].command_id)
+            .unwrap()
+            .unwrap()
+            .state,
+        ChatEvidenceDeliveryState::Pending
+    );
+}
+
+#[test]
+fn recovery_rejects_cursor_without_original_application_attribution() {
+    let f = Fixture::new();
+    let request = f.request();
+    f.service.stage_chat_evidence(&f.session, &request).unwrap();
+    f.service
+        .recover_chat_evidence_step(&f.session, &f.blobs, 16)
+        .unwrap();
+    let cursor = f.service.store.load_projection(RECOVERY).unwrap().unwrap();
+    f.service
+        .store
+        .commit(
+            RECOVERY,
+            cursor.revision,
+            "unclassified-cursor",
+            &cursor.value,
+            &[],
+        )
+        .unwrap();
+    assert!(f
+        .service
+        .recover_chat_evidence_step(&f.session, &f.blobs, 16)
+        .is_err());
+}

@@ -244,80 +244,185 @@ impl CoordinatorService {
     }
 
     /// Continue a durable global metadata cursor, visiting at most 16 original
-    /// stage receipts. Completed entries need not be rescanned on every restart.
-    /// Each delivery is reconciled before the cursor passes it.
+    /// stage receipts. Startup intentionally performs only one bounded page.
     pub fn recover_chat_evidence_step(
         &self,
         session: &CoreSession,
         blobs: &BlobStore,
         limit: usize,
     ) -> Result<ChatEvidenceRecoveryProgress> {
-        if !(1..=16).contains(&limit) {
-            return Err(invalid("Choose between one and 16 evidence deliveries."));
-        }
-        working_copy::check_session(self, session)?;
-        let saved = self.store.load_projection(RECOVERY).map_err(persist)?;
-        let revision = saved.as_ref().map_or(0, |head| head.revision);
-        let after = match saved {
-            None => 0,
-            Some(head) => {
-                let cursor: RecoveryCursor = serde_json::from_value(head.value).map_err(persist)?;
-                if cursor.format != 1 {
-                    return Err(invalid("Evidence recovery cursor is unsupported."));
-                }
+        self.recover_chat_evidence_step_through(session, blobs, limit, None)
+    }
+
+    /// Reconcile one bounded page of a fixed prefix. None captures the current
+    /// stage watermark; subsequent pages retain that returned watermark so a
+    /// foreground preflight does not chase evidence arriving from other turns.
+    pub fn recover_chat_evidence_step_through(
+        &self,
+        session: &CoreSession,
+        blobs: &BlobStore,
+        limit: usize,
+        through_stage_revision: Option<u64>,
+    ) -> Result<ChatEvidenceRecoveryProgress> {
+        let page = prepare_recovery_page(self, session, blobs, limit, through_stage_revision)?;
+        finish_recovery_page(self, session, page)
+    }
+}
+
+// Private proof of the contiguous prefix actually reconciled by this page.
+// It cannot be deserialized or supplied by renderer/native command input.
+struct ReconciledRecoveryPage {
+    after: u64,
+    through: u64,
+    next: u64,
+    deliveries: Vec<ChatEvidenceDelivery>,
+}
+
+fn read_recovery_cursor(service: &CoordinatorService) -> Result<(u64, u64)> {
+    let Some((revision, ownership)) = service
+        .store
+        .projection_revision_with_ownership(RECOVERY)
+        .map_err(persist)?
+    else {
+        return Ok((0, 0));
+    };
+    if ownership != application_attribution().ownership {
+        return Err(invalid("Evidence recovery cursor has foreign ownership."));
+    }
+    let saved = service
+        .store
+        .load_projection(RECOVERY)
+        .map_err(persist)?
+        .ok_or_else(|| invalid("Evidence recovery cursor disappeared."))?;
+    let cursor: RecoveryCursor = serde_json::from_value(saved.value.clone()).map_err(persist)?;
+    if saved.revision != revision || cursor.format != 1 || cursor.after_stage_revision == 0 {
+        return Err(invalid("Evidence recovery cursor is inconsistent."));
+    }
+    let original = service
+        .store
+        .load_command_evidence(
+            RECOVERY,
+            &format!(
+                "chat-evidence-recovery:{revision}:{}",
                 cursor.after_stage_revision
-            }
-        };
-        let through = self
+            ),
+        )
+        .map_err(persist)?
+        .ok_or_else(|| invalid("Evidence recovery cursor has no original receipt."))?;
+    if original.result.revision != revision
+        || original.projection != saved.value
+        || !original.events.is_empty()
+    {
+        return Err(invalid(
+            "Evidence recovery cursor differs from its original receipt.",
+        ));
+    }
+    Ok((revision, cursor.after_stage_revision))
+}
+
+fn prepare_recovery_page(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    blobs: &BlobStore,
+    limit: usize,
+    requested_through: Option<u64>,
+) -> Result<ReconciledRecoveryPage> {
+    if !(1..=16).contains(&limit) {
+        return Err(invalid("Choose between one and 16 evidence deliveries."));
+    }
+    let (after, through) = {
+        let _gate = service.store.dispatch_guard().map_err(persist)?;
+        working_copy::check_session(service, session)?;
+        let (_, after) = read_recovery_cursor(service)?;
+        let available = service
             .store
             .projection_revision(INDEX)
             .map_err(persist)?
             .unwrap_or(0);
-        if after > through {
+        if after > available {
             return Err(invalid(
                 "Evidence recovery cursor exceeds its original stage receipts.",
             ));
         }
-        if through == after {
-            return Ok(ChatEvidenceRecoveryProgress {
-                after_stage_revision: after,
-                through_stage_revision: through,
-                has_more: false,
-                deliveries: vec![],
-                execution_available: false,
-            });
+        let through = requested_through.unwrap_or(available);
+        if through > available {
+            return Err(invalid(
+                "Evidence recovery watermark exceeds the staged prefix.",
+            ));
         }
-        let page = self
-            .store
-            .command_ids_page(INDEX, (after > 0).then_some(after), Some(through), limit)
-            .map_err(persist)?;
-        let mut deliveries = Vec::new();
-        let mut next = after;
-        for entry in page.entries {
-            let original = self
-                .store
-                .load_command_evidence(INDEX, &entry.command_id)
-                .map_err(persist)?
-                .ok_or_else(|| invalid("Original stage receipt is unavailable."))?;
-            let stage: Stage = serde_json::from_value(original.projection).map_err(persist)?;
-            validate_stage(&stage)?;
-            if entry.command_id != stage_key(stage.command_id)
-                || original.result.revision != entry.revision
-                || !original.events.is_empty()
-            {
-                return Err(invalid("Evidence stage locator is inconsistent."));
-            }
-            deliveries.push(self.flush_chat_evidence(session, blobs, stage.command_id)?);
-            next = entry.revision;
-        }
-        if next == after {
+        (after, through)
+    };
+    let mut recovered = ReconciledRecoveryPage {
+        after,
+        through,
+        next: after,
+        deliveries: vec![],
+    };
+    // Another recovery may already have reconciled beyond this caller's fixed
+    // prefix. Do not scan later arrivals or move the shared cursor backwards.
+    if after >= through {
+        return Ok(recovered);
+    }
+    let page = service
+        .store
+        .command_ids_page(INDEX, (after > 0).then_some(after), Some(through), limit)
+        .map_err(persist)?;
+    for entry in page.entries {
+        if entry.revision != recovered.next + 1 {
             return Err(invalid(
                 "Evidence recovery is missing an original stage receipt.",
             ));
         }
-        let gate = self.store.dispatch_guard().map_err(persist)?;
-        let core = working_copy::check_session(self, session)?;
-        self.store
+        let original = service
+            .store
+            .load_command_evidence(INDEX, &entry.command_id)
+            .map_err(persist)?
+            .ok_or_else(|| invalid("Original stage receipt is unavailable."))?;
+        let stage: Stage = serde_json::from_value(original.projection).map_err(persist)?;
+        validate_stage(&stage)?;
+        if entry.command_id != stage_key(stage.command_id)
+            || original.result.revision != entry.revision
+            || !original.events.is_empty()
+        {
+            return Err(invalid("Evidence stage locator is inconsistent."));
+        }
+        recovered
+            .deliveries
+            .push(service.flush_chat_evidence(session, blobs, stage.command_id)?);
+        recovered.next = entry.revision;
+    }
+    if recovered.next == after {
+        return Err(invalid(
+            "Evidence recovery is missing an original stage receipt.",
+        ));
+    }
+    Ok(recovered)
+}
+
+fn finish_recovery_page(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    page: ReconciledRecoveryPage,
+) -> Result<ChatEvidenceRecoveryProgress> {
+    let gate = service.store.dispatch_guard().map_err(persist)?;
+    let core = working_copy::check_session(service, session)?;
+    // Read the authenticated current cursor under the final commit gate, not the
+    // revision captured before this page's independent evidence writes.
+    let (revision, current_after) = read_recovery_cursor(service)?;
+    let available = service
+        .store
+        .projection_revision(INDEX)
+        .map_err(persist)?
+        .unwrap_or(0);
+    if current_after < page.after || current_after > available || page.next > available {
+        return Err(invalid(
+            "Evidence recovery cursor changed outside its reconciled prefix.",
+        ));
+    }
+    let next = current_after.max(page.next);
+    if next > current_after {
+        service
+            .store
             .commit_with_inventory_with_dispatch(
                 &gate,
                 RECOVERY,
@@ -336,14 +441,16 @@ impl CoordinatorService {
                 &application_inventory(),
             )
             .map_err(persist)?;
-        Ok(ChatEvidenceRecoveryProgress {
-            after_stage_revision: next,
-            through_stage_revision: through,
-            has_more: page.has_more,
-            deliveries,
-            execution_available: false,
-        })
     }
+    Ok(ChatEvidenceRecoveryProgress {
+        // The reply describes this caller's prefix even when a concurrent
+        // recovery has already advanced the shared cursor farther.
+        after_stage_revision: next.min(page.through),
+        through_stage_revision: page.through,
+        has_more: next < page.through,
+        deliveries: page.deliveries,
+        execution_available: false,
+    })
 }
 
 fn prepare(
