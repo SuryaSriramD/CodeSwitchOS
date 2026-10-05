@@ -527,6 +527,10 @@ describe("explicit account reconnection", () => {
     await screen.findByRole("button", { name: "Sign in with Claude" });
     expect(screen.getByRole("alert")).toHaveTextContent("The last authentication attempt failed.");
     expect(api.claudeLogin.start).not.toHaveBeenCalled(); expect(api.send).not.toHaveBeenCalled();
+    api.claudeLogin.start.mockResolvedValue({ id: "reauth-1", phase: "waiting", message: "Continue in browser", canOpenBrowser: true });
+    await userEvent.click(screen.getByRole("button", { name: "Sign in with Claude" }));
+    expect(api.claudeLogin.start).toHaveBeenCalledExactlyOnceWith({ commandId: expect.any(String), reauthenticate: true });
+    expect(api.send).not.toHaveBeenCalled();
   });
 
   it("keeps sign-in initiation disabled during an active turn while Stop remains available", async () => {

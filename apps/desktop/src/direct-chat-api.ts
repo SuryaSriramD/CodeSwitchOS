@@ -14,8 +14,8 @@ export interface ClaudeLoginStatus {
   canSubmitCode?: boolean;
 }
 export interface ClaudeLoginApi {
-  start(request: { commandId: string }): Promise<ClaudeLoginStatus>;
-  status(): Promise<ClaudeLoginStatus>;
+  start(request: { commandId: string; reauthenticate?: boolean }): Promise<ClaudeLoginStatus>;
+  status(request?: { commandId: string }): Promise<ClaudeLoginStatus>;
   cancel(request: { id: string }): Promise<ClaudeLoginStatus>;
   openBrowser(request: { id: string }): Promise<void>;
   submitCode?(request: { id: string; code: string }): Promise<ClaudeLoginStatus>;
@@ -124,7 +124,7 @@ export function createDirectChatApi(native: boolean): DirectChatApi {
     readAsyncQuestion: request => invoke<DirectQuestionEvidenceGroup>("read_direct_chat_async_question", { request }),
     claudeLogin: {
       start: request => invoke<ClaudeLoginStatus>("start_claude_login", { request }),
-      status: () => invoke<ClaudeLoginStatus>("get_claude_login_status"),
+      status: request => invoke<ClaudeLoginStatus>("get_claude_login_status", request ? { request } : undefined),
       cancel: request => invoke<ClaudeLoginStatus>("cancel_claude_login", { request }),
       openBrowser: request => invoke<void>("open_claude_login_browser", { request }),
       submitCode: request => invoke<ClaudeLoginStatus>("submit_claude_login_code", { request }),

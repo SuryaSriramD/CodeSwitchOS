@@ -276,7 +276,7 @@ export function DirectConversation({ api, project, conversationId, active = true
     </div>
     <div className="dc-composer-wrap"><div className="dc-composer-width">
       {writeBlockReason && <p className="dc-connection-error" role="status">{writeBlockReason}</p>}
-      {showClaudeLogin && api.claudeLogin && <ClaudeSignIn key={`${project?.id}:${conversationId ?? "new"}:${preferredWorkingCopyId ?? "original"}`} api={api.claudeLogin} active={active} disabled={controlsDisabled} onCompleted={refreshConnection} />}
+      {showClaudeLogin && api.claudeLogin && <ClaudeSignIn key={`${project?.id}:${conversationId ?? "new"}:${preferredWorkingCopyId ?? "original"}`} api={api.claudeLogin} active={active} disabled={controlsDisabled} reauthenticate={reauthView === connectionView} onCompleted={refreshConnection} />}
       {showCodexLogin && api.codexLogin && <CodexSignIn key={`${project?.id}:${conversationId ?? "new"}:${preferredWorkingCopyId ?? "original"}`} api={api.codexLogin} active={active} disabled={controlsDisabled} onConnectionChanged={refreshConnection} />}
       {tooLong ? <div className="dc-connection-error" role="alert">This message is too long. Shorten it before sending.</div>
         : (error || value?.error) && <div className="dc-connection-error" role="alert"><p>{error || value?.error}</p>{!hasLoginControls && <button type="button" className="dc-reconnect" disabled={busy} onClick={() => void owner.refresh()}>Refresh</button>}</div>}

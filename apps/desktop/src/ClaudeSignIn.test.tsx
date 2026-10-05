@@ -28,6 +28,22 @@ describe("Claude sign-in", () => {
     expect(await screen.findByRole("button", { name: "Cancel sign-in" })).toBeEnabled();
   });
 
+  it("requires an explicit click before requesting reauthentication", async () => {
+    const api = apiFor();
+    render(<ClaudeSignIn api={api} active reauthenticate onCompleted={vi.fn()} />);
+    const start = await screen.findByRole("button", { name: "Sign in with Claude" });
+    expect(api.start).not.toHaveBeenCalled();
+    await userEvent.click(start);
+    expect(api.start).toHaveBeenCalledExactlyOnceWith({ commandId: expect.any(String), reauthenticate: true });
+  });
+
+  it("starts a real reauthentication attempt from the completed sign-in control", async () => {
+    const api = apiFor(); api.status.mockResolvedValue({ ...waiting, phase: "completed", canOpenBrowser: false });
+    render(<ClaudeSignIn api={api} active onCompleted={vi.fn()} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Sign in again" }));
+    expect(api.start).toHaveBeenCalledExactlyOnceWith({ commandId: expect.any(String), reauthenticate: true });
+  });
+
   it("reopens a retained login without launching another and cancels its exact id", async () => {
     const api = apiFor(); api.status.mockResolvedValue(waiting);
     render(<ClaudeSignIn api={api} active onCompleted={vi.fn()} />);

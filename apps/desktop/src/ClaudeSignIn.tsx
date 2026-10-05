@@ -8,12 +8,13 @@ interface Props {
   api: LoginApi;
   active: boolean;
   disabled?: boolean;
+  reauthenticate?: boolean;
   onCompleted: () => void;
 }
 const pending = (status: ClaudeLoginStatus | null) => status?.phase === "starting" || status?.phase === "waiting";
 
 /** The native broker owns authentication and its lifetime, including while this view is closed. */
-export function ClaudeSignIn({ api, active, disabled = false, onCompleted }: Props) {
+export function ClaudeSignIn({ api, active, disabled = false, reauthenticate = false, onCompleted }: Props) {
   const [status, setStatus] = useState<ClaudeLoginStatus | null>(null);
   const [action, setAction] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +54,7 @@ export function ClaudeSignIn({ api, active, disabled = false, onCompleted }: Pro
       if (alive.current && generation.current === token) setAction(null);
     });
     return () => { alive.current = false; generation.current++; };
-  }, [api, active]);
+  }, [api, active, reauthenticate]);
 
   useEffect(() => { setCode(""); }, [status?.id, status?.phase, active]);
 
@@ -81,7 +82,8 @@ export function ClaudeSignIn({ api, active, disabled = false, onCompleted }: Pro
     if (action || !active || disabled || uncertain || !status || pending(status)) return;
     const token = ++generation.current;
     setAction("starting"); setError(null);
-    try { accept(await api.start({ commandId: crypto.randomUUID() }), token); }
+    try { accept(await api.start({ commandId: crypto.randomUUID(),
+      ...(reauthenticate || status.phase === "completed" ? { reauthenticate: true } : {}) }), token); }
     catch {
       if (!alive.current || generation.current !== token) return;
       setUncertain(true);
