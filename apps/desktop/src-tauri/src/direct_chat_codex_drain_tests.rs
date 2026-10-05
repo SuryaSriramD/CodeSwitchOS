@@ -178,39 +178,41 @@ fn codex_final_drain_retention_failure_cannot_publish_normalized_evidence() {
 
 #[test]
 fn codex_stop_window_never_dispatches_a_queued_helper_request() {
-    let fixture = Fixture::held("hold-tool-on-stop");
-    let stop = AtomicBool::new(false);
-    let mut effects = Vec::new();
-    let mut tool_calls = 0;
-    let outcome = provider::run_codex_with_settings(
-        &fixture.service.tools,
-        &fixture.root,
-        "Stop before queued helper dispatch",
-        None,
-        &ModelSettings::default(),
-        &stop,
-        |effect| {
-            if matches!(effect, provider::Effect::Delivered(true)) {
-                stop.store(true, Ordering::Release);
-            }
-            effects.push(effect);
-            Ok(())
-        },
-        || Ok(vec![]),
-        |_, _| {
-            tool_calls += 1;
-            Ok(serde_json::json!({}))
-        },
-        || Ok(None),
-    )
-    .unwrap();
-    assert!(outcome.stopped && !outcome.settled);
-    assert_eq!(tool_calls, 0);
-    assert!(outcome.error.as_deref().unwrap().contains("after Stop"));
-    assert!(effects.iter().any(|effect| matches!(effect,
-        provider::Effect::ProtocolObservation { value, .. } if value["id"] == "stopped-tool")));
-    assert!(!effects
-        .iter()
-        .any(|effect| matches!(effect, provider::Effect::Request(_))));
-    assert_eq!(fs::read_to_string(fixture.root.join("calls")).unwrap(), "x");
+    for mode in ["hold-tool-on-stop", "hold-tool-with-ack"] {
+        let fixture = Fixture::held(mode);
+        let stop = AtomicBool::new(false);
+        let mut effects = Vec::new();
+        let mut tool_calls = 0;
+        let outcome = provider::run_codex_with_settings(
+            &fixture.service.tools,
+            &fixture.root,
+            "Stop before queued helper dispatch",
+            None,
+            &ModelSettings::default(),
+            &stop,
+            |effect| {
+                if matches!(effect, provider::Effect::Delivered(true)) {
+                    stop.store(true, Ordering::Release);
+                }
+                effects.push(effect);
+                Ok(())
+            },
+            || Ok(vec![]),
+            |_, _| {
+                tool_calls += 1;
+                Ok(serde_json::json!({}))
+            },
+            || Ok(None),
+        )
+        .unwrap();
+        assert!(outcome.stopped && !outcome.settled);
+        assert_eq!(tool_calls, 0);
+        assert!(outcome.error.as_deref().unwrap().contains("after Stop"));
+        assert!(effects.iter().any(|effect| matches!(effect,
+            provider::Effect::ProtocolObservation { value, .. } if value["id"] == "stopped-tool")));
+        assert!(!effects
+            .iter()
+            .any(|effect| matches!(effect, provider::Effect::Request(_))));
+        assert_eq!(fs::read_to_string(fixture.root.join("calls")).unwrap(), "x");
+    }
 }

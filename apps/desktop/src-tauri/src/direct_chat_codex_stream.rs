@@ -36,6 +36,7 @@ pub(super) struct CodexContext<'a> {
     pub(super) native: Option<&'a NativeSession>,
     pub(super) settings: &'a super::super::models::ModelSettings,
     pub(super) profile: &'a ExecutionProfile,
+    pub(super) stop: &'a AtomicBool,
 }
 
 impl CodexStream {
@@ -53,6 +54,7 @@ impl CodexStream {
             native,
             settings,
             profile,
+            stop,
         } = context;
         if chunk.stream == ProcessStream::Stderr {
             if self.stderr.len() < 8192 {
@@ -291,7 +293,8 @@ impl CodexStream {
                 {
                     return Err("Provider request does not match this live turn".into());
                 }
-                if finalizing || self.stopped {
+                if finalizing || self.stopped || stop.load(Ordering::Acquire) {
+                    self.stopped |= stop.load(Ordering::Acquire);
                     return Err(if finalizing {
                         "Provider requested an action after its input closed. The request was retained without dispatch."
                     } else {

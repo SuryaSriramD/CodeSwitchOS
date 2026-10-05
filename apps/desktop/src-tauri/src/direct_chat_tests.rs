@@ -208,8 +208,13 @@ for line in sys.stdin:
  elif method=='turn/start':
   pathlib.Path('turn-settings.json').write_text(json.dumps(p))
   pathlib.Path('received-prompt.txt').write_text(p['input'][0]['text']);pathlib.Path('calls').open('a').write('x');pathlib.Path('owned-pid').write_text(str(os.getpid()))
-  send({'id':mid,'result':{'turn':{'id':'fixture-turn'}}})
+  if MODE=='hold-tool-with-ack':
+   ack=tail_frame({'id':mid,'result':{'turn':{'id':'fixture-turn'}}})
+   request=tail_frame({'id':'stopped-tool','method':'item/tool/call','params':{'threadId':'fixture-session','turnId':'fixture-turn','tool':'propose_parallel_tasks','arguments':{'tasks':[]}}})
+   os.write(1,ack+request)
+  else:send({'id':mid,'result':{'turn':{'id':'fixture-turn'}}})
   if MODE.startswith('tail-'):
+
    signal.signal(signal.SIGTERM,finish_tail)
    if MODE=='tail-split':
     payload=tail_frame(tail_message('split final frame retained exactly'))
@@ -239,7 +244,7 @@ for line in sys.stdin:
    if MODE=='approval': method='item/commandExecution/requestApproval';p={'command':'fixture check','cwd':str(pathlib.Path.cwd()),'itemId':'fixture-item'}
    else:method='item/tool/requestUserInput';p={'itemId':'fixture-item','questions':[{'id':'database','header':'Database','question':'Which database?','isOther':True,'isSecret':False,'options':[{'label':'SQLite','description':'Local database'}]}]}
    p.update(threadId='fixture-session',turnId='fixture-turn');send({'id':'decision-1','method':method,'params':p})
-  elif MODE not in ('hold','hold-ack-late','hold-complete-first','hold-reject-first','hold-tool-on-stop'):success()
+  elif MODE not in ('hold','hold-ack-late','hold-complete-first','hold-reject-first','hold-tool-on-stop','hold-tool-with-ack'):success()
  elif method=='turn/steer':
   pathlib.Path('steer.json').write_text(json.dumps(v))
   if MODE=='boundary-reject':send({'id':mid,'error':{'code':-32600,'message':'Turn already ended'}})

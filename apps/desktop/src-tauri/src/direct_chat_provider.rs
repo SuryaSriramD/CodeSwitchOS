@@ -434,6 +434,7 @@ pub(super) fn run_codex_profile(
         native,
         settings,
         profile: &profile,
+        stop,
     };
     let mut cleanup_poll = Instant::now();
     let deadline = Instant::now() + tools.timeout;
