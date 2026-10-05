@@ -659,7 +659,9 @@ impl ReadBudget {
     }
     fn check(&self) -> Result<()> {
         if Instant::now() >= self.deadline {
-            #[cfg(test)]
+            // Temporary metadata-only diagnostic: dependency builds do not
+            // enable cfg(test), even when their caller is a native test binary.
+            #[cfg(debug_assertions)]
             eprintln!(
                 "inventory ReadBudget expired: bytes={} byte_limit_reached={} deadline_overrun={:?}",
                 self.bytes,

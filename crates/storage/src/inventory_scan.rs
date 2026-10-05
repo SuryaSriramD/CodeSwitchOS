@@ -144,13 +144,19 @@ impl InventoryScan<'_> {
         }
         let result = self.read_page(limit);
         if result.is_err() {
-            #[cfg(test)]
+            // Temporary debug diagnostic; no request IDs, paths, SQL, JSON or
+            // user content may be included in this failure classification.
+            #[cfg(debug_assertions)]
             eprintln!(
-                "inventory next_page failed: phase={:?} page={} limit={} error={:?}",
+                "inventory next_page failed: phase={:?} page={} limit={} error_class={}",
                 self.state.phase,
                 self.state.page,
                 limit,
-                result.as_ref().err()
+                match result.as_ref().err() {
+                    Some(Error::InvalidInput) => "invalid-input",
+                    Some(Error::IntegrityFailed) => "integrity-failed",
+                    _ => "storage-error",
+                }
             );
             self.invalidated = true;
         }
@@ -179,35 +185,52 @@ impl InventoryScan<'_> {
         let mut references = Vec::new();
         let mut facts = Sha256::new();
         facts.update(b"CodeSwitchOS/inventory-page-facts/v1\0");
-        let phase_finished = match phase {
-            InventoryScanPhase::Projections
-            | InventoryScanPhase::Commands
-            | InventoryScanPhase::Events => read_records(
-                &tx,
-                &self.project,
-                &mut next,
+        let phase_result = (|| -> Result<bool> {
+            Ok(match phase {
+                InventoryScanPhase::Projections
+                | InventoryScanPhase::Commands
+                | InventoryScanPhase::Events => read_records(
+                    &tx,
+                    &self.project,
+                    &mut next,
+                    limit,
+                    &mut budget,
+                    &mut records,
+                    &mut facts,
+                )?,
+                InventoryScanPhase::Search | InventoryScanPhase::Outbox => {
+                    read_auxiliary(&tx, &mut next, limit, &mut budget, &mut facts)?
+                }
+                InventoryScanPhase::Attributions | InventoryScanPhase::Claims => {
+                    read_index(&tx, &mut next, limit, &mut budget, &mut facts)?
+                }
+                InventoryScanPhase::References => read_references(
+                    &tx,
+                    &mut next,
+                    limit,
+                    &mut budget,
+                    &mut facts,
+                    &mut resources,
+                    &mut references,
+                )?,
+                InventoryScanPhase::Complete => return Err(Error::InvalidInput),
+            })
+        })();
+        #[cfg(debug_assertions)]
+        if phase_result.is_err() {
+            let now = Instant::now();
+            eprintln!(
+                "inventory page phase failed: phase={:?} page={} limit={} bytes={} byte_limit_reached={} elapsed={:?} deadline_overrun={:?}",
+                phase,
+                self.state.page,
                 limit,
-                &mut budget,
-                &mut records,
-                &mut facts,
-            )?,
-            InventoryScanPhase::Search | InventoryScanPhase::Outbox => {
-                read_auxiliary(&tx, &mut next, limit, &mut budget, &mut facts)?
-            }
-            InventoryScanPhase::Attributions | InventoryScanPhase::Claims => {
-                read_index(&tx, &mut next, limit, &mut budget, &mut facts)?
-            }
-            InventoryScanPhase::References => read_references(
-                &tx,
-                &mut next,
-                limit,
-                &mut budget,
-                &mut facts,
-                &mut resources,
-                &mut references,
-            )?,
-            InventoryScanPhase::Complete => return Err(Error::InvalidInput),
-        };
+                budget.bytes,
+                budget.byte_limit_reached,
+                now.saturating_duration_since(budget.deadline - Duration::from_secs(5)),
+                now.saturating_duration_since(budget.deadline),
+            );
+        }
+        let phase_finished = phase_result?;
         if phase_finished {
             if phase == InventoryScanPhase::References {
                 finish_resource(&mut next, &mut resources)?;
