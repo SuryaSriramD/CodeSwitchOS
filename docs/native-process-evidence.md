@@ -1,6 +1,6 @@
 # Native process evidence (TERM-01 / EVID-01)
 
-This source slice retains native PTY intent and observations in the encrypted Store. Native compilation, focused tests, and installed behavior qualification are pending. The subsequent named-task increment adds private host metadata delivery and a durable pending-task fence; it is also uncompiled and unqualified. Raw task output remains a bounded in-memory stream.
+This source slice retains native PTY intent and observations in the encrypted Store. The named-task increment adds private host metadata delivery and a durable pending-task fence. Native compilation and focused process/workbench tests have passed; fresh assembled and installed qualification remain open, as does Stop before the start owner is published. Raw task output remains a bounded in-memory stream.
 
 ## Retained identity and evidence
 
@@ -37,13 +37,13 @@ Registered history and original-request adapters:
 - `ide_terminal_history({ projectId, processRunId })` returns intent, latest receipt, bounded observations, `liveCoreMatches`, `observationPending`, historical phase, and `executionAvailable: false`.
 - `ide_terminal_evidence_page({ projectId, afterRevision?, throughRevision?, limit })` returns up to 16 immutable batches, pagination cursors, and `executionAvailable: false`.
 - `ide_terminal_request_inspect({ projectId, requestId })` reads the original receipt without reconstructing a launch from the current shell or selected revision. Only the original live core/lifecycle/copy owner can return a terminal handle; missing or historical records never permit dispatch.
-- `ide_terminal_request_stop({ projectId, requestId })` sets the existing owner’s Stop flag without acquiring Store, start, output or metadata locks. Its acknowledgment does not settle the process; a missing owner remains unresolved.
+- `ide_terminal_request_stop({ projectId, requestId })` sets the existing owner’s Stop flag without acquiring Store, start, output or metadata locks. Its acknowledgment does not settle the process; a missing owner remains unresolved. Before the owner is published, this endpoint has no cancellation latch: a start waiting for preparation or Store access may still launch later after a `found: false` response. Post-owner Stop tests do not qualify that earlier window.
 
 The exact DTOs are in `crates/orchestrator/src/native_process_evidence.rs`; native live-delivery metadata is in `apps/desktop/src-tauri/src/ide_terminal_evidence.rs`.
 
 ## Validation scope
 
-Component and assembled results, including original failed attempts and corrected fixtures, are recorded in [the current verification register](verification/product-completion-20261005/checks.json). The full frontend, packaging and packaged-service checks have passing results. Native original-request recovery and late metadata repairs still require their updated focused/assembled run. No component result establishes installed behavior.
+Component and assembled results, including original failed attempts and corrected fixtures, are recorded in [the current verification register](verification/product-completion-20261005/checks.json). The full frontend, packaging and packaged-service checks have passing results. All 40 native workbench tests passed after the original-request, late metadata and exact ACK repairs; 18 coordinator process-evidence tests also passed. Fresh whole-workspace and installed qualification remain separate. No component result establishes installed behavior.
 
 
 ## Named-task push and durable acknowledgment increment

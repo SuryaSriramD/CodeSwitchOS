@@ -469,6 +469,59 @@
       "log": "clippy-assembled-attempt2.log",
       "elapsedBuildSeconds": 199,
       "scope": "All workspace targets with -D warnings; includes dirty registration, service hashes and four behavior-preserving lint fixes. Upcoming task ACK/provider final-drain repairs are not included."
+    },
+    {
+      "name": "Native process lookup corrected selection fixtures",
+      "status": "passed",
+      "sourceBase": "43dd738",
+      "log": "native-process-lookup-attempt3.log",
+      "passed": 18,
+      "failed": 0,
+      "elapsedTestSeconds": 0.41,
+      "elapsedBuildSeconds": 213,
+      "scope": "Original16 process cases plus two request-lookup/reopen cases. Other crate integration binaries ran zero filtered tests; no additional pass claimed."
+    },
+    {
+      "name": "Complete native workbench recovery integration",
+      "status": "passed",
+      "sourceBase": "e15ae57",
+      "log": "native-workbench-recovery-attempt2.log",
+      "passed": 40,
+      "failed": 0,
+      "elapsedTestSeconds": 24.65,
+      "elapsedBuildSeconds": 70,
+      "scope": "All ide_workspace tests: original-request recovery, real task duplicate ACK and late-error barrier, actual bounded metadata channel held behind Store, PTY/copy/save/watcher/service cases. Stop before owner publication remains a documented limitation. No installed acceptance."
+    },
+    {
+      "name": "Codex final-drain integration first attempt",
+      "status": "failed",
+      "sourceBase": "330783c",
+      "command": [
+        "env",
+        "-u",
+        "CARGO_INCREMENTAL",
+        "MACOSX_DEPLOYMENT_TARGET=14.0",
+        "CARGO_BUILD_JOBS=1",
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "direct_chat::",
+        "--",
+        "--test-threads=1"
+      ],
+      "passed": 107,
+      "failed": 1,
+      "ignored": 10,
+      "elapsedTestSeconds": 122.15,
+      "nativeCompilation": "passed",
+      "elapsedBuildSeconds": 15.1,
+      "log": "direct-chat-final-drain-attempt1.log",
+      "reason": "Closing-tool-request regression reports settled in one of three shutdown fixture modes; diagnosis pending. All other new final-drain cases and existing direct-chat cases passed.",
+      "scope": "Real local process fixtures only. No live inference or installed acceptance. Original failure retained."
     }
   ],
   "preInterruptionToolResults": {
