@@ -19,6 +19,116 @@ thread_local! {
     static BEFORE_ANCHOR: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
     static AFTER_MEASUREMENTS: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
     static BEFORE_FINISH: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
+    static DIAGNOSTIC: RefCell<Diagnostic> = RefCell::new(Diagnostic::default());
+}
+// Test-only metadata: no command, path, identity, environment or runtime output.
+// Fixed call-site labels and hard caps keep a stalled fixture's report bounded.
+const MAX_DIAGNOSTIC_STAGES: usize = 16;
+const MAX_DIAGNOSTIC_ERRORS: usize = 8;
+#[derive(Debug, Default)]
+struct DiagnosticTiming {
+    calls: u64,
+    total: Duration,
+    max: Duration,
+}
+impl DiagnosticTiming {
+    fn add(&mut self, elapsed: Duration) {
+        self.calls = self.calls.saturating_add(1);
+        self.total = self.total.saturating_add(elapsed);
+        self.max = self.max.max(elapsed);
+    }
+}
+#[derive(Default)]
+struct Diagnostic {
+    timings: Vec<(&'static str, DiagnosticTiming)>,
+    errors: Vec<(&'static str, Option<codeswitch_runner::ClientError>)>,
+    error_count: u64,
+    last_transport_end: Option<Instant>,
+    transport_gap: DiagnosticTiming,
+}
+pub(super) struct DiagnosticSpan {
+    stage: &'static str,
+    started: Instant,
+    transport: bool,
+}
+pub(super) fn diagnostic_span(stage: &'static str, transport: bool) -> DiagnosticSpan {
+    let started = Instant::now();
+    if transport {
+        DIAGNOSTIC.with(|state| {
+            let mut state = state.borrow_mut();
+            if let Some(previous) = state.last_transport_end {
+                state
+                    .transport_gap
+                    .add(started.saturating_duration_since(previous));
+            }
+        });
+    }
+    DiagnosticSpan {
+        stage,
+        started,
+        transport,
+    }
+}
+impl Drop for DiagnosticSpan {
+    fn drop(&mut self) {
+        let ended = Instant::now();
+        let elapsed = ended.saturating_duration_since(self.started);
+        DIAGNOSTIC.with(|state| {
+            let mut state = state.borrow_mut();
+            if let Some((_, timing)) = state
+                .timings
+                .iter_mut()
+                .find(|(stage, _)| *stage == self.stage)
+            {
+                timing.add(elapsed);
+            } else if state.timings.len() < MAX_DIAGNOSTIC_STAGES {
+                let mut timing = DiagnosticTiming::default();
+                timing.add(elapsed);
+                state.timings.push((self.stage, timing));
+            }
+            if self.transport {
+                state.last_transport_end = Some(ended);
+            }
+        });
+    }
+}
+fn diagnostic_error(stage: &'static str, error: Option<codeswitch_runner::ClientError>) {
+    DIAGNOSTIC.with(|state| {
+        let mut state = state.borrow_mut();
+        state.error_count = state.error_count.saturating_add(1);
+        if state.errors.len() < MAX_DIAGNOSTIC_ERRORS {
+            state.errors.push((stage, error));
+        }
+    });
+}
+pub(super) fn diagnostic_client_result<T>(
+    stage: &'static str,
+    result: &std::result::Result<T, codeswitch_runner::ClientError>,
+) {
+    if let Err(error) = result {
+        diagnostic_error(stage, Some(*error));
+    }
+}
+pub(super) fn diagnostic_local_result<T>(stage: &'static str, result: &Result<T>) {
+    if result.is_err() {
+        diagnostic_error(stage, None);
+    }
+}
+fn diagnostics(s: &RestrictedCanaryState) -> String {
+    DIAGNOSTIC.with(|state| {
+        let state = state.borrow();
+        format!(
+            "timings={:?}, transport_gap={:?}, errors={:?}, error_count={}, failure={:?}, spawn_attempted={}, process_started={}, finished={}, pending={}, last_sequence={}, stdout_bytes={}, stderr_bytes={}, input_attempted={}, input_written_events={}, input_written_bytes={}, input_closed_events={}, eof_attempted={}, eof_received={}, terminal={:?}",
+            state.timings, state.transport_gap, state.errors, state.error_count,
+            s.failure, s.spawn_attempted, s.process_id.is_some(), s.finished, s.pending.is_some(),
+            s.last_sequence, s.stdout_count, s.stderr_count,
+            s.input.as_ref().map_or(0, FixedStream::attempted), s.input_event_count,
+            s.input_event_bytes, s.closed_event_count,
+            s.input.as_ref().is_some_and(FixedStream::close_attempted),
+            s.input.as_ref().is_some_and(|input| input.eof().is_some()),
+            s.terminal.as_ref().map(|terminal| (terminal.reason, terminal.exit_code, terminal.signal)),
+        )
+    })
 }
 pub(super) fn budget_override() -> Option<Duration> {
     EXPIRED.get().then_some(Duration::ZERO)
@@ -62,6 +172,7 @@ fn quoted(path: &Path) -> String {
     format!("'{}'", path.to_str().unwrap().replace('\'', "'\\''"))
 }
 fn fixture(mode: &str) -> Fixture {
+    DIAGNOSTIC.with(|state| *state.borrow_mut() = Diagnostic::default());
     let f = Fixture::new();
     let real = std::env::var_os("CODESWITCH_RUNNER_TEST_HELPER")
         .map(PathBuf::from)
@@ -199,7 +310,8 @@ fn drive(p: &Prepared<'_>, s: &mut RestrictedCanaryState) {
     }
     assert!(
         s.finished,
-        "synthetic protocol must finish within test bound"
+        "synthetic protocol must finish within test bound: {}",
+        diagnostics(s)
     );
 }
 fn snapshot(f: &Fixture) -> Result<Option<ExperimentRestrictedCanaryHistory>> {
@@ -329,7 +441,12 @@ fn actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_comple
     let (p, mut s) = claimed(&f);
     drive(&p, &mut s);
     let r = &s.record().unwrap().record;
-    assert_eq!(r.phase, ExperimentRestrictedCanaryPhase::Observed, "{r:#?}");
+    assert_eq!(
+        r.phase,
+        ExperimentRestrictedCanaryPhase::Observed,
+        "{}",
+        diagnostics(&s)
+    );
     let o = r.observation.as_ref().unwrap();
     assert!(o.stdout_received_bytes > MIRROR_CAP as u64);
     assert_eq!(o.terminal_capture_complete, Some(false));
@@ -500,8 +617,12 @@ fn reported_command_success_does_not_replace_missing_outer_eof() {
     while s.input.as_ref().unwrap().eof().is_none() && Instant::now() < deadline {
         s.advance(&p.0, &p.1, &p.2, &p.3).unwrap();
     }
-    assert!(s.input.as_ref().unwrap().eof().is_some());
-    assert!(s.terminal.is_none());
+    assert!(
+        s.input.as_ref().unwrap().eof().is_some(),
+        "{}",
+        diagnostics(&s)
+    );
+    assert!(s.terminal.is_none(), "{}", diagnostics(&s));
     assert_eq!(
         s.record().unwrap().record.phase,
         ExperimentRestrictedCanaryPhase::SequenceClaimed

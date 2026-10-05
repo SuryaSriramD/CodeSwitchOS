@@ -266,7 +266,11 @@ impl RestrictedCanaryState {
                     return self.finish(owner, config, intent, positive);
                 }
             };
+            #[cfg(test)]
+            let gate_diagnostic = tests::diagnostic_span("dispatchGate", false);
             let gate = owner.store.dispatch_guard().map_err(storage)?;
+            #[cfg(test)]
+            drop(gate_diagnostic);
             if let Err(e) = self.current_live(owner, config, intent, positive) {
                 drop(gate);
                 self.fence(owner, ExperimentRestrictedCanaryFailure::AuthorityLost);
@@ -289,7 +293,14 @@ impl RestrictedCanaryState {
                 return self.finish(owner, config, intent, positive);
             }
             self.spawn_attempted = true;
-            match RunnerClient::launch_anchored(&b.measurement.helper.path, launch, fd) {
+            let launched = {
+                #[cfg(test)]
+                let _diagnostic = tests::diagnostic_span("launch", true);
+                RunnerClient::launch_anchored(&b.measurement.helper.path, launch, fd)
+            };
+            #[cfg(test)]
+            tests::diagnostic_client_result("launch", &launched);
+            match launched {
                 Ok(client) => self.client = Some(client),
                 Err(_) => self.fence(owner, ExperimentRestrictedCanaryFailure::LaunchFailed),
             }
@@ -307,7 +318,11 @@ impl RestrictedCanaryState {
             }
         }
         if self.failure.is_none() {
+            #[cfg(test)]
+            let gate_diagnostic = tests::diagnostic_span("dispatchGate", false);
             let gate = owner.store.dispatch_guard().map_err(storage)?;
+            #[cfg(test)]
+            drop(gate_diagnostic);
             if self.current_live(owner, config, intent, positive).is_err() {
                 drop(gate);
                 self.fence(owner, ExperimentRestrictedCanaryFailure::AuthorityLost);
@@ -322,7 +337,13 @@ impl RestrictedCanaryState {
                 match effect {
                     Ok(Some(effect)) => self.apply_effect(owner, effect),
                     Ok(None) => {
-                        let event = self.client.as_mut().ok_or_else(invalid)?.poll(POLL);
+                        let event = {
+                            #[cfg(test)]
+                            let _diagnostic = tests::diagnostic_span("activePoll", true);
+                            self.client.as_mut().ok_or_else(invalid)?.poll(POLL)
+                        };
+                        #[cfg(test)]
+                        tests::diagnostic_client_result("activePoll", &event);
                         self.observe(owner, event);
                     }
                     Err(_) => self.fence(owner, ExperimentRestrictedCanaryFailure::OutputRejected),
@@ -357,14 +378,36 @@ impl RestrictedCanaryState {
             return;
         };
         let result = match effect {
-            Effect::Write { chunk, bytes } => client
-                .write_input(&bytes)
-                .map_err(|_| invalid())
-                .and_then(|seq| self.input.as_mut().ok_or_else(invalid)?.sent(chunk, seq)),
-            Effect::Close => client
-                .close_input()
-                .map_err(|_| invalid())
-                .and_then(|seq| self.input.as_mut().ok_or_else(invalid)?.close_sent(seq)),
+            Effect::Write { chunk, bytes } => {
+                let written = {
+                    #[cfg(test)]
+                    let _diagnostic = tests::diagnostic_span("writeInput", true);
+                    client.write_input(&bytes)
+                };
+                #[cfg(test)]
+                tests::diagnostic_client_result("writeInput", &written);
+                written.map_err(|_| invalid()).and_then(|seq| {
+                    let sent = self.input.as_mut().ok_or_else(invalid)?.sent(chunk, seq);
+                    #[cfg(test)]
+                    tests::diagnostic_local_result("writeReceipt", &sent);
+                    sent
+                })
+            }
+            Effect::Close => {
+                let closed = {
+                    #[cfg(test)]
+                    let _diagnostic = tests::diagnostic_span("closeInput", true);
+                    client.close_input()
+                };
+                #[cfg(test)]
+                tests::diagnostic_client_result("closeInput", &closed);
+                closed.map_err(|_| invalid()).and_then(|seq| {
+                    let sent = self.input.as_mut().ok_or_else(invalid)?.close_sent(seq);
+                    #[cfg(test)]
+                    tests::diagnostic_local_result("closeReceipt", &sent);
+                    sent
+                })
+            }
         };
         if result.is_err() {
             self.fence(owner, ExperimentRestrictedCanaryFailure::TransportFailed);
@@ -392,7 +435,14 @@ impl RestrictedCanaryState {
         };
         if !self.cancel_attempted {
             self.cancel_attempted = true;
-            if client.cancel().is_err() {
+            let cancelled = {
+                #[cfg(test)]
+                let _diagnostic = tests::diagnostic_span("cancel", true);
+                client.cancel()
+            };
+            #[cfg(test)]
+            tests::diagnostic_client_result("cancel", &cancelled);
+            if cancelled.is_err() {
                 self.failure
                     .get_or_insert(ExperimentRestrictedCanaryFailure::TransportFailed);
                 self.drain_deadline = Some(Instant::now());
@@ -402,7 +452,13 @@ impl RestrictedCanaryState {
         if self.drain_deadline.is_some_and(|at| Instant::now() >= at) {
             return;
         }
-        let event = client.poll(POLL);
+        let event = {
+            #[cfg(test)]
+            let _diagnostic = tests::diagnostic_span("stoppingPoll", true);
+            client.poll(POLL)
+        };
+        #[cfg(test)]
+        tests::diagnostic_client_result("stoppingPoll", &event);
         self.observe(owner, event);
     }
     fn sequence<P: Platform>(
@@ -552,6 +608,8 @@ impl RestrictedCanaryState {
         intent: &execution_intent::ExecutionIntentState,
         positive: &positive_control::PositiveControlState,
     ) -> Result<()> {
+        #[cfg(test)]
+        let _diagnostic = tests::diagnostic_span("currentLive", false);
         let (reserved, _) = owner
             .permit
             .validate_workspace_owner(owner.store, &owner.session)?;
