@@ -68,27 +68,56 @@ fn codex_final_drain_never_dispatches_a_closing_tool_request() {
         "tail-tool-bootstrap-id",
         "hold-tool-after-terminal",
     ] {
-        let (_, outcome, effects, tool_calls) = observe_fixture(mode);
-        assert!(!outcome.settled);
-        assert_eq!(tool_calls, 0);
-        assert!(outcome
-            .error
-            .as_deref()
-            .unwrap()
-            .contains("retained without dispatch"));
-        assert!(effects.iter().any(|effect| matches!(effect,
-            provider::Effect::ProtocolObservation { value, .. }
-            if value["method"] == "item/tool/call" && (value["id"] == "closing-tool" || value["id"] == 2))));
-        assert!(!effects.iter().any(|effect| matches!(
-            effect,
-            provider::Effect::Request(_) | provider::Effect::StreamMessage { .. }
-        )));
-        if mode != "hold-tool-after-terminal" {
-            assert!(outcome
+        let (fixture, outcome, effects, tool_calls) = observe_fixture(mode);
+        // Only synthetic fixture identities/status are logged, never raw frames.
+        let tail_written = fs::read_to_string(fixture.root.join("tail-written"))
+            .ok()
+            .map(|value| value.chars().take(32).collect::<String>());
+        let received_methods = effects
+            .iter()
+            .filter_map(|effect| match effect {
+                provider::Effect::ProtocolObservation { value, .. } => value["method"]
+                    .as_str()
+                    .map(|method| method.chars().take(80).collect::<String>()),
+                _ => None,
+            })
+            .take(32)
+            .collect::<Vec<_>>();
+        eprintln!("Closing fixture {mode}: completed={} stopped={} settled={} submitted={} launched={} tools={tool_calls} tail_written={tail_written:?} received_methods={received_methods:?} error={:?}",
+            outcome.completed, outcome.stopped, outcome.settled, outcome.submitted, outcome.launched,
+            outcome.error.as_ref().map(|error| error.chars().take(256).collect::<String>()));
+        assert!(
+            !outcome.settled,
+            "{mode}: closing request must retain uncertainty"
+        );
+        assert_eq!(tool_calls, 0, "{mode}: closing request must not dispatch");
+        assert!(
+            outcome
                 .error
                 .as_deref()
                 .unwrap()
-                .contains("Final provider evidence is incomplete"));
+                .contains("retained without dispatch"),
+            "{mode}: original request rejection was not retained"
+        );
+        assert!(effects.iter().any(|effect| matches!(effect,
+            provider::Effect::ProtocolObservation { value, .. }
+            if value["method"] == "item/tool/call" && (value["id"] == "closing-tool" || value["id"] == 2))), "{mode}: original raw request missing");
+        assert!(
+            !effects.iter().any(|effect| matches!(
+                effect,
+                provider::Effect::Request(_) | provider::Effect::StreamMessage { .. }
+            )),
+            "{mode}: rejected request produced a normalized effect"
+        );
+        if mode != "hold-tool-after-terminal" {
+            assert!(
+                outcome
+                    .error
+                    .as_deref()
+                    .unwrap()
+                    .contains("Final provider evidence is incomplete"),
+                "{mode}: omission was not disclosed"
+            );
         }
     }
 }
