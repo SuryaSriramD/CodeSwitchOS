@@ -1,0 +1,6 @@
+{
+  "exitCode": 1,
+  "status": "failed",
+  "error": "Check Current full Rust workspace assembly requires a reason for not-run.",
+  "scope": "Check manifest validation failed before artifact attestation. Original checks.json is preserved. checks-attempt2.json adds explicit reasons without changing check status or evidence."
+}

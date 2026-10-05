@@ -1,0 +1,219 @@
+[
+  {
+    "name": "Assembled frontend",
+    "status": "failed",
+    "scope": "2248 passed, 1 unchanged TeamInbox timeout, 1 skipped. This is a failed assembled run. All new question tests passed; no assertion/deadline changes.",
+    "recordedAt": "2026-10-05T17:50:54.017993+00:00",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "exec",
+      "vitest",
+      "run",
+      "--maxWorkers=1"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/question-candidate-checks/frontend-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "TypeScript",
+    "status": "passed",
+    "scope": "Desktop TypeScript across the integrated question UI.",
+    "recordedAt": "2026-10-05T17:51:22.131347+00:00",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "typecheck"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/question-candidate-checks/typecheck-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Question parser",
+    "status": "passed",
+    "scope": "8 exact historical protocol/provenance cases; byte-identical fixture relocated into fingerprinted docs/fixtures.",
+    "recordedAt": "2026-10-05T17:51:31.466684+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "--lib",
+      "direct_chat::question_parse::tests",
+      "--",
+      "--test-threads=1"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/question-candidate-checks/parser-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Question native bridge",
+    "status": "passed",
+    "scope": "8 authenticated source/target/paging/copy/lifecycle tests, no provider inference.",
+    "recordedAt": "2026-10-05T17:51:32.772806+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "--lib",
+      "direct_chat::async_questions::tests",
+      "--",
+      "--test-threads=1"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/question-candidate-checks/bridge-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Integrated native chat regression",
+    "status": "passed",
+    "scope": "131 passed, 10 live-provider tests ignored. Final runtime code is the same; later changes only format module ordering and relocate byte-identical test fixtures.",
+    "recordedAt": "2026-10-05T17:31:07.041564+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "direct_chat",
+      "--",
+      "--test-threads=1"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/async-question-integration/direct-chat-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Strict workspace Clippy",
+    "status": "passed",
+    "scope": "Workspace all targets passed -D warnings. Later native changes are formatting and test fixture relocation only.",
+    "recordedAt": "2026-10-05T17:32:11.027301+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/async-question-integration/clippy-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Final Rust formatting",
+    "status": "passed",
+    "scope": "Final source formatting passed; original failures are retained in the check directory.",
+    "recordedAt": "2026-10-05T17:53:24.104353+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/question-candidate-checks/format-attempt2.log"
+      }
+    ]
+  },
+  {
+    "name": "Unchanged TeamInbox isolated follow-up",
+    "status": "passed",
+    "scope": "43 passed; original assertions and 5000ms deadline unchanged. Does not replace the failed assembled frontend result.",
+    "recordedAt": "2026-10-05T17:53:18.800028+00:00",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "exec",
+      "vitest",
+      "run",
+      "src/TeamInbox.test.tsx",
+      "--maxWorkers=1"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/question-candidate-checks/team-inbox-unchanged-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Live Claude adapter",
+    "status": "failed",
+    "scope": "Failed first turn on expired OAuth that could not refresh. Editing/check/resume/cancellation assertions were not reached. No automatic retry; no GUI acceptance.",
+    "recordedAt": "2026-10-05T17:39:13.145833+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "--lib",
+      "direct_chat::provider::claude::tests::installed_claude_edits_checks_resumes_and_stops",
+      "--",
+      "--exact",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/claude-live-adapter/attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Current full Rust workspace assembly",
+    "status": "not-run",
+    "scope": "Latest complete assembly at earlier source retained 3003 passes, 5 failures, 17 ignored. Its unchanged isolated failures passed later; no new full-workspace pass is claimed.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/assembled-native-execution-attempt2.json"
+      }
+    ],
+    "reason": "Latest complete assembly at earlier source retained 3003 passes, 5 failures, 17 ignored. Its unchanged isolated failures passed later; no new full-workspace pass is claimed."
+  },
+  {
+    "name": "Installed candidate journeys",
+    "status": "not-run",
+    "scope": "This exact new bundle has no installed acceptance. The Mac locked during earlier workbench testing; Claude authentication refresh is also unresolved.",
+    "reason": "This exact new bundle has no installed acceptance. The Mac locked during earlier workbench testing; Claude authentication refresh is also unresolved."
+  },
+  {
+    "name": "Public distribution",
+    "status": "blocked",
+    "scope": "Debug Apple Development candidate only; Developer ID/notarization, clean-machine acceptance, production updater and other release gates remain open.",
+    "reason": "Debug Apple Development candidate only; Developer ID/notarization, clean-machine acceptance, production updater and other release gates remain open."
+  }
+]
