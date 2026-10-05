@@ -1,0 +1,6 @@
+
+running 1 test
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1347 filtered out; finished in 12.45s
+

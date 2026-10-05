@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "ff14570",
+  "branch": "codex/terminal-start-ownership",
+  "base": "93982a5",
+  "integrationStatus": "isolated-checkpoint-not-integrated",
+  "scope": "Original native terminal-start owner before Store/runtime waits; cancellation/spawn CAS; retained actual child through worker handoff failures; original-copy ordering; starts-aware shutdown; bounded metadata-only recovery.",
+  "sourceReview": "Independent source reviews found no remaining ownership/replay blocker; native runtime validation pending. Failed-start writer release, proof retirement and exclusive writer test semantics were corrected during review.",
+  "authoredTests": "Original native ownership cases plus actual writer-release, private-terminal proof, saturation/conflict and receipt/core regressions; frontend lost-reply, stale reply, Stop and evidence cases.",
+  "executedTests": {
+    "frontend": {
+      "passed": 89,
+      "failed": 0,
+      "files": 2,
+      "log": "terminal-recovery-next/frontend-attempt2.log"
+    },
+    "typescript": "passed",
+    "native": "not-run"
+  },
+  "leadIntegration": [
+    "Completed dedicated ide_terminal_request_recover registration and API/UI path; no start fallback.",
+    "Completed retained nativeWaitid final observation comparison before unknown-to-exited recovery.",
+    "Completed actual native failedStartSettled guard before failed-start acknowledgment.",
+    "Completed bounded inert failed-start settlement proof retention across owner retirement.",
+    "Pending native tests, strict checks, integration and a new installed candidate."
+  ],
+  "qualification": "Separate ff14570 next-candidate checkpoint only. Not part of current3ad12c0 assembled checks and not installed acceptance.",
+  "limitations": [
+    "Original request owners, child handles and failed-start metadata queues are process-local; restart recovery is authenticated history only.",
+    "Stop before the native handler registers an owner returns found:false and does not fabricate a cancellation latch.",
+    "At most8 unresolved owners are pinned; saturation refuses new starts.",
+    "Unknown descendant/cleanup outcomes retain fences; bounded6-second shutdown does not imply settlement.",
+    "At most128 settled failed-start proofs are retained process-locally. With no native acknowledgment/cleanup protocol in this slice, this is a per-process lifetime bound: saturation preserves existing proof/owners and refuses new admission; restart loses inert proof and exposes history only."
+  ],
+  "nativeBaseCommit": "70044efdc23d681b27e5a72c32437574790dad71",
+  "integrationBase": "3ad12c0",
+  "alignmentMerge": "c3283ec"
+}

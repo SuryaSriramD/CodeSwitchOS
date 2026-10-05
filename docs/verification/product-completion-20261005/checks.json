@@ -522,6 +522,208 @@
       "log": "direct-chat-final-drain-attempt1.log",
       "reason": "Closing-tool-request regression reports settled in one of three shutdown fixture modes; diagnosis pending. All other new final-drain cases and existing direct-chat cases passed.",
       "scope": "Real local process fixtures only. No live inference or installed acceptance. Original failure retained."
+    },
+    {
+      "name": "Closing-tool diagnostics compile and empty-filter attempt",
+      "status": "not-run",
+      "sourceBase": "ac735d5",
+      "nativeCompilation": "passed",
+      "elapsedBuildSeconds": 36.54,
+      "log": "codex-closing-tool-diagnostic-attempt1.log",
+      "reason": "Short name combined with --exact selected zero tests (526 filtered). Retained as harness error; no passing test claim."
+    },
+    {
+      "name": "Closing-tool diagnostics corrected exact run",
+      "status": "passed",
+      "sourceBase": "ac735d5",
+      "passed": 1,
+      "failed": 0,
+      "elapsedTestSeconds": 1.73,
+      "log": "codex-closing-tool-diagnostic-attempt2.log",
+      "scope": "One unchanged local fixture with diagnostic-only source. Both closing tails were emitted and retained with zero tool dispatch; this single pass does not resolve the earlier intermittent failure."
+    },
+    {
+      "name": "Closing-tool diagnostic ten-repeat campaign",
+      "status": "failed",
+      "sourceBase": "ac735d5",
+      "passed": 7,
+      "failed": 3,
+      "repetitions": 10,
+      "log": "codex-closing-tool-diagnostic-repeat.log",
+      "reason": "Three iterations had no tail-written marker and only the original turn/completed raw frame, confirming missing fixture tail delivery. Tool count remained zero. Original assertions and native shutdown grace unchanged. Deterministic fixture delivery repair pending.",
+      "scope": "Local synthetic process, no provider/account actions."
+    },
+    {
+      "name": "Strict workspace Clippy after final-drain integration",
+      "status": "failed",
+      "sourceBase": "ac735d5",
+      "command": [
+        "env",
+        "-u",
+        "CARGO_INCREMENTAL",
+        "MACOSX_DEPLOYMENT_TARGET=14.0",
+        "CARGO_BUILD_JOBS=1",
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "log": "clippy-workspace-attempt3.log",
+      "reason": "One manual_range_patterns lint in direct_chat_codex_stream.rs:149. Equivalent range-pattern correction pending; no allow or lint suppression."
+    },
+    {
+      "name": "Chromium extension browser setup first attempt",
+      "status": "failed",
+      "sourceBase": "ac735d5",
+      "log": "editor-browser-chromium-attempt1.log",
+      "report": "editor-browser-chromium-attempt1/report.json",
+      "reason": "Previously recorded Playwright Chromium executable is absent. Harness did not reach browser acceptance; local source snapshot and original report retained.",
+      "scope": "No provider accounts or installed app opened. Retry will use installed Google Chrome in a temporary isolated browser profile."
+    },
+    {
+      "name": "Chrome real-package extension browser regression",
+      "status": "passed",
+      "sourceBase": "ac735d5",
+      "log": "editor-browser-chromium-attempt2.log",
+      "report": "editor-browser-chromium-attempt2/report.json",
+      "browserVersion": "154.0.8037.93",
+      "scope": "Unchanged source-bound browser fixture with actual pinned Prettier/YAML packages, JSON/YAML diagnostics, formatting, schema refresh and extension-host restart. No installed Tauri/Wry or native asset qualification."
+    },
+    {
+      "name": "Complete direct-chat final-drain repaired integration",
+      "status": "passed",
+      "sourceBase": "3ad12c0",
+      "passed": 108,
+      "failed": 0,
+      "ignored": 10,
+      "elapsedTestSeconds": 150.7,
+      "log": "direct-chat-final-drain-attempt2.log",
+      "scope": "All enabled direct-chat native fixtures, including exact closing-request delivery, raw-before-normalized final evidence, malformed/identity/error tails, Stop action guards, original native writer fences and Claude protocol cases. No live provider or installed acceptance."
+    },
+    {
+      "name": "WebKit real-package extension browser regression",
+      "status": "passed",
+      "sourceBase": "3ad12c0",
+      "log": "editor-browser-webkit-attempt1.log",
+      "report": "editor-browser-webkit-attempt1/report.json",
+      "browserVersion": "26.6",
+      "scope": "Unchanged source-bound WebKit fixture with actual pinned Prettier/YAML packages, JSON/YAML diagnostics, formatting, schema refresh and extension-host restart. No installed Tauri/Wry or native asset qualification."
+    },
+    {
+      "name": "Codex closing fixture deterministic repeat",
+      "sourceBase": "3ad12c0",
+      "command": [
+        "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-b651dc4b99a475ea",
+        "direct_chat::tests::codex_drain_tests::codex_final_drain_never_dispatches_a_closing_tool_request",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "log": "codex-closing-tool-repaired-repeat.log",
+      "startedAt": "2026-10-05T13:43:48.703941+00:00",
+      "finishedAt": "2026-10-05T13:43:57.663937+00:00",
+      "elapsedSeconds": 8.96,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "status": "passed",
+      "passed": 10,
+      "failed": 0,
+      "scope": "Ten repetitions of all three closing-tool modes after deterministic small-tail repair. Production shutdown deadline unchanged; no live provider calls."
+    },
+    {
+      "name": "Next-candidate metadata-only terminal recovery frontend",
+      "status": "passed",
+      "sourceCommit": "ff14570",
+      "scope": "Isolated workbench checkout only, not integrated into root candidate. Native tests and installed acceptance remain unrun.",
+      "passed": 89,
+      "failed": 0,
+      "files": 2,
+      "typescript": "passed",
+      "log": "terminal-recovery-next/frontend-attempt2.log",
+      "typecheckLog": "terminal-recovery-next/typecheck-attempt2.log"
+    },
+    {
+      "name": "Rust workspace assembled attempt2",
+      "status": "failed",
+      "sourceBase": "3ad12c0",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "--workspace",
+        "--no-fail-fast",
+        "--",
+        "--test-threads=1"
+      ],
+      "log": "rust-workspace-attempt2.log",
+      "elapsedSeconds": 4780.439,
+      "totals": {
+        "passed": 3003,
+        "failed": 5,
+        "ignored": 17,
+        "resultSummaries": 47
+      },
+      "scope": "Complete serial workspace run including integration and doc tests. Desktop516pass/10ignored; coordinator1342pass/5fail/1ignored; five failing assertions preserved; other targets completed. No installed candidate qualification."
+    },
+    {
+      "name": "Strict Clippy workspace attempt4",
+      "status": "passed",
+      "sourceBase": "3ad12c0",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "log": "clippy-workspace-attempt4.log",
+      "elapsedSeconds": 19.796
+    },
+    {
+      "name": "Rust formatting attempt4",
+      "status": "passed",
+      "sourceBase": "3ad12c0",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "log": "rustfmt-attempt4.log",
+      "elapsedSeconds": 19.534
+    },
+    {
+      "name": "Five full-run failures on unchanged original binaries",
+      "status": "passed",
+      "sourceBase": "3ad12c0",
+      "passed": 5,
+      "failed": 0,
+      "receipt": "unchanged-native-fixtures-results.json",
+      "binaryDigests": "unchanged-native-fixture-binaries.json",
+      "scope": "Serial exact-case reruns with unchanged assertions, deadlines, binary and helper; selected-check case exported existing bounded diagnostics. Does not replace the failed assembled workspace result."
     }
   ],
   "preInterruptionToolResults": {

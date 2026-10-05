@@ -1,0 +1,96 @@
+[
+  {
+    "name": "Codex closing fixture deterministic repeat",
+    "sourceBase": "3ad12c0",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-b651dc4b99a475ea",
+      "direct_chat::tests::codex_drain_tests::codex_final_drain_never_dispatches_a_closing_tool_request",
+      "--exact",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "log": "codex-closing-tool-repaired-repeat.log",
+    "startedAt": "2026-10-05T13:43:48.703941+00:00",
+    "finishedAt": "2026-10-05T13:43:57.663937+00:00",
+    "elapsedSeconds": 8.96,
+    "exitCodes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "status": "passed"
+  },
+  {
+    "name": "Rust workspace assembled",
+    "sourceBase": "3ad12c0",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "--workspace",
+      "--no-fail-fast",
+      "--",
+      "--test-threads=1"
+    ],
+    "log": "rust-workspace-attempt2.log",
+    "startedAt": "2026-10-05T13:43:58.304099+00:00",
+    "finishedAt": "2026-10-05T15:03:38.770728+00:00",
+    "elapsedSeconds": 4780.439,
+    "exitCodes": [
+      101
+    ],
+    "status": "failed"
+  },
+  {
+    "name": "Strict Clippy workspace",
+    "sourceBase": "3ad12c0",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "log": "clippy-workspace-attempt4.log",
+    "startedAt": "2026-10-05T15:03:39.006195+00:00",
+    "finishedAt": "2026-10-05T15:03:58.802022+00:00",
+    "elapsedSeconds": 19.796,
+    "exitCodes": [
+      0
+    ],
+    "status": "passed"
+  },
+  {
+    "name": "Rust formatting",
+    "sourceBase": "3ad12c0",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "log": "rustfmt-attempt4.log",
+    "startedAt": "2026-10-05T15:03:58.931508+00:00",
+    "finishedAt": "2026-10-05T15:04:18.465146+00:00",
+    "elapsedSeconds": 19.534,
+    "exitCodes": [
+      0
+    ],
+    "status": "passed"
+  }
+]

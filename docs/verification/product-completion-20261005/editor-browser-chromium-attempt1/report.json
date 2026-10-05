@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "started": "2026-10-05T13:32:27.102Z",
+  "engine": "chromium",
+  "runtime": {
+    "node": "v25.5.0",
+    "platform": "darwin",
+    "architecture": "arm64",
+    "playwright": {
+      "module": "/Volumes/HD-B1/HD-Projects/FSapp/web/node_modules/playwright-core",
+      "version": "1.63.0"
+    }
+  },
+  "console": [],
+  "pageErrors": [],
+  "requests": [],
+  "cancelledWorkerRequests": [],
+  "workers": [],
+  "phases": [],
+  "qualification": "Headless browser fixture with actual pinned archives and read-only fixture IPC. This does not qualify installed Tauri/Wry, native asset admission, Keychain, or provider accounts.",
+  "source": {
+    "before": "source-before.json",
+    "sha256": "af61669caadfb40c471973217dbba89415ac269c9c8cc947bd457e84f00be1e8",
+    "identitySha256": "4afdde11831b33f8f9e40717f7a94a9bff55706927bb43564181a07c4dbfb3dd",
+    "git": {
+      "commit": "ac735d5df662de544e45639cd8defd634a31ec7b",
+      "branch": "codex/core-beta",
+      "dirty": []
+    },
+    "unchanged": true,
+    "after": "source-after.json",
+    "afterSha256": "af61669caadfb40c471973217dbba89415ac269c9c8cc947bd457e84f00be1e8",
+    "afterIdentitySha256": "4afdde11831b33f8f9e40717f7a94a9bff55706927bb43564181a07c4dbfb3dd"
+  },
+  "browserExecutable": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+  "fixtures": [
+    {
+      "path": "extension-fixtures/upstream/prettier-vscode-12.4.0.vsix",
+      "bytes": 3643663,
+      "sha256": "fb730ea4306d09cdc0a3aaa9e9baae28058cc97a4fbfce8b056b377a0639a9fe"
+    },
+    {
+      "path": "extension-fixtures/upstream/vscode-yaml-1.24.0-298.vsix",
+      "bytes": 1052814,
+      "sha256": "0668758312a7fa6beda259ca5a6849d90c5d519df6415edbe246c135e06d7168"
+    }
+  ],
+  "harnessError": "browserType.launch: Failed to launch chromium because executable doesn't exist at /Users/suryasriramduvvuri/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell\n    at /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs:67:35",
+  "finished": "2026-10-05T13:34:32.822Z",
+  "passed": false,
+  "status": "failed",
+  "phaseErrors": []
+}

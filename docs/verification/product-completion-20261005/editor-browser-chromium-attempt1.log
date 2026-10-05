@@ -1,0 +1,5 @@
+Evidence: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-DcNhLN
+HARNESSERROR browserType.launch: Failed to launch chromium because executable doesn't exist at /Users/suryasriramduvvuri/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    at /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs:67:35
+7:04:32 PM [vite] (client) [optimizer] bundling dependencies...
+FAIL chromium: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-DcNhLN/report.json

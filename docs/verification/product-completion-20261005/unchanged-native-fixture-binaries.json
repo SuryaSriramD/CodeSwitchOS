@@ -1,0 +1,17 @@
+{
+  "observedAt": "2026-10-05T15:03:02.347690+00:00",
+  "sourceBase": "3ad12c0",
+  "scope": "Original host-debug artifacts from the current full workspace run, before subsequent source builds. No outcome inferred from digest capture.",
+  "files": [
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-b8d2bbba81572c1e",
+      "bytes": 118409960,
+      "sha256": "1d3f010993f14dd00abb80a0b97fc3834173842892e57761f5b506643867ad5e"
+    },
+    {
+      "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/codeswitch-runner",
+      "bytes": 3087504,
+      "sha256": "f1a0cd444563f7735c55fa96762a7a0b87380ef57b295321a4da45091d3fd0bc"
+    }
+  ]
+}

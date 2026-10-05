@@ -1,0 +1,9 @@
+
+running 1 test
+test direct_chat::tests::codex_drain_tests::codex_final_drain_never_dispatches_a_closing_tool_request ... Closing fixture tail-tool: completed=true stopped=false settled=false submitted=true launched=true tools=0 tail_written=Some("403") received_methods=["turn/completed", "item/tool/call"] error=Some("Final provider evidence is incomplete. Provider requested an action after its input closed. The request was retained without dispatch.")
+Closing fixture tail-tool-bootstrap-id: completed=true stopped=false settled=false submitted=true launched=true tools=0 tail_written=Some("390") received_methods=["turn/completed", "item/tool/call"] error=Some("Final provider evidence is incomplete. Provider requested an action after its input closed. The request was retained without dispatch.")
+Closing fixture hold-tool-after-terminal: completed=true stopped=false settled=false submitted=true launched=true tools=0 tail_written=None received_methods=["turn/completed", "item/tool/call"] error=Some("Provider requested an action after its terminal outcome. The request was retained without dispatch.")
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 525 filtered out; finished in 1.73s
+

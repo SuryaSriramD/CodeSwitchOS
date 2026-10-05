@@ -1,0 +1,1463 @@
+{
+  "ownerRecord": {
+    "activeIndex": null,
+    "claim": {
+      "authorityDigest": "f3a8e9f7fde01d554a6b2479db2de0d84e6e1b8326170b813d0a4c051ae327ed",
+      "index": 0,
+      "launchDigest": "1974bdfbbb3e773286bc21b0e84f9e8c57251a966ea0fbcc540df33732331892",
+      "maxRuntimeMs": 10000
+    },
+    "definitions": [
+      {
+        "approved": {
+          "approvalSource": {
+            "commandId": "project-check:9c1178a2-4a94-4d8f-b3fd-1735a2f5f9c2",
+            "eventId": "da7ca08b-a314-416c-ac66-559fb1c3a296",
+            "eventSequence": 110,
+            "revision": 2
+          },
+          "approvedBy": {
+            "actor": "user",
+            "coreGeneration": 1,
+            "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e"
+          },
+          "definition": {
+            "args": [],
+            "kind": "test",
+            "network": "denied",
+            "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/check-8cd26ea1-eca1-4549-af21-ca98241e22c1",
+            "purpose": "Read both exact candidate files",
+            "relativeCwd": ".",
+            "requiredEnvironmentNames": [],
+            "target": "integration",
+            "timeoutMs": 10000,
+            "title": "Actual merged input check"
+          },
+          "proposalSource": {
+            "commandId": "project-check:97aa1cd0-7176-4e11-bd6d-f068e51ca3b8",
+            "eventId": "da7cf9b9-29e3-4158-abd4-6aa9dad301f2",
+            "eventSequence": 109,
+            "revision": 1
+          },
+          "proposedBy": {
+            "actor": "user",
+            "coreGeneration": 1,
+            "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e"
+          }
+        },
+        "commandDigest": "1f6e5a24bd6c7ba3ac6f316e86ebef6312a0641cdab9e9e84d42bb6dea2cc815",
+        "environmentDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "pin": {
+          "authorizationGeneration": 2,
+          "catalogRevision": 4,
+          "checkId": "61fdffe4-f543-4fec-adab-a640d5609714",
+          "definitionHash": "e334e801a924e83d1cde27460ccdb06c999b791f5f006181298b9b3904300ca4",
+          "definitionRevision": 1
+        },
+        "programDigest": "db1b116b1857e90b0762a798a363afa0c4a8ca19d6881f15a89615aef3049dce"
+      },
+      {
+        "approved": {
+          "approvalSource": {
+            "commandId": "project-check:36b10597-9a05-4a66-83e2-6dc878bf4e67",
+            "eventId": "b8a3cecd-26e1-4008-8d6b-8399e395b09b",
+            "eventSequence": 112,
+            "revision": 4
+          },
+          "approvedBy": {
+            "actor": "user",
+            "coreGeneration": 1,
+            "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e"
+          },
+          "definition": {
+            "args": [],
+            "kind": "test",
+            "network": "denied",
+            "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/check-8cd26ea1-eca1-4549-af21-ca98241e22c1",
+            "purpose": "Read both exact candidate files",
+            "relativeCwd": ".",
+            "requiredEnvironmentNames": [],
+            "target": "integration",
+            "timeoutMs": 10000,
+            "title": "Actual merged input check"
+          },
+          "proposalSource": {
+            "commandId": "project-check:7355bf5e-b4d1-4c04-812b-7da3419f1912",
+            "eventId": "50e41d80-45f2-4c15-8b6b-bd3fdeaf85d5",
+            "eventSequence": 111,
+            "revision": 3
+          },
+          "proposedBy": {
+            "actor": "user",
+            "coreGeneration": 1,
+            "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e"
+          }
+        },
+        "commandDigest": "1f6e5a24bd6c7ba3ac6f316e86ebef6312a0641cdab9e9e84d42bb6dea2cc815",
+        "environmentDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "pin": {
+          "authorizationGeneration": 2,
+          "catalogRevision": 4,
+          "checkId": "253b5117-e66e-4e0d-851f-e4a3e2b341e7",
+          "definitionHash": "c989baa5208504193721bf048cda33c6afb195b1b204bc0f510ccb2c27f6a901",
+          "definitionRevision": 1
+        },
+        "programDigest": "db1b116b1857e90b0762a798a363afa0c4a8ca19d6881f15a89615aef3049dce"
+      }
+    ],
+    "executionAvailable": false,
+    "executionBudgetMs": 50000,
+    "lease": {
+      "admittedCoreGeneration": 1,
+      "generation": 1,
+      "scope": {
+        "ancestors": [
+          {
+            "createdNs": 1791212719176683909,
+            "device": 16777233,
+            "inode": 70518896
+          },
+          {
+            "createdNs": 1791212719176645117,
+            "device": 16777233,
+            "inode": 70518895
+          },
+          {
+            "createdNs": 1791212719176589283,
+            "device": 16777233,
+            "inode": 70518894
+          },
+          {
+            "createdNs": 1791212718065285202,
+            "device": 16777233,
+            "inode": 70518725
+          },
+          {
+            "createdNs": 1770184888264850758,
+            "device": 16777233,
+            "inode": 275089
+          },
+          {
+            "createdNs": 1770184888264604925,
+            "device": 16777233,
+            "inode": 275086
+          },
+          {
+            "createdNs": 1770184888264498341,
+            "device": 16777233,
+            "inode": 275085
+          },
+          {
+            "createdNs": 1746333562000000000,
+            "device": 16777233,
+            "inode": 67960564
+          },
+          {
+            "createdNs": 1790233837000000000,
+            "device": 16777233,
+            "inode": 67944867
+          },
+          {
+            "createdNs": 1790233837000000000,
+            "device": 16777233,
+            "inode": 67944833
+          },
+          {
+            "createdNs": 1790233837000000000,
+            "device": 16777233,
+            "inode": 2
+          }
+        ],
+        "canonicalPath": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/integration-volumes-75ee9e8e-62d3-479b-b22f-abc8aebd8c12/56a855b3-5dbf-49d0-86e3-ff5b3133468e/mounted",
+        "identity": {
+          "createdNs": 1791212719176683909,
+          "device": 16777233,
+          "inode": 70518896
+        }
+      },
+      "state": "reconciliationRequired"
+    },
+    "phase": "finished",
+    "policy": {
+      "admissionTimeoutMs": 30000,
+      "maxActiveBatches": 1,
+      "maxBatchRuntimeMs": 3630000,
+      "maxCaptureBytes": 65536,
+      "minimumAvailableBytes": 67108864,
+      "revision": 1
+    },
+    "preparation": {
+      "command": {
+        "candidateId": "c535dccb-afbb-4095-bcbe-a974884300cb",
+        "commandId": "c3da56ab-0f02-45be-8c74-45db807f6b5e",
+        "expectedCandidateRevision": 1,
+        "expectedMergeDigest": "a7e190770fc33b61f0f2d0c7eeb707643a17b9984543408524cfa0b0cdafb9f4",
+        "expectedProjectRevision": 1,
+        "expectedTeamRevision": 3,
+        "selection": {
+          "expectedProjectId": "a09ced2a-0530-4bc2-a52f-82d622ac198e",
+          "expectedSelectionRevision": 1,
+          "expectedTeamId": "8c73f3b2-6859-4546-a021-12d5f7aa7696"
+        }
+      },
+      "destinationVolume": {
+        "appOwnedRoot": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/integration-volumes-75ee9e8e-62d3-479b-b22f-abc8aebd8c12",
+        "enrollmentRevision": 4,
+        "executionEligible": false,
+        "mountPath": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/integration-volumes-75ee9e8e-62d3-479b-b22f-abc8aebd8c12/56a855b3-5dbf-49d0-86e3-ff5b3133468e/mounted",
+        "phase": "observedMounted",
+        "revision": 2,
+        "volumeId": "56a855b3-5dbf-49d0-86e3-ff5b3133468e",
+        "volumeUuid": "23ea2c68-d57a-483c-b242-86acd24cf6e8"
+      },
+      "executionAvailable": false,
+      "lifecycleOperationId": "74e02491-3054-ea84-6ac4-975c09209bb7",
+      "lifecycleSettlement": {
+        "claimId": "0bd63951-dda6-4d92-a30b-80091d5226ea",
+        "coreGeneration": 1,
+        "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e",
+        "evidenceDigest": "766566b3209f5f40af7818cd7ecd114ce64a1c7e81ca817fb9a5a1054303e6c5",
+        "kind": "prepare",
+        "observationOnly": false,
+        "operationDigest": "912c8d1b902a9f3244331faae3731ffdd10bc0fc5cd2e0acdaedd53ed0432fa7",
+        "operationId": "74e02491-3054-ea84-6ac4-975c09209bb7",
+        "origin": {
+          "boot": {
+            "id": "f9d0c43e-0932-4a84-b77a-f57074118ff4",
+            "source": "darwinKernel"
+          },
+          "commandId": "lifecycle-service-dd004e944c57358bc848bc9a1699ed91689bf705353858a6ee25a8c05899fafb",
+          "coreGeneration": 1,
+          "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e",
+          "helperScope": "managedPreparation",
+          "kind": "prepare",
+          "knownTarget": {
+            "appRoot": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/integration-volumes-75ee9e8e-62d3-479b-b22f-abc8aebd8c12",
+            "volumeId": "56a855b3-5dbf-49d0-86e3-ff5b3133468e",
+            "volumeUuid": "23ea2c68-d57a-483c-b242-86acd24cf6e8"
+          },
+          "operationDigest": "912c8d1b902a9f3244331faae3731ffdd10bc0fc5cd2e0acdaedd53ed0432fa7",
+          "operationId": "74e02491-3054-ea84-6ac4-975c09209bb7",
+          "qualifiedHelperProfile": null,
+          "qualifiedImageIdentity": null,
+          "scope": null,
+          "status": "mutation",
+          "target": {
+            "kind": "workspace",
+            "workspace_id": "3d659340-3f64-debb-e1dd-28c08bac786f"
+          },
+          "targetRecords": [
+            {
+              "digest": "fb7f43c302db3204215f42f6c53d1eef4afca6847f5d8c5219c13d8c94ab4a2c",
+              "key": "workspace.storage.volume.v1:56a855b3-5dbf-49d0-86e3-ff5b3133468e",
+              "revision": 4
+            },
+            {
+              "digest": "8b078539249a7e44c5738585dbf55eb7fff8d3eac4edcf8907479ca51b85c126",
+              "key": "workspace.managed.mount.v1:56a855b3-5dbf-49d0-86e3-ff5b3133468e",
+              "revision": 2
+            }
+          ],
+          "volumeId": "56a855b3-5dbf-49d0-86e3-ff5b3133468e",
+          "volumeUuid": "23ea2c68-d57a-483c-b242-86acd24cf6e8"
+        },
+        "phase": "settled",
+        "requestDigest": "7167ab54897561f99c0d12719ea4608b707388b354931b6007b9c8662f49a32c",
+        "requiresQuiescence": false,
+        "revision": 3,
+        "target": {
+          "kind": "workspace",
+          "workspace_id": "3d659340-3f64-debb-e1dd-28c08bac786f"
+        }
+      },
+      "observation": {
+        "availableBytesAfter": 38768394240,
+        "availableBytesBefore": 38768369664,
+        "candidate": {
+          "contentDigest": "2f6bce9c74ca6a5b699520a15eb1302b8c6b6c1127e10a5770293bf5c0a6f4b5",
+          "fileCount": 2,
+          "rawBytes": 16,
+          "workingTreeDigest": "79004dc2006f2fe02d3d6eff72416d223e3f38455128835d9dba4c13c740ce3a"
+        },
+        "chargedBytes": 270336,
+        "directoryCount": 10,
+        "estimatedChargedBytes": 270336,
+        "executionAvailable": false,
+        "fileCount": 12,
+        "filesystemBlockBytes": 4096,
+        "mergeDigest": "a7e190770fc33b61f0f2d0c7eeb707643a17b9984543408524cfa0b0cdafb9f4",
+        "parentIdentity": {
+          "device": 16777233,
+          "inode": 70518896
+        },
+        "repository": {
+          "baseline_commit": "fa75a4ae87469115d764393fbc5e18c502caaf42",
+          "baseline_tree": "9774a00eb4173b997fa094d5603a55e573824ab3",
+          "root": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/integration-volumes-75ee9e8e-62d3-479b-b22f-abc8aebd8c12/56a855b3-5dbf-49d0-86e3-ff5b3133468e/mounted/integration-3d659340-3f64-debb-e1dd-28c08bac786f",
+          "snapshot_id": "2f6bce9c74ca6a5b699520a15eb1302b8c6b6c1127e10a5770293bf5c0a6f4b5",
+          "source_head": null
+        },
+        "rootIdentity": {
+          "device": 16777233,
+          "inode": 70518901
+        },
+        "worktreeFiles": 2,
+        "writtenBytes": 2701
+      },
+      "phase": "prepared",
+      "policy": {
+        "maxChargedBytes": 469762048,
+        "minimumAvailableReserveBytes": 67108864
+      },
+      "requestedBy": {
+        "actor": "user",
+        "coreGeneration": 1,
+        "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e"
+      },
+      "revision": 5,
+      "sourceCandidate": {
+        "candidate": {
+          "contentDigest": "2f6bce9c74ca6a5b699520a15eb1302b8c6b6c1127e10a5770293bf5c0a6f4b5",
+          "fileCount": 2,
+          "rawBytes": 16,
+          "workingTreeDigest": "79004dc2006f2fe02d3d6eff72416d223e3f38455128835d9dba4c13c740ce3a"
+        },
+        "candidateId": "c535dccb-afbb-4095-bcbe-a974884300cb",
+        "conflictCount": 0,
+        "executionAvailable": false,
+        "frozenRecord": {
+          "hash": "583e3bf8ad44e75e2e84c8642086da02531fcc0949378d40702be2450e79229a",
+          "size": 1304
+        },
+        "inputs": {
+          "artifacts": [
+            {
+              "jobId": "b304f235-00cb-7710-88b5-891a7f81786a",
+              "publication": {
+                "commandId": "artifact:a3ced75c-6aea-9828-1ed4-d924919a02d6:4",
+                "eventId": "a9a5b730-a609-46d7-b3e7-a59d0de54cdc",
+                "eventSequence": 45,
+                "revision": 4
+              },
+              "recordDigest": "c1057423de38e17deb67e997b4d0452f85d8b2267e7b8243c4f4de3bb4178fa5",
+              "workspaceId": "4541da8c-a1b9-4dc7-b431-8b7b61b8d842"
+            },
+            {
+              "jobId": "a70eaf1d-5901-ccea-f47f-537ec3bf17cf",
+              "publication": {
+                "commandId": "artifact:4211da46-f5dd-bf53-c3d4-20ec4ac7286d:4",
+                "eventId": "6b2d6388-c0aa-4354-bdc6-3e10a1eb5e1d",
+                "eventSequence": 88,
+                "revision": 4
+              },
+              "recordDigest": "67fbbe69c55dd28d8bfe7e1ed480a300ebe7cdf74fc92e3787b9eaf3c4da19cb",
+              "workspaceId": "03e50f02-80f5-4821-a903-f6ad7edeaf09"
+            }
+          ],
+          "baseline": {
+            "archiveDigest": "9fc288921c3feffa26984e4c48d2bf105ed6c2f2e0c365a9ae6f7918a2d2a93d",
+            "captureDigest": "02836016eaa711c95bf509b78db3a44910d22ad3be792aac74a74369d5e6d1ef",
+            "captureId": "bca968e6-0304-ec1e-b37c-3d224e815319",
+            "publication": {
+              "commandId": "capture",
+              "eventId": "5f4c7369-5712-48ab-8674-d590fee3a13c",
+              "eventSequence": 7,
+              "revision": 1
+            },
+            "recordDigest": "b13fcf68789097aaa8ff7de59d8b32d92c477472859b4afc64cd0a0f394c167b",
+            "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a"
+          },
+          "teamBaselineDigest": "b7fcf8d2f35aa586772d50c5d5a121bb180eff4188f5f39d17204c7768d48381"
+        },
+        "mergeDigest": "a7e190770fc33b61f0f2d0c7eeb707643a17b9984543408524cfa0b0cdafb9f4",
+        "outcome": "clean",
+        "request": {
+          "approvedPlanHash": "42bff20188f67de924725e4ec15ec77e13132b91a61428ded5f897d6c50ff8ab",
+          "approvedPlanRevision": 1,
+          "artifacts": [
+            {
+              "artifact": {
+                "archiveDigest": "4a86196e20085ef36c97695138d1dbab0fb8cdb5978e050e4db39cc1b7d5ee34",
+                "artifactId": "a3ced75c-6aea-9828-1ed4-d924919a02d6",
+                "captureDigest": "3556e64be449d87a89be5f1af3b913d9d5ab876bb68504752507580d80033d9f",
+                "revision": 1,
+                "snapshotId": "6bcfb33aff8342884a9a7fe50c029f247fdcd5b73e5cde77437414780e6b9aa2",
+                "workingTreeDigest": "91b91a176f82161836ad28ba0e3e217ca2fb6c37f6aae6429471933eaed6ff8c"
+              },
+              "assignmentGeneration": 1,
+              "assignmentId": "685362fc-684a-4e90-b068-a1448cf33c5d"
+            },
+            {
+              "artifact": {
+                "archiveDigest": "176235be3e4de936958c93a562c5e8bcc782f33bdd191305409ec6151f91b436",
+                "artifactId": "4211da46-f5dd-bf53-c3d4-20ec4ac7286d",
+                "captureDigest": "be72180315b7903eb2dc21aee852f773d8709f634c599c23859eb71da18373e2",
+                "revision": 1,
+                "snapshotId": "b7f11d14a22ce9d008050c523a72246a59f3289ab95bb199c6f8abfbb20447ec",
+                "workingTreeDigest": "c2edb66a5c370de8dda4eb614c2b2b16e6eb8d7c9bc61aee1ab6cb59205b00f2"
+              },
+              "assignmentGeneration": 1,
+              "assignmentId": "ebe00dd6-e709-4d0b-aa05-241136435e22"
+            }
+          ],
+          "commandId": "c535dccb-afbb-4095-bcbe-a974884300cb",
+          "expectedProjectRevision": 1,
+          "expectedTeamRevision": 3,
+          "selection": {
+            "expectedProjectId": "a09ced2a-0530-4bc2-a52f-82d622ac198e",
+            "expectedSelectionRevision": 1,
+            "expectedTeamId": "8c73f3b2-6859-4546-a021-12d5f7aa7696"
+          }
+        },
+        "requestDigest": "8bd0c5e45c89858bb6994f1e0920952dd92240712d387b6544b7b8dda7da128a",
+        "requestedBy": {
+          "actor": "user",
+          "coreGeneration": 1,
+          "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e"
+        },
+        "revision": 1
+      },
+      "sourceReceipt": {
+        "commandId": "integration-candidate:a09ced2a-0530-4bc2-a52f-82d622ac198e:c535dccb-afbb-4095-bcbe-a974884300cb",
+        "eventId": "56c9c028-543f-432f-877a-2fea054c474c",
+        "eventSequence": 95,
+        "revision": 1
+      },
+      "sourceScopes": [
+        {
+          "ancestors": [
+            {
+              "createdNs": 1791212718182645123,
+              "device": 16777233,
+              "inode": 70518768
+            },
+            {
+              "createdNs": 1791212718148700316,
+              "device": 16777233,
+              "inode": 70518765
+            },
+            {
+              "createdNs": 1791212718148661441,
+              "device": 16777233,
+              "inode": 70518764
+            },
+            {
+              "createdNs": 1791212718148616565,
+              "device": 16777233,
+              "inode": 70518763
+            },
+            {
+              "createdNs": 1791212718065285202,
+              "device": 16777233,
+              "inode": 70518725
+            },
+            {
+              "createdNs": 1770184888264850758,
+              "device": 16777233,
+              "inode": 275089
+            },
+            {
+              "createdNs": 1770184888264604925,
+              "device": 16777233,
+              "inode": 275086
+            },
+            {
+              "createdNs": 1770184888264498341,
+              "device": 16777233,
+              "inode": 275085
+            },
+            {
+              "createdNs": 1746333562000000000,
+              "device": 16777233,
+              "inode": 67960564
+            },
+            {
+              "createdNs": 1790233837000000000,
+              "device": 16777233,
+              "inode": 67944867
+            },
+            {
+              "createdNs": 1790233837000000000,
+              "device": 16777233,
+              "inode": 67944833
+            },
+            {
+              "createdNs": 1790233837000000000,
+              "device": 16777233,
+              "inode": 2
+            }
+          ],
+          "canonicalPath": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/volumes/cd9df6b1-7262-49f6-9ea6-c482c17bae53/mounted/workspace-4541da8c-a1b9-4dc7-b431-8b7b61b8d842",
+          "identity": {
+            "createdNs": 1791212718182645123,
+            "device": 16777233,
+            "inode": 70518768
+          }
+        },
+        {
+          "ancestors": [
+            {
+              "createdNs": 1791212718530137152,
+              "device": 16777233,
+              "inode": 70518832
+            },
+            {
+              "createdNs": 1791212718492740702,
+              "device": 16777233,
+              "inode": 70518829
+            },
+            {
+              "createdNs": 1791212718492688660,
+              "device": 16777233,
+              "inode": 70518828
+            },
+            {
+              "createdNs": 1791212718148616565,
+              "device": 16777233,
+              "inode": 70518763
+            },
+            {
+              "createdNs": 1791212718065285202,
+              "device": 16777233,
+              "inode": 70518725
+            },
+            {
+              "createdNs": 1770184888264850758,
+              "device": 16777233,
+              "inode": 275089
+            },
+            {
+              "createdNs": 1770184888264604925,
+              "device": 16777233,
+              "inode": 275086
+            },
+            {
+              "createdNs": 1770184888264498341,
+              "device": 16777233,
+              "inode": 275085
+            },
+            {
+              "createdNs": 1746333562000000000,
+              "device": 16777233,
+              "inode": 67960564
+            },
+            {
+              "createdNs": 1790233837000000000,
+              "device": 16777233,
+              "inode": 67944867
+            },
+            {
+              "createdNs": 1790233837000000000,
+              "device": 16777233,
+              "inode": 67944833
+            },
+            {
+              "createdNs": 1790233837000000000,
+              "device": 16777233,
+              "inode": 2
+            }
+          ],
+          "canonicalPath": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/volumes/902002ce-1aa5-4c9f-9aa2-0abfd0631b51/mounted/workspace-03e50f02-80f5-4821-a903-f6ad7edeaf09",
+          "identity": {
+            "createdNs": 1791212718530137152,
+            "device": 16777233,
+            "inode": 70518832
+          }
+        }
+      ],
+      "volumeSizeMib": 512,
+      "workspaceId": "3d659340-3f64-debb-e1dd-28c08bac786f"
+    },
+    "preparedSource": {
+      "commandId": "integration-workspace:3d659340-3f64-debb-e1dd-28c08bac786f:5",
+      "eventId": "ed6cbe1a-2591-4131-a490-97997f100086",
+      "eventSequence": 122,
+      "revision": 5
+    },
+    "request": {
+      "checks": [
+        {
+          "authorizationGeneration": 2,
+          "catalogRevision": 4,
+          "checkId": "61fdffe4-f543-4fec-adab-a640d5609714",
+          "definitionHash": "e334e801a924e83d1cde27460ccdb06c999b791f5f006181298b9b3904300ca4",
+          "definitionRevision": 1
+        },
+        {
+          "authorizationGeneration": 2,
+          "catalogRevision": 4,
+          "checkId": "253b5117-e66e-4e0d-851f-e4a3e2b341e7",
+          "definitionHash": "c989baa5208504193721bf048cda33c6afb195b1b204bc0f510ccb2c27f6a901",
+          "definitionRevision": 1
+        }
+      ],
+      "commandId": "169b25a7-3461-4f45-b97f-d385c99534ea",
+      "expectedCandidateRevision": 1,
+      "expectedMergeDigest": "a7e190770fc33b61f0f2d0c7eeb707643a17b9984543408524cfa0b0cdafb9f4",
+      "expectedPreparationRevision": 5,
+      "expectedResourcePolicyRevision": 1
+    },
+    "requestedBy": {
+      "actor": "user",
+      "coreGeneration": 1,
+      "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e"
+    },
+    "requiredSelection": {
+      "candidateId": "c535dccb-afbb-4095-bcbe-a974884300cb",
+      "commandId": "aaab3040-242e-430b-a09a-f41527b5da97",
+      "digest": "4d628eb65e61416ce3897a4baff77be52f4e04bc14db6708ba2139abfa577b35",
+      "projectId": "a09ced2a-0530-4bc2-a52f-82d622ac198e",
+      "revision": 1,
+      "source": {
+        "commandId": "integration-required-checks:aaab3040-242e-430b-a09a-f41527b5da97",
+        "eventId": "09a8c084-60f4-4857-8c98-5015c0068076",
+        "eventSequence": 113,
+        "revision": 1
+      }
+    },
+    "results": [
+      {
+        "actionId": "c9630db3-61e2-cb1a-0597-3e4b3259401b",
+        "candidateValidated": false,
+        "currentInputs": true,
+        "descendantQuiescenceVerified": false,
+        "discardedBytes": 0,
+        "dispatchId": "df3380ec-7104-1430-6f96-770b76dfc716",
+        "exitCode": 0,
+        "index": 0,
+        "launchDigest": "1974bdfbbb3e773286bc21b0e84f9e8c57251a966ea0fbcc540df33732331892",
+        "outcome": "exitZero",
+        "output": {
+          "hash": "df6172ba447714288b9971857c806091f0e1d843f037f6471860ee1319f9ba42",
+          "size": 51
+        },
+        "outputComplete": true,
+        "rawOutputDigest": "6a448c70549c8c2b036edae7efda02016436e09ddb10cf018502fad2285d9392",
+        "reason": "processExited",
+        "runnerInstance": "b8d01751-2d89-b5fe-507d-fe81223ee144",
+        "signal": null,
+        "treeUnchanged": true,
+        "workspaceReconciled": false
+      }
+    ],
+    "revision": 4,
+    "runtimeDigest": "91fce0b531af7a29d925066206de193f2f249dd2d97ce6079ecf7b3a9c636ed5",
+    "runtimeId": "a18b632d-d707-4392-84a9-006533bb9ce6",
+    "scope": {
+      "ancestors": [
+        {
+          "createdNs": 1791212719176683909,
+          "device": 16777233,
+          "inode": 70518896
+        },
+        {
+          "createdNs": 1791212719176645117,
+          "device": 16777233,
+          "inode": 70518895
+        },
+        {
+          "createdNs": 1791212719176589283,
+          "device": 16777233,
+          "inode": 70518894
+        },
+        {
+          "createdNs": 1791212718065285202,
+          "device": 16777233,
+          "inode": 70518725
+        },
+        {
+          "createdNs": 1770184888264850758,
+          "device": 16777233,
+          "inode": 275089
+        },
+        {
+          "createdNs": 1770184888264604925,
+          "device": 16777233,
+          "inode": 275086
+        },
+        {
+          "createdNs": 1770184888264498341,
+          "device": 16777233,
+          "inode": 275085
+        },
+        {
+          "createdNs": 1746333562000000000,
+          "device": 16777233,
+          "inode": 67960564
+        },
+        {
+          "createdNs": 1790233837000000000,
+          "device": 16777233,
+          "inode": 67944867
+        },
+        {
+          "createdNs": 1790233837000000000,
+          "device": 16777233,
+          "inode": 67944833
+        },
+        {
+          "createdNs": 1790233837000000000,
+          "device": 16777233,
+          "inode": 2
+        }
+      ],
+      "canonicalPath": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/integration-volumes-75ee9e8e-62d3-479b-b22f-abc8aebd8c12/56a855b3-5dbf-49d0-86e3-ff5b3133468e/mounted",
+      "identity": {
+        "createdNs": 1791212719176683909,
+        "device": 16777233,
+        "inode": 70518896
+      }
+    },
+    "stopRequested": false,
+    "syntheticRuntime": true
+  },
+  "persistedReceipt": {
+    "duplicate": true,
+    "executionAvailable": false,
+    "historyOnly": true,
+    "record": {
+      "activeIndex": null,
+      "claim": {
+        "authorityDigest": "f3a8e9f7fde01d554a6b2479db2de0d84e6e1b8326170b813d0a4c051ae327ed",
+        "index": 0,
+        "launchDigest": "1974bdfbbb3e773286bc21b0e84f9e8c57251a966ea0fbcc540df33732331892",
+        "maxRuntimeMs": 10000
+      },
+      "definitions": [
+        {
+          "approved": {
+            "approvalSource": {
+              "commandId": "project-check:9c1178a2-4a94-4d8f-b3fd-1735a2f5f9c2",
+              "eventId": "da7ca08b-a314-416c-ac66-559fb1c3a296",
+              "eventSequence": 110,
+              "revision": 2
+            },
+            "approvedBy": {
+              "actor": "user",
+              "coreGeneration": 1,
+              "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e"
+            },
+            "definition": {
+              "args": [],
+              "kind": "test",
+              "network": "denied",
+              "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/check-8cd26ea1-eca1-4549-af21-ca98241e22c1",
+              "purpose": "Read both exact candidate files",
+              "relativeCwd": ".",
+              "requiredEnvironmentNames": [],
+              "target": "integration",
+              "timeoutMs": 10000,
+              "title": "Actual merged input check"
+            },
+            "proposalSource": {
+              "commandId": "project-check:97aa1cd0-7176-4e11-bd6d-f068e51ca3b8",
+              "eventId": "da7cf9b9-29e3-4158-abd4-6aa9dad301f2",
+              "eventSequence": 109,
+              "revision": 1
+            },
+            "proposedBy": {
+              "actor": "user",
+              "coreGeneration": 1,
+              "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e"
+            }
+          },
+          "commandDigest": "1f6e5a24bd6c7ba3ac6f316e86ebef6312a0641cdab9e9e84d42bb6dea2cc815",
+          "environmentDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "pin": {
+            "authorizationGeneration": 2,
+            "catalogRevision": 4,
+            "checkId": "61fdffe4-f543-4fec-adab-a640d5609714",
+            "definitionHash": "e334e801a924e83d1cde27460ccdb06c999b791f5f006181298b9b3904300ca4",
+            "definitionRevision": 1
+          },
+          "programDigest": "db1b116b1857e90b0762a798a363afa0c4a8ca19d6881f15a89615aef3049dce"
+        },
+        {
+          "approved": {
+            "approvalSource": {
+              "commandId": "project-check:36b10597-9a05-4a66-83e2-6dc878bf4e67",
+              "eventId": "b8a3cecd-26e1-4008-8d6b-8399e395b09b",
+              "eventSequence": 112,
+              "revision": 4
+            },
+            "approvedBy": {
+              "actor": "user",
+              "coreGeneration": 1,
+              "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e"
+            },
+            "definition": {
+              "args": [],
+              "kind": "test",
+              "network": "denied",
+              "program": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/check-8cd26ea1-eca1-4549-af21-ca98241e22c1",
+              "purpose": "Read both exact candidate files",
+              "relativeCwd": ".",
+              "requiredEnvironmentNames": [],
+              "target": "integration",
+              "timeoutMs": 10000,
+              "title": "Actual merged input check"
+            },
+            "proposalSource": {
+              "commandId": "project-check:7355bf5e-b4d1-4c04-812b-7da3419f1912",
+              "eventId": "50e41d80-45f2-4c15-8b6b-bd3fdeaf85d5",
+              "eventSequence": 111,
+              "revision": 3
+            },
+            "proposedBy": {
+              "actor": "user",
+              "coreGeneration": 1,
+              "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e"
+            }
+          },
+          "commandDigest": "1f6e5a24bd6c7ba3ac6f316e86ebef6312a0641cdab9e9e84d42bb6dea2cc815",
+          "environmentDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "pin": {
+            "authorizationGeneration": 2,
+            "catalogRevision": 4,
+            "checkId": "253b5117-e66e-4e0d-851f-e4a3e2b341e7",
+            "definitionHash": "c989baa5208504193721bf048cda33c6afb195b1b204bc0f510ccb2c27f6a901",
+            "definitionRevision": 1
+          },
+          "programDigest": "db1b116b1857e90b0762a798a363afa0c4a8ca19d6881f15a89615aef3049dce"
+        }
+      ],
+      "executionAvailable": false,
+      "executionBudgetMs": 50000,
+      "lease": {
+        "admittedCoreGeneration": 1,
+        "generation": 1,
+        "scope": {
+          "ancestors": [
+            {
+              "createdNs": 1791212719176683909,
+              "device": 16777233,
+              "inode": 70518896
+            },
+            {
+              "createdNs": 1791212719176645117,
+              "device": 16777233,
+              "inode": 70518895
+            },
+            {
+              "createdNs": 1791212719176589283,
+              "device": 16777233,
+              "inode": 70518894
+            },
+            {
+              "createdNs": 1791212718065285202,
+              "device": 16777233,
+              "inode": 70518725
+            },
+            {
+              "createdNs": 1770184888264850758,
+              "device": 16777233,
+              "inode": 275089
+            },
+            {
+              "createdNs": 1770184888264604925,
+              "device": 16777233,
+              "inode": 275086
+            },
+            {
+              "createdNs": 1770184888264498341,
+              "device": 16777233,
+              "inode": 275085
+            },
+            {
+              "createdNs": 1746333562000000000,
+              "device": 16777233,
+              "inode": 67960564
+            },
+            {
+              "createdNs": 1790233837000000000,
+              "device": 16777233,
+              "inode": 67944867
+            },
+            {
+              "createdNs": 1790233837000000000,
+              "device": 16777233,
+              "inode": 67944833
+            },
+            {
+              "createdNs": 1790233837000000000,
+              "device": 16777233,
+              "inode": 2
+            }
+          ],
+          "canonicalPath": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/integration-volumes-75ee9e8e-62d3-479b-b22f-abc8aebd8c12/56a855b3-5dbf-49d0-86e3-ff5b3133468e/mounted",
+          "identity": {
+            "createdNs": 1791212719176683909,
+            "device": 16777233,
+            "inode": 70518896
+          }
+        },
+        "state": "reconciliationRequired"
+      },
+      "phase": "finished",
+      "policy": {
+        "admissionTimeoutMs": 30000,
+        "maxActiveBatches": 1,
+        "maxBatchRuntimeMs": 3630000,
+        "maxCaptureBytes": 65536,
+        "minimumAvailableBytes": 67108864,
+        "revision": 1
+      },
+      "preparation": {
+        "command": {
+          "candidateId": "c535dccb-afbb-4095-bcbe-a974884300cb",
+          "commandId": "c3da56ab-0f02-45be-8c74-45db807f6b5e",
+          "expectedCandidateRevision": 1,
+          "expectedMergeDigest": "a7e190770fc33b61f0f2d0c7eeb707643a17b9984543408524cfa0b0cdafb9f4",
+          "expectedProjectRevision": 1,
+          "expectedTeamRevision": 3,
+          "selection": {
+            "expectedProjectId": "a09ced2a-0530-4bc2-a52f-82d622ac198e",
+            "expectedSelectionRevision": 1,
+            "expectedTeamId": "8c73f3b2-6859-4546-a021-12d5f7aa7696"
+          }
+        },
+        "destinationVolume": {
+          "appOwnedRoot": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/integration-volumes-75ee9e8e-62d3-479b-b22f-abc8aebd8c12",
+          "enrollmentRevision": 4,
+          "executionEligible": false,
+          "mountPath": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/integration-volumes-75ee9e8e-62d3-479b-b22f-abc8aebd8c12/56a855b3-5dbf-49d0-86e3-ff5b3133468e/mounted",
+          "phase": "observedMounted",
+          "revision": 2,
+          "volumeId": "56a855b3-5dbf-49d0-86e3-ff5b3133468e",
+          "volumeUuid": "23ea2c68-d57a-483c-b242-86acd24cf6e8"
+        },
+        "executionAvailable": false,
+        "lifecycleOperationId": "74e02491-3054-ea84-6ac4-975c09209bb7",
+        "lifecycleSettlement": {
+          "claimId": "0bd63951-dda6-4d92-a30b-80091d5226ea",
+          "coreGeneration": 1,
+          "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e",
+          "evidenceDigest": "766566b3209f5f40af7818cd7ecd114ce64a1c7e81ca817fb9a5a1054303e6c5",
+          "kind": "prepare",
+          "observationOnly": false,
+          "operationDigest": "912c8d1b902a9f3244331faae3731ffdd10bc0fc5cd2e0acdaedd53ed0432fa7",
+          "operationId": "74e02491-3054-ea84-6ac4-975c09209bb7",
+          "origin": {
+            "boot": {
+              "id": "f9d0c43e-0932-4a84-b77a-f57074118ff4",
+              "source": "darwinKernel"
+            },
+            "commandId": "lifecycle-service-dd004e944c57358bc848bc9a1699ed91689bf705353858a6ee25a8c05899fafb",
+            "coreGeneration": 1,
+            "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e",
+            "helperScope": "managedPreparation",
+            "kind": "prepare",
+            "knownTarget": {
+              "appRoot": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/integration-volumes-75ee9e8e-62d3-479b-b22f-abc8aebd8c12",
+              "volumeId": "56a855b3-5dbf-49d0-86e3-ff5b3133468e",
+              "volumeUuid": "23ea2c68-d57a-483c-b242-86acd24cf6e8"
+            },
+            "operationDigest": "912c8d1b902a9f3244331faae3731ffdd10bc0fc5cd2e0acdaedd53ed0432fa7",
+            "operationId": "74e02491-3054-ea84-6ac4-975c09209bb7",
+            "qualifiedHelperProfile": null,
+            "qualifiedImageIdentity": null,
+            "scope": null,
+            "status": "mutation",
+            "target": {
+              "kind": "workspace",
+              "workspace_id": "3d659340-3f64-debb-e1dd-28c08bac786f"
+            },
+            "targetRecords": [
+              {
+                "digest": "fb7f43c302db3204215f42f6c53d1eef4afca6847f5d8c5219c13d8c94ab4a2c",
+                "key": "workspace.storage.volume.v1:56a855b3-5dbf-49d0-86e3-ff5b3133468e",
+                "revision": 4
+              },
+              {
+                "digest": "8b078539249a7e44c5738585dbf55eb7fff8d3eac4edcf8907479ca51b85c126",
+                "key": "workspace.managed.mount.v1:56a855b3-5dbf-49d0-86e3-ff5b3133468e",
+                "revision": 2
+              }
+            ],
+            "volumeId": "56a855b3-5dbf-49d0-86e3-ff5b3133468e",
+            "volumeUuid": "23ea2c68-d57a-483c-b242-86acd24cf6e8"
+          },
+          "phase": "settled",
+          "requestDigest": "7167ab54897561f99c0d12719ea4608b707388b354931b6007b9c8662f49a32c",
+          "requiresQuiescence": false,
+          "revision": 3,
+          "target": {
+            "kind": "workspace",
+            "workspace_id": "3d659340-3f64-debb-e1dd-28c08bac786f"
+          }
+        },
+        "observation": {
+          "availableBytesAfter": 38768394240,
+          "availableBytesBefore": 38768369664,
+          "candidate": {
+            "contentDigest": "2f6bce9c74ca6a5b699520a15eb1302b8c6b6c1127e10a5770293bf5c0a6f4b5",
+            "fileCount": 2,
+            "rawBytes": 16,
+            "workingTreeDigest": "79004dc2006f2fe02d3d6eff72416d223e3f38455128835d9dba4c13c740ce3a"
+          },
+          "chargedBytes": 270336,
+          "directoryCount": 10,
+          "estimatedChargedBytes": 270336,
+          "executionAvailable": false,
+          "fileCount": 12,
+          "filesystemBlockBytes": 4096,
+          "mergeDigest": "a7e190770fc33b61f0f2d0c7eeb707643a17b9984543408524cfa0b0cdafb9f4",
+          "parentIdentity": {
+            "device": 16777233,
+            "inode": 70518896
+          },
+          "repository": {
+            "baseline_commit": "fa75a4ae87469115d764393fbc5e18c502caaf42",
+            "baseline_tree": "9774a00eb4173b997fa094d5603a55e573824ab3",
+            "root": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/integration-volumes-75ee9e8e-62d3-479b-b22f-abc8aebd8c12/56a855b3-5dbf-49d0-86e3-ff5b3133468e/mounted/integration-3d659340-3f64-debb-e1dd-28c08bac786f",
+            "snapshot_id": "2f6bce9c74ca6a5b699520a15eb1302b8c6b6c1127e10a5770293bf5c0a6f4b5",
+            "source_head": null
+          },
+          "rootIdentity": {
+            "device": 16777233,
+            "inode": 70518901
+          },
+          "worktreeFiles": 2,
+          "writtenBytes": 2701
+        },
+        "phase": "prepared",
+        "policy": {
+          "maxChargedBytes": 469762048,
+          "minimumAvailableReserveBytes": 67108864
+        },
+        "requestedBy": {
+          "actor": "user",
+          "coreGeneration": 1,
+          "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e"
+        },
+        "revision": 5,
+        "sourceCandidate": {
+          "candidate": {
+            "contentDigest": "2f6bce9c74ca6a5b699520a15eb1302b8c6b6c1127e10a5770293bf5c0a6f4b5",
+            "fileCount": 2,
+            "rawBytes": 16,
+            "workingTreeDigest": "79004dc2006f2fe02d3d6eff72416d223e3f38455128835d9dba4c13c740ce3a"
+          },
+          "candidateId": "c535dccb-afbb-4095-bcbe-a974884300cb",
+          "conflictCount": 0,
+          "executionAvailable": false,
+          "frozenRecord": {
+            "hash": "583e3bf8ad44e75e2e84c8642086da02531fcc0949378d40702be2450e79229a",
+            "size": 1304
+          },
+          "inputs": {
+            "artifacts": [
+              {
+                "jobId": "b304f235-00cb-7710-88b5-891a7f81786a",
+                "publication": {
+                  "commandId": "artifact:a3ced75c-6aea-9828-1ed4-d924919a02d6:4",
+                  "eventId": "a9a5b730-a609-46d7-b3e7-a59d0de54cdc",
+                  "eventSequence": 45,
+                  "revision": 4
+                },
+                "recordDigest": "c1057423de38e17deb67e997b4d0452f85d8b2267e7b8243c4f4de3bb4178fa5",
+                "workspaceId": "4541da8c-a1b9-4dc7-b431-8b7b61b8d842"
+              },
+              {
+                "jobId": "a70eaf1d-5901-ccea-f47f-537ec3bf17cf",
+                "publication": {
+                  "commandId": "artifact:4211da46-f5dd-bf53-c3d4-20ec4ac7286d:4",
+                  "eventId": "6b2d6388-c0aa-4354-bdc6-3e10a1eb5e1d",
+                  "eventSequence": 88,
+                  "revision": 4
+                },
+                "recordDigest": "67fbbe69c55dd28d8bfe7e1ed480a300ebe7cdf74fc92e3787b9eaf3c4da19cb",
+                "workspaceId": "03e50f02-80f5-4821-a903-f6ad7edeaf09"
+              }
+            ],
+            "baseline": {
+              "archiveDigest": "9fc288921c3feffa26984e4c48d2bf105ed6c2f2e0c365a9ae6f7918a2d2a93d",
+              "captureDigest": "02836016eaa711c95bf509b78db3a44910d22ad3be792aac74a74369d5e6d1ef",
+              "captureId": "bca968e6-0304-ec1e-b37c-3d224e815319",
+              "publication": {
+                "commandId": "capture",
+                "eventId": "5f4c7369-5712-48ab-8674-d590fee3a13c",
+                "eventSequence": 7,
+                "revision": 1
+              },
+              "recordDigest": "b13fcf68789097aaa8ff7de59d8b32d92c477472859b4afc64cd0a0f394c167b",
+              "snapshotId": "f4b0d47735bb7a72490179b01f55f84f335074ca47bca366d1a133cd5931a55a"
+            },
+            "teamBaselineDigest": "b7fcf8d2f35aa586772d50c5d5a121bb180eff4188f5f39d17204c7768d48381"
+          },
+          "mergeDigest": "a7e190770fc33b61f0f2d0c7eeb707643a17b9984543408524cfa0b0cdafb9f4",
+          "outcome": "clean",
+          "request": {
+            "approvedPlanHash": "42bff20188f67de924725e4ec15ec77e13132b91a61428ded5f897d6c50ff8ab",
+            "approvedPlanRevision": 1,
+            "artifacts": [
+              {
+                "artifact": {
+                  "archiveDigest": "4a86196e20085ef36c97695138d1dbab0fb8cdb5978e050e4db39cc1b7d5ee34",
+                  "artifactId": "a3ced75c-6aea-9828-1ed4-d924919a02d6",
+                  "captureDigest": "3556e64be449d87a89be5f1af3b913d9d5ab876bb68504752507580d80033d9f",
+                  "revision": 1,
+                  "snapshotId": "6bcfb33aff8342884a9a7fe50c029f247fdcd5b73e5cde77437414780e6b9aa2",
+                  "workingTreeDigest": "91b91a176f82161836ad28ba0e3e217ca2fb6c37f6aae6429471933eaed6ff8c"
+                },
+                "assignmentGeneration": 1,
+                "assignmentId": "685362fc-684a-4e90-b068-a1448cf33c5d"
+              },
+              {
+                "artifact": {
+                  "archiveDigest": "176235be3e4de936958c93a562c5e8bcc782f33bdd191305409ec6151f91b436",
+                  "artifactId": "4211da46-f5dd-bf53-c3d4-20ec4ac7286d",
+                  "captureDigest": "be72180315b7903eb2dc21aee852f773d8709f634c599c23859eb71da18373e2",
+                  "revision": 1,
+                  "snapshotId": "b7f11d14a22ce9d008050c523a72246a59f3289ab95bb199c6f8abfbb20447ec",
+                  "workingTreeDigest": "c2edb66a5c370de8dda4eb614c2b2b16e6eb8d7c9bc61aee1ab6cb59205b00f2"
+                },
+                "assignmentGeneration": 1,
+                "assignmentId": "ebe00dd6-e709-4d0b-aa05-241136435e22"
+              }
+            ],
+            "commandId": "c535dccb-afbb-4095-bcbe-a974884300cb",
+            "expectedProjectRevision": 1,
+            "expectedTeamRevision": 3,
+            "selection": {
+              "expectedProjectId": "a09ced2a-0530-4bc2-a52f-82d622ac198e",
+              "expectedSelectionRevision": 1,
+              "expectedTeamId": "8c73f3b2-6859-4546-a021-12d5f7aa7696"
+            }
+          },
+          "requestDigest": "8bd0c5e45c89858bb6994f1e0920952dd92240712d387b6544b7b8dda7da128a",
+          "requestedBy": {
+            "actor": "user",
+            "coreGeneration": 1,
+            "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e"
+          },
+          "revision": 1
+        },
+        "sourceReceipt": {
+          "commandId": "integration-candidate:a09ced2a-0530-4bc2-a52f-82d622ac198e:c535dccb-afbb-4095-bcbe-a974884300cb",
+          "eventId": "56c9c028-543f-432f-877a-2fea054c474c",
+          "eventSequence": 95,
+          "revision": 1
+        },
+        "sourceScopes": [
+          {
+            "ancestors": [
+              {
+                "createdNs": 1791212718182645123,
+                "device": 16777233,
+                "inode": 70518768
+              },
+              {
+                "createdNs": 1791212718148700316,
+                "device": 16777233,
+                "inode": 70518765
+              },
+              {
+                "createdNs": 1791212718148661441,
+                "device": 16777233,
+                "inode": 70518764
+              },
+              {
+                "createdNs": 1791212718148616565,
+                "device": 16777233,
+                "inode": 70518763
+              },
+              {
+                "createdNs": 1791212718065285202,
+                "device": 16777233,
+                "inode": 70518725
+              },
+              {
+                "createdNs": 1770184888264850758,
+                "device": 16777233,
+                "inode": 275089
+              },
+              {
+                "createdNs": 1770184888264604925,
+                "device": 16777233,
+                "inode": 275086
+              },
+              {
+                "createdNs": 1770184888264498341,
+                "device": 16777233,
+                "inode": 275085
+              },
+              {
+                "createdNs": 1746333562000000000,
+                "device": 16777233,
+                "inode": 67960564
+              },
+              {
+                "createdNs": 1790233837000000000,
+                "device": 16777233,
+                "inode": 67944867
+              },
+              {
+                "createdNs": 1790233837000000000,
+                "device": 16777233,
+                "inode": 67944833
+              },
+              {
+                "createdNs": 1790233837000000000,
+                "device": 16777233,
+                "inode": 2
+              }
+            ],
+            "canonicalPath": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/volumes/cd9df6b1-7262-49f6-9ea6-c482c17bae53/mounted/workspace-4541da8c-a1b9-4dc7-b431-8b7b61b8d842",
+            "identity": {
+              "createdNs": 1791212718182645123,
+              "device": 16777233,
+              "inode": 70518768
+            }
+          },
+          {
+            "ancestors": [
+              {
+                "createdNs": 1791212718530137152,
+                "device": 16777233,
+                "inode": 70518832
+              },
+              {
+                "createdNs": 1791212718492740702,
+                "device": 16777233,
+                "inode": 70518829
+              },
+              {
+                "createdNs": 1791212718492688660,
+                "device": 16777233,
+                "inode": 70518828
+              },
+              {
+                "createdNs": 1791212718148616565,
+                "device": 16777233,
+                "inode": 70518763
+              },
+              {
+                "createdNs": 1791212718065285202,
+                "device": 16777233,
+                "inode": 70518725
+              },
+              {
+                "createdNs": 1770184888264850758,
+                "device": 16777233,
+                "inode": 275089
+              },
+              {
+                "createdNs": 1770184888264604925,
+                "device": 16777233,
+                "inode": 275086
+              },
+              {
+                "createdNs": 1770184888264498341,
+                "device": 16777233,
+                "inode": 275085
+              },
+              {
+                "createdNs": 1746333562000000000,
+                "device": 16777233,
+                "inode": 67960564
+              },
+              {
+                "createdNs": 1790233837000000000,
+                "device": 16777233,
+                "inode": 67944867
+              },
+              {
+                "createdNs": 1790233837000000000,
+                "device": 16777233,
+                "inode": 67944833
+              },
+              {
+                "createdNs": 1790233837000000000,
+                "device": 16777233,
+                "inode": 2
+              }
+            ],
+            "canonicalPath": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/volumes/902002ce-1aa5-4c9f-9aa2-0abfd0631b51/mounted/workspace-03e50f02-80f5-4821-a903-f6ad7edeaf09",
+            "identity": {
+              "createdNs": 1791212718530137152,
+              "device": 16777233,
+              "inode": 70518832
+            }
+          }
+        ],
+        "volumeSizeMib": 512,
+        "workspaceId": "3d659340-3f64-debb-e1dd-28c08bac786f"
+      },
+      "preparedSource": {
+        "commandId": "integration-workspace:3d659340-3f64-debb-e1dd-28c08bac786f:5",
+        "eventId": "ed6cbe1a-2591-4131-a490-97997f100086",
+        "eventSequence": 122,
+        "revision": 5
+      },
+      "request": {
+        "checks": [
+          {
+            "authorizationGeneration": 2,
+            "catalogRevision": 4,
+            "checkId": "61fdffe4-f543-4fec-adab-a640d5609714",
+            "definitionHash": "e334e801a924e83d1cde27460ccdb06c999b791f5f006181298b9b3904300ca4",
+            "definitionRevision": 1
+          },
+          {
+            "authorizationGeneration": 2,
+            "catalogRevision": 4,
+            "checkId": "253b5117-e66e-4e0d-851f-e4a3e2b341e7",
+            "definitionHash": "c989baa5208504193721bf048cda33c6afb195b1b204bc0f510ccb2c27f6a901",
+            "definitionRevision": 1
+          }
+        ],
+        "commandId": "169b25a7-3461-4f45-b97f-d385c99534ea",
+        "expectedCandidateRevision": 1,
+        "expectedMergeDigest": "a7e190770fc33b61f0f2d0c7eeb707643a17b9984543408524cfa0b0cdafb9f4",
+        "expectedPreparationRevision": 5,
+        "expectedResourcePolicyRevision": 1
+      },
+      "requestedBy": {
+        "actor": "user",
+        "coreGeneration": 1,
+        "coreInstance": "d40bf3cc-44bd-4163-bd78-6f1cd1c5af5e"
+      },
+      "requiredSelection": {
+        "candidateId": "c535dccb-afbb-4095-bcbe-a974884300cb",
+        "commandId": "aaab3040-242e-430b-a09a-f41527b5da97",
+        "digest": "4d628eb65e61416ce3897a4baff77be52f4e04bc14db6708ba2139abfa577b35",
+        "projectId": "a09ced2a-0530-4bc2-a52f-82d622ac198e",
+        "revision": 1,
+        "source": {
+          "commandId": "integration-required-checks:aaab3040-242e-430b-a09a-f41527b5da97",
+          "eventId": "09a8c084-60f4-4857-8c98-5015c0068076",
+          "eventSequence": 113,
+          "revision": 1
+        }
+      },
+      "results": [
+        {
+          "actionId": "c9630db3-61e2-cb1a-0597-3e4b3259401b",
+          "candidateValidated": false,
+          "currentInputs": true,
+          "descendantQuiescenceVerified": false,
+          "discardedBytes": 0,
+          "dispatchId": "df3380ec-7104-1430-6f96-770b76dfc716",
+          "exitCode": 0,
+          "index": 0,
+          "launchDigest": "1974bdfbbb3e773286bc21b0e84f9e8c57251a966ea0fbcc540df33732331892",
+          "outcome": "exitZero",
+          "output": {
+            "hash": "df6172ba447714288b9971857c806091f0e1d843f037f6471860ee1319f9ba42",
+            "size": 51
+          },
+          "outputComplete": true,
+          "rawOutputDigest": "6a448c70549c8c2b036edae7efda02016436e09ddb10cf018502fad2285d9392",
+          "reason": "processExited",
+          "runnerInstance": "b8d01751-2d89-b5fe-507d-fe81223ee144",
+          "signal": null,
+          "treeUnchanged": true,
+          "workspaceReconciled": false
+        }
+      ],
+      "revision": 4,
+      "runtimeDigest": "91fce0b531af7a29d925066206de193f2f249dd2d97ce6079ecf7b3a9c636ed5",
+      "runtimeId": "a18b632d-d707-4392-84a9-006533bb9ce6",
+      "scope": {
+        "ancestors": [
+          {
+            "createdNs": 1791212719176683909,
+            "device": 16777233,
+            "inode": 70518896
+          },
+          {
+            "createdNs": 1791212719176645117,
+            "device": 16777233,
+            "inode": 70518895
+          },
+          {
+            "createdNs": 1791212719176589283,
+            "device": 16777233,
+            "inode": 70518894
+          },
+          {
+            "createdNs": 1791212718065285202,
+            "device": 16777233,
+            "inode": 70518725
+          },
+          {
+            "createdNs": 1770184888264850758,
+            "device": 16777233,
+            "inode": 275089
+          },
+          {
+            "createdNs": 1770184888264604925,
+            "device": 16777233,
+            "inode": 275086
+          },
+          {
+            "createdNs": 1770184888264498341,
+            "device": 16777233,
+            "inode": 275085
+          },
+          {
+            "createdNs": 1746333562000000000,
+            "device": 16777233,
+            "inode": 67960564
+          },
+          {
+            "createdNs": 1790233837000000000,
+            "device": 16777233,
+            "inode": 67944867
+          },
+          {
+            "createdNs": 1790233837000000000,
+            "device": 16777233,
+            "inode": 67944833
+          },
+          {
+            "createdNs": 1790233837000000000,
+            "device": 16777233,
+            "inode": 2
+          }
+        ],
+        "canonicalPath": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmprXebQT/integration-volumes-75ee9e8e-62d3-479b-b22f-abc8aebd8c12/56a855b3-5dbf-49d0-86e3-ff5b3133468e/mounted",
+        "identity": {
+          "createdNs": 1791212719176683909,
+          "device": 16777233,
+          "inode": 70518896
+        }
+      },
+      "stopRequested": false,
+      "syntheticRuntime": true
+    },
+    "source": {
+      "commandId": "integration-check:169b25a7-3461-4f45-b97f-d385c99534ea:004",
+      "eventId": "3aa459d9-8602-47e5-9d17-fb62192e8b49",
+      "eventSequence": 131,
+      "revision": 4
+    }
+  },
+  "provenance": "Actual original owner record and authenticated immutable receipt from the exact failing encrypted synthetic check fixture; no deadline, policy or qualification changes.",
+  "request": {
+    "checks": [
+      {
+        "authorizationGeneration": 2,
+        "catalogRevision": 4,
+        "checkId": "61fdffe4-f543-4fec-adab-a640d5609714",
+        "definitionHash": "e334e801a924e83d1cde27460ccdb06c999b791f5f006181298b9b3904300ca4",
+        "definitionRevision": 1
+      },
+      {
+        "authorizationGeneration": 2,
+        "catalogRevision": 4,
+        "checkId": "253b5117-e66e-4e0d-851f-e4a3e2b341e7",
+        "definitionHash": "c989baa5208504193721bf048cda33c6afb195b1b204bc0f510ccb2c27f6a901",
+        "definitionRevision": 1
+      }
+    ],
+    "commandId": "169b25a7-3461-4f45-b97f-d385c99534ea",
+    "expectedCandidateRevision": 1,
+    "expectedMergeDigest": "a7e190770fc33b61f0f2d0c7eeb707643a17b9984543408524cfa0b0cdafb9f4",
+    "expectedPreparationRevision": 5,
+    "expectedResourcePolicyRevision": 1
+  },
+  "schemaVersion": 1,
+  "sourceTest": "selected_full_list_survives_first_command_result_without_claiming_complete_validation"
+}

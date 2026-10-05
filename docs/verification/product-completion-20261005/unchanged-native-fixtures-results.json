@@ -1,0 +1,84 @@
+[
+  {
+    "name": "integration-timeout-unchanged-attempt1",
+    "sourceBase": "3ad12c0",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-b8d2bbba81572c1e",
+      "--exact",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T15:04:46.475277+00:00",
+    "elapsedSeconds": 12.93,
+    "exitCode": 0,
+    "status": "passed",
+    "log": "integration-timeout-unchanged-attempt1.log"
+  },
+  {
+    "name": "integration-launch-guard-unchanged-attempt1",
+    "sourceBase": "3ad12c0",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-b8d2bbba81572c1e",
+      "--exact",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::final_launch_guard_excludes_second_connection_revocation_until_child_is_retained",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T15:05:02.137979+00:00",
+    "elapsedSeconds": 11.95,
+    "exitCode": 0,
+    "status": "passed",
+    "log": "integration-launch-guard-unchanged-attempt1.log"
+  },
+  {
+    "name": "integration-selection-unchanged-attempt1",
+    "sourceBase": "3ad12c0",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-b8d2bbba81572c1e",
+      "--exact",
+      "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T15:05:15.369347+00:00",
+    "elapsedSeconds": 15.82,
+    "exitCode": 0,
+    "status": "passed",
+    "log": "integration-selection-unchanged-attempt1.log",
+    "wireDirectory": "/private/tmp/codeswitch-integration-unchanged-w76cuxc4",
+    "retainedWireDirectory": "integration-selection-unchanged-evidence"
+  },
+  {
+    "name": "canary-wide-unchanged-attempt1",
+    "sourceBase": "3ad12c0",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-b8d2bbba81572c1e",
+      "--exact",
+      "experiment_workspace::native::restricted_canary::tests::actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_complete",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T15:05:32.447100+00:00",
+    "elapsedSeconds": 7.14,
+    "exitCode": 0,
+    "status": "passed",
+    "log": "canary-wide-unchanged-attempt1.log"
+  },
+  {
+    "name": "canary-no-eof-unchanged-attempt1",
+    "sourceBase": "3ad12c0",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-b8d2bbba81572c1e",
+      "--exact",
+      "experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "startedAt": "2026-10-05T15:05:40.728823+00:00",
+    "elapsedSeconds": 5.79,
+    "exitCode": 0,
+    "status": "passed",
+    "log": "canary-no-eof-unchanged-attempt1.log"
+  }
+]

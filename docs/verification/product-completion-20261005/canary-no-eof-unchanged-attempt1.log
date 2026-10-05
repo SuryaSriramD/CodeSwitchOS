@@ -1,0 +1,6 @@
+
+running 1 test
+test experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1347 filtered out; finished in 2.42s
+

@@ -1,0 +1,64 @@
+[
+  {
+    "name": "frontend-attempt1",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "exec",
+      "vitest",
+      "run",
+      "src/features/ide/workspace.test.ts",
+      "src/features/ide/IdeWorkbench.test.tsx",
+      "--maxWorkers=1"
+    ],
+    "startedAt": "2026-10-05T14:34:26.763694+00:00",
+    "elapsedSeconds": 8.5,
+    "exitCode": 0,
+    "log": "/private/tmp/codeswitch-terminal-recovery-20261005/frontend-attempt1.log"
+  },
+  {
+    "name": "typecheck-attempt1",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "typecheck"
+    ],
+    "startedAt": "2026-10-05T14:34:35.264012+00:00",
+    "elapsedSeconds": 22.1,
+    "exitCode": 0,
+    "log": "/private/tmp/codeswitch-terminal-recovery-20261005/typecheck-attempt1.log"
+  },
+  {
+    "name": "frontend-attempt2",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "exec",
+      "vitest",
+      "run",
+      "src/features/ide/workspace.test.ts",
+      "src/features/ide/IdeWorkbench.test.tsx",
+      "--maxWorkers=1"
+    ],
+    "startedAt": "2026-10-05T14:47:50.874057+00:00",
+    "elapsedSeconds": 7.57,
+    "exitCode": 0,
+    "log": "/private/tmp/codeswitch-terminal-recovery-20261005/frontend-attempt2.log"
+  },
+  {
+    "name": "typecheck-attempt2",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "typecheck"
+    ],
+    "startedAt": "2026-10-05T14:47:58.440204+00:00",
+    "elapsedSeconds": 20.21,
+    "exitCode": 0,
+    "log": "/private/tmp/codeswitch-terminal-recovery-20261005/typecheck-attempt2.log"
+  }
+]
