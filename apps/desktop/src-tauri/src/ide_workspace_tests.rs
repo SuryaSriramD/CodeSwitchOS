@@ -325,23 +325,37 @@ fn pty_retains_output_reuses_session_scopes_input_and_releases_writer_on_stop() 
     }
     terminal.stop.store(true, Ordering::SeqCst);
     let deadline = Instant::now() + Duration::from_secs(7);
-    while terminal.active() || terminal.evidence_pending() {
+    while terminal.active() {
         assert!(Instant::now() < deadline);
         std::thread::sleep(Duration::from_millis(25));
     }
     // Metadata completion is independent of process control. Recover the exact
     // original request if its final evidence arrived after the native waiter.
-    let stopped = broker
-        .start(
-            f.backend(),
-            TerminalStart {
-                request_id: original_request,
-                scope: f.scope.clone(),
-                rows: 24,
-                cols: 80,
-            },
-        )
-        .unwrap();
+    let stopped = loop {
+        let recovered = broker
+            .start(
+                f.backend(),
+                TerminalStart {
+                    request_id: original_request,
+                    scope: f.scope.clone(),
+                    rows: 24,
+                    cols: 80,
+                },
+            )
+            .unwrap();
+        if recovered
+            .evidence
+            .as_ref()
+            .is_some_and(|evidence| evidence.persistence == "retained")
+        {
+            break recovered;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "Original final process metadata was not retained"
+        );
+        std::thread::sleep(Duration::from_millis(25));
+    };
     assert_eq!(stopped.phase, "exited");
     assert!(stopped.observation.ended_at_ms.is_some());
     assert!(stopped.observation.duration_ms.is_some());
@@ -708,21 +722,35 @@ fn pty_observes_nonzero_shell_exit_and_monotonic_duration_without_parsing_output
     };
     let terminal = broker.session(&request).unwrap();
     let deadline = Instant::now() + Duration::from_secs(7);
-    while terminal.active() || terminal.evidence_pending() {
+    while terminal.active() {
         assert!(Instant::now() < deadline);
         std::thread::sleep(Duration::from_millis(25));
     }
-    let view = broker
-        .start(
-            f.backend(),
-            TerminalStart {
-                request_id: original_request,
-                scope: f.scope.clone(),
-                rows: 24,
-                cols: 80,
-            },
-        )
-        .unwrap();
+    let view = loop {
+        let recovered = broker
+            .start(
+                f.backend(),
+                TerminalStart {
+                    request_id: original_request,
+                    scope: f.scope.clone(),
+                    rows: 24,
+                    cols: 80,
+                },
+            )
+            .unwrap();
+        if recovered
+            .evidence
+            .as_ref()
+            .is_some_and(|evidence| evidence.persistence == "retained")
+        {
+            break recovered;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "Original final process metadata was not retained"
+        );
+        std::thread::sleep(Duration::from_millis(25));
+    };
     assert_eq!(view.phase, "exited");
     assert_eq!(view.observation.exit_code, Some(7));
     assert!(view.observation.signal.is_none());
@@ -1074,17 +1102,27 @@ fn original_terminal_inspection_bypasses_start_mutex_and_selection_without_repla
         .unwrap();
     let other = f.root.parent().unwrap().join("selected-other");
     std::fs::create_dir(&other).unwrap();
+    let catalog = f
+        .backend
+        .service
+        .project_catalog(&f.backend.session)
+        .unwrap();
     f.backend
         .service
-        .execute(Command {
-            command_id: Uuid::new_v4().to_string(),
-            expected_revision: f.scope.expected_project_revision,
-            actor: Actor::User,
-            operation: Operation::CreateProject {
-                name: "Other selection".into(),
-                root_path: other.to_str().unwrap().into(),
+        .open_project(
+            &f.backend.session,
+            &codeswitch_orchestrator::service::projects::OpenProjectRequest {
+                command_id: Uuid::new_v4().to_string(),
+                expected_project_id: catalog.selected_project_id,
+                expected_project_revision: catalog.project_revision,
+                expected_catalog_revision: catalog.revision,
+                operation:
+                    codeswitch_orchestrator::service::projects::ProjectOpenOperation::Register {
+                        name: "Other selection".into(),
+                        root_path: other.to_str().unwrap().into(),
+                    },
             },
-        })
+        )
         .unwrap();
     assert!(f.backend.resolve(&f.scope).is_err());
     let gate = broker.sessions.lock().unwrap();

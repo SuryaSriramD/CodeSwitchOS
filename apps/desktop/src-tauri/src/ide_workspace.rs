@@ -935,7 +935,22 @@ impl Terminal {
                 })
                 .unwrap_or(true)
     }
-    fn publish_evidence_view(&self, mut evidence: TerminalEvidenceView) {
+    fn publish_evidence_view(&self, evidence: TerminalEvidenceView) {
+        self.update_evidence_view(evidence, false);
+    }
+    fn awaiting_original_metadata_recovery(&self) -> bool {
+        self.output
+            .lock()
+            .map(|output| {
+                output.phase == "unknown"
+                    && output
+                        .evidence
+                        .as_ref()
+                        .is_some_and(|evidence| evidence.persistence == "pending")
+            })
+            .unwrap_or(true)
+    }
+    fn update_evidence_view(&self, mut evidence: TerminalEvidenceView, original_retry: bool) {
         if let Ok(mut output) = self.output.lock() {
             // Sample queue counters under the same lock used when publishing a
             // newly queued observation. A late receipt cannot hide new work.
@@ -950,8 +965,18 @@ impl Terminal {
                     .detail
                     .get_or_insert_with(|| "Original native metadata is not fully retained".into());
             }
-            // Late metadata does not itself clear an already reported unknown
-            // outcome. Only an explicit original-request retry can do that.
+            // Keep the published pending receipt stable after an unknown result,
+            // including partial async progress. The exact original retry must
+            // deliver the advanced receipt together with fully retained metadata.
+            if output.phase == "unknown"
+                && output
+                    .evidence
+                    .as_ref()
+                    .is_some_and(|old| old.persistence == "pending")
+                && (!original_retry || evidence.persistence != "retained")
+            {
+                return;
+            }
             output.evidence = Some(evidence);
         }
     }
@@ -968,7 +993,7 @@ impl Terminal {
                     Ordering::SeqCst,
                 );
             }
-            self.publish_evidence_view(evidence.view());
+            self.update_evidence_view(evidence.view(), true);
             if !evidence.pending() && !self.metadata_failed.load(Ordering::SeqCst) {
                 *owner = None;
             }

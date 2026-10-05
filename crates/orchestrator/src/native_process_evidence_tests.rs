@@ -750,16 +750,21 @@ fn original_request_lookup_is_read_only_across_selection_filesystem_and_lifecycl
     let prepared = f.prepare();
     let other = f.dir.path().join("other");
     std::fs::create_dir(&other).unwrap();
+    let catalog = f.service.project_catalog(&f.session).unwrap();
     f.service
-        .execute(Command {
-            command_id: Uuid::new_v4().to_string(),
-            expected_revision: f.request.original_project_revision,
-            actor: Actor::User,
-            operation: Operation::CreateProject {
-                name: "Other project".into(),
-                root_path: other.to_str().unwrap().into(),
+        .open_project(
+            &f.session,
+            &crate::service::projects::OpenProjectRequest {
+                command_id: Uuid::new_v4().to_string(),
+                expected_project_id: catalog.selected_project_id,
+                expected_project_revision: catalog.project_revision,
+                expected_catalog_revision: catalog.revision,
+                operation: crate::service::projects::ProjectOpenOperation::Register {
+                    name: "Other project".into(),
+                    root_path: other.to_str().unwrap().into(),
+                },
             },
-        })
+        )
         .unwrap();
     let root = std::path::Path::new(&f.request.canonical_cwd);
     std::fs::rename(root, root.with_extension("moved")).unwrap();

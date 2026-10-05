@@ -913,18 +913,28 @@ mod tests {
         assert!(!history.execution_available);
         let other = fixture.root.parent().unwrap().join("selected-after-task");
         std::fs::create_dir(&other).unwrap();
+        let catalog = fixture
+            .backend
+            .service
+            .project_catalog(&fixture.backend.session)
+            .unwrap();
         fixture
             .backend
             .service
-            .execute(codeswitch_orchestrator::Command {
-                command_id: Uuid::new_v4().to_string(),
-                expected_revision: fixture.scope.expected_project_revision,
-                actor: codeswitch_orchestrator::Actor::User,
-                operation: codeswitch_orchestrator::Operation::CreateProject {
-                    name: "After task".into(),
-                    root_path: other.to_str().unwrap().into(),
+            .open_project(
+                &fixture.backend.session,
+                &codeswitch_orchestrator::service::projects::OpenProjectRequest {
+                    command_id: Uuid::new_v4().to_string(),
+                    expected_project_id: catalog.selected_project_id,
+                    expected_project_revision: catalog.project_revision,
+                    expected_catalog_revision: catalog.revision,
+                    operation:
+                        codeswitch_orchestrator::service::projects::ProjectOpenOperation::Register {
+                            name: "After task".into(),
+                            root_path: other.to_str().unwrap().into(),
+                        },
                 },
-            })
+            )
             .unwrap();
         assert!(fixture.backend.resolve(&fixture.scope).is_err());
         // Retained duplicate recovery bypasses both current selection and the fresh-start gate.

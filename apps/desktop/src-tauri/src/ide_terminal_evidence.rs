@@ -210,17 +210,23 @@ pub(super) fn start_delivery(
             }
             recipient.publish_evidence_view(evidence.view());
         }
-        recipient.publish_evidence_view(evidence.view());
-        if evidence.pending() {
-            if let Ok(mut pending) = recipient.pending_evidence.lock() {
-                *pending = Some(evidence);
-            }
-        }
+        retain_delivery_owner(&recipient, evidence);
     });
     TerminalEvidenceSender {
         sender,
         owner,
         next_revision: initial_revision,
+    }
+}
+
+fn retain_delivery_owner(owner: &Terminal, evidence: TerminalEvidence) {
+    owner.publish_evidence_view(evidence.view());
+    // A completed async delivery still belongs to the original request until
+    // its unknown/pending view is explicitly recovered. Polling is read-only.
+    if evidence.pending() || owner.awaiting_original_metadata_recovery() {
+        if let Ok(mut pending) = owner.pending_evidence.lock() {
+            *pending = Some(evidence);
+        }
     }
 }
 
@@ -531,24 +537,104 @@ mod tests {
     }
 
     #[test]
-    fn late_metadata_only_clears_unknown_during_original_retry_and_never_clears_omission() {
+    fn late_success_after_native_exit_keeps_pending_receipt_until_exact_original_retry() {
+        let f = Fixture::new();
+        let broker = IdeWorkspaceBroker::default();
+        let mut evidence = prepared(&f);
+        let observation = final_observation(&evidence);
+        let input = final_input(&evidence, &observation);
+        let pending_revision = evidence.receipt.revision;
+        evidence.pending.push_back(input.clone());
+        let owner = retained_owner(&f, evidence, observation.clone(), true);
+        register(&broker, &owner);
+        let mut evidence = owner.pending_evidence.lock().unwrap().take().unwrap();
+        evidence.flush_pending().unwrap();
+        owner.metadata_retained.store(1, Ordering::SeqCst);
+        retain_delivery_owner(&owner, evidence);
+        for _ in 0..2 {
+            let view = owner.view(0).unwrap();
+            assert_eq!(view.phase, "unknown");
+            assert_eq!(view.evidence.as_ref().unwrap().persistence, "pending");
+            assert_eq!(view.evidence.unwrap().receipt.revision, pending_revision);
+            let inspected = broker
+                .inspect_request(
+                    &f.backend,
+                    TerminalRequestInspectInput {
+                        project_id: owner.project_id,
+                        request_id: owner.request_id,
+                    },
+                )
+                .unwrap();
+            assert_eq!(
+                inspected.history.unwrap().receipt.revision,
+                pending_revision + 1
+            );
+            let live = inspected.terminal.unwrap();
+            assert_eq!(live.phase, "unknown");
+            assert_eq!(live.evidence.unwrap().receipt.revision, pending_revision);
+        }
+        assert!(owner.pending_evidence.lock().unwrap().is_some());
+        assert!(owner.evidence_pending());
+        let recovered = broker
+            .start(
+                f.backend(),
+                TerminalStart {
+                    request_id: owner.request_id,
+                    scope: f.scope.clone(),
+                    rows: 24,
+                    cols: 80,
+                },
+            )
+            .unwrap();
+        assert_eq!(recovered.phase, "exited");
+        assert_eq!(recovered.observation.ended_at_ms, observation.ended_at_ms);
+        assert_eq!(recovered.observation.exit_code, observation.exit_code);
+        assert_eq!(
+            recovered.evidence.as_ref().unwrap().receipt.revision,
+            pending_revision + 1
+        );
+        assert_eq!(recovered.evidence.unwrap().persistence, "retained");
+        assert!(owner.pending_evidence.lock().unwrap().is_none());
+        assert!(!owner.evidence_pending());
+        let history = f
+            .backend
+            .service
+            .native_process_history(&f.backend.session, owner.project_id, owner.id)
+            .unwrap();
+        assert_eq!(history.observations.len(), 3);
+        assert_eq!(
+            history.observations.last().unwrap().event_id,
+            input.event_id
+        );
+    }
+
+    #[test]
+    fn partial_late_delivery_does_not_advance_published_receipt_or_hide_missing_observations() {
         let f = Fixture::new();
         let mut evidence = prepared(&f);
         let observation = final_observation(&evidence);
         let input = final_input(&evidence, &observation);
+        let pending_revision = evidence.receipt.revision;
         evidence.pending.push_back(input);
-        let owner = retained_owner(&f, evidence, observation, true);
+        let owner = retained_owner(&f, evidence, observation, false);
         let mut evidence = owner.pending_evidence.lock().unwrap().take().unwrap();
         evidence.flush_pending().unwrap();
+        // A later cleanup observation is still queued even though leader evidence arrived.
+        owner.metadata_enqueued.store(2, Ordering::SeqCst);
         owner.metadata_retained.store(1, Ordering::SeqCst);
         owner.publish_evidence_view(evidence.view());
-        assert_eq!(owner.view(0).unwrap().phase, "unknown");
-        owner.flush_original_metadata().unwrap();
-        assert_eq!(owner.view(0).unwrap().phase, "exited");
-
+        assert_eq!(
+            owner.view(0).unwrap().evidence.unwrap().receipt.revision,
+            pending_revision
+        );
+        owner.update_evidence_view(evidence.view(), true);
+        assert_eq!(
+            owner.view(0).unwrap().evidence.unwrap().receipt.revision,
+            pending_revision
+        );
         owner.metadata_failed.store(true, Ordering::SeqCst);
-        owner.output.lock().unwrap().phase = "unknown".into();
-        owner.publish_evidence_view(evidence.view());
+        owner.metadata_retained.store(2, Ordering::SeqCst);
+        owner.update_evidence_view(evidence.view(), true);
         owner.flush_original_metadata().unwrap();
         let omitted = owner.view(0).unwrap();
         assert_eq!(omitted.phase, "unknown");
