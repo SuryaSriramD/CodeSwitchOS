@@ -1,11 +1,19 @@
+import { useEffect, useState } from "react";
 import type { ProcessHistory } from "./process-history";
 
 export function ProcessHistoryPanel({ history }: { history: ProcessHistory }) {
   const view = history.view;
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    // One bounded first page per selected scope. Further pages and failed/lost
+    // reads stay explicit; the owner rejects superseded scope/epoch replies.
+    if (expanded && history.available && !view.loaded && !view.loading && !view.error) void history.loadMore();
+  }, [history, view, expanded]);
   const phaseLabels = {prepared:"Prepared",launchIssued:"Launch requested",spawnObserved:"Spawn observed",launchNotStarted:"Not started",spawnFailed:"Start failed",leaderExited:"Leader exited",unknown:"Outcome unknown"};
-  return <details className="ide-process-history"><summary>Retained process history</summary>
+  return <details className="ide-process-history" onToggle={event => setExpanded(event.currentTarget.open)}><summary>Retained process history</summary>
     <p>Read-only records for this working copy. Output is omitted. A leader exit does not prove descendant cleanup or release execution ownership.</p>
     <button type="button" disabled={!history.available} onClick={() => void history.loadMore(true)}>Refresh process history</button>
+    {history.available && !view.loaded && !view.loading && !view.error && <p>Process history has not been loaded.</p>}
     {view.loading && <p role="status">Reading history…</p>}
     {!history.available && <p>Native process history is unavailable.</p>}
     {view.error && <p role="alert">{view.error}</p>}
