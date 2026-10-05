@@ -1109,3 +1109,9 @@ fn persist(value: impl std::fmt::Display) -> Error {
 #[cfg(test)]
 #[path = "project_activity_tests.rs"]
 mod tests;
+
+// Isolated format prototype. Production registration requires the lead-owned
+// schema/backup compatibility gate and a verified activity partition marker.
+#[cfg(test)]
+#[path = "project_activity_partition.rs"]
+mod partition_prototype;
