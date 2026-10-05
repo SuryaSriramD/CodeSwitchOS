@@ -5,10 +5,11 @@
   "jsDebugArchiveSha256": "27dab92937ec1ab35821ae955aac867544fe06a1b6307229049f2d789af10968",
   "jsDebugSource": "https://github.com/microsoft/vscode-js-debug/releases/download/v1.140.0/js-debug-dap-v1.140.0.tar.gz",
   "hostHashes": {
-    "service.cjs": "31b3214f556338952ca0b328b430125f03d5a3fc024fbf8b4b7b71da727a2417",
+    "service.cjs": "fcf427725d3893250c89ab0407a06d6601f6aa4e0e96b1a3312532099d9a160d",
     "language.cjs": "d974b7404f767013f3d84d2f8080e50304efc2b417e8d48ed617d5f334309dee",
     "rust.cjs": "f38f9dd60030d59e5faf8f4616a132129ced9af7568dfaa3d1022139298081b6",
     "debug.cjs": "90ade73564d6e9386a87a14be48d18e675b3e9c622a32d1b9f8ddfe4405c5da7",
-    "task-observation.cjs": "63e6dab04fc53446ca8b17aca1029796c87d457ec37725d07d44ec11c35ff266"
+    "task-observation.cjs": "b15ebdb18c84daea84a19ac419e00f9874d2990da4bd59dc5ea61755ae1a7625",
+    "task-evidence.cjs": "102d229ac8d97dcce50ab0a65ff1d513d99bd3271449a46801f1089c5466eed4"
   }
 }

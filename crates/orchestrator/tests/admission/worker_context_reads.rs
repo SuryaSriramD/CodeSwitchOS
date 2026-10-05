@@ -39,6 +39,7 @@ pub(super) fn prepared(
     )
 }
 
+#[cfg(feature = "fixture-dispatch")]
 pub(super) fn prepared_for_launch(
     f: &Fixture,
     root: &Path,
@@ -310,6 +311,7 @@ pub(super) fn peer_updates(f: &Fixture, count: usize) -> Vec<TeamInboxRouteRecei
     append_native(f, native, count)
 }
 
+#[cfg(feature = "fixture-dispatch")]
 pub(super) fn append_peer_updates(
     f: &Fixture,
     previous: &TeamInboxRouteReceipt,

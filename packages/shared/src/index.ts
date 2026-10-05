@@ -1,3 +1,4 @@
+export * from "./native-process-evidence";
 export * from "./chat-export";
 import type { ChatExportApi } from "./chat-export";
 export * from "./source-control";
