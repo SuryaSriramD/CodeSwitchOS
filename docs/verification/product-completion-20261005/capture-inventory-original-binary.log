@@ -1,0 +1,15 @@
+
+running 1 test
+test capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers ... 
+thread 'capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers' (528012) panicked at crates/orchestrator/src/capture_archive/inventory.rs:283:44:
+called `Result::unwrap()` on an `Err` value: InvalidInput
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1317 filtered out; finished in 84.28s
+

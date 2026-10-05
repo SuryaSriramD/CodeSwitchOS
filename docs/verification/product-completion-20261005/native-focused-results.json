@@ -1,0 +1,67 @@
+[
+  {
+    "name": "orchestrator-chat_evidence_outbox-tests-attempt1",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-b8d2bbba81572c1e",
+      "chat_evidence_outbox::tests::",
+      "--test-threads=1"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 3.706,
+    "log": "orchestrator-chat_evidence_outbox-tests-attempt1.log",
+    "compiledSourceBase": "e8067e1",
+    "status": "passed"
+  },
+  {
+    "name": "orchestrator-chat_export-attempt1",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-b8d2bbba81572c1e",
+      "chat_export::",
+      "--test-threads=1"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 3.785,
+    "log": "orchestrator-chat_export-attempt1.log",
+    "compiledSourceBase": "e8067e1",
+    "status": "passed"
+  },
+  {
+    "name": "orchestrator-native_process_evidence-tests-attempt1",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-b8d2bbba81572c1e",
+      "native_process_evidence::tests::",
+      "--test-threads=1"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 1.22,
+    "log": "orchestrator-native_process_evidence-tests-attempt1.log",
+    "compiledSourceBase": "e8067e1",
+    "status": "passed"
+  },
+  {
+    "name": "desktop-chat_export-attempt1",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-da96888f02d15f05",
+      "chat_export::",
+      "--test-threads=1"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 5.284,
+    "log": "desktop-chat_export-attempt1.log",
+    "compiledSourceBase": "e8067e1",
+    "status": "passed"
+  },
+  {
+    "name": "desktop-direct_chat-attempt1",
+    "command": [
+      "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-da96888f02d15f05",
+      "direct_chat::",
+      "--test-threads=1"
+    ],
+    "exitCode": 101,
+    "elapsedSeconds": 64.981,
+    "log": "desktop-direct_chat-attempt1.log",
+    "compiledSourceBase": "e8067e1",
+    "status": "failed"
+  }
+]

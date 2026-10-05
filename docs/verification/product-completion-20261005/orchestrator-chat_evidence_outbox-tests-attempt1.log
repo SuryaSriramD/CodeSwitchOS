@@ -1,0 +1,19 @@
+
+running 14 tests
+test chat_evidence_outbox::tests::active_duplicate_acknowledgment_requires_current_exact_project_attribution ... ok
+test chat_evidence_outbox::tests::conflicting_original_canonical_receipt_is_never_rebased_or_reacknowledged ... ok
+test chat_evidence_outbox::tests::deleted_pending_content_is_omitted_without_deserialization_or_repeated_audits ... ok
+test chat_evidence_outbox::tests::deletion_between_preparation_and_append_never_replays_or_admits_provider_work ... ok
+test chat_evidence_outbox::tests::frozen_recovery_drains_delivered_pages_and_later_pending_evidence_without_chasing_arrivals ... ok
+test chat_evidence_outbox::tests::lost_canonical_ack_reconciles_before_rebase_and_preserves_the_staged_attempt ... ok
+test chat_evidence_outbox::tests::overlapping_recovery_pages_accept_advanced_cursor_without_rewind_or_skipping_pending_entries ... ok
+test chat_evidence_outbox::tests::pre_staging_redaction_is_retained_and_original_secret_changes_do_not_replay ... ok
+test chat_evidence_outbox::tests::recovery_does_not_advance_past_unreconciled_later_page ... ok
+test chat_evidence_outbox::tests::recovery_pages_advance_durably_and_new_staging_resumes_after_the_original_watermark ... ok
+test chat_evidence_outbox::tests::recovery_rejects_cursor_without_original_application_attribution ... ok
+test chat_evidence_outbox::tests::staged_content_reopens_and_receipts_never_copy_descriptor_plaintext ... ok
+test chat_evidence_outbox::tests::unclassified_retirement_receipt_cannot_hide_a_retained_descriptor ... ok
+test chat_evidence_outbox::tests::unknown_or_foreign_pending_ownership_blocks_deleted_recovery ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 1332 filtered out; finished in 3.65s
+
