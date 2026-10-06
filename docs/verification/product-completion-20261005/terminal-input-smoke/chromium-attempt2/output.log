@@ -1,0 +1,5 @@
+Evidence: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-chromium-4mqVu2
+page.waitForFunction: Timeout 15000ms exceeded.
+    at rendered (/Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/scripts/terminal-browser-smoke.cjs:90:16)
+    at /Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/scripts/terminal-browser-smoke.cjs:111:21
+{"passed":false,"cases":3,"artifacts":"/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-chromium-4mqVu2"}

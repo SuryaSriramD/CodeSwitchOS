@@ -1,0 +1,505 @@
+{
+  "schema": 2,
+  "engine": "chromium",
+  "qualification": "Isolated browser fixture using actual xterm, full app-shell ancestors, synthetic IPC and a constructed clipboard event. Keyboard events use browser automation; no OS clipboard or CUA accessibility-input claim. Installed Tauri/Wry, native PTY and shell acceptance remain separate.",
+  "started": "2026-10-05T19:29:37.130Z",
+  "cases": [
+    {
+      "name": "split",
+      "containerWidth": 480,
+      "containerHeight": 620,
+      "panelBottom": 664,
+      "containerBottom": 664,
+      "panelHeight": 259.640625,
+      "canvasHeight": 130,
+      "contextHeight": 76,
+      "contextScrollHeight": 247,
+      "lastResize": {
+        "projectId": "fixture-project",
+        "sessionId": "fixture-original-terminal",
+        "rows": 9,
+        "cols": 62
+      },
+      "errors": []
+    },
+    {
+      "name": "narrow-short",
+      "containerWidth": 360,
+      "containerHeight": 440,
+      "panelBottom": 484,
+      "containerBottom": 484,
+      "panelHeight": 220,
+      "canvasHeight": 130,
+      "contextHeight": 36,
+      "contextScrollHeight": 280,
+      "lastResize": {
+        "projectId": "fixture-project",
+        "sessionId": "fixture-original-terminal",
+        "rows": 9,
+        "cols": 45
+      },
+      "errors": []
+    },
+    {
+      "name": "keyboard-exact-original-input",
+      "writes": [
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "k"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "e"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "y"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "-"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "m"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "a"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "r"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "k"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "e"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "r"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\r"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\u001b[A"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\u001b[B"
+        }
+      ]
+    },
+    {
+      "name": "incremental-rendered-output",
+      "first": {
+        "text": "OUTPUT-FIRST ",
+        "visible": true,
+        "withinViewport": true,
+        "readOnly": false
+      },
+      "second": {
+        "text": "OUTPUT-SECOND ",
+        "visible": true,
+        "withinViewport": true,
+        "readOnly": false
+      }
+    },
+    {
+      "name": "clipboard-event-exact-original-input",
+      "writes": [
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "k"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "e"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "y"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "-"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "m"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "a"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "r"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "k"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "e"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "r"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\r"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\u001b[A"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\u001b[B"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\u001b[200~paste-marker α\rsecond-line\u001b[201~"
+        }
+      ]
+    },
+    {
+      "name": "generic-value-is-not-terminal-input",
+      "writes": [
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "k"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "e"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "y"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "-"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "m"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "a"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "r"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "k"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "e"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "r"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\r"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\u001b[A"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\u001b[B"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\u001b[200~paste-marker α\rsecond-line\u001b[201~"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\r"
+        }
+      ]
+    },
+    {
+      "name": "expanded-history",
+      "containerWidth": 360,
+      "containerHeight": 440,
+      "panelBottom": 484,
+      "containerBottom": 484,
+      "panelHeight": 220,
+      "canvasHeight": 130,
+      "contextHeight": 36,
+      "contextScrollHeight": 402,
+      "lastResize": {
+        "projectId": "fixture-project",
+        "sessionId": "fixture-original-terminal",
+        "rows": 9,
+        "cols": 45
+      },
+      "errors": []
+    },
+    {
+      "name": "hidden-reopened",
+      "containerWidth": 480,
+      "containerHeight": 620,
+      "panelBottom": 664,
+      "containerBottom": 664,
+      "panelHeight": 259.640625,
+      "canvasHeight": 130,
+      "contextHeight": 76,
+      "contextScrollHeight": 333,
+      "lastResize": {
+        "projectId": "fixture-project",
+        "sessionId": "fixture-original-terminal",
+        "rows": 9,
+        "cols": 62
+      },
+      "errors": []
+    },
+    {
+      "name": "incremental-output-after-reopen",
+      "text": "AFTER-REOPEN ",
+      "visible": true,
+      "withinViewport": true,
+      "readOnly": false
+    },
+    {
+      "name": "final-phase-disables-input",
+      "text": "FINAL-OUTPUT ",
+      "visible": true,
+      "withinViewport": true,
+      "readOnly": true
+    }
+  ],
+  "errors": [],
+  "sourceBefore": {
+    "scripts/terminal-browser-smoke.cjs": "7979e0ae2db724b223a9acf4374d1412aa6944868552486f14c44a763ee119b2",
+    "apps/desktop/src/features/ide/TerminalPane.tsx": "2590b5c2e042af7863163e8d48a0864878d1130152c6241414682509a7513719",
+    "apps/desktop/src/features/ide/IdeWorkbench.tsx": "432bde20cb50b144a085261032b3c790cc87a6debd770608af7dd4683ac782c4",
+    "apps/desktop/src/features/ide/ide.css": "4f410fb426543d4a9c6dff484901b02c6c95ffddd4a337b8276a38569b2d16fc",
+    "apps/desktop/src/features/ide/TerminalSessionDetails.tsx": "aaf73f2cb66e97ffbca68e65f9bad74db3b547f322529d65b759edc32b37e150",
+    "apps/desktop/src/features/ide/ProcessHistoryPanel.tsx": "b1983a8044472e6ca7b0a429d08f8c53d941c45a3a1846996253d2188af3217d",
+    "apps/desktop/src/IntegratedWorkspace.tsx": "bb9a322cbb7c0ed87dfa69e05fec2ac8328e98901066f211bcf816c7199b6875",
+    "apps/desktop/src/IntegratedWorkspace.css": "623ac82d555fe5eeb1c71e6c6713b6a458ab21cdd01dee54d18506b5756f7dfa",
+    "apps/desktop/src/styles.css": "659f1fae72956ffbb6985cc34076f612dde99546a5cfee1fa7f3e041f666a437",
+    "apps/desktop/src/conversation-shell.css": "1c025740cf30200fec8ec0626939b8b022b8f30916c581c97fe2162996d5f5be",
+    "apps/desktop/src/workspace-ui.css": "ad80ace075abcbcd79d580910506fa0b29db2ecffcb841477dea92d8e2f5fa13",
+    "apps/desktop/src/codex-shell.css": "998c585e61536f20dfcdc78d4b19a2e770a62132d26bc5a513933d7f2ba6b7f3",
+    "apps/desktop/src/appearance.css": "ff155a26850808919c01d60822c036b9a58b71d5cd1a752a216fd71693de0178",
+    "pnpm-lock.yaml": "d0c24217ab52c8c4f0ba48a5b56653cb581b0b7c2bbfae4c3246315e4f341ab0"
+  },
+  "runtime": {
+    "node": "v25.5.0",
+    "playwrightModule": "/Volumes/HD-B1/HD-Projects/FSapp/web/node_modules/playwright-core",
+    "playwrightVersion": "1.63.0"
+  },
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "browserVersion": "154.0.8037.93",
+  "resizes": [
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "rows": 9,
+      "cols": 62
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "rows": 9,
+      "cols": 45
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "rows": 9,
+      "cols": 62
+    }
+  ],
+  "writes": [
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "data": "k"
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "data": "e"
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "data": "y"
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "data": "-"
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "data": "m"
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "data": "a"
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "data": "r"
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "data": "k"
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "data": "e"
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "data": "r"
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "data": "\r"
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "data": "\u001b[A"
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "data": "\u001b[B"
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "data": "\u001b[200~paste-marker α\rsecond-line\u001b[201~"
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "data": "\r"
+    }
+  ],
+  "reads": [
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "afterSequence": 0
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "afterSequence": 0
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "afterSequence": 1
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "afterSequence": 2
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "afterSequence": 3
+    },
+    {
+      "projectId": "fixture-project",
+      "sessionId": "fixture-original-terminal",
+      "afterSequence": 4
+    }
+  ],
+  "forbidden": [],
+  "sourceAfter": {
+    "scripts/terminal-browser-smoke.cjs": "7979e0ae2db724b223a9acf4374d1412aa6944868552486f14c44a763ee119b2",
+    "apps/desktop/src/features/ide/TerminalPane.tsx": "2590b5c2e042af7863163e8d48a0864878d1130152c6241414682509a7513719",
+    "apps/desktop/src/features/ide/IdeWorkbench.tsx": "432bde20cb50b144a085261032b3c790cc87a6debd770608af7dd4683ac782c4",
+    "apps/desktop/src/features/ide/ide.css": "4f410fb426543d4a9c6dff484901b02c6c95ffddd4a337b8276a38569b2d16fc",
+    "apps/desktop/src/features/ide/TerminalSessionDetails.tsx": "aaf73f2cb66e97ffbca68e65f9bad74db3b547f322529d65b759edc32b37e150",
+    "apps/desktop/src/features/ide/ProcessHistoryPanel.tsx": "b1983a8044472e6ca7b0a429d08f8c53d941c45a3a1846996253d2188af3217d",
+    "apps/desktop/src/IntegratedWorkspace.tsx": "bb9a322cbb7c0ed87dfa69e05fec2ac8328e98901066f211bcf816c7199b6875",
+    "apps/desktop/src/IntegratedWorkspace.css": "623ac82d555fe5eeb1c71e6c6713b6a458ab21cdd01dee54d18506b5756f7dfa",
+    "apps/desktop/src/styles.css": "659f1fae72956ffbb6985cc34076f612dde99546a5cfee1fa7f3e041f666a437",
+    "apps/desktop/src/conversation-shell.css": "1c025740cf30200fec8ec0626939b8b022b8f30916c581c97fe2162996d5f5be",
+    "apps/desktop/src/workspace-ui.css": "ad80ace075abcbcd79d580910506fa0b29db2ecffcb841477dea92d8e2f5fa13",
+    "apps/desktop/src/codex-shell.css": "998c585e61536f20dfcdc78d4b19a2e770a62132d26bc5a513933d7f2ba6b7f3",
+    "apps/desktop/src/appearance.css": "ff155a26850808919c01d60822c036b9a58b71d5cd1a752a216fd71693de0178",
+    "pnpm-lock.yaml": "d0c24217ab52c8c4f0ba48a5b56653cb581b0b7c2bbfae4c3246315e4f341ab0"
+  },
+  "passed": true
+}

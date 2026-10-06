@@ -1,0 +1,11 @@
+{
+  "recordedAt": "2026-10-06T10:12:40.165320+00:00",
+  "pid": 25309,
+  "command": "sample 25309 1 1 -file /private/tmp/codeswitch-candidate67b-native-picker-sample.txt",
+  "sha256": "7606629c0d3b250c20394830d46d21be7e466fecb5b50ad28bc6d51f29c7f2ff",
+  "observation": "Sampled main thread mostly waiting in normal NSApplication event loop; one observed WebKit URL dispatch. No main-thread native picker call or deadlock was established by this one-second sample.",
+  "limitations": [
+    "Sampling may be after dialog state changed; no contemporaneous successful UI observation.",
+    "This is read-only diagnostic data, not an installed workflow pass or conclusive diagnosis."
+  ]
+}

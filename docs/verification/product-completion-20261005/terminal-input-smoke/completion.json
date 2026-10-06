@@ -1,0 +1,163 @@
+{
+  "baseCommit": "67b2d67",
+  "branch": "codex/terminal-input-smoke",
+  "source": "scripts/terminal-browser-smoke.cjs",
+  "sourceSha256": "d90059f2b7601935596d795e1006d88a7322ec027cb165d3e098fb004b6954e8",
+  "runs": [
+    {
+      "log": "/private/tmp/codeswitch-terminal-input-smoke-20261006/chromium-attempt1.log",
+      "logSha256": "322f70968071a6b92098c5cb40cbf14bdf4a8cdeaf548e7fe2e0801da50288c0",
+      "report": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-chromium-md1aL2/report.json",
+      "reportSha256": "564a231fe63d6284ce3358626ff750c4182b4a314a1f85a43f15ab64d7342280",
+      "passed": false,
+      "cases": 3,
+      "engine": "chromium",
+      "sourceSha256": "e5ba2226321c9274872ae9c81030e2c523c22446ddb74950f02dc6557dbcd64e",
+      "sourceUnchanged": false,
+      "browserVersion": "154.0.8037.93",
+      "artifacts": []
+    },
+    {
+      "log": "/private/tmp/codeswitch-terminal-input-smoke-20261006/chromium-attempt2.log",
+      "logSha256": "48786400339c580bcd6515d36b769bf76d3b099cb582752f611cc7af58e57961",
+      "report": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-chromium-4mqVu2/report.json",
+      "reportSha256": "e611c3aa442951b0a29f033fc28915256cbed11dbd589eec4b52cdb2f6159ba0",
+      "passed": false,
+      "cases": 3,
+      "engine": "chromium",
+      "sourceSha256": "a406e9be08d415ff6cec60a037cf6a209538711b4d28104253ca58abd15f7016",
+      "sourceUnchanged": false,
+      "browserVersion": "154.0.8037.93",
+      "artifacts": [
+        {
+          "path": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-chromium-4mqVu2/terminal-failure.png",
+          "sha256": "e964d7fb55ab9cdd57a22f055e768eb573d7bf88c87f8c454a9769a90dae53fc"
+        }
+      ]
+    },
+    {
+      "log": "/private/tmp/codeswitch-terminal-input-smoke-20261006/chromium-attempt3.log",
+      "logSha256": "60253cdc7a377ba5d3b4a545d3978abffe0937bd2766e70852b249fed58528af",
+      "report": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-chromium-iFEgki/report.json",
+      "reportSha256": "620bc6c8bf517e5b61e2f0e5bd072d22d6f7b239e753ce807ec5b4f553c48168",
+      "passed": true,
+      "cases": 10,
+      "engine": "chromium",
+      "sourceSha256": "7979e0ae2db724b223a9acf4374d1412aa6944868552486f14c44a763ee119b2",
+      "sourceUnchanged": true,
+      "browserVersion": "154.0.8037.93",
+      "artifacts": [
+        {
+          "path": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-chromium-iFEgki/terminal-restored.png",
+          "sha256": "cf36ad7a7056aa2626f08230ecdf2aaaf35ba8abda7e2adbc9798eac310040f3"
+        },
+        {
+          "path": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-chromium-iFEgki/terminal-input-output.png",
+          "sha256": "6c438831de53fd3bd198aa1b3dc1b61afa9329f770bac48341b2051bf05a61ca"
+        },
+        {
+          "path": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-chromium-iFEgki/terminal-expanded.png",
+          "sha256": "1f57c353240c150d7093176b04c650c70669f496ee078208f4a975f6db7c2ecd"
+        }
+      ]
+    },
+    {
+      "log": "/private/tmp/codeswitch-terminal-input-smoke-20261006/chromium-attempt4.log",
+      "logSha256": "4fd7a9814b86c05a5bb036f80096c2224a575b4fda7f7b7a0bc8ae8b6c549125",
+      "report": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-chromium-N8Pxka/report.json",
+      "reportSha256": "f0133b8e6190cc1747bf8e6ed9f71a41a287c42efe7673bd46b47a8fe63a06dc",
+      "passed": true,
+      "cases": 10,
+      "engine": "chromium",
+      "sourceSha256": "d90059f2b7601935596d795e1006d88a7322ec027cb165d3e098fb004b6954e8",
+      "sourceUnchanged": true,
+      "browserVersion": "154.0.8037.93",
+      "artifacts": [
+        {
+          "path": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-chromium-N8Pxka/terminal-restored.png",
+          "sha256": "cf36ad7a7056aa2626f08230ecdf2aaaf35ba8abda7e2adbc9798eac310040f3"
+        },
+        {
+          "path": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-chromium-N8Pxka/terminal-input-output.png",
+          "sha256": "6c438831de53fd3bd198aa1b3dc1b61afa9329f770bac48341b2051bf05a61ca"
+        },
+        {
+          "path": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-chromium-N8Pxka/terminal-expanded.png",
+          "sha256": "1f57c353240c150d7093176b04c650c70669f496ee078208f4a975f6db7c2ecd"
+        }
+      ]
+    },
+    {
+      "log": "/private/tmp/codeswitch-terminal-input-smoke-20261006/webkit-attempt1.log",
+      "logSha256": "8e33042ec6cebfbcdb01f2f0abb7dbdd4ff54542d808ffda2405d4b4cf9893a5",
+      "report": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-webkit-8u7NLd/report.json",
+      "reportSha256": "b0a409d1bdbdf169d5e5c198f73c72b1642d5e91964741d59bef9bffa6819f85",
+      "passed": true,
+      "cases": 10,
+      "engine": "webkit",
+      "sourceSha256": "7979e0ae2db724b223a9acf4374d1412aa6944868552486f14c44a763ee119b2",
+      "sourceUnchanged": true,
+      "browserVersion": "26.6",
+      "artifacts": [
+        {
+          "path": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-webkit-8u7NLd/terminal-restored.png",
+          "sha256": "a39fa36b5d45ba088d5ccd72145111dc91ffd36307c34984ff56c3f3860f867a"
+        },
+        {
+          "path": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-webkit-8u7NLd/terminal-input-output.png",
+          "sha256": "9a3ef5fe878a025db6d04e846261dfd17da4cdb6c2aa5c91310b64b1119849a7"
+        },
+        {
+          "path": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-webkit-8u7NLd/terminal-expanded.png",
+          "sha256": "377072f374d0b61699110ff53594f7ba137ec5585de5b62a201b985ad0f6b99e"
+        }
+      ]
+    },
+    {
+      "log": "/private/tmp/codeswitch-terminal-input-smoke-20261006/webkit-attempt2.log",
+      "logSha256": "cfb1047d85b88b88d57b32579c9c413dc226e0f79189bc2840eae6cda7157f82",
+      "report": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-webkit-kq83pO/report.json",
+      "reportSha256": "7e93c3801409e9df65a19f013c7d703a364a2cd2a6e606c201245a35d4cce59d",
+      "passed": true,
+      "cases": 10,
+      "engine": "webkit",
+      "sourceSha256": "d90059f2b7601935596d795e1006d88a7322ec027cb165d3e098fb004b6954e8",
+      "sourceUnchanged": true,
+      "browserVersion": "26.6",
+      "artifacts": [
+        {
+          "path": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-webkit-kq83pO/terminal-restored.png",
+          "sha256": "a39fa36b5d45ba088d5ccd72145111dc91ffd36307c34984ff56c3f3860f867a"
+        },
+        {
+          "path": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-webkit-kq83pO/terminal-input-output.png",
+          "sha256": "9a3ef5fe878a025db6d04e846261dfd17da4cdb6c2aa5c91310b64b1119849a7"
+        },
+        {
+          "path": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-terminal-webkit-kq83pO/terminal-expanded.png",
+          "sha256": "377072f374d0b61699110ff53594f7ba137ec5585de5b62a201b985ad0f6b99e"
+        }
+      ]
+    }
+  ],
+  "finalRuns": [
+    "/private/tmp/codeswitch-terminal-input-smoke-20261006/chromium-attempt4.log",
+    "/private/tmp/codeswitch-terminal-input-smoke-20261006/webkit-attempt2.log"
+  ],
+  "earlierFailure": "Chromium attempts 1 and 2 rejected an actual trailing blank cursor cell in exact rendered-row text. Attempt 2 raw DOM and screenshot show complete visible OUTPUT-FIRST; assertion now permits only that explicit blank xterm cursor cell and preserves all noncursor glyphs.",
+  "limitations": [
+    "Synthetic IPC and constructed ClipboardEvent; no OS clipboard or CUA accessibility input qualification.",
+    "No native PTY, installed Tauri/Wry, provider, shell or user profile access.",
+    "No production files modified. Browser coverage does not settle installed candidate terminal failure."
+  ],
+  "checks": [
+    "node --check scripts/terminal-browser-smoke.cjs: pass",
+    "git diff --check: pass"
+  ],
+  "commit": "0f7ca6859cc6b145a58d2b7871a821bb67436e2f",
+  "checkoutClean": true,
+  "commands": [
+    "PLAYWRIGHT_MODULE_PATH=/Volumes/HD-B1/HD-Projects/FSapp/web/node_modules/playwright-core PLAYWRIGHT_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' PLAYWRIGHT_BROWSER=chromium node scripts/terminal-browser-smoke.cjs",
+    "PLAYWRIGHT_MODULE_PATH=/Volumes/HD-B1/HD-Projects/FSapp/web/node_modules/playwright-core PLAYWRIGHT_EXECUTABLE_PATH=/private/tmp/codeswitch-playwright-20261005/webkit-2359/pw_run.sh PLAYWRIGHT_BROWSER=webkit node scripts/terminal-browser-smoke.cjs"
+  ]
+}

@@ -1,0 +1,286 @@
+[
+  {
+    "name": "Assembled frontend",
+    "status": "passed",
+    "scope": "2332 passed, one skipped,173files; unchanged test deadlines/assertions. Prior candidate frontend timeout remains dated evidence.",
+    "recordedAt": "2026-10-05T19:10:15.338330+00:00",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "exec",
+      "vitest",
+      "run",
+      "--maxWorkers=1"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/frontend-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/frontend-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "TypeScript",
+    "status": "passed",
+    "scope": "Full desktop TypeScript against integrated composer, authentication gate and terminal fixes.",
+    "recordedAt": "2026-10-05T19:06:55.497415+00:00",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "typecheck"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/typecheck-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/typecheck-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Focused frontend integration",
+    "status": "passed",
+    "scope": "237 passed across10files covering chat, original login recovery, authentication-generation ABA, terminal geometry and history.",
+    "recordedAt": "2026-10-05T19:06:49.368089+00:00",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "exec",
+      "vitest",
+      "run",
+      "src/DirectConversation.test.tsx",
+      "src/DirectConversation.questions.test.tsx",
+      "src/ClaudeSignIn.test.tsx",
+      "src/claude-login-state.test.tsx",
+      "src/CodexSignIn.test.tsx",
+      "src/direct-chat-owner.test.ts",
+      "src/features/ide/TerminalPane.test.tsx",
+      "src/features/ide/IdeWorkbench.test.tsx",
+      "src/features/ide/ProcessHistoryPanel.test.tsx",
+      "src/features/ide/process-history.test.ts",
+      "--maxWorkers=1"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/ui-focused-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/ui-focused-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Claude native authentication",
+    "status": "passed",
+    "scope": "21 passed; official-runtime synthetic fixtures and original-attempt recovery. No live authentication/inference.",
+    "recordedAt": "2026-10-05T18:57:37.967947+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "--lib",
+      "direct_chat::auth::tests",
+      "--",
+      "--test-threads=1"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/native-auth-attempt2.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/native-auth-attempt2.log"
+      }
+    ]
+  },
+  {
+    "name": "Strict desktop Clippy",
+    "status": "passed",
+    "scope": "Desktop all targets with -D warnings; no full workspace Clippy claim.",
+    "recordedAt": "2026-10-05T18:57:51.028307+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "clippy",
+      "-p",
+      "codeswitch-desktop",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/clippy-attempt2.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/clippy-attempt2.log"
+      }
+    ]
+  },
+  {
+    "name": "Rust formatting",
+    "status": "passed",
+    "scope": "Workspace cargo fmt --check passed.",
+    "recordedAt": "2026-10-05T18:56:53.283209+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "fmt",
+      "--all",
+      "--check"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/format-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/format-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Packaging tests",
+    "status": "passed",
+    "scope": "48 passed, no failures.",
+    "recordedAt": "2026-10-05T19:10:28.270310+00:00",
+    "command": [
+      "pnpm",
+      "test:packaging"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/packaging-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/packaging-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Original sandboxed IDE services",
+    "status": "failed",
+    "scope": "18 passed,2 real debugger startup failures. Original failed result retained.",
+    "recordedAt": "2026-10-05T19:10:30.637189+00:00",
+    "command": [
+      "pnpm",
+      "test:ide-services"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/ide-services-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/ide-services-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Permitted unchanged IDE services",
+    "status": "passed",
+    "scope": "20 passed, no source/assertion changes from original sandboxed run.",
+    "recordedAt": "2026-10-05T19:12:09.278672+00:00",
+    "command": [
+      "pnpm",
+      "test:ide-services"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/ide-services-attempt2.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/ide-services-attempt2.log"
+      }
+    ]
+  },
+  {
+    "name": "Original sandboxed native authentication",
+    "status": "failed",
+    "scope": "Failed before tests at existing external cache build lock; preserved.",
+    "recordedAt": "2026-10-05T18:56:43.374753+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-desktop",
+      "--lib",
+      "direct_chat::auth::tests",
+      "--",
+      "--test-threads=1"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/native-auth-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/native-auth-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Original sandboxed Clippy",
+    "status": "failed",
+    "scope": "Failed before checking at existing external cache build lock; preserved.",
+    "recordedAt": "2026-10-05T18:56:43.612269+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "clippy",
+      "-p",
+      "codeswitch-desktop",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/clippy-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261005/reauth-candidate-checks/clippy-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Current full Rust workspace assembly",
+    "status": "not-run",
+    "reason": "Not rerun for this development candidate. Earlier assembly retained five failures despite unchanged isolated reruns passing; scoped tests do not replace it.",
+    "scope": "Not rerun for this development candidate. Earlier assembly retained five failures despite unchanged isolated reruns passing; scoped tests do not replace it.",
+    "recordedAt": "2026-10-05T19:15:24.190322+00:00"
+  },
+  {
+    "name": "Current extension browser/installed cohort",
+    "status": "not-run",
+    "reason": "Not rerun for this candidate. Prior Chrome/WebKit source-browser passes remain historical; installed signed-app cohort still pending.",
+    "scope": "Not rerun for this candidate. Prior Chrome/WebKit source-browser passes remain historical; installed signed-app cohort still pending.",
+    "recordedAt": "2026-10-05T19:15:24.190322+00:00"
+  },
+  {
+    "name": "Exact installed acceptance",
+    "status": "not-run",
+    "reason": "New bundle is building; no installed result yet. Prior0c workbench scope cannot qualify repaired source.",
+    "scope": "New bundle is building; no installed result yet. Prior0c workbench scope cannot qualify repaired source.",
+    "recordedAt": "2026-10-05T19:15:24.190322+00:00"
+  },
+  {
+    "name": "Core beta and public distribution",
+    "status": "not-run",
+    "reason": "Full provider/workbench/recovery/accessibility/performance gates remain open. Development signing does not establish Developer ID/notarization/Gatekeeper or public distribution.",
+    "scope": "Full provider/workbench/recovery/accessibility/performance gates remain open. Development signing does not establish Developer ID/notarization/Gatekeeper or public distribution.",
+    "recordedAt": "2026-10-05T19:15:24.190322+00:00"
+  }
+]

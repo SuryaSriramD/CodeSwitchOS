@@ -1,0 +1,49 @@
+{
+  "recordedAt": "2026-10-06T10:10:45.788333+00:00",
+  "candidateCommit": "67b2d67f8c7a82f4f3cf5e47f847cd1a69918e99",
+  "sourceSha256": "ea82291bc37c7941d13fadf56c277269afa39711d36cadc2acd889a43355c313",
+  "applicationSha256": "963b21606c41b68d6782fec60af3beb9d27d6fe56d5c3fd702e76b026b3b7169",
+  "profile": "core-beta-20261005-0c05941-workbench",
+  "repository": "/private/tmp/codeswitch-acceptance-20261005-8ba72de/workbench",
+  "method": "Transcription of observed native CUA actions and accessibility state. Not a raw automated UI trace. Earlier observations were retained across an interrupted session.",
+  "status": "partial",
+  "observations": [
+    {
+      "action": "Explicit isolated launch",
+      "result": "PID25309 launched at2026-10-05T19:18:55Z with exact new bundle and prior disposable verification profile. Reusing that profile is intentional history-survival coverage."
+    },
+    {
+      "action": "Retained history first expansion",
+      "status": "pass",
+      "result": "Opening Terminal and expanding Retained process history loaded the original request16daace6-496c-45ae-9d1a-ec5493276a55/runadb9b373-641d-4c54-9683-781a5f9e72d7 without manual Refresh. Historical app session, revision4, exit1, duration2036.33s were visible."
+    },
+    {
+      "action": "Fresh terminal geometry",
+      "status": "partial-pass",
+      "result": "Started one shell in the existing disposable workbench. Original request5a87c052-1f8d-4c98-8c05-47990da146f8/run524355d0-bef0-4089-8bf1-3b9ad0af836d. Default Split retained a usable approximately130px terminal canvas with scrolling status/history and visible Stop. No invalid resize error was observed."
+    },
+    {
+      "action": "Terminal input and check",
+      "status": "unqualified",
+      "result": "CUA clicked Terminal input, entered python3 -m unittest -v once and Return. No command echo/check output or check status was observed. Later only prompt tail h % was visible. Up without Return, a distinct unsubmitted printf marker pasted into the helper textarea, arrow/letter keys and Raise did not establish PTY delivery. Coordinate clicks returned noWindowsAvailable. No entered check was replayed and no check pass is claimed."
+    },
+    {
+      "action": "Stop original shell",
+      "status": "pass-with-limitation",
+      "result": "Stop reported exit1 and duration286.16s; subsequent UI showed Terminal exited and Project writes are available. This is native shell/ownership evidence, not proof that every possible descendant exited."
+    },
+    {
+      "action": "New folder picker",
+      "status": "blocked",
+      "result": "The native picker navigated to /private/tmp/codeswitch-acceptance-20261006 and selected claude. Open remained disabled; automated Cancel timed out. After the user foregrounded the candidate, a fresh snapshot showed no picker. A new explicit Open folder selected/entered claude, but Open again stayed disabled. Escape did not dismiss it; Raise/Cancel and exact candidate rebind timed out. Manual folder-selection outcome is pending separately."
+    }
+  ],
+  "limitations": [
+    "No provider inference or actual login renewal has run in this candidate.",
+    "Installed terminal keyboard/paste/native PTY checks remain unqualified. Independent browser fixtures do not replace them.",
+    "This candidate remains development-signed debug code, not release-build, notarized, full-provider or core-beta acceptance.",
+    "The unchanged assembled Rust workspace has not passed; current native checks are scoped.",
+    "No normal application/data replacement or remote publication occurred.",
+    "UI timeouts alone do not prove the Mac is locked or establish an application defect."
+  ]
+}

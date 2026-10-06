@@ -1,0 +1,623 @@
+{
+  "schema": 2,
+  "engine": "chromium",
+  "qualification": "Isolated browser fixture using actual xterm, full app-shell ancestors, synthetic IPC and a constructed clipboard event. Keyboard events use browser automation; no OS clipboard or CUA accessibility-input claim. Installed Tauri/Wry, native PTY and shell acceptance remain separate.",
+  "started": "2026-10-05T19:28:41.180Z",
+  "cases": [
+    {
+      "name": "split",
+      "containerWidth": 480,
+      "containerHeight": 620,
+      "panelBottom": 664,
+      "containerBottom": 664,
+      "panelHeight": 259.640625,
+      "canvasHeight": 130,
+      "contextHeight": 76,
+      "contextScrollHeight": 247,
+      "lastResize": {
+        "projectId": "fixture-project",
+        "sessionId": "fixture-original-terminal",
+        "rows": 9,
+        "cols": 62
+      },
+      "errors": []
+    },
+    {
+      "name": "narrow-short",
+      "containerWidth": 360,
+      "containerHeight": 440,
+      "panelBottom": 484,
+      "containerBottom": 484,
+      "panelHeight": 220,
+      "canvasHeight": 130,
+      "contextHeight": 36,
+      "contextScrollHeight": 280,
+      "lastResize": {
+        "projectId": "fixture-project",
+        "sessionId": "fixture-original-terminal",
+        "rows": 9,
+        "cols": 45
+      },
+      "errors": []
+    },
+    {
+      "name": "keyboard-exact-original-input",
+      "writes": [
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "k"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "e"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "y"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "-"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "m"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "a"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "r"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "k"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "e"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "r"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\r"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\u001b[A"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\u001b[B"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "sourceBefore": {
+    "scripts/terminal-browser-smoke.cjs": "a406e9be08d415ff6cec60a037cf6a209538711b4d28104253ca58abd15f7016",
+    "apps/desktop/src/features/ide/TerminalPane.tsx": "2590b5c2e042af7863163e8d48a0864878d1130152c6241414682509a7513719",
+    "apps/desktop/src/features/ide/IdeWorkbench.tsx": "432bde20cb50b144a085261032b3c790cc87a6debd770608af7dd4683ac782c4",
+    "apps/desktop/src/features/ide/ide.css": "4f410fb426543d4a9c6dff484901b02c6c95ffddd4a337b8276a38569b2d16fc",
+    "apps/desktop/src/features/ide/TerminalSessionDetails.tsx": "aaf73f2cb66e97ffbca68e65f9bad74db3b547f322529d65b759edc32b37e150",
+    "apps/desktop/src/features/ide/ProcessHistoryPanel.tsx": "b1983a8044472e6ca7b0a429d08f8c53d941c45a3a1846996253d2188af3217d",
+    "apps/desktop/src/IntegratedWorkspace.tsx": "bb9a322cbb7c0ed87dfa69e05fec2ac8328e98901066f211bcf816c7199b6875",
+    "apps/desktop/src/IntegratedWorkspace.css": "623ac82d555fe5eeb1c71e6c6713b6a458ab21cdd01dee54d18506b5756f7dfa",
+    "apps/desktop/src/styles.css": "659f1fae72956ffbb6985cc34076f612dde99546a5cfee1fa7f3e041f666a437",
+    "apps/desktop/src/conversation-shell.css": "1c025740cf30200fec8ec0626939b8b022b8f30916c581c97fe2162996d5f5be",
+    "apps/desktop/src/workspace-ui.css": "ad80ace075abcbcd79d580910506fa0b29db2ecffcb841477dea92d8e2f5fa13",
+    "apps/desktop/src/codex-shell.css": "998c585e61536f20dfcdc78d4b19a2e770a62132d26bc5a513933d7f2ba6b7f3",
+    "apps/desktop/src/appearance.css": "ff155a26850808919c01d60822c036b9a58b71d5cd1a752a216fd71693de0178",
+    "pnpm-lock.yaml": "d0c24217ab52c8c4f0ba48a5b56653cb581b0b7c2bbfae4c3246315e4f341ab0"
+  },
+  "runtime": {
+    "node": "v25.5.0",
+    "playwrightModule": "/Volumes/HD-B1/HD-Projects/FSapp/web/node_modules/playwright-core",
+    "playwrightVersion": "1.63.0"
+  },
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "browserVersion": "154.0.8037.93",
+  "error": "page.waitForFunction: Timeout 15000ms exceeded.\n    at rendered (/Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/scripts/terminal-browser-smoke.cjs:90:16)\n    at /Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS/scripts/terminal-browser-smoke.cjs:111:21",
+  "failureObservation": {
+    "rows": [
+      "OUTPUT-FIRST ",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "screen": "<div class=\"xterm-helpers\"><textarea class=\"xterm-helper-textarea\" aria-label=\"Terminal input\" aria-multiline=\"false\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" tabindex=\"0\" style=\"left: 86.6667px; top: 0px; width: 7.22222px; height: 14px; line-height: 14px; z-index: -5;\"></textarea><div class=\"composition-view\"></div><div class=\"xterm-width-cache-measure-container\" aria-hidden=\"true\" style=\"white-space: pre; font-kerning: none; font-family: Menlo, Monaco, monospace; font-size: 12px;\"><span class=\"xterm-char-measure-element\" style=\"font-weight: normal;\">SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS</span><span class=\"xterm-char-measure-element\" style=\"font-weight: bold;\"></span><span class=\"xterm-char-measure-element\" style=\"font-style: italic; font-weight: normal;\"></span><span class=\"xterm-char-measure-element\" style=\"font-weight: bold; font-style: italic;\"></span></div></div><style>.xterm-dom-renderer-owner-1 .xterm-rows span { display: inline-block; height: 100%; vertical-align: top;}</style><style>.xterm-dom-renderer-owner-1 .xterm-rows { pointer-events: none; color: #27272b; font-family: Menlo, Monaco, monospace; font-size: 12px; font-kerning: none; white-space: pre}.xterm-dom-renderer-owner-1 .xterm-rows .xterm-dim { color: #27272b80;}.xterm-dom-renderer-owner-1 span:not(.xterm-bold) { font-weight: normal;}.xterm-dom-renderer-owner-1 span.xterm-bold { font-weight: bold;}.xterm-dom-renderer-owner-1 span.xterm-italic { font-style: italic;}@keyframes blink_underline_1 { 50% {  border-bottom-style: hidden; }}@keyframes blink_bar_1 { 50% {  box-shadow: none; }}@keyframes blink_block_1 { 0% {  background-color: #27272b;  color: #ffffff; } 50% {  background-color: inherit;  color: #27272b; }}.xterm-dom-renderer-owner-1 .xterm-rows.xterm-focus .xterm-cursor.xterm-cursor-blink.xterm-cursor-underline { animation: blink_underline_1 1s step-end infinite;}.xterm-dom-renderer-owner-1 .xterm-rows.xterm-focus .xterm-cursor.xterm-cursor-blink.xterm-cursor-bar { animation: blink_bar_1 1s step-end infinite;}.xterm-dom-renderer-owner-1 .xterm-rows.xterm-focus .xterm-cursor.xterm-cursor-blink.xterm-cursor-block { animation: blink_block_1 1s step-end infinite;}.xterm-dom-renderer-owner-1 .xterm-rows .xterm-cursor.xterm-cursor-block { background-color: #27272b; color: #ffffff;}.xterm-dom-renderer-owner-1 .xterm-rows .xterm-cursor.xterm-cursor-block:not(.xterm-cursor-blink) { background-color: #27272b !important; color: #ffffff !important;}.xterm-dom-renderer-owner-1 .xterm-rows .xterm-cursor.xterm-cursor-outline { outline: 1px solid #27272b; outline-offset: -1px;}.xterm-dom-renderer-owner-1 .xterm-rows .xterm-cursor.xterm-cursor-bar { box-shadow: 1px 0 0 #27272b inset;}.xterm-dom-renderer-owner-1 .xterm-rows .xterm-cursor.xterm-cursor-underline { border-bottom: 1px #27272b; border-bottom-style: solid; height: calc(100% - 1px);}.xterm-dom-renderer-owner-1 .xterm-selection { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none;}.xterm-dom-renderer-owner-1.focus .xterm-selection div { position: absolute; background-color: #c9dbf2;}.xterm-dom-renderer-owner-1 .xterm-selection div { position: absolute; background-color: #c9dbf2;}.xterm-dom-renderer-owner-1 .xterm-fg-0 { color: #27272b; }.xterm-dom-renderer-owner-1 .xterm-fg-0.xterm-dim { color: #27272b80; }.xterm-dom-renderer-owner-1 .xterm-bg-0 { background-color: #27272b; }.xterm-dom-renderer-owner-1 .xterm-fg-1 { color: #a33232; }.xterm-dom-renderer-owner-1 .xterm-fg-1.xterm-dim { color: #a3323280; }.xterm-dom-renderer-owner-1 .xterm-bg-1 { background-color: #a33232; }.xterm-dom-renderer-owner-1 .xterm-fg-2 { color: #39784b; }.xterm-dom-renderer-owner-1 .xterm-fg-2.xterm-dim { color: #39784b80; }.xterm-dom-renderer-owner-1 .xterm-bg-2 { background-color: #39784b; }.xterm-dom-renderer-owner-1 .xterm-fg-3 { color: #89641f; }.xterm-dom-renderer-owner-1 .xterm-fg-3.xterm-dim { color: #89641f80; }.xterm-dom-renderer-owner-1 .xterm-bg-3 { background-color: #89641f; }.xterm-dom-renderer-owner-1 .xterm-fg-4 { color: #2c67ba; }.xterm-dom-renderer-owner-1 .xterm-fg-4.xterm-dim { color: #2c67ba80; }.xterm-dom-renderer-owner-1 .xterm-bg-4 { background-color: #2c67ba; }.xterm-dom-renderer-owner-1 .xterm-fg-5 { color: #8451a6; }.xterm-dom-renderer-owner-1 .xterm-fg-5.xterm-dim { color: #8451a680; }.xterm-dom-renderer-owner-1 .xterm-bg-5 { background-color: #8451a6; }.xterm-dom-renderer-owner-1 .xterm-fg-6 { color: #267a85; }.xterm-dom-renderer-owner-1 .xterm-fg-6.xterm-dim { color: #267a8580; }.xterm-dom-renderer-owner-1 .xterm-bg-6 { background-color: #267a85; }.xterm-dom-renderer-owner-1 .xterm-fg-7 { color: #a9a9b1; }.xterm-dom-renderer-owner-1 .xterm-fg-7.xterm-dim { color: #a9a9b180; }.xterm-dom-renderer-owner-1 .xterm-bg-7 { background-color: #a9a9b1; }.xterm-dom-renderer-owner-1 .xterm-fg-8 { color: #66666e; }.xterm-dom-renderer-owner-1 .xterm-fg-8.xterm-dim { color: #66666e80; }.xterm-dom-renderer-owner-1 .xterm-bg-8 { background-color: #66666e; }.xterm-dom-renderer-owner-1 .xterm-fg-9 { color: #be4141; }.xterm-dom-renderer-owner-1 .xterm-fg-9.xterm-dim { color: #be414180; }.xterm-dom-renderer-owner-1 .xterm-bg-9 { background-color: #be4141; }.xterm-dom-renderer-owner-1 .xterm-fg-10 { color: #3a8851; }.xterm-dom-renderer-owner-1 .xterm-fg-10.xterm-dim { color: #3a885180; }.xterm-dom-renderer-owner-1 .xterm-bg-10 { background-color: #3a8851; }.xterm-dom-renderer-owner-1 .xterm-fg-11 { color: #936e24; }.xterm-dom-renderer-owner-1 .xterm-fg-11.xterm-dim { color: #936e2480; }.xterm-dom-renderer-owner-1 .xterm-bg-11 { background-color: #936e24; }.xterm-dom-renderer-owner-1 .xterm-fg-12 { color: #356fcc; }.xterm-dom-renderer-owner-1 .xterm-fg-12.xterm-dim { color: #356fcc80; }.xterm-dom-renderer-owner-1 .xterm-bg-12 { background-color: #356fcc; }.xterm-dom-renderer-owner-1 .xterm-fg-13 { color: #965cc0; }.xterm-dom-renderer-owner-1 .xterm-fg-13.xterm-dim { color: #965cc080; }.xterm-dom-renderer-owner-1 .xterm-bg-13 { background-color: #965cc0; }.xterm-dom-renderer-owner-1 .xterm-fg-14 { color: #28828d; }.xterm-dom-renderer-owner-1 .xterm-fg-14.xterm-dim { color: #28828d80; }.xterm-dom-renderer-owner-1 .xterm-bg-14 { background-color: #28828d; }.xterm-dom-renderer-owner-1 .xterm-fg-15 { color: #ededf0; }.xterm-dom-renderer-owner-1 .xterm-fg-15.xterm-dim { color: #ededf080; }.xterm-dom-renderer-owner-1 .xterm-bg-15 { background-color: #ededf0; }.xterm-dom-renderer-owner-1 .xterm-fg-16 { color: #000000; }.xterm-dom-renderer-owner-1 .xterm-fg-16.xterm-dim { color: #00000080; }.xterm-dom-renderer-owner-1 .xterm-bg-16 { background-color: #000000; }.xterm-dom-renderer-owner-1 .xterm-fg-17 { color: #00005f; }.xterm-dom-renderer-owner-1 .xterm-fg-17.xterm-dim { color: #00005f80; }.xterm-dom-renderer-owner-1 .xterm-bg-17 { background-color: #00005f; }.xterm-dom-renderer-owner-1 .xterm-fg-18 { color: #000087; }.xterm-dom-renderer-owner-1 .xterm-fg-18.xterm-dim { color: #00008780; }.xterm-dom-renderer-owner-1 .xterm-bg-18 { background-color: #000087; }.xterm-dom-renderer-owner-1 .xterm-fg-19 { color: #0000af; }.xterm-dom-renderer-owner-1 .xterm-fg-19.xterm-dim { color: #0000af80; }.xterm-dom-renderer-owner-1 .xterm-bg-19 { background-color: #0000af; }.xterm-dom-renderer-owner-1 .xterm-fg-20 { color: #0000d7; }.xterm-dom-renderer-owner-1 .xterm-fg-20.xterm-dim { color: #0000d780; }.xterm-dom-renderer-owner-1 .xterm-bg-20 { background-color: #0000d7; }.xterm-dom-renderer-owner-1 .xterm-fg-21 { color: #0000ff; }.xterm-dom-renderer-owner-1 .xterm-fg-21.xterm-dim { color: #0000ff80; }.xterm-dom-renderer-owner-1 .xterm-bg-21 { background-color: #0000ff; }.xterm-dom-renderer-owner-1 .xterm-fg-22 { color: #005f00; }.xterm-dom-renderer-owner-1 .xterm-fg-22.xterm-dim { color: #005f0080; }.xterm-dom-renderer-owner-1 .xterm-bg-22 { background-color: #005f00; }.xterm-dom-renderer-owner-1 .xterm-fg-23 { color: #005f5f; }.xterm-dom-renderer-owner-1 .xterm-fg-23.xterm-dim { color: #005f5f80; }.xterm-dom-renderer-owner-1 .xterm-bg-23 { background-color: #005f5f; }.xterm-dom-renderer-owner-1 .xterm-fg-24 { color: #005f87; }.xterm-dom-renderer-owner-1 .xterm-fg-24.xterm-dim { color: #005f8780; }.xterm-dom-renderer-owner-1 .xter",
+    "fixture": {
+      "resizes": [
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "rows": 9,
+          "cols": 62
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "rows": 9,
+          "cols": 45
+        }
+      ],
+      "errors": [],
+      "writes": [
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "k"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "e"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "y"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "-"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "m"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "a"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "r"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "k"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "e"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "r"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\r"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\u001b[A"
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "data": "\u001b[B"
+        }
+      ],
+      "reads": [
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 0
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 0
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        },
+        {
+          "projectId": "fixture-project",
+          "sessionId": "fixture-original-terminal",
+          "afterSequence": 1
+        }
+      ],
+      "forbidden": [],
+      "phase": "running",
+      "sequence": 1
+    },
+    "active": "xterm-helper-textarea"
+  }
+}

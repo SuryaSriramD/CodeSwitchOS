@@ -1,0 +1,21 @@
+{
+  "recordedAt": "2026-10-05T19:18:12.267730+00:00",
+  "status": "failed",
+  "exitCode": 1,
+  "method": "Transcription of original tool output; not a raw command log.",
+  "command": [
+    "node",
+    "scripts/release-evidence.mjs",
+    "attest",
+    "--snapshot",
+    "docs/verification/product-completion-20261005/candidate-67b2d67/source.json",
+    "--app",
+    "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261006-67b2d67/CodeSwitchOS.app",
+    "--checks",
+    "docs/verification/product-completion-20261005/candidate-67b2d67/checks.json",
+    "--output",
+    "docs/verification/product-completion-20261005/candidate-67b2d67/artifact.json"
+  ],
+  "error": "/usr/bin/codesign --verify --deep --strict failed with CSSMERR_TP_NOT_TRUSTED in architecture arm64 inside sandbox. Separate permitted strict signature verification passed. No trust, signature, or validation policy was changed.",
+  "artifactWritten": false
+}

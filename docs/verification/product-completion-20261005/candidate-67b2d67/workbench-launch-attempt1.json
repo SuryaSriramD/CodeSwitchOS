@@ -1,0 +1,10 @@
+{
+  "recordedAt": "2026-10-05T19:18:55.657531+00:00",
+  "pid": 25309,
+  "argv": [
+    "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261006-67b2d67/CodeSwitchOS.app/Contents/MacOS/codeswitch-desktop",
+    "--verification-profile=core-beta-20261005-0c05941-workbench"
+  ],
+  "applicationSha256": "963b21606c41b68d6782fec60af3beb9d27d6fe56d5c3fd702e76b026b3b7169",
+  "scope": "New candidate against prior disposable workbench verification profile, to inspect retained history and terminal repair. No normal profile use."
+}
