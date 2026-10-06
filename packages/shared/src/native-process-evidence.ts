@@ -49,6 +49,35 @@ export interface NativeProcessPage {
   batches: NativeProcessBatch[]; nextRevision: number | null;
   throughRevision: number | null; hasMore: boolean; executionAvailable: false;
 }
+export type NativeProcessEvidenceRole = "intent" | "observation";
+/** Exact historical native receipt, independent of provider conversation IDs. */
+export interface NativeProcessEvidenceRef {
+  projectId: string; processRunId: string; commandId: string;
+  projectSequence: number; revision: number; eventId: string | null; requestDigest: string;
+}
+export interface NativeProcessEvidenceSearchRequest {
+  projectId: string; query: string; processRunId: string | null;
+  role: NativeProcessEvidenceRole | null; limit: number;
+}
+export interface NativeProcessEvidenceSearchHit {
+  reference: NativeProcessEvidenceRef; role: NativeProcessEvidenceRole;
+  recordedAt: string; preview: string; previewTruncated: boolean; retainedRedacted: boolean;
+  outputOmitted: true; descendantUnverified: true; executionAvailable: false;
+}
+export interface NativeProcessEvidenceSearchResult {
+  projectId: string; lifecycleGeneration: number; matches: NativeProcessEvidenceSearchHit[];
+  hasMore: boolean; executionAvailable: false;
+}
+export interface NativeProcessEvidenceReadRequest { reference: NativeProcessEvidenceRef }
+export interface NativeProcessEvidenceReadResult {
+  projectId: string; lifecycleGeneration: number; reference: NativeProcessEvidenceRef;
+  role: NativeProcessEvidenceRole; batch: NativeProcessBatch;
+  outputOmitted: true; descendantUnverified: true; executionAvailable: false;
+}
+export interface NativeProcessEvidenceApi {
+  searchNativeProcessEvidence(request: NativeProcessEvidenceSearchRequest): Promise<NativeProcessEvidenceSearchResult>;
+  readNativeProcessEvidenceBatch(request: NativeProcessEvidenceReadRequest): Promise<NativeProcessEvidenceReadResult>;
+}
 export interface TerminalEvidence {
   requestId: string; processRunId: string; receipt: NativeProcessReceipt;
   persistence: "retained" | "pending"; pendingObservations: number;

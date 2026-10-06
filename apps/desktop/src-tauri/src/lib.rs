@@ -59,6 +59,7 @@ mod integration_candidates;
 mod learning_evaluation;
 mod learning_hub;
 mod native_export_save;
+mod native_process_evidence_query;
 mod offline_backup;
 mod offline_recovery;
 mod peer_integration;
@@ -1374,6 +1375,8 @@ pub fn run() {
             direct_chat::async_questions::read_direct_chat_async_question,
             direct_chat::async_questions::read_direct_chat_async_question_page,
             direct_chat_archive::search_chat_evidence,
+            native_process_evidence_query::search_native_process_evidence,
+            native_process_evidence_query::read_native_process_evidence_batch,
             direct_chat_archive::read_chat_evidence_event,
             direct_chat_archive::read_direct_chat_archive_raw,
             direct_chat_archive::get_direct_chat_archive_backfill,

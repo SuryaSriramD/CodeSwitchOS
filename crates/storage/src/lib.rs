@@ -11,6 +11,7 @@ pub mod experiment_key;
 mod inventory;
 mod keychain;
 mod latest_command;
+mod native_process_search;
 mod projection_keys;
 mod recovery_key;
 mod redaction;
@@ -37,6 +38,7 @@ pub use inventory::{
     InventoryScan, InventoryScanPhase, InventoryScanTotals, ProjectDeletionInventory,
 };
 pub use keychain::{app_key, install_recovered_app_key};
+pub use native_process_search::{NativeProcessEventRole, NativeProcessEventSearchScope};
 pub use projection_keys::ProjectionKeyPage;
 pub use redaction::{redact_text, redact_value, screen_bytes};
 

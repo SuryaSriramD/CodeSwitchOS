@@ -10,6 +10,7 @@ import { createSkillsHubApi } from "./skills-hub-api";
 import { createNativeExperimentApi } from "./native-experiment-api";
 import { createProjectHistoryApi } from "./project-history-api";
 import { createChatArchiveApi } from "./chat-archive-api";
+import { createNativeProcessEvidenceApi } from "./native-process-evidence-api";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type {
   AppSnapshot,
@@ -86,6 +87,7 @@ export function createCoordinatorApi(): CoordinatorApi {
     ...createNativeExperimentApi(invoke),
     ...createProjectHistoryApi(invoke),
     ...createChatArchiveApi(invoke),
+    ...createNativeProcessEvidenceApi(invoke),
     ...createChatExportApi(invoke),
     ...createSkillsHubApi(invoke),
     ...createDependencyInputsApi(invoke),

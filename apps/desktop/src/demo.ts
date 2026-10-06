@@ -164,6 +164,7 @@ export function createDemoApi(): CoordinatorApi {
     ...createNativeExperimentApi(null),
     ...createProjectHistoryApi(null),
     ...createChatArchiveApi(null),
+    ...createNativeProcessEvidenceApi(null),
     ...createChatExportApi(null),
     ...createSkillsHubApi(null),
     ...createDependencyInputsApi(null),
@@ -668,3 +669,4 @@ export function createDemoApi(): CoordinatorApi {
 }
 import { createProjectHistoryApi } from "./project-history-api";
 import { createChatArchiveApi } from "./chat-archive-api";
+import { createNativeProcessEvidenceApi } from "./native-process-evidence-api";
