@@ -1,0 +1,21 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/4f48ddfd17e4e96a06534946/debug/deps/codeswitch_orchestrator-fcd6d72f74cc64a4)
+
+running 1 test
+test learning_evaluation::tests::output_publication::fresh_output_records_are_attributed_but_legacy_ledger_and_shared_resources_stay_conservative ... FAILED
+
+failures:
+
+---- learning_evaluation::tests::output_publication::fresh_output_records_are_attributed_but_legacy_ledger_and_shared_resources_stay_conservative stdout ----
+
+thread 'learning_evaluation::tests::output_publication::fresh_output_records_are_attributed_but_legacy_ledger_and_shared_resources_stay_conservative' (2608852) panicked at crates/orchestrator/src/learning_evaluation_publication_tests.rs:144:5:
+assertion failed: !resource.physical_state_verified && !resource.ownership_coverage_complete
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    learning_evaluation::tests::output_publication::fresh_output_records_are_attributed_but_legacy_ledger_and_shared_resources_stay_conservative
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1359 filtered out; finished in 3.65s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

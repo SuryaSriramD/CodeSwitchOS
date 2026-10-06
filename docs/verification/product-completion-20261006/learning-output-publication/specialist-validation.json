@@ -1,0 +1,70 @@
+{
+  "commit": "fc7723f0f7a75180db02d265af261a393c19ba93",
+  "branch": "codex/learning-output-inventory",
+  "base": "306f98be7de7ca7ea67211fbcd2f76ba21d64db2",
+  "scope": "Partial LIFE-01 fresh learning evaluation output publication; coordinator-native only",
+  "sourceHashes": {
+    "crates/orchestrator/src/learning_evaluation.rs": "3818bc2b7c8ca7a35ca30506a80fc64281793364288d7603d60cbccf8c3a9d74",
+    "crates/orchestrator/src/learning_evaluation_publication.rs": "f11d5cd80623f04bca42bbb0da8ae3a8dafb38090b6bdea65afbe9777551e882",
+    "crates/orchestrator/src/learning_evaluation_tests.rs": "ddb5eb692b2840961855cdf7a8c15f44d35edc2c8435ffc123e5f88afb1230a1",
+    "crates/orchestrator/src/learning_evaluation_publication_tests.rs": "29dd2571d369c49e86e734ae404e08f7cb0220a8eaf03707288a1cb46ac9d621"
+  },
+  "cargoLockHash": "4f5479cfbdf895de11c71dab21c3beb5df295a410d9118db4c13b9c7cd1a1e6c",
+  "validation": [
+    {
+      "command": "env -u CARGO_INCREMENTAL MACOSX_DEPLOYMENT_TARGET=14.0 CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo test -p codeswitch-orchestrator learning_evaluation::tests -- --test-threads=1",
+      "result": "PASS",
+      "selected": 11,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "durationSeconds": 112.18,
+      "log": "/private/tmp/codeswitch-learning-output-attempt2.log"
+    },
+    {
+      "command": "env -u CARGO_INCREMENTAL MACOSX_DEPLOYMENT_TARGET=14.0 CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo clippy -p codeswitch-orchestrator --all-targets -- -D warnings",
+      "result": "PASS",
+      "durationSeconds": 169,
+      "log": "/private/tmp/codeswitch-learning-output-clippy.log"
+    },
+    {
+      "command": "/Users/suryasriramduvvuri/.cargo/bin/rustfmt --check --edition 2021 crates/orchestrator/src/learning_evaluation.rs crates/orchestrator/src/learning_evaluation_publication.rs crates/orchestrator/src/learning_evaluation_tests.rs crates/orchestrator/src/learning_evaluation_publication_tests.rs",
+      "result": "PASS",
+      "log": "/private/tmp/codeswitch-learning-output-format.log"
+    },
+    {
+      "command": "git -c gc.auto=0 -c maintenance.auto=false diff --check",
+      "result": "PASS"
+    }
+  ],
+  "preservedFailures": [
+    {
+      "log": "/private/tmp/codeswitch-learning-output-attempt1.log",
+      "result": "Interrupted after successful compilation, 4 observed passes and 1 new-fixture failure; no completed suite result"
+    },
+    {
+      "log": "/private/tmp/codeswitch-learning-output-inventory-repro.log",
+      "result": "Exact unchanged fixture reproduced 0 pass / 1 fail in 3.65s",
+      "cause": "New test incorrectly treated known indexed reference coverage as global ownership completeness. Existing storage sets ownership_coverage_complete=true for authenticated indexed refs, separately reports sql_mapping_complete=false and Unmapped legacy records. Corrected test asserts these independent facts; storage semantics unchanged."
+    }
+  ],
+  "logHashes": {
+    "/private/tmp/codeswitch-learning-output-attempt1.log": "9c5e71b3cded74828f0c83d03a5c98c8d50cc9fe73311447e6e01fd9726d381a",
+    "/private/tmp/codeswitch-learning-output-inventory-repro.log": "6957f60247220dc50e857b97af7d2cc70a41a32ac8144387c65493786c07d9a2",
+    "/private/tmp/codeswitch-learning-output-attempt2.log": "1f582fd8bed3cd6e59547ebb8ca89e4e26c44af19c5ad9c1edcee3077b6529ec",
+    "/private/tmp/codeswitch-learning-output-clippy.log": "fc0fd44ba7e40006900ad704e4aa7ab4b45e8603239f98fd07a6852fde4a633f",
+    "/private/tmp/codeswitch-learning-output-format.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "review": {
+    "reviewer": "/root/export_review",
+    "result": "No remaining scoped blocker",
+    "testedSourceIdentity": "Exact attempt2 hashes verified after all checks"
+  },
+  "limitations": [
+    "No full legacy evaluation-ledger ownership/backfill or atomic ledger/publication cutover",
+    "Legacy generic receipts remain unmapped; their original value/revision is checked, not reattributed",
+    "Physical blob reads and SQL observations remain explicitly non-atomic",
+    "No Tauri/UI wiring, deletion/GC, migration, restored authority, automatic attachment/replay, provider profiles or promotion changes",
+    "No live provider or installed-app qualification in this slice"
+  ]
+}

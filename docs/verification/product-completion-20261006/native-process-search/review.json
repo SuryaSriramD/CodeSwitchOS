@@ -1,0 +1,20 @@
+{
+  "scope": "Read-only peer review by export_repair; test outcomes are recorded separately.",
+  "resolvedFindings": [
+    "Authenticated native intents additionally check original descriptor/binding/request identity and retained/original digests without using a live run head.",
+    "Native observation provenance must match immutable command/event identity and source/data combinations accepted by the append API.",
+    "UI hasMore requires exactly the bounded result limit; conflicting same-run/revision results are rejected."
+  ],
+  "remainingScopedBlockers": [],
+  "rootIntegration": {
+    "coordinator": "5470666",
+    "ui": "840b276",
+    "storageContractsIpc": "d2bd294"
+  },
+  "limitations": [
+    "No automatic context selection or provider tool exposure.",
+    "No omitted PTY output or arbitrary typed shell commands are reconstructed.",
+    "No installed acceptance of this new feature yet.",
+    "Entire data lifecycle, full ownership coverage and encrypted backup are separate gates."
+  ]
+}

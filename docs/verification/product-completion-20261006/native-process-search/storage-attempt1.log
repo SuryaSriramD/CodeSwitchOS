@@ -1,0 +1,10 @@
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-2bd0270e2b29c989)
+
+running 2 tests
+test native_process_search::tests::native_identity_role_and_ownership_filters_precede_ranking ... ok
+test native_process_search::tests::native_role_requires_exactly_one_payload_and_stale_index_is_excluded ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 250 filtered out; finished in 0.04s
+

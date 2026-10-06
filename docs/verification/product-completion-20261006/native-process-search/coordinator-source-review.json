@@ -1,0 +1,13 @@
+{
+  "sourceRoot": "/Users/suryasriramduvvuri/.codex/worktrees/workbench-completion/CodeSwitchOS",
+  "capturedAt": "2026-10-06T10:34:29.057703+00:00",
+  "files": {
+    "crates/orchestrator/src/lib.rs": "19a139d6ecc675d6eb84d432dee77aea40471079f6caa5773dcdf7f1ea40a9ed",
+    "crates/orchestrator/src/native_process_evidence.rs": "9751a0524f7e866a07b94318cc327a2a3f22b41c8103ddfb24541d2c37768f5f",
+    "crates/orchestrator/src/native_process_evidence_query.rs": "9b8ceb702aca1be732faaef0f0f59783d1a3d48ff45de1104f2e544f78b0b7d2",
+    "crates/orchestrator/src/native_process_evidence_query_tests.rs": "c19b7749657d0c2fccdad46745a9c3f904399449983c53da2a8677b3396f6a67",
+    "crates/storage/src/lib.rs": "f4a48244a47efd453a22c7922241b6ea0395ceca85f6b4abba2dc5b233b8291f",
+    "crates/storage/src/native_process_search.rs": "3b87deff6c4cdb36a8f65380a81156b4ea7017efa5d090cc2b59593fe7665a3c"
+  },
+  "storageDependency": "Lead-owned root working files copied for compilation only; not in coordinator commit"
+}

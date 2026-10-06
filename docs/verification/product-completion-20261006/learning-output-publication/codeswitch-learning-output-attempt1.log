@@ -1,0 +1,102 @@
+   Compiling libc v0.2.189
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling syn v3.0.5
+   Compiling getrandom v0.2.17
+   Compiling rand_core v0.6.4
+   Compiling crypto-common v0.1.7
+   Compiling syn v2.0.119
+   Compiling synstructure v0.13.2
+   Compiling jobserver v0.1.35
+   Compiling cc v1.4.6
+   Compiling zerofrom-derive v0.1.7
+   Compiling zerofrom v0.1.8
+   Compiling yoke-derive v0.8.2
+   Compiling serde_core v1.0.229
+   Compiling yoke v0.8.3
+   Compiling zerovec-derive v0.11.6
+   Compiling zerovec v0.11.8
+   Compiling displaydoc v0.2.7
+   Compiling serde v1.0.229
+   Compiling serde_derive v1.0.229
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+   Compiling tinystr v0.8.4
+   Compiling icu_locale_core v2.3.0
+   Compiling zerotrie v0.2.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.3.0
+   Compiling icu_provider v2.3.1
+   Compiling openssl-src v300.6.1+3.6.3
+   Compiling bitflags v2.13.2
+   Compiling openssl-sys v0.9.117
+   Compiling libz-sys v1.1.29
+   Compiling serde_json v1.0.151
+   Compiling icu_normalizer v2.3.0
+   Compiling icu_properties v2.3.0
+   Compiling getrandom v0.4.3
+   Compiling thiserror-impl v2.0.20
+   Compiling thiserror v2.0.20
+   Compiling cipher v0.4.4
+   Compiling idna_adapter v1.2.2
+   Compiling sha2 v0.10.9
+   Compiling libsqlite3-sys v0.35.0
+   Compiling universal-hash v0.5.1
+   Compiling libgit2-sys v0.18.8+1.9.7
+   Compiling errno v0.3.14
+   Compiling crc32fast v1.5.2
+   Compiling percent-encoding v2.3.2
+   Compiling polyval v0.6.2
+   Compiling form_urlencoded v1.2.2
+   Compiling rustix v1.1.4
+   Compiling chrono v0.4.45
+   Compiling idna v1.1.0
+   Compiling uuid v1.26.1
+   Compiling once_cell v1.21.4
+   Compiling objc2 v0.6.4
+   Compiling simd-adler32 v0.3.10
+   Compiling password-hash v0.5.0
+   Compiling time v0.3.55
+   Compiling tempfile v3.27.0
+   Compiling miniz_oxide v0.9.1
+   Compiling url v2.5.8
+   Compiling rand_chacha v0.3.1
+   Compiling ghash v0.5.1
+   Compiling aes v0.8.4
+   Compiling ctr v0.9.2
+   Compiling security-framework-sys v2.17.0
+   Compiling core-foundation v0.10.1
+   Compiling blake2 v0.10.6
+   Compiling hmac v0.12.1
+   Compiling aead v0.5.2
+   Compiling plist v1.10.1
+   Compiling rusqlite v0.37.0
+   Compiling aes-gcm v0.10.3
+   Compiling hkdf v0.12.4
+   Compiling argon2 v0.5.3
+   Compiling security-framework v3.7.0
+   Compiling flate2 v1.1.10
+   Compiling rand v0.8.8
+   Compiling git2 v0.20.4
+   Compiling codeswitch-providers v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS/crates/providers)
+   Compiling sha1 v0.10.7
+   Compiling toml_datetime v0.6.3
+   Compiling serde_spanned v0.6.9
+   Compiling fs2 v0.4.3
+   Compiling winnow v0.5.40
+   Compiling codeswitch-runner v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS/crates/runner)
+   Compiling toml_edit v0.20.2
+   Compiling codeswitch-workspace v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-storage v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS/crates/storage)
+   Compiling toml v0.8.2
+   Compiling codeswitch-orchestrator v0.1.0 (/Users/suryasriramduvvuri/.codex/worktrees/provider-qualification/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 08s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/4f48ddfd17e4e96a06534946/debug/deps/codeswitch_orchestrator-fcd6d72f74cc64a4)
+
+running 10 tests
+test learning_evaluation::tests::changed_candidate_and_unknown_admission_cannot_relaunch ... ok
+test learning_evaluation::tests::missing_model_or_candidate_failure_never_claims_a_successful_comparison ... ok
+test learning_evaluation::tests::output_publication::changed_grant_identity_cannot_publish_or_claim_output_bytes ... ok
+test learning_evaluation::tests::output_publication::fresh_output_records_are_attributed_but_legacy_ledger_and_shared_resources_stay_conservative ... FAILED
+test learning_evaluation::tests::output_publication::historical_outputs_survive_comparison_promotion_rollback_and_core_restart_as_reads_only ... ok
+test learning_evaluation::tests::output_publication::immutable_record_overwrite_and_foreign_ledger_output_are_refused ... 

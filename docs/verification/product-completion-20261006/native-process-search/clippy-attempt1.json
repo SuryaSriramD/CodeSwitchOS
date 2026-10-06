@@ -1,0 +1,23 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "-p",
+    "codeswitch-desktop",
+    "--all-targets",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "startedAt": "2026-10-06T10:46:30.761716+00:00",
+  "sourceDigest": "0a6000485e399b20249f35cd6290b551e7e16bc4b7366afe8a24786ddd249faa",
+  "sourceFileCount": 898,
+  "exitCode": 0,
+  "status": "passed",
+  "elapsedSeconds": 42.596,
+  "sourceUnchanged": true,
+  "logSha256": "f7735c6d152fc6b9e9d9e668e7a0cd99e501cb772f78193763fe98cbab84264f",
+  "finishedAt": "2026-10-06T10:47:18.770437+00:00"
+}

@@ -1,0 +1,11 @@
+{
+  "command": "env -u CARGO_INCREMENTAL MACOSX_DEPLOYMENT_TARGET=14.0 CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo test -p codeswitch-orchestrator learning_evaluation::tests -- --test-threads=1",
+  "integratedCommit": "bcfd28e",
+  "status": "passed",
+  "passed": 11,
+  "failed": 0,
+  "ignored": 0,
+  "testSeconds": 111.89,
+  "logSha256": "bf127c7f0ebd1d9ce509b45677f1ab0eb91288273d20b037037ec36cbb93d7f0",
+  "scope": "Focused integrated coordinator suite. Other filtered targets ran zero tests; no assembled workspace or installed claim."
+}

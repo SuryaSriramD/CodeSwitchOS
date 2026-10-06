@@ -1,0 +1,58 @@
+{
+  "commit": "f2f1e24f807df83ba968d1d2582d0e5f3e601d4f",
+  "base": "4c09dc7",
+  "branch": "codex/native-process-evidence-ui",
+  "checkout": "/Users/suryasriramduvvuri/.codex/worktrees/process-ui-review/CodeSwitchOS",
+  "clean": true,
+  "sourceHashes": {
+    "apps/desktop/src/ImportedHistoryContext.tsx": "bbce6fb56789613a38c80b931e5d9df8b5e05b8365dc6d2d57f7bce60f4cb5f7",
+    "apps/desktop/src/NativeProcessEvidence.tsx": "5b04dd4a10f172a4c621115f2988592626ca7f003027cada7297fbf94b61bd55",
+    "apps/desktop/src/NativeProcessEvidence.test.tsx": "97c8f71e29cd78cb71498266a88ad65bfdfe3ece694fece69a3e7d8f0c67d7dc",
+    "apps/desktop/src/native-process-evidence-validation.ts": "fa4570cb19ee5c7a7fa842fc6336523c2df61630d26586efaea5cc0de3e56687",
+    "apps/desktop/src/native-process-evidence-validation.test.ts": "eb1c21de74ab1e43cdedad5f136956ea449b9a0ee41a27ce5394a3f1cf3ee2cd",
+    "apps/desktop/src/native-process-evidence-test-fixtures.ts": "6b94d68bdd1df4e9eca1e93819001e700d669e57dc3a5320fa67fb66dcd0272b"
+  },
+  "validation": {
+    "focusedFinal": {
+      "result": "PASS",
+      "tests": 87,
+      "files": 3,
+      "exitCode": 0,
+      "command": "node /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/node_modules/vitest/vitest.mjs run src/NativeProcessEvidence.test.tsx src/native-process-evidence-validation.test.ts src/ImportedHistoryContext.test.tsx --maxWorkers=1",
+      "log": "/private/tmp/codeswitch-process-evidence-ui-focused-attempt2.log"
+    },
+    "typecheckFinal": {
+      "result": "PASS",
+      "exitCode": 0,
+      "command": "node /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/node_modules/typescript/bin/tsc --noEmit -p tsconfig.native-process-evidence-review.json",
+      "log": "/private/tmp/codeswitch-process-evidence-ui-typecheck-attempt3.log",
+      "scope": "Entire isolated frontend with temporary local shared-package paths override and lead-owned DTO copy; API adapter/shared index integration remains lead-owned."
+    },
+    "diffCheck": "PASS",
+    "nativeBuildsTests": "NOT RUN",
+    "installedAcceptance": "NOT RUN",
+    "peerSourceReview": "export_repair found no remaining scoped blocker"
+  },
+  "preservedAttempts": {
+    "focusedAttempt1": "84/84 PASS before three additional validator cases",
+    "typecheckAttempt1": "FAIL: descriptor kind inference fixed; root shared dependency symlink exposed new CoordinatorApi methods absent from isolated base API/demo adapters. Original log preserved.",
+    "typecheckAttempt2": "PASS with local shared paths binding before final three validator cases"
+  },
+  "logHashes": {
+    "/private/tmp/codeswitch-process-evidence-ui-focused-attempt1.log": "86f54de2a6bff8ae1ce3cb57531cfa801ff15562f7ef8ad3c2527111511a8066",
+    "/private/tmp/codeswitch-process-evidence-ui-focused-attempt2.log": "497818f80c93f77f42240335961bfbe0c0ec38e68079cb5a3e57bf05e2de7955",
+    "/private/tmp/codeswitch-process-evidence-ui-typecheck-attempt1.log": "56ce11670c7f88c642407b2bc6774486f689893098b845f1c8315865aa0f8cee",
+    "/private/tmp/codeswitch-process-evidence-ui-typecheck-attempt2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/private/tmp/codeswitch-process-evidence-ui-typecheck-attempt3.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "temporaryValidationInputs": {
+    "/private/tmp/codeswitch-process-evidence-ui-validated-shared.ts": "c437f33941cfa0841668a12e68b0335861484dee8ef5cb09fb8871e2749f0abd",
+    "/private/tmp/codeswitch-process-evidence-ui-typecheck-config.json": "65f9ceb38e84b0fd495ba3a941bc3e9185265cd673cbf8376971e612d4d89a5a"
+  },
+  "limitations": [
+    "Search is bounded to20 matches and role filtering; more matches require query refinement.",
+    "No optional process-run filter UI in this slice.",
+    "Native authentication/filter-before-ranking/API adapters/IPC and installed qualification remain lead-owned.",
+    "Records remain historical; output is omitted and descendant settlement unverified. No process replay or inference controls."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/NativeProcessEvidence.test.tsx",
+    "src/native-process-evidence-validation.test.ts",
+    "src/ImportedHistoryContext.test.tsx",
+    "src/ChatArchive.test.tsx",
+    "src/chat-archive-validation.test.ts",
+    "--maxWorkers=1"
+  ],
+  "startedAt": "2026-10-06T10:45:35.230497+00:00",
+  "sourceDigest": "0a6000485e399b20249f35cd6290b551e7e16bc4b7366afe8a24786ddd249faa",
+  "sourceFileCount": 898,
+  "exitCode": 0,
+  "status": "passed",
+  "elapsedSeconds": 48.91,
+  "sourceUnchanged": true,
+  "logSha256": "b05930b038f56591727fb0d1e44ff32e0080cbe41028a7b2b43e2084413df6ea",
+  "finishedAt": "2026-10-06T10:46:30.757410+00:00"
+}

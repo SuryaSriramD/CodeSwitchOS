@@ -1,0 +1,19 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--check"
+  ],
+  "startedAt": "2026-10-06T10:47:18.776256+00:00",
+  "sourceDigest": "0a6000485e399b20249f35cd6290b551e7e16bc4b7366afe8a24786ddd249faa",
+  "sourceFileCount": 898,
+  "exitCode": 0,
+  "status": "passed",
+  "elapsedSeconds": 3.838,
+  "sourceUnchanged": true,
+  "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "finishedAt": "2026-10-06T10:47:22.635102+00:00"
+}

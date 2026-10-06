@@ -1,0 +1,22 @@
+{
+  "recordedAt": "2026-10-06T10:46:52.845136+00:00",
+  "candidateCommit": "67b2d67f8c7a82f4f3cf5e47f847cd1a69918e99",
+  "applicationSha256": "963b21606c41b68d6782fec60af3beb9d27d6fe56d5c3fd702e76b026b3b7169",
+  "profile": "core-beta-20261005-0c05941-workbench",
+  "status": "authentication-incomplete",
+  "method": "Transcription of CUA accessibility observations, not raw trace.",
+  "observations": [
+    "The native picker later was no longer open; the saved workbench remained selected. No new Claude test project was observed.",
+    "Selected Claude Code through Model and reasoning > Choose model > Claude Code. Runtime2.1.283 showed signed-out state and Sign in with Claude.",
+    "Clicked Sign in with Claude once. UI showed Opening Claude sign-in in your browser, then Finish signing in in your browser. Cancel and exact status controls remained present; model/effort was disabled during the retained attempt.",
+    "Browser-control lookup stalled for1125.66 seconds and returned an unrelated browser page; no authorization page was observed or acted upon. Unrelated browser contents are intentionally omitted.",
+    "Subsequent candidate snapshot showed Claude sign-in timed out, Try sign-in again, Refresh connection and signed-out status. Send remained disabled. No automatic retry or coding request occurred.",
+    "Asked user to complete the official sign-in manually before further live provider qualification."
+  ],
+  "limitations": [
+    "No successful authentication/renewal or provider inference claimed.",
+    "This started from observed signed-out state; it does not qualify the explicit renewal-while-connected branch.",
+    "No browser credential was read, copied or stored in evidence.",
+    "Timeout and wrong foreground page do not establish a provider adapter defect."
+  ]
+}

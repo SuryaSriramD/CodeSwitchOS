@@ -1,0 +1,12 @@
+{
+  "command": [
+    "pnpm",
+    "test:ide-services"
+  ],
+  "startedAt": "2026-10-06T10:52:28.845108+00:00",
+  "status": "passed",
+  "exitCode": 0,
+  "elapsedSeconds": 2.715,
+  "finishedAt": "2026-10-06T10:52:31.560423+00:00",
+  "logSha256": "0478ce48d8751f0f06155591d1e526f7823a8d0934b20d3cecc58dd943ce1530"
+}

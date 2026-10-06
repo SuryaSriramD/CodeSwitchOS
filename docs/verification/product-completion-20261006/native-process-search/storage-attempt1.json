@@ -1,0 +1,15 @@
+{
+  "command": "env -u CARGO_INCREMENTAL MACOSX_DEPLOYMENT_TARGET=14.0 CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo test -p codeswitch-storage native_process_search::tests -- --test-threads=1",
+  "status": "passed",
+  "passed": 2,
+  "failed": 0,
+  "ignored": 0,
+  "result": "2 passed; 0 failed; 0 ignored; 250 filtered out; finished in0.04s",
+  "sourceHashes": {
+    "crates/storage/src/native_process_search.rs": "3b87deff6c4cdb36a8f65380a81156b4ea7017efa5d090cc2b59593fe7665a3c",
+    "crates/storage/src/lib.rs": "f4a48244a47efd453a22c7922241b6ea0395ceca85f6b4abba2dc5b233b8291f",
+    "Cargo.lock": "4f5479cfbdf895de11c71dab21c3beb5df295a410d9118db4c13b9c7cd1a1e6c"
+  },
+  "logSha256": "6d1d68d10e4b1e734f5faf69765f5067790e2a90a41b4e9b52404a8475208096",
+  "scope": "Storage candidate filtering only. Original receipt authentication, native IPC and UI integration are separate pending checks."
+}

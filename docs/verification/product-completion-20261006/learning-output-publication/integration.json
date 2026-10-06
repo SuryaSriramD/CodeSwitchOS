@@ -1,0 +1,33 @@
+{
+  "originalCommit": "fc7723f0f7a75180db02d265af261a393c19ba93",
+  "integratedCommit": "bcfd28e",
+  "exactSourceHashesMatched": true,
+  "retainedLogs": [
+    {
+      "original": "/private/tmp/codeswitch-learning-output-attempt1.log",
+      "retained": "docs/verification/product-completion-20261006/learning-output-publication/codeswitch-learning-output-attempt1.log",
+      "sha256": "9c5e71b3cded74828f0c83d03a5c98c8d50cc9fe73311447e6e01fd9726d381a"
+    },
+    {
+      "original": "/private/tmp/codeswitch-learning-output-inventory-repro.log",
+      "retained": "docs/verification/product-completion-20261006/learning-output-publication/codeswitch-learning-output-inventory-repro.log",
+      "sha256": "6957f60247220dc50e857b97af7d2cc70a41a32ac8144387c65493786c07d9a2"
+    },
+    {
+      "original": "/private/tmp/codeswitch-learning-output-attempt2.log",
+      "retained": "docs/verification/product-completion-20261006/learning-output-publication/codeswitch-learning-output-attempt2.log",
+      "sha256": "1f582fd8bed3cd6e59547ebb8ca89e4e26c44af19c5ad9c1edcee3077b6529ec"
+    },
+    {
+      "original": "/private/tmp/codeswitch-learning-output-clippy.log",
+      "retained": "docs/verification/product-completion-20261006/learning-output-publication/codeswitch-learning-output-clippy.log",
+      "sha256": "fc0fd44ba7e40006900ad704e4aa7ab4b45e8603239f98fd07a6852fde4a633f"
+    },
+    {
+      "original": "/private/tmp/codeswitch-learning-output-format.log",
+      "retained": "docs/verification/product-completion-20261006/learning-output-publication/codeswitch-learning-output-format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "rootValidation": "Running separately; no pass claimed here."
+}
