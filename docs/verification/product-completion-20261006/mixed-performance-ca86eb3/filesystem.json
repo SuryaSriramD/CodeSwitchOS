@@ -1,0 +1,22 @@
+{
+  "recordedAt": "2026-10-06T15:28:58.430856+00:00",
+  "mountCommandExit": 0,
+  "mountRows": [
+    "/dev/disk3s5 on /System/Volumes/Data (apfs, local, journaled, nobrowse, protect, root data)"
+  ],
+  "mountError": "",
+  "paths": {
+    "fixture": {
+      "mode": "0o700",
+      "uid": 501,
+      "gid": 0,
+      "ownedByCurrentUser": true
+    },
+    "fixture/fixture.db": {
+      "mode": "0o600",
+      "uid": 501,
+      "gid": 0,
+      "ownedByCurrentUser": true
+    }
+  }
+}

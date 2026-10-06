@@ -1,0 +1,19 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "build",
+    "--locked",
+    "-p",
+    "codeswitch-orchestrator",
+    "--example",
+    "mixed_project_performance"
+  ],
+  "startedAt": "2026-10-06T15:23:10.775329+00:00",
+  "finishedAt": "2026-10-06T15:26:58.768980+00:00",
+  "elapsedSeconds": 227.992984916,
+  "exitCode": 0,
+  "logSha256": "a9cb193017600fcf7a7c34f121912efbbfc50df00b06c03489ed2afebfe89be4",
+  "sourceHashesUnchanged": true
+}

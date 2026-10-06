@@ -1,0 +1,8 @@
+{
+  "recordedAt": "2026-10-06T15:56:36.654967+00:00",
+  "elapsedSeconds": 1778,
+  "lastCompletedRunProgress": "seeded 8000/10000 native activity events; database 27 MiB",
+  "databaseBytes": 29725840,
+  "latestDatabaseWrite": "2026-10-06T15:56:36.452810+00:00",
+  "scope": "Non-atomic filesystem progress observation only; no database opened."
+}

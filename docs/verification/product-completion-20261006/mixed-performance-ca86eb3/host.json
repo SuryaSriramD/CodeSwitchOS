@@ -1,0 +1,66 @@
+{
+  "recordedAt": "2026-10-06T15:25:14.869043+00:00",
+  "commands": [
+    {
+      "name": "compiler",
+      "command": [
+        "/Users/suryasriramduvvuri/.cargo/bin/rustc",
+        "-Vv"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "os",
+      "command": [
+        "sw_vers"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "hardware",
+      "command": [
+        "sysctl",
+        "-n",
+        "hw.model",
+        "hw.memsize",
+        "hw.physicalcpu",
+        "hw.logicalcpu",
+        "machdep.cpu.brand_string"
+      ],
+      "exitCode": 1
+    },
+    {
+      "name": "git",
+      "command": [
+        "git",
+        "--version"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "node",
+      "command": [
+        "node",
+        "--version"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "volume",
+      "command": [
+        "df",
+        "-k",
+        "/private/tmp"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "runtimeOverrides": {
+    "CARGO_TARGET_DIR": null,
+    "CARGO_INCREMENTAL": null,
+    "CODESWITCHOS_GIT": null
+  },
+  "filesystem": "Internal APFS /System/Volumes/Data; prior Sep30 run used external-backed APFS sparseimage",
+  "workloadOverlap": "No parallel native build, benchmark, provider inference or installed UI actions initiated by this task. Brief read-only host/source inspection during build/setup. User workload not controlled.",
+  "comparisonLimit": "Differences versus Sep30 cannot be attributed solely to compact receipts because storage topology and selected source inputs changed."
+}

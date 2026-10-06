@@ -1,0 +1,45 @@
+seeded 500/10000 native activity events; database 6 MiB
+seeded 1000/10000 native activity events; database 7 MiB
+seeded 1500/10000 native activity events; database 9 MiB
+seeded 2000/10000 native activity events; database 10 MiB
+seeded 2500/10000 native activity events; database 11 MiB
+seeded 3000/10000 native activity events; database 13 MiB
+seeded 3500/10000 native activity events; database 14 MiB
+seeded 4000/10000 native activity events; database 16 MiB
+seeded 4500/10000 native activity events; database 17 MiB
+seeded 5000/10000 native activity events; database 18 MiB
+seeded 5500/10000 native activity events; database 20 MiB
+seeded 6000/10000 native activity events; database 21 MiB
+seeded 6500/10000 native activity events; database 23 MiB
+seeded 7000/10000 native activity events; database 24 MiB
+seeded 7500/10000 native activity events; database 25 MiB
+seeded 8000/10000 native activity events; database 27 MiB
+seeded 8500/10000 native activity events; database 28 MiB
+seeded 9000/10000 native activity events; database 29 MiB
+seeded 9500/10000 native activity events; database 31 MiB
+seeded 10000/10000 native activity events; database 32 MiB
+reopenedStoreNativeProjectReadModelAndSerialization: 5 warmups + 100 measured samples
+warmNativeProjectReadModelAndSerialization: 5 warmups + 100 measured samples
+nativeActivityStorageSearch_broad: 5 warmups + 100 measured samples
+nativeActivityStorageSearch_ties: 5 warmups + 100 measured samples
+nativeActivityStorageSearch_archivedRare: 5 warmups + 100 measured samples
+nativeActivityStorageSearch_absent: 5 warmups + 100 measured samples
+nativeGitDiscoverOpenFirst100AndSerialization: 5 warmups + 100 measured samples
+     2420.57 real      2315.00 user        56.20 sys
+            90456064  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             4640228  page reclaims
+               24602  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+              157656  voluntary context switches
+             1089181  involuntary context switches
+      20626088489698  instructions retired
+       5981176632388  cycles elapsed
+            72827480  peak memory footprint

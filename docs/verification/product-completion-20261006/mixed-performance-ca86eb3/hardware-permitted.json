@@ -1,0 +1,14 @@
+{
+  "recordedAt": "2026-10-06T15:26:21.645162+00:00",
+  "command": [
+    "/usr/sbin/sysctl",
+    "-n",
+    "hw.model",
+    "hw.memsize",
+    "hw.physicalcpu",
+    "hw.logicalcpu",
+    "machdep.cpu.brand_string"
+  ],
+  "exitCode": 0,
+  "scope": "Machine model, memory and CPU counts only; original sandbox refusal retained."
+}

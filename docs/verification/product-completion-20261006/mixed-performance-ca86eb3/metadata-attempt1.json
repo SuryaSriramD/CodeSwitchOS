@@ -1,0 +1,8 @@
+{
+  "status": "failed-before-output",
+  "command": [
+    "rustc",
+    "-Vv"
+  ],
+  "reason": "rustc is not on the shell PATH; build wrapper explicitly prepends ~/.cargo/bin. No build or benchmark failure."
+}

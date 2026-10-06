@@ -1,0 +1,21 @@
+{
+  "architecture": "aarch64",
+  "crateVersion": "0.1.0",
+  "debugAssertions": true,
+  "embeddedSelectedSourceSha256": {
+    "Cargo.lock": "4f5479cfbdf895de11c71dab21c3beb5df295a410d9118db4c13b9c7cd1a1e6c",
+    "crates/orchestrator/examples/mixed_project_performance.rs": "b63da1dd1ed1f3f63593c3d7ffb66fdb5e7686bfb501072058fc3dc189410412",
+    "crates/orchestrator/src/direct_chat.rs": "2da3519c1ab2f44432e85ceb41b6b0a1bc937c043d1f99beab4dc69227fc9398",
+    "crates/orchestrator/src/execution.rs": "44dfe02f6d6558d3b4444be4ba42ed2910efff0b6cbcfbf84d75ebd3ee39238d",
+    "crates/orchestrator/src/project_activity.rs": "ae3726b3812b0f635d491a34c45727c4902cd9da3d9b510bca7487b85302d301",
+    "crates/orchestrator/src/projects.rs": "8eab72d3a513f0547f1562fd5f7203557bd73df7e80dd3a10a1cc820bbbddb26",
+    "crates/orchestrator/src/service.rs": "903d611e235022975e90b89c2d18bc2722501459c254f78ecd3670376727cc99",
+    "crates/storage/src/lib.rs": "f4a48244a47efd453a22c7922241b6ea0395ceca85f6b4abba2dc5b233b8291f",
+    "crates/workspace/src/source_control.rs": "19d27067652d47cae2648e12cf59c1be295785e1d5e198632098591cfa0d7864",
+    "crates/workspace/src/source_control_history.rs": "647f811d739da5c037b3246ebd6af86044ec016f17053bc795a720f608bff16d",
+    "crates/workspace/src/source_control_process.rs": "a895fb0a0b41ceaa8e8f2f14985910caffcc0134bdf959e01311048f20de7c15"
+  },
+  "executableSha256": "bb6d92f761b26f55b2e7e3e5946d5eccdae53315d8c050e785d9177de0a79535",
+  "os": "macos",
+  "sourceCoverage": "Selected compile-time inputs only, not a complete reproducible-build attestation. Retain Cargo command, compiler version, host/OS and build log with this run."
+}

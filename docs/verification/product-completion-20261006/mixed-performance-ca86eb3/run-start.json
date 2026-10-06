@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/usr/bin/time",
+    "-l",
+    "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/examples/mixed_project_performance",
+    "--output",
+    "/private/tmp/codeswitch-mixed-performance-ca86eb3-20261006T152310Z/fixture"
+  ],
+  "startedAt": "2026-10-06T15:26:58.829938+00:00",
+  "binarySha256": "bb6d92f761b26f55b2e7e3e5946d5eccdae53315d8c050e785d9177de0a79535",
+  "buildMode": "debug",
+  "sourceCommit": "ca86eb3cc6aad9948503071f8ffd37935519bef4",
+  "fixtureCodeChanged": false,
+  "boundsChanged": false,
+  "outputsFresh": true
+}
