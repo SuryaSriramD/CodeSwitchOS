@@ -1,0 +1,307 @@
+[
+  {
+    "name": "Exact debug candidate build",
+    "status": "passed",
+    "scope": "Apple Silicon development-signed debug app;10 externally referenced packaged theme assets pass. No notarization/release claim.",
+    "recordedAt": "2026-10-06T10:56:42.533206+00:00",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "tauri",
+      "build",
+      "--debug",
+      "--target",
+      "aarch64-apple-darwin",
+      "--bundles",
+      "app"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261006/candidate-cf624af/build-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261006/candidate-cf624af/build-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Staged strict development signature",
+    "status": "passed",
+    "scope": "Fresh separate candidate bundle; normal app and existing candidates preserved.",
+    "recordedAt": "2026-10-06T10:57:56.237414+00:00",
+    "command": [
+      "codesign",
+      "--verify",
+      "--deep",
+      "--strict",
+      "--verbose=4",
+      "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261006-cf624af/CodeSwitchOS.app"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261006/candidate-cf624af/staging-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261006/candidate-cf624af/signature-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Assembled frontend",
+    "status": "passed",
+    "scope": "2415 passed, one intentionally skipped,175 files; original assertions and deadlines.",
+    "recordedAt": "2026-10-06T10:51:27.997804+00:00",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "exec",
+      "vitest",
+      "run",
+      "--maxWorkers=1"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/frontend-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/frontend-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Focused Context evidence integration",
+    "status": "passed",
+    "scope": "97 passed across five files, including native/chat evidence and existing Context.",
+    "recordedAt": "2026-10-06T10:46:30.757410+00:00",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "exec",
+      "vitest",
+      "run",
+      "src/NativeProcessEvidence.test.tsx",
+      "src/native-process-evidence-validation.test.ts",
+      "src/ImportedHistoryContext.test.tsx",
+      "src/ChatArchive.test.tsx",
+      "src/chat-archive-validation.test.ts",
+      "--maxWorkers=1"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/focused-ui-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/focused-ui-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Native process queries and existing receipts",
+    "status": "passed",
+    "scope": "28 passed, no failures/ignored; includes10 new authenticated-query cases.",
+    "recordedAt": "2026-10-06T10:46:30.757420+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "test",
+      "-p",
+      "codeswitch-orchestrator",
+      "--lib",
+      "native_process_evidence",
+      "--",
+      "--test-threads=1"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/query-native-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/query-native-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "TypeScript",
+    "status": "passed",
+    "scope": "Full integrated desktop/shared contracts.",
+    "recordedAt": "2026-10-06T10:47:18.770438+00:00",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@codeswitchos/desktop",
+      "typecheck"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/typecheck-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/typecheck-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Strict desktop all-target Clippy",
+    "status": "passed",
+    "scope": "Desktop and dependencies, including storage/coordinator/IPC; not complete workspace tests.",
+    "recordedAt": "2026-10-06T10:47:18.770437+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "clippy",
+      "-p",
+      "codeswitch-desktop",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/clippy-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/clippy-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Rust formatting",
+    "status": "passed",
+    "scope": "Workspace formatting check.",
+    "recordedAt": "2026-10-06T10:47:22.635102+00:00",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "fmt",
+      "--all",
+      "--check"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/format-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/format-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Packaging",
+    "status": "passed",
+    "scope": "48 packaging tests passed.",
+    "recordedAt": "2026-10-06T10:51:40.777333+00:00",
+    "command": [
+      "pnpm",
+      "test:packaging"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/packaging-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/packaging-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Packaged IDE services",
+    "status": "passed",
+    "scope": "20 tests passed with local process/IPC access.",
+    "recordedAt": "2026-10-06T10:52:31.560423+00:00",
+    "command": [
+      "pnpm",
+      "test:ide-services"
+    ],
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/ide-services-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/ide-services-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Native candidate filtering",
+    "status": "passed",
+    "scope": "2 storage cases passed: project/run/role/ownership before ranking; stale index and ambiguous role exclusion.",
+    "recordedAt": "2026-10-06T10:55:03.841145+00:00",
+    "method": "Recorded root execution of env -u CARGO_INCREMENTAL MACOSX_DEPLOYMENT_TARGET=14.0 CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo test -p codeswitch-storage native_process_search::tests -- --test-threads=1",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/storage-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261006/native-process-search/storage-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Integrated learning output publication",
+    "status": "passed",
+    "scope": "11 passed; source matches reviewed native ownership/lifecycle slice. Legacy ledger remains unmapped/non-atomic.",
+    "recordedAt": "2026-10-06T10:55:03.841145+00:00",
+    "method": "Recorded root execution of env -u CARGO_INCREMENTAL MACOSX_DEPLOYMENT_TARGET=14.0 CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo test -p codeswitch-orchestrator learning_evaluation::tests -- --test-threads=1",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261006/learning-output-publication/root-attempt1.json"
+      },
+      {
+        "path": "docs/verification/product-completion-20261006/learning-output-publication/root-attempt1.log"
+      }
+    ]
+  },
+  {
+    "name": "Original learning inventory fixture failure",
+    "status": "failed",
+    "scope": "Original interrupted run and exact unchanged new-fixture failure retained. Existing indexed reference coverage was confused with aggregate completeness; fixture corrected, storage semantics unchanged. Later focused11/11 passed.",
+    "recordedAt": "2026-10-06T10:55:03.841145+00:00",
+    "method": "Review of retained original specialist command outputs and validation record.",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261006/learning-output-publication/codeswitch-learning-output-attempt1.log"
+      },
+      {
+        "path": "docs/verification/product-completion-20261006/learning-output-publication/codeswitch-learning-output-inventory-repro.log"
+      },
+      {
+        "path": "docs/verification/product-completion-20261006/learning-output-publication/specialist-validation.json"
+      }
+    ]
+  },
+  {
+    "name": "Current complete Rust workspace",
+    "status": "not-run",
+    "scope": "Not rerun for this development candidate. Earlier complete assembly retained five failures; unchanged isolated passes and current scoped tests do not replace it.",
+    "reason": "Not rerun for this development candidate. Earlier complete assembly retained five failures; unchanged isolated passes and current scoped tests do not replace it.",
+    "recordedAt": "2026-10-06T10:55:03.841145+00:00"
+  },
+  {
+    "name": "Current extension browser and installed cohort",
+    "status": "not-run",
+    "scope": "No extension source changes in this increment; prior browser passes remain dated evidence and exact installed cohort acceptance remains open.",
+    "reason": "No extension source changes in this increment; prior browser passes remain dated evidence and exact installed cohort acceptance remains open.",
+    "recordedAt": "2026-10-06T10:55:03.841145+00:00"
+  },
+  {
+    "name": "Exact installed candidate acceptance",
+    "status": "not-run",
+    "scope": "This source is being built separately. No new artifact has been driven; earlier candidates cannot qualify it. Claude official sign-in is awaiting user completion.",
+    "reason": "This source is being built separately. No new artifact has been driven; earlier candidates cannot qualify it. Claude official sign-in is awaiting user completion.",
+    "recordedAt": "2026-10-06T10:55:03.841145+00:00"
+  },
+  {
+    "name": "Local core beta and public release",
+    "status": "not-run",
+    "scope": "Core provider, recovery, performance/accessibility and other gates remain open. Development signing does not establish Developer ID/notarization/Gatekeeper or production-updater qualification.",
+    "reason": "Core provider, recovery, performance/accessibility and other gates remain open. Development signing does not establish Developer ID/notarization/Gatekeeper or production-updater qualification.",
+    "recordedAt": "2026-10-06T10:55:03.841145+00:00"
+  }
+]

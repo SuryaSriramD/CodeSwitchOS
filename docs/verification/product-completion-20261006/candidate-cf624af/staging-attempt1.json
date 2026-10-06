@@ -1,0 +1,9 @@
+{
+  "recordedAt": "2026-10-06T10:57:56.237414+00:00",
+  "source": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/aarch64-apple-darwin/debug/bundle/macos/CodeSwitchOS.app",
+  "destination": "/Users/suryasriramduvvuri/Applications/CodeSwitchOS Candidates/core-beta-20261006-cf624af/CodeSwitchOS.app",
+  "strictSignatureExitCode": 0,
+  "normalApplicationUnchanged": true,
+  "previousCandidatesPreserved": true,
+  "installedAcceptance": "not-run"
+}

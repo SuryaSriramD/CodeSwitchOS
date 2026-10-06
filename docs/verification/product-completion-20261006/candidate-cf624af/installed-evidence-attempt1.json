@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-10-06T11:07:50.767026+00:00",
+  "candidateCommit": "cf624af38e6e421bc39513199cdcb3a44d006cd4",
+  "appSha256": "579c4227f528094d3f5e900eefd52ca2f9c6b82e373f54c798b6cf09cc1885f3",
+  "profile": "core-beta-20261005-0c05941-workbench",
+  "method": "Observed native CUA accessibility controls, official app IPC, no injected app state",
+  "scope": "Upgrade/reopen historical native process search and disposable project opening",
+  "observations": [
+    {
+      "status": "passed",
+      "name": "Reopen same disposable profile",
+      "details": "Previous workbench project reopened without recovery error. No normal application/profile used."
+    },
+    {
+      "status": "passed",
+      "name": "Historical launch search and exact read",
+      "query": "zsh",
+      "role": null,
+      "matches": 2,
+      "processRunId": "524355d0-bef0-4089-8bf1-3b9ad0af836d",
+      "originalCommandId": "5a87c052-1f8d-4c98-8c05-47990da146f8",
+      "projectSequence": 5,
+      "revision": 1,
+      "requestDigest": "fa78b7a6be4b8829e656c43d050297695d1f15a34a89ffa6477068de679ff983",
+      "details": "Exact launch remains revision 1 despite later exit. Program /bin/zsh and original workbench cwd shown."
+    },
+    {
+      "status": "passed",
+      "name": "Historical exit search and exact read",
+      "query": "leaderExited",
+      "role": "observation",
+      "matches": 2,
+      "processRunId": "524355d0-bef0-4089-8bf1-3b9ad0af836d",
+      "originalCommandId": "7b1c485c-dbe0-4b7f-a33f-176e254f0868",
+      "originalEventId": "7b1c485c-dbe0-4b7f-a33f-176e254f0868",
+      "projectSequence": 8,
+      "revision": 4,
+      "requestDigest": "d316456b12024352ed57a254ac78886e89efa72e5abc8056699cce22b163ddb2",
+      "exitCode": 1,
+      "durationMs": 286164,
+      "source": "Native process wait",
+      "details": "Historical omissions and unverified descendants shown. No rerun controls."
+    },
+    {
+      "status": "passed",
+      "name": "Role filter and query invalidation",
+      "query": "zsh",
+      "role": "observation",
+      "matches": 0,
+      "details": "Changing query cleared prior exact record; observation-only search excluded launch intents."
+    },
+    {
+      "status": "failed",
+      "name": "Ordinary chat Context discoverability",
+      "details": "Context drawer showed notes only. Evidence reachable through Settings > Workspace tools > Shared context. Narrow navigation repair delegated; not present in this candidate."
+    },
+    {
+      "status": "passed",
+      "name": "Native folder picker subsequent attempt",
+      "path": "/private/tmp/codeswitch-acceptance-20261006/claude",
+      "details": "Initially reopened inside claude with Open disabled. Cmd+Shift+G to parent /private/tmp/codeswitch-acceptance-20261006 enabled Open. Selecting claude row and Open added correct project. Earlier disabled control/timeouts retained; this does not establish their root cause."
+    }
+  ],
+  "inferenceCallsStarted": 0,
+  "notQualified": [
+    "Full provider journeys",
+    "Terminal input delivery",
+    "Core beta",
+    "Production distribution",
+    "Complete data deletion lifecycle",
+    "Large-history performance"
+  ]
+}
