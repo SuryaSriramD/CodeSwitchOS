@@ -1,0 +1,23 @@
+{
+  "recordedAt": "2026-10-06T11:18:20.598353+00:00",
+  "sourceCommit": "c7b491e",
+  "method": "Independent specialist read-only source audit; no execution or policy changes",
+  "sourceHashes": {
+    "crates/orchestrator/src/learning_evaluation.rs": "3818bc2b7c8ca7a35ca30506a80fc64281793364288d7603d60cbccf8c3a9d74",
+    "crates/orchestrator/src/learning_evaluation_publication.rs": "f11d5cd80623f04bca42bbb0da8ae3a8dafb38090b6bdea65afbe9777551e882",
+    "crates/orchestrator/src/learning_evaluation_publication_tests.rs": "29dd2571d369c49e86e734ae404e08f7cb0220a8eaf03707288a1cb46ac9d621",
+    "crates/storage/src/lib.rs": "f4a48244a47efd453a22c7922241b6ea0395ceca85f6b4abba2dc5b233b8291f"
+  },
+  "result": "Legacy ownership remains unmapped; no authenticated attribution backfill established",
+  "findings": [
+    "Legacy evaluation ledger save uses generic guarded commits, zero events and no inventory attribution.",
+    "Stored generic command evidence retains key/result/event range, not a independently reconstructable original guarded ownership proof.",
+    "Legacy project/candidate/arm/copy/output references can be checked for consistency but cannot independently prove original ownership.",
+    "Fresh publication expected records authenticate their specific new output/candidate metadata claims; source-ledger digest does not upgrade unrelated historical entries.",
+    "Current project selection, matching hashes or intact bytes cannot establish completeness or cleanup authority."
+  ],
+  "remainingWork": "Define the required independently authenticated domain proof and explicit treatment of legacy records with unavailable proof before implementing ownership migration or destructive cleanup.",
+  "testsRun": false,
+  "writesApplied": false,
+  "destructiveCleanupAllowed": false
+}

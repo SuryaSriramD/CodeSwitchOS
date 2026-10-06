@@ -1,0 +1,65 @@
+[
+  {
+    "name": "compiler",
+    "argv": [
+      "/Users/suryasriramduvvuri/.cargo/bin/rustc",
+      "-Vv"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "node",
+    "argv": [
+      "node",
+      "--version"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "os",
+    "argv": [
+      "sw_vers"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "architecture",
+    "argv": [
+      "uname",
+      "-m"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "volumes",
+    "argv": [
+      "df",
+      "-h",
+      "/Volumes/HD-B1",
+      "/private/tmp"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "mounted-images",
+    "argv": [
+      "hdiutil",
+      "info",
+      "-plist"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "source-status",
+    "argv": [
+      "git",
+      "-c",
+      "gc.auto=0",
+      "-c",
+      "maintenance.auto=false",
+      "status",
+      "--short"
+    ],
+    "exitCode": 0
+  }
+]

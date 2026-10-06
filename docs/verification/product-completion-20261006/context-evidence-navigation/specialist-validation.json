@@ -1,0 +1,44 @@
+{
+  "commit": "694c66f16f9db0981ee2b0ac844abc760a3ae1d6",
+  "base": "cf624af38e6e421bc39513199cdcb3a44d006cd4",
+  "branch": "codex/context-evidence-navigation",
+  "checkout": "/Users/suryasriramduvvuri/.codex/worktrees/process-ui-review/CodeSwitchOS",
+  "clean": true,
+  "sourceHashes": {
+    "apps/desktop/src/App.tsx": "96057671e6af119eaca0442e8b7725d95fae505f6a60d226714cc4e70514e1aa",
+    "apps/desktop/src/AppDirectChat.test.tsx": "1efb2b5f271a4346ab92dd8b54e82ef9891d3874dedd83cac72185708cbfb352"
+  },
+  "validation": {
+    "focusedFinal": {
+      "exitCode": 0,
+      "tests": 15,
+      "files": 2,
+      "command": "node /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/node_modules/vitest/vitest.mjs run src/AppDirectChat.test.tsx src/AppWorkbench.test.tsx --maxWorkers=1",
+      "log": "/private/tmp/codeswitch-context-evidence-navigation-focused-attempt2.log"
+    },
+    "typecheckFinal": {
+      "exitCode": 0,
+      "command": "node /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/node_modules/typescript/bin/tsc --noEmit",
+      "log": "/private/tmp/codeswitch-context-evidence-navigation-typecheck-attempt2.log"
+    },
+    "diffCheck": "PASS",
+    "peerReview": [
+      "export_repair: no scoped blocker",
+      "process_review: no scoped blocker"
+    ],
+    "nativeTestsBuilds": "NOT RUN",
+    "installedAcceptance": "NOT RUN"
+  },
+  "originalFailure": {
+    "log": "/private/tmp/codeswitch-context-evidence-navigation-focused-attempt1.log",
+    "result": "14 PASS / 1 FAIL",
+    "cause": "New Claude test queried Message Claude; existing accessible input is Message Claude Code. Corrected both exact-label lookups; production code and all assertions/deadlines unchanged."
+  },
+  "logHashes": {
+    "/private/tmp/codeswitch-context-evidence-navigation-focused-attempt1.log": "34dbc6e9f3d09fa6d2dc3948d39a4be4c4ec208e3f13a6c7d034bc0e44e040f2",
+    "/private/tmp/codeswitch-context-evidence-navigation-focused-attempt2.log": "892c0bd06f9e6b0a85b01ba05aef774d149a0849861c9c60e11c6d1a02b82805",
+    "/private/tmp/codeswitch-context-evidence-navigation-typecheck-attempt1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/private/tmp/codeswitch-context-evidence-navigation-typecheck-attempt2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "scope": "Native project Context drawer navigation to existing full context view only. Preserves existing mounted DirectConversation and owner; no automatic search, export, send or Stop. Existing hidden team workspace metadata reads are unchanged."
+}

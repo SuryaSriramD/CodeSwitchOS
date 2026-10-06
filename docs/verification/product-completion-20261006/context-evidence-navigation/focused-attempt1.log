@@ -1,0 +1,358 @@
+
+ RUN  v4.1.11 /Users/suryasriramduvvuri/.codex/worktrees/process-ui-review/CodeSwitchOS/apps/desktop
+
+ ❯ src/AppDirectChat.test.tsx (7 tests | 1 failed) 3618ms
+     × opens saved evidence from Context and retains the claude chat owner without dispatch 1075ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/AppDirectChat.test.tsx > direct conversation application flow > opens saved evidence from Context and retains the claude chat owner without dispatch
+TestingLibraryElementError: Unable to find role="textbox" and name "Message Claude"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"app-shell workspace-ui codex-shell  chat-active sidebar-open "[39m
+      [33mdata-view[39m=[32m"conversation"[39m
+      [33mstyle[39m=[32m"--sidebar-width: 280px; --review-width: 420px;"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"skip-link"[39m
+        [33mhref[39m=[32m"#main-content"[39m
+      [36m>[39m
+        [0mSkip to workspace[0m
+      [36m</a>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"codex-workspace-header"[39m
+        [33mdata-tauri-drag-region[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"shell-window-navigation"[39m
+          [33mdata-tauri-drag-region[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"workbench-sidebar"[39m
+            [33maria-expanded[39m=[32m"true"[39m
+            [33maria-label[39m=[32m"Hide project sidebar"[39m
+            [33mclass[39m=[32m"shell-icon-button"[39m
+            [33mtitle[39m=[32m"Hide project sidebar"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"shell-conversation-heading"[39m
+          [33mdata-tauri-drag-region[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<strong[39m
+            [33mdata-tauri-drag-region[39m=[32m"true"[39m
+            [33mtitle[39m=[32m"New chat"[39m
+          [36m>[39m
+            [0mNew chat[0m
+          [36m</strong>[39m
+          [36m<span[39m
+            [33mdata-tauri-drag-region[39m=[32m"true"[39m
+            [33mtitle[39m=[32m"Direct chat project"[39m
+          [36m>[39m
+            [0mDirect chat project[0m
+          [36m</span>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"shell-header-actions"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"Workspace panels"[39m
+            [33mclass[39m=[32m"shell-tool-actions"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Code"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"shell-tool-button"[39m
+              [33mtitle[39m=[32m"Open code editor"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-code-xml"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"16"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"16"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m18 16 4-4-4-4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m6 8-4 4 4 4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m14.5 4-5 16"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span>[39m
+                [0mCode[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Changes"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"shell-tool-button"[39m
+              [33mtitle[39m=[32m"Changes"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-git-branch"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"16"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"16"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M15 6a9 9 0 0 0-9 9V3"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"18"[39m
+                  [33mcy[39m=[32m"6"[39m
+                  [33mr[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"6"[39m
+                  [33mcy[39m=[32m"18"[39m
+                  [33mr[39m=[32m"3"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span>[39m
+                [0mChanges[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Agents"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"shell-tool-button"[39m
+              [33mtitle[39m=[32m"Agents"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-users"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"16"...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"app-shell workspace-ui codex-shell  chat-active sidebar-open "[39m
+      [33mdata-view[39m=[32m"conversation"[39m
+      [33mstyle[39m=[32m"--sidebar-width: 280px; --review-width: 420px;"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"skip-link"[39m
+        [33mhref[39m=[32m"#main-content"[39m
+      [36m>[39m
+        [0mSkip to workspace[0m
+      [36m</a>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"codex-workspace-header"[39m
+        [33mdata-tauri-drag-region[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"shell-window-navigation"[39m
+          [33mdata-tauri-drag-region[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"workbench-sidebar"[39m
+            [33maria-expanded[39m=[32m"true"[39m
+            [33maria-label[39m=[32m"Hide project sidebar"[39m
+            [33mclass[39m=[32m"shell-icon-button"[39m
+            [33mtitle[39m=[32m"Hide project sidebar"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"shell-conversation-heading"[39m
+          [33mdata-tauri-drag-region[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<strong[39m
+            [33mdata-tauri-drag-region[39m=[32m"true"[39m
+            [33mtitle[39m=[32m"New chat"[39m
+          [36m>[39m
+            [0mNew chat[0m
+          [36m</strong>[39m
+          [36m<span[39m
+            [33mdata-tauri-drag-region[39m=[32m"true"[39m
+            [33mtitle[39m=[32m"Direct chat project"[39m
+          [36m>[39m
+            [0mDirect chat project[0m
+          [36m</span>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"shell-header-actions"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"Workspace panels"[39m
+            [33mclass[39m=[32m"shell-tool-actions"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Code"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"shell-tool-button"[39m
+              [33mtitle[39m=[32m"Open code editor"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-code-xml"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"16"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"16"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m18 16 4-4-4-4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m6 8-4 4 4 4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m14.5 4-5 16"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span>[39m
+                [0mCode[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Changes"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"shell-tool-button"[39m
+              [33mtitle[39m=[32m"Changes"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-git-branch"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"16"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"16"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M15 6a9 9 0 0 0-9 9V3"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"18"[39m
+                  [33mcy[39m=[32m"6"[39m
+                  [33mr[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"6"[39m
+                  [33mcy[39m=[32m"18"[39m
+                  [33mr[39m=[32m"3"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span>[39m
+                [0mChanges[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Agents"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"shell-tool-button"[39m
+              [33mtitle[39m=[32m"Agents"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-users"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"16"...
+ ❯ waitForWrapper ../../../../../../../../Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../../../../../../../Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/AppDirectChat.test.tsx:111:32
+    109|     act(() => { owner.setProvider(provider); owner.setSettings({ model…
+    110|       owner.setSkill({ namespace: "local", name: "retained-instruction…
+    111|     const input = await screen.findByRole("textbox", { name: provider …
+       |                                ^
+    112|     fireEvent.change(input, { target: { value: "Keep this draft while …
+    113|     fireEvent.click(screen.getByRole("button", { name: "Changes" }));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 14 passed (15)
+   Start at  16:38:57
+   Duration  102.16s (transform 2.08s, setup 22.04s, import 11.98s, tests 6.55s, environment 59.45s)
+

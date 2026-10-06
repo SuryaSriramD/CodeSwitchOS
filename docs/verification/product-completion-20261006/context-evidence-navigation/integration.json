@@ -1,0 +1,13 @@
+{
+  "recordedAt": "2026-10-06T11:15:22.083409+00:00",
+  "sourceCommit": "694c66f16f9db0981ee2b0ac844abc760a3ae1d6",
+  "integrationCommit": "c7b491e8d32412ed5a3e62ce6d4583e0b85c42a9",
+  "sourceHashes": {
+    "apps/desktop/src/App.tsx": "96057671e6af119eaca0442e8b7725d95fae505f6a60d226714cc4e70514e1aa",
+    "apps/desktop/src/AppDirectChat.test.tsx": "1efb2b5f271a4346ab92dd8b54e82ef9891d3874dedd83cac72185708cbfb352"
+  },
+  "scope": "Context-only native project navigation to existing full evidence view; retains chat owner/draft/settings/copy; no automatic search or execution",
+  "focusedValidation": "15 passed across2files; whole frontend TypeScript passed. Original14pass/1wrong-accessible-label fixture failure preserved. Two independent source reviewers found no scoped blocker.",
+  "installedAcceptance": "not-run; newer source than installedcf624af",
+  "nativeChanges": false
+}

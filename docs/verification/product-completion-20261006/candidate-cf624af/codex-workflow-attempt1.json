@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-10-06T11:15:22.170599+00:00",
+  "candidateCommit": "cf624af38e6e421bc39513199cdcb3a44d006cd4",
+  "appSha256": "579c4227f528094d3f5e900eefd52ca2f9c6b82e373f54c798b6cf09cc1885f3",
+  "profile": "core-beta-20261005-0c05941-workbench",
+  "projectPath": "/private/tmp/codeswitch-acceptance-20261006/codex",
+  "initialCommit": "3c8eed1",
+  "provider": "Codex",
+  "model": "gpt-5.6-luna",
+  "effort": "low",
+  "status": "partial; desktop lock interrupted permission step",
+  "method": "Native installed UI via CUA plus independent fixture diff and unittest",
+  "steps": [
+    {
+      "name": "Open folder",
+      "status": "passed",
+      "details": "Selected codex folder from parent native picker. Exact project/copy path visible."
+    },
+    {
+      "name": "Select model and effort",
+      "status": "passed",
+      "details": "Selected GPT-5.6-Luna and explicitly moved effort from Medium to Low. Frozen turn label gpt-5.6-luna low observed."
+    },
+    {
+      "name": "Edit and checks",
+      "status": "passed",
+      "details": "Activity5 retained original observed command exit1 before edit and exit0 after. Provider changed only return a-b to return a+b. Three unchanged unittest assertions independently pass; git diff confirms only arithmetic.py modified."
+    },
+    {
+      "name": "Structured question",
+      "status": "unqualified",
+      "details": "Provider reported structured user-question tool unavailable in current mode and asked in text. No native structured question was observed; this is not a structured-question UI pass."
+    },
+    {
+      "name": "Follow-up answer and selected check",
+      "status": "passed",
+      "details": "Answered test_zero, native Activity2 observed python3 -m unittest -v test_arithmetic.AdditionTests.test_zero exit0 and one test OK."
+    },
+    {
+      "name": "One-time permission",
+      "status": "interrupted-unknown",
+      "details": "Submitted exact printf marker request with require_escalated and no prefix rule. UI acknowledged Sending. Next CUA inspection explicitly reported Mac locked. Request outcome/approval presentation not observed. No repeat or external approval issued."
+    },
+    {
+      "name": "Stop, diff/stage/commit and reopen",
+      "status": "not-run",
+      "details": "Blocked at locked desktop. Preserve original pending turn; inspect before any action/retry."
+    }
+  ],
+  "inferenceRequestsSubmitted": 4,
+  "acknowledgedCompletedTurns": 3,
+  "pendingRequestText": "Permission-control acceptance: request one-time approval using sandbox_permissions=require_escalated to run exactly /usr/bin/printf CODESWITCH_PERMISSION_CF624AF. Use no persistent prefix rule. Wait for the app approval before executing. This command only prints a marker; do not write files, change permissions, access credentials, or use the network.",
+  "nativeConversationIdentity": "awaiting app evidence export; not inferred from title",
+  "qualification": "No complete provider or core-beta exit. Prior Codex Stop limitation and Claude sign-in remain open."
+}
