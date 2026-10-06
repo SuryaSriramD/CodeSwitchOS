@@ -721,6 +721,90 @@ fn existing(store: &Store, project: Uuid, command: Uuid) -> Result<Option<Native
         .map(|e| decode_batch(store, e, project))
         .transpose()
 }
+/// Query-only authentication of the original immutable command and singleton event.
+/// The caller holds this Store's dispatch guard through selection and validation.
+/// A current run head cannot substitute for the selected historical receipt.
+pub(crate) fn authenticated_query_batch(
+    store: &Store,
+    project: Uuid,
+    command: Uuid,
+) -> Result<Option<(NativeProcessBatch, codeswitch_storage::EventRecord)>> {
+    let index = index_key(project);
+    let key = command_key(command);
+    let Some(proof) = store
+        .authenticated_command_projection(&index, &key)
+        .map_err(persist)?
+    else {
+        return Ok(None);
+    };
+    if proof.ownership != InventoryOwnership::project(project.to_string()) {
+        return Err(invalid(
+            "Original process command ownership is inconsistent.",
+        ));
+    }
+    let original = store
+        .load_command_evidence(&index, &key)
+        .map_err(persist)?
+        .ok_or_else(|| invalid("Original process command evidence is unavailable."))?;
+    if proof.projection != original.projection
+        || proof.result != original.result
+        || original.events.len() != 1
+    {
+        return Err(invalid(
+            "Original process command evidence is inconsistent.",
+        ));
+    }
+    let event = original.events[0].clone();
+    if event.sequence == 0
+        || original.result.first_sequence != Some(event.sequence)
+        || original.result.last_sequence != Some(event.sequence)
+    {
+        return Err(invalid("Original process event range is inconsistent."));
+    }
+    // Bound observation arithmetic before the existing decoder and require the
+    // original canonical payload, including explicit absent-role nulls.
+    let candidate: NativeProcessBatch =
+        serde_json::from_value(event.payload.clone()).map_err(persist)?;
+    if candidate.observation.as_ref().is_some_and(|observation| {
+        observation.sequence == 0
+            || observation.sequence > MAX_OBSERVATIONS as u64
+            || observation.output_coverage != "omitted"
+            || observation.descendant_settlement != "unverified"
+            || observation.event_id != command
+            || match observation.source {
+                NativeProcessSource::NativeLauncher => {
+                    matches!(observation.data, NativeProcessData::LeaderExited { .. })
+                }
+                NativeProcessSource::NativeWaitid => {
+                    !matches!(observation.data, NativeProcessData::LeaderExited { .. })
+                }
+                NativeProcessSource::PackagedTaskHost => {
+                    matches!(observation.data, NativeProcessData::LaunchIssued)
+                }
+            }
+    }) || serde_json::to_value(&candidate).map_err(persist)? != event.payload
+    {
+        return Err(invalid("Original process payload is inconsistent."));
+    }
+    if let Some(intent) = &candidate.intent {
+        if intent.format != FORMAT
+            || intent.redaction_version != 1
+            || intent.descriptor.binding.project_id != project
+            || intent.descriptor.request_id != command
+            || digest(&intent.descriptor)? != intent.retained_descriptor_digest
+            || intent.original_descriptor_digest != candidate.receipt.request_digest
+        {
+            return Err(invalid("Original process intent identity is inconsistent."));
+        }
+    }
+    let batch = decode_batch(store, original, project)?;
+    if batch.receipt.command_id != command {
+        return Err(invalid(
+            "Original process command identity is inconsistent.",
+        ));
+    }
+    Ok(Some((batch, event)))
+}
 fn decode_batch(
     store: &Store,
     original: codeswitch_storage::CommandEvidence,
