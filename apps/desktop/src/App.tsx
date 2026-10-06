@@ -1199,7 +1199,12 @@ export function App({ api, initialView = "conversation", startupMode: requestedS
           {scmDiff && <section ref={reviewPanel} aria-label="Source Control file review" onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); closeScmDiff(); } }}><SourceControlDiff diff={scmDiff} onClose={closeScmDiff} /></section>}
         </div>}
         {snapshot && visitedActivities.some(activity => activity === "agents" || activity === "context") && <div className="workbench-tool-panel workbench-context-panel" hidden={layout.selected !== "agents" && layout.selected !== "context"}>
-          {!["saved-work", "workspace", "plan", "context"].includes(view) ? <DevelopmentPanel
+          {!["saved-work", "workspace", "plan", "context"].includes(view) ? <>
+            {layout.selected === "context" && api.transport === "native" && snapshot.project && <button
+              type="button" className="button secondary" onClick={() => { setContextTarget(null); openAppPage("context"); }}>
+              <Search size={16} aria-hidden />Search saved evidence
+            </button>}
+            <DevelopmentPanel
               projectId={snapshot.project?.id ?? ""} mode={layout.selected === "context" ? "context" : "tasks"}
               onOpenConversation={selectDirectConversation}
               native={api.transport === "native" && !!snapshot.project} active={layout.selected === "agents" || layout.selected === "context"}
@@ -1211,7 +1216,7 @@ export function App({ api, initialView = "conversation", startupMode: requestedS
                 owner.setDraft(draft); setView("conversation");
                 if (layout.editorLayout === "code") layout.setEditorLayout("split");
                 if (window.innerWidth < 1100) layout.select(null);
-              }} /> : newChat ? <p className="workbench-panel-note">This new conversation has no agents or shared updates yet.</p>
+              }} /></> : newChat ? <p className="workbench-panel-note">This new conversation has no agents or shared updates yet.</p>
             : api.transport === "native" ? <><NativeTeamWorkspace api={api} projectId={snapshot.project?.id ?? null} projectRevision={snapshot.revision}
                 mode={layout.selected === "context" ? "context" : "workspace"} target={contextTarget}
                 onNavigate={setView} onOpenContext={target => { setContextTarget(target); openActivity("context"); }} />

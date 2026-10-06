@@ -1,10 +1,14 @@
 import { showProjectSidebar } from "./app-test-navigation";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import type { ScmStatus } from "@codeswitchos/shared";
 import { App } from "./App";
 import { createDemoApi } from "./demo";
 import { directChatFixture } from "./direct-chat-test-fixtures";
 import type { DirectChatStatus } from "./direct-chat-api";
+import { directChatOwner } from "./direct-chat-owner";
+import scmWire from "./__fixtures__/source-control-desktop-wire.json";
 
 async function setup() {
   const api = createDemoApi();
@@ -21,7 +25,7 @@ async function setup() {
   render(<App api={api} directChatApi={chat.api} />);
   const input = await screen.findByRole("textbox", { name: "Message Codex" });
   await screen.findByText("Enter to send · Shift + Enter for a new line");
-  return { api, chat, input, plan, team, proposal };
+  return { api, chat, input, plan, team, proposal, project };
 }
 
 describe("direct conversation application flow", () => {
@@ -87,6 +91,51 @@ describe("direct conversation application flow", () => {
     expect(screen.queryByRole("button", { name: "Open Plan review" })).not.toBeInTheDocument();
     expect(f.plan).not.toHaveBeenCalled();
     expect(f.team).not.toHaveBeenCalled();
+  });
+
+  it.each(["codex", "claude"] as const)("opens saved evidence from Context and retains the %s chat owner without dispatch", async provider => {
+    const user = userEvent.setup(), f = await setup();
+    const evidenceCalls = [
+      vi.spyOn(f.api, "searchChatEvidence"), vi.spyOn(f.api, "readChatEvidenceEvent"),
+      vi.spyOn(f.api, "searchNativeProcessEvidence"), vi.spyOn(f.api, "readNativeProcessEvidenceBatch"),
+      vi.spyOn(f.api, "previewChatExport"), vi.spyOn(f.api, "saveChatExport"),
+    ];
+    const peer = { ...scmWire.status.workingCopies[0], id: "b".repeat(64), kind: "agent" as const,
+      workingCopyId: "agent:context-navigation", name: "Saved evidence copy", path: "/tmp/context-navigation-copy" };
+    f.api.getSourceControlStatus = vi.fn(async (request: { repositoryId?: string | null }) => ({ ...scmWire.status, projectId: f.project.id,
+      repositoryId: request.repositoryId && request.repositoryId !== "original" ? request.repositoryId : scmWire.status.repositoryId,
+      projectRevision: (await f.api.getSnapshot()).revision, workingCopies: [...scmWire.status.workingCopies, peer] } as ScmStatus));
+    const owner = directChatOwner(f.chat.api, { projectId: f.project.id, conversationId: null });
+    act(() => { owner.setProvider(provider); owner.setSettings({ model: "retained-model", effort: "high" });
+      owner.setSkill({ namespace: "local", name: "retained-instructions", version: "1.0.0", bundleHash: "c".repeat(64) }); });
+    const input = await screen.findByRole("textbox", { name: provider === "claude" ? "Message Claude Code" : "Message Codex" });
+    fireEvent.change(input, { target: { value: "Keep this draft while I inspect saved evidence" } });
+    fireEvent.click(screen.getByRole("button", { name: "Changes" }));
+    const copies = await screen.findByRole("combobox", { name: "Working copy" });
+    await waitFor(() => expect(copies).toBeEnabled()); fireEvent.change(copies, { target: { value: peer.id } });
+    expect(screen.getByRole("button", { name: "Choose working copy" })).toHaveTextContent("Isolated copy");
+    fireEvent.click(screen.getByRole("button", { name: "Agents" }));
+    expect(screen.queryByRole("button", { name: "Search saved evidence" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Context" }));
+    const drawer = screen.getByRole("complementary", { name: "Workspace tool" });
+    const navigate = within(drawer).getByRole("button", { name: "Search saved evidence" });
+    expect(within(drawer).queryByRole("region", { name: "Saved chat evidence" })).not.toBeInTheDocument();
+    const before = owner.snapshot();
+    navigate.focus(); await user.keyboard("{Enter}");
+    const main = screen.getByRole("main");
+    expect(await within(main).findByRole("region", { name: "Saved chat evidence" })).toBeVisible();
+    expect(within(main).getByRole("region", { name: "Saved process evidence" })).toBeVisible();
+    expect(within(main).getByRole("region", { name: "Chat archive export" })).toBeVisible();
+    expect(drawer).not.toBeVisible(); expect(input).not.toBeVisible(); expect(main).toHaveFocus();
+    for (const call of evidenceCalls) expect(call).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Chats" }));
+    expect(await screen.findByRole("textbox", { name: provider === "claude" ? "Message Claude Code" : "Message Codex" })).toBe(input);
+    expect(input).toBeVisible(); expect(input).toHaveValue(before.draft);
+    expect(directChatOwner(f.chat.api, { projectId: f.project.id, conversationId: null })).toBe(owner);
+    expect(owner.snapshot()).toMatchObject({ draft: before.draft, provider: before.provider, settings: before.settings, selectedSkill: before.selectedSkill, pending: null, uncertain: false });
+    expect(screen.getByRole("button", { name: "Choose working copy" })).toHaveTextContent("Isolated copy");
+    expect(f.chat.api.send).not.toHaveBeenCalled(); expect(f.chat.api.stop).not.toHaveBeenCalled(); expect(f.team).not.toHaveBeenCalled(); expect(f.proposal).not.toHaveBeenCalled();
+    for (const call of evidenceCalls) expect(call).not.toHaveBeenCalled();
   });
 
   it("records a late send receipt without navigating away from Projects", async () => {
