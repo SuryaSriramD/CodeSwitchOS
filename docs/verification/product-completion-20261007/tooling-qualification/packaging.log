@@ -1,0 +1,76 @@
+{
+  "command": [
+    "pnpm",
+    "test:packaging"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ node --test scripts/runner-packaging.test.mjs scripts/release-evidence.test.mjs scripts/qualification-run.test.mjs scripts/editor-host.test.mjs scripts/native-environment.test.mjs
+✔ primary RPC retains the real port and relays unchanged buffers with transfer lists (5.667666ms)
+✔ opaque parent origins normalize outbound addressing without weakening admission (0.779667ms)
+✔ RPC permits a full 8 MiB frame, then fails closed on an oversized frame (0.513584ms)
+✔ RPC byte-rate is shared across directions and never drops or delays excess frames (0.393583ms)
+✔ RPC frame rate uses a rolling second and admits new frames only after expiry (22.832584ms)
+✔ unexpected structured RPC data or extra transferred ports closes the boundary (0.693917ms)
+✔ ordinary controls remain limited to 512 KiB independently of RPC (1.412208ms)
+✔ trusted initialization preserves the Map and its transferred ports (0.479167ms)
+✔ nested worker ports are preserved while duplicate IDs fail closed (0.451083ms)
+✔ shutdown fences ports and handlers before ACK and ignores queued worker creation (0.519083ms)
+✔ shutdown before bootstrap is acknowledged and permanently prevents bootstrap revival (0.231667ms)
+✔ foreign windows cannot bootstrap or stop the host and pagehide stops everything (0.281166ms)
+✔ additional primary ports cannot bypass the proxy or revive a stopped host (0.241875ms)
+✔ generated artifacts match pinned bootstrap and exact inline-script CSP hash (141.02925ms)
+✔ a trusted stop remains available when the control traffic budget is saturated (2.589208ms)
+✔ malformed bootstrap and queued nested ports are closed without worker revival (0.266ms)
+✔ real MessageChannels transfer and detach binary RPC frames in both directions (61.709917ms)
+✔ independent checkouts use separate stable caches, including nested invocation and path aliases (12.908541ms)
+✔ explicit target/toolchain environment is retained without changing the caller (0.488875ms)
+✔ non-macOS builds keep Cargo default target selection (0.19625ms)
+✔ only known, distinct suites are selected; serial native includes desktop and retains all failures (6.449708ms)
+✔ records all independent results, hashes logs, and refuses to overwrite a prior attempt (35.3145ms)
+✔ source drift stops subsequent commands and prevents passing qualification (11.386125ms)
+✔ interruption cannot become success even if the child reports exit zero (8.572666ms)
+✔ signal before startup runs no command and records explicit not-run results (8.077333ms)
+✔ preserves in-progress evidence if recorder fails before a completed result (4.79025ms)
+✔ rejects source paths and parent symlink redirection before executing (3.816209ms)
+✔ actual child records stdout/stderr, nonzero exit and startup failure without a shell (155.732542ms)
+✔ evidence detects modified, deleted and untracked source while excluding generated and documentation changes (3490.922583ms)
+✔ evidence records symbolic link identity without reading its target (1438.259833ms)
+✔ schema 2 captures exact checkout, lockfiles, and declared and observed tools without remote credentials (822.044375ms)
+✔ branch and commit changes invalidate captured identity even when source bytes are unchanged (2850.043708ms)
+✔ staged identity and renamed paths are captured without line-oriented Git parsing (2115.7495ms)
+✔ lockfile and Rust toolchain changes invalidate the source content digest (2277.542208ms)
+✔ shared wire fixtures invalidate evidence while prose and metadata sidecars do not (2163.357625ms)
+✔ both source captures and their provenance are validated before comparison (863.098875ms)
+✔ historical schema-1 snapshots retain source-only semantics but cannot issue new attestations (1438.942334ms)
+✔ check validation requires real scope and evidence shape, without imposing suite counts (1.747ms)
+✔ manifest verification rehashes receipts and optionally the exact application (721.748209ms)
+✔ missing, changed and uncaptured receipt files cannot substantiate manifest checks (723.530375ms)
+✔ receipt symlinks cannot escape the repository or substitute for a captured regular file (732.965083ms)
+✔ installed acceptance cannot be carried from a different candidate and signature evidence is mandatory (770.086542ms)
+✔ schema-1 manifests remain verifiable with explicit historical limitations (774.62775ms)
+✔ CLI attests an ad-hoc signed fixture and keeps unperformed installed acceptance explicit (3815.107833ms)
+✔ scoped native owner tests prepare their watchdog independently of desktop staging (4.087917ms)
+✔ only desktop compilation prepares the helper; test-program arguments have no authority (0.398333ms)
+✔ workspace, desktop package identities and globs cannot bypass staging (0.406708ms)
+✔ runner target is explicit and its output never aliases the staged executable (2.4775ms)
+✔ Cargo target-directory precedence remains relative to invocation directory (0.304708ms)
+✔ Tauri debug and release, Cargo shorthand and bench choose the matching profile (0.675709ms)
+✔ explicit target forms and toolchain select the helper without shell interpolation (0.585625ms)
+✔ unsupported target/profile and ambiguous Tauri pass-through fail before staging (0.743209ms)
+✔ atomic staging records the copied bytes and avoids replacing an identical helper (27.68475ms)
+✔ invalid source preserves the last staged helper and rejects a symlink source (8.71125ms)
+✔ destination symlink is replaced without changing its referent (7.7105ms)
+✔ unsafe staging directory and failed replacement leave no temporary files (6.849625ms)
+✔ interrupted preparation cannot continue after a child exits successfully (396.941458ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 57
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25170.648708

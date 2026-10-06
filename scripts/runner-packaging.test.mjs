@@ -5,11 +5,30 @@ import { chmod, lstat, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { needsRunner, runnerBuildPlan, stageExecutable } from './runner-packaging.mjs';
+import { needsRunner, needsTestRunner, runnerBuildPlan, stageExecutable } from './runner-packaging.mjs';
 
 const triple = 'aarch64-apple-darwin';
 const base = { command: 'cargo', args: ['build'], host: triple, root: '/repo', cwd: '/repo', environment: {} };
 const plan = patch => runnerBuildPlan({ ...base, ...patch });
+
+test('scoped native owner tests prepare their watchdog independently of desktop staging', () => {
+  for (const args of [
+    ['test', '-p', 'codeswitch-orchestrator', 'restricted_canary'],
+    ['t', '-pcodeswitch-orchestrator@0.1.0', '--lib'],
+    ['test', '--workspace', '--exclude', 'codeswitch-desktop'],
+    ['test', '--manifest-path', 'crates/orchestrator/Cargo.toml'],
+    ['test', '-p', 'codeswitch-*'], ['test'],
+  ]) assert.equal(needsTestRunner('cargo', args), true, JSON.stringify(args));
+  for (const args of [
+    ['test', '-p', 'codeswitch-storage'], ['test', '-p', 'codeswitch-providers'],
+    ['test', '--manifest-path', 'crates/storage/Cargo.toml'], ['test', '--help'],
+    ['build', '-p', 'codeswitch-orchestrator'],
+    ['test', '--workspace', '--exclude', 'codeswitch-desktop', '--exclude', 'codeswitch-orchestrator'],
+    ['test', '-p', 'codeswitch-storage', '--', '-p', 'codeswitch-orchestrator'],
+  ]) assert.equal(needsTestRunner('cargo', args), false, JSON.stringify(args));
+  assert.equal(needsTestRunner('tauri', ['dev']), false);
+  assert.equal(needsRunner('cargo', ['test', '-p', 'codeswitch-orchestrator']), false);
+});
 
 test('only desktop compilation prepares the helper; test-program arguments have no authority', () => {
   for (const args of [['fmt', '--check'], ['clean'], ['metadata'], ['test', '--help'], ['build', '-p', 'codeswitch-runner'], ['test', '--manifest-path', 'crates/providers/Cargo.toml']]) {

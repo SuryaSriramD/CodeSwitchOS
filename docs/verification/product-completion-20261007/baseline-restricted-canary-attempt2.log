@@ -1,0 +1,193 @@
+$ node scripts/native.mjs cargo test -p codeswitch-orchestrator restricted_canary -- --test-threads=1
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 11s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-fcd6d72f74cc64a4)
+
+running 26 tests
+test experiment_workspace::native::restricted_canary::tests::actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_complete ... FAILED
+test experiment_workspace::native::restricted_canary::tests::before_commit_claim_retry_preserves_exact_bytes_and_original_budget ... FAILED
+test experiment_workspace::native::restricted_canary::tests::bounded_runtime_scratch_observed_without_weakening_pristine_prelaunch_config ... FAILED
+test experiment_workspace::native::restricted_canary::tests::configuration_drift_after_protocol_prevents_observed_and_retains_resources ... FAILED
+test experiment_workspace::native::restricted_canary::tests::deterministic_chunks_preserve_raw_utf8_bytes_and_enforce_four_per_frame ... ok
+test experiment_workspace::native::restricted_canary::tests::duplicate_private_state_and_new_request_cannot_recreate_launch_authority ... FAILED
+test experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms ... FAILED
+test experiment_workspace::native::restricted_canary::tests::final_receipt_before_commit_or_lost_ack_reuses_exact_evidence_without_io ... FAILED
+test experiment_workspace::native::restricted_canary::tests::historical_final_receipt_survives_prior_journal_reconciliation_and_restart ... FAILED
+test experiment_workspace::native::restricted_canary::tests::lost_claim_ack_after_stop_recovers_exact_receipt_without_effects ... FAILED
+test experiment_workspace::native::restricted_canary::tests::malformed_server_requests_stderr_extra_output_bad_matrix_and_exit_are_uncertain ... FAILED
+test experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only ... FAILED
+test experiment_workspace::native::restricted_canary::tests::orphan_rolled_back_or_unknown_later_receipts_fail_closed ... FAILED
+test experiment_workspace::native::restricted_canary::tests::pending_success_after_stop_stays_immutable_unknown_while_committed_ack_stays_historical ... FAILED
+test experiment_workspace::native::restricted_canary::tests::poisoned_output_still_retains_matching_late_write_and_eof_receipts ... FAILED
+test experiment_workspace::native::restricted_canary::tests::prelaunch_file_changes_and_anchor_handoff_stop_permanently_fence_the_claim ... FAILED
+test experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof ... FAILED
+test experiment_workspace::native::restricted_canary::tests::request_is_explicit_binds_original_positive_and_cannot_supply_frames_or_actor ... FAILED
+test experiment_workspace::native::restricted_canary::tests::response_before_final_write_receipt_is_buffered_and_cannot_enable_input ... FAILED
+test experiment_workspace::native::restricted_canary::tests::stale_core_only_drains_and_cannot_publish_success_or_reconstruct_from_history ... FAILED
+test experiment_workspace::native::restricted_canary::tests::stop_after_claim_never_launches_and_prior_journal_history_remains_authentic ... FAILED
+test experiment_workspace::native::restricted_canary::tests::stop_while_running_has_no_new_input_and_only_bounded_cancel_drain ... FAILED
+test experiment_workspace::native::restricted_canary::tests::terminal_mirror_truncation_is_preserved_separately_from_full_stream_coverage ... FAILED
+test experiment_workspace::native::restricted_canary::tests::unacknowledged_or_ambiguous_write_never_resends_and_wrong_receipt_fences ... FAILED
+test experiment_workspace::native::restricted_canary::tests::uncommitted_claim_stop_or_physical_drift_does_not_publish_or_rearm ... FAILED
+test experiment_workspace::native::restricted_canary::tests::unsolicited_output_and_partial_request_responses_cannot_advance_protocol ... FAILED
+
+failures:
+
+---- experiment_workspace::native::restricted_canary::tests::actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_complete stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_complete' (3710202) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- experiment_workspace::native::restricted_canary::tests::before_commit_claim_retry_preserves_exact_bytes_and_original_budget stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::before_commit_claim_retry_preserves_exact_bytes_and_original_budget' (3710203) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::bounded_runtime_scratch_observed_without_weakening_pristine_prelaunch_config stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::bounded_runtime_scratch_observed_without_weakening_pristine_prelaunch_config' (3710204) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::configuration_drift_after_protocol_prevents_observed_and_retains_resources stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::configuration_drift_after_protocol_prevents_observed_and_retains_resources' (3710205) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::duplicate_private_state_and_new_request_cannot_recreate_launch_authority stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::duplicate_private_state_and_new_request_cannot_recreate_launch_authority' (3710207) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms' (3710208) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::final_receipt_before_commit_or_lost_ack_reuses_exact_evidence_without_io stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::final_receipt_before_commit_or_lost_ack_reuses_exact_evidence_without_io' (3710209) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::historical_final_receipt_survives_prior_journal_reconciliation_and_restart stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::historical_final_receipt_survives_prior_journal_reconciliation_and_restart' (3710210) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::lost_claim_ack_after_stop_recovers_exact_receipt_without_effects stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::lost_claim_ack_after_stop_recovers_exact_receipt_without_effects' (3710211) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::malformed_server_requests_stderr_extra_output_bad_matrix_and_exit_are_uncertain stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::malformed_server_requests_stderr_extra_output_bad_matrix_and_exit_are_uncertain' (3710212) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only' (3710213) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::orphan_rolled_back_or_unknown_later_receipts_fail_closed stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::orphan_rolled_back_or_unknown_later_receipts_fail_closed' (3710214) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::pending_success_after_stop_stays_immutable_unknown_while_committed_ack_stays_historical stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::pending_success_after_stop_stays_immutable_unknown_while_committed_ack_stays_historical' (3710215) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::poisoned_output_still_retains_matching_late_write_and_eof_receipts stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::poisoned_output_still_retains_matching_late_write_and_eof_receipts' (3710216) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::prelaunch_file_changes_and_anchor_handoff_stop_permanently_fence_the_claim stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::prelaunch_file_changes_and_anchor_handoff_stop_permanently_fence_the_claim' (3710217) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof' (3710218) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::request_is_explicit_binds_original_positive_and_cannot_supply_frames_or_actor stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::request_is_explicit_binds_original_positive_and_cannot_supply_frames_or_actor' (3710219) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::response_before_final_write_receipt_is_buffered_and_cannot_enable_input stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::response_before_final_write_receipt_is_buffered_and_cannot_enable_input' (3710220) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::stale_core_only_drains_and_cannot_publish_success_or_reconstruct_from_history stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::stale_core_only_drains_and_cannot_publish_success_or_reconstruct_from_history' (3710221) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::stop_after_claim_never_launches_and_prior_journal_history_remains_authentic stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::stop_after_claim_never_launches_and_prior_journal_history_remains_authentic' (3710222) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::stop_while_running_has_no_new_input_and_only_bounded_cancel_drain stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::stop_while_running_has_no_new_input_and_only_bounded_cancel_drain' (3710223) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::terminal_mirror_truncation_is_preserved_separately_from_full_stream_coverage stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::terminal_mirror_truncation_is_preserved_separately_from_full_stream_coverage' (3710224) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::unacknowledged_or_ambiguous_write_never_resends_and_wrong_receipt_fences stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::unacknowledged_or_ambiguous_write_never_resends_and_wrong_receipt_fences' (3710225) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::uncommitted_claim_stop_or_physical_drift_does_not_publish_or_rearm stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::uncommitted_claim_stop_or_physical_drift_does_not_publish_or_rearm' (3710226) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- experiment_workspace::native::restricted_canary::tests::unsolicited_output_and_partial_request_responses_cannot_advance_protocol stdout ----
+
+thread 'experiment_workspace::native::restricted_canary::tests::unsolicited_output_and_partial_request_responses_cannot_advance_protocol' (3710227) panicked at crates/orchestrator/src/experiment_restricted_canary_tests.rs:189:10:
+build runner test helper first: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+
+failures:
+    experiment_workspace::native::restricted_canary::tests::actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_complete
+    experiment_workspace::native::restricted_canary::tests::before_commit_claim_retry_preserves_exact_bytes_and_original_budget
+    experiment_workspace::native::restricted_canary::tests::bounded_runtime_scratch_observed_without_weakening_pristine_prelaunch_config
+    experiment_workspace::native::restricted_canary::tests::configuration_drift_after_protocol_prevents_observed_and_retains_resources
+    experiment_workspace::native::restricted_canary::tests::duplicate_private_state_and_new_request_cannot_recreate_launch_authority
+    experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms
+    experiment_workspace::native::restricted_canary::tests::final_receipt_before_commit_or_lost_ack_reuses_exact_evidence_without_io
+    experiment_workspace::native::restricted_canary::tests::historical_final_receipt_survives_prior_journal_reconciliation_and_restart
+    experiment_workspace::native::restricted_canary::tests::lost_claim_ack_after_stop_recovers_exact_receipt_without_effects
+    experiment_workspace::native::restricted_canary::tests::malformed_server_requests_stderr_extra_output_bad_matrix_and_exit_are_uncertain
+    experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only
+    experiment_workspace::native::restricted_canary::tests::orphan_rolled_back_or_unknown_later_receipts_fail_closed
+    experiment_workspace::native::restricted_canary::tests::pending_success_after_stop_stays_immutable_unknown_while_committed_ack_stays_historical
+    experiment_workspace::native::restricted_canary::tests::poisoned_output_still_retains_matching_late_write_and_eof_receipts
+    experiment_workspace::native::restricted_canary::tests::prelaunch_file_changes_and_anchor_handoff_stop_permanently_fence_the_claim
+    experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof
+    experiment_workspace::native::restricted_canary::tests::request_is_explicit_binds_original_positive_and_cannot_supply_frames_or_actor
+    experiment_workspace::native::restricted_canary::tests::response_before_final_write_receipt_is_buffered_and_cannot_enable_input
+    experiment_workspace::native::restricted_canary::tests::stale_core_only_drains_and_cannot_publish_success_or_reconstruct_from_history
+    experiment_workspace::native::restricted_canary::tests::stop_after_claim_never_launches_and_prior_journal_history_remains_authentic
+    experiment_workspace::native::restricted_canary::tests::stop_while_running_has_no_new_input_and_only_bounded_cancel_drain
+    experiment_workspace::native::restricted_canary::tests::terminal_mirror_truncation_is_preserved_separately_from_full_stream_coverage
+    experiment_workspace::native::restricted_canary::tests::unacknowledged_or_ambiguous_write_never_resends_and_wrong_receipt_fences
+    experiment_workspace::native::restricted_canary::tests::uncommitted_claim_stop_or_physical_drift_does_not_publish_or_rearm
+    experiment_workspace::native::restricted_canary::tests::unsolicited_output_and_partial_request_responses_cannot_advance_protocol
+
+test result: FAILED. 1 passed; 25 failed; 0 ignored; 0 measured; 1345 filtered out; finished in 0.34s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`
+[ELIFECYCLE] Command failed with exit code 101.

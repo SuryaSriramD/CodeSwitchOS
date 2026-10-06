@@ -1,6 +1,6 @@
 # Additional provider profile: pending implementation authorization
 
-Status: authoring blocked by automatic approval review; a specific human authorization question is pending. This record grants no runtime or policy authority.
+Status: explicitly authorized for implementation by the user on 7 October 2026, after selecting the exact flow below during planning and requesting implementation of the complete plan. No existing project policy or runtime authority is granted by this development approval. The original automatic-review rejection below is preserved as historical evidence.
 
 Initial enrollment in the pending conversation-admission implementation can create missing finite project/account limits after explicit approval. It does not modify an existing allowlist. Consequently, a project first enrolled for Codex cannot silently become eligible for Claude, or vice versa.
 
@@ -14,6 +14,6 @@ Authoring `crates/orchestrator/src/conversation_profile_authorization.rs` was re
 
 > This persists a new native profile into the project’s admission allowlist and rewrites policy/profile revisions, changing a security boundary; the transcript lacks trusted user authorization for this separate persistent authorization step.
 
-No file or policy mutation from that rejected command was applied. The lead requested explicit authorization for the precise flow above. It must not be retried, moved to another agent, or replaced with silent allowlist widening while that approval remains pending.
+No file or policy mutation from that rejected command was applied. The lead requested explicit authorization for the precise flow above; the user subsequently supplied it on 7 October 2026. Implementation may now proceed for that exact explicit-confirmation flow. Silent allowlist widening remains prohibited.
 
 A prior rejected proposal would have represented missing lifetime limits as unlimited. That proposal was abandoned; the replacement first-enrollment design requires explicit finite inputs and preserves the existing shared budget representation. It is distinct from this additional-template authorization request.

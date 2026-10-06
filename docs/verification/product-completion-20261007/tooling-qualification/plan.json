@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "startedAt": "2026-10-06T18:53:27.405Z",
+  "sourceSha256": "5fe8da795174a3c5fff60de7b3c9f2839dce92b7ef221003749e12393d252f11",
+  "sourceIdentitySha256": "2cd2612a08456c2fc535c0afe755f8423392c21e04b0dd214d68f9d0f40cc3d7",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      2.9345703125,
+      3.02197265625,
+      3.28515625
+    ],
+    "freeMemoryBytes": 164134912,
+    "totalMemoryBytes": 25769803776
+  },
+  "suites": [
+    {
+      "name": "packaging",
+      "command": [
+        "pnpm",
+        "test:packaging"
+      ],
+      "scope": "Packaging and release evidence unit tests"
+    }
+  ],
+  "qualification": "Only completed result files establish an outcome. An interrupted run never implies a pass. Installed, authenticated-provider and public-distribution acceptance are separate."
+}

@@ -1,0 +1,29 @@
+✔ only known, distinct suites are selected; serial native includes desktop and retains all failures (1.418083ms)
+✔ records all independent results, hashes logs, and refuses to overwrite a prior attempt (21.047417ms)
+✔ source drift stops subsequent commands and prevents passing qualification (5.407625ms)
+✔ interruption cannot become success even if the child reports exit zero (4.606417ms)
+✔ signal before startup runs no command and records explicit not-run results (4.161ms)
+✔ preserves in-progress evidence if recorder fails before a completed result (2.71425ms)
+✔ rejects source paths and parent symlink redirection before executing (1.532ms)
+✔ actual child records stdout/stderr, nonzero exit and startup failure without a shell (108.3635ms)
+✔ scoped native owner tests prepare their watchdog independently of desktop staging (2.952167ms)
+✔ only desktop compilation prepares the helper; test-program arguments have no authority (0.267417ms)
+✔ workspace, desktop package identities and globs cannot bypass staging (0.193084ms)
+✔ runner target is explicit and its output never aliases the staged executable (1.454375ms)
+✔ Cargo target-directory precedence remains relative to invocation directory (0.172708ms)
+✔ Tauri debug and release, Cargo shorthand and bench choose the matching profile (0.319083ms)
+✔ explicit target forms and toolchain select the helper without shell interpolation (0.201292ms)
+✔ unsupported target/profile and ambiguous Tauri pass-through fail before staging (0.3055ms)
+✔ atomic staging records the copied bytes and avoids replacing an identical helper (12.804542ms)
+✔ invalid source preserves the last staged helper and rejects a symlink source (4.265417ms)
+✔ destination symlink is replaced without changing its referent (2.810917ms)
+✔ unsafe staging directory and failed replacement leave no temporary files (3.063375ms)
+✔ interrupted preparation cannot continue after a child exits successfully (923.794125ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1092.267792

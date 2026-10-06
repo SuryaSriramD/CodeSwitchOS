@@ -38,6 +38,23 @@ export function needsRunner(command, rawArgs) {
   if (manifest && /(?:^|[\\/])crates[\\/]/.test(manifest) && !args.includes('--workspace') && !args.includes('--all')) return false;
   return true;
 }
+// Scoped orchestrator tests spawn the watchdog even when desktop packaging is
+// excluded. Pin their helper explicitly instead of relying on a previous build
+// having left a binary beside the test executable.
+export function needsTestRunner(command, rawArgs) {
+  const args = options(rawArgs);
+  if (command !== 'cargo' || !args.some(arg => ['test', 't'].includes(arg)) || args.some(arg => ['--help', '-h', '--version', '-V'].includes(arg))) return false;
+  const packages = values(args, '--package', '-p');
+  const consumers = name => ['codeswitch-orchestrator', 'codeswitch-desktop'].includes(name.split('@')[0]) || /[*?\[]/.test(name);
+  if (packages.length && !args.includes('--workspace') && !args.includes('--all')) return packages.some(consumers);
+  if (args.includes('--workspace') || args.includes('--all')) {
+    const excluded = values(args, '--exclude');
+    return !['codeswitch-orchestrator', 'codeswitch-desktop'].every(name => excluded.includes(name));
+  }
+  const manifest = single(args, '--manifest-path');
+  if (manifest && /(?:^|[\\/])crates[\\/]/.test(manifest)) return /(?:^|[\\/])crates[\\/]orchestrator[\\/]Cargo\.toml$/.test(manifest);
+  return true;
+}
 export function runnerBuildPlan({ command, args: rawArgs, host, root, cwd, environment }) {
   const args = options(rawArgs);
   if (command === 'tauri' && rawArgs.includes('--')) throw new Error('Runner packaging does not support Tauri pass-through arguments; use top-level target/profile options.');
@@ -96,7 +113,9 @@ export async function stageExecutable(artifact, destination) {
   return { changed: true, sha256: createHash('sha256').update(bytes).digest('hex') };
 }
 export async function prepareRunner({ command, args, root, cwd, environment }) {
-  if (!needsRunner(command, args)) return;
+  const stageDesktop = needsRunner(command, args);
+  const prepareTest = needsTestRunner(command, args) && !environment.CODESWITCH_RUNNER_TEST_HELPER;
+  if (!stageDesktop && !prepareTest) return;
   if (process.platform !== 'darwin') throw new Error('Native desktop packaging currently requires macOS on Apple Silicon.');
   const toolchain = command === 'cargo' && args[0]?.startsWith('+') ? [args[0]] : [];
   const version = await run('rustc', [...toolchain, '-vV'], environment, root, true);
@@ -107,6 +126,9 @@ export async function prepareRunner({ command, args, root, cwd, environment }) {
   await run('cargo', plan.cargoArgs, environment, root);
   const architecture = (await run('/usr/bin/lipo', ['-archs', plan.artifact], environment, root, true)).trim();
   if (architecture !== 'arm64') throw new Error('The private runner must contain exactly the arm64 architecture.');
-  const staged = await stageExecutable(plan.artifact, plan.staging);
-  process.stdout.write(`Private runner staged: ${staged.sha256}\n`);
+  if (prepareTest) environment.CODESWITCH_RUNNER_TEST_HELPER = plan.artifact;
+  if (stageDesktop) {
+    const staged = await stageExecutable(plan.artifact, plan.staging);
+    process.stdout.write(`Private runner staged: ${staged.sha256}\n`);
+  }
 }

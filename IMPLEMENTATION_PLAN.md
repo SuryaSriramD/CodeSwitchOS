@@ -1,8 +1,10 @@
 # CodeSwitchOS implementation plan
 
-Version 1.17 · 6 October 2026 · Approved product implementation
+Version 1.18 · 7 October 2026 · Approved product implementation
 
 **Single progress and decision record:** [PRODUCT_TRACKER.md](PRODUCT_TRACKER.md). It contains accepted scope, decisions, work IDs, owners, dependencies, verification and the dated change log. Update that tracker when implementation changes; the historical component notes below remain evidence for their recorded versions.
+
+**7 October implementation authorization:** the user approved the complete remaining-development plan against source `a15a2ac`, including the exact additional-provider-profile confirmation flow and the authenticated sparse-Merkle global request-claim design. Preserve finite limits, original request identities, protected unknown legacy ownership and all installed/public-release gates. Admission, archive foundations and durable file recovery begin in isolated checkouts; the integration lead owns baseline reproduction, shared contracts, migrations and acceptance. No existing project is granted a profile by this development authorization.
 
 ## Current phased completion program — updated 6 October 2026
 
