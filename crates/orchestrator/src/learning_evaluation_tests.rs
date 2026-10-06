@@ -239,6 +239,26 @@ impl Fixture {
         arm: EvaluationArm,
         model: Option<&str>,
     ) -> (EvaluationRunGrant, String) {
+        let (grant, frozen) = self.complete_without_publication(view, arm);
+        self.service
+            .record_evaluation_provider_evidence(
+                &self.session,
+                &self.blobs,
+                &grant,
+                EvaluationProviderEvidence {
+                    runtime: Some("fixture-provider-1.0".into()),
+                    model: model.map(str::to_owned),
+                    output: format!("{arm:?} provider response"),
+                },
+            )
+            .unwrap();
+        (grant, frozen)
+    }
+    fn complete_without_publication(
+        &self,
+        view: &LearningEvaluationView,
+        arm: EvaluationArm,
+    ) -> (EvaluationRunGrant, String) {
         let grant = self
             .service
             .evaluation_run_grant(&self.session, self.project, view.id, arm)
@@ -314,18 +334,6 @@ impl Fixture {
             .unwrap();
         self.service
             .finish_direct_chat_writer(&self.session, &writer, true)
-            .unwrap();
-        self.service
-            .record_evaluation_provider_evidence(
-                &self.session,
-                &self.blobs,
-                &grant,
-                EvaluationProviderEvidence {
-                    runtime: Some("fixture-provider-1.0".into()),
-                    model: model.map(str::to_owned),
-                    output: format!("{arm:?} provider response"),
-                },
-            )
             .unwrap();
         (grant, frozen)
     }
@@ -475,3 +483,6 @@ fn changed_candidate_and_unknown_admission_cannot_relaunch() {
         .selected
         .is_none());
 }
+
+#[path = "learning_evaluation_publication_tests.rs"]
+mod output_publication;

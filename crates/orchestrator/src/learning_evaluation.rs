@@ -214,8 +214,30 @@ fn save(
     project: Uuid,
     ledger: &mut Ledger,
 ) -> Result<()> {
+    save_with_output_fence(service, session, project, ledger, None)
+}
+// Fresh output links share the legacy ledger format and generic receipt
+// semantics, but must not cross a project deletion/generation fence.
+fn save_with_output_fence(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    project: Uuid,
+    ledger: &mut Ledger,
+    output_generation: Option<u64>,
+) -> Result<()> {
     let gate = service.store.dispatch_guard().map_err(fail)?;
     let core = working_copy::check_session(service, session)?;
+    let mut guards = vec![ProjectionGuard {
+        key: crate::execution::KEY.into(),
+        expected_revision: core,
+    }];
+    if let Some(generation) = output_generation {
+        let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;
+        if lifecycle.generation != generation {
+            return Err(invalid("Project lifecycle changed before the output was linked. Publication remains historical only."));
+        }
+        guards.push(lifecycle.projection_guard);
+    }
     let expected = ledger.revision;
     ledger.revision += 1;
     let result = service
@@ -227,10 +249,7 @@ fn save(
             &Uuid::new_v4().to_string(),
             &serde_json::to_value(&ledger).map_err(fail)?,
             &[],
-            &[ProjectionGuard {
-                key: crate::execution::KEY.into(),
-                expected_revision: core,
-            }],
+            &guards,
         )
         .map_err(fail);
     if result.is_err() {
@@ -654,6 +673,8 @@ impl CoordinatorService {
         evidence: EvaluationProviderEvidence,
     ) -> Result<LearningEvaluationView> {
         let mut ledger = load(self, session, grant.project_id)?;
+        let source_revision = ledger.revision;
+        let source_record = record(&ledger, grant.evaluation_id)?.clone();
         let r = record_mut(&mut ledger, grant.evaluation_id)?;
         let index = grant.arm.index();
         let a = &mut r.view.arms[index];
@@ -697,7 +718,9 @@ impl CoordinatorService {
             .chars()
             .take(16 * 1024)
             .collect();
+        let mut output_generation = None;
         if run.phase == RunPhase::Completed {
+            publication::before_capture(self, session, grant, &source_record, source_revision)?;
             let writer =
                 self.reserve_working_copy_writer(session, &grant.working_copy, Uuid::new_v4())?;
             let captured = capture_baseline(&writer.root_path, limits()).map_err(fail);
@@ -708,8 +731,22 @@ impl CoordinatorService {
                 .snapshot()
                 .write_archive(&mut bytes)
                 .map_err(fail)?;
-            a.output_digest = Some(captured.snapshot().capture_digest().map_err(fail)?);
-            r.outputs[index] = Some(blobs.put(&bytes).map_err(fail)?);
+            let capture_digest = captured.snapshot().capture_digest().map_err(fail)?;
+            let published = publication::publish(
+                self,
+                session,
+                blobs,
+                grant,
+                &source_record,
+                source_revision,
+                publication::CapturedOutput {
+                    bytes: &bytes,
+                    capture_digest: capture_digest.clone(),
+                },
+            )?;
+            r.outputs[index] = Some(published.output);
+            output_generation = Some(published.lifecycle_generation);
+            a.output_digest = Some(capture_digest);
         }
         if r.view.arms.iter().all(|a| a.phase == "completed") {
             r.view.phase = "awaitingChecks".into();
@@ -724,7 +761,19 @@ impl CoordinatorService {
             r.view.message="One or both provider runs did not complete. This comparison cannot support promotion.".into();
         }
         let view = r.view.clone();
-        save(self, session, grant.project_id, &mut ledger)?;
+        #[cfg(test)]
+        publication::hooks::at("beforeLedger")?;
+        #[cfg(test)]
+        publication::hooks::change_lifecycle_before_ledger(self, grant.project_id)?;
+        save_with_output_fence(
+            self,
+            session,
+            grant.project_id,
+            &mut ledger,
+            output_generation,
+        )?;
+        #[cfg(test)]
+        publication::hooks::at("afterLedger")?;
         Ok(view)
     }
     pub fn active_learning(
@@ -808,6 +857,13 @@ impl CoordinatorService {
         self.active_learning(session, project)
     }
 }
+
+#[path = "learning_evaluation_publication.rs"]
+mod publication;
+pub use publication::{
+    LearningOutputBytes, LearningOutputExpected, LearningOutputInspection,
+    LearningOutputPublicationState, LearningOutputSource,
+};
 
 #[path = "learning_evaluation_checks.rs"]
 mod checks;
