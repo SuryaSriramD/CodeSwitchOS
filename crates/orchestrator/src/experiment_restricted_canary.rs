@@ -227,7 +227,7 @@ fn authenticate_source(
     }
     Ok((source, positive))
 }
-fn read_history(
+pub(super) fn read_history(
     store: &Store,
     reserved: &ExperimentReservationHistory,
 ) -> Result<Option<ExperimentRestrictedCanaryHistory>> {

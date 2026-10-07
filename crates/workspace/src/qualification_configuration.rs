@@ -346,6 +346,9 @@ impl HeldMetadataConfiguration {
     pub fn root_path(&self) -> PathBuf {
         self.inner.root_path()
     }
+    pub fn observation(&self) -> Option<&ExperimentConfigurationObservation> {
+        self.inner.observation()
+    }
     pub fn stage(
         &mut self,
         config: &[u8],

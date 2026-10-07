@@ -4,6 +4,8 @@
 mod configuration;
 #[path = "experiment_execution_intent.rs"]
 mod execution_intent;
+#[path = "experiment_metadata.rs"]
+mod metadata;
 #[path = "experiment_positive_control.rs"]
 mod positive_control;
 #[path = "experiment_restricted_canary.rs"]
@@ -30,6 +32,11 @@ pub use execution_intent::{
     ExperimentExecutionIntentRecord, ExperimentExecutionIntentRequest, ExperimentExecutionLaunch,
     ExperimentExecutionLimits, ExperimentExecutionMeasurement, ExperimentExecutionReceiptSource,
     ExperimentExecutionSource,
+};
+pub use metadata::{
+    ExperimentMetadataBinding, ExperimentMetadataFailure, ExperimentMetadataHistory,
+    ExperimentMetadataLaunchClaim, ExperimentMetadataObservation, ExperimentMetadataPhase,
+    ExperimentMetadataRecord, ExperimentMetadataRequest, ExperimentMetadataStage,
 };
 pub use positive_control::{
     ExperimentPositiveControlBinding, ExperimentPositiveControlFailure,
@@ -99,6 +106,7 @@ pub struct NativeExperimentFacts {
 pub struct NativeExperimentWorkspaceOwner<'a> {
     // Drop the native client first, while mount, app lock and fixture handles
     // remain retained for its existing bounded cleanup attempt.
+    metadata: Option<metadata::MetadataState>,
     restricted_canary: Option<restricted_canary::RestrictedCanaryState>,
     positive_control: Option<positive_control::PositiveControlState>,
     inner: ExperimentWorkspaceOwner<'a, NativeBackend<SystemPlatform>>,
@@ -119,6 +127,7 @@ impl<'a> ExperimentWorkspaceService<'a> {
     ) -> NativeExperimentWorkspaceOwner<'a> {
         let expected = identity(permit.workspace_reservation());
         NativeExperimentWorkspaceOwner {
+            metadata: None,
             configuration: None,
             execution_intent: None,
             positive_control: None,
@@ -150,6 +159,11 @@ impl NativeExperimentWorkspaceOwner<'_> {
     /// Advance one separate fixed configuration transition on this original owner.
     /// Saved records cannot call this method or reconstruct its retained resources.
     pub fn advance_configuration(&mut self) -> Result<&ExperimentConfigurationHistory> {
+        if self.metadata.is_some() {
+            return Err(Error::Permission(
+                "Separate metadata experiment already owns this fixture".into(),
+            ));
+        }
         if self.configuration.is_none() {
             match configuration::ConfigurationState::new(&self.inner) {
                 Ok(state) => self.configuration = Some(state),
@@ -183,6 +197,11 @@ impl NativeExperimentWorkspaceOwner<'_> {
         &mut self,
         request: &ExperimentExecutionIntentRequest,
     ) -> Result<&ExperimentExecutionIntentHistory> {
+        if self.metadata.is_some() {
+            return Err(Error::Permission(
+                "Separate metadata experiment already owns this fixture".into(),
+            ));
+        }
         let configuration = self.configuration.as_ref().ok_or_else(|| {
             Error::Permission("Original staged configuration is unavailable".into())
         })?;
@@ -211,6 +230,11 @@ impl NativeExperimentWorkspaceOwner<'_> {
         &mut self,
         request: &ExperimentPositiveControlRequest,
     ) -> Result<&ExperimentPositiveControlHistory> {
+        if self.metadata.is_some() {
+            return Err(Error::Permission(
+                "Separate metadata experiment already owns this fixture".into(),
+            ));
+        }
         let config = self.configuration.as_ref().ok_or_else(|| {
             Error::Permission("Original staged configuration is unavailable".into())
         })?;
@@ -235,6 +259,11 @@ impl NativeExperimentWorkspaceOwner<'_> {
     pub fn advance_positive_control(
         &mut self,
     ) -> Result<Option<&ExperimentPositiveControlHistory>> {
+        if self.metadata.is_some() {
+            return Err(Error::Permission(
+                "Separate metadata experiment already owns this fixture".into(),
+            ));
+        }
         let config = self.configuration.as_ref().ok_or_else(|| {
             Error::Permission("Original staged configuration is unavailable".into())
         })?;
@@ -266,6 +295,11 @@ impl NativeExperimentWorkspaceOwner<'_> {
         &mut self,
         request: &ExperimentRestrictedCanaryRequest,
     ) -> Result<&ExperimentRestrictedCanaryHistory> {
+        if self.metadata.is_some() {
+            return Err(Error::Permission(
+                "Separate metadata experiment already owns this fixture".into(),
+            ));
+        }
         let config = self.configuration.as_ref().ok_or_else(|| {
             Error::Permission("Original staged configuration is unavailable".into())
         })?;
@@ -294,6 +328,11 @@ impl NativeExperimentWorkspaceOwner<'_> {
     pub fn advance_restricted_canary(
         &mut self,
     ) -> Result<Option<&ExperimentRestrictedCanaryHistory>> {
+        if self.metadata.is_some() {
+            return Err(Error::Permission(
+                "Separate metadata experiment already owns this fixture".into(),
+            ));
+        }
         let config = self.configuration.as_ref().ok_or_else(|| {
             Error::Permission("Original staged configuration is unavailable".into())
         })?;
@@ -319,6 +358,53 @@ impl NativeExperimentWorkspaceOwner<'_> {
         self.restricted_canary
             .as_ref()
             .is_some_and(restricted_canary::RestrictedCanaryState::persistence_pending)
+    }
+    /// A separate explicit, trusted fixed experiment. This only commits a
+    /// staging intent; it does not launch a provider, grant inference, or reuse
+    /// an earlier V2 sidecar execution. Caller must keep the original owner.
+    pub fn request_metadata_startup(
+        &mut self,
+        request: &ExperimentMetadataRequest,
+    ) -> Result<&ExperimentMetadataHistory> {
+        if self.execution_intent.is_some()
+            || self.positive_control.is_some()
+            || self.restricted_canary.is_some()
+        {
+            return Err(Error::Permission(
+                "Another experiment already owns this fixture".into(),
+            ));
+        }
+        let config = self.configuration.as_ref().ok_or_else(|| {
+            Error::Permission("Original staged configuration is unavailable".into())
+        })?;
+        if self.metadata.is_none() {
+            self.metadata = Some(metadata::MetadataState::new(&self.inner, config, request)?);
+        }
+        self.metadata
+            .as_mut()
+            .expect("metadata owner initialized")
+            .request(&self.inner, config, request)
+    }
+    /// One bounded native staging, launch, poll, or fixed metadata write. Every
+    /// stage is consumed once in memory before effects; history cannot resume it.
+    pub fn advance_metadata_startup(&mut self) -> Result<Option<&ExperimentMetadataHistory>> {
+        let config = self.configuration.as_ref().ok_or_else(|| {
+            Error::Permission("Original staged configuration is unavailable".into())
+        })?;
+        self.metadata
+            .as_mut()
+            .ok_or_else(|| Error::Permission("Explicit metadata experiment is unavailable".into()))?
+            .advance(&self.inner, config)
+    }
+    pub fn metadata_record(&self) -> Option<&ExperimentMetadataHistory> {
+        self.metadata
+            .as_ref()
+            .and_then(metadata::MetadataState::record)
+    }
+    pub fn metadata_persistence_pending(&self) -> bool {
+        self.metadata
+            .as_ref()
+            .is_some_and(metadata::MetadataState::persistence_pending)
     }
     pub fn facts(&self) -> NativeExperimentFacts {
         self.inner.backend.facts()

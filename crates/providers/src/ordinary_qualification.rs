@@ -198,8 +198,9 @@ fn codex_credentials(
     Ok((observation, native_account, credential_digest))
 }
 /// Qualification is unavailable before any provider process starts. The exact
-/// upstream app-server starts configured environments during initialization;
-/// flags that disable hooks/plugins do not close that independent boundary.
+/// upstream app-server has both startup and lazy extension surfaces. Metadata
+/// that never activates a lazy environment cannot qualify its denial; flags
+/// that disable selected hooks/plugins do not establish native containment.
 /// Keep this gate until the native metadata startup profile is reviewed and
 /// its negative controls pass. Reading a later config report is not prevention.
 #[derive(Debug, thiserror::Error)]
