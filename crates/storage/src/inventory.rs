@@ -24,6 +24,17 @@ pub struct AuthenticatedCommandProjection {
     pub ownership: InventoryOwnership,
 }
 
+/// One bounded snapshot proving that a primary projection equals its latest
+/// retained original command and that both inventory attributions agree.
+/// Historical read evidence only; never execution or deletion authority.
+#[derive(Clone, Debug)]
+pub struct AuthenticatedLatestProjection {
+    pub command_id: String,
+    pub projection: Value,
+    pub result: CommitResult,
+    pub ownership: InventoryOwnership,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct InventoryOwnership {
@@ -247,39 +258,57 @@ impl Store {
         validate_id(key)?;
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
-        let revision: Option<u64> = tx
+        let value = projection_revision_with_ownership_in(&tx, key)?;
+        tx.commit()?;
+        Ok(value)
+    }
+
+    /// Authenticate a current PRIMARY head against the latest retained original
+    /// command in one read snapshot. Companion-only updates are unsupported and
+    /// fail closed. Only absence of head, command and retained head inventory is
+    /// legacy absence; deleting a mutable lifecycle head cannot recreate it.
+    pub fn authenticated_latest_projection(
+        &self,
+        key: &str,
+    ) -> Result<Option<AuthenticatedLatestProjection>> {
+        validate_id(key)?;
+        let mut c = self.lock()?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let id = crate::latest_command::latest_command_id_in(&tx, key)?;
+        let current = tx
             .query_row(
-                "SELECT revision FROM projections WHERE projection_key=?1",
+                "SELECT revision,value_json FROM projections WHERE projection_key=?1",
                 [key],
-                |row| row.get(0),
+                |r| Ok((r.get::<_, u64>(0)?, bounded_text(r, 1, METADATA_BYTES)?)),
             )
             .optional()?;
-        let Some(revision) = revision else {
-            return Ok(None);
+        let value = match (id, current) {
+            (None, None) => {
+                if tx.query_row("SELECT EXISTS(SELECT 1 FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1)", [key], |r| r.get::<_,bool>(0))? { return Err(Error::IntegrityFailed); }
+                None
+            }
+            (Some(command_id), Some((revision, json))) => {
+                let proof = authenticated_command_projection_in(&tx, key, &command_id)?
+                    .ok_or(Error::IntegrityFailed)?;
+                let value: Value = serde_json::from_str(&json)?;
+                if proof.result.revision != revision
+                    || proof.projection != value
+                    || projection_revision_with_ownership_in(&tx, key)?
+                        != Some((revision, proof.ownership.clone()))
+                {
+                    return Err(Error::IntegrityFailed);
+                }
+                Some(AuthenticatedLatestProjection {
+                    command_id,
+                    projection: value,
+                    result: proof.result,
+                    ownership: proof.ownership,
+                })
+            }
+            _ => return Err(Error::IntegrityFailed),
         };
-        if revision == 0 || revision > i64::MAX as u64 {
-            return Err(Error::IntegrityFailed);
-        }
-        let saved = tx.query_row("SELECT content_hash, ownership_json, origin_command_id FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1", [key], |row| Ok((bounded_text(row, 0, 64)?, bounded_text(row, 1, 4096)?, bounded_text(row, 2, 256)?))).optional()?.ok_or(Error::IntegrityFailed)?;
-        let mut budget = ReadBudget::new();
-        if record_hash(&tx, InventoryRecordKind::Projection, key, &mut budget)?.as_ref()
-            != Some(&saved.0)
-        {
-            return Err(Error::IntegrityFailed);
-        }
-        let attribution = authenticated_attribution(
-            &tx,
-            InventoryRecordKind::Projection,
-            key,
-            &saved.2,
-            &mut budget,
-        )?;
-        if serde_json::from_str::<InventoryOwnership>(&saved.1)? != attribution.ownership {
-            return Err(Error::IntegrityFailed);
-        }
-        budget.check()?;
         tx.commit()?;
-        Ok(Some((revision, attribution.ownership)))
+        Ok(value)
     }
 
     /// Authenticate one immutable event's actual bytes and original owner.
@@ -326,6 +355,44 @@ impl Store {
         tx.commit()?;
         Ok(value)
     }
+}
+
+fn projection_revision_with_ownership_in(
+    tx: &Connection,
+    key: &str,
+) -> Result<Option<(u64, InventoryOwnership)>> {
+    let revision: Option<u64> = tx
+        .query_row(
+            "SELECT revision FROM projections WHERE projection_key=?1",
+            [key],
+            |row| row.get(0),
+        )
+        .optional()?;
+    let Some(revision) = revision else {
+        return Ok(None);
+    };
+    if revision == 0 || revision > i64::MAX as u64 {
+        return Err(Error::IntegrityFailed);
+    }
+    let saved = tx.query_row("SELECT content_hash, ownership_json, origin_command_id FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1", [key], |row| Ok((bounded_text(row, 0, 64)?, bounded_text(row, 1, 4096)?, bounded_text(row, 2, 256)?))).optional()?.ok_or(Error::IntegrityFailed)?;
+    let mut budget = ReadBudget::new();
+    if record_hash(tx, InventoryRecordKind::Projection, key, &mut budget)?.as_ref()
+        != Some(&saved.0)
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let attribution = authenticated_attribution(
+        tx,
+        InventoryRecordKind::Projection,
+        key,
+        &saved.2,
+        &mut budget,
+    )?;
+    if serde_json::from_str::<InventoryOwnership>(&saved.1)? != attribution.ownership {
+        return Err(Error::IntegrityFailed);
+    }
+    budget.check()?;
+    Ok(Some((revision, attribution.ownership)))
 }
 
 /// Same-snapshot authentication for native atomic storage extensions.
@@ -1064,6 +1131,10 @@ fn authenticate_inventory_proof(
 #[cfg(test)]
 #[path = "inventory_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "inventory_latest_tests.rs"]
+mod latest_tests;
 
 #[path = "inventory_scan.rs"]
 mod scan;

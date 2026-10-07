@@ -33,10 +33,11 @@ pub use dispatch_gate::{DispatchGuard, WorkspaceLifecycleGuard};
 pub use event_pages::ProjectEventPage;
 pub use event_scope_search::EventSearchScope;
 pub use inventory::{
-    AuthenticatedCommandProjection, CommitInventory, InventoryAttribution, InventoryDisposition,
-    InventoryOwnership, InventoryPage, InventoryRecordKind, InventoryRecordSummary,
-    InventoryResource, InventoryResourceKind, InventoryResourceReference, InventoryResourceSummary,
-    InventoryScan, InventoryScanPhase, InventoryScanTotals, ProjectDeletionInventory,
+    AuthenticatedCommandProjection, AuthenticatedLatestProjection, CommitInventory,
+    InventoryAttribution, InventoryDisposition, InventoryOwnership, InventoryPage,
+    InventoryRecordKind, InventoryRecordSummary, InventoryResource, InventoryResourceKind,
+    InventoryResourceReference, InventoryResourceSummary, InventoryScan, InventoryScanPhase,
+    InventoryScanTotals, ProjectDeletionInventory,
 };
 pub use keychain::{app_key, install_recovered_app_key};
 pub use native_process_search::{NativeProcessEventRole, NativeProcessEventSearchScope};
