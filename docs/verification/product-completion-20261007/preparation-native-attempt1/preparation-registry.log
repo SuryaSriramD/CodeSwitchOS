@@ -1,0 +1,41 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "direct_chat::preparation::tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.33s
+Private runner staged: 52da13a3c6694be74b3b6283853883db8043057abe8a74575b3caad22d65dd1f
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0063]: missing field `prepared` in initializer of `direct_chat::DirectChatBroker`
+   --> apps/desktop/src-tauri/src/direct_chat_tests.rs:661:18
+    |
+661 |     let broker = DirectChatBroker {
+    |                  ^^^^^^^^^^^^^^^^ missing `prepared`
+
+error[E0063]: missing field `prepared` in initializer of `direct_chat::DirectChatBroker`
+   --> apps/desktop/src-tauri/src/direct_chat_tests.rs:706:27
+    |
+706 |     let broker = Arc::new(DirectChatBroker {
+    |                           ^^^^^^^^^^^^^^^^ missing `prepared`
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `codeswitch-desktop` (lib test) due to 2 previous errors

@@ -1,0 +1,4 @@
+$ tsc --noEmit
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @codeswitchos/desktop@0.1.0 typecheck: `tsc --noEmit`
+Command failed with signal "SIGTERM"

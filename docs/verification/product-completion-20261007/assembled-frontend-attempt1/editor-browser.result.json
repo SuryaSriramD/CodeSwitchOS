@@ -1,0 +1,15 @@
+{
+  "name": "editor-browser",
+  "command": [
+    "pnpm",
+    "test:editor-browser"
+  ],
+  "startedAt": "2026-10-07T09:20:08.059Z",
+  "finishedAt": "2026-10-07T09:20:10.153Z",
+  "exitCode": 1,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "1b2b10e1faba194d4f25dc67bee5edc0d413dc2a5bc66eaf4744de6e0debc8bf"
+}

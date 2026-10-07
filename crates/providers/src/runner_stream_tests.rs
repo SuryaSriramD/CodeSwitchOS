@@ -5,7 +5,7 @@ const TAIL_BYTES: usize = STREAM_QUEUE_BYTES * 2;
 fn closing_writer(root: &std::path::Path) -> NativeRunner {
     let script = format!(
         r#"
-import os,pathlib,signal
+import os,pathlib,signal,time
 payload=b'x'*{TAIL_BYTES}
 def finish(signum,frame):
  signal.signal(signal.SIGTERM,signal.SIG_IGN)
@@ -16,7 +16,9 @@ def finish(signum,frame):
 signal.signal(signal.SIGTERM,finish)
 signal.alarm(5)
 pathlib.Path('ready').write_text('handler and payload ready')
-while True:signal.pause()
+# Avoid entering an unbounded pause after the C-level handler queued a signal.
+# The Python handler still emits the tail only in response to actual SIGTERM.
+while True:time.sleep(.001)
 "#
     );
     let spec = CommandSpec {

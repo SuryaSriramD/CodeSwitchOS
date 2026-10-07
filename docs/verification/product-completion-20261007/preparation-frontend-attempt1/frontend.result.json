@@ -1,0 +1,27 @@
+{
+  "name": "frontend",
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/direct-chat-owner.test.ts",
+    "src/direct-chat-preparation-api.test.ts",
+    "src/DirectConversation.test.tsx",
+    "src/ConversationContinuation.test.tsx",
+    "src/ConversationFailover.test.tsx",
+    "src/AppDirectChat.test.tsx",
+    "src/DirectAsyncQuestions.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "startedAt": "2026-10-07T08:21:57.503Z",
+  "finishedAt": "2026-10-07T08:22:42.366Z",
+  "exitCode": 1,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "177fcc1d00fd704e9c13cd1dd7607f8fbcc9a917a4e98189779245b182bc8157"
+}

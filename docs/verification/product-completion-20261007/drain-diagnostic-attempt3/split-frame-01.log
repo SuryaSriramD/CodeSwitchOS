@@ -1,0 +1,42 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "direct_chat::tests::codex_drain_tests::codex_final_drain_completes_a_frame_split_across_transport_close",
+    "--",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: 52da13a3c6694be74b3b6283853883db8043057abe8a74575b3caad22d65dd1f
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.49s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-1341ce0e0c4bb8dd)
+
+running 1 test
+test direct_chat::tests::codex_drain_tests::codex_final_drain_completes_a_frame_split_across_transport_close ... Fixed final-drain trace: status=signal: 9 (SIGKILL) markers[ready,prefix,entry,beforeWrite,afterWrite,afterMarker,termBlocked,termUnblocked,pauseEnter]=[1, 1, 0, 0, 0, 0, 0, 1, 1] stream=Some(StreamSummary { stdout_bytes: 570, stderr_bytes: 116, complete: true }) captureComplete=true discarded=0
+
+thread 'direct_chat::tests::codex_drain_tests::codex_final_drain_completes_a_frame_split_across_transport_close' (4434359) panicked at apps/desktop/src-tauri/src/direct_chat_codex_drain_tests.rs:133:5:
+Some("Provider closed with an incomplete progress frame Codex shutdown ended with signal: 9 (SIGKILL). Final provider evidence could not be confirmed; the original turn remains held for recovery.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    direct_chat::tests::codex_drain_tests::codex_final_drain_completes_a_frame_split_across_transport_close
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 617 filtered out; finished in 0.74s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

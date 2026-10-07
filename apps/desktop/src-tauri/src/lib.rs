@@ -1249,6 +1249,7 @@ pub fn run() {
             direct_chat::get_direct_chat_models,
             direct_chat::get_direct_chat_catalogue,
             direct_chat::send_direct_chat_message,
+            direct_chat::prepare_direct_chat_message,
             direct_chat::stop_direct_chat_turn,
             direct_chat::reply_direct_chat_request,
             codex_demo::get_codex_demo_status,

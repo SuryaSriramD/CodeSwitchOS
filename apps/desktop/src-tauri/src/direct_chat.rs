@@ -42,6 +42,8 @@ mod evidence;
 mod migration;
 #[path = "direct_chat_models.rs"]
 mod models;
+#[path = "direct_chat_preparation.rs"]
+mod preparation;
 #[path = "direct_chat_provider.rs"]
 mod provider;
 #[path = "direct_chat_async_question_parse.rs"]
@@ -156,6 +158,8 @@ pub struct Status {
     pub provider: ChatProvider,
     pub capabilities: provider::Capabilities,
     pub failover_policy: Option<continuation::FailoverPolicy>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub submission_refusal: Option<preparation::SubmissionRefusal>,
 }
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -166,7 +170,7 @@ pub struct StatusRequest {
     #[serde(default)]
     pub provider: ChatProvider,
 }
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SendRequest {
     #[serde(default)]
@@ -272,6 +276,7 @@ struct ChatService {
 pub struct DirectChatBroker {
     service: Mutex<Option<Arc<ChatService>>>,
     lifecycle: Arc<Lifecycle>,
+    prepared: Mutex<preparation::PreparedIntents>,
 }
 impl DirectChatBroker {
     fn invalidate_provider(&self, provider: ChatProvider) -> Result<()> {
@@ -656,6 +661,7 @@ impl ChatService {
         self.inspect(self.selected_provider(&request)?, false)?;
         self.snapshot(&request)
     }
+    #[cfg(test)]
     fn send(self: &Arc<Self>, request: SendRequest) -> Result<Status> {
         let lookup = StatusRequest {
             project_id: request.project_id.clone(),
@@ -685,6 +691,7 @@ impl ChatService {
             result => result,
         }
     }
+    #[cfg(test)]
     fn send_inner(self: &Arc<Self>, request: SendRequest, accepted: &mut bool) -> Result<Status> {
         self.send_owned(request, accepted, None)
     }
@@ -694,7 +701,7 @@ impl ChatService {
         accepted: &mut bool,
         origin: Option<parallel::PeerOrigin>,
     ) -> Result<Status> {
-        self.send_admitted(request, accepted, origin, None)
+        self.send_admitted(request, accepted, origin, None, None)
     }
     fn send_admitted(
         self: &Arc<Self>,
@@ -702,6 +709,7 @@ impl ChatService {
         accepted: &mut bool,
         origin: Option<parallel::PeerOrigin>,
         evaluation: Option<codeswitch_orchestrator::learning_evaluation::EvaluationRunGrant>,
+        effects_possible: Option<&mut bool>,
     ) -> Result<Status> {
         uuid(&request.project_id)?;
         uuid(&request.command_id)?;
@@ -911,6 +919,12 @@ impl ChatService {
             {
                 return Err("A conversation must continue in its original working copy.".into());
             }
+        }
+        // From here copy creation, evaluation claims and native writer/run
+        // reservations can leave durable effects. A later error is uncertain,
+        // never a live proof that this original request was not admitted.
+        if let Some(effects_possible) = effects_possible {
+            *effects_possible = true;
         }
         let binding = if let Some(grant) = &evaluation {
             grant.working_copy().clone()
@@ -2205,14 +2219,36 @@ pub async fn get_direct_chat_catalogue(
         .map_err(|_| "Conversation catalogue could not be read")?
 }
 #[tauri::command]
+pub async fn prepare_direct_chat_message(
+    state: State<'_, DesktopState>,
+    broker: State<'_, Arc<DirectChatBroker>>,
+    request: preparation::PrepareRequest,
+) -> Result<preparation::PreparedMessage> {
+    let runtime = state.startup.runtime()?;
+    let broker = Arc::clone(broker.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let service = broker.open(&runtime)?;
+        service.prepare_message(&broker.prepared, request)
+    })
+    .await
+    .map_err(|_| "Message preparation was interrupted. Your message has not been submitted.")?
+}
+#[tauri::command]
 pub async fn send_direct_chat_message(
     state: State<'_, DesktopState>,
     broker: State<'_, Arc<DirectChatBroker>>,
-    request: SendRequest,
+    request: preparation::SubmitRequest,
 ) -> Result<Status> {
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(broker.inner());
-    tauri::async_runtime::spawn_blocking(move||broker.open(&runtime)?.send(request)).await.map_err(|_|"The send reply was interrupted. Refresh the original message instead of sending it again.")?
+    tauri::async_runtime::spawn_blocking(move || {
+        let service = broker.open(&runtime)?;
+        service.submit_prepared_message(&broker.prepared, request)
+    })
+    .await
+    .map_err(|_| {
+        "The send reply was interrupted. Refresh the original message instead of sending it again."
+    })?
 }
 #[tauri::command]
 pub async fn stop_direct_chat_turn(

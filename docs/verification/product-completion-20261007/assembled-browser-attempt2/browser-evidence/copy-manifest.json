@@ -1,0 +1,20 @@
+{
+  "source": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-yBEItn",
+  "files": [
+    {
+      "name": "report.json",
+      "bytes": 5357,
+      "sha256": "a006c496e38479748dcfb5c1a099616ceaac52ead31fb1b96ed46733e4089032"
+    },
+    {
+      "name": "source-before.json",
+      "bytes": 276459,
+      "sha256": "698f872de8b193adf754c795c93c2adcb98612740421500ea4a3d3f0eace2f14"
+    },
+    {
+      "name": "source-after.json",
+      "bytes": 276459,
+      "sha256": "517f4618ba6bce3095da29774ed9a6a3cd6b5013704bbb612e990408b4a26a17"
+    }
+  ]
+}

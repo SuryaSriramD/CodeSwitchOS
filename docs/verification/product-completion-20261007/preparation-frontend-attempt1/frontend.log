@@ -1,0 +1,433 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/direct-chat-owner.test.ts",
+    "src/direct-chat-preparation-api.test.ts",
+    "src/DirectConversation.test.tsx",
+    "src/ConversationContinuation.test.tsx",
+    "src/ConversationFailover.test.tsx",
+    "src/AppDirectChat.test.tsx",
+    "src/DirectAsyncQuestions.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+ ❯ src/DirectConversation.test.tsx (51 tests | 1 failed) 6448ms
+   × binds a new conversation to the explicitly selected copy and keeps follow-ups there 1077ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/DirectConversation.test.tsx > binds a new conversation to the explicitly selected copy and keeps follow-ups there
+Error: expect(element).toHaveValue()
+
+Expected the element to have value:
+
+Received:
+  Work in this copy
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Project conversation"[39m
+        [33mclass[39m=[32m"direct-conversation"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33maria-label[39m=[32m"Conversation history"[39m
+          [33mclass[39m=[32m"dc-transcript "[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"dc-messages"[39m
+          [36m>[39m
+            [36m<section[39m
+              [33mclass[39m=[32m"dc-turn"[39m
+            [36m>[39m
+              [36m<article[39m
+                [33maria-label[39m=[32m"Your pending message"[39m
+                [33mclass[39m=[32m"dc-user-message"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"dc-user-text"[39m
+                [36m>[39m
+                  [0mWork in this copy[0m
+                [36m</div>[39m
+              [36m</article>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"dc-progress"[39m
+                [33mrole[39m=[32m"status"[39m
+              [36m>[39m
+                [0mRecovering your message…[0m
+              [36m</p>[39m
+            [36m</section>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"dc-composer-wrap"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"dc-composer-width"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"dc-connection-error"[39m
+              [33mrole[39m=[32m"alert"[39m
+            [36m>[39m
+              [36m<p>[39m
+                [0mThe send reply was interrupted. Refresh to recover your message; it will not be sent twice.[0m
+              [36m</p>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"dc-reconnect"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mRefresh[0m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"dc-composer-shell"[39m
+            [36m>[39m
+              [36m<form[39m
+                [33mclass[39m=[32m"dc-composer"[39m
+              [36m>[39m
+                [36m<textarea[39m
+                  [33maria-label[39m=[32m"Message Codex"[39m
+                  [33mmaxlength[39m=[32m"32000"[39m
+                  [33mplaceholder[39m=[32m"Ask Codex to do anything…"[39m
+                  [33mrows[39m=[32m"2"[39m
+                  [33mstyle[39m=[32m"height: 0px;"[39m
+                [36m>[39m
+                  [0mWork in this copy[0m
+                [36m</textarea>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"dc-composer-toolbar"[39m
+                [36m>[39m
+                  [36m<details[39m
+                    [33mclass[39m=[32m"dc-options"[39m
+                  [36m>[39m
+                    [36m<summary[39m
+                      [33maria-label[39m=[32m"Conversation options"[39m
+                      [33mtitle[39m=[32m"Conversation options"[39m
+                    [36m>[39m
+                      [36m<svg[39m
+                        [33maria-hidden[39m=[32m"true"[39m
+                        [33mclass[39m=[32m"lucide lucide-ellipsis"[39m
+                        [33mfill[39m=[32m"none"[39m
+                        [33mheight[39m=[32m"19"[39m
+                        [33mstroke[39m=[32m"currentColor"[39m
+                        [33mstroke-linecap[39m=[32m"round"[39m
+                        [33mstroke-linejoin[39m=[32m"round"[39m
+                        [33mstroke-width[39m=[32m"2"[39m
+                        [33mviewBox[39m=[32m"0 0 24 24"[39m
+                        [33mwidth[39m=[32m"19"[39m
+                        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                      [36m>[39m
+                        [36m<circle[39m
+                          [33mcx[39m=[32m"12"[39m
+                          [33mcy[39m=[32m"12"[39m
+                          [33mr[39m=[32m"1"[39m
+                        [36m/>[39m
+                        [36m<circle[39m
+                          [33mcx[39m=[32m"19"[39m
+                          [33mcy[39m=[32m"12"[39m
+                          [33mr[39m=[32m"1"[39m
+                        [36m/>[39m
+                        [36m<circle[39m
+                          [33mcx[39m=[32m"5"[39m
+                          [33mcy[39m=[32m"12"[39m
+                          [33mr[39m=[32m"1"[39m
+                        [36m/>[39m
+                      [36m</svg>[39m
+                    [36m</summary>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"dc-options-menu"[39m
+                    [36m>[39m
+                      [36m<label[39m
+                        [33mclass[39m=[32m"dc-parallel-choice"[39m
+                        [33mtitle[39m=[32m"Allow optional task delegation. Workers inherit this message’s provider and model settings."[39m
+                      [36m>[39m
+                        [36m<input[39m
+                          [33mdisabled[39m=[32m""[39m
+                          [33mtype[39m=[32m"checkbox"[39m
+                        [36m/>[39m
+                        [0mParallel agents[0m
+                      [36m</label>[39m
+                      [36m<details[39m
+                        [33mclass[39m=[32m"dc-provider"[39m
+                      [36m>[39m
+                        [36m<summary>[39m
+                          [0mConnection[0m
+                          [36m<svg[39m
+                            [33maria-hidden[39m=[32m"true"[39m
+                            [33mclass[39m=[32m"lucide lucide-chevron-down"[39m
+                            [33mfill[39m=[32m"none"[39m
+                            [33mheight[39m=[32m"12"[39m
+                            [33mstroke[39m=[32m"currentColor"[39m
+                            [33mstroke-linecap[39m=[32m"round"[39m
+                            [33mstroke-linejoin[39m=[32m"round"[39m
+                            [33mstroke-width[39m=[32m"2"[39m
+                            [33mviewBox[39m=[32m"0 0 24 24"[39m
+                            [33mwidth[39m=[32m"12"[39m
+                            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                          [36m>[39m
+                            [36m<path[39m
+                              [33md[39m=[32m"m6 9 6 6 6-6"[39m
+                            [36m/>[39m
+                          [36m</svg>[39m
+                        [36m</summary>[39m
+                        [36m<div>[39m
+                          [36m<strong>[39m
+                            [0mCodex[0m
+                          [36m</strong>[39m
+                          [36m<p>[39m
+                            [0mUses your Codex account[0m
+                          [36m</p>[39m
+                          [36m<small>[39m
+                            [0mcodex-cli test[0m
+                          [36m</small>[39m
+                        [36m</div>[39m
+                      [36m</details>[39m
+                      [36m<button[39m
+                        [33maria-label[39m=[32m"Refresh conversation"[39m
+                        [33mclass[39m=[32m"dc-refresh"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<svg[39m
+                          [33maria-hidden[39m=[32m"true"[39m
+                          [33mclass[39m=[32m"lucide lucide-refresh-cw"[39m
+                          [33mfill[39m=[32m"none"[39m
+                          [33mheight[39m=[32m"14"[39m
+                          [33mstroke[39m=[32m"currentColor"[39m
+                          [33mstroke-linecap[39m=[32m"round"[39m
+                          [33mstroke-linejoin[39m=[32m"round"[39m
+                          [33mstroke-width[39m=[32m"2"[39m
+                          [33mviewBox[39m=[32m"0 0 24 24"[39m
+                          [33mwidth[39m=[32m"14"[39m
+                          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                        [36m>[39m
+                          [36m<path[39m
+                            [33md[39m=[32m"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"[39m
+                          [36m/>[39m
+                          [36m<path[39m
+                            [33md[39m=[32m"M21 3v5h-5"[39m
+                          [36m/>[39m
+                          [36m<path[39m
+                            [33md[39m=[32m"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"[39m
+                          [36m/>[39m
+                          [36m<path[39m
+                            [33md[39m=[32m"M8 16H3v5"[39m
+                          [36m/>[39m
+                        [36m</svg>[39m
+                        [0mRefresh conversation[0m
+                      [36m</button>[39m
+                    [36m</div>[39m
+                  [36m</details>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"dc-composer-actions"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"dc-provider-controls"[39m
+                    [36m>[39m
+                      [36m<button[39m
+                        [33maria-description[39m=[32m"Codex, Provider default"[39m
+                        [33maria-expanded[39m=[32m"false"[39m
+                        [33maria-haspopup[39m=[32m"dialog"[39m
+                        [33maria-label[39m=[32m"Model and reasoning"[39m
+                        [33mclass[39m=[32m"model-picker-trigger"[39m
+                        [33mdata-effort[39m=[32m"default"[39m
+                        [33mdisabled[39m=[32m""[39m
+                        [33mtitle[39m=[32m"Codex · Codex (Provider default)"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<span[39m
+                          [33mclass[39m=[32m"model-picker-label"[39m
+                        [36m>[39m
+                          [0mCodex[0m
+                        [36m</span>[39m
+                        [36m<svg[39m
+                          [33maria-hidden[39m=[32m"true"[39m
+                          [33mclass[39m=[32m"lucide lucide-chevron-down"[39m
+                          [33mfill[39m=[32m"none"[39m
+                          [33mheight[39m=[32m"13"[39m
+                          [33mstroke[39m=[32m"currentColor"[39m
+                          [33mstroke-linecap[39m=[32m"round"[39m
+                          [33mstroke-linejoin[39m=[32m"round"[39m
+                          [33mstroke-width[39m=[32m"2"[39m
+                          [33mviewBox[39m=[32m"0 0 24 24"[39m
+                          [33mwidth[39m=[32m"13"[39m
+                          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                        [36m>[39m
+                          [36m<path[39m
+                            [33md[39m=[32m"m6 9 6 6 6-6"[39m
+                          [36m/>[39m
+                        [36m</svg>[39m
+                      [36m</button>[39m
+                    [36m</div>[39m
+                    [36m<button[39m
+                      [33maria-label[39m=[32m"Send message"[39m
+                      [33mclass[39m=[32m"dc-send"[39m
+                      [33mdisabled[39m=[32m""[39m
+                      [33mtitle[39m=[32m"Send message"[39m
+                      [33mtype[39m=[32m"submit"[39m
+                    [36m>[39m
+                      [36m<svg[39m
+                        [33maria-hidden[39m=[32m"true"[39m
+                        [33mclass[39m=[32m"lucide lucide-arrow-up"[39m
+                        [33mfill[39m=[32m"none"[39m
+                        [33mheight[39m=[32m"19"[39m
+                        [33mstroke[39m=[32m"currentColor"[39m
+                        [33mstroke-linecap[39m=[32m"round"[39m
+                        [33mstroke-linejoin[39m=[32m"round"[39m
+                        [33mstroke-width[39m=[32m"2"[39m
+                        [33mviewBox[39m=[32m"0 0 24 24"[39m
+                        [33mwidth[39m=[32m"19"[39m
+                        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                      [36m>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"m5 12 7-7 7 7"[39m
+                        [36m/>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"M12 19V5"[39m
+                        [36m/>[39m
+                      [36m</svg>[39m
+                    [36m</button>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</form>[39m
+              [36m<div[39m
+                [33maria-label[39m=[32m"Conversation workspace"[39m
+                [33mclass[39m=[32m"dc-project-row"[39m
+                [33mrole[39m=[32m"group"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Choose project"[39m
+                  [33mclass[39m=[32m"dc-project-choice"[39m
+                  [33mtitle[39m=[32m"/projects/fieldnotes"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"lucide lucide-folder"[39m
+                    [33mfill[39m=[32m"none"[39m
+                    [33mheight[39m=[32m"14"[39m
+                    [33mstroke[39m=[32m"currentColor"[39m
+                    [33mstroke-linecap[39m=[32m"round"[39m
+                    [33mstroke-linejoin[39m=[32m"round"[39m
+                    [33mstroke-width[39m=[32m"2"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [33mwidth[39m=[32m"14"[39m
+                    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                  [36m<span>[39m
+                    [0mFieldnotes[0m
+                  [36m</span>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"lucide lucide-chevron-down"[39m
+                    [33mfill[39m=[32m"none"[39m
+                    [33mheight[39m=[32m"12"[39m
+                    [33mstroke[39m=[32m"currentColor"[39m
+                    [33mstroke-linecap[39m=[32m"round"[39m
+                    [33mstroke-linejoin[39m=[32m"round"[39m
+                    [33mstroke-width[39m=[32m"2"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [33mwidth[39m=[32m"12"[39m
+                    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"m6 9 6 6 6-6"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                [36m</button>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Choose working copy"[39m
+                  [33mclass[39m=[32m"dc-copy-choice"[39m
+                  [33mdisabled[39m=[32m""[39m
+                  [33mtitle[39m=[32m"agent:chosen"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"lucide lucide-laptop"[39m
+                    [33mfill[39m=[32m"none"[39m
+                    [33mheight[39m=[32m"14"[39m
+                    [33mstroke[39m=[32m"currentColor"[39m
+                    [33mstroke-linecap[39m=[32m"round"[39m
+                    [33mstroke-linejoin[39m=[32m"round"[39m
+                    [33mstroke-width[39m=[32m"2"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [33mwidth[39m=[32m"14"[39m
+                    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M20.054 15.987H3.946"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                  [36m<span>[39m
+                    [0mIsolated copy[0m
+                  [36m</span>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"lucide lucide-chevron-down"[39m
+                    [33mfill[39m=[32m"none"[39m
+                    [33mheight[39m=[32m"12"[39m
+                    [33mstroke[39m=[32m"currentColor"[39m
+                    [33mstroke-linecap[39m=[32m"round"[39m
+                    [33mstroke-linejoin[39m=[32m"round"[39m
+                    [33mstroke-width[39m=[32m"2"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [33mwidth[39m=[32m"12"[39m
+                    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"m6 9 6 6 6-6"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                [36m</button>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"dc-composer-hint"[39m
+            [36m>[39m
+              [0mChecking your original message. It will not be sent again.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+ ❯ src/DirectConversation.test.tsx:327:254
+
+ ❯ runWithExpensiveErrorDiagnosticsDisabled ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 166 passed (167)
+   Start at  13:52:00
+   Duration  40.80s (transform 998ms, setup 4.99s, import 10.21s, tests 10.82s, environment 13.80s)
+
+undefined
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL] Command failed with exit code 1: vitest run src/direct-chat-owner.test.ts src/direct-chat-preparation-api.test.ts src/DirectConversation.test.tsx src/ConversationContinuation.test.tsx src/ConversationFailover.test.tsx src/AppDirectChat.test.tsx src/DirectAsyncQuestions.test.tsx '--maxWorkers=1'

@@ -1,0 +1,263 @@
+{
+  "command": [
+    "pnpm",
+    "check"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ pnpm test:packaging && pnpm typecheck && pnpm test && pnpm test:ide-services && pnpm build
+$ node --test scripts/runner-packaging.test.mjs scripts/release-evidence.test.mjs scripts/qualification-run.test.mjs scripts/editor-host.test.mjs scripts/native-environment.test.mjs
+✔ primary RPC retains the real port and relays unchanged buffers with transfer lists (2.375667ms)
+✔ opaque parent origins normalize outbound addressing without weakening admission (0.27075ms)
+✔ RPC permits a full 8 MiB frame, then fails closed on an oversized frame (0.182584ms)
+✔ RPC byte-rate is shared across directions and never drops or delays excess frames (0.148916ms)
+✔ RPC frame rate uses a rolling second and admits new frames only after expiry (8.382417ms)
+✔ unexpected structured RPC data or extra transferred ports closes the boundary (0.256917ms)
+✔ ordinary controls remain limited to 512 KiB independently of RPC (0.499334ms)
+✔ trusted initialization preserves the Map and its transferred ports (0.171791ms)
+✔ nested worker ports are preserved while duplicate IDs fail closed (0.127459ms)
+✔ shutdown fences ports and handlers before ACK and ignores queued worker creation (0.157042ms)
+✔ shutdown before bootstrap is acknowledged and permanently prevents bootstrap revival (0.066791ms)
+✔ foreign windows cannot bootstrap or stop the host and pagehide stops everything (0.078125ms)
+✔ additional primary ports cannot bypass the proxy or revive a stopped host (0.066042ms)
+✔ generated artifacts match pinned bootstrap and exact inline-script CSP hash (58.337416ms)
+✔ a trusted stop remains available when the control traffic budget is saturated (1.17575ms)
+✔ malformed bootstrap and queued nested ports are closed without worker revival (0.327042ms)
+✔ real MessageChannels transfer and detach binary RPC frames in both directions (18.346167ms)
+✔ independent checkouts use separate stable caches, including nested invocation and path aliases (6.561875ms)
+✔ explicit target/toolchain environment is retained without changing the caller (0.125625ms)
+✔ non-macOS builds keep Cargo default target selection (0.063208ms)
+✔ only known, distinct suites are selected; serial native includes desktop and retains all failures (0.742375ms)
+✔ records all independent results, hashes logs, and refuses to overwrite a prior attempt (16.30025ms)
+✔ source drift stops subsequent commands and prevents passing qualification (3.636583ms)
+✔ interruption cannot become success even if the child reports exit zero (3.328791ms)
+✔ signal before startup runs no command and records explicit not-run results (2.758083ms)
+✔ preserves in-progress evidence if recorder fails before a completed result (1.609958ms)
+✔ rejects source paths and parent symlink redirection before executing (0.86825ms)
+✔ actual child records stdout/stderr, nonzero exit and startup failure without a shell (60.7085ms)
+✔ evidence detects modified, deleted and untracked source while excluding generated and documentation changes (1702.879375ms)
+✔ evidence records symbolic link identity without reading its target (675.532834ms)
+✔ schema 2 captures exact checkout, lockfiles, and declared and observed tools without remote credentials (396.304959ms)
+✔ branch and commit changes invalidate captured identity even when source bytes are unchanged (1402.212584ms)
+✔ staged identity and renamed paths are captured without line-oriented Git parsing (1062.434041ms)
+✔ lockfile and Rust toolchain changes invalidate the source content digest (1055.9185ms)
+✔ shared wire fixtures invalidate evidence while prose and metadata sidecars do not (1035.074458ms)
+✔ both source captures and their provenance are validated before comparison (370.576709ms)
+✔ historical schema-1 snapshots retain source-only semantics but cannot issue new attestations (769.70225ms)
+✔ check validation requires real scope and evidence shape, without imposing suite counts (0.9315ms)
+✔ manifest verification rehashes receipts and optionally the exact application (374.82925ms)
+✔ missing, changed and uncaptured receipt files cannot substantiate manifest checks (372.62175ms)
+✔ receipt symlinks cannot escape the repository or substitute for a captured regular file (372.20925ms)
+✔ installed acceptance cannot be carried from a different candidate and signature evidence is mandatory (366.138167ms)
+✔ schema-1 manifests remain verifiable with explicit historical limitations (371.530041ms)
+✔ CLI attests an ad-hoc signed fixture and keeps unperformed installed acceptance explicit (2155.82125ms)
+✔ scoped native owner tests prepare their watchdog independently of desktop staging (1.389333ms)
+✔ only desktop compilation prepares the helper; test-program arguments have no authority (0.11875ms)
+✔ workspace, desktop package identities and globs cannot bypass staging (0.084459ms)
+✔ runner target is explicit and its output never aliases the staged executable (0.716459ms)
+✔ Cargo target-directory precedence remains relative to invocation directory (0.085875ms)
+✔ Tauri debug and release, Cargo shorthand and bench choose the matching profile (0.167875ms)
+✔ explicit target forms and toolchain select the helper without shell interpolation (0.107958ms)
+✔ unsupported target/profile and ambiguous Tauri pass-through fail before staging (0.173625ms)
+✔ atomic staging records the copied bytes and avoids replacing an identical helper (9.082375ms)
+✔ invalid source preserves the last staged helper and rejects a symlink source (2.203417ms)
+✔ destination symlink is replaced without changing its referent (1.996958ms)
+✔ unsafe staging directory and failed replacement leave no temporary files (2.158292ms)
+✔ interrupted preparation cannot continue after a child exits successfully (857.875334ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 57
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12571.133667
+$ pnpm --filter @codeswitchos/desktop typecheck
+$ tsc --noEmit
+$ pnpm --filter @codeswitchos/desktop test
+$ vitest run
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  177 passed (177)
+      Tests  2461 passed | 1 skipped (2462)
+   Start at  14:47:28
+   Duration  67.24s (transform 9.54s, setup 66.03s, import 69.48s, tests 220.09s, environment 207.00s)
+
+$ pnpm --filter @codeswitchos/desktop test:ide-services
+$ node --test src-tauri/resources/ide/*.test.cjs
+✔ Installed Rust LSP follows modules and renames against unsaved buffers without running project hooks (538.742166ms)
+✔ TypeScript follows tsconfig aliases and changes all references against unsaved snapshots (450.810833ms)
+✔ Named task streams output and completes with its exit code (388.19375ms)
+✔ Real js-debug hits a breakpoint, reports stack/variables and continues (915.420959ms)
+✔ TypeScript source maps bind a source breakpoint while launching emitted JavaScript (448.291625ms)
+✔ Named task pending evidence blocks another start while Stop and request replies stay responsive (339.20225ms)
+✔ lost ACK retransmits exact immutable metadata, never creates a second run (2.023375ms)
+✔ next observation waits for exact previous ACK and queue exhaustion stays pending (0.160542ms)
+✔ metadata identities, count and byte bounds fail before another launch (0.19ms)
+✔ task output resembling private frames remains encoded output data (0.070708ms)
+✔ original metadata retry preserves active and exhausted automatic retry budgets (0.751916ms)
+✔ metadata recovery advances only through exact ACKs without restarting the task (0.836458ms)
+✔ metadata recovery cannot expand the queue or revive a closed transport (0.137834ms)
+✔ closed task control retains queued uncertainty and ignores late ACKs and captured timers (0.110417ms)
+✔ genuine helper exit after control EOF cannot emit metadata or restart delivery (0.314542ms)
+✔ closure during metadata send cannot install an automatic retry afterward (0.138917ms)
+✔ retains exact structured task identity and observed nonzero status independently of output (1.92675ms)
+✔ signal termination keeps exitCode null and spawn failure never claims process start (0.288333ms)
+✔ never manufactures an exit status from a close-only observation (0.142459ms)
+✔ process observation does not wait for inherited output pipes to close (0.775542ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2633.028542
+$ pnpm --filter @codeswitchos/desktop build
+$ node ../../scripts/prepare-editor-host.mjs && tsc --noEmit && vite build && node ../../scripts/check-packaged-editor-assets.mjs
+vite v8.3.0 building client environment for production...
+transforming...
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@vscode+diff@0.0.2-7/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@vscode+diff@0.0.2-7/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 16.0s of this 75.6s build (21%).
+The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - vite:worker-import-meta-url transform (21%, 16.0s, 1 call)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@vscode+diff@0.0.2-7/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@vscode+diff@0.0.2-7/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 4592 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/package.nls-40tL9NuP.json                        0.11 kB │ gzip:     0.12 kB
+dist/assets/package.nls-CxG4tUem.json                        0.11 kB │ gzip:     0.12 kB
+dist/assets/package.nls-BZnGtmwn.json                        0.12 kB │ gzip:     0.13 kB
+dist/assets/package.nls-DWl3-HHt.json                        0.13 kB │ gzip:     0.13 kB
+dist/assets/package.nls-Db09FI87.json                        0.15 kB │ gzip:     0.13 kB
+dist/assets/opacity-background-Cexw1zdd.png                  0.17 kB
+dist/assets/html-CW_J8lQ9.code-snippets                      0.21 kB
+dist/assets/document-dark-CeETA3tx.svg                       0.27 kB │ gzip:     0.22 kB
+dist/assets/document-light-BYtfmGo8.svg                      0.27 kB │ gzip:     0.21 kB
+dist/assets/README-KarpEYzP.md                               0.28 kB
+dist/assets/jsdoc.ts.injection.tmLanguage-Ct8jw1Dt.json      0.29 kB │ gzip:     0.21 kB
+dist/assets/jsdoc.js.injection.tmLanguage-TJfYgiXq.json      0.30 kB │ gzip:     0.22 kB
+dist/assets/README-CIoHKTix.md                               0.46 kB
+dist/assets/README-CzMQyhuL.md                               0.48 kB
+dist/assets/folder-open-dark-Cp0CloCc.svg                    0.49 kB │ gzip:     0.30 kB
+dist/assets/folder-open-light-HHVb9DXJ.svg                   0.49 kB │ gzip:     0.30 kB
+dist/assets/package.nls-D3LZ7xtv.json                        0.54 kB │ gzip:     0.23 kB
+dist/assets/package-Oa69Bl7D.json                            0.57 kB │ gzip:     0.32 kB
+dist/assets/folder-dark-DgQYmLbD.svg                         0.61 kB │ gzip:     0.37 kB
+dist/assets/folder-light-C8i86m2y.svg                        0.61 kB │ gzip:     0.37 kB
+dist/assets/language-configuration-5QcgvEi2.json             0.63 kB │ gzip:     0.35 kB
+dist/assets/package.schema-B03SXX1Z.json                     0.72 kB │ gzip:     0.41 kB
+dist/assets/package-DkvJbrcA.json                            0.74 kB │ gzip:     0.40 kB
+dist/assets/language-configuration-GvE0WBxg.json             0.76 kB │ gzip:     0.35 kB
+dist/assets/language-configuration-t80Ob8XV.json             0.84 kB │ gzip:     0.37 kB
+dist/assets/root-folder-open-dark-CcrfpuiJ.svg               0.93 kB │ gzip:     0.48 kB
+dist/assets/root-folder-open-light-CJAqL7kI.svg              0.93 kB │ gzip:     0.48 kB
+dist/index.html                                              0.94 kB │ gzip:     0.54 kB
+dist/assets/package2-GQYr0IXM.json                           0.95 kB │ gzip:     0.41 kB
+dist/assets/package2-DpBh5SlO.json                           1.03 kB │ gzip:     0.41 kB
+dist/assets/root-folder-dark-BQkXJXa0.svg                    1.06 kB │ gzip:     0.54 kB
+dist/assets/root-folder-light-CHvQO6yJ.svg                   1.06 kB │ gzip:     0.54 kB
+dist/assets/vs_minimal-icon-theme-DW5B3o2D.json              1.09 kB │ gzip:     0.26 kB
+dist/assets/package.schema-DWZLyujc.json                     1.14 kB │ gzip:     0.55 kB
+dist/assets/package2-BWZ9hMs_.json                           1.15 kB │ gzip:     0.49 kB
+dist/assets/keyboard-dark-CXi4y3l7.svg                       1.18 kB │ gzip:     0.49 kB
+dist/assets/keyboard-light-DH8QSYnt.svg                      1.18 kB │ gzip:     0.49 kB
+dist/assets/html-derivative.tmLanguage-CpR09-9A.json         1.19 kB │ gzip:     0.65 kB
+dist/assets/package-BNyh1Xff.json                            1.32 kB │ gzip:     0.54 kB
+dist/assets/package-20meZadg.json                            1.49 kB │ gzip:     0.47 kB
+dist/assets/language-configuration-AYr678gn.json             1.62 kB │ gzip:     0.65 kB
+dist/assets/package-CRemlmqM.json                            1.84 kB │ gzip:     0.65 kB
+dist/assets/html-D5WXO_p4.png                                2.33 kB
+dist/assets/package.nls-X7x_xveC.json                        2.38 kB │ gzip:     0.98 kB
+dist/assets/language-configuration-GOxsK7ai.json             2.72 kB │ gzip:     0.86 kB
+dist/assets/yaml-schema-adapter-Dsl0Ezne.cjs                 3.27 kB
+dist/assets/package-BDMA2Fkc.json                            3.51 kB │ gzip:     0.97 kB
+dist/assets/package-Bd9ztjLk.json                            3.60 kB │ gzip:     1.21 kB
+dist/assets/dark_plus-YQg0TuhL.json                          3.68 kB │ gzip:     1.03 kB
+dist/assets/css-BicvIF3O.png                                 3.71 kB
+dist/assets/light_plus-CR7lrV3l.json                         3.72 kB │ gzip:     1.05 kB
+dist/assets/webWorkerExtensionHostIframe-Cln55oZg.html       3.86 kB │ gzip:     1.51 kB
+dist/assets/JSON.tmLanguage-D2NcFuh4.json                    3.92 kB │ gzip:     1.22 kB
+dist/assets/package.nls-RWSW-Dji.json                        4.07 kB │ gzip:     1.43 kB
+dist/assets/JSONL.tmLanguage-BoxZBohb.json                   4.09 kB │ gzip:     1.21 kB
+dist/assets/JSONC.tmLanguage-DGdrviQG.json                   4.19 kB │ gzip:     1.22 kB
+dist/assets/json-F4a7qlmH.png                                4.43 kB
+dist/assets/dark_modern-DydW_e0I.json                        4.85 kB │ gzip:     1.19 kB
+dist/assets/typescript-BgDXb0oW.code-snippets                5.04 kB
+dist/assets/package-6rGv8QKC.json                            5.12 kB │ gzip:     1.32 kB
+dist/assets/light_modern-89Ez36F-.json                       5.80 kB │ gzip:     1.38 kB
+dist/assets/dark_vs-BIqif8kw.json                            6.59 kB │ gzip:     1.70 kB
+dist/assets/hc_black-DwOBT0fh.json                           7.16 kB │ gzip:     1.75 kB
+dist/assets/light_vs-DB2mgluZ.json                           7.48 kB │ gzip:     1.92 kB
+dist/assets/hc_light-Dk5vmw25.json                           8.85 kB │ gzip:     1.80 kB
+dist/assets/package.nls-kkSYcXfv.json                       11.12 kB │ gzip:     2.13 kB
+dist/assets/2026-dark-qiLbQYTP.json                         16.29 kB │ gzip:     3.33 kB
+dist/assets/2026-light-DqTQ034p.json                        16.32 kB │ gzip:     3.24 kB
+dist/assets/package-BikXXtlG.json                           17.01 kB │ gzip:     1.78 kB
+dist/assets/rust.tmLanguage-DTyCCW7C.json                   17.83 kB │ gzip:     3.59 kB
+dist/assets/worker-CGBhuT75.js                              34.46 kB
+dist/assets/html.tmLanguage-DqURBG9A.json                   60.40 kB │ gzip:    12.17 kB
+dist/assets/css.tmLanguage-CTvkaWsh.json                    65.56 kB │ gzip:    16.10 kB
+dist/assets/diff_wasm_bg-c6YkaZRL-c6YkaZRL.wasm            118.88 kB │ gzip:    53.32 kB
+dist/assets/jquery.d.ts-Cx5rfY9T.txt                       152.00 kB │ gzip:    22.14 kB
+dist/assets/codicon-JMFgPw1r.ttf                           152.73 kB
+dist/assets/TypeScriptReact.tmLanguage-Ii5i6L-Z.json       189.08 kB │ gzip:    17.67 kB
+dist/assets/TypeScript.tmLanguage-B8aV4xMT.json            193.97 kB │ gzip:    17.75 kB
+dist/assets/snippets.tmLanguage-Bt1Bw9n-.json              252.44 kB │ gzip:    11.91 kB
+dist/assets/jsonServerMain-Bzb5E34v.js                     325.70 kB
+dist/assets/worker-BI9XOTqz.js                             338.06 kB
+dist/assets/editor.worker-CR7rLpnZ.js                      418.80 kB
+dist/assets/htmlClientMain-CXEGZC_9.js                     429.46 kB
+dist/assets/cssClientMain-BuiVBdoN.js                      431.38 kB
+dist/assets/jsonClientMain-CoY8Lmop.js                     439.23 kB
+dist/assets/onig-Du5pRr7Y.wasm                             466.61 kB │ gzip:   159.69 kB
+dist/assets/cssServerMain-CudRZKeg.js                    1,204.63 kB
+dist/assets/extensionHost.worker-DAF3eyPA.js             2,708.18 kB
+dist/assets/htmlServerMain-B1-NVA7V.js                   8,240.69 kB
+dist/assets/TerminalPane-BrP-ENHg.css                        3.93 kB │ gzip:     1.01 kB
+dist/assets/editor-DCget82f.css                             14.63 kB │ gzip:     2.14 kB
+dist/assets/editor-services-CR7_uRvH.css                   116.74 kB │ gzip:    11.40 kB
+dist/assets/services-D1D4INT9.css                          226.23 kB │ gzip:    31.19 kB
+dist/assets/index-B13JAmwo.css                             228.33 kB │ gzip:    39.07 kB
+dist/assets/__vite-browser-external-2W3EstLn.js              0.10 kB │ gzip:     0.11 kB
+dist/assets/_commonjsHelpers-DMmVv2OA.js                     0.11 kB │ gzip:     0.12 kB
+dist/assets/rolldown-runtime-hePW80VL.js                     0.71 kB │ gzip:     0.42 kB
+dist/assets/runtime-Dj85cnSS.js                              6.71 kB │ gzip:     2.85 kB
+dist/assets/MonacoEditor-CFDAdCAV.js                         8.79 kB │ gzip:     3.48 kB
+dist/assets/main2-CWVd-Hyp.js                               11.29 kB │ gzip:     4.23 kB
+dist/assets/dist-BhsSolH3.js                                41.16 kB │ gzip:    12.20 kB
+dist/assets/main-Db95Pfi8.js                                60.70 kB │ gzip:    17.19 kB
+dist/assets/editor.api-BFicCtLi.js                          90.68 kB │ gzip:    26.72 kB
+dist/assets/iconv-lite-umd-DxnEYQOY.js                     296.93 kB │ gzip:   179.84 kB
+dist/assets/jschardet-Dsf46BhQ.js                          333.37 kB │ gzip:   120.08 kB
+dist/assets/TerminalPane-CF6FKMh1.js                       335.42 kB │ gzip:    84.70 kB
+dist/assets/editor-services-BxgJZClj.js                    573.71 kB │ gzip:   143.30 kB
+dist/assets/index-Kmgi1qh3.js                            1,607.35 kB │ gzip:   432.35 kB
+dist/assets/services-MEXkdy34.js                         7,192.05 kB │ gzip: 1,838.05 kB
+
+✓ built in 1m 21s
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 78.1s of this 80.6s build (97%).
+The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - vite:worker-import-meta-url transform (4%, 3.3s, 1 call)
+Additional hook time came from the hooks below and from hooks under 1s.
+3 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+  - vite:asset-import-meta-url transform (14 calls)
+  - vite:css transform (166 calls)
+  - vite:worker load (3 calls)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+Packaged editor asset check passed: 10 unchanged theme files and includes are externally referenced.

@@ -1,0 +1,9 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "typecheck"
+  ],
+  "startedAt": "2026-10-07T08:26:52.336Z"
+}

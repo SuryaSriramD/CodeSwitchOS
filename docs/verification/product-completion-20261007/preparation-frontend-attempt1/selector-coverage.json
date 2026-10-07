@@ -1,0 +1,8 @@
+{
+  "selectedFiles": 6,
+  "passedTests": 166,
+  "failedTests": 1,
+  "missingSelector": "src/DirectAsyncQuestions.test.tsx",
+  "missingSelectorGate": "not-run",
+  "correction": "Next attempt uses DirectConversation.questions, DirectAsyncQuestionCard and use-direct-question-history actual files."
+}

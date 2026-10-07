@@ -1,0 +1,14 @@
+{
+  "time": "2026-10-07T08:09:44.086429+00:00",
+  "worktree": "/Users/suryasriramduvvuri/.codex/worktrees/completion-admission/CodeSwitchOS",
+  "head": "d49b0aa9c66680f812d2839883d856054777d4f4",
+  "files": {
+    "crates/providers/src/runner.rs": "f1137448e235ef8d5df025334b93a3ae7c2f3796d1b58234d34ea594c5071c96",
+    "crates/providers/src/runner_stream_tests.rs": "d9c58fe193b5b4ecea59aee63d24f3141272a7bb4a61492439bb1b5cad0b61d0",
+    "apps/desktop/src-tauri/src/direct_chat_provider.rs": "290fdb9cdf41f25b196fcd9cf9c1b0c0d3f807ac37327158dfa27621d576aa3d",
+    "apps/desktop/src-tauri/src/direct_chat_codex_drain_tests.rs": "fb2c7b4a8f0ac4ba410888dcac0c213bc5eabd60fb1725614ed929af157b4493",
+    "apps/desktop/src-tauri/src/direct_chat_tests.rs": "468e1c5bcd24e5076132334f8b399cedd5bfeb77abb77eaa848d5320ec2be216",
+    "scripts/runner-packaging.mjs": "746534f9fa999590a1fca5fcbae8daafeb0cca6e1fa3878d5e4e42626017156b",
+    "scripts/runner-packaging.test.mjs": "4cd05cab66d6a7ddfa1a7114bf6cf3f5babe6b6e79a68d20fb376df4ed6f2774"
+  }
+}

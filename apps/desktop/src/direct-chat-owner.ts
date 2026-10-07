@@ -2,12 +2,15 @@ import type { DirectQuestionEvidenceGroup } from "./direct-async-question-api";
 import type { SkillVersionRef } from "@codeswitchos/shared";
 import type { ChatExecutionSettings, ChatProvider, DirectChatApi, DirectChatScope, DirectChatStatus, DirectChatTurn, DirectRequestReply } from "./direct-chat-api";
 
-type PendingMessage = { commandId: string; prompt: string; provider: ChatProvider; parallelEnabled: boolean; settings: ChatExecutionSettings; workingCopyId?:string; selectedSkill?:SkillVersionRef };
+type PendingMessage = { commandId: string; intentId: string; prompt: string; provider: ChatProvider; parallelEnabled: boolean; settings: ChatExecutionSettings; workingCopyId?:string; selectedSkill?:SkillVersionRef };
 type State = { value: DirectChatStatus | null; draft: string; busy: boolean; error: string | null; uncertain: boolean; pending: PendingMessage | null; provider: ChatProvider; parallelEnabled: boolean; selectedSkill:SkillVersionRef|null; settings: ChatExecutionSettings };
 const owners = new WeakMap<DirectChatApi, Map<string, DirectChatOwner>>();
 const key = (scope: DirectChatScope) => JSON.stringify([scope.projectId, scope.conversationId]);
 const defaultSettings = (): ChatExecutionSettings => ({ model: null, effort: null });
 const refreshError = "Could not refresh this conversation. Try refreshing again.";
+const nativeIdentity = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value);
+const sameSelectedSkill = (a: SkillVersionRef | null | undefined, b: SkillVersionRef | null | undefined) =>
+  !a || !b ? !a && !b : a.namespace === b.namespace && a.name === b.name && a.version === b.version && a.bundleHash === b.bundleHash;
 export const sameChatSettings = (a: ChatExecutionSettings | null | undefined, b: ChatExecutionSettings | null | undefined) =>
   (a?.model ?? null) === (b?.model ?? null) && (a?.effort ?? null) === (b?.effort ?? null);
 const preferenceKey = (scope: DirectChatScope, provider: ChatProvider) => `codeswitchos.chat-settings.v1:${JSON.stringify([scope.projectId, scope.conversationId, provider])}`;
@@ -171,6 +174,9 @@ class DirectChatOwner {
     const pending = this.state.pending;
     const receipt = pending && conversation?.turns.find(turn => turn.commandId === pending.commandId);
     if (receipt && (receipt.prompt !== pending!.prompt || !sameChatSettings(receipt.requestedSettings, pending!.settings)
+      || (receipt.parallelEnabled ?? false) !== pending!.parallelEnabled
+      || (receipt.workingCopyId ?? null) !== (pending!.workingCopyId ?? null)
+      || !sameSelectedSkill(receipt.selectedSkill, pending!.selectedSkill)
       || (conversation?.provider && conversation.provider !== pending!.provider))) {
       throw new Error("The message receipt does not match its original execution settings.");
     }
@@ -261,18 +267,36 @@ class DirectChatOwner {
     // A new explicit peer/worktree choice binds only this first send. Omitting
     // original preserves native automatic peer creation for independent chats.
     const workingCopyId=conversationId?value.conversation?.workingCopy?.workingCopyId:(preferredWorkingCopyId&&preferredWorkingCopyId!=="original"?preferredWorkingCopyId:undefined);
-    const pending = { commandId: crypto.randomUUID(), prompt, provider: this.state.provider, parallelEnabled: this.state.parallelEnabled, settings: { ...this.state.settings }, ...(workingCopyId?{workingCopyId}:{}),...(this.state.selectedSkill?{selectedSkill:this.state.selectedSkill}:{}) };
+    const input = { projectId: this.scope.projectId, conversationId, prompt, provider: this.state.provider, parallelEnabled: this.state.parallelEnabled, settings: { ...this.state.settings }, ...(workingCopyId?{workingCopyId}:{}),...(this.state.selectedSkill?{selectedSkill:{...this.state.selectedSkill}}:{}) };
     ++this.generation;
-    this.update({ busy: true, error: null, pending });
+    this.update({ busy: true, error: null });
+    let submitted = false;
     try {
-      this.accept(await this.api.send({ projectId: this.scope.projectId, conversationId: value.conversation?.id ?? this.scope.conversationId, ...pending }));
+      const prepared = await this.api.prepare(input);
+      const frozen = prepared?.input;
+      if (!prepared || !nativeIdentity(prepared.intentId) || !frozen || !nativeIdentity(frozen.commandId)
+        || frozen.projectId !== input.projectId || frozen.conversationId !== input.conversationId || frozen.prompt !== input.prompt
+        || frozen.provider !== input.provider || frozen.parallelEnabled !== input.parallelEnabled
+        || (frozen.workingCopyId ?? null) !== (input.workingCopyId ?? null)
+        || !sameChatSettings(frozen.settings, input.settings)
+        || !sameSelectedSkill(frozen.selectedSkill, input.selectedSkill)) throw Error("Native message preparation did not match the requested input.");
+      const pending: PendingMessage = { commandId: frozen.commandId, intentId: prepared.intentId, prompt, provider: input.provider,
+        parallelEnabled: input.parallelEnabled, settings: input.settings, ...(workingCopyId?{workingCopyId}:{}), ...(input.selectedSkill?{selectedSkill:input.selectedSkill}:{}) };
+      this.update({ pending });
+      submitted = true;
+      const result = await this.api.send({ ...input, commandId: pending.commandId, intentId: pending.intentId });
+      this.accept(result);
       if (this.state.pending) {
-        // An explicit native preflight error is a settled refusal. A missing receipt alone is not.
-        if (this.state.value?.error) this.update({ pending: null });
+        // Only the exact live refusal is non-admission. A generic error, missing
+        // history or a restored handle never makes the original request fresh.
+        const refusal = result.submissionRefusal;
+        if (refusal?.projectId === input.projectId && refusal.commandId === pending.commandId && refusal.intentId === pending.intentId && result.error) this.update({ pending: null });
         else this.update({ uncertain: true, error: "Waiting to recover your message. Refresh will check its status without sending it again." });
       }
     } catch {
-      this.update({ uncertain: true, error: "The send reply was interrupted. Refresh to recover your message; it will not be sent twice." });
+      this.update(submitted
+        ? { uncertain: true, error: "The send reply was interrupted. Refresh to recover your message; it will not be sent twice." }
+        : { pending: null, uncertain: false, error: "Message preparation failed. Your message was not submitted; you can try preparing it again." });
     } finally { this.update({ busy: false }); }
   }
   async stop() {

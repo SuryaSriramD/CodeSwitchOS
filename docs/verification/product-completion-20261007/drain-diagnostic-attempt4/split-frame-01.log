@@ -1,0 +1,38 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "direct_chat::tests::codex_drain_tests::codex_final_drain_completes_a_frame_split_across_transport_close",
+    "--",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+Private runner staged: 52da13a3c6694be74b3b6283853883db8043057abe8a74575b3caad22d65dd1f
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.42s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-1341ce0e0c4bb8dd)
+
+running 1 test
+test direct_chat::tests::codex_drain_tests::codex_final_drain_completes_a_frame_split_across_transport_close ... Fixed final-drain trace: status=exit status: 0 markers[ready,prefix,entry,beforeWrite,afterWrite,afterMarker,termBlocked,termUnblocked,waitEnter]=[1, 1, 1, 1, 1, 1, 0, 1, 0] stream=Some(StreamSummary { stdout_bytes: 602, stderr_bytes: 207, complete: true }) captureComplete=true discarded=0
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 617 filtered out; finished in 0.60s
+
+     Running unittests src/main.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-5c751b04577f250e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,137 @@
+{
+  "status": "passed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-07T09:26:55.278Z",
+      "finishedAt": "2026-10-07T09:26:57.931Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662"
+    },
+    {
+      "name": "providers",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-providers",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T09:26:57.933Z",
+      "finishedAt": "2026-10-07T09:27:21.438Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "f57e7d12a362e29fd39a73e99dcc96f9f9fbc82e7727be778e72218dad08b055"
+    },
+    {
+      "name": "preparation-registry",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "direct_chat::preparation::tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T09:27:21.441Z",
+      "finishedAt": "2026-10-07T09:27:35.104Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "204c16d329b0e75fcaa851d4d3cee6c72fa213a935730ec70bfda6f1f8961e89"
+    },
+    {
+      "name": "preparation-service",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "direct_chat::tests::preparation_service_tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T09:27:35.107Z",
+      "finishedAt": "2026-10-07T09:27:37.965Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "0f510c63e39614290d14263dad4b87cf7fbc46616465ba743e77f5c8aa66b08b"
+    },
+    {
+      "name": "direct-chat",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "direct_chat",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T09:27:37.969Z",
+      "finishedAt": "2026-10-07T09:42:40.655Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "88991456732f5db41400717114d40484715aff8157cf0f74788ec9924452ee30"
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--tests",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-07T09:42:40.738Z",
+      "finishedAt": "2026-10-07T09:43:21.121Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "85c6d1f80a4e077a0d49f5b780cc71d7eadc62fd7213bc5e0123a6400b51ffc2"
+    }
+  ],
+  "notRun": []
+}

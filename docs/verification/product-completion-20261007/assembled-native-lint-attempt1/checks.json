@@ -1,0 +1,72 @@
+[
+  {
+    "name": "clippy",
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "scope": "Strict Rust workspace lint checks",
+    "status": "passed",
+    "startedAt": "2026-10-07T09:09:05.898Z",
+    "finishedAt": "2026-10-07T09:11:16.164Z",
+    "recordedAt": "2026-10-07T09:11:16.164Z",
+    "durationMs": 130264,
+    "exitCode": 0,
+    "signal": null,
+    "interrupted": false,
+    "hostBefore": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        2.515625,
+        2.95166015625,
+        2.57373046875
+      ],
+      "freeMemoryBytes": 2408398848,
+      "totalMemoryBytes": 25769803776
+    },
+    "hostAfter": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        2.484375,
+        2.8330078125,
+        2.5791015625
+      ],
+      "freeMemoryBytes": 2668101632,
+      "totalMemoryBytes": 25769803776
+    },
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261007/assembled-native-lint-attempt1/clippy.log",
+        "sha256": "85ff4b86047ef2fecc293d51adbe056fe28ccfbe4de80153cf61b5b21cffc653"
+      }
+    ]
+  },
+  {
+    "name": "Source identity remained unchanged",
+    "scope": "Source files, Git identity, dependency locks and observed toolchain across this run",
+    "status": "passed",
+    "method": "Compare release-evidence schema-2 snapshots before, after each command and at completion",
+    "recordedAt": "2026-10-07T09:11:20.064Z",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261007/assembled-native-lint-attempt1/source-before.json",
+        "sha256": "67ce393612ff38e0f57e238bff748f8729577b257f8d39c9e698d90a6deac892"
+      },
+      {
+        "path": "docs/verification/product-completion-20261007/assembled-native-lint-attempt1/source-after.json",
+        "sha256": "9b3315f1de44cf29f56144edc7a39b545fecd141c75a2d4582295b040ead9768"
+      }
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "command": [
+    "pnpm",
+    "test:editor-browser"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ node scripts/editor-browser-smoke.cjs
+Evidence: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-zhGEAi
+HARNESSERROR Error: listen EPERM: operation not permitted 127.0.0.1
+    at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+    at listenInCluster (node:net:1997:12)
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+FAIL chromium: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-zhGEAi/report.json
+[ELIFECYCLE] Command failed with exit code 1.

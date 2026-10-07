@@ -1,0 +1,14 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "direct_chat::tests::preparation_service_tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T09:27:35.107Z"
+}

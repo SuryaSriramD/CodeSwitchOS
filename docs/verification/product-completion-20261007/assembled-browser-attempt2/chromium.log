@@ -1,0 +1,21 @@
+{
+  "command": [
+    "pnpm",
+    "test:editor-browser"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ node scripts/editor-browser-smoke.cjs
+Evidence: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-yBEItn
+3:20:08 PM [vite] (client) [optimizer] scanning dependencies...
+3:20:11 PM [vite] (client) [optimizer] bundling dependencies...
+HARNESSERROR page.goto: Timeout 60000ms exceeded.
+Call log:
+[2m  - navigating to "http://127.0.0.1:63632/__smoke", waiting until "domcontentloaded"[22m
+
+    at /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs:101:14
+FAIL chromium: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-yBEItn/report.json
+[ELIFECYCLE] Command failed with exit code 1.

@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import type { DirectChatApi, DirectChatConversation, DirectChatStatus } from "./direct-chat-api";
 import type { DirectQuestionEvidenceGroup, DirectQuestionPage } from "./direct-async-question-api";
+import { preparedMessageFixture } from "./direct-chat-test-fixtures";
 
 export function deferredQuestion<T>() {
   let resolve!: (value: T) => void;
@@ -34,6 +35,7 @@ export function questionStatus(conversation = questionConversation()): DirectCha
 }
 export function questionApi(value = questionStatus()) {
   return {
+    prepare: vi.fn<DirectChatApi["prepare"]>().mockImplementation(async input => preparedMessageFixture(input)),
     status: vi.fn<DirectChatApi["status"]>().mockResolvedValue(value),
     send: vi.fn<DirectChatApi["send"]>().mockResolvedValue(value),
     stop: vi.fn<DirectChatApi["stop"]>().mockResolvedValue(value),

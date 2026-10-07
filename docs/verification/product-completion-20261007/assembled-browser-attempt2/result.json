@@ -1,0 +1,23 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "chromium",
+      "command": [
+        "pnpm",
+        "test:editor-browser"
+      ],
+      "startedAt": "2026-10-07T09:50:06.618Z",
+      "finishedAt": "2026-10-07T09:51:52.857Z",
+      "exitCode": 1,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "d62e67b3e3bb3d9144db4d793144f3ba671a506352eb1d66c7caef67521efbdf"
+    }
+  ],
+  "notRun": [
+    "webkit"
+  ]
+}

@@ -71,7 +71,7 @@ impl ChatService {
         }
         let request = request(&grant);
         let mut accepted = false;
-        self.send_admitted(request, &mut accepted, None, Some(grant))
+        self.send_admitted(request, &mut accepted, None, Some(grant), None)
     }
 }
 

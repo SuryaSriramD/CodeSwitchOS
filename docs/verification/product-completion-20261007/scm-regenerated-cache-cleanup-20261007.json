@@ -1,0 +1,13 @@
+{
+  "cache": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/29d2167a6c5af4097ada8412",
+  "generatedFiles": 17593,
+  "logicalBytes": 10302353136,
+  "applicationBundles": 0,
+  "priorPreservedArchive": "file-recovery-29d2167a6c5af4097ada8412-20261007.tar.gz",
+  "featureCommit": "954ae62",
+  "validation": "30 coordinator and5 desktop passed, strict Clippy passed; source-bound logs retained in scm-live-completion",
+  "reason": "Inactive regenerated Rust test/Clippy outputs; no unique failure evidence or app bundles",
+  "startedAtUnix": 1791362361.284147,
+  "removed": true,
+  "finishedAtUnix": 1791362364.9839182
+}

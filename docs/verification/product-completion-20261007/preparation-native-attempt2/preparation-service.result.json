@@ -1,0 +1,22 @@
+{
+  "name": "preparation-service",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "direct_chat::tests::preparation_service_tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T09:05:23.876Z",
+  "finishedAt": "2026-10-07T09:05:27.016Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "448c9948a1a75c0830d3f4ce4bd908ac6eb4d633fed463e903fdb9b75d1c9d65"
+}

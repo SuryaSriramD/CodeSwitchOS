@@ -1,0 +1,61 @@
+--- a/apps/desktop/src-tauri/src/direct_chat_tests.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_tests.rs
+@@ -193,11 +193,15 @@
+  else:raise AssertionError(MODE)
+  return payload
+ def finish_tail(signum,frame):
++ if MODE=='tail-split':os.write(2,b'CS_DRAIN_FIXTURE_HANDLER_ENTER\n')
+  signal.signal(signal.SIGTERM,signal.SIG_IGN)
+  payload=prepared_tail
+  count=len(payload)
++ if MODE=='tail-split':os.write(2,b'CS_DRAIN_FIXTURE_BEFORE_WRITE\n')
+  while payload:payload=payload[os.write(1,payload):]
++ if MODE=='tail-split':os.write(2,b'CS_DRAIN_FIXTURE_AFTER_WRITE\n')
+  pathlib.Path('tail-written').write_text(str(count))
++ if MODE=='tail-split':os.write(2,b'CS_DRAIN_FIXTURE_AFTER_MARKER\n')
+  os._exit(0)
+ def success():
+  command_event('item/started','check-1','fixture check',status='inProgress')
+@@ -251,7 +255,9 @@
+     # Both the terminal notification and the partial next frame are one write;
+     # the ordinary reducer must not call finish() before shutdown drains suffix.
+     terminal=tail_frame({'method':'turn/completed','params':{'threadId':'fixture-session','turn':{'id':'fixture-turn','status':'completed'}}})
++    os.write(2,b'CS_DRAIN_FIXTURE_READY\n')
+     os.write(1,terminal+payload[:split])
++    os.write(2,b'CS_DRAIN_FIXTURE_PREFIX_WRITTEN\n')
+    else:
+     prepared_tail=prepare_tail()
+     done('failed' if MODE=='tail-completed-after-failed' else 'completed')
+--- a/apps/desktop/src-tauri/src/direct_chat_provider.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_provider.rs
+@@ -640,6 +640,30 @@
+             }
+         }
+     });
++    #[cfg(test)]
++    if std::env::var_os("CODESWITCH_TRACE_CODEX_DRAIN").as_deref()
++        == Some(std::ffi::OsStr::new("1"))
++    {
++        if let Ok(observed) = &result {
++            // Fixed synthetic markers only. Never print arbitrary provider frames,
++            // stderr, prompts, working paths, credentials or authentication data.
++            let markers = [
++                "CS_DRAIN_FIXTURE_READY",
++                "CS_DRAIN_FIXTURE_PREFIX_WRITTEN",
++                "CS_DRAIN_FIXTURE_HANDLER_ENTER",
++                "CS_DRAIN_FIXTURE_BEFORE_WRITE",
++                "CS_DRAIN_FIXTURE_AFTER_WRITE",
++                "CS_DRAIN_FIXTURE_AFTER_MARKER",
++            ]
++            .map(|marker| {
++                observed.output.stderr.windows(marker.len())
++                    .filter(|window| *window == marker.as_bytes()).count()
++            });
++            eprintln!("Fixed final-drain trace: status={} markers[ready,prefix,entry,beforeWrite,afterWrite,afterMarker]={markers:?} stream={:?} captureComplete={} discarded={}",
++                observed.status, observed.stream, observed.output.capture_complete,
++                observed.output.discarded_bytes);
++        }
++    }
+     let stream_complete = result
+         .as_ref()
+         .is_ok_and(|r| r.stream.as_ref().is_some_and(|s| s.complete));

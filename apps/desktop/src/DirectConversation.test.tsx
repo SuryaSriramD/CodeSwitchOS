@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DirectConversation } from "./DirectConversation";
+import { preparedMessageFixture } from "./direct-chat-test-fixtures";
 import { createDirectChatApi, type ClaudeLoginStatus, type CodexLoginStatus, type ContinuationPreview, type DirectChatApi, type DirectChatConversation, type DirectChatStatus, type DirectChatTurn } from "./direct-chat-api";
 
 const project = { id: "project-a", name: "Fieldnotes", rootPath: "/projects/fieldnotes" };
@@ -12,8 +13,9 @@ const status = (fields: Partial<DirectChatStatus> = {}): DirectChatStatus => ({ 
   error: null, conversations: [], conversation: null, ...fields });
 const withConversation = (value: DirectChatConversation) => status({ conversation: value, conversations: [value] });
 const apiFor = (initial = status()) => ({
+  prepare: vi.fn<DirectChatApi["prepare"]>().mockImplementation(async input => preparedMessageFixture(input)),
   status: vi.fn<DirectChatApi["status"]>().mockResolvedValue(initial),
-  send: vi.fn<DirectChatApi["send"]>().mockImplementation(async request => withConversation(conversation([turn({ prompt: request.prompt, commandId: request.commandId, phase: "running", events: [], requestedSettings: request.settings })]))),
+  send: vi.fn<DirectChatApi["send"]>().mockImplementation(async request => withConversation(conversation([turn({ prompt: request.prompt, commandId: request.commandId, phase: "running", events: [], requestedSettings: request.settings, workingCopyId: request.workingCopyId, selectedSkill: request.selectedSkill, parallelEnabled: request.parallelEnabled })]))),
   stop: vi.fn<DirectChatApi["stop"]>().mockResolvedValue(withConversation(conversation([turn({ phase: "stopped" })]))),
 });
 const propsFor = (api: DirectChatApi) => ({ api, project, conversationId: null, onConversationCreated: vi.fn(), onCatalog: vi.fn(), onChooseProject: vi.fn() });
@@ -47,7 +49,7 @@ describe("direct project conversation", () => {
     render(<DirectConversation {...props} />); await ready();
     await userEvent.type(input(), "Fix the filter{Enter}");
     await screen.findByRole("button", { name: "Stop Codex" });
-    expect(api.send).toHaveBeenCalledExactlyOnceWith({ projectId: project.id, conversationId: null, prompt: "Fix the filter", commandId: expect.any(String), provider: "codex", parallelEnabled: false, settings: { model: null, effort: null } });
+    expect(api.send).toHaveBeenCalledExactlyOnceWith({ projectId: project.id, conversationId: null, prompt: "Fix the filter", commandId: expect.any(String), intentId: expect.any(String), provider: "codex", parallelEnabled: false, settings: { model: null, effort: null } });
     expect(props.onConversationCreated).toHaveBeenCalledWith("conversation-a");
     expect(props.onCatalog).toHaveBeenLastCalledWith([expect.objectContaining({ id: "conversation-a" })]);
     expect(input()).toHaveValue("");
@@ -106,7 +108,7 @@ describe("direct project conversation", () => {
   });
 
   it("retains a refused prompt until login is restored and the user sends again", async () => {
-    const api = apiFor(); api.send.mockResolvedValueOnce(status({ signedIn: false, error: "Codex login expired." }));
+    const api = apiFor(); api.send.mockImplementationOnce(async request => status({ signedIn: false, error: "Codex login expired.", submissionRefusal: { projectId: request.projectId, commandId: request.commandId, intentId: request.intentId } }));
     render(<DirectConversation {...propsFor(api)} />); await ready();
     await userEvent.type(input(), "Fix the filter{Enter}");
     await screen.findByText("Codex login expired."); expect(input()).toHaveValue("Fix the filter");
@@ -320,7 +322,7 @@ it("selects an exact approved Skill only for the next accepted message", async (
 
 it("binds a new conversation to the explicitly selected copy and keeps follow-ups there",async()=>{
  const api=apiFor(),props=propsFor(api),binding={projectId:project.id,workingCopyId:"agent:chosen",rootGeneration:"chosen-root"};
- api.send.mockImplementation(async request=>withConversation({...conversation([turn({commandId:request.commandId,prompt:request.prompt})]),workingCopy:binding,workingCopyRoot:"/managed/chosen"}));
+ api.send.mockImplementation(async request=>withConversation({...conversation([turn({commandId:request.commandId,prompt:request.prompt,workingCopyId:request.workingCopyId})]),workingCopy:binding,workingCopyRoot:"/managed/chosen"}));
  const view=render(<DirectConversation {...props} preferredWorkingCopyId="agent:chosen"/>);await ready();expect(screen.getByText("Isolated copy")).toBeInTheDocument();
  await userEvent.type(input(),"Work in this copy{Enter}");await waitFor(()=>expect(api.send).toHaveBeenCalledTimes(1));expect(api.send.mock.calls[0][0]).toMatchObject({workingCopyId:"agent:chosen",conversationId:null});await waitFor(()=>expect(input()).toHaveValue(""));
  view.rerender(<DirectConversation {...props} preferredWorkingCopyId="other-worktree"/>);

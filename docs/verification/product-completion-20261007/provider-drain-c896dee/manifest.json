@@ -1,0 +1,54 @@
+{
+  "featureCommit": "01043169142c756470390d73e9bfd2e98fcd17cc",
+  "integratedCommit": "c896dee",
+  "entries": [
+    {
+      "original": "/private/tmp/completion-drain-checks-20261007/HANDOFF.md",
+      "path": "HANDOFF.md",
+      "originalSha256": "5cf95ea72adc10c8a1b436c32e9ad4b2aa8a0a6ef9796c38726197f79999eb4e",
+      "savedSha256": "5cf95ea72adc10c8a1b436c32e9ad4b2aa8a0a6ef9796c38726197f79999eb4e"
+    },
+    {
+      "original": "/private/tmp/completion-drain-checks-20261007/desktop-chat-regression-attempt1.log",
+      "path": "desktop-chat-regression-attempt1.log.gz",
+      "originalSha256": "e303bda8e0bb1383fc113ba504f6a2dceddeffe8a9bd16ca554027c3be56fc1a",
+      "savedSha256": "b2ca240ac5419c3e0aba09f47f03b9babdacd7fa0e2395be71578d3f4b76f9c2"
+    },
+    {
+      "original": "/private/tmp/completion-drain-checks-20261007/desktop-drain-attempt1.log",
+      "path": "desktop-drain-attempt1.log.gz",
+      "originalSha256": "1bc0474aac21cb62c8a2dd7b9a3ab95b533497688f2e44007f0f5e76f8f0041f",
+      "savedSha256": "fba850020c1c1180549df056379df5448f5f3eba68f8a45f91b68652e4b77fb3"
+    },
+    {
+      "original": "/private/tmp/completion-drain-checks-20261007/logs-sha256.json",
+      "path": "logs-sha256.json",
+      "originalSha256": "0a874cbe8469ad4788b1b5ee91b589101d3fa773915530341c1e072b83f59716",
+      "savedSha256": "0a874cbe8469ad4788b1b5ee91b589101d3fa773915530341c1e072b83f59716"
+    },
+    {
+      "original": "/private/tmp/completion-drain-checks-20261007/providers-runner-attempt1.log",
+      "path": "providers-runner-attempt1.log.gz",
+      "originalSha256": "4e279b957129b4299dc5460053549fd6e5fcb317ac17183ae7c7f1948b2bf118",
+      "savedSha256": "f08ccce12dfaa02d116f93439f020422f82efba5523cef5337e67fd7ea5ddd1e"
+    },
+    {
+      "original": "/private/tmp/completion-drain-checks-20261007/runner-transports-attempt1.log",
+      "path": "runner-transports-attempt1.log.gz",
+      "originalSha256": "c5cf3d8e062c159952f31e3aacee37c23cb91c150ef279da736b944fbc8679fe",
+      "savedSha256": "2af1f5929cca9e1d960f43f88dfa3d17b7e2292ccb4053784eec45d6e66d3968"
+    },
+    {
+      "original": "/private/tmp/completion-drain-checks-20261007/scoped-clippy-attempt1.log",
+      "path": "scoped-clippy-attempt1.log.gz",
+      "originalSha256": "d33af156d6d58273e1eaf901f5254153e1c8cfe61c18b8a24ee8232451422a07",
+      "savedSha256": "269d830515044ffba0f063d7283606257fc727d1424e4bc2764efbe514b4a1bc"
+    },
+    {
+      "original": "/private/tmp/completion-drain-checks-20261007/source-attempt1.json",
+      "path": "source-attempt1.json",
+      "originalSha256": "c38c0aa8ebc96577d338ba910e95a2bef33c1789ec1b1d02295d4e9b1aa122f8",
+      "savedSha256": "c38c0aa8ebc96577d338ba910e95a2bef33c1789ec1b1d02295d4e9b1aa122f8"
+    }
+  ]
+}

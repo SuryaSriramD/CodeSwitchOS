@@ -1,0 +1,139 @@
+{
+  "schema": 2,
+  "started": "2026-10-07T09:48:47.759Z",
+  "engine": "chromium",
+  "runtime": {
+    "node": "v25.5.0",
+    "platform": "darwin",
+    "architecture": "arm64",
+    "playwright": {
+      "module": "/Volumes/HD-B1/HD-Projects/FSapp/web/node_modules/playwright-core",
+      "version": "1.63.0"
+    }
+  },
+  "console": [],
+  "pageErrors": [],
+  "requests": [],
+  "cancelledWorkerRequests": [],
+  "workers": [],
+  "phases": [],
+  "qualification": "Headless browser fixture with actual pinned archives and read-only fixture IPC. This does not qualify installed Tauri/Wry, native asset admission, Keychain, or provider accounts.",
+  "source": {
+    "before": "source-before.json",
+    "sha256": "976354cd0db2456f36142852da02c702f75b68309dc43802f34bf4760807f645",
+    "identitySha256": "d9a9925e848222a6b00b0e8669391cc002b1e85727301e51517321b713311c4c",
+    "git": {
+      "commit": "9c6a66d278354f958919fdf5e205391a68dc856a",
+      "branch": "codex/core-beta",
+      "dirty": [
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_evaluation.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_preparation.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_preparation_service_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_preparation_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/lib.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/ConversationContinuation.test.tsx",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/ConversationFailover.test.tsx",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/DirectConversation.test.tsx",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-api.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-owner.test.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-owner.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-preparation-api.test.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-test-fixtures.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-question-test-fixtures.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "crates/providers/src/runner_stream_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        }
+      ]
+    },
+    "unchanged": true,
+    "after": "source-after.json",
+    "afterSha256": "976354cd0db2456f36142852da02c702f75b68309dc43802f34bf4760807f645",
+    "afterIdentitySha256": "d9a9925e848222a6b00b0e8669391cc002b1e85727301e51517321b713311c4c"
+  },
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "fixtures": [
+    {
+      "path": "extension-fixtures/upstream/prettier-vscode-12.4.0.vsix",
+      "bytes": 3643663,
+      "sha256": "fb730ea4306d09cdc0a3aaa9e9baae28058cc97a4fbfce8b056b377a0639a9fe"
+    },
+    {
+      "path": "extension-fixtures/upstream/vscode-yaml-1.24.0-298.vsix",
+      "bytes": 1052814,
+      "sha256": "0668758312a7fa6beda259ca5a6849d90c5d519df6415edbe246c135e06d7168"
+    }
+  ],
+  "harnessError": "Error: listen EPERM: operation not permitted 127.0.0.1\n    at Server.setupListenHandle [as _listen2] (node:net:1918:21)\n    at listenInCluster (node:net:1997:12)\n    at node:net:2206:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)",
+  "finished": "2026-10-07T09:48:52.378Z",
+  "passed": false,
+  "status": "failed",
+  "phaseErrors": []
+}

@@ -1,0 +1,22 @@
+{
+  "name": "direct-chat",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "direct_chat",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T09:05:27.017Z",
+  "finishedAt": "2026-10-07T09:08:05.239Z",
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "715c63fd6461f532ed0732d969fba62af6822c9cda0c5f73fb5f51952aeb0083"
+}

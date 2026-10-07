@@ -1,0 +1,33 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/direct-chat-owner.test.ts",
+    "src/direct-chat-preparation-api.test.ts",
+    "src/DirectConversation.test.tsx",
+    "src/ConversationContinuation.test.tsx",
+    "src/ConversationFailover.test.tsx",
+    "src/AppDirectChat.test.tsx",
+    "src/DirectConversation.questions.test.tsx",
+    "src/DirectAsyncQuestionCard.test.tsx",
+    "src/use-direct-question-history.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  9 passed (9)
+      Tests  223 passed (223)
+   Start at  13:57:26
+   Duration  36.19s (transform 767ms, setup 3.94s, import 5.16s, tests 15.08s, environment 10.87s)
+

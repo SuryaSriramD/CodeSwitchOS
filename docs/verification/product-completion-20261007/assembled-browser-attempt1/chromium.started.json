@@ -1,0 +1,7 @@
+{
+  "command": [
+    "pnpm",
+    "test:editor-browser"
+  ],
+  "startedAt": "2026-10-07T09:48:47.445Z"
+}

@@ -53,6 +53,7 @@ export interface DirectChatTurn {
   error: string | null;
   requests?: DirectRequest[];
   parallelEnabled?: boolean;
+  workingCopyId?: string | null;
   selectedSkill?:SkillVersionRef|null;
   skillDelivery?:{reference:SkillVersionRef;instructionSha256:string;state:string}|null;
   requestedSettings?: ChatExecutionSettings;
@@ -72,6 +73,7 @@ export interface DirectChatConversation extends DirectChatSummary {
   checkpoint?:{sourceConversationId:string;sourceProvider:ChatProvider;targetProvider:ChatProvider;digest:string;omittedTurns:number}|null;
 }
 export interface DirectChatStatus {
+  submissionRefusal?: { projectId: string; commandId: string; intentId: string };
   failoverPolicy?: FailoverPolicy;
   runtimeAvailable: boolean;
   signedIn: boolean;
@@ -83,6 +85,9 @@ export interface DirectChatStatus {
   capabilities?: { fileEditing: boolean; commands: boolean; inlineRequests: boolean; nativeResume: boolean; detail: string | null };
 }
 export interface DirectChatScope { projectId: string; conversationId: string | null; }
+export type DirectChatInput = DirectChatScope & { prompt: string; provider?: ChatProvider; parallelEnabled?: boolean; workingCopyId?: string; selectedSkill?: SkillVersionRef; settings?: ChatExecutionSettings };
+export interface PreparedDirectMessage { intentId: string; input: DirectChatInput & { commandId: string }; }
+export type DirectChatSubmission = DirectChatInput & { commandId: string; intentId: string };
 export interface FailoverPolicy { enabled: boolean; revision: number; maxAutomaticAttempts: 1; unavailableReason?: string | null; }
 export interface ContinuationRequest { projectId: string; conversationId: string; targetProvider: ChatProvider; digest: string; commandId: string; }
 export interface ContinuationPreview {
@@ -99,7 +104,8 @@ export interface DirectChatApi {
   claudeLogin?: ClaudeLoginApi;
   codexLogin?: CodexLoginApi;
   status(request: DirectChatScope & { commandId?: string; provider?: ChatProvider }): Promise<DirectChatStatus>;
-  send(request: DirectChatScope & { commandId: string; prompt: string; provider?: ChatProvider; parallelEnabled?: boolean; workingCopyId?: string; selectedSkill?:SkillVersionRef; settings?: ChatExecutionSettings }): Promise<DirectChatStatus>;
+  prepare(request: DirectChatInput): Promise<PreparedDirectMessage>;
+  send(request: DirectChatSubmission): Promise<DirectChatStatus>;
   models?(request: { provider: ChatProvider; refresh?: boolean }): Promise<ChatModelCatalog>;
   catalogue?(request: { projectIds?: string[]; conversationId?: string; query?: string; cursor?: string; limit?: number }): Promise<ChatCataloguePage>;
   stop(request: { projectId: string; conversationId: string; turnId: string }): Promise<DirectChatStatus>;
@@ -117,7 +123,7 @@ export function createDirectChatApi(native: boolean): DirectChatApi {
   if (!native) {
     const unavailable = async (): Promise<DirectChatStatus> => ({ runtimeAvailable: false, signedIn: false,
       runtimeVersion: null, error: "Open the CodeSwitchOS desktop app to use coding agents.", conversations: [], conversation: null });
-    return { status: unavailable, send: unavailable, stop: unavailable, reply: unavailable };
+    return { status: unavailable, prepare: async () => { throw Error("Open the CodeSwitchOS desktop app to prepare a message."); }, send: unavailable, stop: unavailable, reply: unavailable };
   }
   return {
     asyncQuestionsPage: request => invoke<DirectQuestionPage>("read_direct_chat_async_question_page", { request }),
@@ -138,7 +144,8 @@ export function createDirectChatApi(native: boolean): DirectChatApi {
     status: request => invoke<DirectChatStatus>("get_direct_chat_status", { request }),
     models: request => invoke<ChatModelCatalog>("get_direct_chat_models", { request }),
     catalogue: request => invoke<ChatCataloguePage>("get_direct_chat_catalogue", { request }),
-    send: request => invoke<DirectChatStatus>("send_direct_chat_message", { request }),
+    prepare: request => invoke<PreparedDirectMessage>("prepare_direct_chat_message", { request }),
+    send: ({ intentId, ...input }) => invoke<DirectChatStatus>("send_direct_chat_message", { request: { intentId, input } }),
     stop: request => invoke<DirectChatStatus>("stop_direct_chat_turn", { request }),
     skills:request=>invoke("get_direct_chat_skills",{request}),
     previewContinuation:request=>invoke<ContinuationPreview>("preview_direct_chat_continuation",{request}),

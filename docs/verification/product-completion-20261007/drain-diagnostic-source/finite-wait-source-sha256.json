@@ -1,0 +1,5 @@
+{
+  "apps/desktop/src-tauri/src/direct_chat_tests.rs": "cee47aac4b93fa1fd23678bcc3aa5c55d2a11df081195a445752dfff6abe578e",
+  "apps/desktop/src-tauri/src/direct_chat_provider.rs": "37ea06bc52db7bc9f52cb9273427f725bcef68a44f537795bb356c2f259b5e92",
+  "crates/providers/src/runner_stream_tests.rs": "d9c58fe193b5b4ecea59aee63d24f3141272a7bb4a61492439bb1b5cad0b61d0"
+}

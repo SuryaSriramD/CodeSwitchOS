@@ -1,0 +1,21 @@
+{
+  "name": "providers",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T09:26:57.933Z",
+  "finishedAt": "2026-10-07T09:27:21.438Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "f57e7d12a362e29fd39a73e99dcc96f9f9fbc82e7727be778e72218dad08b055"
+}

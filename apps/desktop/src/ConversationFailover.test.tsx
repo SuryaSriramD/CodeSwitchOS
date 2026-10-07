@@ -5,7 +5,7 @@ import { ConversationFailover } from "./ConversationFailover";
 import type { FailoverPolicy } from "./direct-chat-api";
 
 const policy: FailoverPolicy = { enabled: false, revision: 0, maxAutomaticAttempts: 1 };
-const apiFor = () => ({ status: vi.fn(), send: vi.fn(), stop: vi.fn(), setFailoverPolicy: vi.fn().mockResolvedValue({ ...policy, enabled: true, revision: 1 }) });
+const apiFor = () => ({ status: vi.fn(), prepare: vi.fn(), send: vi.fn(), stop: vi.fn(), setFailoverPolicy: vi.fn().mockResolvedValue({ ...policy, enabled: true, revision: 1 }) });
 
 it("saves an explicit project policy with a revision and never enables it optimistically", async () => {
   const api = apiFor(), onChanged = vi.fn(); let resolve!: (value: FailoverPolicy) => void;

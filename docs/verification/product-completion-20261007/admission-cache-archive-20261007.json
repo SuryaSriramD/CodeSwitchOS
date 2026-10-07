@@ -1,0 +1,10 @@
+{
+  "source": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/66799cf9f6626624cee45494",
+  "archive": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/cache-archives/admission-66799cf9f6626624cee45494-20261007.tar.gz",
+  "archiveSha256": "00faa2f0723f37d9c37ffe1f5607429503953113a84232599c1f7c945db74564",
+  "verifiedFiles": 14075,
+  "verifiedLogicalBytes": 9281024406,
+  "verifiedAtUnix": 1791363610.198121,
+  "sourceRemoval": "complete",
+  "scope": "Inactive generated admission build cache only. No source, app bundle, user data or test evidence removed."
+}

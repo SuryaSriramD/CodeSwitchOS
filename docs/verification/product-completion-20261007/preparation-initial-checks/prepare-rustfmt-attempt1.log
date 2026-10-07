@@ -1,0 +1,378 @@
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat.rs:42:
+ mod migration;
+ #[path = "direct_chat_models.rs"]
+ mod models;
+-#[path = "direct_chat_provider.rs"]
+-mod provider;
+ #[path = "direct_chat_preparation.rs"]
+ mod preparation;
++#[path = "direct_chat_provider.rs"]
++mod provider;
+ #[path = "direct_chat_async_question_parse.rs"]
+ mod question_parse;
+ pub use auth::ClaudeLoginBroker;
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat.rs:2242:
+         service.submit_prepared_message(&broker.prepared, request)
+     })
+     .await
+-    .map_err(|_| "The send reply was interrupted. Refresh the original message instead of sending it again.")?
++    .map_err(|_| {
++        "The send reply was interrupted. Refresh the original message instead of sending it again."
++    })?
+ }
+ #[tauri::command]
+ pub async fn stop_direct_chat_turn(
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_preparation.rs:43:
+             selected_skill: self.selected_skill,
+             settings: self.settings,
+         };
+-        if serde_json::to_vec(&input).map_err(|_| "Message could not be prepared")?.len() > MAX_PROMPT + 8192 {
++        if serde_json::to_vec(&input)
++            .map_err(|_| "Message could not be prepared")?
++            .len()
++            > MAX_PROMPT + 8192
++        {
+             return Err("Message settings exceed the preparation limit.".into());
+         }
+         Ok(input)
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_preparation.rs:85:
+ }
+ impl PreparedIntents {
+     fn prepare(&mut self, input: SendRequest, at: Instant) -> Result<PreparedMessage> {
+-        self.entries.retain(|_, entry| at.saturating_duration_since(entry.created) < PREPARED_TTL);
++        self.entries
++            .retain(|_, entry| at.saturating_duration_since(entry.created) < PREPARED_TTL);
+         if self.entries.len() >= MAX_PREPARED {
+-            return Err("Too many unsubmitted messages are prepared. Wait before preparing another.".into());
++            return Err(
++                "Too many unsubmitted messages are prepared. Wait before preparing another.".into(),
++            );
+         }
+         let intent_id = Uuid::new_v4().to_string();
+-        self.entries.insert(intent_id.clone(), PreparedIntent { input: input.clone(), created: at });
++        self.entries.insert(
++            intent_id.clone(),
++            PreparedIntent {
++                input: input.clone(),
++                created: at,
++            },
++        );
+         Ok(PreparedMessage { intent_id, input })
+     }
+ 
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_preparation.rs:97:
+     fn consume(&mut self, request: &SubmitRequest, at: Instant) -> Result<Option<SendRequest>> {
+         uuid(&request.intent_id)?;
+         uuid(&request.input.command_id)?;
+-        let Some(entry) = self.entries.get(&request.intent_id) else { return Ok(None) };
++        let Some(entry) = self.entries.get(&request.intent_id) else {
++            return Ok(None);
++        };
+         if serde_json::to_value(&entry.input).map_err(|_| "Prepared message is unavailable")?
+-            != serde_json::to_value(&request.input).map_err(|_| "Prepared message is unavailable")? {
++            != serde_json::to_value(&request.input)
++                .map_err(|_| "Prepared message is unavailable")?
++        {
+             return Err("The submitted message differs from its native preparation.".into());
+         }
+         let expired = at.saturating_duration_since(entry.created) >= PREPARED_TTL;
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_preparation.rs:106:
+-        let entry = self.entries.remove(&request.intent_id).ok_or("Prepared message is unavailable")?;
++        let entry = self
++            .entries
++            .remove(&request.intent_id)
++            .ok_or("Prepared message is unavailable")?;
+         Ok((!expired).then_some(entry.input))
+     }
+ }
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_preparation.rs:110:
+ 
+ impl ChatService {
+-    pub(super) fn prepare_message(&self, intents: &Mutex<PreparedIntents>, request: PrepareRequest) -> Result<PreparedMessage> {
++    pub(super) fn prepare_message(
++        &self,
++        intents: &Mutex<PreparedIntents>,
++        request: PrepareRequest,
++    ) -> Result<PreparedMessage> {
+         if self.lifecycle.closing.load(Ordering::SeqCst) {
+             return Err("CodeSwitchOS is closing. Reopen it before preparing a message.".into());
+         }
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_preparation.rs:116:
+         let input = request.freeze()?;
+         self.project(&input.project_id, true)?;
+         {
+-            let inner = self.inner.lock().map_err(|_| "Conversation history is unavailable")?;
+-            if inner.storage_failed { return Err("Conversation history could not be saved. Reopen the app before sending.".into()) }
++            let inner = self
++                .inner
++                .lock()
++                .map_err(|_| "Conversation history is unavailable")?;
++            if inner.storage_failed {
++                return Err(
++                    "Conversation history could not be saved. Reopen the app before sending."
++                        .into(),
++                );
++            }
+             if let Some(id) = &input.conversation_id {
+-                let conversation = inner.journal.conversations.iter().find(|c| c.id == *id && c.project_id == input.project_id)
++                let conversation = inner
++                    .journal
++                    .conversations
++                    .iter()
++                    .find(|c| c.id == *id && c.project_id == input.project_id)
+                     .ok_or("This conversation is not in the selected project")?;
+-                if conversation.provider != input.provider { return Err("Continue this conversation with its original provider.".into()) }
++                if conversation.provider != input.provider {
++                    return Err("Continue this conversation with its original provider.".into());
++                }
+             }
+         }
+-        intents.lock().map_err(|_| "Message preparation is unavailable")?.prepare(input, Instant::now())
++        intents
++            .lock()
++            .map_err(|_| "Message preparation is unavailable")?
++            .prepare(input, Instant::now())
+     }
+ 
+-    pub(super) fn submit_prepared_message(self: &Arc<Self>, intents: &Mutex<PreparedIntents>, request: SubmitRequest) -> Result<Status> {
++    pub(super) fn submit_prepared_message(
++        self: &Arc<Self>,
++        intents: &Mutex<PreparedIntents>,
++        request: SubmitRequest,
++    ) -> Result<Status> {
+         // Remove authority before opening any provider or creating any copy. No
+         // panic, lost IPC reply, expiry or process restart can recreate it.
+-        let fresh = intents.lock().map_err(|_| "Message preparation is unavailable")?.consume(&request, Instant::now())?;
++        let fresh = intents
++            .lock()
++            .map_err(|_| "Message preparation is unavailable")?
++            .consume(&request, Instant::now())?;
+         let Some(input) = fresh else {
+             self.project(&request.input.project_id, false)?;
+-            let inner = self.inner.lock().map_err(|_| "Conversation history is unavailable")?;
++            let inner = self
++                .inner
++                .lock()
++                .map_err(|_| "Conversation history is unavailable")?;
+             let conversation = prior(&inner.journal, &request.input)?
+                 .ok_or("This message has no fresh native preparation. Inspect its original status; it cannot be submitted again.")?;
+-            return snapshot(&inner, &StatusRequest { project_id: request.input.project_id, conversation_id: Some(conversation.id.clone()), command_id: Some(request.input.command_id), provider: request.input.provider });
++            return snapshot(
++                &inner,
++                &StatusRequest {
++                    project_id: request.input.project_id,
++                    conversation_id: Some(conversation.id.clone()),
++                    command_id: Some(request.input.command_id),
++                    provider: request.input.provider,
++                },
++            );
+         };
+-        let refusal = SubmissionRefusal { project_id: input.project_id.clone(), command_id: input.command_id.clone(), intent_id: request.intent_id };
+-        let lookup = StatusRequest { project_id: input.project_id.clone(), conversation_id: input.conversation_id.clone(), command_id: None, provider: input.provider };
++        let refusal = SubmissionRefusal {
++            project_id: input.project_id.clone(),
++            command_id: input.command_id.clone(),
++            intent_id: request.intent_id,
++        };
++        let lookup = StatusRequest {
++            project_id: input.project_id.clone(),
++            conversation_id: input.conversation_id.clone(),
++            command_id: None,
++            provider: input.provider,
++        };
+         let mut effects_possible = false;
+         match self.send_inner(input, &mut effects_possible) {
+             Err(error) if !effects_possible => {
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_preparation.rs:146:
+-                let inner = self.inner.lock().map_err(|_| "Conversation history is unavailable")?;
++                let inner = self
++                    .inner
++                    .lock()
++                    .map_err(|_| "Conversation history is unavailable")?;
+                 let mut status = snapshot(&inner, &lookup)?;
+                 status.error = Some(safe(error.as_bytes(), 4096));
+                 status.submission_refusal = Some(refusal);
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_preparation.rs:150:
+                 Ok(status)
+             }
+-            Ok(mut status) if !effects_possible && !status.conversation.as_ref().is_some_and(|c| c.turns.iter().any(|t| t.command_id == refusal.command_id)) => {
+-                status.error.get_or_insert_with(|| "The provider is not ready. Reconnect before sending.".into());
++            Ok(mut status)
++                if !effects_possible
++                    && !status.conversation.as_ref().is_some_and(|c| {
++                        c.turns.iter().any(|t| t.command_id == refusal.command_id)
++                    }) =>
++            {
++                status.error.get_or_insert_with(|| {
++                    "The provider is not ready. Reconnect before sending.".into()
++                });
+                 status.submission_refusal = Some(refusal);
+                 Ok(status)
+             }
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_preparation_tests.rs:1:
+ use super::*;
+ 
+ fn request() -> PrepareRequest {
+-    PrepareRequest { project_id: Uuid::new_v4().to_string(), conversation_id: None, prompt: "Implement the selected change".into(), provider: ChatProvider::Codex, parallel_enabled: false, working_copy_id: Some("original".into()), selected_skill: None, settings: None }
++    PrepareRequest {
++        project_id: Uuid::new_v4().to_string(),
++        conversation_id: None,
++        prompt: "Implement the selected change".into(),
++        provider: ChatProvider::Codex,
++        parallel_enabled: false,
++        working_copy_id: Some("original".into()),
++        selected_skill: None,
++        settings: None,
++    }
+ }
+ fn submit(message: &PreparedMessage) -> SubmitRequest {
+-    SubmitRequest { intent_id: message.intent_id.clone(), input: message.input.clone() }
++    SubmitRequest {
++        intent_id: message.intent_id.clone(),
++        input: message.input.clone(),
++    }
+ }
+ 
+ #[test]
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_preparation_tests.rs:15:
+     assert_ne!(first.command_id, second.command_id);
+     let mut registry = PreparedIntents::default();
+     let prepared = registry.prepare(first, Instant::now()).unwrap();
+-    assert!(registry.consume(&submit(&prepared), Instant::now()).unwrap().is_some());
+-    assert!(registry.consume(&submit(&prepared), Instant::now()).unwrap().is_none());
++    assert!(registry
++        .consume(&submit(&prepared), Instant::now())
++        .unwrap()
++        .is_some());
++    assert!(registry
++        .consume(&submit(&prepared), Instant::now())
++        .unwrap()
++        .is_none());
+ }
+ 
+ #[test]
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_preparation_tests.rs:31:
+ fn every_frozen_input_change_refuses_before_consuming_original() {
+     for field in 0..8 {
+         let mut registry = PreparedIntents::default();
+-        let prepared = registry.prepare(request().freeze().unwrap(), Instant::now()).unwrap();
++        let prepared = registry
++            .prepare(request().freeze().unwrap(), Instant::now())
++            .unwrap();
+         let mut changed = submit(&prepared);
+         match field {
+             0 => changed.input.project_id = Uuid::new_v4().to_string(),
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_preparation_tests.rs:44:
+             _ => changed.input.settings = Some(ModelSettings::default()),
+         }
+         assert!(registry.consume(&changed, Instant::now()).is_err());
+-        assert!(registry.consume(&submit(&prepared), Instant::now()).unwrap().is_some());
++        assert!(registry
++            .consume(&submit(&prepared), Instant::now())
++            .unwrap()
++            .is_some());
+     }
+ }
+ 
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_preparation_tests.rs:52:
+ fn restart_unknown_or_expired_handles_never_produce_fresh_input() {
+     let start = Instant::now();
+     let mut registry = PreparedIntents::default();
+-    let prepared = registry.prepare(request().freeze().unwrap(), start).unwrap();
++    let prepared = registry
++        .prepare(request().freeze().unwrap(), start)
++        .unwrap();
+     let mut restarted = PreparedIntents::default();
+-    assert!(restarted.consume(&submit(&prepared), start).unwrap().is_none());
+-    assert!(registry.consume(&submit(&prepared), start + PREPARED_TTL).unwrap().is_none());
+-    assert!(registry.consume(&submit(&prepared), start).unwrap().is_none());
++    assert!(restarted
++        .consume(&submit(&prepared), start)
++        .unwrap()
++        .is_none());
++    assert!(registry
++        .consume(&submit(&prepared), start + PREPARED_TTL)
++        .unwrap()
++        .is_none());
++    assert!(registry
++        .consume(&submit(&prepared), start)
++        .unwrap()
++        .is_none());
+ }
+ 
+ #[test]
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_preparation_tests.rs:63:
+ fn capacity_and_expiry_only_discard_unsubmitted_authority() {
+     let start = Instant::now();
+     let mut registry = PreparedIntents::default();
+-    let first = registry.prepare(request().freeze().unwrap(), start).unwrap();
+-    for _ in 1..MAX_PREPARED { registry.prepare(request().freeze().unwrap(), start).unwrap(); }
+-    assert!(registry.prepare(request().freeze().unwrap(), start).is_err());
++    let first = registry
++        .prepare(request().freeze().unwrap(), start)
++        .unwrap();
++    for _ in 1..MAX_PREPARED {
++        registry
++            .prepare(request().freeze().unwrap(), start)
++            .unwrap();
++    }
++    assert!(registry
++        .prepare(request().freeze().unwrap(), start)
++        .is_err());
+     assert!(registry.consume(&submit(&first), start).unwrap().is_some());
+-    registry.prepare(request().freeze().unwrap(), start).unwrap();
+-    registry.prepare(request().freeze().unwrap(), start + PREPARED_TTL).unwrap();
++    registry
++        .prepare(request().freeze().unwrap(), start)
++        .unwrap();
++    registry
++        .prepare(request().freeze().unwrap(), start + PREPARED_TTL)
++        .unwrap();
+     assert_eq!(registry.entries.len(), 1);
+-    assert!(registry.consume(&submit(&first), start + PREPARED_TTL).unwrap().is_none());
++    assert!(registry
++        .consume(&submit(&first), start + PREPARED_TTL)
++        .unwrap()
++        .is_none());
+ }
+ 
+ #[test]
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_preparation_tests.rs:77:
+ fn concurrent_submissions_have_one_native_winner() {
+     let mut registry = PreparedIntents::default();
+-    let prepared = registry.prepare(request().freeze().unwrap(), Instant::now()).unwrap();
++    let prepared = registry
++        .prepare(request().freeze().unwrap(), Instant::now())
++        .unwrap();
+     let registry = Arc::new(Mutex::new(registry));
+-    let threads: Vec<_> = (0..16).map(|_| {
+-        let registry = Arc::clone(&registry);
+-        let request = submit(&prepared);
+-        std::thread::spawn(move || usize::from(registry.lock().unwrap().consume(&request, Instant::now()).unwrap().is_some()))
+-    }).collect();
+-    assert_eq!(threads.into_iter().map(|t| t.join().unwrap()).sum::<usize>(), 1);
++    let threads: Vec<_> = (0..16)
++        .map(|_| {
++            let registry = Arc::clone(&registry);
++            let request = submit(&prepared);
++            std::thread::spawn(move || {
++                usize::from(
++                    registry
++                        .lock()
++                        .unwrap()
++                        .consume(&request, Instant::now())
++                        .unwrap()
++                        .is_some(),
++                )
++            })
++        })
++        .collect();
++    assert_eq!(
++        threads
++            .into_iter()
++            .map(|t| t.join().unwrap())
++            .sum::<usize>(),
++        1
++    );
+ }
+ 

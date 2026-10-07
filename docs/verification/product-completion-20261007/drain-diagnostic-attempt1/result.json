@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "outcomes": [
+    {
+      "name": "split-frame",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "direct_chat::tests::codex_drain_tests::codex_final_drain_completes_a_frame_split_across_transport_close",
+        "--",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T09:12:36.036Z",
+      "finishedAt": "2026-10-07T09:12:52.707Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "35090fe9a002bd5f004e4dc72197de01561c14cfbbb13aa46a4d9f06bdb91ff9"
+    }
+  ],
+  "notRun": []
+}

@@ -1,0 +1,20 @@
+{
+  "attempts": [
+    {
+      "log": "prepare-typecheck-attempt1.log",
+      "status": "interrupted",
+      "reason": "Explicit SIGTERM after slow cache-copy I/O and intervening source edits; no pass claimed."
+    },
+    {
+      "log": "prepare-typecheck-attempt2.log",
+      "status": "failed",
+      "reason": "Missing prepare method in continuation/failover test fixtures and over-narrow UUID fixture return type."
+    },
+    {
+      "log": "prepare-rustfmt-attempt1.log",
+      "status": "failed",
+      "reason": "New Rust source required formatting; fixed by rustfmt."
+    }
+  ],
+  "qualification": "Exploratory diagnostics, no source-before snapshot. Source-bound later attempts are recorded separately."
+}

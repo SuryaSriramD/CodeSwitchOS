@@ -1,0 +1,59 @@
+--- a/apps/desktop/src-tauri/src/direct_chat_tests.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_tests.rs
+@@ -323,9 +323,12 @@
+  elif mid=='decision-1':
+   pathlib.Path('answer.json').write_text(json.dumps(v));send({'method':'serverRequest/resolved','params':{'threadId':'fixture-session','requestId':'decision-1'}});success()
+ if MODE.startswith('tail-') or MODE in ('forced-after-completion','nonzero-after-completion','term-after-completion'):
++ # A signal can become pending just before CPython enters pause(), leaving its
++ # Python handler asleep until a second signal. Keep interpreter checks finite;
++ # the runner's original shutdown deadlines and tail write order are unchanged.
+  while True:
+-  if MODE=='tail-split':os.write(2,b'CS_DRAIN_FIXTURE_PAUSE_ENTER\n')
+-  signal.pause()
++  if MODE=='tail-split':os.write(2,b'CS_DRAIN_FIXTURE_WAIT_ENTER\n')
++  time.sleep(.001)
+ "#;
+ 
+ #[test]
+--- a/apps/desktop/src-tauri/src/direct_chat_provider.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_provider.rs
+@@ -656,7 +656,7 @@
+                 "CS_DRAIN_FIXTURE_AFTER_MARKER",
+                 "CS_DRAIN_FIXTURE_TERM_BLOCKED",
+                 "CS_DRAIN_FIXTURE_TERM_UNBLOCKED",
+-                "CS_DRAIN_FIXTURE_PAUSE_ENTER",
++                "CS_DRAIN_FIXTURE_WAIT_ENTER",
+             ]
+             .map(|marker| {
+                 observed
+@@ -666,7 +666,7 @@
+                     .filter(|window| *window == marker.as_bytes())
+                     .count()
+             });
+-            eprintln!("Fixed final-drain trace: status={} markers[ready,prefix,entry,beforeWrite,afterWrite,afterMarker,termBlocked,termUnblocked,pauseEnter]={markers:?} stream={:?} captureComplete={} discarded={}",
++            eprintln!("Fixed final-drain trace: status={} markers[ready,prefix,entry,beforeWrite,afterWrite,afterMarker,termBlocked,termUnblocked,waitEnter]={markers:?} stream={:?} captureComplete={} discarded={}",
+                 observed.status, observed.stream, observed.output.capture_complete,
+                 observed.output.discarded_bytes);
+         }
+--- a/crates/providers/src/runner_stream_tests.rs
++++ b/crates/providers/src/runner_stream_tests.rs
+@@ -5,7 +5,7 @@
+ fn closing_writer(root: &std::path::Path) -> NativeRunner {
+     let script = format!(
+         r#"
+-import os,pathlib,signal
++import os,pathlib,signal,time
+ payload=b'x'*{TAIL_BYTES}
+ def finish(signum,frame):
+  signal.signal(signal.SIGTERM,signal.SIG_IGN)
+@@ -16,7 +16,9 @@
+ signal.signal(signal.SIGTERM,finish)
+ signal.alarm(5)
+ pathlib.Path('ready').write_text('handler and payload ready')
+-while True:signal.pause()
++# Avoid entering an unbounded pause after the C-level handler queued a signal.
++# The Python handler still emits the tail only in response to actual SIGTERM.
++while True:time.sleep(.001)
+ "#
+     );
+     let spec = CommandSpec {

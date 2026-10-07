@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "finishedAt": "2026-10-07T09:11:20.066Z",
+  "status": "passed",
+  "sourceStable": true,
+  "interrupted": false,
+  "checksPath": "docs/verification/product-completion-20261007/assembled-native-lint-attempt1/checks.json"
+}

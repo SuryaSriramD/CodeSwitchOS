@@ -1,0 +1,26 @@
+[
+  {
+    "file": "finite-wait-source-sha256.json",
+    "sha256": "7253b618e45f673d4ec4ec1af090be8deaf7c8a2c2582291aa4648d45ae9a675"
+  },
+  {
+    "file": "fixture-diagnostic.patch",
+    "sha256": "3b9b4086bcd51d67cb393e74de694e4ae89ba84fb336f659e3845740e1afa2d8"
+  },
+  {
+    "file": "fixture-finite-wait-with-diagnostic.patch",
+    "sha256": "d9158290b7602ec9f36e7787876df1bc27fa74749df8d4a3ed427613f2282938"
+  },
+  {
+    "file": "fixture-mask-pause-diagnostic.patch",
+    "sha256": "bf1020021ffcab5d98582590ff0e51b06bfd1c9a1536b6a0cb61a1e60272db23"
+  },
+  {
+    "file": "mask-pause-source-sha256.json",
+    "sha256": "0dc55af16ea602953ee25449221164f8327bdce2a3a931d3ddfc0857f8564fa7"
+  },
+  {
+    "file": "source-sha256.json",
+    "sha256": "2f0aceb54651c2a83b937af835639d60d418a2c870c3a2809e1d4abacd049c86"
+  }
+]

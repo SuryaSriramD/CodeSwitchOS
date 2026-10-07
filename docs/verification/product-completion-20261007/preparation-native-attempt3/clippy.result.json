@@ -1,0 +1,24 @@
+{
+  "name": "clippy",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--tests",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "startedAt": "2026-10-07T09:42:40.738Z",
+  "finishedAt": "2026-10-07T09:43:21.121Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "85c6d1f80a4e077a0d49f5b780cc71d7eadc62fd7213bc5e0123a6400b51ffc2"
+}

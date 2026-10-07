@@ -1,0 +1,122 @@
+{
+  "schema": 2,
+  "started": "2026-10-07T09:20:08.354Z",
+  "engine": "chromium",
+  "runtime": {
+    "node": "v25.5.0",
+    "platform": "darwin",
+    "architecture": "arm64"
+  },
+  "console": [],
+  "pageErrors": [],
+  "requests": [],
+  "cancelledWorkerRequests": [],
+  "workers": [],
+  "phases": [],
+  "qualification": "Headless browser fixture with actual pinned archives and read-only fixture IPC. This does not qualify installed Tauri/Wry, native asset admission, Keychain, or provider accounts.",
+  "source": {
+    "before": "source-before.json",
+    "sha256": "8510383be23cad6a9e0e7f58431a85b0fc1596dabf639b26820c160602c20fe7",
+    "identitySha256": "48e64c22a4bbbc9cdde6d14d345262c436108838f1b04a636b4fcbf74119bd5c",
+    "git": {
+      "commit": "9c6a66d278354f958919fdf5e205391a68dc856a",
+      "branch": "codex/core-beta",
+      "dirty": [
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_evaluation.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_preparation.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_preparation_service_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_preparation_tests.rs",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_provider.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_tests.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/lib.rs",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/ConversationContinuation.test.tsx",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/ConversationFailover.test.tsx",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/DirectConversation.test.tsx",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-api.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-owner.test.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-owner.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-preparation-api.test.ts",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src/direct-chat-test-fixtures.ts",
+          "index": " ",
+          "worktree": "M"
+        },
+        {
+          "path": "apps/desktop/src/direct-question-test-fixtures.ts",
+          "index": " ",
+          "worktree": "M"
+        }
+      ]
+    },
+    "unchanged": true,
+    "after": "source-after.json",
+    "afterSha256": "8510383be23cad6a9e0e7f58431a85b0fc1596dabf639b26820c160602c20fe7",
+    "afterIdentitySha256": "48e64c22a4bbbc9cdde6d14d345262c436108838f1b04a636b4fcbf74119bd5c"
+  },
+  "harnessError": "Error: Cannot find module 'playwright'\nRequire stack:\n- /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1447:15)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1058:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1063:22)\n    at Module._load (node:internal/modules/cjs/loader:1233:25)\n    at TracingChannel.traceSync (node:diagnostics_channel:328:14)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)\n    at Module.require (node:internal/modules/cjs/loader:1547:12)\n    at require (node:internal/modules/helpers:152:16)\n    at /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs:57:19",
+  "finished": "2026-10-07T09:20:09.473Z",
+  "passed": false,
+  "status": "failed",
+  "phaseErrors": []
+}

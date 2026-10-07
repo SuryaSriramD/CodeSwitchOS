@@ -1,0 +1,52 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-07T09:02:46.271Z",
+      "finishedAt": "2026-10-07T09:02:48.947Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662"
+    },
+    {
+      "name": "preparation-registry",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "direct_chat::preparation::tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T09:02:48.950Z",
+      "finishedAt": "2026-10-07T09:04:14.942Z",
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "57abaa90ada1b51830c839d5920ca3f35cc80c58c6f1cee56b88c4bd28ba1449"
+    }
+  ],
+  "notRun": [
+    "preparation-service",
+    "direct-chat",
+    "clippy"
+  ]
+}

@@ -315,7 +315,11 @@ for line in sys.stdin:
  elif mid=='decision-1':
   pathlib.Path('answer.json').write_text(json.dumps(v));send({'method':'serverRequest/resolved','params':{'threadId':'fixture-session','requestId':'decision-1'}});success()
 if MODE.startswith('tail-') or MODE in ('forced-after-completion','nonzero-after-completion','term-after-completion'):
- while True:signal.pause()
+ # A signal can become pending just before CPython enters pause(), leaving its
+ # Python handler asleep until a second signal. Keep interpreter checks finite;
+ # the runner's original shutdown deadlines and tail write order are unchanged.
+ while True:
+  time.sleep(.001)
 "#;
 
 #[test]
@@ -661,6 +665,7 @@ sys.exit(0 if signed_in else 1)
     let broker = DirectChatBroker {
         service: Mutex::new(Some(Arc::clone(&f.service))),
         lifecycle: Arc::clone(&f.service.lifecycle),
+        prepared: Mutex::default(),
     };
     broker.invalidate_provider(ChatProvider::Claude).unwrap();
     assert!(
@@ -706,6 +711,7 @@ fn login_invalidation_serializes_model_discovery_without_reversing_inspection_lo
     let broker = Arc::new(DirectChatBroker {
         service: Mutex::new(Some(Arc::clone(&f.service))),
         lifecycle: Arc::clone(&f.service.lifecycle),
+        prepared: Mutex::default(),
     });
     // Hold inspection, which follows model-cache in the lock hierarchy.
     // Invalidation must acquire the outer cache lock before it waits here. The observation hook is
@@ -2362,3 +2368,6 @@ fn exact_catalogue_lookup_finds_old_titles_without_providers_or_other_project_le
     assert!(!f.root.join("calls").exists());
     assert!(f.service.inner.lock().unwrap().runtime.is_empty());
 }
+
+#[path = "direct_chat_preparation_service_tests.rs"]
+mod preparation_service_tests;
