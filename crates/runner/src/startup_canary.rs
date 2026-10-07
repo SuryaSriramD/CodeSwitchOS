@@ -94,7 +94,7 @@ pub struct StartupCanaryReply {
     pub loopback: StartupOperationObservation,
 }
 
-fn error_observation(error: io::Error) -> StartupOperationObservation {
+pub(crate) fn error_observation(error: io::Error) -> StartupOperationObservation {
     match error.raw_os_error() {
         Some(libc::EACCES) => StartupOperationObservation::Denied {
             reason: CanaryDenial::Eacces,
@@ -105,7 +105,7 @@ fn error_observation(error: io::Error) -> StartupOperationObservation {
         _ => StartupOperationObservation::Failed,
     }
 }
-fn observe_fork() -> StartupOperationObservation {
+pub(crate) fn observe_fork() -> StartupOperationObservation {
     // This fixed CLI branch starts no background threads. After fork, the child
     // calls only _exit: no allocation, IO, command or user-selected work.
     let pid = unsafe { libc::fork() };
@@ -182,7 +182,7 @@ fn finish_with_foreign_exec(request: &StartupCanaryRequest) -> u8 {
         3
     }
 }
-fn observe_loopback(request: &StartupCanaryRequest) -> StartupOperationObservation {
+pub(crate) fn observe_loopback(request: &StartupCanaryRequest) -> StartupOperationObservation {
     let address = SocketAddr::V4(SocketAddrV4::new(
         Ipv4Addr::LOCALHOST,
         request.loopback_port,

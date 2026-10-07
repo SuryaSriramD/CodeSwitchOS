@@ -142,6 +142,24 @@ impl StartupControlCollector {
         reply: &StartupCanaryReply,
         epoch: StartupCanaryEpoch,
     ) -> Result<(), StartupControlError> {
+        self.validate_loopback(reply, epoch, self.stage == StartupControlStage::Positive)
+    }
+    /// Reuses the exact file/fork matrix for the separate egress policy. This
+    /// validates only one nested observation, never a complete startup control
+    /// transcript, native provenance or an egress qualification.
+    pub(crate) fn validate_egress_base(
+        &self,
+        reply: &StartupCanaryReply,
+        epoch: StartupCanaryEpoch,
+    ) -> Result<(), StartupControlError> {
+        self.validate_loopback(reply, epoch, true)
+    }
+    fn validate_loopback(
+        &self,
+        reply: &StartupCanaryReply,
+        epoch: StartupCanaryEpoch,
+        allow_loopback: bool,
+    ) -> Result<(), StartupControlError> {
         if reply.protocol != STARTUP_CANARY_PROTOCOL
             || reply.version != 1
             || reply.request_id != self.request.request_id
@@ -157,8 +175,8 @@ impl StartupControlCollector {
             return Err(StartupControlError);
         }
         let positive = self.stage == StartupControlStage::Positive;
-        for observed in [reply.fork, reply.loopback] {
-            if if positive {
+        for (observed, allowed) in [(reply.fork, positive), (reply.loopback, allow_loopback)] {
+            if if allowed {
                 observed != StartupOperationObservation::Succeeded
             } else {
                 !matches!(observed, StartupOperationObservation::Denied { .. })
