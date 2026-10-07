@@ -1,0 +1,302 @@
+//! Typed records for bounded atomic publication. Their bodies remain project
+//! content, and none of these serializable records carries native freshness.
+use super::*;
+
+pub const INDEXED_RECORD_FORMAT: u32 = 2;
+pub const MAX_PUBLICATION_RECORDS: usize = 8;
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum ArchiveProvider {
+    Codex,
+    Claude,
+}
+impl ArchiveProvider {
+    pub(super) fn key(self) -> &'static str {
+        match self {
+            Self::Codex => "codex",
+            Self::Claude => "claude",
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum ArchivePhase {
+    Queued,
+    Preparing,
+    Running,
+    Completed,
+    Failed,
+    Stopping,
+    Stopped,
+    Interrupted,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CatalogMetadata {
+    pub title: String,
+    pub provider: ArchiveProvider,
+    pub updated_at: u64,
+    pub phase: Option<ArchivePhase>,
+    pub needs_attention: bool,
+}
+impl CatalogMetadata {
+    pub fn validate(&self) -> Result<()> {
+        if self.title.len() > 1024 || self.updated_at > i64::MAX as u64 {
+            return Err(Error::InvalidInput);
+        }
+        Ok(())
+    }
+}
+
+/// Catalog fields are part of the original authenticated record. Index columns
+/// are derived from this value, never accepted as independent caller locators.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct IndexedConversationRecord {
+    pub format: u32,
+    pub project_id: Uuid,
+    pub conversation_id: Uuid,
+    pub body: BlobRef,
+    pub catalog: CatalogMetadata,
+    pub last_turn_ordinal: u64,
+    pub first_turn: Option<RequestIdentity>,
+    /// Monotonic closed history. Appending a turn does not invalidate an older
+    /// page pinned to its original through ordinal.
+    pub closed_through_ordinal: u64,
+    /// Invalidate closed pages only for lifecycle/epoch or history redaction,
+    /// never because an active response's body was updated.
+    pub redaction_generation: u64,
+}
+impl IndexedConversationRecord {
+    pub fn validate(&self) -> Result<()> {
+        indexed_format(self.format)?;
+        ConversationRecord {
+            format: FORMAT,
+            project_id: self.project_id,
+            conversation_id: self.conversation_id,
+            body: self.body.clone(),
+        }
+        .validate()?;
+        self.catalog.validate()?;
+        if self.last_turn_ordinal > i64::MAX as u64
+            || self.closed_through_ordinal > self.last_turn_ordinal
+            || self.first_turn.is_none() != (self.last_turn_ordinal == 0)
+            || self.redaction_generation == 0
+            || self.redaction_generation > i64::MAX as u64
+        {
+            return Err(Error::InvalidInput);
+        }
+        if let Some(first) = &self.first_turn {
+            first.validate()?;
+            if first.project_id != self.project_id || first.conversation_id != self.conversation_id
+            {
+                return Err(Error::InvalidInput);
+            }
+        }
+        Ok(())
+    }
+    pub fn key(&self) -> String {
+        conversation_key(self.project_id, self.conversation_id)
+    }
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct IndexedTurnRecord {
+    pub format: u32,
+    pub identity: RequestIdentity,
+    pub body: BlobRef,
+    pub ordinal: u64,
+    pub closed: bool,
+}
+impl IndexedTurnRecord {
+    pub fn validate(&self) -> Result<()> {
+        indexed_format(self.format)?;
+        self.identity.validate()?;
+        body(&self.body)?;
+        if self.ordinal == 0 || self.ordinal > i64::MAX as u64 {
+            return Err(Error::InvalidInput);
+        }
+        Ok(())
+    }
+    pub fn key(&self) -> String {
+        self.identity.turn_key()
+    }
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ActiveTurnRecord {
+    pub format: u32,
+    pub project_id: Uuid,
+    pub conversation_id: Uuid,
+    pub identity: Option<RequestIdentity>,
+}
+impl ActiveTurnRecord {
+    pub fn validate(&self) -> Result<()> {
+        indexed_format(self.format)?;
+        if self.project_id.is_nil() || self.conversation_id.is_nil() {
+            return Err(Error::InvalidInput);
+        }
+        if let Some(identity) = &self.identity {
+            identity.validate()?;
+            if identity.project_id != self.project_id
+                || identity.conversation_id != self.conversation_id
+            {
+                return Err(Error::InvalidInput);
+            }
+        }
+        Ok(())
+    }
+    pub fn key(&self) -> String {
+        format!(
+            "{NAMESPACE}active.{}.{}",
+            self.project_id, self.conversation_id
+        )
+    }
+}
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum ArchiveDomainKind {
+    Handoff,
+    SourceSettlement,
+    FailoverPolicy,
+    ParallelProposal,
+}
+impl ArchiveDomainKind {
+    pub(super) fn key(self) -> &'static str {
+        match self {
+            Self::Handoff => "handoff",
+            Self::SourceSettlement => "settlement",
+            Self::FailoverPolicy => "policy",
+            Self::ParallelProposal => "proposal",
+        }
+    }
+}
+/// Native consumers validate the bounded domain DTO before staging the body.
+/// Namespace and ownership are fixed by this closed kind, never supplied paths.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ArchiveDomainRecord {
+    pub format: u32,
+    pub kind: ArchiveDomainKind,
+    pub project_id: Uuid,
+    pub id: Uuid,
+    pub body: BlobRef,
+}
+impl ArchiveDomainRecord {
+    pub fn validate(&self) -> Result<()> {
+        indexed_format(self.format)?;
+        if self.project_id.is_nil() || self.id.is_nil() {
+            return Err(Error::InvalidInput);
+        }
+        body(&self.body)
+    }
+    pub fn key(&self) -> String {
+        format!(
+            "{NAMESPACE}{}.{}.{}",
+            self.kind.key(),
+            self.project_id,
+            self.id
+        )
+    }
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+pub enum ArchiveRecordChange {
+    Conversation {
+        expected_revision: u64,
+        record: IndexedConversationRecord,
+    },
+    Turn {
+        expected_revision: u64,
+        record: IndexedTurnRecord,
+    },
+    ActiveTurn {
+        expected_revision: u64,
+        record: ActiveTurnRecord,
+    },
+    Domain {
+        expected_revision: u64,
+        record: ArchiveDomainRecord,
+    },
+}
+impl ArchiveRecordChange {
+    pub fn validate(&self) -> Result<()> {
+        if self.expected_revision() >= i64::MAX as u64 {
+            return Err(Error::InvalidInput);
+        }
+        match self {
+            Self::Conversation { record, .. } => record.validate(),
+            Self::Turn { record, .. } => record.validate(),
+            Self::ActiveTurn { record, .. } => record.validate(),
+            Self::Domain { record, .. } => record.validate(),
+        }
+    }
+    pub fn expected_revision(&self) -> u64 {
+        match self {
+            Self::Conversation {
+                expected_revision, ..
+            }
+            | Self::Turn {
+                expected_revision, ..
+            }
+            | Self::ActiveTurn {
+                expected_revision, ..
+            }
+            | Self::Domain {
+                expected_revision, ..
+            } => *expected_revision,
+        }
+    }
+    pub fn key(&self) -> String {
+        match self {
+            Self::Conversation { record, .. } => record.key(),
+            Self::Turn { record, .. } => record.key(),
+            Self::ActiveTurn { record, .. } => record.key(),
+            Self::Domain { record, .. } => record.key(),
+        }
+    }
+    pub fn project_id(&self) -> Uuid {
+        match self {
+            Self::Conversation { record, .. } => record.project_id,
+            Self::Turn { record, .. } => record.identity.project_id,
+            Self::ActiveTurn { record, .. } => record.project_id,
+            Self::Domain { record, .. } => record.project_id,
+        }
+    }
+    pub(super) fn body(&self) -> Option<&BlobRef> {
+        match self {
+            Self::Conversation { record, .. } => Some(&record.body),
+            Self::Turn { record, .. } => Some(&record.body),
+            Self::ActiveTurn { .. } => None,
+            Self::Domain { record, .. } => Some(&record.body),
+        }
+    }
+    pub(super) fn value(&self) -> Result<Value> {
+        Ok(match self {
+            Self::Conversation { record, .. } => serde_json::to_value(record)?,
+            Self::Turn { record, .. } => serde_json::to_value(record)?,
+            Self::ActiveTurn { record, .. } => serde_json::to_value(record)?,
+            Self::Domain { record, .. } => serde_json::to_value(record)?,
+        })
+    }
+    pub(super) fn attribution(&self) -> InventoryAttribution {
+        match self.body() {
+            Some(reference) => content(self.project_id(), reference),
+            None => InventoryAttribution::project(self.project_id().to_string()),
+        }
+    }
+}
+
+fn indexed_format(format: u32) -> Result<()> {
+    if format != INDEXED_RECORD_FORMAT {
+        Err(Error::InvalidInput)
+    } else {
+        Ok(())
+    }
+}

@@ -2,6 +2,33 @@
 //! migration activation, content cleanup, or provider execution authority.
 use super::*;
 
+#[path = "ordinary_archive_records.rs"]
+mod records;
+pub use records::*;
+#[path = "ordinary_archive_publication.rs"]
+mod publication;
+pub use publication::ArchivePublicationReceipt;
+#[path = "ordinary_archive_reads.rs"]
+mod reads;
+pub use reads::*;
+
+pub(super) fn verify_index_schema(c: &Connection) -> Result<()> {
+    c.prepare("SELECT project_id,conversation_id,record_command_id,record_revision,title,title_folded,provider,updated_at,phase,needs_attention FROM ordinary_archive_catalog LIMIT 0")?;
+    c.prepare("SELECT project_id,conversation_id,ordinal,turn_id,request_id,record_command_id,record_revision,closed FROM ordinary_archive_turns LIMIT 0")?;
+    c.prepare("SELECT project_id,conversation_id,request_id,record_command_id,record_revision FROM ordinary_archive_active LIMIT 0")?;
+    let version: Option<u32> = c
+        .query_row(
+            "SELECT version FROM storage_format_versions WHERE format='ordinary_archive_records'",
+            [],
+            |r| r.get(0),
+        )
+        .optional()?;
+    if version != Some(INDEXED_RECORD_FORMAT) {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(())
+}
+
 pub const NAMESPACE: &str = "ordinary.archive.v1.";
 // Covers any body that fit in an original journal commit without increasing
 // its input/event bounds. Future native DTO readers retain their own limits.
@@ -49,6 +76,10 @@ pub struct ProtectedRequestRecord {
     pub format: u32,
     pub identity: RequestIdentity,
     pub provenance: RequestProvenance,
+    /// Derived by the native typed publisher, anchored by the original claim
+    /// projection. Legacy absence never acquires a new publication authority.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub publication_digest: Option<String>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(
@@ -75,6 +106,13 @@ impl ProtectedRequestRecord {
     pub fn validate(&self) -> Result<()> {
         version(self.format)?;
         self.identity.validate()?;
+        if self
+            .publication_digest
+            .as_deref()
+            .is_some_and(|value| !hash(value))
+        {
+            return Err(Error::InvalidInput);
+        }
         match &self.provenance {
             RequestProvenance::Live => Ok(()),
             RequestProvenance::FrozenJournal {
@@ -307,6 +345,7 @@ pub enum RecoveryReason {
     ContentUnavailable,
     LifecycleClosed,
     AuthenticationUnavailable,
+    DiscoveryRepairRequired,
 }
 
 impl Store {
@@ -373,7 +412,7 @@ impl Store {
                 reason: RecoveryReason::LifecycleClosed,
             });
         }
-        let Some((_, turn)) = self.archive_head::<TurnRecord>(
+        let Some((_, turn_value)) = self.archive_head::<Value>(
             &metadata.identity.turn_key(),
             &InventoryOwnership::project(project.to_string()),
         )?
@@ -381,6 +420,22 @@ impl Store {
             return Ok(ExactRequestRead::RecoveryRequired {
                 reason: RecoveryReason::ContentUnavailable,
             });
+        };
+        // Exact recovery keeps its original compact return shape. Indexed
+        // records additionally authenticate their parent publication before
+        // normalization; paging exposes ordinal/closed metadata separately.
+        let turn = if turn_value.get("format").and_then(Value::as_u64)
+            == Some(INDEXED_RECORD_FORMAT as u64)
+        {
+            let indexed: IndexedTurnRecord = serde_json::from_value(turn_value)?;
+            indexed.validate()?;
+            TurnRecord {
+                format: FORMAT,
+                identity: indexed.identity,
+                body: indexed.body,
+            }
+        } else {
+            serde_json::from_value::<TurnRecord>(turn_value)?
         };
         turn.validate()?;
         if turn.identity != metadata.identity {
@@ -502,35 +557,11 @@ impl Store {
         project: Uuid,
         request: Uuid,
     ) -> Result<Option<ProtectedRequestRecord>> {
-        let RequestClaimInspection::Occupied {
-            conversation_id,
-            turn_id,
-            descriptor_digest,
-            ..
-        } = self.inspect_request_claim(project, request)?
-        else {
-            return Ok(None);
-        };
-        let proof = self
-            .authenticated_command_projection(&request_key(request), &request.to_string())?
-            .ok_or(Error::IntegrityFailed)?;
-        if proof.ownership != protected(project).ownership {
-            return Err(Error::IntegrityFailed);
-        }
-        let metadata: ProtectedRequestRecord = serde_json::from_value(proof.projection)?;
-        metadata.validate()?;
-        if metadata.identity
-            != (RequestIdentity {
-                request_id: request,
-                project_id: project,
-                conversation_id,
-                turn_id,
-                descriptor_digest,
-            })
-        {
-            return Err(Error::IntegrityFailed);
-        }
-        Ok(Some(metadata))
+        let mut c = self.lock()?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let value = metadata_in(&tx, &self.key, project, request)?;
+        tx.commit()?;
+        Ok(value)
     }
 
     /// Both absence and latest discovery use retained immutable commands. A
@@ -540,12 +571,22 @@ impl Store {
         key: &str,
         owner: &InventoryOwnership,
     ) -> Result<Option<(CommitResult, T)>> {
-        let Some(proof) = self.authenticated_latest_projection(key)? else {
+        let mut c = self.lock()?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let Some(mut proof) = inventory::authenticated_latest_projection_in(&tx, key)? else {
             return Ok(None);
         };
+        if key.starts_with(NAMESPACE)
+            && proof.projection.get("format").and_then(Value::as_u64)
+                == Some(INDEXED_RECORD_FORMAT as u64)
+        {
+            proof = publication::bound_head_in(&tx, &self.key, key, owner)?
+                .ok_or(Error::IntegrityFailed)?;
+        }
         if &proof.ownership != owner {
             return Err(Error::IntegrityFailed);
         }
+        tx.commit()?;
         Ok(Some((
             proof.result,
             serde_json::from_value(proof.projection)?,
@@ -589,6 +630,46 @@ impl Store {
         state.validate(project)?;
         Ok(state.state == "active")
     }
+}
+
+fn metadata_in(
+    c: &Connection,
+    key_material: &[u8; 32],
+    project: Uuid,
+    request: Uuid,
+) -> Result<Option<ProtectedRequestRecord>> {
+    let RequestClaimInspection::Occupied {
+        conversation_id,
+        turn_id,
+        descriptor_digest,
+        ..
+    } = request_claims::inspect_request_claim_in(c, key_material, project, request)?
+    else {
+        return Ok(None);
+    };
+    let proof = inventory::authenticated_command_projection_in(
+        c,
+        &request_key(request),
+        &request.to_string(),
+    )?
+    .ok_or(Error::IntegrityFailed)?;
+    if proof.ownership != protected(project).ownership {
+        return Err(Error::IntegrityFailed);
+    }
+    let metadata: ProtectedRequestRecord = serde_json::from_value(proof.projection)?;
+    metadata.validate()?;
+    if metadata.identity
+        != (RequestIdentity {
+            request_id: request,
+            project_id: project,
+            conversation_id,
+            turn_id,
+            descriptor_digest,
+        })
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(Some(metadata))
 }
 
 #[derive(Deserialize)]

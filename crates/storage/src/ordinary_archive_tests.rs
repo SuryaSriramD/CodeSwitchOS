@@ -28,6 +28,7 @@ impl Fixture {
             format: FORMAT,
             identity: identity.clone(),
             provenance: RequestProvenance::Live,
+            publication_digest: None,
         };
         let turn = TurnRecord {
             format: FORMAT,

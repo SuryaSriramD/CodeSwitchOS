@@ -387,6 +387,67 @@ fn active_lifecycle_is_rechecked_and_deletion_never_claims_even_at_current_revis
 }
 
 #[test]
+fn fresh_claim_authenticates_native_lifecycle_instead_of_mutable_active_state() {
+    for damage in ["none", "unowned", "missing", "rollback"] {
+        let fixture = Fixture::new();
+        let mut spec = fixture.spec();
+        let value = json!({"schema_version":1,"project_id":spec.project_id,"generation":1,"state":"active"});
+        if damage == "unowned" {
+            fixture
+                .store
+                .commit(&spec.lifecycle_guard.key, 0, "active-unowned", &value, &[])
+                .unwrap();
+        } else {
+            fixture
+                .store
+                .commit_with_inventory(
+                    &spec.lifecycle_guard.key,
+                    0,
+                    "active-owned",
+                    &value,
+                    &[],
+                    &[],
+                    &[],
+                    &CommitInventory::project(&spec.project_id.to_string(), 0),
+                )
+                .unwrap();
+        }
+        spec.lifecycle_guard.expected_revision = 1;
+        if matches!(damage, "missing" | "rollback") {
+            fixture.store.commit_with_inventory(&spec.lifecycle_guard.key, 1, "deleting-owned", &json!({"schema_version":1,"project_id":spec.project_id,"generation":2,"state":"deleting"}), &[], &[], &[], &CommitInventory::project(&spec.project_id.to_string(), 0)).unwrap();
+            let c = fixture.store.lock().unwrap();
+            if damage == "missing" {
+                c.pragma_update(None, "foreign_keys", "OFF").unwrap();
+                c.execute(
+                    "DELETE FROM projections WHERE projection_key=?1",
+                    [&spec.lifecycle_guard.key],
+                )
+                .unwrap();
+                spec.lifecycle_guard.expected_revision = 0;
+            } else {
+                c.execute(
+                    "UPDATE projections SET revision=1,value_json=?2 WHERE projection_key=?1",
+                    params![
+                        spec.lifecycle_guard.key,
+                        serde_json::to_string(&value).unwrap()
+                    ],
+                )
+                .unwrap();
+            }
+        }
+        if damage == "none" {
+            assert_fresh(claim(&fixture.store, &spec).unwrap(), &spec);
+        } else {
+            assert!(
+                matches!(claim(&fixture.store, &spec), Err(Error::IntegrityFailed)),
+                "{damage}"
+            );
+            assert_no_request(&fixture.store, &spec);
+        }
+    }
+}
+
+#[test]
 fn missing_occupied_body_or_locator_never_becomes_an_unused_request() {
     for damage in ["body", "locator"] {
         let fixture = Fixture::new();
@@ -731,7 +792,7 @@ fn schema_six_upgrade_preserves_v5_receipts_and_only_migrates_restored_destinati
             .unwrap()
             .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
             .unwrap(),
-        6
+        SCHEMA_VERSION
     );
     assert_eq!(
         restored
