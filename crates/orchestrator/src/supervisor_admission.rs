@@ -15,14 +15,15 @@ pub(crate) struct SupervisorAdmission<'store> {
 }
 impl<'store> SupervisorAdmission<'store> {
     pub(crate) fn new(
-        store: &'store Store,
+        service: AdmissionService<'store>,
         session: &CoreSession,
         registration: QualifiedSupervisorRegistration,
     ) -> Result<Self> {
+        let store = service.store_ref();
         QualificationService::new(store)
             .validate_supervisor_registration(session, &registration)?;
         let _guard = store.dispatch_guard().map_err(persistence)?;
-        let snapshot = AdmissionService::new(store).snapshot()?;
+        let snapshot = service.snapshot()?;
         let profile = snapshot
             .profiles
             .get(&registration.profile_id())
@@ -33,13 +34,16 @@ impl<'store> SupervisorAdmission<'store> {
         }
         let directory = HeldAdmissionDirectory::hold(&profile.working_directory)?;
         Ok(Self {
-            service: AdmissionService::new(store),
+            service,
             registration,
             directory,
         })
     }
     pub(crate) fn store(&self) -> &'store Store {
         self.service.store
+    }
+    pub(crate) fn service(&self) -> &AdmissionService<'store> {
+        &self.service
     }
     pub(crate) fn directory_fd(&self) -> BorrowedFd<'_> {
         self.directory.directory_fd()

@@ -23,7 +23,7 @@ use codeswitch_providers::session::{
     CodexSession, OutboundFrame, OutboundOperation, SessionEvent, TurnIntent,
 };
 use codeswitch_runner::{RunnerBinding, RunnerClient, RunnerLaunch, RunnerScope, PROTOCOL_VERSION};
-use codeswitch_storage::{DispatchGuard, NewEvent, Store};
+use codeswitch_storage::{DispatchGuard, NewEvent};
 use serde_json::{json, Value};
 use std::{
     collections::VecDeque,
@@ -83,15 +83,16 @@ pub struct PreparedNativeSupervisorTurn<'store, 'core> {
 }
 impl<'store, 'core> PreparedNativeSupervisorTurn<'store, 'core> {
     pub(crate) fn prepare(
-        store: &'store Store,
+        service: AdmissionService<'store>,
         session: &'core CoreSession,
         prepared: &PreparedSupervisorRequest,
         registration: QualifiedSupervisorRegistration,
         stop: Arc<AtomicBool>,
     ) -> Result<Self> {
+        let store = service.store_ref();
         check_stop(&stop)?;
         let configuration = registration.launch().clone();
-        let admission = SupervisorAdmission::new(store, session, registration)?;
+        let admission = SupervisorAdmission::new(service, session, registration)?;
         let request = prepared.admit_request();
         let input = admission.prepare_turn(session, &request)?;
         if configuration.handshake_timeout.is_zero()
@@ -324,7 +325,7 @@ impl<'store, 'core> PreparedNativeSupervisorTurn<'store, 'core> {
         self.request.expected_revision = revision;
         self.request.acknowledgment_id = Some(ack);
         let frame = self.frame.as_ref().expect("ready");
-        let service = AdmissionService::new(self.admission.store());
+        let service = self.admission.service();
         let receipt = if let supervisor_request::SupervisorPurpose::Review { trigger_id, .. } =
             &self.record.command.purpose
         {
