@@ -361,10 +361,22 @@ impl Store {
         project: Uuid,
         request: Uuid,
     ) -> Result<ExactRequestRead> {
+        let gate = self.dispatch_guard()?;
+        self.read_ordinary_archive_request_with_dispatch(&gate, blobs, project, request)
+    }
+    /// Keep native access/session checks and exact recovery beneath the same
+    /// application dispatch guard. No nested gate acquisition occurs.
+    pub fn read_ordinary_archive_request_with_dispatch(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        blobs: &BlobStore,
+        project: Uuid,
+        request: Uuid,
+    ) -> Result<ExactRequestRead> {
+        self.dispatch_gate.validate(dispatch)?;
         if project.is_nil() || request.is_nil() {
             return Err(Error::InvalidInput);
         }
-        let _gate = self.dispatch_guard()?;
         match self.read_ordinary_archive_request_guarded(blobs, project, request) {
             Err(
                 Error::IntegrityFailed
