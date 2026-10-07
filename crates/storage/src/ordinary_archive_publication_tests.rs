@@ -780,6 +780,12 @@ fn closed_page_does_not_release_original_active_owner_and_startup_index_stays_bo
             .unwrap(),
     );
     assert!(turn.turns[0].record.closed);
+    let latest = present(
+        f.store
+            .read_archive_latest_turn(&gate, &f.blobs, f.spec.project_id, f.spec.conversation_id)
+            .unwrap(),
+    );
+    assert_eq!(latest.turn.unwrap().record, turn.turns[0].record);
     drop(gate);
     f.next_request(false);
     assert!(f.publish().is_err());
@@ -1313,6 +1319,15 @@ fn empty_project_metadata_has_original_proof_but_never_occupies_a_request() {
     );
     assert_eq!(header.record.last_turn_ordinal, 0);
     assert!(header.record.first_turn.is_none());
+    let latest = present(
+        f.store
+            .read_archive_latest_turn(&gate, &f.blobs, f.spec.project_id, f.spec.conversation_id)
+            .unwrap(),
+    );
+    assert!(latest.turn.is_none());
+    assert_eq!(latest.epoch, header.epoch);
+    assert_eq!(latest.lifecycle_revision, header.lifecycle_revision);
+    assert_eq!(latest.conversation_revision, header.revision);
     assert!(present(
         f.store
             .read_archive_active_turn(&gate, f.spec.project_id, f.spec.conversation_id)
@@ -1413,4 +1428,65 @@ fn project_metadata_cannot_publish_turns_clear_original_owner_or_rewrite_nonempt
         ),
         Err(Error::InvalidInput)
     ));
+}
+
+#[test]
+fn exact_latest_turn_includes_active_body_outside_closed_history_pages() {
+    let f = Fixture::new(true);
+    f.publish().unwrap();
+    f.update(Uuid::new_v4(), &[f.update_turn()]).unwrap();
+    let gate = f.store.dispatch_guard().unwrap();
+    let history = present(
+        f.store
+            .archive_turn_page(
+                &gate,
+                &f.blobs,
+                &ArchiveTurnPageRequest {
+                    project_id: f.spec.project_id,
+                    conversation_id: f.spec.conversation_id,
+                    limit: 10,
+                    cursor: None,
+                },
+            )
+            .unwrap(),
+    );
+    assert!(history.turns.is_empty());
+    let latest = present(
+        f.store
+            .read_archive_latest_turn(&gate, &f.blobs, f.spec.project_id, f.spec.conversation_id)
+            .unwrap(),
+    );
+    assert_eq!(latest.epoch, f.spec.epoch);
+    assert_eq!(latest.lifecycle_revision, 0);
+    let turn = latest.turn.unwrap();
+    assert_eq!(turn.record.identity, f.request.identity);
+    assert_eq!(turn.record.ordinal, 1);
+    assert!(!turn.record.closed);
+    assert_eq!(turn.revision, 2);
+    assert!(String::from_utf8(turn.body).unwrap().contains("answer"));
+}
+#[test]
+fn exact_latest_turn_refuses_missing_and_tampered_locator() {
+    for corruption in [
+        "DELETE FROM ordinary_archive_turns",
+        "UPDATE ordinary_archive_turns SET closed=1",
+        "UPDATE ordinary_archive_turns SET record_revision=record_revision+1",
+        "UPDATE ordinary_archive_turns SET ordinal=ordinal+1",
+    ] {
+        let f = Fixture::new(true);
+        f.publish().unwrap();
+        f.store.lock().unwrap().execute(corruption, []).unwrap();
+        let gate = f.store.dispatch_guard().unwrap();
+        assert!(matches!(
+            f.store
+                .read_archive_latest_turn(
+                    &gate,
+                    &f.blobs,
+                    f.spec.project_id,
+                    f.spec.conversation_id
+                )
+                .unwrap(),
+            ArchiveRecordRead::RecoveryRequired { .. }
+        ));
+    }
 }
