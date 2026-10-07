@@ -146,9 +146,14 @@ impl<'a> ReleaseUpdateService<'a> {
             .map(|error| error.to_string())
     }
     pub fn accept_manifest(&self, request_id: Uuid, document: &[u8]) -> Result<ReleaseReceipt> {
-        self.accept_at(request_id, document, super::now())
+        self.accept_with_clock(request_id, document, super::now)
     }
-    fn accept_at(&self, request_id: Uuid, document: &[u8], now: u64) -> Result<ReleaseReceipt> {
+    fn accept_with_clock(
+        &self,
+        request_id: Uuid,
+        document: &[u8],
+        clock: impl Fn() -> u64,
+    ) -> Result<ReleaseReceipt> {
         if request_id.is_nil() {
             return Err(refusal("an original release request UUID is required"));
         }
@@ -162,7 +167,6 @@ impl<'a> ReleaseUpdateService<'a> {
             }
             return Ok(saved.receipt);
         }
-        verified.current(now)?;
         let payload = &verified.envelope.payload;
         planning::validate_candidate(payload, &self.installed)?;
         let prior = load(self.store, self.trust)?;
@@ -182,6 +186,10 @@ impl<'a> ReleaseUpdateService<'a> {
                 return Err(refusal("release generation must advance without downgrade, channel change or same-build replacement"));
             }
         }
+        // Read the clock after waiting for the dispatch gate and reading the
+        // original/current receipts, rather than reusing a pre-lock timestamp.
+        let now = clock();
+        verified.current(now)?;
         let receipt = ReleaseReceipt {
             request_id,
             revision: revision.checked_add(1).ok_or_else(invalid)?,
@@ -232,23 +240,24 @@ impl<'a> ReleaseUpdateService<'a> {
             .map(|value| value.map(|(record, _)| record.receipt))
     }
     pub fn plan(&self, backup: Option<&AuthenticatedBackupObservation>) -> Result<UpdatePlan> {
-        self.plan_at(backup, super::now())
+        self.plan_with_clock(backup, super::now)
     }
-    fn plan_at(
+    fn plan_with_clock(
         &self,
         backup: Option<&AuthenticatedBackupObservation>,
-        now: u64,
+        clock: impl Fn() -> u64,
     ) -> Result<UpdatePlan> {
         let _gate = self.store.dispatch_guard().map_err(persist)?;
         let (record, verified) = load(self.store, self.trust)?
             .ok_or_else(|| refusal("no authenticated release manifest has been accepted"))?;
-        verified.current(now)?;
-        planning::plan(
+        let plan = planning::plan(
             &verified.envelope.payload,
             record.receipt,
             &self.installed,
             backup,
-        )
+        )?;
+        verified.current(clock())?;
+        Ok(plan)
     }
 }
 
@@ -259,9 +268,9 @@ pub(super) fn accept_at(
     document: &[u8],
     now: u64,
 ) -> Result<ReleaseReceipt> {
-    service.accept_at(id, document, now)
+    service.accept_with_clock(id, document, || now)
 }
 #[cfg(test)]
 pub(super) fn plan_at(service: &ReleaseUpdateService<'_>, now: u64) -> Result<UpdatePlan> {
-    service.plan_at(None, now)
+    service.plan_with_clock(None, || now)
 }
