@@ -22,7 +22,7 @@ fn coverage_digest(body: &ArchiveBodyMigrationProgress) -> Result<String> {
         body,
     ))?)))
 }
-fn read_validation(
+pub(super) fn read_validation(
     c: &Connection,
     key: &[u8; 32],
     freeze: &ArchiveMigrationFreeze,

@@ -6,6 +6,9 @@ use publication::historical::HistoricalBatch;
 #[path = "ordinary_archive_migration_validation.rs"]
 mod validation;
 pub use validation::*;
+#[path = "ordinary_archive_migration_coverage.rs"]
+mod coverage;
+pub use coverage::*;
 pub(in crate::ordinary_archive) const KEY: &str = "ordinary.archive.v1.migration-bodies";
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]

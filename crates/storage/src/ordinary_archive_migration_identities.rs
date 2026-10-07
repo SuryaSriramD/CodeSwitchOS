@@ -196,7 +196,7 @@ pub(super) fn identity(
         ))?)),
     })
 }
-fn identity_at(
+pub(super) fn identity_at(
     value: &Value,
     source: &ArchiveSourceReceipt,
     manifest: &str,
