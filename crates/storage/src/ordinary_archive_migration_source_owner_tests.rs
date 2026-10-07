@@ -196,7 +196,10 @@ fn source_owner_index_preserves_all_map_keys_and_marks_ambiguous_parent_ownershi
     let proposal = format!("{turn}:opaque:request/path");
     let missing = format!("{orphan}:opaque");
     let value = json!({"conversations":[{"id":conversation,"projectId":project,"title":"source","updatedAt":1,"turns":[{"id":turn,"commandId":request,"phase":"completed"}]}],"handoffs":{handoff.to_string():{"id":handoff,"projectId":project}},"sourceSettlements":{turn.to_string():{"workingCopy":{"projectId":project}}},"failoverPolicies":{project.to_string():{}},"proposals":{proposal.clone():{},missing.clone():{}}});
-    let (locators, owners) = index(&value).unwrap();
+    let SourceItemIndex {
+        locators,
+        turn_owners: owners,
+    } = index(&value).unwrap();
     assert_eq!(locators.len(), 8);
     for locator in locators.clone() {
         let selected = items::select_at(
@@ -231,7 +234,10 @@ fn source_owner_index_preserves_all_map_keys_and_marks_ambiguous_parent_ownershi
         .as_array_mut()
         .unwrap()
         .push(duplicate);
-    let (locators, owners) = index(&ambiguous).unwrap();
+    let SourceItemIndex {
+        locators,
+        turn_owners: owners,
+    } = index(&ambiguous).unwrap();
     assert_eq!(owners[&turn], None);
     let locator=locators.iter().find(|locator|matches!(locator,ArchiveMigrationItemLocator::Domain{map_key,..} if map_key==&proposal)).unwrap().clone();
     assert!(items::select_at(
