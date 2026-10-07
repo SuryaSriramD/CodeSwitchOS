@@ -395,6 +395,20 @@ fn projection_revision_with_ownership_in(
     Ok(Some((revision, attribution.ownership)))
 }
 
+/// Additional check for authority metadata that must survive content cleanup.
+/// Callers authenticate the record bytes first and retain their dispatch guard.
+pub(super) fn metadata_only_attribution_in(
+    tx: &Connection,
+    kind: InventoryRecordKind,
+    id: &str,
+) -> Result<bool> {
+    let origin: String = tx.query_row("SELECT origin_command_id FROM data_inventory_records WHERE record_kind=?1 AND record_id=?2", params![kind.key(), id], |r| bounded_text(r, 0, 256)).optional()?.ok_or(Error::IntegrityFailed)?;
+    let mut budget = ReadBudget::new();
+    let attribution = authenticated_attribution(tx, kind, id, &origin, &mut budget)?;
+    budget.check()?;
+    Ok(attribution.resources.is_empty())
+}
+
 /// Same-snapshot authentication for native atomic storage extensions.
 pub(super) fn authenticated_command_projection_in(
     tx: &Connection,
