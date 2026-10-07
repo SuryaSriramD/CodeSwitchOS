@@ -300,3 +300,74 @@ fn indexed_format(format: u32) -> Result<()> {
         Ok(())
     }
 }
+
+/// Stable archive key for a legacy proposal map entry. The native caller must
+/// authenticate the project and original parent run independently; this hash
+/// is only an identifier and never supplies ownership or execution authority.
+/// The complete opaque native request suffix is significant, including colons.
+pub(super) fn legacy_proposal_parent(original_key: &str) -> Result<Uuid> {
+    let (parent, request) = original_key.split_once(':').ok_or(Error::InvalidInput)?;
+    let parent_id = Uuid::parse_str(parent).map_err(|_| Error::InvalidInput)?;
+    if parent_id.is_nil()
+        || parent_id.to_string() != parent
+        || request.is_empty()
+        || request.len() > 256
+    {
+        return Err(Error::InvalidInput);
+    }
+    Ok(parent_id)
+}
+pub fn legacy_proposal_domain_id(project: Uuid, original_key: &str) -> Result<Uuid> {
+    if project.is_nil() {
+        return Err(Error::InvalidInput);
+    }
+    legacy_proposal_parent(original_key)?;
+    let digest = Sha256::digest(serde_json::to_vec(&(
+        "CodeSwitchOS/ordinary-archive/legacy-proposal-id/v1",
+        project,
+        original_key,
+    ))?);
+    let mut bytes = [0; 16];
+    bytes.copy_from_slice(&digest[..16]);
+    // RFC variant, version 8 identifies this application-defined SHA256 scheme.
+    bytes[6] = (bytes[6] & 0x0f) | 0x80;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    Ok(Uuid::from_bytes(bytes))
+}
+#[cfg(test)]
+mod legacy_key_tests {
+    use super::*;
+    #[test]
+    fn proposal_key_mapping_preserves_opaque_suffix_and_project_scope() {
+        let project = Uuid::parse_str("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa").unwrap();
+        let key = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb:tool:request/opaque";
+        let id = legacy_proposal_domain_id(project, key).unwrap();
+        assert_eq!(id.to_string(), "2df31179-bf67-807d-83ab-d2dbbe284d19");
+        assert_eq!(id, legacy_proposal_domain_id(project, key).unwrap());
+        assert_ne!(id, legacy_proposal_domain_id(Uuid::new_v4(), key).unwrap());
+        assert_ne!(
+            id,
+            legacy_proposal_domain_id(
+                project,
+                "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb:tool:request/other"
+            )
+            .unwrap()
+        );
+        for invalid in [
+            "not-a-parent:opaque",
+            "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb:",
+            "00000000-0000-0000-0000-000000000000:opaque",
+        ] {
+            assert!(matches!(
+                legacy_proposal_domain_id(project, invalid),
+                Err(Error::InvalidInput)
+            ));
+        }
+        assert!(legacy_proposal_domain_id(
+            project,
+            &format!("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb:{}", "x".repeat(257))
+        )
+        .is_err());
+        assert!(legacy_proposal_domain_id(Uuid::nil(), key).is_err());
+    }
+}
