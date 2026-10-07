@@ -7,7 +7,7 @@ use uuid::Uuid;
 const SEED: [u8; 32] = [73; 32];
 const NOW: u64 = 1_800_000_000_000;
 const STORE_KEY: [u8; 32] = [71; 32];
-fn trust() -> NativeReleaseTrust {
+pub(super) fn trust() -> NativeReleaseTrust {
     // A test-only process lifetime key, never in production/all-features code.
     static KEY: std::sync::OnceLock<[NativeReleaseKey; 1]> = std::sync::OnceLock::new();
     NativeReleaseTrust::pinned(KEY.get_or_init(|| {
@@ -24,7 +24,7 @@ fn version(major: u32) -> ReleaseVersion {
         patch: 0,
     }
 }
-fn installation() -> NativeInstallation {
+pub(super) fn installation() -> NativeInstallation {
     NativeInstallation {
         release_sequence: 1,
         version: version(1),
@@ -34,7 +34,7 @@ fn installation() -> NativeInstallation {
         rollout_id: Uuid::from_u128(41),
     }
 }
-fn payload(generation: u64) -> ReleaseManifest {
+pub(super) fn payload(generation: u64) -> ReleaseManifest {
     let schema = codeswitch_storage::supported_schema_version() as u64;
     ReleaseManifest {
         schema: 1,
@@ -61,7 +61,7 @@ fn payload(generation: u64) -> ReleaseManifest {
         rollout_basis_points: 10_000,
     }
 }
-fn sign(payload: ReleaseManifest) -> Vec<u8> {
+pub(super) fn sign(payload: ReleaseManifest) -> Vec<u8> {
     let signature_hex = SigningKey::from_bytes(&SEED)
         .sign(&signature::signing_bytes(&payload).unwrap())
         .to_bytes()

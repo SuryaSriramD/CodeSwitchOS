@@ -2,8 +2,10 @@
 
 OPS-01 source foundation, pending native qualification. This module verifies
 publisher metadata, retains exact original acceptance receipts, and describes
-eligibility and recovery requirements. It does not download an artifact, verify
-its physical bytes, install a bundle, start a process, or activate a backup.
+eligibility and recovery requirements. The planner does not download an artifact,
+install a bundle, start a process, or activate a backup. The subsequent
+[original-owner staging checkpoint](release-artifact-staging.md) adds bounded
+native byte writes and physical digest checks, pending its own qualification.
 Every plan explicitly has `executionAvailable: false`.
 
 ## Native trust and metadata
@@ -93,8 +95,9 @@ future integration foundations, not capabilities created by this planner.
 
 ## Remaining OPS-01 work and qualification
 
-Next work requires a durable original install intent, bounded interrupted
-download/staging, exact artifact byte verification, safe extraction and retained
+The source-only staging increment retains original staging intent, bounded
+bytes and exact artifact verification. Next work requires transport integration,
+a durable original install intent, safe extraction and retained
 bundle identity, compatible backup capture bound to that intent, an installer
 process with atomic/recoverable replacement, exact launch-health acknowledgement,
 and explicit rollback reconciliation. Unknown replacement outcomes must not be

@@ -4,7 +4,7 @@ use super::{
 };
 use crate::Result;
 use codeswitch_storage::{inspect_backup, BackupOptions, BackupSummary};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::path::Path;
 use uuid::Uuid;
@@ -54,7 +54,7 @@ pub fn inspect_rollback_backup(
         observed_at_ms: super::now(),
     })
 }
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BackupObservation {
     pub request_id: Uuid,
@@ -66,6 +66,18 @@ pub struct BackupObservation {
     pub requires_original_upgrade_binding: bool,
     /// Physical authentication must be repeated at any future restore boundary.
     pub requires_reauthentication: bool,
+}
+pub(super) fn backup_observation(value: &AuthenticatedBackupObservation) -> BackupObservation {
+    BackupObservation {
+        request_id: value.summary.request_id,
+        database_sha256: value.summary.database_sha256.clone(),
+        schema: value.summary.schema_version,
+        observed_at_ms: value.observed_at_ms,
+        matches_pre_upgrade_schema: value.summary.schema_version
+            == codeswitch_storage::supported_schema_version() as u64,
+        requires_original_upgrade_binding: true,
+        requires_reauthentication: true,
+    }
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -166,15 +178,7 @@ pub(super) fn plan(
         current_data_schema: current_schema,
         authenticated_pre_upgrade_backup_required: true,
         rollback_requirement,
-        backup_observation: backup.map(|value| BackupObservation {
-            request_id: value.summary.request_id,
-            database_sha256: value.summary.database_sha256.clone(),
-            schema: value.summary.schema_version,
-            observed_at_ms: value.observed_at_ms,
-            matches_pre_upgrade_schema: value.summary.schema_version == current_schema,
-            requires_original_upgrade_binding: true,
-            requires_reauthentication: true,
-        }),
+        backup_observation: backup.map(backup_observation),
         artifact_verification_required: true,
         bundle_signature_and_launch_health_required: true,
         execution_available: false,
