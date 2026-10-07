@@ -19,6 +19,9 @@ mod status_protocol;
 #[path = "runtime_inspection.rs"]
 pub mod inspection;
 
+#[path = "ordinary_qualification.rs"]
+pub mod ordinary;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum AuthenticationState {

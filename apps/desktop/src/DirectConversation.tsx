@@ -38,8 +38,16 @@ const phaseLabel: Record<DirectChatPhase, string> = { queued: "Queued for an ava
 function RequestCard({ request, busy, onReply }: { request: DirectRequest; busy: boolean; onReply: (reply: DirectRequestReply) => void }) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const awaiting = request.state === "awaiting";
-  return <section className="dc-request" aria-label={request.kind === "questions" ? "Agent question" : "Tool permission"}>
-    <h3>{request.kind === "questions" ? "Your input is needed" : "Permission requested"}</h3>
+  const questions = request.kind === "questions" || request.kind === "enrollment";
+  const title = request.kind === "questions" ? "Your input is needed"
+    : request.kind === "enrollment" ? "Set app attempt limits"
+    : request.kind === "spending" ? "Approve this turn’s usage"
+    : request.kind === "profileAuthorization" ? "Authorize a provider for this project"
+    : "Permission requested";
+  const approvalLabel = request.kind === "profileAuthorization" ? "Authorize this provider profile"
+    : request.kind === "spending" ? "Approve this turn" : "Allow once";
+  return <section className="dc-request" aria-label={request.kind === "questions" ? "Agent question" : title}>
+    <h3>{title}</h3>
     {request.kind !== "questions" && <pre>{request.text}</pre>}
     {request.questions.map(question => <fieldset key={question.id} disabled={busy || !awaiting}>
       <legend>{question.question}</legend>
@@ -47,9 +55,9 @@ function RequestCard({ request, busy, onReply }: { request: DirectRequest; busy:
         <span>{option.label}<small>{option.description}</small></span></label>)}
       {(question.isOther || !question.options?.length) && <label className="dc-answer-text">{question.options?.length ? "Or write an answer" : "Your answer"}<input value={answers[question.id] ?? ""} maxLength={4000} onChange={e => setAnswers(old => ({ ...old, [question.id]: e.target.value }))} /></label>}
     </fieldset>)}
-    {awaiting ? <div className="dc-request-actions">{request.kind === "questions"
-      ? <button type="button" disabled={busy || request.questions.some(q => !answers[q.id]?.trim())} onClick={() => onReply({ kind: "questions", answers })}>Send answer</button>
-      : <><button type="button" disabled={busy} onClick={() => onReply({ kind: "approval", decision: "decline" })}>Decline</button><button type="button" disabled={busy} onClick={() => onReply({ kind: "approval", decision: "approveOnce" })}>Allow once</button></>}
+    {awaiting ? <div className="dc-request-actions">{questions
+      ? <button type="button" disabled={busy || request.questions.some(q => !answers[q.id]?.trim())} onClick={() => onReply({ kind: "questions", answers })}>{request.kind === "enrollment" ? "Confirm limits and enable coding" : "Send answer"}</button>
+      : <><button type="button" disabled={busy} onClick={() => onReply({ kind: "approval", decision: "decline" })}>Decline</button><button type="button" disabled={busy} onClick={() => onReply({ kind: "approval", decision: "approveOnce" })}>{approvalLabel}</button></>}
     </div> : <p role="status">{request.state === "resolved" ? "Resolved" : request.state === "expired" ? "This request is no longer active." : "Answer recorded. Waiting for the provider…"}</p>}
   </section>;
 }

@@ -208,6 +208,65 @@ describe("provider sessions and inline controls", () => {
     await userEvent.click(screen.getByRole("button", { name: "Send answer" }));
     expect(api.reply).toHaveBeenCalledWith(expect.objectContaining({ conversationId: active.id, turnId: "turn-1", requestId: "question-a", response: { kind: "questions", answers: { db: "SQLite" } } }));
   });
+  it.each(["approveOnce", "decline"] as const)("binds provider authorization %s to its displayed original request", async decision => {
+    const request = { id: "profile-authorization-a", kind: "profileAuthorization" as const,
+      text: "Authorize Claude Code 2.1.283 for Fieldnotes, Local copy, verified account 1234. Existing app limits remain 2 active and 10 total attempts. Unattended settings remain unchanged.",
+      questions: [], state: "awaiting" as const, response: null, commandId: null };
+    const active = conversation([turn({ phase: "preparing", requests: [request] })]);
+    const api = { ...apiFor(withConversation(active)), reply: vi.fn<NonNullable<DirectChatApi["reply"]>>().mockResolvedValue(withConversation(active)) };
+    render(<DirectConversation {...propsFor(api)} conversationId={active.id} />);
+    const approve = await screen.findByRole("button", { name: "Authorize this provider profile" });
+    expect(screen.getByRole("heading", { name: "Authorize a provider for this project" })).toBeInTheDocument();
+    expect(screen.getByText(request.text)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Allow once" })).not.toBeInTheDocument();
+    expect(api.reply).not.toHaveBeenCalled();
+    await userEvent.click(decision === "approveOnce" ? approve : screen.getByRole("button", { name: "Decline" }));
+    expect(api.reply).toHaveBeenCalledWith(expect.objectContaining({ projectId: project.id, conversationId: active.id,
+      turnId: "turn-1", requestId: request.id, response: { kind: "approval", decision } }));
+    expect(api.send).not.toHaveBeenCalled();
+  });
+  it("recovers provider authorization replies using the original command without repeating Send", async () => {
+    const request = { id: "profile-retry", kind: "profileAuthorization" as const, text: "Add only this qualified provider profile; limits remain unchanged.", questions: [], state: "awaiting" as const, response: null, commandId: null };
+    const active = conversation([turn({ phase: "preparing", requests: [request] })]);
+    const api = { ...apiFor(withConversation(active)), reply: vi.fn<NonNullable<DirectChatApi["reply"]>>().mockRejectedValueOnce(new Error("lost authorization reply")) };
+    api.reply.mockResolvedValue(withConversation(conversation([turn({ phase: "preparing", requests: [{ ...request, state: "resolved" }] })])));
+    render(<DirectConversation {...propsFor(api)} conversationId={active.id} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Authorize this provider profile" }));
+    await screen.findByText(/The answer reply was interrupted/);
+    await userEvent.click(screen.getByRole("button", { name: "Authorize this provider profile" }));
+    await screen.findByText("Resolved");
+    expect(api.reply).toHaveBeenCalledTimes(2);
+    expect(api.reply.mock.calls[1][0]).toEqual(api.reply.mock.calls[0][0]);
+    expect(api.send).not.toHaveBeenCalled();
+  });
+  it("labels unknown spending as approval for only this exact turn", async () => {
+    const request = { id: "usage-a", kind: "spending" as const, text: "Extra charges or credits are unknown. Helpers remain disabled.", questions: [], state: "awaiting" as const, response: null, commandId: null };
+    const active = conversation([turn({ phase: "preparing", requests: [request] })]);
+    const api = { ...apiFor(withConversation(active)), reply: vi.fn<NonNullable<DirectChatApi["reply"]>>().mockResolvedValue(withConversation(active)) };
+    render(<DirectConversation {...propsFor(api)} conversationId={active.id} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Approve this turn" }));
+    expect(api.reply).toHaveBeenCalledWith(expect.objectContaining({ requestId: request.id, response: { kind: "approval", decision: "approveOnce" } }));
+    expect(api.send).not.toHaveBeenCalled();
+  });
+  it("requires explicit missing finite limits before confirming setup", async () => {
+    const request = { id: "enrollment-a", kind: "enrollment" as const, text: "Existing project limits remain unchanged. Choose finite account attempt limits; these are not a money cap.", state: "awaiting" as const, response: null, commandId: null,
+      questions: [
+        { id: "account-active", header: "account limit", question: "Account simultaneous app attempts", isOther: false, isSecret: false, options: [{ label: "1", description: "One active attempt" }] },
+        { id: "account-total", header: "account limit", question: "Account total app attempts", isOther: true, isSecret: false, options: null },
+      ] };
+    const active = conversation([turn({ phase: "preparing", requests: [request] })]);
+    const api = { ...apiFor(withConversation(active)), reply: vi.fn<NonNullable<DirectChatApi["reply"]>>().mockResolvedValue(withConversation(active)) };
+    render(<DirectConversation {...propsFor(api)} conversationId={active.id} />);
+    const confirm = await screen.findByRole("button", { name: "Confirm limits and enable coding" });
+    expect(confirm).toBeDisabled();
+    expect(screen.getByRole("radio", { name: /One active attempt/ })).not.toBeChecked();
+    await userEvent.click(screen.getByRole("radio", { name: /One active attempt/ }));
+    expect(confirm).toBeDisabled();
+    await userEvent.type(screen.getByRole("textbox", { name: "Your answer" }), "5");
+    await userEvent.click(confirm);
+    expect(api.reply).toHaveBeenCalledWith(expect.objectContaining({ requestId: request.id, response: { kind: "questions", answers: { "account-active": "1", "account-total": "5" } } }));
+    expect(api.send).not.toHaveBeenCalled();
+  });
   it("does not send after a dirty-file dialog resolves in another project", async () => {
     const api = apiFor(); const gate = deferred<boolean>(); const props = propsFor(api);
     const view = render(<DirectConversation {...props} beforeSend={() => gate.promise} />); await ready();

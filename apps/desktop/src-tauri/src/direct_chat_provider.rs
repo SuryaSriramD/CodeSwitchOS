@@ -197,10 +197,17 @@ pub struct PendingRequest {
 impl PendingRequest {
     pub fn validate_reply(&self, reply: &RequestReply) -> Result<()> {
         match reply {
-            RequestReply::Approval { .. } if self.kind == "command" || self.kind == "file" => {
+            RequestReply::Approval { .. }
+                if matches!(
+                    self.kind.as_str(),
+                    "command" | "file" | "spending" | "profileAuthorization"
+                ) =>
+            {
                 Ok(())
             }
-            RequestReply::Questions { answers } if self.kind == "questions" => {
+            RequestReply::Questions { answers }
+                if matches!(self.kind.as_str(), "questions" | "enrollment") =>
+            {
                 if answers.len() != self.questions.len() {
                     return Err("Answer each question before sending".into());
                 }
@@ -299,6 +306,7 @@ struct Frame {
     delivery: bool,
     request: Option<String>,
     context_manifest: Option<Uuid>,
+    cleanup: bool,
 }
 fn frame(v: Value, delivery: bool, request: Option<String>) -> Frame {
     let mut bytes = serde_json::to_vec(&v).expect("JSON frame");
@@ -309,6 +317,7 @@ fn frame(v: Value, delivery: bool, request: Option<String>) -> Frame {
         delivery,
         request,
         context_manifest: None,
+        cleanup: false,
     }
 }
 struct NativeRequest {
@@ -402,6 +411,7 @@ pub(super) fn run_codex_profile(
     mut next_context: impl FnMut() -> Result<Option<ContextUpdate>>,
     profile: ExecutionProfile,
 ) -> Result<Outcome> {
+    profile.check_connection()?;
     let program = tools.codex.clone().ok_or("Codex is unavailable")?;
     let mut args = [
         "app-server",
@@ -458,7 +468,13 @@ pub(super) fn run_codex_profile(
                 }
                 if let (Some(thread), Some(turn)) = (&stream.thread_id, &stream.turn_id) {
                     stream.queue.clear();
-                    stream.queue.push_back(frame(json!({"id":9,"method":"turn/interrupt","params":{"threadId":thread,"turnId":turn}}), false, None));
+                    let mut interrupt = frame(
+                        json!({"id":9,"method":"turn/interrupt","params":{"threadId":thread,"turnId":turn}}),
+                        false,
+                        None,
+                    );
+                    interrupt.cleanup = true;
+                    stream.queue.push_back(interrupt);
                     stream.interrupt_requested = true;
                 } else {
                     break;
@@ -481,12 +497,13 @@ pub(super) fn run_codex_profile(
                         break;
                     }
                 } else if Instant::now() >= cleanup_poll {
-                    if let Some(next) = drain.next(
+                    if let Some(mut next) = drain.next(
                         stream
                             .thread_id
                             .as_deref()
                             .ok_or("Cleanup has no native conversation")?,
                     ) {
+                        next.cleanup = true;
                         stream.queue.push_back(next);
                         cleanup_poll = Instant::now() + Duration::from_millis(100);
                     }
@@ -544,7 +561,9 @@ pub(super) fn run_codex_profile(
             }
             if let Some(next) = stream.queue.front_mut() {
                 let end = (next.offset + 16 * 1024).min(next.bytes.len());
-                match runner.try_write_stdin(&next.bytes[next.offset..end]) {
+                match profile.write_input(next.cleanup, || {
+                    runner.try_write_stdin(&next.bytes[next.offset..end])
+                })? {
                     Ok(0) => return Err("Provider input closed before the request was sent".into()),
                     Ok(n) => {
                         next.offset += n;

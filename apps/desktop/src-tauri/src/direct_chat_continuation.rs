@@ -1143,6 +1143,7 @@ impl ChatService {
                 deny_commands: c.denials.commands,
                 deny_file_writes: c.denials.file_writes,
                 expected_account: c.verified_account.clone(),
+                connection_fence: None,
             })
             .unwrap_or_default())
     }

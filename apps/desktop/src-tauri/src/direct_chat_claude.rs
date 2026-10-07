@@ -482,6 +482,7 @@ pub(crate) fn run_claude_profile(
     mut project_tool: impl FnMut(&str, &Value) -> Result<Value>,
     profile: ExecutionProfile,
 ) -> Result<Outcome> {
+    profile.check_connection()?;
     let program = ChatProvider::Claude
         .program(tools)
         .ok_or("Claude Code is unavailable")?;
@@ -595,7 +596,13 @@ pub(crate) fn run_claude_profile(
                 }
                 queue.clear();
                 if initialized {
-                    queue.push_back(frame(json!({"type":"control_request","request_id":interrupt_id,"request":{"subtype":"interrupt"}}),false,None));
+                    let mut interrupt = frame(
+                        json!({"type":"control_request","request_id":interrupt_id,"request":{"subtype":"interrupt"}}),
+                        false,
+                        None,
+                    );
+                    interrupt.cleanup = true;
+                    queue.push_back(interrupt);
                 } else {
                     break;
                 }
@@ -639,7 +646,9 @@ pub(crate) fn run_claude_profile(
             }
             if let Some(next) = queue.front_mut() {
                 let end = (next.offset + 16 * 1024).min(next.bytes.len());
-                match runner.try_write_stdin(&next.bytes[next.offset..end]) {
+                match profile.write_input(next.cleanup, || {
+                    runner.try_write_stdin(&next.bytes[next.offset..end])
+                })? {
                     Ok(0) => return Err("Claude input closed before delivery completed".into()),
                     Ok(count) => {
                         next.offset += count;

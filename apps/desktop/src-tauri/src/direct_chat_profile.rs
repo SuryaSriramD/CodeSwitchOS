@@ -6,6 +6,7 @@ pub(crate) struct ExecutionProfile {
     pub deny_commands: bool,
     pub deny_file_writes: bool,
     pub expected_account: Option<String>,
+    pub connection_fence: Option<super::super::connection::ConnectionFence>,
 }
 impl ExecutionProfile {
     pub fn verification() -> Self {
@@ -14,6 +15,7 @@ impl ExecutionProfile {
             deny_commands: true,
             deny_file_writes: true,
             expected_account: None,
+            connection_fence: None,
         }
     }
     pub fn dynamic_tools(&self) -> Value {
@@ -116,6 +118,7 @@ impl ExecutionProfile {
         root: &Path,
         args: Vec<OsString>,
     ) -> Result<CommandSpec> {
+        self.check_connection()?;
         if self.verifier {
             return Err("Read-only provider verification is unavailable: its authenticated native sandbox requires explicit authorization and qualification. No provider was launched.".into());
         }
@@ -123,6 +126,24 @@ impl ExecutionProfile {
             return Err("Inherited effect denials require a qualified native enforcement profile. Tool catalogue filtering alone cannot prevent equivalent effects through another tool; no provider was launched.".into());
         }
         Ok(command_spec(tools, program, root, args))
+    }
+    pub fn check_connection(&self) -> Result<()> {
+        self.connection_fence
+            .as_ref()
+            .map_or(Ok(()), |fence| fence.check())
+    }
+    pub fn write_input(
+        &self,
+        cleanup: bool,
+        write: impl FnOnce() -> std::io::Result<usize>,
+    ) -> Result<std::io::Result<usize>> {
+        if cleanup {
+            return Ok(write());
+        }
+        match &self.connection_fence {
+            Some(fence) => fence.write(write),
+            None => Ok(write()),
+        }
     }
 }
 #[cfg(test)]

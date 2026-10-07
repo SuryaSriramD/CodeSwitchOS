@@ -8,6 +8,8 @@ use std::{fs, os::unix::fs::PermissionsExt};
 mod codex_drain_tests;
 #[path = "direct_chat_codex_stop_tests.rs"]
 mod codex_stop_tests;
+#[path = "direct_chat_connection_tests.rs"]
+mod connection_tests;
 #[path = "direct_chat_provider_acceptance_tests.rs"]
 mod provider_acceptance;
 #[path = "direct_chat_qualification_tests.rs"]
@@ -1815,7 +1817,7 @@ mod evaluation_admission_tests {
                 .unwrap();
             view.reference
         }
-        fn approve_check(&self) {
+        pub(super) fn approve_check(&self) {
             let request = |operation| {
                 let revision = self.service.snapshot().unwrap().revision;
                 let catalog = self

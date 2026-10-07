@@ -30,6 +30,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
 pub(crate) const KEY: &str = "execution.admission.v1";
+#[path = "conversation_admission.rs"]
+pub mod conversation;
 #[path = "supervisor_read_tools.rs"]
 pub mod supervisor_read_tools;
 #[path = "worker_context_reads.rs"]
@@ -51,6 +53,12 @@ pub enum AdmissionRole {
     deny_unknown_fields
 )]
 pub enum AdmissionSubject {
+    Conversation {
+        run_id: Uuid,
+        action_id: Uuid,
+        generation: u64,
+        purpose: conversation::ConversationPurpose,
+    },
     Worker {
         run_id: Uuid,
         action_id: Uuid,
@@ -66,22 +74,28 @@ pub enum AdmissionSubject {
 impl AdmissionSubject {
     pub fn run_id(&self) -> Uuid {
         match self {
-            Self::Worker { run_id, .. } | Self::Supervisor { run_id, .. } => *run_id,
+            Self::Worker { run_id, .. }
+            | Self::Supervisor { run_id, .. }
+            | Self::Conversation { run_id, .. } => *run_id,
         }
     }
     pub fn action_id(&self) -> Uuid {
         match self {
-            Self::Worker { action_id, .. } | Self::Supervisor { action_id, .. } => *action_id,
+            Self::Worker { action_id, .. }
+            | Self::Supervisor { action_id, .. }
+            | Self::Conversation { action_id, .. } => *action_id,
         }
     }
     pub fn generation(&self) -> u64 {
         match self {
-            Self::Worker { generation, .. } | Self::Supervisor { generation, .. } => *generation,
+            Self::Worker { generation, .. }
+            | Self::Supervisor { generation, .. }
+            | Self::Conversation { generation, .. } => *generation,
         }
     }
     fn role(&self) -> AdmissionRole {
         match self {
-            Self::Worker { .. } => AdmissionRole::Worker,
+            Self::Worker { .. } | Self::Conversation { .. } => AdmissionRole::Worker,
             Self::Supervisor { .. } => AdmissionRole::Supervisor,
         }
     }
@@ -1162,6 +1176,9 @@ impl<'a> AdmissionService<'a> {
             .ok_or_else(|| invalid("Admission revision exhausted"))?;
         next.last_command_digest = digest.clone();
         let operation = match request.subject {
+            AdmissionSubject::Conversation { .. } => {
+                return Err(denied("Conversation requires its original native owner"))
+            }
             AdmissionSubject::Worker {
                 run_id,
                 action_id,
@@ -1429,6 +1446,14 @@ impl<'a> AdmissionService<'a> {
             .get_mut(&dispatch_id)
             .ok_or_else(|| invalid("Unknown admitted attempt"))?;
         let closed = match record.subject {
+            AdmissionSubject::Conversation {
+                run_id, generation, ..
+            } => execution.direct_chat_runs.get(&run_id).is_some_and(|run| {
+                run.finished
+                    && run.leases.iter().all(|lease| {
+                        lease.generation == generation && lease.state == LeaseState::Released
+                    })
+            }),
             AdmissionSubject::Worker {
                 run_id, generation, ..
             } => execution.runs.get(&run_id).is_some_and(|run| {
@@ -1522,6 +1547,9 @@ impl<'a> AdmissionService<'a> {
             plan_guard,
             action,
         ) = match *subject {
+            AdmissionSubject::Conversation { .. } => {
+                return Err(denied("Conversation requires its original native owner"))
+            }
             AdmissionSubject::Worker {
                 run_id,
                 action_id,
@@ -1883,13 +1911,23 @@ fn validate_claimed_ack(
         .acknowledgments
         .get(&id)
         .ok_or_else(|| denied("Acknowledgment no longer exists"))?;
+    let expected_request_hash = if matches!(record.subject, AdmissionSubject::Conversation { .. }) {
+        conversation::acknowledgment_hash(
+            snapshot,
+            record.project_id,
+            &record.connection,
+            &record.request_hash,
+        )?
+    } else {
+        record.request_hash.clone()
+    };
     if ack.consumed_by != Some(record.dispatch_id)
         || ack.expires_at_ms <= now_ms()
         || ack.subject != record.subject
         || ack.project_id != record.project_id
         || ack.profile_id != record.profile_id
         || ack.policy_revision != record.policy_revision
-        || ack.request_hash != record.request_hash
+        || ack.request_hash != expected_request_hash
     {
         return Err(denied(
             "Directed-turn acknowledgment expired or changed before submission",
