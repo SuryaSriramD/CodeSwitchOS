@@ -8,6 +8,10 @@ use crate::{
 };
 use codeswitch_providers::{connection::inspection::MeasuredExecutable, ProviderKind};
 
+#[cfg(unix)]
+#[path = "ordinary_egress/mod.rs"]
+pub mod egress;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ConversationPurpose {
@@ -117,13 +121,24 @@ pub struct ConversationTransmission {
     frame: Vec<u8>,
     offset: usize,
     write_uncertain: bool,
+    #[cfg(unix)]
+    egress_owner: Option<Uuid>,
+    egress_uncertain: bool,
+    egress_revoked: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
 }
 impl ConversationTransmission {
     pub fn bytes_written(&self) -> usize {
         self.offset
     }
     pub fn complete(&self) -> bool {
-        self.offset == self.frame.len() && !self.write_uncertain
+        self.offset == self.frame.len() && !self.write_uncertain && !self.egress_unavailable()
+    }
+    fn egress_unavailable(&self) -> bool {
+        self.egress_uncertain
+            || self
+                .egress_revoked
+                .as_ref()
+                .is_some_and(|revoked| revoked.load(std::sync::atomic::Ordering::Acquire))
     }
 }
 fn valid_digest(value: &str) -> bool {
@@ -570,6 +585,10 @@ impl CoordinatorService {
                     frame: original_frame.to_vec(),
                     offset: 0,
                     write_uncertain: false,
+                    #[cfg(unix)]
+                    egress_owner: None,
+                    egress_uncertain: false,
+                    egress_revoked: None,
                 })
             },
         )
@@ -593,6 +612,7 @@ impl CoordinatorService {
             || transmission.core_instance != session.instance()
             || transmission.core_generation != session.generation()
             || transmission.write_uncertain
+            || transmission.egress_unavailable()
             || transmission.complete()
         {
             return Err(denied(

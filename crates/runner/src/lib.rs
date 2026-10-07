@@ -18,3 +18,5 @@ pub use client::{ClientError, ClientPoll, RunnerClient, MAX_CLIENT_POLL};
 pub use protocol::*;
 #[cfg(unix)]
 pub use watchdog::serve_stdio;
+#[cfg(unix)]
+pub mod ordinary_dns;
