@@ -78,6 +78,26 @@ fn read(c: &Connection, key: &[u8; 32]) -> Result<Option<ArchiveMigrationFreeze>
     }
     Ok(Some(value.freeze))
 }
+/// Common commit-engine fence; no service or generic companion writer can
+/// advance a legacy source after the freeze. Unrelated keys pay no read cost.
+pub(crate) fn guard_legacy_writes<'a>(
+    c: &Connection,
+    key: &[u8; 32],
+    mut writes: impl Iterator<Item = &'a str>,
+) -> Result<()> {
+    if !writes.any(|name| {
+        name == SourceNamespace::Journal.key() || name == SourceNamespace::OutboxStages.key()
+    }) {
+        return Ok(());
+    }
+    // read also authenticates retained root authority when the mutable freeze
+    // is absent. Missing or corrupt state never means implicitly unfrozen.
+    if read(c, key)?.is_some() {
+        return Err(Error::LegacyArchiveSourceFrozen);
+    }
+    Ok(())
+}
+
 fn latest_source(c: &Connection, namespace: SourceNamespace) -> Result<Option<(String, u64)>> {
     let head: Option<u64> = c
         .query_row(
@@ -185,12 +205,27 @@ impl Store {
         legacy_import_digest: &str,
         evidence_backfill_through_journal_revision: u64,
     ) -> Result<ArchiveMigrationFreeze> {
+        self.begin_archive_migration_observed(
+            dispatch,
+            legacy_import_digest,
+            evidence_backfill_through_journal_revision,
+            |_| Ok(()),
+        )
+    }
+    fn begin_archive_migration_observed(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        legacy_import_digest: &str,
+        evidence_backfill_through_journal_revision: u64,
+        mut observer: impl FnMut(observation::CommitBoundary) -> Result<()>,
+    ) -> Result<ArchiveMigrationFreeze> {
         self.dispatch_gate.validate(dispatch)?;
         if !hash(legacy_import_digest) {
             return Err(Error::InvalidInput);
         }
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        observer(observation::CommitBoundary::TransactionOpened)?;
         if let Some(existing) = read(&tx, &self.key)? {
             if existing.manifest.legacy_import_digest != legacy_import_digest
                 || existing.manifest.evidence_backfill_through_journal_revision
@@ -296,12 +331,14 @@ impl Store {
             Some(&inventory),
             4096,
         )?;
-        let receipt = prepared.apply(&tx, &mut |_| Ok(()))?;
+        let receipt = prepared.apply(&tx, &self.key, &mut observer)?;
         if receipt.duplicate {
             return Err(Error::IntegrityFailed);
         }
         genesis.publish(&tx, &receipt)?;
+        observer(observation::CommitBoundary::BeforeCommit)?;
         tx.commit()?;
+        observer(observation::CommitBoundary::Committed)?;
         Ok(freeze)
     }
     pub fn read_archive_migration_freeze(
@@ -328,3 +365,7 @@ impl Store {
         Ok(state)
     }
 }
+
+#[cfg(test)]
+#[path = "ordinary_archive_migration_fence_tests.rs"]
+mod fence_tests;

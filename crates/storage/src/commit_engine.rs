@@ -176,6 +176,7 @@ impl<'a> PreparedCommit<'a> {
     pub(super) fn apply(
         &self,
         transaction: &rusqlite::Transaction<'_>,
+        key_material: &[u8; 32],
         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
     ) -> Result<CommitResult> {
         let key = self.key;
@@ -221,6 +222,13 @@ impl<'a> PreparedCommit<'a> {
             result.duplicate = true;
             return Ok(result);
         }
+        // Exact receipt recovery above is read-only. Every new primary or
+        // companion legacy-source mutation must respect the durable freeze.
+        ordinary_archive::guard_legacy_writes(
+            transaction,
+            key_material,
+            std::iter::once(key).chain(updates.iter().map(|update| update.key.as_str())),
+        )?;
         let actual: u64 = transaction
             .query_row(
                 "SELECT revision FROM projections WHERE projection_key = ?1",

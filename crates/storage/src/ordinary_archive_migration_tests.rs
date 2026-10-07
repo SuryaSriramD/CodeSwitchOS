@@ -121,7 +121,14 @@ fn frozen_sources_must_not_advance_disappear_or_roll_back() {
         f.begin();
         match mode {
             0 => {
-                f.journal(3, &[0, 1, 2]);
+                f.store
+                    .lock()
+                    .unwrap()
+                    .execute(
+                        "UPDATE projections SET revision=3 WHERE projection_key=?1",
+                        [SourceNamespace::Journal.key()],
+                    )
+                    .unwrap();
             }
             1 => {
                 let c = f.store.lock().unwrap();

@@ -111,7 +111,7 @@ pub(super) fn publish(
         Some(&inventory),
         0,
     )?;
-    let receipt = commit.apply(tx, observer)?;
+    let receipt = commit.apply(tx, key_material, observer)?;
     if receipt.duplicate {
         return Err(Error::IntegrityFailed);
     }

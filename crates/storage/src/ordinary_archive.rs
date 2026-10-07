@@ -16,6 +16,7 @@ mod sources;
 pub use sources::*;
 #[path = "ordinary_archive_migration.rs"]
 mod migration;
+pub(crate) use migration::guard_legacy_writes;
 pub use migration::*;
 
 pub(super) fn verify_index_schema(c: &Connection) -> Result<()> {
