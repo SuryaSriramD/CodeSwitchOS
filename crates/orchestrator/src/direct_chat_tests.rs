@@ -410,3 +410,6 @@ fn stable_companion_tampering_is_still_rejected_without_retry() {
 
 #[path = "direct_chat_inventory_tests.rs"]
 mod inventory_tests;
+
+#[path = "direct_chat_reservation_paging_tests.rs"]
+mod reservation_paging_tests;
