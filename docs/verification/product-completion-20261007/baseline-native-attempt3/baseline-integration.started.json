@@ -1,0 +1,28 @@
+{
+  "name": "baseline-integration",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "integration_workspace::checks",
+    "--",
+    "--test-threads=1"
+  ],
+  "scope": "Unchanged integration check ownership and deadline regressions",
+  "startedAt": "2026-10-06T19:01:49.374Z",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      4.4423828125,
+      3.955078125,
+      3.64306640625
+    ],
+    "freeMemoryBytes": 154025984,
+    "totalMemoryBytes": 25769803776
+  }
+}

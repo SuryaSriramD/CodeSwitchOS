@@ -1,0 +1,13 @@
+# Local support reports
+
+In the native app, open Settings and choose **Preview support report**. If the workspace cannot open, expand **Local support report** on the startup screen. Review the complete JSON and its inclusion and omission manifests, then choose **Save reviewed report…**. The native save dialog creates a new file; existing files are never overwritten. No report is uploaded.
+
+Version 1 is an operational metadata report, limited to 32 KiB. It includes the compiled app version, operating system and architecture, screened kernel release, binary-supported storage schema, declared adapter version pins, and typed startup/recovery state. Existing aggregate recovery counters and at most 32 typed issue codes describe observed recovery progress without operation identities. No recovery scan is started. Startup attempt identifiers help correlate the report with an explicit local troubleshooting session. Null means unavailable. Declared adapter versions do not attest installed runtimes, and the supported schema does not claim that a particular database has been opened or migrated.
+
+The report is assembled from an allowlist. It never collects credentials, Keychain entries, callback codes, environment variables, account identities, user/host names, project paths, prompts, source files, replies, memory, checkpoints, terminal output or raw error/log text. It opens no database and launches no provider probe. This narrow report remains available without opening the workspace. It currently omits detailed operation histories, performance metrics, actual store schema and installed-runtime observations; the omission manifest states these limits.
+
+The preview is held natively for up to ten minutes. A save request contains its report ID and digest, never bytes or a destination supplied by the renderer. The first request consumes that preview's save opportunity. Later requests can inspect the same result but cannot reopen the chooser or write again. Cancellation or an uncertain/partial save requires a newly reviewed preview for another explicit save. Check the chosen destination before doing so.
+
+Save status is retained in the current native process, with at most sixteen previews/results and one active save. An active save is never evicted. After restart, old handles are unavailable and cannot recreate a save; inspect the chosen destination manually. Closing and reopening Settings does not automatically collect or save anything. This report is not a replacement for authenticated application backup or a complete private evidence export.
+
+Installed save-dialog and accessibility acceptance remain tied to the exact candidate tested. Automated metadata, binding, replay and UI tests alone do not establish those installed gates.

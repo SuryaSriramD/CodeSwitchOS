@@ -1,0 +1,53 @@
+{
+  "name": "baseline-canary",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "restricted_canary",
+    "--",
+    "--test-threads=1"
+  ],
+  "scope": "Unchanged restricted-canary regression cohort; synthetic qualification only",
+  "status": "passed",
+  "startedAt": "2026-10-06T18:58:24.575Z",
+  "finishedAt": "2026-10-06T19:01:21.445Z",
+  "recordedAt": "2026-10-06T19:01:21.445Z",
+  "durationMs": 176869,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      2.81201171875,
+      3.4453125,
+      3.4375
+    ],
+    "freeMemoryBytes": 146112512,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      5.078125,
+      4.02197265625,
+      3.65673828125
+    ],
+    "freeMemoryBytes": 263192576,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261007/baseline-native-attempt3/baseline-canary.log",
+      "sha256": "b1a66dd1ac4b9b674d2053c98951cd55fbc8d7acab04fa3ed1b767fc35e55adc"
+    }
+  ]
+}

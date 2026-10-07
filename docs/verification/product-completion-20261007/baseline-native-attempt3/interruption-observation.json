@@ -1,0 +1,11 @@
+{
+  "status": "interrupted-incomplete",
+  "observedPassingTests": 59,
+  "observedFailedTests": 0,
+  "expectedCohortTests": 78,
+  "logSha256": "2fea57b3adcbbe2e691d40d656497a9e6d3a7b724f5bc18dc52580e1bad1f8c6",
+  "resultFilePresent": false,
+  "processInspection": "After the deliberate turn interruption, the original unified execution handle was unavailable. A native ps inspection found no qualification recorder, cargo test/clippy, or coordinator test process remaining. This does not qualify unobserved tests or certify arbitrary test descendants.",
+  "canaryResult": "Separately completed 26 passing tests; original recorded result retained.",
+  "nextRun": "Use a fresh attempt directory. Never fill in the missing recorder result as a pass."
+}

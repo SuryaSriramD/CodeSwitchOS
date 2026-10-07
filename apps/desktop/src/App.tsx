@@ -28,6 +28,7 @@ import { WorkspaceHeader } from "./WorkspaceHeader";
 import { WorkbenchMenu } from "./WorkbenchMenu";
 import { AppNavigationRail } from "./AppNavigationRail";
 import { AppearanceSettings } from "./AppearanceSettings";
+import { SupportPanel } from "./SupportPanel";
 import { initializeAppearance } from "./appearance";
 import { useNativeAppearance } from "./useNativeAppearance";
 import { useWorkbenchLayout } from "./useWorkbenchLayout";
@@ -707,6 +708,7 @@ export function App({ api, initialView = "conversation", startupMode: requestedS
           {api.transport === "native" && !snapshot && startup?.phase !== "choice" && startup?.phase !== "maintenance" && (
             <button className="button" onClick={() => setStartupPoll(previous => previous + 1)}>Refresh startup status</button>
           )}
+          {api.transport === "native" && !snapshot && <details className="startup-maintenance"><summary>Local support report</summary><SupportPanel /></details>}
 
           {api.transport === "native" && startup?.phase === "choice" && automaticStartup !== "manual" ? (
             <div className="loading-state" role="status"><RefreshCw className="spin" size={22} /><p>Opening your local workspace…</p>
@@ -1235,6 +1237,7 @@ export function App({ api, initialView = "conversation", startupMode: requestedS
         {visitedActivities.includes("extensions") && <div className="workbench-tool-panel" hidden={layout.selected !== "extensions"}><ExtensionsPanel native={api.transport === "native"} workspace={ideWorkspace} /></div>}
         {layout.selected === "settings" && <section className="workbench-tool-panel workbench-settings" aria-label="Workbench settings">
           <AppearanceSettings nativeError={nativeAppearanceError} />
+          {api.transport === "native" && snapshot && <SupportPanel />}
           <h3>Workspace</h3><p>Choose a tool without losing your conversation draft.</p>
           <button className="nav-item" onClick={() => openAppPage("usage")}><BarChart3 size={16} />Usage</button>
           <button className="nav-item" onClick={() => openAppPage("skills")}><BookOpen size={16} />Skills Hub</button>

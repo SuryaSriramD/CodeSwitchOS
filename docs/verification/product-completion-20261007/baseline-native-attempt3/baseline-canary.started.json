@@ -1,0 +1,28 @@
+{
+  "name": "baseline-canary",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "restricted_canary",
+    "--",
+    "--test-threads=1"
+  ],
+  "scope": "Unchanged restricted-canary regression cohort; synthetic qualification only",
+  "startedAt": "2026-10-06T18:58:24.575Z",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      2.81201171875,
+      3.4453125,
+      3.4375
+    ],
+    "freeMemoryBytes": 146112512,
+    "totalMemoryBytes": 25769803776
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "restricted_canary",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.189
+   Compiling syn v3.0.5
+   Compiling typenum v1.20.1
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling cfg-if v1.0.4
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling serde_derive v1.0.229
+   Compiling core-foundation-sys v0.8.7
+   Compiling thiserror v2.0.20
+   Compiling getrandom v0.4.3
+   Compiling serde_json v1.0.151
+   Compiling iana-time-zone v0.1.65
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+   Compiling thiserror-impl v2.0.20
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling sha2 v0.10.9
+   Compiling chrono v0.4.45
+   Compiling uuid v1.26.1
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling base64 v0.22.1
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 33.08s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.64s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-fcd6d72f74cc64a4)
+
+running 26 tests
+test experiment_workspace::native::restricted_canary::tests::actual_runner_mirror_can_truncate_while_full_duplex_parser_coverage_is_complete ... ok
+test experiment_workspace::native::restricted_canary::tests::before_commit_claim_retry_preserves_exact_bytes_and_original_budget ... ok
+test experiment_workspace::native::restricted_canary::tests::bounded_runtime_scratch_observed_without_weakening_pristine_prelaunch_config ... ok
+test experiment_workspace::native::restricted_canary::tests::configuration_drift_after_protocol_prevents_observed_and_retains_resources ... ok
+test experiment_workspace::native::restricted_canary::tests::deterministic_chunks_preserve_raw_utf8_bytes_and_enforce_four_per_frame ... ok
+test experiment_workspace::native::restricted_canary::tests::duplicate_private_state_and_new_request_cannot_recreate_launch_authority ... ok
+test experiment_workspace::native::restricted_canary::tests::expired_original_stage_budget_never_spawns_or_rearms ... ok
+test experiment_workspace::native::restricted_canary::tests::final_receipt_before_commit_or_lost_ack_reuses_exact_evidence_without_io ... ok
+test experiment_workspace::native::restricted_canary::tests::historical_final_receipt_survives_prior_journal_reconciliation_and_restart ... ok
+test experiment_workspace::native::restricted_canary::tests::lost_claim_ack_after_stop_recovers_exact_receipt_without_effects ... ok
+test experiment_workspace::native::restricted_canary::tests::malformed_server_requests_stderr_extra_output_bad_matrix_and_exit_are_uncertain ... ok
+test experiment_workspace::native::restricted_canary::tests::original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only ... ok
+test experiment_workspace::native::restricted_canary::tests::orphan_rolled_back_or_unknown_later_receipts_fail_closed ... ok
+test experiment_workspace::native::restricted_canary::tests::pending_success_after_stop_stays_immutable_unknown_while_committed_ack_stays_historical ... ok
+test experiment_workspace::native::restricted_canary::tests::poisoned_output_still_retains_matching_late_write_and_eof_receipts ... ok
+test experiment_workspace::native::restricted_canary::tests::prelaunch_file_changes_and_anchor_handoff_stop_permanently_fence_the_claim ... ok
+test experiment_workspace::native::restricted_canary::tests::reported_command_success_does_not_replace_missing_outer_eof ... ok
+test experiment_workspace::native::restricted_canary::tests::request_is_explicit_binds_original_positive_and_cannot_supply_frames_or_actor ... ok
+test experiment_workspace::native::restricted_canary::tests::response_before_final_write_receipt_is_buffered_and_cannot_enable_input ... ok
+test experiment_workspace::native::restricted_canary::tests::stale_core_only_drains_and_cannot_publish_success_or_reconstruct_from_history ... ok
+test experiment_workspace::native::restricted_canary::tests::stop_after_claim_never_launches_and_prior_journal_history_remains_authentic ... ok
+test experiment_workspace::native::restricted_canary::tests::stop_while_running_has_no_new_input_and_only_bounded_cancel_drain ... ok
+test experiment_workspace::native::restricted_canary::tests::terminal_mirror_truncation_is_preserved_separately_from_full_stream_coverage ... ok
+test experiment_workspace::native::restricted_canary::tests::unacknowledged_or_ambiguous_write_never_resends_and_wrong_receipt_fences ... ok
+test experiment_workspace::native::restricted_canary::tests::uncommitted_claim_stop_or_physical_drift_does_not_publish_or_rearm ... ok
+test experiment_workspace::native::restricted_canary::tests::unsolicited_output_and_partial_request_responses_cannot_advance_protocol ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 1345 filtered out; finished in 130.08s
+
+     Running tests/admission.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/admission-f585fbf9ae11cb40)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.00s
+
+     Running tests/backup_recovery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/backup_recovery-11082c2f7bbec9af)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/capture_archive.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/capture_archive-0daf6737d21e1c08)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.00s
+
+     Running tests/capture_desktop.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/capture_desktop-95fded2dff075cd5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/connections.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/connections-8cbed963266e8eb0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/context.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/context-dbf1160c06edb7af)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+     Running tests/context_delivery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/context_delivery-2805b42a9ef205f7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+     Running tests/coordination.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/coordination-ef9517507929133a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/execution.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/execution-1e1ce4edb934b43e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/managed_workspace.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/managed_workspace-df4d98377370b3c9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/native_transport.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/native_transport-84d331a2fe9795b3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+     Running tests/persistence.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/persistence-2acbb69780a50d8a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/plans.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/plans-deb5627fd3da266b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+     Running tests/project_diff_desktop.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/project_diff_desktop-139905c0760d8bc6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/qualification_canary_contract.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_canary_contract-a25c9854dcde87e3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/qualification_fixture_contract.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_fixture_contract-52552137507538c4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/supervisor_context_delivery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/supervisor_context_delivery-1db82f43abc48048)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/supervisor_execution.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/supervisor_execution-cfe6b610fc35a176)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/workspace_observation.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/workspace_observation-fb7090f82157836f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.00s
+
+     Running tests/workspace_storage.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/workspace_storage-5be752a2ad213004)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+

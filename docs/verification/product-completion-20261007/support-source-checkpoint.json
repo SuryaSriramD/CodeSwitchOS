@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "state": "source-checkpoint-native-pending",
+  "sourceBaseCommit": "8c51924",
+  "sourceFiles": [
+    {
+      "path": "apps/desktop/src/App.tsx",
+      "sha256": "cc92e83ff02be6a0455ebfc97f3c44ecad4df796ef6dc868b5b9afb02d8ab2fc"
+    },
+    {
+      "path": "apps/desktop/src/SupportPanel.tsx",
+      "sha256": "ed4edf9b6737758ddee0781613408ed0b2575de05a78dcc06e5e0efbb0dffa86"
+    },
+    {
+      "path": "apps/desktop/src/SupportPanel.test.tsx",
+      "sha256": "8c67c09ec2cc536b8fc687916f0b66b446d7b219b0ec7a8b4c3513a0e63f02bb"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/support_bundle.rs",
+      "sha256": "fa03b44d9b5ff533ed3d666e16696d0b2ecb66501249895c58089a2c7f239092"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat.rs",
+      "sha256": "61a005d16f83488a63eb0fb6d91b6fc957f775f81c454b911a2064a9e874208f"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "sha256": "6bc69c0406fae04f9224fb1393272f2d7598076f7c3ed2273e7d17e053dda6e8"
+    }
+  ],
+  "checks": [
+    {
+      "path": "docs/verification/product-completion-20261007/support-ui-attempt1.log",
+      "status": "failed",
+      "scope": "Expanded to full frontend suite: 2200 passed, 1 skipped, 9 worker startup errors. No complete frontend pass.",
+      "sha256": "5100231b08835ee0deb89a1f09a34ed35f020694ad0c62245f4e434c52f07ba5"
+    },
+    {
+      "path": "docs/verification/product-completion-20261007/support-typecheck-attempt1.log",
+      "status": "failed",
+      "scope": "New fixture Promise generic was missing; corrected in later source.",
+      "sha256": "e1a600b23acabc7e7017396bd2d312e867bcf5d8978cbf026ae72076a0ca166d"
+    },
+    {
+      "path": "docs/verification/product-completion-20261007/support-ui-attempt2.log",
+      "status": "failed",
+      "scope": "One file/8 tests passed; support test worker failed to start.",
+      "sha256": "a653226d2391364c6939ee288b82855d507fb69c63c4e8dd52a078faad738205"
+    },
+    {
+      "path": "docs/verification/product-completion-20261007/support-typecheck-attempt2.log",
+      "status": "passed",
+      "scope": "TypeScript at intermediate source; final source checked again.",
+      "sha256": "2e1fbae654bd62f38548dbd4f820753ddc00578b9be39f4fc0c86c8ba5117a53"
+    },
+    {
+      "path": "docs/verification/product-completion-20261007/support-ui-attempt3.log",
+      "status": "passed",
+      "scope": "SupportPanel 4/4 with one thread worker.",
+      "sha256": "7ef06b74862a3806195275b7f87635b5671fb7992a2029fba831611cdb3b2b85"
+    },
+    {
+      "path": "docs/verification/product-completion-20261007/support-ui-attempt4.log",
+      "status": "passed",
+      "scope": "SupportPanel and AppWorkbench 12/12 with one thread worker.",
+      "sha256": "55b8dccd8f78d85c16bed0678c6dd8d514774e4215d6de81e038bc1f2e5ff65f"
+    },
+    {
+      "path": "docs/verification/product-completion-20261007/support-ui-attempt5.log",
+      "status": "passed",
+      "scope": "SupportPanel and AppWorkbench 12/12 with one default fork worker and normal host access; deadlines unchanged.",
+      "sha256": "92a449bb40a4ba8db16726abb1db717ba918b34e7479e096223d3cc8f1f19803"
+    },
+    {
+      "path": "docs/verification/product-completion-20261007/support-typecheck-attempt3.log",
+      "status": "passed",
+      "scope": "Final desktop TypeScript check.",
+      "sha256": "2e1fbae654bd62f38548dbd4f820753ddc00578b9be39f4fc0c86c8ba5117a53"
+    },
+    {
+      "path": "docs/verification/product-completion-20261007/integrated-format-attempt1.log",
+      "status": "failed",
+      "scope": "Two source formatting differences; subsequently repaired.",
+      "sha256": "79ecfff5ec534bbb99fb33aaeb20732701d0761758975474cf1fcbdbd9d5175d"
+    },
+    {
+      "path": "docs/verification/product-completion-20261007/integrated-format-attempt2.log",
+      "status": "passed",
+      "scope": "Rust workspace formatting after repair.",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "nativeTests": "not-run: queued after other isolated native suites",
+  "installedAcceptance": "not-run: native chooser, partial-file recovery and accessibility require exact packaged candidate",
+  "limits": "Bounded typed metadata only; no provider probe, database scan, private evidence export, automatic upload or production distribution qualification."
+}

@@ -1,0 +1,83 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "integration_workspace::checks",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-fcd6d72f74cc64a4)
+
+running 78 tests
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_check_reads_exact_merged_tree_and_persists_output_without_validation_or_release ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_child_gets_literal_arguments_and_only_explicit_environment ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_control_byte_capture_roundtrips_at_json_expansion_bound ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_nonzero_command_does_not_run_next_approved_check ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_output_over_cap_keeps_discard_counts_and_no_validation ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::admission_expiry_prevents_any_command_spawn ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::catalog_withdrawal_after_reservation_blocks_launch_but_preserves_receipt ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_duplicate_request_and_wrong_project_cannot_read_receipt ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_executable_seal_before_claim_prevents_real_launch ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::actual_command_outcomes_reach_supervisor_selector_and_normalized_wire_without_validation ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::changed_supervisor_preserves_exact_historical_ack_but_blocks_new_old_plan_route ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::competing_encrypted_connections_keep_one_route_and_trigger_membership ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::exact_observed_source_survives_finished_head_and_new_core_without_owner_restore ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::fabricated_core_summary_and_foreign_recipient_cannot_supply_check_authority ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::one_slot_immutable_key_discovery_is_fair_and_defers_new_lower_keys_to_next_pass ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::pending_batch_is_revisited_and_idle_restart_has_no_duplicate_route_or_scan_write ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::post_observation_catalog_revocation_does_not_rewrite_sampled_original_flags ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::replaced_check_head_is_visible_unavailable_and_does_not_starve_another_key ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::route_before_commit_and_lost_ack_recover_one_original_position_after_reopen ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::committed_result_ack_retry_preserves_exact_bytes_after_stop ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::equal_length_executable_edit_with_restored_mtime_rejects_old_byte_evidence ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_after_admission_expiry_does_not_rearm_or_launch ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_recovers_after_stop_without_launch ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::final_launch_guard_excludes_second_connection_revocation_until_child_is_retained ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::immutable_claim_history_rejects_rolled_back_batch_projection ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::altered_expected_output_hash_cannot_replace_original_pending_bytes ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::blob_before_final_sql_failure_keeps_expected_ref_and_reopen_history ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::corrupted_original_preparation_cannot_publish_even_with_intact_stage ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::exact_final_ack_after_stop_has_no_further_inventory_effect ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::expected_output_is_durable_before_any_blob_put_and_is_not_a_result ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::full_history_maps_direct_refs_and_keeps_shared_execution_application_owned ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::later_ordinary_shared_write_does_not_inherit_check_inventory ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::legacy_result_ack_after_stop_remains_unmapped_without_output_stage ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::lost_expected_stage_ack_reuses_one_original_expectation ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::missing_output_after_completed_ack_is_not_republished_or_relabelled_present ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::observed_output_can_settle_after_original_check_revocation_and_stop ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::pending_observation_retains_original_project_after_actual_navigation ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::replaced_stage_head_cannot_authorize_original_pending_publication ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::stale_expected_stage_guard_rolls_back_stage_and_prevents_blob_put ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::stale_final_guard_keeps_stage_blob_but_no_partial_result_inventory ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::stale_reservation_guard_rolls_back_record_companions_and_inventory ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::lost_claim_ack_then_result_ack_retries_launch_exactly_one_actual_child ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::missing_environment_or_runtime_revocation_never_hands_off ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::old_preparation_deadline_does_not_cancel_separate_one_hour_check_budget ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::original_stop_before_handoff_cannot_be_cleared_with_new_request ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::oversized_or_mismatched_request_is_rejected_before_phase_handoff ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::removing_check_family_from_current_execution_cannot_erase_durable_exclusion ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::reserved_check_excludes_real_lifecycle_and_overlapping_legacy_writer ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::restarted_core_fences_check_reservation_without_recreating_owner ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::authentic_old_or_missing_head_is_rejected_with_later_immutable_receipts_retained ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::captured_absent_selection_guard_rejects_transaction_after_first_selection ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::current_head_relabel_and_forged_binding_cannot_authorize_batch ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::empty_duplicate_mixed_catalog_and_stale_lists_write_nothing ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::exact_ack_survives_catalog_revocation_and_plan_stop_but_fresh_selection_does_not ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::explicit_full_ordered_list_maps_original_project_without_execution_or_resources ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_and_inspection_reject_shape_valid_project_relabel_but_keep_old_ack ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_reauthenticates_original_selection_receipt_and_complete_event ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::inspection_distinguishes_saved_history_from_superseded_and_revoked_eligibility ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::legacy_none_preserves_original_serialization_digest_and_history_after_selection ... 

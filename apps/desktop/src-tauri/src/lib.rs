@@ -72,6 +72,7 @@ mod signing_setup;
 mod skills_hub;
 mod source_control;
 mod startup;
+mod support_bundle;
 mod workspace_recovery;
 use startup::{Startup, StartupControl, StartupStage, StartupStatus};
 mod project_capture;
@@ -1161,6 +1162,7 @@ pub fn run() {
             app.manage(Arc::new(ide_workspace::IdeWorkspaceBroker::default()));
             app.manage(Arc::new(ide_workspace::IdeServiceBroker::default()));
             app.manage(editor_lifecycle::EditorLifecycle::default());
+            app.manage(support_bundle::SupportBroker::default());
             app.manage(DesktopState {
                 chat_exports: chat_export::ChatExportBroker::default(),
                 offline_backup,
@@ -1186,6 +1188,9 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            support_bundle::preview_support_bundle,
+            support_bundle::inspect_support_bundle,
+            support_bundle::save_support_bundle,
             editor_lifecycle::register_editor_lifecycle,
             editor_lifecycle::set_editor_dirty,
             editor_lifecycle::confirm_editor_exit,

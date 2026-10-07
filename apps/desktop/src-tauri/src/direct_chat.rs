@@ -52,6 +52,14 @@ pub use codex_auth::CodexLoginBroker;
 use models::ModelSettings;
 use provider::{ChatProvider, Effect, NativeSession, PendingRequest, RequestReply, RequestState};
 
+/// Declared adapter pins only; support export never probes the installed CLI.
+pub(crate) fn support_adapter_versions() -> [&'static str; 2] {
+    [
+        ChatProvider::Codex.version(),
+        ChatProvider::Claude.version(),
+    ]
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum Phase {

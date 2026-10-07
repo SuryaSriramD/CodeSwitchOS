@@ -1,0 +1,7 @@
+{
+  "source": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/.git/objects/pack/._pack-ca85bbcbd9e298d0d5100baa5536186e3896f750.idx",
+  "backup": "/private/tmp/codeswitch-git-metadata-20261007-_3z81lmd/appledouble-pack-index.bin",
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "bytes": 4096,
+  "reason": "New AppleDouble metadata sidecar after Git maintenance; actual pack verified with git verify-pack -s. Only metadata sidecar removed from pack discovery."
+}

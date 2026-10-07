@@ -1,0 +1,26 @@
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat.rs:54:
+ 
+ /// Declared adapter pins only; support export never probes the installed CLI.
+ pub(crate) fn support_adapter_versions() -> [&'static str; 2] {
+-    [ChatProvider::Codex.version(), ChatProvider::Claude.version()]
++    [
++        ChatProvider::Codex.version(),
++        ChatProvider::Claude.version(),
++    ]
+ }
+ 
+ #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/lib.rs:68:
+ mod projects;
+ mod projects_folder;
+ mod provider_history;
+-mod support_bundle;
+ mod signing_setup;
+ mod skills_hub;
+ mod source_control;
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/lib.rs:75:
+ mod startup;
++mod support_bundle;
+ mod workspace_recovery;
+ use startup::{Startup, StartupControl, StartupStage, StartupStatus};
+ mod project_capture;

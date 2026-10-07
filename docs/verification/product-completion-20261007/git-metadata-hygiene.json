@@ -1,0 +1,7 @@
+{
+  "source": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/.git/objects/pack/._pack-b767112b619993e45e6da9b25475b652359f0e76.idx",
+  "backup": "/private/tmp/codeswitch-git-metadata-20261007-4yw4ck5_/appledouble-pack-index.bin",
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "bytes": 4096,
+  "reason": "Verified AppleDouble metadata sidecar was being mistaken for a Git pack index; real index verified separately with git verify-pack -s."
+}

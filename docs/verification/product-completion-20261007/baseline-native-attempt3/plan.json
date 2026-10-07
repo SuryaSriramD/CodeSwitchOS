@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "startedAt": "2026-10-06T18:58:24.573Z",
+  "sourceSha256": "5fe8da795174a3c5fff60de7b3c9f2839dce92b7ef221003749e12393d252f11",
+  "sourceIdentitySha256": "7808098afb96f13e659ba29131a9b74c3c5725bd2443d16fb2dc9c948e07fdf6",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      2.81201171875,
+      3.4453125,
+      3.4375
+    ],
+    "freeMemoryBytes": 146112512,
+    "totalMemoryBytes": 25769803776
+  },
+  "suites": [
+    {
+      "name": "baseline-canary",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "restricted_canary",
+        "--",
+        "--test-threads=1"
+      ],
+      "scope": "Unchanged restricted-canary regression cohort; synthetic qualification only"
+    },
+    {
+      "name": "baseline-integration",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "integration_workspace::checks",
+        "--",
+        "--test-threads=1"
+      ],
+      "scope": "Unchanged integration check ownership and deadline regressions"
+    }
+  ],
+  "qualification": "Only completed result files establish an outcome. An interrupted run never implies a pass. Installed, authenticated-provider and public-distribution acceptance are separate."
+}
