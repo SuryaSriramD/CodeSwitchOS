@@ -9,6 +9,9 @@ pub use validation::*;
 #[path = "ordinary_archive_migration_coverage.rs"]
 mod coverage;
 pub use coverage::*;
+#[path = "ordinary_archive_blockers.rs"]
+mod blockers;
+pub use blockers::*;
 pub(in crate::ordinary_archive) const KEY: &str = "ordinary.archive.v1.migration-bodies";
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -20,7 +23,8 @@ pub struct ArchiveBodyMigrationProgress {
     pub visited_items: u64,
     pub copied_records: u64,
     pub quarantined_items: u64,
-    /// All source items were visited. Nonzero quarantine still blocks readiness.
+    /// All source items were visited. Quarantines still need authenticated scope
+    /// accounting and native resolution/enforcement before any activation.
     pub source_item_scan_complete: bool,
 }
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -93,6 +97,8 @@ struct BodyCheckpoint {
     quarantine: Option<ArchiveBodyQuarantine>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     validation: Option<ArchiveSourceValidationProgress>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    accounting: Option<blockers::Accounting>,
     mac: String,
 }
 fn checkpoint_mac(key: &[u8; 32], record: &BodyCheckpoint) -> Result<Hmac<Sha256>> {
@@ -115,6 +121,10 @@ fn checkpoint_mac(key: &[u8; 32], record: &BodyCheckpoint) -> Result<Hmac<Sha256
     if let Some(validation) = &record.validation {
         mac.update(b"\0source-validation/v1\0");
         mac.update(&serde_json::to_vec(validation)?);
+    }
+    if let Some(accounting) = &record.accounting {
+        mac.update(b"\0blocker-accounting/v1\0");
+        mac.update(&serde_json::to_vec(accounting)?);
     }
     Ok(mac)
 }
@@ -186,6 +196,9 @@ fn authenticated_record(
                 && record.binding_digest.is_none()
                 && record.quarantine.is_none() => {}
         _ => return Err(Error::IntegrityFailed),
+    }
+    if let Some(accounting) = &record.accounting {
+        accounting.validate(&record)?;
     }
     checkpoint_mac(key, &record)?
         .verify_slice(&hex::decode(&record.mac).map_err(|_| Error::IntegrityFailed)?)
@@ -716,6 +729,7 @@ impl Store {
             binding_digest: batch.digest()?,
             quarantine,
             validation: None,
+            accounting: None,
             mac: String::new(),
         };
         record.mac = hex::encode(checkpoint_mac(&self.key, &record)?.finalize().into_bytes());

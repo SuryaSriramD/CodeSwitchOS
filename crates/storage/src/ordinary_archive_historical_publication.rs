@@ -3,10 +3,16 @@
 use super::*;
 use crate::ordinary_archive::migration::{bodies, identities};
 use crate::request_claims::PreparedHistoricalClaim;
-pub(in crate::ordinary_archive) struct HistoricalBatch(Option<Batch>);
+pub(in crate::ordinary_archive) struct HistoricalBatch {
+    records: Option<Batch>,
+    metadata: Vec<commit_engine::PreparedCommit>,
+}
 impl HistoricalBatch {
     pub(in crate::ordinary_archive) fn empty() -> Self {
-        Self(None)
+        Self {
+            records: None,
+            metadata: vec![],
+        }
     }
     pub(in crate::ordinary_archive) fn new(
         c: &Connection,
@@ -18,7 +24,10 @@ impl HistoricalBatch {
         changes: &[ArchiveRecordChange],
     ) -> Result<Self> {
         if changes.is_empty() {
-            return Ok(Self(None));
+            return Ok(Self {
+                records: None,
+                metadata: vec![],
+            });
         }
         let batch = Batch::new(
             c,
@@ -30,10 +39,25 @@ impl HistoricalBatch {
         )?;
         batch.authenticate_bodies(blobs)?;
         batch.validate_heads(c, key)?;
-        Ok(Self(Some(batch)))
+        Ok(Self {
+            records: Some(batch),
+            metadata: vec![],
+        })
+    }
+    /// Immutable metadata pages share the root/cursor transaction and total
+    /// commit byte budget. They carry no archive body or execution authority.
+    pub(in crate::ordinary_archive) fn with_metadata(
+        mut self,
+        records: Vec<commit_engine::PreparedCommit>,
+    ) -> Result<Self> {
+        if records.len() > 96 {
+            return Err(Error::InvalidInput);
+        }
+        self.metadata = records;
+        Ok(self)
     }
     pub(in crate::ordinary_archive) fn digest(&self) -> Result<Option<String>> {
-        self.0.as_ref().map(Batch::digest).transpose()
+        self.records.as_ref().map(Batch::digest).transpose()
     }
     #[allow(clippy::too_many_arguments)]
     pub(in crate::ordinary_archive) fn apply(
@@ -58,7 +82,7 @@ impl HistoricalBatch {
         };
         let mut events = vec![];
         let mut event_owners = vec![];
-        if let Some(batch) = &self.0 {
+        if let Some(batch) = &self.records {
             events.push(batch.event.clone());
             event_owners.push(batch.event_attribution.clone());
         }
@@ -100,15 +124,21 @@ impl HistoricalBatch {
             Some(&identity_inventory),
             0,
         )?;
-        let children = match &self.0 {
+        let children = match &self.records {
             Some(batch) => batch.prepared()?,
             None => vec![],
         };
+        let metadata_bytes = self.metadata.iter().try_fold(0usize, |total, record| {
+            total
+                .checked_add(record.commit_bytes)
+                .ok_or(Error::InvalidInput)
+        })?;
         let extra = claim
             .additional_commit_bytes()?
             .checked_add(checkpoint.commit_bytes)
+            .and_then(|n| n.checked_add(metadata_bytes))
             .ok_or(Error::InvalidInput)?;
-        if let Some(batch) = &self.0 {
+        if let Some(batch) = &self.records {
             batch.check_budget(&parent, &children, extra)?;
         } else if parent
             .commit_bytes
@@ -127,8 +157,11 @@ impl HistoricalBatch {
                 return Err(Error::IntegrityFailed);
             }
         }
-        if let Some(batch) = &self.0 {
+        if let Some(batch) = &self.records {
             index::publish(tx, changes, &batch.binding)?;
+        }
+        for metadata in &self.metadata {
+            metadata.apply(tx, key, observer)?;
         }
         claim.publish(tx, &receipt)?;
         if checkpoint.apply(tx, key, observer)?.duplicate {
