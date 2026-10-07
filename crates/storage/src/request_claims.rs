@@ -350,6 +350,11 @@ pub(super) fn prepare(
     expected_revision: u64,
     projection: &Value,
 ) -> Result<Preparation> {
+    // Keep the original per-claim metadata ceiling at the shared preparation
+    // boundary, including the production typed publisher.
+    if serde_json::to_vec(projection)?.len() > CLAIM_PROJECTION_BYTES {
+        return Err(Error::InvalidInput);
+    }
     let current = current_root(c, key_material)?.ok_or(Error::RequestClaimArchiveUnavailable)?;
     if current.commit.body.epoch != spec.epoch.to_string() {
         return Err(Error::IntegrityFailed);
