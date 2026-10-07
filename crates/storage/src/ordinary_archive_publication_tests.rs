@@ -1272,3 +1272,141 @@ fn empty_imported_header_is_valid_but_fresh_request_cannot_skip_first_turn_ident
     assert!(matches!(f.publish(), Err(Error::InvalidInput)));
     f.assert_unused();
 }
+
+#[test]
+fn empty_project_metadata_has_original_proof_but_never_occupies_a_request() {
+    let mut f = Fixture::new(true);
+    let mut changes = f.changes.clone();
+    changes.retain(|change| !matches!(change, ArchiveRecordChange::Turn { .. }));
+    for change in &mut changes {
+        match change {
+            ArchiveRecordChange::Conversation { record, .. } => {
+                record.last_turn_ordinal = 0;
+                record.first_turn = None;
+            }
+            ArchiveRecordChange::ActiveTurn { record, .. } => record.identity = None,
+            _ => unreachable!(),
+        }
+    }
+    let id = Uuid::new_v4();
+    let gate = f.store.dispatch_guard().unwrap();
+    let receipt = f
+        .store
+        .publish_archive_project_metadata(&gate, &f.blobs, id, f.spec.project_id, &changes, &[])
+        .unwrap();
+    assert!(!receipt.receipt.duplicate);
+    assert!(
+        f.store
+            .publish_archive_project_metadata(&gate, &f.blobs, id, f.spec.project_id, &changes, &[])
+            .unwrap()
+            .receipt
+            .duplicate
+    );
+    let header = present(
+        f.store
+            .read_archive_conversation(&gate, &f.blobs, f.spec.project_id, f.spec.conversation_id)
+            .unwrap(),
+    );
+    assert_eq!(header.record.last_turn_ordinal, 0);
+    assert!(header.record.first_turn.is_none());
+    assert!(present(
+        f.store
+            .read_archive_active_turn(&gate, f.spec.project_id, f.spec.conversation_id)
+            .unwrap()
+    )
+    .record
+    .identity
+    .is_none());
+    let active = present(
+        f.store
+            .archive_active_page(
+                &gate,
+                &ArchiveActivePageQuery {
+                    project_ids: vec![f.spec.project_id],
+                    limit: 10,
+                    cursor: None,
+                },
+            )
+            .unwrap(),
+    );
+    assert!(active.entries.is_empty());
+    drop(gate);
+    assert!(matches!(
+        f.store
+            .inspect_request_claim(f.spec.project_id, f.spec.request_id)
+            .unwrap(),
+        RequestClaimInspection::UnusedAtRoot { .. }
+    ));
+    for change in &mut f.changes {
+        match change {
+            ArchiveRecordChange::Conversation {
+                expected_revision, ..
+            }
+            | ArchiveRecordChange::ActiveTurn {
+                expected_revision, ..
+            } => *expected_revision = 1,
+            _ => {}
+        }
+    }
+    assert!(matches!(
+        f.publish().unwrap(),
+        RequestClaimCommit::Fresh { .. }
+    ));
+}
+
+#[test]
+fn project_metadata_cannot_publish_turns_clear_original_owner_or_rewrite_nonempty_history() {
+    let f = Fixture::new(true);
+    f.publish().unwrap();
+    let gate = f.store.dispatch_guard().unwrap();
+    assert!(matches!(
+        f.store.publish_archive_project_metadata(
+            &gate,
+            &f.blobs,
+            Uuid::new_v4(),
+            f.spec.project_id,
+            &[f.update_turn()],
+            &[]
+        ),
+        Err(Error::InvalidInput)
+    ));
+    let (revision, mut active) = f.current::<ActiveTurnRecord>(&format!(
+        "{NAMESPACE}active.{}.{}",
+        f.spec.project_id, f.spec.conversation_id
+    ));
+    active.identity = None;
+    assert!(matches!(
+        f.store.publish_archive_project_metadata(
+            &gate,
+            &f.blobs,
+            Uuid::new_v4(),
+            f.spec.project_id,
+            &[ArchiveRecordChange::ActiveTurn {
+                expected_revision: revision,
+                record: active
+            }],
+            &[]
+        ),
+        Err(Error::InvalidInput)
+    ));
+    let (revision, mut header) = f.current::<IndexedConversationRecord>(&conversation_key(
+        f.spec.project_id,
+        f.spec.conversation_id,
+    ));
+    header.last_turn_ordinal = 0;
+    header.first_turn = None;
+    assert!(matches!(
+        f.store.publish_archive_project_metadata(
+            &gate,
+            &f.blobs,
+            Uuid::new_v4(),
+            f.spec.project_id,
+            &[ArchiveRecordChange::Conversation {
+                expected_revision: revision,
+                record: header
+            }],
+            &[]
+        ),
+        Err(Error::InvalidInput)
+    ));
+}

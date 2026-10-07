@@ -7,6 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 mod authority;
 #[path = "ordinary_archive_index.rs"]
 pub(super) mod index;
+#[path = "ordinary_archive_project_metadata.rs"]
+mod project_metadata;
 pub(super) use authority::bound_head_in;
 
 const BINDING_EVENT: &str = "ordinary.archive.publication.v1";
@@ -61,7 +63,7 @@ struct BoundRecord {
 struct PublicationBinding {
     format: u32,
     publication_id: Uuid,
-    originating_request_id: Uuid,
+    originating_request_id: Option<Uuid>,
     project_id: Uuid,
     records: Vec<BoundRecord>,
 }
@@ -100,12 +102,13 @@ impl Batch {
         key_material: &[u8; 32],
         project: Uuid,
         publication: Uuid,
-        request: Uuid,
+        request: Option<Uuid>,
         changes: &[ArchiveRecordChange],
     ) -> Result<Self> {
         if changes.is_empty()
             || changes.len() > MAX_PUBLICATION_RECORDS
-            || [project, publication, request].iter().any(Uuid::is_nil)
+            || [project, publication].iter().any(Uuid::is_nil)
+            || request.is_some_and(|id| id.is_nil())
         {
             return Err(Error::InvalidInput);
         }
@@ -370,7 +373,7 @@ impl Store {
             &self.key,
             spec.project_id,
             spec.request_id,
-            spec.request_id,
+            Some(spec.request_id),
             changes,
         )?;
         batch.authenticate_bodies(blobs)?;
@@ -525,7 +528,7 @@ impl Store {
             &self.key,
             project_id,
             publication_id,
-            originating_request_id,
+            Some(originating_request_id),
             changes,
         )?;
         batch.authenticate_bodies(blobs)?;

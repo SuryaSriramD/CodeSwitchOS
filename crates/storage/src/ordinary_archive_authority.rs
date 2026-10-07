@@ -36,6 +36,7 @@ pub(in crate::ordinary_archive) fn bound_head_in(
     }
     let fresh_key = request_key(publication);
     let update_key = publication_key(publication);
+    let metadata_key = project_metadata::key(publication);
     let raw_key: Option<String> = c
         .query_row(
             "SELECT projection_key FROM commands WHERE command_id=?1",
@@ -49,14 +50,15 @@ pub(in crate::ordinary_archive) fn bound_head_in(
         None
     };
     let update = inventory::authenticated_command_projection_in(c, &update_key, &update_key)?;
-    let (parent, originating_request, digest) = match (fresh, update) {
-        (Some(parent), None) => {
+    let metadata = inventory::authenticated_command_projection_in(c, &metadata_key, &metadata_key)?;
+    let (parent, originating_request, digest) = match (fresh, update, metadata) {
+        (Some(parent), None, None) => {
             let request = metadata_in(c, key_material, project, publication)?
                 .ok_or(Error::IntegrityFailed)?;
             let digest = request.publication_digest.ok_or(Error::IntegrityFailed)?;
-            (parent, publication, digest)
+            (parent, Some(publication), digest)
         }
-        (None, Some(parent)) => {
+        (None, Some(parent), None) => {
             let update: UpdateRecord = serde_json::from_value(parent.projection.clone())?;
             if update.format != INDEXED_RECORD_FORMAT
                 || update.publication_id != publication
@@ -73,7 +75,24 @@ pub(in crate::ordinary_archive) fn bound_head_in(
             {
                 return Err(Error::IntegrityFailed);
             }
-            (parent, update.originating_request_id, update.binding_digest)
+            (
+                parent,
+                Some(update.originating_request_id),
+                update.binding_digest,
+            )
+        }
+        (None, None, Some(parent)) => {
+            let metadata: project_metadata::ProjectMetadataRecord =
+                serde_json::from_value(parent.projection.clone())?;
+            if metadata.format != INDEXED_RECORD_FORMAT
+                || metadata.publication_id != publication
+                || metadata.project_id != project
+                || !hash(&metadata.binding_digest)
+                || !hash(&metadata.inputs_digest)
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            (parent, None, metadata.binding_digest)
         }
         _ => return Err(Error::IntegrityFailed),
     };
