@@ -122,6 +122,7 @@ pub struct ArtifactStageInspection {
     pub directory: super::StagingDirectoryObservation,
     pub staged_path: PathBuf,
     pub rollback: RollbackReferenceObservation,
+    pub download: Option<super::ReleaseDownloadProvenance>,
     pub recovery_required: bool,
     pub execution_available: bool,
 }
@@ -201,6 +202,7 @@ impl<'a> ReleaseUpdateService<'a> {
             directory: directory.observation().clone(),
             rollback: rollback.saved,
             claimed_at_ms: super::now(),
+            download: None,
         };
         let prior_revision = prior.as_ref().map_or(0, |record| record.receipt.revision);
         let intent_digest = journal::digest(&intent)?;
@@ -274,6 +276,7 @@ impl<'a> ReleaseUpdateService<'a> {
                     manifest: record.intent.manifest,
                     directory: record.intent.directory,
                     rollback: record.intent.rollback,
+                    download: record.intent.download,
                     recovery_required,
                     execution_available: false,
                 }
@@ -282,6 +285,82 @@ impl<'a> ReleaseUpdateService<'a> {
     }
 }
 impl ArtifactStage<'_> {
+    pub(super) fn download_source(&self) -> Result<super::GitHubReleaseAsset> {
+        let _gate = self
+            .service
+            .store
+            .dispatch_guard()
+            .map_err(super::persist)?;
+        storage::original_manifest(
+            self.service.store,
+            self.service.trust,
+            &self.claim.intent.manifest,
+        )?
+        .envelope
+        .payload
+        .download
+        .ok_or_else(|| refusal("manifest format 2 with a signed download locator is required"))
+    }
+    pub(super) fn bind_download(
+        &mut self,
+        binding: super::ReleaseDownloadProvenance,
+    ) -> Result<()> {
+        if self.persistence_attempted || self.reserved || self.claim.intent.download.is_some() {
+            return Err(refusal("staging download binding was already consumed"));
+        }
+        let _gate = self
+            .service
+            .store
+            .dispatch_guard()
+            .map_err(super::persist)?;
+        binding.validate()?;
+        binding.current_core(self.service.store)?;
+        codeswitch_providers::qualification::verify_file_identity(&binding.helper)
+            .map_err(|_| refusal("release DNS helper measurement changed"))?;
+        self.claim.intent.download = Some(binding);
+        let digest = journal::digest(&self.claim.intent)?;
+        self.claim.receipt.intent_digest = digest.clone();
+        self.claim
+            .retained
+            .last_mut()
+            .ok_or_else(|| refusal("original staging identity is missing"))?
+            .intent_digest = digest;
+        Ok(())
+    }
+    pub(super) fn download_guard<T>(&self, effect: impl FnOnce() -> Result<T>) -> Result<T> {
+        let _gate = self
+            .service
+            .store
+            .dispatch_guard()
+            .map_err(super::persist)?;
+        if !self.reserved
+            || self.pending_terminal.is_some()
+            || Instant::now() >= self.deadline
+            || self.stop.0.load(Ordering::Acquire)
+            || journal::original(self.service.store, self.service.trust, self.request_id())?
+                != Some(self.claim.clone())
+            || journal::latest(self.service.store, self.service.trust)? != Some(self.claim.clone())
+        {
+            return Err(refusal("original release download is no longer current"));
+        }
+        self.claim
+            .intent
+            .download
+            .as_ref()
+            .ok_or_else(|| refusal("original download binding is missing"))?
+            .current_core(self.service.store)?;
+        storage::current_for_staging(&self.service, &self.claim.intent.manifest)?;
+        effect()
+    }
+    pub(super) fn download_manifest_digest(&self) -> &str {
+        &self.claim.intent.manifest.digest
+    }
+    pub(super) fn download_intent_digest(&self) -> &str {
+        &self.claim.receipt.intent_digest
+    }
+    pub(super) fn expected_bytes(&self) -> u64 {
+        self.claim.intent.artifact.size_bytes
+    }
     pub fn request_id(&self) -> Uuid {
         self.claim.intent.request_id
     }
@@ -316,6 +395,9 @@ impl ArtifactStage<'_> {
         }
         self.directory.verify()?;
         storage::current_for_staging(&self.service, &self.claim.intent.manifest)?;
+        if let Some(download) = &self.claim.intent.download {
+            download.current_core(self.service.store)?;
+        }
         self.persistence_attempted = true; // Before the first persistence attempt.
         journal::commit(self.service.store, &gate, &self.claim)?;
         stage_fault(1)?;
@@ -381,6 +463,9 @@ impl ArtifactStage<'_> {
         }
         self.directory.verify()?;
         storage::current_for_staging(&self.service, &self.claim.intent.manifest)?;
+        if let Some(download) = &self.claim.intent.download {
+            download.current_core(self.service.store)?;
+        }
         if self.file.is_none() {
             if self.create_attempted {
                 return Err(refusal("exclusive artifact creation was already attempted"));

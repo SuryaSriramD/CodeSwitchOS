@@ -1,5 +1,11 @@
-//! Inert release metadata planning and original-owner artifact staging. No API
-//! opens a network connection, executes/installs a bundle, or activates a backup.
+//! Signed release planning, original-owner staging and bounded public download.
+//! Only an explicitly driven live download owner performs DNS/HTTPS. No API
+//! executes/installs a bundle or activates a backup.
+mod download;
+mod download_binding;
+mod download_dns;
+mod download_http;
+mod download_policy;
 mod planning;
 mod signature;
 mod staging;
@@ -7,6 +13,9 @@ mod staging_fs;
 mod staging_journal;
 mod storage;
 
+pub use download::ReleaseDownload;
+pub use download_binding::ReleaseDownloadProvenance;
+pub use download_policy::GitHubReleaseAsset;
 pub use planning::{
     inspect_rollback_backup, AuthenticatedBackupObservation, BackupObservation, Eligibility,
     NativeInstallation, RollbackRequirement, UpdatePlan,
@@ -39,6 +48,8 @@ fn now() -> u64 {
     chrono::Utc::now().timestamp_millis().max(0) as u64
 }
 
+#[cfg(test)]
+mod download_tests;
 #[cfg(test)]
 mod staging_tests;
 #[cfg(test)]

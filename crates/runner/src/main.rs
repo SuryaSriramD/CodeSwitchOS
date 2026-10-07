@@ -3,6 +3,17 @@ fn main() -> std::process::ExitCode {
     let _executable = arguments.next();
     if let Some(mode) = arguments.next() {
         #[cfg(unix)]
+        if mode == codeswitch_runner::release_dns::ARGUMENT {
+            if let (Some(host), Some(challenge)) = (arguments.next(), arguments.next()) {
+                if arguments.next().is_none() {
+                    return std::process::ExitCode::from(codeswitch_runner::release_dns::serve(
+                        &host, &challenge,
+                    ));
+                }
+            }
+            return std::process::ExitCode::from(2);
+        }
+        #[cfg(unix)]
         if mode == codeswitch_runner::egress_canary::ARGUMENT {
             if let Some(request) = arguments.next() {
                 let epoch = arguments.next();

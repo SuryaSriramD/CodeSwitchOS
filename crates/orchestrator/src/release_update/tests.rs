@@ -59,6 +59,7 @@ pub(super) fn payload(generation: u64) -> ReleaseManifest {
         },
         rollout_salt: "c3".repeat(32),
         rollout_basis_points: 10_000,
+        download: None,
     }
 }
 pub(super) fn sign(payload: ReleaseManifest) -> Vec<u8> {
