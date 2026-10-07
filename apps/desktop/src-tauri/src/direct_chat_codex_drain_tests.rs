@@ -70,6 +70,64 @@ fn codex_final_drain_retains_more_than_one_poll_quota_before_normalization() {
 }
 
 #[test]
+fn forced_shutdown_retains_completed_facts_without_settling_the_original_turn() {
+    let (_, outcome, effects, tool_calls) = observe_fixture("forced-after-completion");
+    assert!(outcome.completed && outcome.submitted && outcome.launched);
+    assert!(!outcome.settled);
+    assert_eq!(tool_calls, 0);
+    let error = outcome.error.as_deref().expect("shutdown evidence failure");
+    assert!(error.contains("signal: 9"), "{error}");
+    assert!(effects.iter().any(|effect| matches!(effect,
+        provider::Effect::ProtocolObservation { value, .. }
+            if value["method"] == "turn/completed"
+                && value["params"]["turn"]["status"] == "completed")));
+    assert_eq!(
+        effects
+            .iter()
+            .filter(|effect| matches!(effect,
+        provider::Effect::CommandCompleted { command, exit_code: Some(0), .. }
+            if command == "fixture check"))
+            .count(),
+        1
+    );
+}
+
+#[test]
+fn nonzero_shutdown_retains_completed_facts_without_settling_the_original_turn() {
+    let (_, outcome, effects, tool_calls) = observe_fixture("nonzero-after-completion");
+    assert!(outcome.completed && outcome.submitted && outcome.launched);
+    assert!(!outcome.settled);
+    assert_eq!(tool_calls, 0);
+    let error = outcome.error.as_deref().expect("shutdown evidence failure");
+    assert!(error.contains("exit status: 7"), "{error}");
+    assert!(effects.iter().any(|effect| matches!(effect,
+        provider::Effect::ProtocolObservation { value, .. }
+            if value["method"] == "turn/completed"
+                && value["params"]["turn"]["status"] == "completed")));
+    assert!(effects.iter().any(|effect| matches!(
+        effect,
+        provider::Effect::CommandCompleted {
+            exit_code: Some(0),
+            ..
+        }
+    )));
+}
+
+#[test]
+fn expected_sigterm_preserves_independently_confirmed_turn_and_command_completion() {
+    let (_, outcome, effects, tool_calls) = observe_fixture("term-after-completion");
+    assert!(outcome.completed && outcome.settled, "{:?}", outcome.error);
+    assert_eq!(tool_calls, 0);
+    assert!(effects.iter().any(|effect| matches!(
+        effect,
+        provider::Effect::CommandCompleted {
+            exit_code: Some(0),
+            ..
+        }
+    )));
+}
+
+#[test]
 fn codex_final_drain_completes_a_frame_split_across_transport_close() {
     let (_, outcome, effects, _) = observe_fixture("tail-split");
     assert!(outcome.settled && outcome.completed, "{:?}", outcome.error);
