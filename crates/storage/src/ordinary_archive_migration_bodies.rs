@@ -3,6 +3,9 @@
 //! Completion here never initializes activation or creates Fresh authority.
 use super::*;
 use publication::historical::HistoricalBatch;
+#[path = "ordinary_archive_migration_validation.rs"]
+mod validation;
+pub use validation::*;
 pub(in crate::ordinary_archive) const KEY: &str = "ordinary.archive.v1.migration-bodies";
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -77,7 +80,7 @@ struct BodyCheckpoint {
     publication_id: Uuid,
     root_revision: u64,
     progress: ArchiveBodyMigrationProgress,
-    source: ArchiveSourceReceipt,
+    source: Option<ArchiveSourceReceipt>,
     item_ordinal: u64,
     item_digest: String,
     mapping_digest: String,
@@ -85,6 +88,8 @@ struct BodyCheckpoint {
     originating_request_id: Option<Uuid>,
     binding_digest: Option<String>,
     quarantine: Option<ArchiveBodyQuarantine>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    validation: Option<ArchiveSourceValidationProgress>,
     mac: String,
 }
 fn checkpoint_mac(key: &[u8; 32], record: &BodyCheckpoint) -> Result<Hmac<Sha256>> {
@@ -104,6 +109,10 @@ fn checkpoint_mac(key: &[u8; 32], record: &BodyCheckpoint) -> Result<Hmac<Sha256
         &record.binding_digest,
         record.quarantine,
     ))?);
+    if let Some(validation) = &record.validation {
+        mac.update(b"\0source-validation/v1\0");
+        mac.update(&serde_json::to_vec(validation)?);
+    }
     Ok(mac)
 }
 fn item_digest(item: &ArchiveMigrationItem) -> Result<String> {
@@ -143,13 +152,37 @@ fn authenticated_record(
         || record.binding_digest.as_ref().is_some_and(|v| !hash(v))
         || record.project_id.is_some_and(|v| v.is_nil())
         || record.originating_request_id.is_some_and(|v| v.is_nil())
-        || record.source.namespace != SourceNamespace::Journal
-        || record.source.revision == 0
-        || record.source.authority != ArchiveSourceAuthority::ObservedLegacyReceipt
         || (record.binding_digest.is_some()
             && (record.project_id.is_none() || record.quarantine.is_some()))
     {
         return Err(Error::IntegrityFailed);
+    }
+    match (&record.source, &record.validation) {
+        (Some(source), None)
+            if source.namespace == SourceNamespace::Journal
+                && source.revision > 0
+                && source.authority == ArchiveSourceAuthority::ObservedLegacyReceipt => {}
+        (Some(source), Some(_))
+            if source.revision > 0
+                && record.project_id.is_none()
+                && record.originating_request_id.is_none()
+                && record.binding_digest.is_none()
+                && record.quarantine.is_none()
+                && source.authority
+                    == match source.namespace {
+                        SourceNamespace::Journal => ArchiveSourceAuthority::ObservedLegacyReceipt,
+                        SourceNamespace::OutboxStages => {
+                            ArchiveSourceAuthority::InventoriedOriginal
+                        }
+                    } => {}
+        (None, Some(validation))
+            if validation.validated_sources == 0
+                && validation.sources_complete
+                && record.project_id.is_none()
+                && record.originating_request_id.is_none()
+                && record.binding_digest.is_none()
+                && record.quarantine.is_none() => {}
+        _ => return Err(Error::IntegrityFailed),
     }
     checkpoint_mac(key, &record)?
         .verify_slice(&hex::decode(&record.mac).map_err(|_| Error::IntegrityFailed)?)
@@ -671,7 +704,7 @@ impl Store {
             publication_id: handle.publication,
             root_revision,
             progress: progress.clone(),
-            source: handle.item.source().clone(),
+            source: Some(handle.item.source().clone()),
             item_ordinal: handle.item.ordinal(),
             item_digest,
             mapping_digest,
@@ -679,6 +712,7 @@ impl Store {
             originating_request_id: request,
             binding_digest: batch.digest()?,
             quarantine,
+            validation: None,
             mac: String::new(),
         };
         record.mac = hex::encode(checkpoint_mac(&self.key, &record)?.finalize().into_bytes());

@@ -253,6 +253,9 @@ fn select_locator(source: &Value, ordinal: u64) -> Result<(ArchiveMigrationItemL
     }
     Ok((selected.ok_or(Error::InvalidInput)?, count))
 }
+pub(super) fn source_item_count(source: &Value) -> Result<u64> {
+    select_locator(source, 0).map(|(_, count)| count)
+}
 fn select(source: &Value, manifest: &str, ordinal: u64) -> Result<SelectedItem> {
     if !hash(manifest) {
         return Err(Error::InvalidInput);

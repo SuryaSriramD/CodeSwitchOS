@@ -55,7 +55,7 @@ fn checkpoint_mac(key: &[u8; 32], checkpoint: &Checkpoint) -> Result<Hmac<Sha256
     }
     Ok(mac)
 }
-fn initial(freeze: &ArchiveMigrationFreeze) -> Result<ArchiveIdentityMigrationProgress> {
+pub(super) fn initial(freeze: &ArchiveMigrationFreeze) -> Result<ArchiveIdentityMigrationProgress> {
     let digest = freeze.manifest.digest()?;
     Ok(ArchiveIdentityMigrationProgress {
         manifest_digest: digest.clone(),
@@ -148,7 +148,11 @@ pub(super) fn read_checkpoint(
     }
     Ok((proof.result.revision, checkpoint.progress))
 }
-fn original_at(c: &Connection, namespace: SourceNamespace, revision: u64) -> Result<String> {
+pub(super) fn original_at(
+    c: &Connection,
+    namespace: SourceNamespace,
+    revision: u64,
+) -> Result<String> {
     let mut q=c.prepare("SELECT command_id FROM commands INDEXED BY commands_projection_revision WHERE projection_key=?1 AND CAST(json_extract(result_json,'$.revision') AS INTEGER)=?2 LIMIT 2")?;
     let rows = q.query_map(params![namespace.key(), revision], |r| text(r, 0, 256))?;
     let ids = rows.collect::<rusqlite::Result<Vec<_>>>()?;
