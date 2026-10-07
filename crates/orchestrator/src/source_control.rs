@@ -1,5 +1,6 @@
 //! Scoped human Git operations. Durable intent precedes launch; receipts never replay Git.
 mod catalog;
+mod completion;
 mod reconciliation;
 #[cfg(test)]
 mod tests;
@@ -9,14 +10,21 @@ use crate::{
     service::{CoordinatorService, PROJECTION_KEY},
     Error, Result,
 };
-use codeswitch_storage::{DispatchGuard, NewEvent, ProjectionGuard, Store};
+use codeswitch_storage::{
+    CommitInventory, DispatchGuard, InventoryAttribution, InventoryOwnership, NewEvent,
+    ProjectionGuard, Store,
+};
 use codeswitch_workspace::source_control::{GitEngine, GitRepository};
+pub use completion::SourceControlCompletion;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 pub use types::*;
 use uuid::Uuid;
 
 const PREFIX: &str = "source.control.operation.v1.";
+// Authenticated Store readers accept at most 1 MiB of projection JSON. Reserve
+// room for the bounded native output, terminal message and later findings.
+const MAX_INTENT_BYTES: usize = 512 * 1024;
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 enum Stage {
@@ -240,7 +248,7 @@ impl CoordinatorService {
             preimage: None,
         };
         self.store
-            .commit_guarded_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 &key(request.request_id),
                 0,
@@ -251,6 +259,7 @@ impl CoordinatorService {
                     "sourceControlRejected",
                     serde_json::to_value(&view).map_err(persist)?,
                 )],
+                &[],
                 &[
                     ProjectionGuard {
                         key: PROJECTION_KEY.into(),
@@ -261,6 +270,7 @@ impl CoordinatorService {
                         expected_revision: execution.revision,
                     },
                 ],
+                &CommitInventory::project(&record.view.project_id.to_string(), 1),
             )
             .map_err(persist)?;
         Ok(SourceControlPrepared {
@@ -369,6 +379,11 @@ impl CoordinatorService {
             view: view.clone(),
             preimage: Some(preimage),
         };
+        if serde_json::to_vec(&record).map_err(persist)?.len() > MAX_INTENT_BYTES {
+            return Err(Error::InvalidInput(
+                "Git recovery metadata exceeds the supported bound. Reduce the selected paths before starting a new request.".into(),
+            ));
+        }
         commit(&self.store, &gate, &record, update, &guards)?;
         drop(gate);
         Ok(SourceControlPrepared {
@@ -386,26 +401,8 @@ impl CoordinatorService {
         session: &CoreSession,
         work: SourceControlWork,
     ) -> Result<ScmOperation> {
-        current(&self.store, session)?;
-        let id = work.record.request.request_id;
-        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            work.engine.execute_with_preflight(
-                &work.repository,
-                &work.record.request.state_token,
-                &work.record.request.action,
-                || {
-                    self.claim_source_control(session, &work)
-                        .map_err(|e| e.to_string())
-                },
-            )
-        }));
-        let record = load(&self.store, id)?.ok_or_else(invalid)?;
-        let (phase, message, output) = match outcome {
-            Ok(Ok(result)) => (if result.unknown { ScmOperationPhase::Unknown } else if result.succeeded { ScmOperationPhase::Succeeded } else { ScmOperationPhase::Failed }, result.message, result.output),
-            Ok(Err(error)) if record.stage == Stage::Intent => (ScmOperationPhase::Failed, error.to_string(), String::new()),
-            _ => (ScmOperationPhase::Unknown, "Git completion could not be proved. This repository remains reserved. Inspect its local and remote state; do not repeat commit, pull, or push. Reconciliation is required.".into(), String::new()),
-        };
-        self.finish_source_control(session, id, phase, &message, &output)
+        let completion = self.observe_source_control_completion(session, work)?;
+        self.persist_source_control_completion(session, &completion)
     }
     fn claim_source_control<'a>(
         &'a self,
@@ -555,8 +552,21 @@ fn commit(
     update: codeswitch_storage::ProjectionUpdate,
     guards: &[ProjectionGuard],
 ) -> Result<()> {
+    let mut inventory = CommitInventory::project(&record.view.project_id.to_string(), 1);
+    // The execution aggregate is shared application state, never exclusively
+    // owned or deletable by the original SCM project.
+    inventory.companions.insert(
+        update.key.clone(),
+        InventoryAttribution {
+            ownership: InventoryOwnership {
+                application: true,
+                projects: vec![],
+            },
+            resources: vec![],
+        },
+    );
     store
-        .commit_with_updates_with_dispatch(
+        .commit_with_inventory_with_dispatch(
             gate,
             &key(record.view.request_id),
             record.revision - 1,
@@ -569,37 +579,51 @@ fn commit(
             )],
             &[update],
             guards,
+            &inventory,
         )
         .map_err(persist)?;
     Ok(())
 }
 fn load(store: &Store, id: Uuid) -> Result<Option<Record>> {
-    let Some(p) = store.load_projection(&key(id)).map_err(persist)? else {
+    let Some(proof) = store
+        .authenticated_latest_projection(&key(id))
+        .map_err(persist)?
+    else {
         return Ok(None);
     };
-    let record: Record = serde_json::from_value(p.value.clone()).map_err(persist)?;
-    let receipt = store
-        .load_command_projection(&key(id), &record.command_id)
-        .map_err(persist)?
-        .ok_or_else(invalid)?;
-    if record.revision != p.revision
+    let record: Record = serde_json::from_value(proof.projection).map_err(persist)?;
+    if record.revision != proof.result.revision
+        || proof.ownership != InventoryOwnership::project(record.view.project_id.to_string())
         || record.view.request_id != id
-        || receipt != p.value
+        || record.view.project_id != record.request.scope.expected_project_id
+        || record.view.repository_id != record.request.scope.repository_id
+        || proof.command_id != record.command_id
         || record.command_id != command(id, record.revision)
+        || record.request.request_id != id
+        || request_digest(&record.request)? != record.request_digest
     {
         return Err(invalid());
     }
     Ok(Some(record))
 }
 pub(crate) fn authenticated_owner(store: &Store, id: Uuid) -> Result<scm::ScmExecutionRun> {
-    let value = store
-        .load_command_projection(&key(id), &command(id, 1))
+    let original = store
+        .authenticated_command_projection(&key(id), &command(id, 1))
         .map_err(persist)?
         .ok_or_else(invalid)?;
-    let record: Record = serde_json::from_value(value).map_err(persist)?;
+    let record: Record = serde_json::from_value(original.projection).map_err(persist)?;
     let owner = record.owner.ok_or_else(invalid)?;
-    if record.stage != Stage::Intent
+    if original.result.revision != 1
+        || original.ownership != InventoryOwnership::project(record.view.project_id.to_string())
+        || record.revision != 1
+        || record.command_id != command(id, 1)
+        || record.stage != Stage::Intent
+        || record.request.request_id != id
+        || record.view.request_id != id
         || owner.id != id
+        || owner.project_id != record.view.project_id
+        || record.view.project_id != record.request.scope.expected_project_id
+        || record.view.repository_id != record.request.scope.repository_id
         || record.request_digest != owner.request_digest
         || request_digest(&record.request)? != record.request_digest
     {

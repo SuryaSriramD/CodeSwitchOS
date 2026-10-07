@@ -3,20 +3,13 @@ use super::{DesktopRuntime, DesktopState};
 use codeswitch_orchestrator::{
     execution::CoreSession, service::CoordinatorService, source_control::*,
 };
-use std::{
-    collections::BTreeSet,
-    sync::{Arc, Mutex},
-};
+use std::sync::{Arc, Mutex};
 use uuid::Uuid;
-static LIVE: Mutex<BTreeSet<Uuid>> = Mutex::new(BTreeSet::new());
-struct LiveOwner(Uuid);
-impl Drop for LiveOwner {
-    fn drop(&mut self) {
-        if let Ok(mut live) = LIVE.lock() {
-            live.remove(&self.0);
-        }
-    }
-}
+#[cfg(test)]
+#[path = "source_control_owner_tests.rs"]
+mod owner_tests;
+#[path = "source_control_owner.rs"]
+mod owners;
 use tauri::State;
 
 struct Backend {
@@ -83,20 +76,31 @@ pub async fn start_source_control_operation(
         })?
 }
 fn start_owned(owner: Backend, request: ScmOperationRequest) -> Result<ScmOperation, String> {
-    let inserted = LIVE
-        .lock()
-        .map_err(|_| "Git owner registry is unavailable".to_string())?
-        .insert(request.request_id);
-    if !inserted {
-        return owner
-            .service
-            .source_control_existing_request(&owner.session, &request)
-            .map_err(|error| error.to_string())?
-            .ok_or_else(|| {
-                "The first Git owner is still preparing. Poll its exact request.".to_string()
-            });
-    }
-    let token = LiveOwner(request.request_id);
+    start_with_registry(owner, request, owners::registry())
+}
+fn start_with_registry(
+    owner: Backend,
+    request: ScmOperationRequest,
+    registry: owners::Registry,
+) -> Result<ScmOperation, String> {
+    let token = match owners::admit(&registry, request.request_id) {
+        owners::Admission::New(token) => token,
+        owners::Admission::Full => {
+            return owner
+                .service
+                .reject_source_control_capacity(&owner.session, &request)
+                .map_err(|error| error.to_string())
+        }
+        owners::Admission::Existing => {
+            return owner
+                .service
+                .source_control_existing_request(&owner.session, &request)
+                .map_err(|error| error.to_string())?
+                .ok_or_else(|| {
+                    "The first Git owner is still preparing. Poll its exact request.".to_string()
+                })
+        }
+    };
     let prepared = owner
         .service
         .prepare_source_control_operation(&owner.session, &request)
@@ -107,11 +111,20 @@ fn start_owned(owner: Backend, request: ScmOperationRequest) -> Result<ScmOperat
         std::thread::Builder::new()
             .name("codeswitch-source-control".into())
             .spawn(move || {
-                let _token = token;
                 let _application_lock = owner._lock;
-                let _ = owner
+                if let Ok(completion) = owner
                     .service
-                    .run_source_control_operation(&owner.session, work);
+                    .observe_source_control_completion(&owner.session, work)
+                {
+                    // Retain before attempting persistence; errors and lost Store
+                    // acknowledgments never erase the original native outcome.
+                    let _ = token.complete(completion, |completion| {
+                        owner
+                            .service
+                            .persist_source_control_completion(&owner.session, completion)
+                            .map_err(|error| error.to_string())
+                    });
+                }
             })
             .map_err(|_| {
                 "Git owner could not start. Inspect this request's saved operation before retrying."
@@ -128,36 +141,48 @@ pub async fn get_source_control_operation(
     let runtime = state.startup.runtime()?;
     tauri::async_runtime::spawn_blocking(move || {
         let owner = backend(&runtime)?;
-        let live = LIVE
-            .lock()
-            .map_err(|_| "Git owner registry is unavailable")?;
-        let ended = !live.contains(&request.request_id);
-        if ended {
-            owner
-                .service
-                .source_control_owner_ended(&owner.session, &request)
-                .map_err(|e| e.to_string())?;
-        }
-        drop(live);
-        let operation = owner
-            .service
-            .source_control_operation(&owner.session, &request)
-            .map_err(|e| e.to_string())?;
-        if ended
-            && operation
-                .as_ref()
-                .is_some_and(|value| value.phase == ScmOperationPhase::Unknown)
-        {
-            return owner
-                .service
-                .reconcile_source_control_operation(&owner.session, &request)
-                .map(Some)
-                .map_err(|e| e.to_string());
-        }
-        Ok(operation)
+        inspect_owned(&owner, &request, &owners::registry())
     })
     .await
     .map_err(|_| "Git operation status could not be read".to_string())?
+}
+fn inspect_owned(
+    owner: &Backend,
+    request: &ScmOperationLookup,
+    registry: &owners::Registry,
+) -> Result<Option<ScmOperation>, String> {
+    let ended = owners::inspect(
+        registry,
+        request.request_id,
+        |completion| {
+            owner
+                .service
+                .reconcile_source_control_completion(&owner.session, request, completion)
+                .map_err(|error| error.to_string())
+        },
+        || {
+            owner
+                .service
+                .source_control_owner_ended(&owner.session, request)
+                .map_err(|error| error.to_string())
+        },
+    )?;
+    let operation = owner
+        .service
+        .source_control_operation(&owner.session, request)
+        .map_err(|e| e.to_string())?;
+    if ended
+        && operation
+            .as_ref()
+            .is_some_and(|value| value.phase == ScmOperationPhase::Unknown)
+    {
+        return owner
+            .service
+            .reconcile_source_control_operation(&owner.session, request)
+            .map(Some)
+            .map_err(|e| e.to_string());
+    }
+    Ok(operation)
 }
 
 #[cfg(test)]
@@ -231,13 +256,15 @@ mod tests {
         let lock_path = dir.path().join("application.lock");
         let lock = std::fs::File::create(&lock_path).unwrap();
         lock.try_lock_exclusive().unwrap();
-        let reply = start_owned(
+        let registry = Arc::new(Mutex::new(owners::Owners::default()));
+        let reply = start_with_registry(
             Backend {
                 service: Arc::clone(&service),
                 session: Arc::clone(&session),
                 _lock: lock,
             },
             request.clone(),
+            Arc::clone(&registry),
         )
         .unwrap();
         assert_eq!(reply.phase, ScmOperationPhase::Running);
@@ -263,7 +290,7 @@ mod tests {
             assert!(Instant::now() < deadline, "{view:?}");
             std::thread::sleep(Duration::from_millis(10));
         }
-        while LIVE.lock().unwrap().contains(&request.request_id) {
+        while owners::contains(&registry, request.request_id) {
             assert!(Instant::now() < deadline);
             std::thread::yield_now();
         }

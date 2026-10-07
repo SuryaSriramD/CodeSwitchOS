@@ -89,7 +89,7 @@ impl CoordinatorService {
         });
         advance(&mut record)?;
         self.store
-            .commit_guarded_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 &key(request.request_id),
                 record.revision - 1,
@@ -100,6 +100,7 @@ impl CoordinatorService {
                     "sourceControlReconciliation",
                     serde_json::to_value(&record.view).map_err(persist)?,
                 )],
+                &[],
                 &[
                     project_guard(&request.scope),
                     ProjectionGuard {
@@ -107,6 +108,7 @@ impl CoordinatorService {
                         expected_revision: execution.revision,
                     },
                 ],
+                &CommitInventory::project(&record.view.project_id.to_string(), 1),
             )
             .map_err(persist)?;
         Ok(record.view)

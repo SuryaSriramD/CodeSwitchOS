@@ -1,0 +1,62 @@
+{
+  "date": "2026-10-07",
+  "scope": "SCM-02 original live Git completion persistence recovery",
+  "branch": "codex/completion-scm-recovery",
+  "sourceBase": "3d261e9",
+  "dependencyCommitsAlreadyIntegratedByLead": [
+    "1eb536e",
+    "0b5f69a",
+    "ddc1a82"
+  ],
+  "nativeBuildJobs": 1,
+  "nativeTestThreads": 1,
+  "sourceChangedAfterFirstTest": false,
+  "firstFailure": null,
+  "checks": [
+    {
+      "command": "CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo test -p codeswitch-desktop --lib source_control:: --offline -- --test-threads=1",
+      "result": "passed",
+      "attempt": 1,
+      "passedTests": 5,
+      "failedTests": 0,
+      "log": "desktop-attempt1.log.gz",
+      "logSha256": "4cf2d32be0cb474fe9a08012cfb78fbf5c1df5b8bfec88b0eee38e7d4d97ee8f"
+    },
+    {
+      "command": "CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo test -p codeswitch-orchestrator --lib source_control:: --offline -- --test-threads=1",
+      "result": "passed",
+      "attempt": 1,
+      "passedTests": 30,
+      "failedTests": 0,
+      "log": "coordinator-attempt1.log.gz",
+      "logSha256": "0c0327cba433f700a7a910805b5fda7f9f2f1d821c2f9a8bd9b8356e5707d670"
+    },
+    {
+      "command": "CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo clippy -p codeswitch-orchestrator -p codeswitch-desktop --all-targets --all-features --offline -- -D warnings",
+      "result": "passed",
+      "attempt": 1,
+      "passedTests": null,
+      "failedTests": null,
+      "log": "clippy-attempt1.log.gz",
+      "logSha256": "398e23540087dbf74162f63a7a9ff06074d4a978fa7aef2a15d039d9d706cfb5"
+    }
+  ],
+  "sourceSha256": {
+    "crates/orchestrator/src/source_control.rs": "386cc12142a64fb14cbfe1901af408d46b7517018c536b59bc436fb1e231c151",
+    "crates/orchestrator/src/source_control/completion.rs": "d5e5842591f0a5a9cb1caa2a1d7474f2d5e61a3546ce2c881a7d58e41aca0e46",
+    "crates/orchestrator/src/source_control/completion_tests.rs": "295bff06b9522cf43f9f4d53333d50ef1555d560cfa3e3b0ba94d197c0551da0",
+    "crates/orchestrator/src/source_control/reconciliation.rs": "50c0a245ac429cc2c396c7c9a6bc27be6a02ad61325ef22a6d230218af829943",
+    "crates/orchestrator/src/source_control/tests.rs": "08e958c18562c3d993afb9267cd0b5226279d02d71ae80d3fb84afd6d1bfb815",
+    "apps/desktop/src-tauri/src/source_control.rs": "4de7d11ded276afb41f6046a840a2449074cc64daa8b27fec126324251276149",
+    "apps/desktop/src-tauri/src/source_control_owner.rs": "c9eb5aebac0a2a2b31b97cff443b9281eb8aeb56a9ef65907082c56632ddfc61",
+    "apps/desktop/src-tauri/src/source_control_owner_tests.rs": "3b574edf8365655e144eeaa1e8b168bb89b844c91811d2db9c1fd903d8c61545"
+  },
+  "review": "Independent storage-boundary review cleared explicit inventory writes, shared execution attribution, original/latest authenticated reads and live completion authority.",
+  "remainingGates": [
+    "Migration/upgrade policy for historical SCM receipts without authenticated inventory",
+    "Restart or intrinsically uncertain native process/remote settlement",
+    "Installed-app SCM qualification",
+    "Archive consumed UUID/settlement retention before reclaiming durable owners or lifting the existing 4096-owner limit"
+  ],
+  "publicReleaseReadiness": false
+}
