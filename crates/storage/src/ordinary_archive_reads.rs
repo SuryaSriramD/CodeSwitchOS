@@ -53,11 +53,14 @@ fn classify<T>(result: Result<T>) -> Result<ArchiveRecordRead<T>> {
         Err(error) => Err(error),
     }
 }
-fn scope(c: &Connection, project: Uuid) -> Result<(Uuid, u64)> {
+fn scope(c: &Connection, key_material: &[u8; 32], project: Uuid) -> Result<(Uuid, u64)> {
     if project.is_nil() {
         return Err(Error::InvalidInput);
     }
     let epoch = publication::activation(c)?.epoch;
+    if request_claims::historical_root_epoch(c, key_material)? != Some(epoch) {
+        return Err(Error::IntegrityFailed);
+    }
     let key = format!("project.lifecycle.v1.{project}");
     let revision =
         inventory::authenticated_latest_projection_in(c, &key)?.map_or(0, |p| p.result.revision);
@@ -142,7 +145,7 @@ impl Store {
             blobs.validate_application_key(&self.key)?;
             let mut c = self.lock()?;
             let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
-            let (epoch, lifecycle_revision) = scope(&tx, project)?;
+            let (epoch, lifecycle_revision) = scope(&tx, &self.key, project)?;
             let (record, proof) = conversation(&tx, &self.key, project, id)?;
             let body = authenticated_body(blobs, &record.body)?;
             tx.commit()?;
@@ -168,7 +171,7 @@ impl Store {
         classify((|| {
             let mut c = self.lock()?;
             let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
-            let (epoch, lifecycle_revision) = scope(&tx, project)?;
+            let (epoch, lifecycle_revision) = scope(&tx, &self.key, project)?;
             let (record, proof) = active(&tx, &self.key, project, id)?;
             tx.commit()?;
             Ok(ArchiveActiveTurnView {
@@ -195,7 +198,7 @@ impl Store {
             blobs.validate_application_key(&self.key)?;
             let mut c = self.lock()?;
             let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
-            let (epoch, lifecycle_revision) = scope(&tx, project)?;
+            let (epoch, lifecycle_revision) = scope(&tx, &self.key, project)?;
             let key = format!("{NAMESPACE}{}.{project}.{id}", kind.key());
             let (record, proof) = record::<ArchiveDomainRecord>(&tx, &self.key, project, &key)?;
             record.validate().map_err(|_| Error::IntegrityFailed)?;

@@ -62,7 +62,7 @@ impl Store {
             blobs.validate_application_key(&self.key)?;
             let mut c = self.lock()?;
             let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
-            let (epoch, lifecycle_revision) = scope(&tx, project)?;
+            let (epoch, lifecycle_revision) = scope(&tx, &self.key, project)?;
             let (header, header_proof) = conversation(&tx, &self.key, project, conversation_id)?;
             let turn = if header.last_turn_ordinal == 0 {
                 let any:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM ordinary_archive_turns WHERE project_id=?1 AND conversation_id=?2)",params![project.to_string(),conversation_id.to_string()],|r|r.get(0))?;
@@ -130,7 +130,7 @@ impl Store {
             blobs.validate_application_key(&self.key)?;
             let mut c = self.lock()?;
             let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
-            let (epoch, lifecycle_revision) = scope(&tx, request.project_id)?;
+            let (epoch, lifecycle_revision) = scope(&tx, &self.key, request.project_id)?;
             let (header, _) =
                 conversation(&tx, &self.key, request.project_id, request.conversation_id)?;
             let cursor = match &request.cursor {
