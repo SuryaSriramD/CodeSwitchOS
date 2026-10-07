@@ -150,3 +150,14 @@ pub(in crate::ordinary_archive) fn bound_head_in(
     }
     Ok(Some(proof))
 }
+
+fn bounded_text(row: &rusqlite::Row<'_>, column: usize, limit: usize) -> rusqlite::Result<String> {
+    let text = row
+        .get_ref(column)?
+        .as_str()
+        .map_err(|_| rusqlite::Error::InvalidQuery)?;
+    if text.len() > limit {
+        return Err(rusqlite::Error::InvalidQuery);
+    }
+    Ok(text.to_owned())
+}

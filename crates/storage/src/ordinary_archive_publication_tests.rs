@@ -1141,8 +1141,10 @@ fn concurrent_original_claims_publish_once_and_concurrent_revisions_cannot_both_
                 RequestClaimCommit::Existing { .. } => false,
             }
         };
-        let one = scope.spawn(|| run(&f.store));
-        let two = scope.spawn(|| run(&second));
+        let first_store = &f.store;
+        let second_store = &second;
+        let one = scope.spawn(move || run(first_store));
+        let two = scope.spawn(move || run(second_store));
         (one.join().unwrap(), two.join().unwrap())
     });
     assert_ne!(one, two);
@@ -1164,8 +1166,10 @@ fn concurrent_original_claims_publish_once_and_concurrent_revisions_cannot_both_
                 )
                 .is_ok()
         };
-        let one = scope.spawn(|| run(&f.store));
-        let two = scope.spawn(|| run(&second));
+        let first_store = &f.store;
+        let second_store = &second;
+        let one = scope.spawn(move || run(first_store));
+        let two = scope.spawn(move || run(second_store));
         (one.join().unwrap(), two.join().unwrap())
     });
     assert_ne!(one, two);
