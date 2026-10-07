@@ -270,6 +270,9 @@ fn missing_rolled_back_or_uninventoried_policy_heads_never_restore_inference() {
         let sql = rusqlite::Connection::open(directory.path().join("policy.db")).unwrap();
         sql.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
             .unwrap();
+        // This separate adversarial fixture deliberately damages retained
+        // rows; production Store connections keep foreign keys enabled.
+        sql.pragma_update(None, "foreign_keys", "OFF").unwrap();
         match corruption {
             "missing" => {
                 sql.execute(
