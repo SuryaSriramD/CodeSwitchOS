@@ -1199,6 +1199,8 @@ pub fn run() {
             ide_workspace::ide_read_file,
             ide_workspace::ide_save_file,
             ide_workspace::ide_change_entry,
+            ide_workspace::ide_inspect_entry_change,
+            ide_workspace::ide_entry_change_recovery,
             ide_workspace::ide_watch_start,
             ide_workspace::ide_watch_read,
             ide_workspace::ide_watch_stop,

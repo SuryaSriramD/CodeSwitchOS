@@ -30,6 +30,15 @@ export interface TerminalRequestInspection extends TerminalRequestInspectInput {
 }
 export type IdeEntryOperation = { kind: "createFile" | "createDirectory"; path: string } | { kind: "rename"; path: string; destination: string; expectedVersion: string } | { kind: "trash"; path: string; expectedVersion: string };
 export interface IdeEntryChange { projectId: string; commandId: string; path: string; destination: string | null; }
+export interface IdeEntryRequest extends IdeScope { commandId: string; operation: IdeEntryOperation; }
+export interface IdeEntryRecovery {
+  request: { projectId: string; originalProjectRevision: number; requestedBinding: WorkingCopyBinding | null; commandId: string; operation: IdeEntryOperation };
+  binding: WorkingCopyBinding; revision: number;
+  phase: "prepared" | "running" | "completed" | "rejected" | "unknown";
+  result: IdeEntryChange | null; detail: string | null; writeFenceRetained: boolean;
+  originalCoreMatches: boolean; executionAvailable: false;
+}
+export interface IdeEntryNotAdmitted { status: "notAdmitted"; request: IdeEntryRecovery["request"]; detail: string; }
 export interface IdeWatch { watchId: string; binding: WorkingCopyBinding; sequence: number; changes: { sequence: number; path: string }[]; rescan: boolean; error: string | null; }
 export interface EditorDraftCheckpoint { binding: WorkingCopyBinding; path: string; content: string; baseContent: string; baseVersion: string; selectionLine: number; }
 export type EditorDraftChange = { kind: "upsert"; document: EditorDraftCheckpoint } | { kind: "remove"; binding: WorkingCopyBinding; path: string };
@@ -52,7 +61,9 @@ export interface IdeApi {
   writeTerminal(request: IdeTerminalScope & { data: string }): Promise<void>;
   resizeTerminal(request: IdeTerminalScope & { rows: number; cols: number }): Promise<void>;
   stopTerminal(request: IdeTerminalScope): Promise<IdeTerminal>;
-  changeEntry?(request: IdeScope & { commandId: string; operation: IdeEntryOperation }): Promise<IdeEntryChange>;
+  changeEntry?(request: IdeEntryRequest): Promise<IdeEntryChange | IdeEntryNotAdmitted>;
+  inspectEntryChange?(request: { projectId: string; commandId: string }): Promise<IdeEntryRecovery | null>;
+  entryChangeRecovery?(request: IdeScope): Promise<IdeEntryRecovery | null>;
   watchStart?(request: IdeScope): Promise<IdeWatch>;
   watchRead?(request: { watchId: string; afterSequence: number }): Promise<IdeWatch>;
   watchStop?(request: { watchId: string }): Promise<void>;
@@ -88,6 +99,8 @@ export function createIdeApi(native: boolean): IdeApi {
     resizeTerminal: request => call("ide_terminal_resize", request),
     stopTerminal: request => call("ide_terminal_stop", request),
     changeEntry: request => call("ide_change_entry", request),
+    inspectEntryChange: request => call("ide_inspect_entry_change", request),
+    entryChangeRecovery: request => call("ide_entry_change_recovery", request),
     watchStart: request => call("ide_watch_start", request),
     watchRead: request => call("ide_watch_read", request),
     watchStop: request => call("ide_watch_stop", request),

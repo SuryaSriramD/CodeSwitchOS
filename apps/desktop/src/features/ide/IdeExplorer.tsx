@@ -19,6 +19,7 @@ export function IdeExplorer({ workspace, active = true }: { workspace: IdeWorksp
   useEffect(() => {
     if (!active || !workspace.projectId || !workspace.api.available) return;
     if (!workspace.directory) void workspace.loadDirectory();
+    void workspace.discoverFileOperation();
     const refresh = () => { void workspace.refreshFiles(); };
     const timer = window.setInterval(() => { if (document.visibilityState !== "hidden") refresh(); }, 5000);
     window.addEventListener("focus", refresh);
@@ -34,6 +35,14 @@ export function IdeExplorer({ workspace, active = true }: { workspace: IdeWorksp
       : !workspace.projectId ? <p className="ide-empty">Open a local project to browse its files.</p>
         : <>
           {workspace.error && <p className="ide-error" role="alert">{workspace.error}</p>}
+          {workspace.fileRequest && (workspace.fileRequest.unconfirmed || workspace.fileRequest.view) && <div className="ide-note" role="status" aria-label="Original file request">
+            <strong>{workspace.fileRequest.view?.phase === "completed" ? "Saved file result" : "File request recovery"}</strong>
+            <p>{workspace.fileRequest.input.operation.path} · {workspace.fileRequest.view?.phase ?? "Awaiting acknowledgment"}</p>
+            <p>{workspace.fileRequest.unconfirmed ? "The original request is retained. Inspection does not repeat the file change." : "The original result is retained across app restarts."}</p>
+            {workspace.fileRequest.view?.writeFenceRetained && <p>Further writes are paused until recovery can confirm what happened.</p>}
+            {workspace.api.inspectEntryChange && <button type="button" disabled={workspace.fileRequest.inspecting} onClick={() => void workspace.inspectFileOperation()}>{workspace.fileRequest.inspecting ? "Inspecting…" : "Inspect original request"}</button>}
+            {!workspace.fileRequest.pending && !workspace.fileRequest.unconfirmed && <button type="button" onClick={() => workspace.dismissFileOperation()}>Dismiss result</button>}
+          </div>}
           {workspace.watchError && <p className="ide-note" role="status">Live refresh is unavailable. Files still refresh on focus. {workspace.watchError}</p>}
           {action && <form className="ide-entry-form" onSubmit={event => { event.preventDefault(); void submit(); }}>
             <strong>{action.kind === "trash" ? "Move to Trash" : action.kind === "rename" ? "Rename or move" : action.kind === "createDirectory" ? "New folder" : "New file"}</strong>

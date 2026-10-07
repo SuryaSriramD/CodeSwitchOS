@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
-import type { EditorDraftCheckpoint, IdeApi, IdeDirectory, IdeEntryOperation, IdeFile, IdeGitHistory, IdeScope, IdeSearchResult, IdeTerminal, IdeWatch } from "./api";
+import type { EditorDraftCheckpoint, IdeApi, IdeDirectory, IdeEntryOperation, IdeEntryRequest, IdeEntryRecovery, IdeEntryChange, IdeFile, IdeGitHistory, IdeScope, IdeSearchResult, IdeTerminal, IdeWatch } from "./api";
 import type { ScmWorkingCopy, WorkingCopyBinding, TerminalStartInput, NativeProcessHistory } from "@codeswitchos/shared";
 import { EditorRecovery } from "./recovery";
 import { DevelopmentServices, type RenameGroup } from "./services";
@@ -21,9 +21,19 @@ interface TerminalRequest {
   failedStart: { processRunId: string; revision: number } | null;
 }
 interface ProjectDrafts { documents: IdeDocument[]; activePath: string | null; }
+interface FileRequest {
+  input: IdeEntryRequest; pending: boolean; unconfirmed: boolean; inspecting: boolean;
+  confirmed: boolean; applied: boolean; view: IdeEntryRecovery | null; error: string | null;
+  drafts: ProjectDrafts | null;
+}
 export const ideScopeKey=(projectId:string,binding?:WorkingCopyBinding|null)=>JSON.stringify([projectId,binding?.workingCopyId??"original",binding?.rootGeneration??""]);
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
 const emptyDrafts = (): ProjectDrafts => ({ documents: [], activePath: null });
+const sameFileOperation=(a:IdeEntryOperation,b:IdeEntryOperation)=>!!a&&!!b&&a.kind===b.kind&&a.path===b.path&&
+  (!(a.kind==="rename"&&b.kind==="rename")||(a.destination===b.destination&&a.expectedVersion===b.expectedVersion))&&
+  (!(a.kind==="trash"&&b.kind==="trash")||a.expectedVersion===b.expectedVersion);
+const sameFileBinding=(a:WorkingCopyBinding|null|undefined,b:WorkingCopyBinding|null|undefined)=>a&&b?
+  a.projectId===b.projectId&&a.workingCopyId===b.workingCopyId&&a.rootGeneration===b.rootGeneration:!a&&!b;
 
 /** One owner for the embedded tools. Async replies never cross a project or revision binding. */
 export class IdeWorkspace {
@@ -38,6 +48,9 @@ export class IdeWorkspace {
   private terminals = new Map<string, IdeTerminal>();
   private terminalStarts = new Set<string>();
   private terminalRequests = new Map<string, TerminalRequest>();
+  private fileRequests = new Map<string, FileRequest>();
+  private fileDiscovery = new Set<string>();
+  private fileDiscovered = new Set<string>();
   private pendingReads = new Map<string, { stillCurrent: () => boolean }>();
   private selectedBindings = new Map<string, WorkingCopyBinding>();
   private copySelection=0;
@@ -54,7 +67,8 @@ export class IdeWorkspace {
   recoverableDrafts: EditorDraftCheckpoint[] = [];
   recoveryPreview: EditorDraftCheckpoint | null = null;
   watchError: string | null = null;
-  fileOperationBusy = false;
+  get fileRequest() { return this.scopeKey ? this.fileRequests.get(this.scopeKey) ?? null : null; }
+  get fileOperationBusy() { return !!this.scopeKey && this.fileDiscovery.has(this.scopeKey) || !!this.fileRequest && (this.fileRequest.pending || this.fileRequest.unconfirmed); }
   projectId: string | null = null;
   projectRevision = 0;
   directory: IdeDirectory | null = null;
@@ -188,6 +202,7 @@ export class IdeWorkspace {
     if(!this.workingCopy && this.projects.has(oldKey) && !this.projects.has(newKey)){
       const drafts=this.projects.get(oldKey)!;for(const document of drafts.documents)document.binding=binding;
       this.projects.set(newKey,drafts);this.projects.delete(oldKey);
+      const request=this.fileRequests.get(oldKey);if(request){this.fileRequests.set(newKey,request);this.fileRequests.delete(oldKey);}
     }
     this.workingCopy=binding;this.workingCopyRoot=rootPath??this.workingCopyRoot;this.selectedBindings.set(binding.projectId,binding);
     if(!this.projects.has(newKey))this.projects.set(newKey,emptyDrafts());
@@ -222,6 +237,7 @@ export class IdeWorkspace {
     const differentProject = nextKey !== this.scopeKey;
     if(projectId===this.projectId&&!this.workingCopy&&binding?.workingCopyId==="original"&&this.scopeKey&&nextKey&&!this.projects.has(nextKey)){
       const drafts=this.projects.get(this.scopeKey);if(drafts){for(const document of drafts.documents)document.binding=binding;this.projects.set(nextKey,drafts);this.projects.delete(this.scopeKey);}
+      const request=this.fileRequests.get(this.scopeKey);if(request){this.fileRequests.set(nextKey,request);this.fileRequests.delete(this.scopeKey);}
     }
     if (differentProject) {this.stopWatching();this.copySelection++;}
     this.projectId = projectId; this.projectRevision = projectRevision;this.workingCopy=binding;this.workingCopyRoot=null; this.generation++; this.searchGeneration++;
@@ -371,28 +387,102 @@ export class IdeWorkspace {
     finally { if (this.current(scope, generation)) this.emit(); }
   }
   async changeEntry(operation: IdeEntryOperation) {
+    operation={...operation};
     const scope = this.scope; if (!scope || !this.api.changeEntry || this.fileOperationBusy) return false;
+    const originalGeneration=this.generation;
+    if(this.api.entryChangeRecovery&&!this.fileDiscovered.has(this.scopeKey!)){
+      await this.discoverFileOperation();
+      if(!this.current(scope,originalGeneration)||!this.fileDiscovered.has(this.scopeKey!)||this.fileOperationBusy)return false;
+    }
     const affected = this.documents.filter(document => document.path === operation.path || document.path.startsWith(`${operation.path}/`));
     if (affected.some(document => document.saving || document.content !== document.savedContent)) { this.error = "Save or close the unsaved files in this entry before moving or deleting it."; this.emit(); return false; }
-    const generation = this.generation, commandId = crypto.randomUUID(), drafts=this.drafts; this.fileOperationBusy = true; this.error = null; this.emit();
+    const generation = this.generation, commandId = crypto.randomUUID(), key=this.scopeKey!;
+    const original: FileRequest = { input: {...scope,...(scope.workingCopy?{workingCopy:{...scope.workingCopy}}:{}),commandId,operation}, pending:true, unconfirmed:true, inspecting:false, confirmed:false, applied:false, view:null, error:null, drafts:this.drafts };
+    this.fileRequests.set(key,original); this.error = null; this.emit();
     try {
-      const result = await this.api.changeEntry({ ...scope, commandId, operation }); this.checkProject(result.projectId, scope);
-      if (result.commandId !== commandId || result.path !== operation.path) throw new Error("The file-operation acknowledgment did not match the request. Refresh files before continuing.");
-      if (operation.kind === "rename") {
-        for (const file of drafts.documents) if (file.path === operation.path || file.path.startsWith(`${operation.path}/`)) file.path = operation.destination + file.path.slice(operation.path.length);
-        if (drafts.activePath === operation.path || drafts.activePath?.startsWith(`${operation.path}/`)) drafts.activePath = operation.destination + drafts.activePath.slice(operation.path.length);
-      } else if (operation.kind === "trash") {
-        drafts.documents = drafts.documents.filter(file => file.path !== operation.path && !file.path.startsWith(`${operation.path}/`));
-        if (!drafts.documents.some(file => file.path === drafts.activePath)) drafts.activePath = drafts.documents[0]?.path ?? null;
+      const result = await this.api.changeEntry(original.input);
+      if("status" in result){
+        const request=result.request,input=original.input;
+        if(result.status!=="notAdmitted"||typeof result.detail!=="string"||!request||request.projectId!==input.expectedProjectId||request.commandId!==input.commandId||request.originalProjectRevision!==input.expectedProjectRevision||!sameFileOperation(request.operation,input.operation)||!sameFileBinding(request.requestedBinding,input.workingCopy))throw Error("The non-admission response did not match the original file request.");
+        // Only this live, exact native response establishes non-admission. An
+        // absent receipt or a rejected/lost IPC promise never takes this path.
+        if(original.view)throw Error("The non-admission response conflicts with observed file evidence.");
+        original.confirmed=true;original.pending=false;original.unconfirmed=false;original.error=result.detail;
+        for(const [scopeKey,retained] of this.fileRequests)if(retained===original){this.fileRequests.delete(scopeKey);this.fileDiscovered.delete(scopeKey);}
+        if(this.current(scope,generation))this.error=result.detail;
+        return false;
       }
+      this.acceptFileResult(original,result);
       if (this.current(scope, generation)) {
         this.expandedDirectories = new Set([""]); await this.refreshFiles();
         if (operation.kind === "createFile") await this.openFile(operation.path);
       }
       return true;
-    } catch (error) { if (this.current(scope, generation)) this.error = message(error); return false; }
-    finally { this.fileOperationBusy = false; this.emit(); }
+    } catch (error) {
+      if (!original.confirmed) { original.error=message(error); original.unconfirmed=true; if(this.current(scope,generation))this.error=original.error; }
+      return original.confirmed;
+    }
+    finally { original.pending=false; this.emit(); }
   }
+  private acceptFileResult(original:FileRequest,result:IdeEntryChange) {
+    const {operation,commandId,expectedProjectId}=original.input;
+    if(result.projectId!==expectedProjectId||result.commandId!==commandId||result.path!==operation.path||result.destination!==(operation.kind==="rename"?operation.destination:null))throw Error("The file-operation acknowledgment did not match the original request. Inspect it before continuing.");
+    if(original.applied)return;
+    const drafts=original.drafts;
+    if(drafts&&operation.kind==="rename"){
+      for(const file of drafts.documents)if(file.path===operation.path||file.path.startsWith(`${operation.path}/`))file.path=operation.destination+file.path.slice(operation.path.length);
+      if(drafts.activePath===operation.path||drafts.activePath?.startsWith(`${operation.path}/`))drafts.activePath=operation.destination+drafts.activePath.slice(operation.path.length);
+    }else if(drafts&&operation.kind==="trash"){
+      drafts.documents=drafts.documents.filter(file=>{
+        if(file.path!==operation.path&&!file.path.startsWith(`${operation.path}/`))return true;
+        if(file.saving||file.content!==file.savedContent){file.error="The disk entry moved to Trash. Your newer unsaved buffer is retained.";file.diskChanged=true;return true;}
+        return false;
+      });
+      if(!drafts.documents.some(file=>file.path===drafts.activePath))drafts.activePath=drafts.documents[0]?.path??null;
+    }
+    original.applied=true;original.confirmed=true;original.pending=false;original.unconfirmed=false;original.error=null;
+  }
+  private validateFileRecovery(original:FileRequest,view:IdeEntryRecovery) {
+    const input=original.input,request=view.request;
+    if(view.executionAvailable!==false||!Number.isSafeInteger(view.revision)||view.revision<1||!request||request.projectId!==input.expectedProjectId||request.commandId!==input.commandId||request.originalProjectRevision!==input.expectedProjectRevision||!sameFileOperation(request.operation,input.operation)||!view.binding||view.binding.projectId!==input.expectedProjectId||!sameFileBinding(request.requestedBinding,input.workingCopy)||(input.workingCopy&&!sameFileBinding(view.binding,input.workingCopy))||typeof view.writeFenceRetained!=="boolean"||typeof view.originalCoreMatches!=="boolean"||!["prepared","running","completed","rejected","unknown"].includes(view.phase)||(!view.writeFenceRetained&&view.phase!=="completed"&&view.phase!=="rejected"))throw Error("The file recovery did not match the retained original request.");
+    if(view.phase==="completed"){
+      const result=view.result,operation=input.operation;
+      if(!result||result.projectId!==input.expectedProjectId||result.commandId!==input.commandId||result.path!==operation.path||result.destination!==(operation.kind==="rename"?operation.destination:null))throw Error("The saved file result did not match the original request.");
+    }else if(view.result!==null)throw Error("The file recovery contained an unexpected result.");
+    if(original.view&&view.revision<original.view.revision)throw Error("File recovery returned an older receipt.");
+  }
+  async inspectFileOperation() {
+    const original=this.fileRequest;if(!original||original.inspecting||!this.api.inspectEntryChange)return;
+    original.inspecting=true;this.emit();
+    try{
+      const view=await this.api.inspectEntryChange({projectId:original.input.expectedProjectId,commandId:original.input.commandId});
+      if(!view)throw Error("The original file request is not yet recorded. Keep this request; no new operation was submitted.");
+      this.validateFileRecovery(original,view);original.view=view;
+      if(view.phase==="completed"&&!view.writeFenceRetained){if(!view.result)throw Error("The saved file result is missing.");this.acceptFileResult(original,view.result);}
+      else if(view.phase==="rejected"&&!view.writeFenceRetained){original.confirmed=true;original.pending=false;original.unconfirmed=false;original.error=view.detail;}
+      else {original.unconfirmed=true;original.error=view.detail??"The original file request remains pending or uncertain. Its write fence is retained.";}
+      if(this.fileRequest===original){this.error=original.error;await this.refreshFiles();}
+    }catch(error){if(!original.confirmed)original.error=message(error);if(this.fileRequest===original)this.error=original.error;}
+    finally{original.inspecting=false;this.emit();}
+  }
+  async discoverFileOperation() {
+    const scope=this.scope,key=this.scopeKey,generation=this.generation;
+    if(!scope||!key||!this.api.entryChangeRecovery)return;
+    if(this.fileRequests.has(key)){this.fileDiscovered.add(key);return;}
+    if(this.fileDiscovery.has(key))return;
+    this.fileDiscovery.add(key);this.emit();
+    try{
+      const view=await this.api.entryChangeRecovery(scope);
+      if(!this.current(scope,generation)||this.fileRequests.has(key))return;
+      if(!view){this.fileDiscovered.add(key);return;}
+      const request=view.request;
+      const original:FileRequest={input:{expectedProjectId:request.projectId,expectedProjectRevision:request.originalProjectRevision,...(request.requestedBinding?{workingCopy:request.requestedBinding}:{}),commandId:request.commandId,operation:request.operation},pending:false,unconfirmed:view.writeFenceRetained,inspecting:false,confirmed:!view.writeFenceRetained,applied:false,view:null,error:view.detail,drafts:null};
+      if(view.binding.projectId!==scope.expectedProjectId||(scope.workingCopy&&!sameFileBinding(view.binding,scope.workingCopy)))throw Error("File recovery belongs to another working copy.");
+      this.validateFileRecovery(original,view);original.view=view;this.fileRequests.set(key,original);this.fileDiscovered.add(key);
+    }catch(error){if(this.current(scope,generation))this.error=message(error);}
+    finally{this.fileDiscovery.delete(key);this.emit();}
+  }
+  dismissFileOperation() {const original=this.fileRequest;if(!original||original.pending||original.unconfirmed)return;this.fileRequests.delete(this.scopeKey!);this.emit();}
   setSearchQuery(query: string) { this.searchQuery = query; this.searchGeneration++; this.searchLoading = false; this.searchResult = null; this.emit(); }
   async search(caseSensitive: boolean) {
     const scope = this.scope, query = this.searchQuery.trim(), generation = this.generation;

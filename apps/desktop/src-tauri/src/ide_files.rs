@@ -1,28 +1,9 @@
 //! Descriptor-relative Explorer mutations. No operation overwrites a destination.
 use super::*;
-use std::sync::OnceLock;
-
-#[derive(Clone, Deserialize, Serialize)]
-#[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
-pub enum EntryOperation {
-    CreateFile {
-        path: String,
-    },
-    CreateDirectory {
-        path: String,
-    },
-    Rename {
-        path: String,
-        destination: String,
-        #[serde(rename = "expectedVersion")]
-        expected_version: String,
-    },
-    Trash {
-        path: String,
-        #[serde(rename = "expectedVersion")]
-        expected_version: String,
-    },
-}
+use codeswitch_orchestrator::file_operations::{
+    FileEntryChange as EntryChangeView, FileEntryOperation as EntryOperation, FileEntryOutcome,
+    FileEntryPhase, FileEntryRecovery, FileEntryReply, FileEntryRequest,
+};
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EntryChangeRequest {
@@ -31,16 +12,21 @@ pub struct EntryChangeRequest {
     pub command_id: Uuid,
     pub operation: EntryOperation,
 }
-#[derive(Clone, Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct EntryChangeView {
-    pub project_id: Uuid,
-    pub command_id: Uuid,
-    pub path: String,
-    pub destination: Option<String>,
+#[derive(Serialize)]
+#[serde(untagged)]
+pub enum EntryChangeResponse {
+    Completed(EntryChangeView),
+    NotAdmitted {
+        status: NonAdmissionStatus,
+        request: FileEntryRequest,
+        detail: String,
+    },
 }
-type EntryReceipt = (String, Result<EntryChangeView, String>);
-static RECEIPTS: OnceLock<Mutex<BTreeMap<Uuid, EntryReceipt>>> = OnceLock::new();
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum NonAdmissionStatus {
+    NotAdmitted,
+}
 
 pub(super) fn entry_version(meta: &libc::stat) -> String {
     version(&format!(
@@ -85,6 +71,7 @@ fn rename_exclusive(
     name: &CStr,
     to: &Directory,
     destination: &CStr,
+    changed: &mut bool,
 ) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     let result = unsafe {
@@ -109,6 +96,7 @@ fn rename_exclusive(
     if result != 0 {
         return Err(err(std::io::Error::last_os_error()));
     }
+    *changed = true;
     from.0.sync_all().map_err(err)?;
     to.0.sync_all().map_err(err)?;
     Ok(())
@@ -144,12 +132,13 @@ fn trash_directory(root: &Path) -> Result<Directory, String> {
 fn trash_directory(_root: &Path) -> Result<Directory, String> {
     Err("System Trash is currently supported on macOS.".into())
 }
-fn change(
+fn change_inner(
     root: &Path,
     project_id: Uuid,
     command_id: Uuid,
     operation: &EntryOperation,
     trash: impl FnOnce(&Path) -> Result<Directory, String>,
+    changed: &mut bool,
 ) -> Result<EntryChangeView, String> {
     let path = match operation {
         EntryOperation::CreateFile { path }
@@ -162,6 +151,7 @@ fn change(
     match operation {
         EntryOperation::CreateFile { .. } => {
             let file = dir.open(&name, libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL, 0o644)?;
+            *changed = true;
             file.sync_all().map_err(err)?;
             dir.0.sync_all().map_err(err)?;
         }
@@ -169,6 +159,7 @@ fn change(
             if unsafe { libc::mkdirat(dir.0.as_raw_fd(), name.as_ptr(), 0o755) } != 0 {
                 return Err(err(std::io::Error::last_os_error()));
             }
+            *changed = true;
             dir.0.sync_all().map_err(err)?;
         }
         EntryOperation::Rename {
@@ -203,9 +194,10 @@ fn change(
                 {
                     return Err(err(std::io::Error::last_os_error()));
                 }
+                *changed = true;
                 dir.0.sync_all().map_err(err)?;
             } else {
-                rename_exclusive(&dir, &name, &to, &target_name)?;
+                rename_exclusive(&dir, &name, &to, &target_name, changed)?;
             }
             destination = Some(target.clone());
         }
@@ -220,7 +212,7 @@ fn change(
                 name.to_string_lossy().chars().take(48).collect::<String>()
             ))
             .map_err(err)?;
-            rename_exclusive(&dir, &name, &to, &target)?;
+            rename_exclusive(&dir, &name, &to, &target, changed)?;
         }
     }
     Ok(EntryChangeView {
@@ -230,22 +222,110 @@ fn change(
         destination,
     })
 }
+fn change(
+    root: &Path,
+    project_id: Uuid,
+    command_id: Uuid,
+    operation: &EntryOperation,
+    trash: impl FnOnce(&Path) -> Result<Directory, String>,
+) -> FileEntryOutcome {
+    let mut changed = false;
+    match change_inner(root, project_id, command_id, operation, trash, &mut changed) {
+        Ok(result) => FileEntryOutcome::Completed(result),
+        Err(detail) if changed => FileEntryOutcome::Uncertain(detail),
+        Err(detail) => FileEntryOutcome::Rejected(detail),
+    }
+}
+fn completed(view: FileEntryRecovery) -> Result<EntryChangeView, String> {
+    if view.phase == FileEntryPhase::Completed && !view.write_fence_retained {
+        return view
+            .result
+            .ok_or_else(|| "The saved file result is unavailable.".into());
+    }
+    Err(view.detail.unwrap_or_else(|| "The original file request needs inspection. Its outcome will not be replayed; the write fence remains retained until native reconciliation.".into()))
+}
 #[tauri::command]
 pub async fn ide_change_entry(
     state: State<'_, DesktopState>,
     request: EntryChangeRequest,
-) -> Result<EntryChangeView, String> {
+) -> Result<EntryChangeResponse, String> {
     let runtime = state.startup.runtime()?;
-    tauri::async_runtime::spawn_blocking(move||{
-        if request.command_id.is_nil(){return Err("Invalid file request identity.".into());}
-        let digest=version(&serde_json::to_string(&(request.scope.clone(),&request.operation)).map_err(err)?);
-        let mut receipts=RECEIPTS.get_or_init(Default::default).lock().map_err(|_|"File operations are unavailable")?;
-        if let Some((prior,result))=receipts.get(&request.command_id){return if prior==&digest{result.clone()}else{Err("File request identity was reused.".into())};}
-        if receipts.len()>=4096{return Err("Reopen the app before making more file changes.".into());}
-        let backend=Backend::open(&runtime)?;
-        let result=backend.write(&request.scope,|root|change(root,request.scope.expected_project_id,request.command_id,&request.operation,trash_directory).map_err(codeswitch_orchestrator::Error::InvalidState));
-        receipts.insert(request.command_id,(digest,result.clone())); result
-    }).await.map_err(|_|"File operation reply was interrupted. Refresh files and inspect the outcome before another change.".to_string())?
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = Backend::open(&runtime)?;
+        let original = FileEntryRequest {
+            project_id: request.scope.expected_project_id,
+            original_project_revision: request.scope.expected_project_revision,
+            requested_binding: request.scope.working_copy,
+            command_id: request.command_id,
+            operation: request.operation,
+        };
+        match backend
+            .service
+            .perform_file_entry_reply(&backend.session, &original, |root| {
+                change(
+                    root,
+                    original.project_id,
+                    original.command_id,
+                    &original.operation,
+                    trash_directory,
+                )
+            })
+            .map_err(err)?
+        {
+            FileEntryReply::Observed(view) => completed(view).map(EntryChangeResponse::Completed),
+            FileEntryReply::NotAdmitted { request, detail } => {
+                Ok(EntryChangeResponse::NotAdmitted {
+                    status: NonAdmissionStatus::NotAdmitted,
+                    request,
+                    detail,
+                })
+            }
+        }
+    })
+    .await
+    .map_err(|_| {
+        "The file reply was interrupted. Inspect the original request before another change."
+            .to_string()
+    })?
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct EntryInspectionRequest {
+    pub project_id: Uuid,
+    pub command_id: Uuid,
+}
+#[tauri::command]
+pub async fn ide_inspect_entry_change(
+    state: State<'_, DesktopState>,
+    request: EntryInspectionRequest,
+) -> Result<Option<FileEntryRecovery>, String> {
+    let runtime = state.startup.runtime()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = Backend::open(&runtime)?;
+        backend
+            .service
+            .inspect_file_entry(&backend.session, request.project_id, request.command_id)
+            .map_err(err)
+    })
+    .await
+    .map_err(|_| "File-request inspection was interrupted.".to_string())?
+}
+#[tauri::command]
+pub async fn ide_entry_change_recovery(
+    state: State<'_, DesktopState>,
+    request: Scope,
+) -> Result<Option<FileEntryRecovery>, String> {
+    let runtime = state.startup.runtime()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = Backend::open(&runtime)?;
+        let resolved = backend.resolve(&request)?;
+        backend
+            .service
+            .latest_file_entry(&backend.session, &resolved.binding)
+            .map_err(err)
+    })
+    .await
+    .map_err(|_| "File recovery discovery was interrupted.".to_string())?
 }
 #[cfg(test)]
 mod tests {
@@ -258,6 +338,29 @@ mod tests {
         invalid["rootPath"] = serde_json::json!("/unexpected");
         assert!(serde_json::from_value::<EntryChangeRequest>(invalid).is_err());
     }
+    #[test]
+    fn non_admission_wire_retains_exact_original_request() {
+        let request = FileEntryRequest {
+            project_id: Uuid::new_v4(),
+            original_project_revision: 7,
+            requested_binding: None,
+            command_id: Uuid::new_v4(),
+            operation: EntryOperation::CreateFile {
+                path: "../invalid".into(),
+            },
+        };
+        let expected = serde_json::to_value(&request).unwrap();
+        let response = serde_json::to_value(EntryChangeResponse::NotAdmitted {
+            status: NonAdmissionStatus::NotAdmitted,
+            request,
+            detail: "Invalid path".into(),
+        })
+        .unwrap();
+        assert_eq!(
+            response,
+            serde_json::json!({"status":"notAdmitted","request":expected,"detail":"Invalid path"})
+        );
+    }
     fn request_version(root: &Path, path: &str) -> String {
         let (dir, name) = parent(root, path).unwrap();
         entry_version(&metadata(&dir, &name).unwrap())
@@ -268,9 +371,14 @@ mod tests {
         let root = temp.path().canonicalize().unwrap();
         let id = Uuid::new_v4();
         let run = |operation| {
-            change(&root, id, Uuid::new_v4(), &operation, |_| {
-                Directory::root(&root.join("trash"))
-            })
+            change_inner(
+                &root,
+                id,
+                Uuid::new_v4(),
+                &operation,
+                |_| Directory::root(&root.join("trash")),
+                &mut false,
+            )
         };
         run(EntryOperation::CreateDirectory { path: "src".into() }).unwrap();
         run(EntryOperation::CreateDirectory {

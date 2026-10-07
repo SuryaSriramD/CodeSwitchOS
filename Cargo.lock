@@ -469,6 +469,7 @@ dependencies = [
  "codeswitch-workspace",
  "git2",
  "libc",
+ "rusqlite",
  "serde",
  "serde_json",
  "sha2",

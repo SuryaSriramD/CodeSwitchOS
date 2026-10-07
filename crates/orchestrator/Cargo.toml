@@ -65,6 +65,7 @@ codeswitch-providers = { path = "../providers", features = ["fixture-history"] }
 codeswitch-storage = { path = "../storage", features = ["fault-injection"] }
 tempfile = "3"
 git2 = { version = "0.20", default-features = false, features = ["vendored-libgit2"] }
+rusqlite = { version = "0.37", features = ["bundled-sqlcipher-vendored-openssl"] }
 
 # Existing locked parser is used only to verify the deterministic fixed TOML.
 toml = "=0.8.2"

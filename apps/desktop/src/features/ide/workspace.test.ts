@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { IdeApi, IdeDirectory, IdeFile, IdeGitHistory, IdeTerminal, TerminalRequestInspection } from "./api";
+import type { IdeApi, IdeDirectory, IdeEntryRequest, IdeEntryRecovery, IdeFile, IdeGitHistory, IdeTerminal, TerminalRequestInspection } from "./api";
 import type { TerminalStartInput } from "@codeswitchos/shared";
 import { IdeWorkspace } from "./workspace";
 import { taskHistory, terminalEvidence } from "./process-evidence.fixtures";
@@ -40,6 +40,107 @@ function fixture() {
   const workspace = new IdeWorkspace(api); workspace.bind("one", 4);
   return { api, workspace };
 }
+
+function fileRecovery(input:IdeEntryRequest,phase:IdeEntryRecovery["phase"]="completed",writeFenceRetained=false):IdeEntryRecovery {
+  return {request:{projectId:input.expectedProjectId,originalProjectRevision:input.expectedProjectRevision,requestedBinding:input.workingCopy??null,commandId:input.commandId,operation:input.operation},binding:input.workingCopy??{projectId:input.expectedProjectId,workingCopyId:"original",rootGeneration:"root-one"},revision:4,phase,result:phase==="completed"?{projectId:input.expectedProjectId,commandId:input.commandId,path:input.operation.path,destination:input.operation.kind==="rename"?input.operation.destination:null}:null,detail:null,writeFenceRetained,originalCoreMatches:true,executionAvailable:false};
+}
+
+describe("durable original Explorer request recovery",()=>{
+  it.each(["invalid path","stale project revision"])("clears only the exact live non-admission response for %s",async detail=>{
+    const {api,workspace}=fixture();
+    api.changeEntry=vi.fn().mockImplementation(async input=>({status:"notAdmitted",request:fileRecovery(input).request,detail}));
+    expect(await workspace.changeEntry({kind:"createFile",path:"../invalid"})).toBe(false);
+    expect(workspace.fileRequest).toBeNull();expect(workspace.fileOperationBusy).toBe(false);expect(workspace.error).toBe(detail);
+    vi.mocked(api.changeEntry).mockImplementation(async input=>fileRecovery(input).result!);
+    expect(await workspace.changeEntry({kind:"createFile",path:"valid.txt"})).toBe(true);expect(api.changeEntry).toHaveBeenCalledTimes(2);
+  });
+  it("retains uncertainty if a typed non-admission reply is lost",async()=>{
+    const {api,workspace}=fixture();
+    api.changeEntry=vi.fn().mockImplementation(async input=>{ const reply={status:"notAdmitted",request:fileRecovery(input).request,detail:"Invalid path"};expect(reply.request.commandId).toBe(input.commandId);throw Error("Reply lost after native non-admission"); });
+    await workspace.changeEntry({kind:"createFile",path:"../invalid"});const original=workspace.fileRequest!.input;
+    api.inspectEntryChange=vi.fn().mockResolvedValue(null);await workspace.inspectFileOperation();
+    expect(workspace.fileOperationBusy).toBe(true);expect(workspace.fileRequest?.input).toEqual(original);
+    await workspace.changeEntry({kind:"createFile",path:"valid.txt"});expect(api.changeEntry).toHaveBeenCalledOnce();
+  });
+  it.each(["command","revision","operation","binding"])("refuses a non-admission response with changed %s",async field=>{
+    const {api,workspace}=fixture();api.changeEntry=vi.fn().mockImplementation(async input=>{
+      const request=fileRecovery(input).request;
+      if(field==="command")request.commandId="another";if(field==="revision")request.originalProjectRevision++;if(field==="operation")request.operation={kind:"createDirectory",path:"other"};if(field==="binding")request.requestedBinding={projectId:"one",workingCopyId:"other",rootGeneration:"other"};
+      return {status:"notAdmitted",request,detail:"Not admitted"};
+    });
+    await workspace.changeEntry({kind:"createFile",path:"new.txt"});expect(workspace.fileOperationBusy).toBe(true);expect(workspace.fileRequest).not.toBeNull();
+  });
+  it("checks native recovery before admitting a new request after restart",async()=>{
+    const {api,workspace}=fixture();api.changeEntry=vi.fn();
+    const original:IdeEntryRequest={expectedProjectId:"one",expectedProjectRevision:2,commandId:"older-original",operation:{kind:"createFile",path:"pending.txt"}};
+    api.entryChangeRecovery=vi.fn().mockResolvedValue(fileRecovery(original,"unknown",true));
+    expect(await workspace.changeEntry({kind:"createFile",path:"another.txt"})).toBe(false);
+    expect(api.changeEntry).not.toHaveBeenCalled();expect(workspace.fileRequest?.input.commandId).toBe("older-original");
+  });
+  it("retains a lost reply across navigation and resolves the original without dispatching twice",async()=>{
+    const {api,workspace}=fixture();await workspace.openFile("src/app.ts");
+    api.changeEntry=vi.fn().mockRejectedValue(Error("lost native reply"));
+    await workspace.changeEntry({kind:"rename",path:"src",destination:"lib",expectedVersion:"original"});
+    const input=vi.mocked(api.changeEntry).mock.calls[0][0];
+    expect(workspace.fileOperationBusy).toBe(true);
+    workspace.bind("two",7);expect(workspace.fileRequest).toBeNull();
+    workspace.bind("one",9);expect(workspace.fileRequest?.input).toEqual(input);
+    api.inspectEntryChange=vi.fn().mockResolvedValue(fileRecovery(input));
+    await workspace.inspectFileOperation();
+    expect(api.inspectEntryChange).toHaveBeenCalledExactlyOnceWith({projectId:"one",commandId:input.commandId});
+    expect(api.changeEntry).toHaveBeenCalledOnce();expect(workspace.fileOperationBusy).toBe(false);
+    expect(workspace.documents[0].path).toBe("lib/app.ts");
+    await workspace.inspectFileOperation();expect(workspace.documents[0].path).toBe("lib/app.ts");
+  });
+  it("unknown or absent original evidence cannot unblock or replace a request",async()=>{
+    const {api,workspace}=fixture();api.changeEntry=vi.fn().mockRejectedValue(Error("interrupted"));
+    await workspace.changeEntry({kind:"createFile",path:"new.txt"});
+    const input=vi.mocked(api.changeEntry).mock.calls[0][0];
+    api.inspectEntryChange=vi.fn().mockResolvedValue(null);await workspace.inspectFileOperation();
+    expect(workspace.fileOperationBusy).toBe(true);
+    vi.mocked(api.inspectEntryChange).mockResolvedValue(fileRecovery(input,"unknown",true));await workspace.inspectFileOperation();
+    expect(await workspace.changeEntry({kind:"createFile",path:"another.txt"})).toBe(false);
+    expect(api.changeEntry).toHaveBeenCalledOnce();expect(workspace.fileRequest?.input.commandId).toBe(input.commandId);
+    workspace.dismissFileOperation();expect(workspace.fileRequest).not.toBeNull();
+  });
+  it("read-only recovery can settle a reply still pending and a late rejection does not refence it",async()=>{
+    const {api,workspace}=fixture(),reply=deferred<Awaited<ReturnType<NonNullable<IdeApi["changeEntry"]>>>>();
+    api.changeEntry=vi.fn().mockReturnValue(reply.promise);
+    const changing=workspace.changeEntry({kind:"createDirectory",path:"new-dir"});
+    const input=vi.mocked(api.changeEntry).mock.calls[0][0];
+    api.inspectEntryChange=vi.fn().mockResolvedValue(fileRecovery(input));await workspace.inspectFileOperation();
+    expect(workspace.fileOperationBusy).toBe(false);
+    reply.reject(Error("late transport rejection"));await changing;
+    expect(workspace.fileOperationBusy).toBe(false);expect(workspace.fileRequest?.error).toBeNull();
+  });
+  it("discovers the native original after restart without substituting the current revision",async()=>{
+    const {api,workspace}=fixture();workspace.bind("one",12);
+    const original:IdeEntryRequest={expectedProjectId:"one",expectedProjectRevision:4,commandId:"original-command",operation:{kind:"trash",path:"old.txt",expectedVersion:"before"}};
+    api.entryChangeRecovery=vi.fn().mockResolvedValue(fileRecovery(original,"unknown",true));
+    api.inspectEntryChange=vi.fn().mockResolvedValue(fileRecovery(original,"unknown",true));
+    await workspace.discoverFileOperation();expect(workspace.fileRequest?.input.expectedProjectRevision).toBe(4);
+    await workspace.inspectFileOperation();expect(api.inspectEntryChange).toHaveBeenCalledWith({projectId:"one",commandId:"original-command"});
+    expect(workspace.fileOperationBusy).toBe(true);
+  });
+  it("rejects changed request and older recovery receipts without releasing uncertainty",async()=>{
+    const {api,workspace}=fixture();api.changeEntry=vi.fn().mockRejectedValue(Error("lost"));
+    await workspace.changeEntry({kind:"createFile",path:"new.txt"});const input=vi.mocked(api.changeEntry).mock.calls[0][0];
+    const unknown=fileRecovery(input,"unknown",true);api.inspectEntryChange=vi.fn().mockResolvedValue(unknown);await workspace.inspectFileOperation();
+    vi.mocked(api.inspectEntryChange).mockResolvedValue({...fileRecovery(input),revision:3});await workspace.inspectFileOperation();
+    expect(workspace.fileOperationBusy).toBe(true);expect(workspace.fileRequest?.view?.revision).toBe(4);
+    const changed=fileRecovery({...input,operation:{kind:"createDirectory",path:"different"}});vi.mocked(api.inspectEntryChange).mockResolvedValue(changed);await workspace.inspectFileOperation();
+    expect(workspace.fileOperationBusy).toBe(true);expect(workspace.fileRequest?.view?.phase).toBe("unknown");
+  });
+  it("keeps edits made while a Trash request is pending",async()=>{
+    const {api,workspace}=fixture();await workspace.openFile("src/app.ts");
+    const reply=deferred<Awaited<ReturnType<NonNullable<IdeApi["changeEntry"]>>>>();api.changeEntry=vi.fn().mockReturnValue(reply.promise);
+    const changing=workspace.changeEntry({kind:"trash",path:"src/app.ts",expectedVersion:"v1"});
+    workspace.editFile("src/app.ts","newer unsaved work");const input=vi.mocked(api.changeEntry).mock.calls[0][0];
+    reply.resolve(fileRecovery(input).result!);await changing;
+    expect(workspace.documents[0]).toMatchObject({content:"newer unsaved work",diskChanged:true});
+    expect(workspace.documents[0].error).toContain("Trash");
+  });
+});
 
 describe("embedded IDE project authority and buffers", () => {
   it("ignores a late file and directory response after switching projects", async () => {

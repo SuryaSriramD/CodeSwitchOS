@@ -20,6 +20,14 @@ pub(crate) struct DirectChatExecutionRun {
     unknown: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     human_workspace: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    native_file_operation: bool,
+}
+#[derive(Clone, Copy)]
+enum WriterKind {
+    Agent,
+    Human,
+    NativeFile,
 }
 
 /// Retained by the original native runner, never reconstructed from IPC or a
@@ -57,6 +65,34 @@ struct Record {
 }
 
 impl CoordinatorService {
+    /// Read-only proof for a terminal, authenticated native-file observation.
+    /// This neither reconstructs a writer token nor changes any lease state.
+    pub(crate) fn native_file_writer_release_observed(
+        &self,
+        run_id: Uuid,
+        project_id: Uuid,
+        generation: u64,
+        core_generation: u64,
+    ) -> Result<bool> {
+        let state = ExecutionAuthority::new(&self.store).snapshot()?;
+        let run = state.direct_chat_runs.get(&run_id).ok_or_else(invalid)?;
+        if run.project_id != project_id
+            || !run.native_file_operation
+            || !run.human_workspace
+            || run.leases.is_empty()
+            || run.leases.iter().any(|lease| {
+                lease.generation != generation || lease.admitted_core_generation != core_generation
+            })
+        {
+            return Err(invalid());
+        }
+        Ok(run.finished
+            && !run.unknown
+            && run
+                .leases
+                .iter()
+                .all(|lease| lease.state == LeaseState::Released))
+    }
     /// A bounded synchronous editor write shares the atomic admission gate with
     /// Git and agents. Unlike a process owner, this closure cannot outlive its
     /// caller; atomic file replacement needs no persistent run per keystroke/save.
@@ -113,6 +149,7 @@ impl CoordinatorService {
                 if scope.overlaps(&held.scope) {
                     if state.direct_chat_runs.values().any(|run| {
                         run.human_workspace
+                            && !run.native_file_operation
                             && run.project_id == binding.project_id
                             && !run.finished
                             && !run.unknown
@@ -172,7 +209,7 @@ impl CoordinatorService {
             project_id,
             expected_project_revision,
             run_id,
-            false,
+            WriterKind::Agent,
             None,
         )
     }
@@ -191,7 +228,7 @@ impl CoordinatorService {
             project_id,
             expected_project_revision,
             run_id,
-            true,
+            WriterKind::Human,
             None,
         )
     }
@@ -202,7 +239,30 @@ impl CoordinatorService {
         binding: &crate::working_copy::WorkingCopyBinding,
         run_id: Uuid,
     ) -> Result<DirectChatWriter> {
-        self.reserve_workspace_writer(session, binding.project_id, 0, run_id, true, Some(binding))
+        self.reserve_workspace_writer(
+            session,
+            binding.project_id,
+            0,
+            run_id,
+            WriterKind::Human,
+            Some(binding),
+        )
+    }
+
+    pub(crate) fn reserve_native_file_writer(
+        &self,
+        session: &CoreSession,
+        binding: &crate::working_copy::WorkingCopyBinding,
+        run_id: Uuid,
+    ) -> Result<DirectChatWriter> {
+        self.reserve_workspace_writer(
+            session,
+            binding.project_id,
+            0,
+            run_id,
+            WriterKind::NativeFile,
+            Some(binding),
+        )
     }
 
     pub fn reserve_working_copy_writer(
@@ -211,7 +271,14 @@ impl CoordinatorService {
         binding: &crate::working_copy::WorkingCopyBinding,
         run_id: Uuid,
     ) -> Result<DirectChatWriter> {
-        self.reserve_workspace_writer(session, binding.project_id, 0, run_id, false, Some(binding))
+        self.reserve_workspace_writer(
+            session,
+            binding.project_id,
+            0,
+            run_id,
+            WriterKind::Agent,
+            Some(binding),
+        )
     }
 
     fn reserve_workspace_writer(
@@ -220,9 +287,10 @@ impl CoordinatorService {
         project_id: Uuid,
         expected_project_revision: u64,
         run_id: Uuid,
-        human_workspace: bool,
+        kind: WriterKind,
         binding: Option<&crate::working_copy::WorkingCopyBinding>,
     ) -> Result<DirectChatWriter> {
+        let human_workspace = matches!(kind, WriterKind::Human | WriterKind::NativeFile);
         if project_id.is_nil() || run_id.is_nil() {
             return Err(invalid());
         }
@@ -291,6 +359,7 @@ impl CoordinatorService {
                     if human_workspace
                         && next.direct_chat_runs.values().any(|run| {
                             run.human_workspace
+                                && !run.native_file_operation
                                 && run.project_id == project_id
                                 && !run.finished
                                 && !run.unknown
@@ -327,6 +396,7 @@ impl CoordinatorService {
             finished: false,
             unknown: false,
             human_workspace,
+            native_file_operation: matches!(kind, WriterKind::NativeFile),
         };
         next.direct_chat_runs.insert(run_id, run.clone());
         commit(
@@ -631,6 +701,8 @@ pub(crate) fn authenticate_reservations(store: &Store, state: &ExecutionSnapshot
         if current.project_id != original.project_id
             || current.human_workspace != original.human_workspace
             || current.human_workspace != saved.run.human_workspace
+            || current.native_file_operation != original.native_file_operation
+            || current.native_file_operation != saved.run.native_file_operation
             || current.id != original.id
             || current.leases.len() != original.leases.len()
             || saved.run.leases.len() != original.leases.len()

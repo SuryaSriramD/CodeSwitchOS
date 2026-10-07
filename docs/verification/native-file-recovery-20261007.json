@@ -1,0 +1,54 @@
+{
+  "date": "2026-10-07",
+  "scope": "WB-01 durable original native Explorer file operations",
+  "sourceBase": "a15a2ac",
+  "branch": "codex/completion-file-recovery",
+  "nativeBuildJobs": 1,
+  "nativeCache": "isolated by canonical worktree path",
+  "temporaryTestTooling": {
+    "file": "scripts/runner-packaging.mjs",
+    "sourceCommit": "d2bee9a",
+    "includedInFeatureCommit": false,
+    "purpose": "prepare the original watchdog helper for scoped coordinator tests"
+  },
+  "checks": [
+    {
+      "command": "CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo test -p codeswitch-desktop --lib ide_workspace::files::tests --offline -- --test-threads=1",
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "command": "CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo test -p codeswitch-orchestrator --lib file_operations::tests --offline -- --test-threads=1",
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "command": "CARGO_BUILD_JOBS=1 node scripts/native.mjs cargo test -p codeswitch-orchestrator --lib execution::direct_chat::tests --offline -- --test-threads=1",
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "command": "pnpm --filter @codeswitchos/desktop test src/features/ide/workspace.test.ts src/features/ide/IdeWorkbench.test.tsx src/features/ide/editor-filesystem.test.ts src/features/ide/recovery-lifecycle.test.tsx",
+      "passed": 115,
+      "failed": 0,
+      "filesPassed": 4
+    },
+    {
+      "command": "pnpm --filter @codeswitchos/desktop typecheck",
+      "result": "passed"
+    }
+  ],
+  "firstFailure": null,
+  "strictClippy": "Deferred by the lead to the assembled root branch after focused native suites, to release the serial native build slot.",
+  "review": "Independent storage-boundary read review found no blocking issue in immutable original lookup, mutable-head checks, observed original writer release, or exact live non-admission.",
+  "remainingGates": [
+    "Installed-app lost-reply/restart/navigation/eligible-terminal/macOS Trash qualification",
+    "Authenticated settlement and filesystem reconciliation for unknown native outcomes",
+    "Upgrade and rollback admission for the native_file_operation owner-format boundary",
+    "EVID-03 preservation of spent request UUID and settlement evidence before reclaiming owners or lifting MAX_RUNS=4096"
+  ],
+  "publicReleaseReadiness": false
+}
