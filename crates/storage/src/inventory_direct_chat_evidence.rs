@@ -61,6 +61,8 @@ pub struct DirectChatWriterEvidence {
     registration: NativeCommandEvidence,
     original_state: Value,
     registration_state: Value,
+    family_state: Value,
+    retained_family_complete: bool,
 }
 impl DirectChatWriterEvidence {
     pub fn key(&self) -> &str {
@@ -74,6 +76,11 @@ impl DirectChatWriterEvidence {
     }
     pub fn registration(&self) -> &NativeCommandEvidence {
         &self.registration
+    }
+    /// True only when every retained original in the fixed UUID family was
+    /// authenticated and the complete primary revision range was contiguous.
+    pub fn retained_family_complete(&self) -> bool {
+        self.retained_family_complete
     }
     pub(super) fn binding(&self) -> Value {
         let latest = match &self.latest {
@@ -92,7 +99,9 @@ impl DirectChatWriterEvidence {
             latest,
             command_binding(&self.registration),
             self.original_state,
-            self.registration_state
+            self.registration_state,
+            self.family_state,
+            self.retained_family_complete
         ])
     }
 }
@@ -241,7 +250,14 @@ pub(super) fn entry(
             Value::Null,
         ),
     };
-    let latest = unproven(authenticated_latest_projection_in(c, name))?.flatten();
+    let mut latest = unproven(authenticated_latest_projection_in(c, name))?.flatten();
+    let (retained_family_complete, family_state) = match &latest {
+        Some(latest) => retained::family(c, name, latest, budget)?,
+        None => (false, Value::Null),
+    };
+    if !retained_family_complete {
+        latest = None;
+    }
     if let Some(v) = &latest {
         budget.add(
             serde_json::to_vec(&(&v.command_id, &v.projection, &v.result, &v.ownership))?.len(),
@@ -253,6 +269,8 @@ pub(super) fn entry(
         registration,
         original_state,
         registration_state,
+        family_state,
+        retained_family_complete,
         latest: latest.map_or(
             NativeLatestEvidence::Unproven,
             NativeLatestEvidence::Authenticated,
@@ -304,4 +322,22 @@ pub(super) fn execution(
     let inventory = inventory_row(c, "projection", EXECUTION, budget)?;
     let origin = command_state(c, inventory.as_ref().map(|v| v.2.as_str()), budget)?;
     Ok((projection, serde_json::json!([hash, inventory, origin])))
+}
+
+/// Complete original-association event namespace, including rows whose writer,
+/// original registration command, or current registry entry has disappeared.
+pub(super) fn associations(
+    c: &Connection,
+    budget: &mut ReadBudget,
+) -> Result<Vec<CapturedNativeEvent>> {
+    let sequences=c.prepare("SELECT sequence FROM events INDEXED BY events_project_sequence WHERE project_id>=?1 AND project_id<?2 ORDER BY project_id,sequence LIMIT ?3")?
+        .query_map(params!["project.run.association.v1.","project.run.association.v1/",MAX_WRITERS+1],|r|r.get::<_,u64>(0))?
+        .collect::<std::result::Result<Vec<_>,_>>()?;
+    if sequences.len() > MAX_WRITERS {
+        return Err(Error::InvalidInput);
+    }
+    sequences
+        .into_iter()
+        .map(|sequence| event(c, sequence, None, budget)?.ok_or(Error::IntegrityFailed))
+        .collect()
 }
