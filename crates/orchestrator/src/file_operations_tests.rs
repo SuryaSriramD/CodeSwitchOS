@@ -660,25 +660,46 @@ fn retained_execution_identity_prevents_replay_when_all_earlier_file_bodies_are_
             [key(f.request.command_id)],
         )
         .unwrap();
-    assert!(load(&f.service, f.request.project_id, f.request.command_id)
-        .unwrap()
-        .is_none());
+    assert!(load(&f.service, f.request.project_id, f.request.command_id).is_err());
     let binding = f.request.requested_binding.as_ref().unwrap();
     assert!(f
         .service
         .reserve_native_file_writer(&f.session, binding, f.request.command_id)
         .is_err());
     let count = AtomicUsize::new(0);
-    let outcome = f
-        .service
-        .perform_file_entry(&f.session, &f.request, |_| {
-            count.fetch_add(1, Ordering::SeqCst);
-            FileEntryOutcome::Completed(f.result())
-        })
-        .unwrap();
+    let mut invalid_path = f.request.clone();
+    invalid_path.operation = FileEntryOperation::CreateFile {
+        path: "../invalid".into(),
+    };
+    let mut stale = f.request.clone();
+    stale.original_project_revision += 1;
+    for request in [&f.request, &invalid_path, &stale] {
+        // Retained native provenance prevents even a live NotAdmitted response:
+        // the original may have happened before its file bodies disappeared.
+        assert!(f
+            .service
+            .perform_file_entry_reply(&f.session, request, |_| {
+                count.fetch_add(1, Ordering::SeqCst);
+                FileEntryOutcome::Completed(f.result())
+            })
+            .is_err());
+    }
     assert_eq!(count.load(Ordering::SeqCst), 0);
-    assert_eq!(outcome.phase, FileEntryPhase::Unknown);
-    assert!(outcome.write_fence_retained);
+    assert!(f
+        .service
+        .store
+        .command_ids_with_prefix(&format!("file-entry:{}:", f.request.command_id), 4)
+        .unwrap()
+        .is_empty());
+    assert_eq!(
+        f.service
+            .latest_file_entry(&f.session, binding)
+            .unwrap()
+            .unwrap()
+            .request
+            .command_id,
+        later.command_id
+    );
 }
 
 #[test]

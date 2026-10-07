@@ -42,6 +42,11 @@
     }
   ],
   "firstFailure": null,
+  "retainedIdentityFollowup": {
+    "change": "An authenticated retained native-file owner now prevents missing file receipt bodies from being classified unused before any live non-admission response.",
+    "regression": "Removed original file bodies plus valid, invalid-path, and stale-revision calls must all return recovery-required, invoke zero effects, create no replacement receipt, and preserve the later per-copy head.",
+    "validation": "Rust formatting and diff checks passed; native regression rerun is pending the lead's serial build slot. The test counts above describe the initial feature commit, before this follow-up."
+  },
   "strictClippy": "Deferred by the lead to the assembled root branch after focused native suites, to release the serial native build slot.",
   "review": "Independent storage-boundary read review found no blocking issue in immutable original lookup, mutable-head checks, observed original writer release, or exact live non-admission.",
   "remainingGates": [

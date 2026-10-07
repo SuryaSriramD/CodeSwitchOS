@@ -12,6 +12,8 @@ The renderer retains the original request after a lost IPC reply, offers **Inspe
 
 A live `notAdmitted` reply is bound to the exact original input and permits the renderer to clear a request rejected for invalid paths or stale selection before persistence. Native code can emit it only while holding original request exclusion, after authenticated lookup proves the ID unused, and before attempting the first durable commit. Lookup uncertainty, any persistence attempt, a lost IPC reply, or a missing recovery receipt cannot produce this acknowledgment. The renderer compares the complete original payload before accepting it.
 
+When all file receipt bodies for a request are missing, authenticated native-file execution provenance is still a consumed-identity anchor. Original lookup returns recovery-required before considering invalid input or stale selection, so it cannot issue `notAdmitted` or write a replacement intent for that UUID. A later request's per-copy head remains unchanged.
+
 ## Compatibility and remaining release gates
 
 - `DirectChatExecutionRun.native_file_operation` is an additive, default-false field omitted when false. Current code reads old records, but old readers use `deny_unknown_fields` and cannot read newly written native-file owners. Shared upgrade/rollback admission must account for this record-format boundary; an older build needs a compatible pre-upgrade backup rather than opening a database containing these owners. This change alone does not provide that release admission gate.

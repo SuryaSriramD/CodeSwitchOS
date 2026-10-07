@@ -65,6 +65,15 @@ struct Record {
 }
 
 impl CoordinatorService {
+    /// A retained typed owner means the original UUID was already consumed,
+    /// even if its file-operation receipt bodies are unavailable.
+    pub(crate) fn native_file_original_retained(&self, run_id: Uuid) -> Result<bool> {
+        let state = ExecutionAuthority::new(&self.store).snapshot()?;
+        Ok(state
+            .direct_chat_runs
+            .get(&run_id)
+            .is_some_and(|run| run.native_file_operation))
+    }
     /// Read-only proof for a terminal, authenticated native-file observation.
     /// This neither reconstructs a writer token nor changes any lease state.
     pub(crate) fn native_file_writer_release_observed(

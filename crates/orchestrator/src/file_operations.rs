@@ -461,7 +461,12 @@ fn load(service: &CoordinatorService, project: Uuid, command: Uuid) -> Result<Op
         .load_projection(&key(command))
         .map_err(persist)?;
     match (original, projection) {
-        (None, None) => Ok(None),
+        (None, None) => {
+            if service.native_file_original_retained(command)? {
+                return Err(invalid("The original native file owner is retained but its file evidence is missing; recovery is required and this request cannot be declared unused."));
+            }
+            Ok(None)
+        },
         (Some(record), Some(projection)) => {
             authenticate(service, &key(command), project, projection.revision)?;
             if projection.revision != record.view.revision || projection.value != serde_json::to_value(&record).map_err(persist)? { return Err(invalid("File-operation head is missing or rolled back; the original request will not execute again.")); }
