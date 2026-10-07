@@ -1,0 +1,7 @@
+{
+  "status": "not-run",
+  "originalCommandExit": 0,
+  "selectedTests": 0,
+  "reason": "The filename inventory_latest_tests was used as a test filter; the actual module is inventory::latest_tests. The raw command result remains unchanged, but it supplies compile evidence only and does not pass the intended five-test gate.",
+  "requiredFollowupFilter": "inventory::latest_tests"
+}

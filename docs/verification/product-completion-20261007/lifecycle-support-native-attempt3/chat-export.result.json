@@ -1,0 +1,25 @@
+{
+  "name": "chat-export",
+  "passedTests": 8,
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "chat_export::tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T07:24:08.856Z",
+  "finishedAt": "2026-10-07T07:24:12.521Z",
+  "durationMs": 3662,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "d6fcdfbce4a16740734c2ac540b609548eb740a6f8fd34721012f9c74dad2f4b"
+}

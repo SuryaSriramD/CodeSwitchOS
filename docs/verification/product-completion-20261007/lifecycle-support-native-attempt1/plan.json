@@ -1,0 +1,51 @@
+{
+  "startedAt": "2026-10-07T07:06:26.633Z",
+  "checks": [
+    [
+      "latest-primary",
+      "codeswitch-storage",
+      "inventory_latest_tests"
+    ],
+    [
+      "support-bundle",
+      "codeswitch-desktop",
+      "support_bundle::tests"
+    ],
+    [
+      "lifecycle",
+      "codeswitch-orchestrator",
+      "project_lifecycle::tests"
+    ],
+    [
+      "chat-evidence",
+      "codeswitch-orchestrator",
+      "chat_evidence"
+    ],
+    [
+      "process-evidence",
+      "codeswitch-orchestrator",
+      "native_process_evidence"
+    ],
+    [
+      "conversation-admission",
+      "codeswitch-orchestrator",
+      "conversation_"
+    ],
+    [
+      "learning-publication",
+      "codeswitch-orchestrator",
+      "learning_evaluation_publication"
+    ],
+    [
+      "chat-export",
+      "codeswitch-orchestrator",
+      "chat_export::tests"
+    ],
+    [
+      "historical-questions",
+      "codeswitch-desktop",
+      "async_questions"
+    ]
+  ],
+  "note": "Focused source verification only. No installed, authenticated provider or production qualification. First failure stops this attempt; no automatic retry."
+}

@@ -1,0 +1,46 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "inventory::latest_tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.98s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-73c5273242d7b209)
+
+running 7 tests
+test inventory::latest_tests::authenticated_companion_overwrite_does_not_impersonate_latest_primary ... ok
+test inventory::latest_tests::coherent_command_head_overwrite_and_oversized_metadata_fail_closed ... ok
+test inventory::latest_tests::concurrent_primary_commits_cannot_mix_receipt_and_head_snapshots ... ok
+test inventory::latest_tests::latest_primary_snapshot_distinguishes_legacy_absence_and_authenticated_head ... ok
+test inventory::latest_tests::latest_primary_snapshot_rejects_missing_or_rolled_back_mutable_head ... FAILED
+test inventory::latest_tests::latest_primary_snapshot_rejects_removed_receipt_and_retained_or_damaged_inventory ... ok
+test inventory::latest_tests::unowned_and_companion_only_heads_never_become_authenticated_primary_state ... ok
+
+failures:
+
+---- inventory::latest_tests::latest_primary_snapshot_rejects_missing_or_rolled_back_mutable_head stdout ----
+
+thread 'inventory::latest_tests::latest_primary_snapshot_rejects_missing_or_rolled_back_mutable_head' (4136499) panicked at crates/storage/src/inventory_latest_tests.rs:57:18:
+called `Result::unwrap()` on an `Err` value: SqliteFailure(Error { code: ConstraintViolation, extended_code: 787 }, Some("FOREIGN KEY constraint failed"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    inventory::latest_tests::latest_primary_snapshot_rejects_missing_or_rolled_back_mutable_head
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 270 filtered out; finished in 0.20s
+
+error: test failed, to rerun pass `-p codeswitch-storage --lib`

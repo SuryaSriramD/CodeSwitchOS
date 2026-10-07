@@ -1,0 +1,43 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "file_operations::tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1b7dd737bd548bea)
+
+running 16 tests
+test file_operations::tests::a_failed_first_persistence_attempt_is_never_reported_as_non_admission ... ok
+test file_operations::tests::changed_request_and_foreign_project_cannot_read_or_reuse_original_receipt ... ok
+test file_operations::tests::completed_result_survives_store_reopen_and_exact_retry_never_reexecutes ... ok
+test file_operations::tests::crash_after_effect_keeps_original_intent_without_inventing_result ... ok
+test file_operations::tests::eligible_human_terminal_shares_create_and_rename_but_keeps_its_own_owner ... ok
+test file_operations::tests::fresh_request_requires_original_selection_and_does_not_dispatch_under_another_writer ... ok
+test file_operations::tests::global_request_identity_and_bounded_original_observations_fail_closed ... ok
+test file_operations::tests::live_non_admission_for_invalid_or_stale_input_precedes_every_durable_attempt ... ok
+test file_operations::tests::missing_or_rolled_back_latest_head_blocks_fresh_mutation_but_preserves_original_lookup ... ok
+test file_operations::tests::missing_or_rolled_back_operation_head_never_becomes_an_unused_command ... ok
+test file_operations::tests::observation_from_another_request_cannot_settle_a_file_writer ... ok
+test file_operations::tests::original_intent_and_result_have_project_inventory_and_deletion_fences ... ok
+test file_operations::tests::original_released_writer_proof_resolves_result_ack_gap_without_new_authority ... ok
+test file_operations::tests::rejection_before_effect_is_durable_and_releases_its_own_writer_only ... ok
+test file_operations::tests::retained_execution_identity_prevents_replay_when_all_earlier_file_bodies_are_removed ... ok
+test file_operations::tests::uncertainty_blocks_future_mutations_even_when_file_contents_match ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 1421 filtered out; finished in 1.04s
+

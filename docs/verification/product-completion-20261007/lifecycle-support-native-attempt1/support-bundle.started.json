@@ -1,0 +1,15 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "support_bundle::tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T07:08:16.499Z"
+}

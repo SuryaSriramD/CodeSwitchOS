@@ -301,7 +301,16 @@ fn deletion_fence_blocks_new_writes_duplicate_acknowledgments_and_saved_reads() 
             1,
         )
         .unwrap();
-    f.service.store.commit(&crate::project_lifecycle::project_lifecycle_key(f.project), 0, "deletion-fence", &serde_json::json!({"schema_version":1,"project_id":f.project,"generation":1,"state":"deleting"}), &[]).unwrap();
+    f.service.store.commit_with_inventory(
+        &crate::project_lifecycle::project_lifecycle_key(f.project),
+        0,
+        "deletion-fence",
+        &serde_json::json!({"schema_version":1,"project_id":f.project,"generation":1,"state":"deleting"}),
+        &[],
+        &[],
+        &[],
+        &codeswitch_storage::CommitInventory::project(&f.project.to_string(), 0)
+    ).unwrap();
     assert!(f
         .service
         .append_chat_evidence(&f.session, &f.blobs, &request)

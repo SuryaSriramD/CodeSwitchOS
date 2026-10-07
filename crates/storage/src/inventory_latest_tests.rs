@@ -52,6 +52,7 @@ fn latest_primary_snapshot_rejects_missing_or_rolled_back_mutable_head() {
         let first_inventory: (String, String, String) = store.lock().unwrap().query_row("SELECT content_hash,ownership_json,origin_command_id FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1", [HEAD], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap();
         save(&store, 1);
         let c = store.lock().unwrap();
+        c.pragma_update(None, "foreign_keys", "OFF").unwrap();
         if missing {
             c.execute("DELETE FROM projections WHERE projection_key=?1", [HEAD])
                 .unwrap();

@@ -482,7 +482,7 @@ fn current_lifecycle_and_core_fences_apply_to_exact_reads_and_empty_queries() {
     let lifecycle = crate::project_lifecycle::project_lifecycle_key(f.request.project_id);
     f.service
         .store
-        .commit(
+        .commit_with_inventory(
             &lifecycle,
             0,
             "active",
@@ -490,6 +490,9 @@ fn current_lifecycle_and_core_fences_apply_to_exact_reads_and_empty_queries() {
                 "schema_version":1,"project_id":f.request.project_id,"generation":4,"state":"active"
             }),
             &[],
+            &[],
+            &[],
+            &codeswitch_storage::CommitInventory::project(&f.request.project_id.to_string(), 0),
         )
         .unwrap();
     assert_eq!(
@@ -518,9 +521,18 @@ fn current_lifecycle_and_core_fences_apply_to_exact_reads_and_empty_queries() {
         .search_native_process_evidence(&f.session, &query)
         .is_err());
     for (revision, state) in [(1, "deleting"), (2, "deleted")] {
-        f.service.store.commit(&lifecycle, revision, state, &json!({
+        f.service.store.commit_with_inventory(
+            &lifecycle,
+            revision,
+            state,
+            &json!({
             "schema_version":1,"project_id":f.request.project_id,"generation":5,"state":state
-        }), &[]).unwrap();
+        }),
+            &[],
+            &[],
+            &[],
+            &codeswitch_storage::CommitInventory::project(&f.request.project_id.to_string(), 0)
+        ).unwrap();
         assert!(f
             .service
             .read_native_process_evidence_batch(&current, &read)

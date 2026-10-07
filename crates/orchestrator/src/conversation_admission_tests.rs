@@ -792,7 +792,16 @@ fn deletion_and_generation_changes_fence_reserved_and_claimed_writes() {
                 f.write(permit.take(), || Ok(())).unwrap();
             }
             let project = f.writer.working_copy.project_id;
-            f.service.store.commit(&crate::project_lifecycle::project_lifecycle_key(project),0,"delete-fence",&serde_json::json!({"schema_version":1,"project_id":project,"generation":1,"state":state}),&[]).unwrap();
+            f.service.store.commit_with_inventory(
+                &crate::project_lifecycle::project_lifecycle_key(project),
+                0,
+                "delete-fence",
+                &serde_json::json!({"schema_version":1,"project_id":project,"generation":1,"state":state}),
+                &[],
+                &[],
+                &[],
+                &codeswitch_storage::CommitInventory::project(&project.to_string(), 0)
+            ).unwrap();
             assert!(f
                 .write::<()>(permit, || panic!("deleted project write"))
                 .is_err());
@@ -1048,7 +1057,16 @@ fn profile_authorization_rejects_changed_account_policy_runtime_and_lifecycle() 
             }
             "deletion" => {
                 let project = f.writer.working_copy.project_id;
-                f.service.store.commit(&crate::project_lifecycle::project_lifecycle_key(project), 0, "authorization-delete-fence", &serde_json::json!({"schema_version":1,"project_id":project,"generation":1,"state":"deleting"}), &[]).unwrap();
+                f.service.store.commit_with_inventory(
+                    &crate::project_lifecycle::project_lifecycle_key(project),
+                    0,
+                    "authorization-delete-fence",
+                    &serde_json::json!({"schema_version":1,"project_id":project,"generation":1,"state":"deleting"}),
+                    &[],
+                    &[],
+                    &[],
+                    &codeswitch_storage::CommitInventory::project(&project.to_string(), 0)
+                ).unwrap();
             }
             "revoke" => f
                 .service
@@ -1270,7 +1288,16 @@ fn changed_policy_or_project_lifecycle_invalidates_pending_usage_approval() {
         let challenge = usage_challenge(&f);
         let project = f.writer.working_copy.project_id;
         if lifecycle {
-            f.service.store.commit(&crate::project_lifecycle::project_lifecycle_key(project),0,"approval-deletion",&serde_json::json!({"schema_version":1,"project_id":project,"generation":1,"state":"deleting"}),&[]).unwrap();
+            f.service.store.commit_with_inventory(
+                &crate::project_lifecycle::project_lifecycle_key(project),
+                0,
+                "approval-deletion",
+                &serde_json::json!({"schema_version":1,"project_id":project,"generation":1,"state":"deleting"}),
+                &[],
+                &[],
+                &[],
+                &codeswitch_storage::CommitInventory::project(&project.to_string(), 0)
+            ).unwrap();
         } else {
             let admission = AdmissionService::new(&f.service.store);
             let snapshot = admission.snapshot().unwrap();

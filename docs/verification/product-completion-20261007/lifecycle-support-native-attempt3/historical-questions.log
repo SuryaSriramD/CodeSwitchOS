@@ -1,0 +1,38 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "async_questions",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+Private runner staged: 3f9a513f2578d60696c1e38c4ea3b6aceaa24edcece42d380ae0c4ef9b213bde
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.58s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-1341ce0e0c4bb8dd)
+
+running 8 tests
+test direct_chat::async_questions::tests::authenticated_question_page_and_exact_read_leave_execution_and_history_unchanged ... ok
+test direct_chat::async_questions::tests::changed_truncated_reassigned_or_pruned_target_never_reuses_its_question_identity ... ok
+test direct_chat::async_questions::tests::exact_question_read_rejects_other_scope_pair_and_expected_identity ... ok
+test direct_chat::async_questions::tests::original_folder_replacement_and_lifecycle_changes_fence_question_reads ... ok
+test direct_chat::async_questions::tests::original_native_account_copy_and_request_identity_changes_invalidate_staged_reference ... ok
+test direct_chat::async_questions::tests::question_identity_ignores_phase_and_unrelated_message_changes ... ok
+test direct_chat::async_questions::tests::readonly_question_lookup_does_not_open_an_absent_broker ... ok
+test direct_chat::async_questions::tests::split_first_batch_pair_preserves_frozen_watermark_and_excludes_late_arrivals ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 591 filtered out; finished in 1.06s
+

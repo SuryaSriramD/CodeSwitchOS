@@ -128,7 +128,16 @@ impl Fixture {
         }
     }
     fn deleting(&self) {
-        self.service.store.commit(&crate::project_lifecycle::project_lifecycle_key(self.project),0,"delete",&json!({"schema_version":1,"project_id":self.project,"generation":1,"state":"deleting"}),&[]).unwrap();
+        self.service.store.commit_with_inventory(
+            &crate::project_lifecycle::project_lifecycle_key(self.project),
+            0,
+            "delete",
+            &json!({"schema_version":1,"project_id":self.project,"generation":1,"state":"deleting"}),
+            &[],
+            &[],
+            &[],
+            &codeswitch_storage::CommitInventory::project(&self.project.to_string(), 0)
+        ).unwrap();
     }
 }
 

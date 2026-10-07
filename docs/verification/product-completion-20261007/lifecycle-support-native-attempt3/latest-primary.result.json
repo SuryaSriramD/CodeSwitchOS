@@ -1,0 +1,25 @@
+{
+  "name": "latest-primary",
+  "passedTests": 7,
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "inventory::latest_tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T07:21:40.127Z",
+  "finishedAt": "2026-10-07T07:21:42.674Z",
+  "durationMs": 2546,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "3f9a690b8fc3daf8a8a9cda8005c3365518955aa370d81bdee1ba75a57700b53"
+}

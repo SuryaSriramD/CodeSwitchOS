@@ -1,0 +1,44 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "inventory_latest_tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling cc v1.4.6
+   Compiling openssl-src v300.6.1+3.6.3
+   Compiling openssl-sys v0.9.117
+   Compiling syn v3.0.5
+   Compiling memchr v2.8.3
+   Compiling libsqlite3-sys v0.35.0
+   Compiling aho-corasick v1.1.5
+   Compiling serde_derive v1.0.229
+   Compiling regex-automata v0.4.18
+   Compiling serde v1.0.229
+   Compiling thiserror-impl v2.0.20
+   Compiling smallvec v1.16.1
+   Compiling rusqlite v0.37.0
+   Compiling serde_json v1.0.151
+   Compiling thiserror v2.0.20
+   Compiling chrono v0.4.45
+   Compiling regex v1.13.1
+   Compiling uuid v1.26.1
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 46s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-73c5273242d7b209)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 275 filtered out; finished in 0.00s
+

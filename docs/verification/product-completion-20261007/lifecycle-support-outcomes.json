@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "scope": "Authenticated lifecycle and spent native file request recovery",
+  "result": "focused-passed",
+  "completedBatch": {
+    "path": "lifecycle-support-native-attempt3/result.json",
+    "passedTests": 152,
+    "sourceStable": true
+  },
+  "independentSupportNative": {
+    "path": "lifecycle-support-native-attempt1/result.json",
+    "passedTests": 7
+  },
+  "retainedAttempts": [
+    {
+      "path": "lifecycle-support-native-attempt1/result.json",
+      "result": "failed",
+      "reason": "Lifecycle corruption fixture could not delete command while foreign keys were enabled; storage filename filter also selected zero tests, corrected separately as compile-only/not-run."
+    },
+    {
+      "path": "lifecycle-support-native-attempt2/result.json",
+      "result": "failed",
+      "reason": "Storage corruption fixture could not delete projection while foreign keys were enabled."
+    }
+  ],
+  "repairs": "Disable foreign keys only in deliberate raw tampering test connections; no production constraint, assertion, or deadline changed. Correct module filter and require a positive selected test count.",
+  "notRun": [
+    "full current Rust workspace",
+    "full strict assembled Clippy",
+    "exact candidate installed acceptance"
+  ],
+  "limitations": [
+    "Seven support tests passed on their separately recorded source snapshot, not the later batch snapshot.",
+    "No lifecycle deletion cleanup or ordinary history activation is delivered by this increment."
+  ]
+}

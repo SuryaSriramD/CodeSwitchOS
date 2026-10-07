@@ -1,0 +1,85 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "latest-primary",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "inventory_latest_tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T07:06:26.635Z",
+      "finishedAt": "2026-10-07T07:08:16.496Z",
+      "durationMs": 109860,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "1c22c69a1714a0f10656c308c9a2bdcaf71683cc5e431c388b62384aa1f5b8c8"
+    },
+    {
+      "name": "support-bundle",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "support_bundle::tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T07:08:16.499Z",
+      "finishedAt": "2026-10-07T07:15:38.392Z",
+      "durationMs": 441891,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "892970a99c00952c53213274c7af787f5308122a8f5dcf6b1bfa53415fe29d27"
+    },
+    {
+      "name": "lifecycle",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "project_lifecycle::tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T07:15:38.406Z",
+      "finishedAt": "2026-10-07T07:17:24.941Z",
+      "durationMs": 106532,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "eb14d79d6375f806e3f85f9e8f303d823163477eb1e8c0b7cd83005377bfe2c6"
+    }
+  ],
+  "notRun": [
+    "chat-evidence",
+    "process-evidence",
+    "conversation-admission",
+    "learning-publication",
+    "chat-export",
+    "historical-questions"
+  ]
+}

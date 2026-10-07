@@ -1,0 +1,35 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "learning_evaluation::tests::output_publication",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1b7dd737bd548bea)
+
+running 8 tests
+test learning_evaluation::tests::output_publication::changed_grant_identity_cannot_publish_or_claim_output_bytes ... ok
+test learning_evaluation::tests::output_publication::deletion_or_new_generation_after_publication_cannot_attach_output_to_legacy_ledger ... ok
+test learning_evaluation::tests::output_publication::fresh_output_records_are_attributed_but_legacy_ledger_and_shared_resources_stay_conservative ... ok
+test learning_evaluation::tests::output_publication::historical_outputs_survive_comparison_promotion_rollback_and_core_restart_as_reads_only ... ok
+test learning_evaluation::tests::output_publication::immutable_record_overwrite_and_foreign_ledger_output_are_refused ... ok
+test learning_evaluation::tests::output_publication::legacy_outputs_remain_unmapped_and_existing_ack_does_not_invent_publication_records ... ok
+test learning_evaluation::tests::output_publication::publication_crash_boundaries_retain_truthful_bytes_and_never_recapture_pending_work ... ok
+test learning_evaluation::tests::output_publication::published_bytes_missing_or_changed_are_observations_not_recovery_authority ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 1429 filtered out; finished in 98.54s
+

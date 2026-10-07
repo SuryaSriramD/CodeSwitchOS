@@ -313,7 +313,16 @@ fn explicit_inventory_owns_intent_head_receipts_and_events_and_fences_deletion()
             Some(InventoryOwnership::project(project.to_string()))
         );
     }
-    f.service.store.commit(&crate::project_lifecycle::project_lifecycle_key(project),0,"deleting-process-fixture",&serde_json::json!({"schema_version":1,"project_id":project,"generation":1,"state":"deleting"}),&[]).unwrap();
+    f.service.store.commit_with_inventory(
+        &crate::project_lifecycle::project_lifecycle_key(project),
+        0,
+        "deleting-process-fixture",
+        &serde_json::json!({"schema_version":1,"project_id":project,"generation":1,"state":"deleting"}),
+        &[],
+        &[],
+        &[],
+        &codeswitch_storage::CommitInventory::project(&project.to_string(), 0)
+    ).unwrap();
     assert!(f
         .service
         .native_process_history(&f.session, project, issued.process_run_id)
@@ -721,7 +730,16 @@ fn new_observations_require_original_project_lifecycle_generation() {
             .project_lifecycle_generation,
         0
     );
-    f.service.store.commit(&crate::project_lifecycle::project_lifecycle_key(f.request.project_id),0,"fixture-next-active-generation",&serde_json::json!({"schema_version":1,"project_id":f.request.project_id,"generation":1,"state":"active"}),&[]).unwrap();
+    f.service.store.commit_with_inventory(
+        &crate::project_lifecycle::project_lifecycle_key(f.request.project_id),
+        0,
+        "fixture-next-active-generation",
+        &serde_json::json!({"schema_version":1,"project_id":f.request.project_id,"generation":1,"state":"active"}),
+        &[],
+        &[],
+        &[],
+        &codeswitch_storage::CommitInventory::project(&f.request.project_id.to_string(), 0)
+    ).unwrap();
     assert!(f
         .service
         .append_native_launcher_observation(
@@ -787,12 +805,30 @@ fn original_request_lookup_is_read_only_across_selection_filesystem_and_lifecycl
         .inspect_native_process_request(&f.session, f.request.project_id, Uuid::new_v4())
         .unwrap()
         .is_none());
-    f.service.store.commit(&crate::project_lifecycle::project_lifecycle_key(f.request.project_id),0,"original-lookup-next-lifecycle",&serde_json::json!({"schema_version":1,"project_id":f.request.project_id,"generation":1,"state":"active"}),&[]).unwrap();
+    f.service.store.commit_with_inventory(
+        &crate::project_lifecycle::project_lifecycle_key(f.request.project_id),
+        0,
+        "original-lookup-next-lifecycle",
+        &serde_json::json!({"schema_version":1,"project_id":f.request.project_id,"generation":1,"state":"active"}),
+        &[],
+        &[],
+        &[],
+        &codeswitch_storage::CommitInventory::project(&f.request.project_id.to_string(), 0)
+    ).unwrap();
     let (same, live) = inspect();
     assert!(!live);
     assert_eq!(same.receipt.revision, 1);
     assert_eq!(same.intent.project_lifecycle_generation, 0);
-    f.service.store.commit(&crate::project_lifecycle::project_lifecycle_key(f.request.project_id),1,"original-lookup-deleting",&serde_json::json!({"schema_version":1,"project_id":f.request.project_id,"generation":2,"state":"deleting"}),&[]).unwrap();
+    f.service.store.commit_with_inventory(
+        &crate::project_lifecycle::project_lifecycle_key(f.request.project_id),
+        1,
+        "original-lookup-deleting",
+        &serde_json::json!({"schema_version":1,"project_id":f.request.project_id,"generation":2,"state":"deleting"}),
+        &[],
+        &[],
+        &[],
+        &codeswitch_storage::CommitInventory::project(&f.request.project_id.to_string(), 0)
+    ).unwrap();
     assert!(f
         .service
         .inspect_native_process_request(&f.session, f.request.project_id, f.request.request_id)

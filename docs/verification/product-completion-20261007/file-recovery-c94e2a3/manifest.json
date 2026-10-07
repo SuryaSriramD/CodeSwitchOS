@@ -1,0 +1,30 @@
+{
+  "featureCommit": "21dfb97",
+  "scope": "Retained specialist raw logs, compressed without content changes. Passing and failed attempts remain separate; not an assembled or installed candidate result.",
+  "logs": [
+    {
+      "name": "codeswitch-wb01-desktop-files.log",
+      "bytes": 12380,
+      "sha256": "e98be338114b9e6526cb549f5381f5fd9ed05b7e3edc1e16d9108151e66da5e7",
+      "compressedSha256": "7a8e5c26fcec410efdc232a1d7f20e9615bf5da2329a49fe8e6adbc574626b8f"
+    },
+    {
+      "name": "codeswitch-wb01-file-operations.log",
+      "bytes": 5599,
+      "sha256": "2d20e030619141d4303c1e845aaeee6e110a1c67c0c0ab9ce77977b323f240d1",
+      "compressedSha256": "2a68a77a3c07fe1d08208cac2e03223ae8ad6bccb5ae0b4d7d1344a67d59bf14"
+    },
+    {
+      "name": "codeswitch-wb01-frontend.log",
+      "bytes": 461,
+      "sha256": "8857c38631d3a2225e094b2309c87df6456ebca8e560675d893109a7a339344e",
+      "compressedSha256": "b5dc2ad53721bbd6993dad3aac9b812679de288ade997f392bea83ac57cce50e"
+    },
+    {
+      "name": "codeswitch-wb01-writer-owners.log",
+      "bytes": 1951,
+      "sha256": "09e125f3e42a8e145a9b46bb216e489d91d92a63282f791d70b7243b8d5a12d7",
+      "compressedSha256": "189a46da97022d8580c104332d11ccb874a327f9787f3474ea2e2e82c7a373e1"
+    }
+  ]
+}

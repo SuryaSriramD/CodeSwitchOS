@@ -160,7 +160,16 @@ fn bounded_search_keeps_scope_provenance_and_exact_full_event() {
 fn exact_reads_validate_every_reference_and_lifecycle_even_for_empty_search() {
     let f = Fixture::new();
     let lifecycle = crate::project_lifecycle::project_lifecycle_key(f.project);
-    f.service.store.commit(&lifecycle, 0, "active-generation", &serde_json::json!({"schema_version":1,"project_id":f.project,"generation":4,"state":"active"}), &[]).unwrap();
+    f.service.store.commit_with_inventory(
+        &lifecycle,
+        0,
+        "active-generation",
+        &serde_json::json!({"schema_version":1,"project_id":f.project,"generation":4,"state":"active"}),
+        &[],
+        &[],
+        &[],
+        &codeswitch_storage::CommitInventory::project(&f.project.to_string(), 0)
+    ).unwrap();
     let request = f.request();
     f.service
         .append_chat_evidence(&f.session, &f.blobs, &request)
@@ -207,7 +216,16 @@ fn exact_reads_validate_every_reference_and_lifecycle_even_for_empty_search() {
         4
     );
     for (index, state) in ["deleting", "deleted"].into_iter().enumerate() {
-        f.service.store.commit(&lifecycle, index as u64 + 1, &format!("lifecycle-{state}"), &serde_json::json!({"schema_version":1,"project_id":f.project,"generation":5,"state":state}), &[]).unwrap();
+        f.service.store.commit_with_inventory(
+            &lifecycle,
+            index as u64 + 1,
+            &format!("lifecycle-{state}"),
+            &serde_json::json!({"schema_version":1,"project_id":f.project,"generation":5,"state":state}),
+            &[],
+            &[],
+            &[],
+            &codeswitch_storage::CommitInventory::project(&f.project.to_string(), 0)
+        ).unwrap();
         assert!(f
             .service
             .read_chat_evidence_event(&f.session, &exact)

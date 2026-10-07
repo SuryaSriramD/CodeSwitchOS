@@ -1,0 +1,15 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "chat_evidence",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T07:22:18.812Z"
+}

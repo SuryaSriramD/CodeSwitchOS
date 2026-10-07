@@ -1,0 +1,10 @@
+{
+  "source": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/29d2167a6c5af4097ada8412",
+  "archive": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/cache-archives/file-recovery-29d2167a6c5af4097ada8412-20261007.tar.gz",
+  "archiveSha256": "b8dc8bda7472f247513252c241170b8ceeae0a0052245e1a244c6ab102b9b49f",
+  "verifiedFiles": 12081,
+  "verifiedLogicalBytes": 4940865160,
+  "verifiedAtUnix": 1791356719.254862,
+  "sourceRemoval": "complete",
+  "scope": "Inactive rebuildable checkout cache only; no application bundles, source or evidence removed"
+}

@@ -1,0 +1,59 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "chat_evidence",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1b7dd737bd548bea)
+
+running 32 tests
+test chat_evidence::tests::acknowledged_input_reopens_and_original_retry_never_appends_or_changes_input ... ok
+test chat_evidence::tests::deletion_fence_blocks_new_writes_duplicate_acknowledgments_and_saved_reads ... ok
+test chat_evidence::tests::durable_history_pages_past_old_chat_limits_and_excludes_later_appends ... ok
+test chat_evidence::tests::foreign_original_event_attribution_blocks_every_content_and_receipt_path ... ok
+test chat_evidence::tests::redacted_raw_is_authenticated_project_scoped_and_inventory_reachable ... ok
+test chat_evidence_backfill::tests::backfill_pins_source_watermark_and_preserves_empty_imported_conversations ... ok
+test chat_evidence_backfill::tests::backfill_recovers_old_view_entries_and_versions_with_original_identity_and_no_raw_claim ... ok
+test chat_evidence_backfill::tests::deleted_project_is_omitted_without_blocking_other_projects_in_the_original_snapshot ... ok
+test chat_evidence_backfill::tests::empty_imported_view_with_unknown_ownership_cannot_be_skipped_as_inspected ... ok
+test chat_evidence_backfill::tests::empty_initial_watermark_is_durable_and_omission_rejects_a_stale_lifecycle_guard ... ok
+test chat_evidence_backfill::tests::pending_deletion_and_unknown_original_shapes_do_not_advance_backfill_as_complete ... ok
+test chat_evidence_outbox::tests::active_duplicate_acknowledgment_requires_current_exact_project_attribution ... ok
+test chat_evidence_outbox::tests::conflicting_original_canonical_receipt_is_never_rebased_or_reacknowledged ... ok
+test chat_evidence_outbox::tests::deleted_pending_content_is_omitted_without_deserialization_or_repeated_audits ... ok
+test chat_evidence_outbox::tests::deletion_between_preparation_and_append_never_replays_or_admits_provider_work ... ok
+test chat_evidence_outbox::tests::frozen_recovery_drains_delivered_pages_and_later_pending_evidence_without_chasing_arrivals ... ok
+test chat_evidence_outbox::tests::lost_canonical_ack_reconciles_before_rebase_and_preserves_the_staged_attempt ... ok
+test chat_evidence_outbox::tests::ordered_chat_observations_authenticate_original_order_across_restart ... ok
+test chat_evidence_outbox::tests::ordered_chat_observations_preserve_original_order_when_delivery_reverses_it ... ok
+test chat_evidence_outbox::tests::ordered_chat_observations_reject_canonical_adjacency_created_by_delayed_delivery ... ok
+test chat_evidence_outbox::tests::ordered_chat_observations_reject_pending_interleaved_and_changed_provenance ... ok
+test chat_evidence_outbox::tests::overlapping_recovery_pages_accept_advanced_cursor_without_rewind_or_skipping_pending_entries ... ok
+test chat_evidence_outbox::tests::pre_staging_redaction_is_retained_and_original_secret_changes_do_not_replay ... ok
+test chat_evidence_outbox::tests::recovery_does_not_advance_past_unreconciled_later_page ... ok
+test chat_evidence_outbox::tests::recovery_pages_advance_durably_and_new_staging_resumes_after_the_original_watermark ... ok
+test chat_evidence_outbox::tests::recovery_rejects_cursor_without_original_application_attribution ... ok
+test chat_evidence_outbox::tests::staged_content_reopens_and_receipts_never_copy_descriptor_plaintext ... ok
+test chat_evidence_outbox::tests::unclassified_retirement_receipt_cannot_hide_a_retained_descriptor ... ok
+test chat_evidence_outbox::tests::unknown_or_foreign_pending_ownership_blocks_deleted_recovery ... ok
+test chat_evidence_query::tests::bounded_search_keeps_scope_provenance_and_exact_full_event ... ok
+test chat_evidence_query::tests::exact_reads_validate_every_reference_and_lifecycle_even_for_empty_search ... ok
+test chat_evidence_query::tests::serialized_wire_fixture_preserves_persisted_variant_field_names ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 1405 filtered out; finished in 2.38s
+

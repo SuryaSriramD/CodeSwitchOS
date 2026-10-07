@@ -1,0 +1,67 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "admission::conversation::tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1b7dd737bd548bea)
+
+running 40 tests
+test admission::conversation::tests::active_or_unknown_owner_cannot_reconcile_attempt ... ok
+test admission::conversation::tests::altered_frame_account_settings_or_copy_cannot_claim ... ok
+test admission::conversation::tests::ambiguous_or_unwinding_write_invalidates_its_live_transmission ... ok
+test admission::conversation::tests::approved_template_does_not_require_policy_expansion_for_each_exact_launch ... ok
+test admission::conversation::tests::changed_policy_or_project_lifecycle_invalidates_pending_usage_approval ... ok
+test admission::conversation::tests::claim_precedes_callback_and_partial_write_cannot_readmit ... ok
+test admission::conversation::tests::coding_process_credentials_must_match_qualified_route_and_current_connection ... ok
+test admission::conversation::tests::deletion_and_generation_changes_fence_reserved_and_claimed_writes ... ok
+test admission::conversation::tests::directed_unknown_ack_consumes_once_in_same_admission ... ok
+test admission::conversation::tests::disconnect_between_admission_and_write_executes_zero_io ... ok
+test admission::conversation::tests::disconnect_blocks_later_claimed_writes_and_keeps_unknown_reservation ... ok
+test admission::conversation::tests::disconnected_or_revoked_profile_cannot_approve_usage ... ok
+test admission::conversation::tests::disconnected_unqualified_or_unattended_profiles_cannot_offer_setup ... ok
+test admission::conversation::tests::exact_duplicate_has_no_second_permit_even_after_disconnect ... ok
+test admission::conversation::tests::exact_usage_receipt_survives_disconnect_without_authorizing_new_dispatch ... ok
+test admission::conversation::tests::finite_account_setup_precedes_new_template_authorization_without_widening_policy ... ok
+test admission::conversation::tests::independently_closed_writer_frees_active_capacity_but_never_reissues_permit ... ok
+test admission::conversation::tests::live_transmission_advances_before_return_and_never_replays_the_initial_frame ... ok
+test admission::conversation::tests::lost_claim_handle_cannot_be_reconstructed_from_a_claimed_receipt ... ok
+test admission::conversation::tests::missing_profile_changed_runtime_and_restarted_core_refuse_launch ... ok
+test admission::conversation::tests::native_explicit_usage_approval_is_consumed_once_by_exact_turn ... ok
+test admission::conversation::tests::native_profile_revocation_blocks_write_without_erasing_receipts ... ok
+test admission::conversation::tests::policy_revision_change_blocks_reserved_and_claimed_writes ... ok
+test admission::conversation::tests::prepared_admission_can_stage_durable_evidence_before_single_permit_claim ... ok
+test admission::conversation::tests::profile_authorization_adds_only_one_template_and_preserves_finite_policy ... ok
+test admission::conversation::tests::profile_authorization_invalidates_previous_reserved_and_claimed_permits ... ok
+test admission::conversation::tests::profile_authorization_refuses_unattended_or_metered_profiles ... ok
+test admission::conversation::tests::profile_authorization_rejects_changed_account_policy_runtime_and_lifecycle ... ok
+test admission::conversation::tests::profile_authorization_retry_returns_original_result_after_disconnect_without_permit ... ok
+test admission::conversation::tests::relevant_account_budget_changes_invalidate_usage_approval_and_each_dispatch_boundary ... ok
+test admission::conversation::tests::runtime_file_change_refuses_a_previously_enrolled_profile ... ok
+test admission::conversation::tests::setup_drift_and_different_exact_retry_never_raise_limits ... ok
+test admission::conversation::tests::setup_preserves_existing_rows_and_rejects_zero_missing_or_widening_values ... ok
+test admission::conversation::tests::setup_requires_explicit_finite_limits_and_never_approves_current_usage ... ok
+test admission::conversation::tests::unknown_spend_requires_exact_ack_and_never_admits_helpers ... ok
+test admission::conversation::tests::unknown_unattended_and_metered_paths_cannot_request_usage_approval ... ok
+test admission::conversation::tests::unrelated_budget_updates_do_not_invalidate_a_frozen_usage_configuration ... ok
+test admission::conversation::tests::usage_approval_binds_full_frame_account_settings_and_context_even_on_retry ... ok
+test admission::conversation::tests::usage_challenge_is_not_approval_and_does_not_reserve_or_expand_policy ... ok
+test admission::conversation::tests::would_block_preserves_the_exact_unwritten_slice_but_invalid_counts_do_not ... ok
+
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 1397 filtered out; finished in 3.63s
+

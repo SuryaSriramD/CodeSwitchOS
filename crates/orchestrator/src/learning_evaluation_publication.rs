@@ -709,12 +709,15 @@ pub(super) mod hooks {
         };
         service
             .store
-            .commit(
+            .commit_with_inventory(
                 &key,
                 revision,
                 &Uuid::new_v4().to_string(),
                 &json(&lifecycle)?,
                 &[],
+                &[],
+                &[],
+                &codeswitch_storage::CommitInventory::project(&project.to_string(), 0),
             )
             .map_err(fail)?;
         Ok(())

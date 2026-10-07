@@ -655,8 +655,16 @@ mod tests {
         }
         fn lifecycle(&self, state: &str) {
             let store = Store::open(self.temp.path().join("state.db"), &[71; 32]).unwrap();
-            store.commit(&codeswitch_orchestrator::project_lifecycle::project_lifecycle_key(uuid(&self.project).unwrap()),
-                0, &Uuid::new_v4().to_string(), &json!({"schema_version":1,"project_id":self.project,"generation":1,"state":state}), &[]).unwrap();
+            store.commit_with_inventory(
+                &codeswitch_orchestrator::project_lifecycle::project_lifecycle_key(uuid(&self.project).unwrap()),
+                0,
+                &Uuid::new_v4().to_string(),
+                &json!({"schema_version":1,"project_id":self.project,"generation":1,"state":state}),
+                &[],
+                &[],
+                &[],
+                &codeswitch_storage::CommitInventory::project(&self.project.to_string(), 0)
+            ).unwrap();
         }
     }
 

@@ -1,0 +1,25 @@
+{
+  "name": "lifecycle",
+  "passedTests": 5,
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "project_lifecycle::tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T07:21:42.677Z",
+  "finishedAt": "2026-10-07T07:22:18.810Z",
+  "durationMs": 36131,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "739f47e2a94d0dbb7c9b187899ae1b0892ea45798abd69c3adf2f77e499c27de"
+}

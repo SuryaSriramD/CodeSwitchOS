@@ -1,0 +1,40 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "latest-primary",
+      "passedTests": 0,
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "inventory::latest_tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T07:18:58.561Z",
+      "finishedAt": "2026-10-07T07:19:02.004Z",
+      "durationMs": 3441,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "126bf63e322160cbd61147ae76c257cdf90560f039f9298a920d1636eec74e59"
+    }
+  ],
+  "notRun": [
+    "lifecycle",
+    "chat-evidence",
+    "process-evidence",
+    "conversation-admission",
+    "learning-publication",
+    "chat-export",
+    "historical-questions",
+    "file-recovery"
+  ]
+}

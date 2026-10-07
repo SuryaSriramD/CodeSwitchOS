@@ -1,0 +1,25 @@
+{
+  "name": "file-recovery",
+  "passedTests": 16,
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "file_operations::tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T07:24:59.552Z",
+  "finishedAt": "2026-10-07T07:25:01.726Z",
+  "durationMs": 2171,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "acc7d9ab494a2fa37ef2668639f241bf6e8ea2e056b2850c04f05d08c12b378a"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "historical-questions",
+  "passedTests": 8,
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "async_questions",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T07:24:12.524Z",
+  "finishedAt": "2026-10-07T07:24:59.548Z",
+  "durationMs": 47022,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "fb3920b8236f335856523a5830854e2c7fa59964006b91d1c6b7643159b66fbc"
+}

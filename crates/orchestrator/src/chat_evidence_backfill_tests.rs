@@ -244,12 +244,15 @@ fn pending_deletion_and_unknown_original_shapes_do_not_advance_backfill_as_compl
     f.save(0, &f.snapshot(json!([])));
     f.service
         .store
-        .commit(
+        .commit_with_inventory(
             &crate::project_lifecycle::project_lifecycle_key(f.project),
             0,
             "delete-project",
             &json!({"schema_version":1,"project_id":f.project,"generation":1,"state":"deleting"}),
             &[],
+            &[],
+            &[],
+            &codeswitch_storage::CommitInventory::project(&f.project.to_string(), 0),
         )
         .unwrap();
     assert!(f
@@ -297,12 +300,15 @@ fn deleted_project_is_omitted_without_blocking_other_projects_in_the_original_sn
     f.save(0, &snapshot);
     f.service
         .store
-        .commit(
+        .commit_with_inventory(
             &crate::project_lifecycle::project_lifecycle_key(deleted),
             0,
             "deleted",
             &json!({"schema_version":1,"project_id":deleted,"generation":4,"state":"deleted"}),
             &[],
+            &[],
+            &[],
+            &codeswitch_storage::CommitInventory::project(&deleted.to_string(), 0),
         )
         .unwrap();
     let mut progress = f
@@ -372,24 +378,30 @@ fn empty_initial_watermark_is_durable_and_omission_rejects_a_stale_lifecycle_gua
     let key = crate::project_lifecycle::project_lifecycle_key(f.project);
     f.service
         .store
-        .commit(
+        .commit_with_inventory(
             &key,
             0,
             "deleted",
             &json!({"schema_version":1,"project_id":f.project,"generation":2,"state":"deleted"}),
             &[],
+            &[],
+            &[],
+            &codeswitch_storage::CommitInventory::project(&f.project.to_string(), 0),
         )
         .unwrap();
     let stale =
         crate::project_lifecycle::project_lifecycle_snapshot(&f.service.store, f.project).unwrap();
     f.service
         .store
-        .commit(
+        .commit_with_inventory(
             &key,
             1,
             "new-tombstone",
             &json!({"schema_version":1,"project_id":f.project,"generation":3,"state":"deleted"}),
             &[],
+            &[],
+            &[],
+            &codeswitch_storage::CommitInventory::project(&f.project.to_string(), 0),
         )
         .unwrap();
     let previous = progress.revision;

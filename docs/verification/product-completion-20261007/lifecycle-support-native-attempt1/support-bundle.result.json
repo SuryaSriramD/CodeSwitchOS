@@ -1,0 +1,24 @@
+{
+  "name": "support-bundle",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "support_bundle::tests",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T07:08:16.499Z",
+  "finishedAt": "2026-10-07T07:15:38.392Z",
+  "durationMs": 441891,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "892970a99c00952c53213274c7af787f5308122a8f5dcf6b1bfa53415fe29d27"
+}

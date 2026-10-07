@@ -1,0 +1,66 @@
+{
+  "featureCommit": "d49b0aa9c66680f812d2839883d856054777d4f4",
+  "scope": "Retained specialist raw logs, compressed without content changes. Passing and failed attempts remain separate; not an assembled or installed candidate result.",
+  "logs": [
+    {
+      "name": "clippy-attempt1.log",
+      "bytes": 8731,
+      "sha256": "4c3150cf5048b1ca2f5802e554061875b3a5223e27e2bb4ffa228bfa2675a303",
+      "compressedSha256": "ea98f9b905e7f7c14cd2a7f8890d991c1a3938c09ffa92e061c1a4a137acd4ce"
+    },
+    {
+      "name": "connections-attempt1.log",
+      "bytes": 1267,
+      "sha256": "6388467711977b645765eba082ff2f2765d293ec0a98e54549f0627673c44f7b",
+      "compressedSha256": "6ff3a1a3350c052991e2123b1eb290c9c8491c7689547a6e56220eb87c7de869"
+    },
+    {
+      "name": "conversation-attempt2.log",
+      "bytes": 2094,
+      "sha256": "54487978873a360dd491ecb3d8a657fb6af4d36ef4902e8a65777823ec716499",
+      "compressedSha256": "c22dadf3c546f3d1c6be8b118f2c3dc33bebde831264b85ef035796e9c05b7db"
+    },
+    {
+      "name": "conversation-attempt3.log",
+      "bytes": 6750,
+      "sha256": "d099f68f161e42d72ad8c4eefd9f9f11af7418d70a5b0ec4be7cf01929731f87",
+      "compressedSha256": "94d80201cf2406cf6761aee819c86f495a37ef243b08f1a411f7a3581c33bd97"
+    },
+    {
+      "name": "conversation-attempt4.log",
+      "bytes": 6310,
+      "sha256": "32d812754e31a709bb109be5b090cb63bdf6f4022f725771c343ac451aee138c",
+      "compressedSha256": "7163a47efd2aaf022e4e2cf70d832f5217c10890525d0e4104234ca17b52c243"
+    },
+    {
+      "name": "desktop-chat-regression-attempt1.log",
+      "bytes": 20855,
+      "sha256": "ad9d658cfeab1092216e5e4f2cd259cf84818f05bad900f68a86b8f853457a8a",
+      "compressedSha256": "2f5fd3329da273adb63e779f51f63f49398dc69958e2ae7edea9eb8859327801"
+    },
+    {
+      "name": "desktop-connections-attempt1.log",
+      "bytes": 19043,
+      "sha256": "0a1096fcf6b31cf0317a9b48033ee606ed0585203002e885353108f3159a36f2",
+      "compressedSha256": "bcc3bd032fc343ad82aad96ec62b899be6a0390342818994c72ccf23032f9588"
+    },
+    {
+      "name": "desktop-connections-attempt2.log",
+      "bytes": 1474,
+      "sha256": "8f79bc7260260e6732c65f38f797721c6f13aacc17ecd7157e32dafdff740719",
+      "compressedSha256": "70a884bdfb705e0f4b6efae2e71aa1ebea39e3c5b4187684582b9863005c1887"
+    },
+    {
+      "name": "desktop-large-drain-followup1.log",
+      "bytes": 704,
+      "sha256": "db93a997d910241b9bdc43ab6c3b66c4bff6973b9795d18b189233bd4f997805",
+      "compressedSha256": "5c00c5d94c6f84da6e84d1e323595c9cee42b067197fc477b98951caf32eea79"
+    },
+    {
+      "name": "provider-route-attempt1.log",
+      "bytes": 1206,
+      "sha256": "bf1b5fff4db3bb45fb62f1dcc6d7c28e154066c81a3502ff6a92246f29d60d4c",
+      "compressedSha256": "b9d30a4439d9d64b365fdba7e0752320e1bcb115bea4c2fc2b93abc235804947"
+    }
+  ]
+}

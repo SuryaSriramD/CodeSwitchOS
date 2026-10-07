@@ -1,0 +1,25 @@
+{
+  "name": "chat-evidence",
+  "passedTests": 32,
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "chat_evidence",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T07:22:18.812Z",
+  "finishedAt": "2026-10-07T07:22:22.274Z",
+  "durationMs": 3460,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "d038d4974b2ee255e3ce6c0123daea87a1cb6cfa30f92830cfcb79aa979dce18"
+}

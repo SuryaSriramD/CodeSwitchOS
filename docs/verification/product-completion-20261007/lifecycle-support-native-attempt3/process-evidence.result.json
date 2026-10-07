@@ -1,0 +1,25 @@
+{
+  "name": "process-evidence",
+  "passedTests": 28,
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "native_process_evidence",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T07:22:22.276Z",
+  "finishedAt": "2026-10-07T07:22:24.117Z",
+  "durationMs": 1839,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "c2baf71eef826be4229e85d63c763224dcd39aecb3cc66e125929b7c4d184001"
+}
