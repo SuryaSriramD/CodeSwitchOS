@@ -198,7 +198,10 @@ fn page_items(
     project: Uuid,
     conversation: Uuid,
 ) -> Result<Vec<ArchiveMigrationItem>> {
-    let (locators, owners) = source_owner::index(value)?;
+    let source_owner::SourceItemIndex {
+        locators,
+        turn_owners: owners,
+    } = source_owner::index(value)?;
     let total = locators.len() as u64;
     let mut result = vec![];
     let mut bytes = 0usize;
