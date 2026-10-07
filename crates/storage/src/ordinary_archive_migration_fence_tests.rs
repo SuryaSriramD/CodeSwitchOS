@@ -225,14 +225,12 @@ fn exact_original_recovery_after_freeze_is_read_only_and_fingerprint_stays_uncha
     }
 }
 #[test]
-fn source_lost_ack_recovers_original_after_freeze_without_replaying_events() {
+fn source_lost_ack_recovers_original_after_freeze_without_replaying_writes() {
     let f = Fixture::new();
     let value = json!({"conversations":[]});
-    let events = [NewEvent::new(
-        "application",
-        "originalSourceEvent",
-        json!({}),
-    )];
+    // Actual legacy journal saves have no events. Source capture deliberately
+    // refuses event-bearing receipts rather than broadening migration inputs.
+    let events = [];
     assert!(matches!(
         f.store.commit_observed(
             SourceNamespace::Journal.key(),
@@ -253,6 +251,18 @@ fn source_lost_ack_recovers_original_after_freeze_without_replaying_events() {
         Err(Error::InvalidInput)
     ));
     f.freeze();
+    let counts = || {
+        f.store
+            .lock()
+            .unwrap()
+            .query_row(
+                "SELECT (SELECT COUNT(*) FROM commands), (SELECT COUNT(*) FROM events)",
+                [],
+                |r| Ok((r.get::<_, u64>(0)?, r.get::<_, u64>(1)?)),
+            )
+            .unwrap()
+    };
+    let before = counts();
     let receipt = f
         .store
         .commit(
@@ -264,17 +274,15 @@ fn source_lost_ack_recovers_original_after_freeze_without_replaying_events() {
         )
         .unwrap();
     assert!(receipt.duplicate);
-    let count: u64 = f
-        .store
-        .lock()
-        .unwrap()
-        .query_row(
-            "SELECT COUNT(*) FROM events WHERE kind='originalSourceEvent'",
-            [],
-            |r| r.get(0),
-        )
-        .unwrap();
-    assert_eq!(count, 1);
+    assert_eq!(counts(), before);
+    assert_eq!(
+        f.store
+            .load_projection(SourceNamespace::Journal.key())
+            .unwrap()
+            .unwrap()
+            .revision,
+        1
+    );
     assert!(matches!(
         f.new_write(SourceNamespace::Journal),
         Err(Error::LegacyArchiveSourceFrozen)
