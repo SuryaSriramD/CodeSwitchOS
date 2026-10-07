@@ -7,6 +7,7 @@ pub mod connection;
 pub mod discovery;
 pub mod framing;
 pub mod history;
+pub mod ordinary_startup;
 pub mod protocol;
 pub mod qualification;
 #[cfg(unix)]

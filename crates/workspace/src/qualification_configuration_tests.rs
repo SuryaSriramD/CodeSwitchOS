@@ -89,6 +89,53 @@ fn parent_may_be_nonempty_but_configuration_child_is_always_exclusive() {
     );
     f.pristine.verify_pristine().unwrap();
 }
+
+#[test]
+fn metadata_sibling_keeps_original_configuration_and_descriptor_identity() {
+    let f = Fixture::new();
+    let stop = VolumeCancellation::default();
+    let mut original = f.stager();
+    let saved = original.stage(CONFIG, &stop).unwrap().clone();
+    let mut metadata = HeldMetadataConfiguration::from_held_parent(&f.parent).unwrap();
+    assert!(metadata.synthetic_home_fd(&stop).is_err());
+    assert_eq!(
+        metadata.root_path(),
+        f.parent.root().join(METADATA_CONFIGURATION_CHILD)
+    );
+    metadata
+        .stage(b"model_provider = \"openai\"\n", &stop)
+        .unwrap();
+    let held = metadata.synthetic_home_fd(&stop).unwrap();
+    let named = fs::metadata(metadata.root_path().join("home")).unwrap();
+    assert_eq!(held.metadata().unwrap().ino(), named.ino());
+    original.verify(&stop).unwrap();
+    assert_eq!(original.observation(), Some(&saved));
+    f.pristine.verify_pristine().unwrap();
+    assert!(metadata.stage(CONFIG, &stop).is_err());
+    let mut duplicate = HeldMetadataConfiguration::from_held_parent(&f.parent).unwrap();
+    assert!(matches!(
+        duplicate.stage(CONFIG, &stop),
+        Err(Error::DestinationExists)
+    ));
+    assert!(duplicate.synthetic_home_fd(&stop).is_err());
+}
+
+#[test]
+fn metadata_anchor_cannot_be_reopened_from_replaced_path_or_dirty_home() {
+    let f = Fixture::new();
+    let stop = VolumeCancellation::default();
+    let mut metadata = HeldMetadataConfiguration::from_held_parent(&f.parent).unwrap();
+    metadata.stage(CONFIG, &stop).unwrap();
+    let home = metadata.root_path().join("home");
+    fs::write(home.join("unexpected"), b"x").unwrap();
+    assert!(metadata.synthetic_home_fd(&stop).is_err());
+    fs::remove_file(home.join("unexpected")).unwrap();
+    // Recreating the same pathname cannot replace the retained original inode.
+    fs::rename(&home, metadata.root_path().join("moved-home")).unwrap();
+    fs::create_dir(&home).unwrap();
+    fs::set_permissions(&home, fs::Permissions::from_mode(0o700)).unwrap();
+    assert!(metadata.synthetic_home_fd(&stop).is_err());
+}
 #[test]
 fn config_size_and_stop_checks_precede_mutation() {
     for bytes in [
