@@ -623,10 +623,35 @@ pub(crate) fn fence_restart(state: &mut ExecutionSnapshot) {
         }
     }
 }
+// Store::replay caps each call at 1000 rows. Sequence paging preserves this
+// domain's existing 4096-run bound; an overflow is an error, never a clipped
+// complete reservation set. Snapshot callers retain their existing final
+// execution-head comparison and mutation callers retain the dispatch guard.
+fn reservation_events(store: &Store) -> Result<Vec<codeswitch_storage::EventRecord>> {
+    let mut result = Vec::new();
+    let mut after = 0;
+    loop {
+        let limit = (MAX_RUNS + 1 - result.len()).min(512);
+        let page = store
+            .replay(RESERVATIONS, after, limit)
+            .map_err(persistence)?;
+        if page.is_empty() {
+            return Ok(result);
+        }
+        for event in page {
+            if event.sequence <= after || event.project_id != RESERVATIONS {
+                return Err(invalid());
+            }
+            after = event.sequence;
+            result.push(event);
+            if result.len() > MAX_RUNS {
+                return Err(invalid());
+            }
+        }
+    }
+}
 pub(crate) fn authenticate_reservations(store: &Store, state: &ExecutionSnapshot) -> Result<()> {
-    let events = store
-        .replay(RESERVATIONS, 0, MAX_RUNS + 1)
-        .map_err(persistence)?;
+    let events = reservation_events(store)?;
     if events.len() > MAX_RUNS || events.len() != state.direct_chat_runs.len() {
         return Err(invalid());
     }
