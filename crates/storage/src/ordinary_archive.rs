@@ -11,6 +11,9 @@ pub use publication::ArchivePublicationReceipt;
 #[path = "ordinary_archive_reads.rs"]
 mod reads;
 pub use reads::*;
+#[path = "ordinary_archive_sources.rs"]
+mod sources;
+pub use sources::*;
 
 pub(super) fn verify_index_schema(c: &Connection) -> Result<()> {
     c.prepare("SELECT project_id,conversation_id,record_command_id,record_revision,title,title_folded,provider,updated_at,phase,needs_attention FROM ordinary_archive_catalog LIMIT 0")?;
