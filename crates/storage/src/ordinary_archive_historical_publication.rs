@@ -5,6 +5,9 @@ use crate::ordinary_archive::migration::{bodies, identities};
 use crate::request_claims::PreparedHistoricalClaim;
 pub(in crate::ordinary_archive) struct HistoricalBatch(Option<Batch>);
 impl HistoricalBatch {
+    pub(in crate::ordinary_archive) fn empty() -> Self {
+        Self(None)
+    }
     pub(in crate::ordinary_archive) fn new(
         c: &Connection,
         key: &[u8; 32],
