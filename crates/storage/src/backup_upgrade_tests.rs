@@ -22,6 +22,7 @@ fn fixture() -> (tempfile::TempDir, PathBuf, File, PathBuf) {
         .unwrap()
         .put(b"saved checkpoint")
         .unwrap();
+    crate::request_claims::remove_dormant_schema_for_legacy_fixture(&store.lock().unwrap());
     store
         .lock()
         .unwrap()
@@ -274,7 +275,7 @@ fn v4_application_store_gets_compatible_authenticated_backup_before_v5() {
             .schema_version,
         4
     );
-    assert_eq!(schema(&root), 5);
+    assert_eq!(schema(&root), crate::SCHEMA_VERSION as u64);
 }
 
 #[test]

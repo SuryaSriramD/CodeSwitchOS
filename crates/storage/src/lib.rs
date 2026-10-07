@@ -15,6 +15,7 @@ mod native_process_search;
 mod projection_keys;
 mod recovery_key;
 mod redaction;
+mod request_claims;
 pub use recovery_key::{unwrap_recovery_key, wrap_recovery_key};
 
 pub use backup::{
@@ -41,6 +42,9 @@ pub use keychain::{app_key, install_recovered_app_key};
 pub use native_process_search::{NativeProcessEventRole, NativeProcessEventSearchScope};
 pub use projection_keys::ProjectionKeyPage;
 pub use redaction::{redact_text, redact_value, screen_bytes};
+pub use request_claims::{
+    FreshRequestClaim, RequestClaimCommit, RequestClaimInspection, RequestClaimSpec,
+};
 
 #[cfg(feature = "fault-injection")]
 pub use observation::CommitBoundary;
@@ -74,7 +78,11 @@ use uuid::Uuid;
 use zeroize::Zeroizing;
 
 pub type Result<T> = std::result::Result<T, Error>;
-const SCHEMA_VERSION: i64 = 5;
+const SCHEMA_VERSION: i64 = 6;
+/// Schema understood by this binary; this does not inspect any open store.
+pub const fn supported_schema_version() -> i64 {
+    SCHEMA_VERSION
+}
 const MAX_PAGE_SIZE: usize = 1_000;
 const MAX_COMMIT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_DEPENDENT_PROJECTIONS: usize = 64;
@@ -117,6 +125,8 @@ pub enum Error {
     DispatchIdentityChanged,
     #[error("storage integrity check failed")]
     IntegrityFailed,
+    #[error("ordinary-request archive has not completed its authenticated cutover")]
+    RequestClaimArchiveUnavailable,
     #[error("destination already exists; replacement requires a separate recovery decision")]
     DestinationExists,
     #[error("blob authentication failed or content does not match its reference")]
@@ -614,6 +624,36 @@ impl Store {
         updates: &[ProjectionUpdate],
         guards: &[ProjectionGuard],
         inventory: Option<&CommitInventory>,
+        observer: impl FnMut(observation::CommitBoundary) -> Result<()>,
+    ) -> Result<CommitResult> {
+        self.commit_observed_with_inventory_and_claim(
+            dispatch,
+            key,
+            expected_revision,
+            command_id,
+            new_projection,
+            new_events,
+            updates,
+            guards,
+            inventory,
+            None,
+            observer,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn commit_observed_with_inventory_and_claim(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        key: &str,
+        expected_revision: u64,
+        command_id: &str,
+        new_projection: &Value,
+        new_events: &[NewEvent],
+        updates: &[ProjectionUpdate],
+        guards: &[ProjectionGuard],
+        inventory: Option<&CommitInventory>,
+        claim: Option<&request_claims::PreparedRequestClaim>,
         mut observer: impl FnMut(observation::CommitBoundary) -> Result<()>,
     ) -> Result<CommitResult> {
         self.dispatch_gate.validate(dispatch)?;
@@ -712,6 +752,20 @@ impl Store {
         {
             return Err(Error::InvalidInput);
         }
+        if let Some(claim) = claim {
+            let ordinary_bytes = request.len()
+                + if inventory.is_some() {
+                    base_request_bytes.len()
+                } else {
+                    0
+                };
+            if ordinary_bytes
+                .checked_add(claim.additional_commit_bytes()?)
+                .is_none_or(|bytes| bytes > MAX_COMMIT_BYTES)
+            {
+                return Err(Error::InvalidInput);
+            }
+        }
         if redact_value(new_projection) != *new_projection
             || updates
                 .iter()
@@ -732,6 +786,9 @@ impl Store {
         let mut connection = self.lock()?;
         let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
         observer(observation::CommitBoundary::TransactionOpened)?;
+        if let Some(claim) = claim {
+            claim.validate(&transaction, &self.key)?;
+        }
         for guard in &guards {
             let actual: u64 = transaction
                 .query_row(
@@ -861,6 +918,9 @@ impl Store {
             for update in &updates {
                 inventory::invalidate(&transaction, &update.key)?;
             }
+        }
+        if let Some(claim) = claim {
+            claim.publish(&transaction, &result)?;
         }
         observer(observation::CommitBoundary::BeforeCommit)?;
         transaction.commit()?;
@@ -1109,6 +1169,9 @@ fn migrate(connection: &mut Connection) -> Result<()> {
     if locked_version < 5 {
         transaction.execute_batch(include_str!("schema_v5.sql"))?;
     }
+    if locked_version < 6 {
+        transaction.execute_batch(include_str!("schema_v6.sql"))?;
+    }
     transaction.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     verify_schema(&transaction)?;
     transaction.commit()?;
@@ -1169,6 +1232,9 @@ fn verify_schema(connection: &Connection) -> Result<()> {
                 return Err(Error::IntegrityFailed);
             }
         }
+    }
+    if found >= 6 {
+        request_claims::verify_schema(connection)?;
     }
     Ok(())
 }
