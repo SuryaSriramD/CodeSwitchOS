@@ -255,7 +255,7 @@ impl CoordinatorService {
         registry: &SupervisorTurnRegistry,
     ) -> Result<()> {
         let mut owner = match PreparedNativeSupervisorTurn::prepare(
-            &self.store,
+            AdmissionService::with_runtime_policy_trust(&self.store, self.runtime_policy_trust),
             session,
             &prepared,
             registration,

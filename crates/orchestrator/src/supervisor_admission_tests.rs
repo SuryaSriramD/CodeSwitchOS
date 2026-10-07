@@ -3,7 +3,12 @@ use super::*;
 fn no_legacy_fixture_profile_exception_for_supervisor_original_owner() {
     let f = crate::qualification::supervisor_tests::Fixture::new();
     let registration = f.unqualified_registration();
-    assert!(SupervisorAdmission::new(&f.service.store, &f.session, registration).is_err());
+    assert!(SupervisorAdmission::new(
+        AdmissionService::new(&f.service.store),
+        &f.session,
+        registration
+    )
+    .is_err());
     assert!(ExecutionAuthority::new(&f.service.store)
         .snapshot()
         .unwrap()
@@ -118,7 +123,12 @@ fn exact_reference_predicate_rejects_reenrollment_without_promoting_qualificatio
         assert!(require_reference(Some(changed.reference()), &original).is_err());
         assert!(require_reference(Some(original.reference()), &changed).is_err());
     }
-    assert!(SupervisorAdmission::new(&f.service.store, &f.session, original).is_err());
+    assert!(SupervisorAdmission::new(
+        AdmissionService::new(&f.service.store),
+        &f.session,
+        original
+    )
+    .is_err());
     assert!(ExecutionAuthority::new(&f.service.store)
         .snapshot()
         .unwrap()

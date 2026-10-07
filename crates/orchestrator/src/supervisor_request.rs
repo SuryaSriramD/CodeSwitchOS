@@ -431,7 +431,8 @@ impl CoordinatorService {
             return Err(integrity());
         }
         check_stop(stop)?;
-        AdmissionService::new(&self.store).prepare_turn(session, &record.admit_request())?;
+        AdmissionService::with_runtime_policy_trust(&self.store, self.runtime_policy_trust)
+            .prepare_turn(session, &record.admit_request())?;
         failure_fence.armed = false;
         Ok(PreparedSupervisorRequest { record })
     }
