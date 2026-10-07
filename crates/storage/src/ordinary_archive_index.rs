@@ -297,10 +297,9 @@ pub(super) fn validate_transitions(
                         && !changes.iter().any(|change| matches!(change, ArchiveRecordChange::Turn { record:turn, .. } if &turn.identity == identity)) {
                         return Err(Error::InvalidInput);
                     }
-                } else if previous.is_none() {
-                    if !changes.iter().any(|change| matches!(change, ArchiveRecordChange::Conversation { record:conversation, .. } if conversation.project_id == record.project_id && conversation.conversation_id == record.conversation_id && conversation.last_turn_ordinal == 0)) {
-                        return Err(Error::InvalidInput);
-                    }
+                } else if previous.is_none()
+                    && !changes.iter().any(|change| matches!(change, ArchiveRecordChange::Conversation { record:conversation, .. } if conversation.project_id == record.project_id && conversation.conversation_id == record.conversation_id && conversation.last_turn_ordinal == 0)) {
+                    return Err(Error::InvalidInput);
                 }
                 // Native execution authority decides whether a pointer can be
                 // cleared. This history record never grants writer release.
