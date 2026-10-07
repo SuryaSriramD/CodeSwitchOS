@@ -35,8 +35,8 @@ pub use dispatch_gate::{DispatchGuard, WorkspaceLifecycleGuard};
 pub use event_pages::ProjectEventPage;
 pub use event_scope_search::EventSearchScope;
 pub use inventory::{
-    AuthenticatedCommandProjection, AuthenticatedLatestProjection, CommitInventory,
-    InventoryAttribution, InventoryDisposition, InventoryOwnership, InventoryPage,
+    AuthenticatedAnchoredProjection, AuthenticatedCommandProjection, AuthenticatedLatestProjection,
+    CommitInventory, InventoryAttribution, InventoryDisposition, InventoryOwnership, InventoryPage,
     InventoryRecordKind, InventoryRecordSummary, InventoryResource, InventoryResourceKind,
     InventoryResourceReference, InventoryResourceSummary, InventoryScan, InventoryScanPhase,
     InventoryScanTotals, ProjectDeletionInventory,

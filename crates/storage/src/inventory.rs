@@ -436,7 +436,18 @@ pub(super) fn authenticated_command_projection_in(
 ) -> Result<Option<AuthenticatedCommandProjection>> {
     let mut budget = ReadBudget::new();
     let Some(hash) = record_hash(tx, InventoryRecordKind::Command, command_id, &mut budget)? else {
-        return Ok(None);
+        // Retained original ownership/binding cannot be interpreted as an
+        // unused command merely because its body disappeared. Both probes use
+        // exact primary keys; no lifetime inventory scan is needed.
+        let retained: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM data_inventory_records WHERE record_kind='command' AND record_id=?1) OR EXISTS(SELECT 1 FROM data_inventory_commits WHERE command_id=?1)",
+            [command_id], |row| row.get(0),
+        )?;
+        return if retained {
+            Err(Error::IntegrityFailed)
+        } else {
+            Ok(None)
+        };
     };
     let saved = tx.query_row("SELECT content_hash, ownership_json, origin_command_id FROM data_inventory_records WHERE record_kind='command' AND record_id=?1", [command_id], |row| Ok((bounded_text(row, 0, 64)?, bounded_text(row, 1, 4096)?, bounded_text(row, 2, 256)?))).optional()?.ok_or(Error::IntegrityFailed)?;
     if hash != saved.0 {
@@ -1175,3 +1186,7 @@ pub use scan::{
     InventoryPage, InventoryResourceReference, InventoryScan, InventoryScanPhase,
     InventoryScanTotals,
 };
+
+#[path = "inventory_anchored.rs"]
+mod anchored;
+pub use anchored::AuthenticatedAnchoredProjection;
