@@ -363,8 +363,8 @@ impl CoordinatorService {
         self.finish_worker_request(session, workspace, record.clone(), &options)?;
         let mut launch = configuration.launch.clone();
         launch.client_message_id = record.view.client_message_id;
-        PreparedNativeWorkerTurn::prepare(
-            &self.store,
+        PreparedNativeWorkerTurn::prepare_with_admission(
+            AdmissionService::with_runtime_policy_trust(&self.store, self.runtime_policy_trust),
             session,
             workspace,
             prepared.request.clone(),
@@ -629,8 +629,9 @@ impl CoordinatorService {
         record: Record,
         options: &VolumeOperationOptions,
     ) -> Result<PreparedAssignmentWorker> {
-        let admission = AdmissionService::new(&self.store)
-            .managed_worker(workspace.reborrow(), options.clone())?;
+        let admission =
+            AdmissionService::with_runtime_policy_trust(&self.store, self.runtime_policy_trust)
+                .managed_worker(workspace.reborrow(), options.clone())?;
         let input = admission.prepare_turn(session, &record.admit_request())?;
         let context = ContextDeliveryService::new(&self.store)
             .snapshot(record.view.run_id, record.view.action_id)?

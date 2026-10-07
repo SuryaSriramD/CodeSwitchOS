@@ -116,8 +116,8 @@ fn pinned_startup_suppression_allows_preparation_without_sending_model_input() {
     startup_status_fixture(&f, "compliant", "remoteControl/status/changed");
     let p = h.run_with_launch(&workspace, &command, &policy);
     let cancellation = Arc::new(AtomicBool::new(false));
-    let mut prepared = PreparedNativeWorkerTurn::prepare(
-        &f.store,
+    let mut prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+        policy_fixture::admission(&f.store),
         &f.session,
         &execution,
         f.request(&p),
@@ -155,8 +155,8 @@ fn startup_notification_despite_opt_out_rejects_setup_without_retry_or_turn() {
         let (command, policy, marker) = synthetic_command(&f, workspace.root(), "normal");
         startup_status_fixture(&f, "coalesced", method);
         let p = h.run_with_launch(&workspace, &command, &policy);
-        assert!(PreparedNativeWorkerTurn::prepare(
-            &f.store,
+        assert!(PreparedNativeWorkerTurn::prepare_with_admission(
+            policy_fixture::admission(&f.store),
             &f.session,
             &execution,
             f.request(&p),
@@ -191,8 +191,8 @@ fn delayed_startup_notification_rejects_consent_wait_and_keeps_original_frame() 
         let (command, policy, marker) = synthetic_command(&f, workspace.root(), "normal");
         startup_status_fixture(&f, "preview", method);
         let p = h.run_with_launch(&workspace, &command, &policy);
-        let mut prepared = PreparedNativeWorkerTurn::prepare(
-            &f.store,
+        let mut prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+            policy_fixture::admission(&f.store),
             &f.session,
             &execution,
             f.request(&p),
@@ -227,6 +227,42 @@ fn delayed_startup_notification_rejects_consent_wait_and_keeps_original_frame() 
 }
 
 #[test]
+fn default_worker_preparation_does_not_adopt_fixture_publisher_trust() {
+    let f = Fixture::new(ChargeExposure::SubscriptionOnly, 2);
+    let h = ManagedHarness::new(&f);
+    let volume = h.volume();
+    let workspace = h.prepare(&volume);
+    let execution = workspace
+        .execution_binding(&h.binding, &VolumeOperationOptions::default())
+        .unwrap();
+    let (command, policy, marker) = synthetic_command(&f, workspace.root(), "normal");
+    let p = h.run_with_launch(&workspace, &command, &policy);
+    let prepared = PreparedNativeWorkerTurn::prepare(
+        &f.store,
+        &f.session,
+        &execution,
+        f.request(&p),
+        configuration(&p, command, policy),
+        VolumeOperationOptions::default(),
+        Arc::new(AtomicBool::new(false)),
+    )
+    .unwrap();
+    let error = prepared
+        .drive(
+            f.revision(),
+            None,
+            UserApprovalOptions::bounded(Duration::from_secs(2)).unwrap(),
+            &ApprovalRegistry::default(),
+        )
+        .unwrap_err();
+    assert!(error
+        .to_string()
+        .contains("publisher signature is not trusted"));
+    no_turn(&marker);
+    assert!(f.admission().snapshot().unwrap().attempts.is_empty());
+}
+
+#[test]
 fn bridge_general_stop_after_admission_needs_no_tool_prompt() {
     let f = Fixture::new(ChargeExposure::SubscriptionOnly, 2);
     let h = ManagedHarness::new(&f);
@@ -238,8 +274,8 @@ fn bridge_general_stop_after_admission_needs_no_tool_prompt() {
     let (command, policy, marker) = synthetic_command(&f, workspace.root(), "accepted_hang");
     let p = h.run_with_launch(&workspace, &command, &policy);
     let cancellation = Arc::new(AtomicBool::new(false));
-    let prepared = PreparedNativeWorkerTurn::prepare(
-        &f.store,
+    let prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+        policy_fixture::admission(&f.store),
         &f.session,
         &execution,
         f.request(&p),
@@ -303,8 +339,8 @@ fn setup_history_rejects_latest_projection_tampering_and_keeps_original_receipts
     observe_starts(&f, false);
     let p = h.run_with_launch(&workspace, &command, &policy);
     let request = f.request(&p);
-    let prepared = PreparedNativeWorkerTurn::prepare(
-        &f.store,
+    let prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+        policy_fixture::admission(&f.store),
         &f.session,
         &execution,
         request.clone(),
@@ -336,8 +372,8 @@ fn setup_history_rejects_latest_projection_tampering_and_keeps_original_receipts
             .unwrap(),
         receipt
     );
-    assert!(PreparedNativeWorkerTurn::prepare(
-        &f.store,
+    assert!(PreparedNativeWorkerTurn::prepare_with_admission(
+        policy_fixture::admission(&f.store),
         &f.session,
         &execution,
         request,
@@ -370,8 +406,8 @@ fn prepared_bridge_retains_exact_frame_for_fresh_acknowledgment_and_one_submissi
     observe_starts(&f, false);
     let p = h.run_with_launch(&workspace, &command, &policy);
     let request = f.request(&p);
-    let mut prepared = PreparedNativeWorkerTurn::prepare(
-        &f.store,
+    let mut prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+        policy_fixture::admission(&f.store),
         &f.session,
         &execution,
         request.clone(),
@@ -393,8 +429,8 @@ fn prepared_bridge_retains_exact_frame_for_fresh_acknowledgment_and_one_submissi
         prepared.native_session_id()
     );
     // An exact duplicate request cannot create another session before admission.
-    assert!(PreparedNativeWorkerTurn::prepare(
-        &f.store,
+    assert!(PreparedNativeWorkerTurn::prepare_with_admission(
+        policy_fixture::admission(&f.store),
         &f.session,
         &execution,
         request.clone(),
@@ -461,8 +497,8 @@ fn bridge_rejects_missing_or_foreign_exact_frame_consent_without_sending_input()
             .unwrap();
         let (command, policy, marker) = synthetic_command(&f, workspace.root(), "normal");
         let p = h.run_with_launch(&workspace, &command, &policy);
-        let prepared = PreparedNativeWorkerTurn::prepare(
-            &f.store,
+        let prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+            policy_fixture::admission(&f.store),
             &f.session,
             &execution,
             f.request(&p),
@@ -539,8 +575,8 @@ fn bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_u
             .unwrap();
         }
         let request = f.request(&p);
-        let prepared = PreparedNativeWorkerTurn::prepare(
-            &f.store,
+        let prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+            policy_fixture::admission(&f.store),
             &f.session,
             &execution,
             request.clone(),
@@ -639,8 +675,8 @@ fn bridge_stop_is_available_during_silent_handshake_and_before_or_after_preview(
         } else {
             None
         };
-        let result = PreparedNativeWorkerTurn::prepare(
-            &f.store,
+        let result = PreparedNativeWorkerTurn::prepare_with_admission(
+            policy_fixture::admission(&f.store),
             &f.session,
             &execution,
             f.request(&p),
@@ -689,8 +725,8 @@ fn bridge_rechecks_account_and_exact_configuration_before_any_model_input() {
         if change == "configuration" {
             configuration.command.arguments.push("unqualified".into());
         }
-        let prepared = PreparedNativeWorkerTurn::prepare(
-            &f.store,
+        let prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+            policy_fixture::admission(&f.store),
             &f.session,
             &execution,
             f.request(&p),
@@ -740,8 +776,8 @@ fn retained_expired_confirmation_keeps_original_owner_without_input_or_rearm() {
     let (command, policy, marker) = synthetic_command(&f, workspace.root(), "normal");
     let p = h.run_with_launch(&workspace, &command, &policy);
     let cancellation = Arc::new(AtomicBool::new(false));
-    let prepared = PreparedNativeWorkerTurn::prepare(
-        &f.store,
+    let prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+        policy_fixture::admission(&f.store),
         &f.session,
         &execution,
         f.request(&p),
@@ -803,8 +839,8 @@ fn retained_submitted_case(
         .unwrap();
     let (command, policy, marker) = synthetic_command(&f, workspace.root(), "normal");
     let p = h.run_with_launch(&workspace, &command, &policy);
-    let mut prepared = PreparedNativeWorkerTurn::prepare(
-        &f.store,
+    let mut prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+        policy_fixture::admission(&f.store),
         &f.session,
         &execution,
         f.request(&p),
@@ -934,8 +970,8 @@ fn approval_registry_finishes_a_persistent_completed_child_and_preserves_actual_
     let p = h.run_with_launch(&workspace, &command, &policy);
     let request = f.request(&p);
     let cancellation = Arc::new(AtomicBool::new(false));
-    let prepared = PreparedNativeWorkerTurn::prepare(
-        &f.store,
+    let prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+        policy_fixture::admission(&f.store),
         &f.session,
         &execution,
         request.clone(),
