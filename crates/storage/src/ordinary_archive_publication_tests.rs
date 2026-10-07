@@ -1490,3 +1490,64 @@ fn exact_latest_turn_refuses_missing_and_tampered_locator() {
         ));
     }
 }
+
+#[test]
+fn record_and_discovery_reads_reject_activation_epoch_outside_authenticated_claim_root() {
+    let f = Fixture::new(true);
+    f.publish().unwrap();
+    let owner = InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![],
+    };
+    f.store
+        .commit_with_inventory(
+            ACTIVATION_KEY,
+            1,
+            "inconsistent-activation-epoch",
+            &serde_json::to_value(Activation {
+                format: INDEXED_RECORD_FORMAT,
+                epoch: Uuid::new_v4(),
+                manifest_digest: "a".repeat(64),
+                checkpoint_digest: "b".repeat(64),
+            })
+            .unwrap(),
+            &[],
+            &[],
+            &[],
+            &CommitInventory {
+                primary: owner.clone(),
+                command: owner,
+                companions: Default::default(),
+                events: vec![],
+            },
+        )
+        .unwrap();
+    let gate = f.store.dispatch_guard().unwrap();
+    assert!(matches!(
+        f.store
+            .read_archive_conversation(&gate, &f.blobs, f.spec.project_id, f.spec.conversation_id)
+            .unwrap(),
+        ArchiveRecordRead::RecoveryRequired { .. }
+    ));
+    assert!(matches!(
+        f.store
+            .read_archive_latest_turn(&gate, &f.blobs, f.spec.project_id, f.spec.conversation_id)
+            .unwrap(),
+        ArchiveRecordRead::RecoveryRequired { .. }
+    ));
+    assert!(matches!(
+        f.store
+            .read_archive_active_turn(&gate, f.spec.project_id, f.spec.conversation_id)
+            .unwrap(),
+        ArchiveRecordRead::RecoveryRequired { .. }
+    ));
+    assert!(matches!(
+        f.store
+            .archive_catalog_page(&gate, &f.catalog_query())
+            .unwrap(),
+        ArchiveRecordRead::RecoveryRequired { .. }
+    ));
+}

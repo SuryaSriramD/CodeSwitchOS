@@ -74,7 +74,7 @@ fn scopes(
     let mut scopes = Vec::new();
     let epoch = publication::activation(c)?.epoch;
     for project in projects {
-        let (current, life) = scope(c, project)?;
+        let (current, life) = scope(c, key, project)?;
         if current != epoch {
             return Err(Error::IntegrityFailed);
         }
