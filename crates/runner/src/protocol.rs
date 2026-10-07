@@ -58,6 +58,9 @@ pub enum RuntimeProbePurpose {
 pub enum QualificationExperimentStage {
     PositiveControl,
     Restricted,
+    StartupPositive,
+    StartupRestricted,
+    StartupMetadata,
 }
 impl TryFrom<String> for QualificationExperimentStage {
     type Error = &'static str;
@@ -66,6 +69,9 @@ impl TryFrom<String> for QualificationExperimentStage {
         match value.as_str() {
             "positiveControl" => Ok(Self::PositiveControl),
             "restricted" => Ok(Self::Restricted),
+            "startupPositive" => Ok(Self::StartupPositive),
+            "startupRestricted" => Ok(Self::StartupRestricted),
+            "startupMetadata" => Ok(Self::StartupMetadata),
             _ => Err("invalid qualification experiment stage"),
         }
     }
@@ -546,5 +552,48 @@ mod tests {
         launch.validate().unwrap();
         launch.binding.run_id = Uuid::nil();
         assert!(launch.validate().is_err());
+    }
+}
+
+#[cfg(test)]
+mod startup_stage_tests {
+    use super::*;
+    #[test]
+    fn new_startup_labels_preserve_old_labels_and_unknown_stages_fail() {
+        for (stage, text) in [
+            (
+                QualificationExperimentStage::PositiveControl,
+                "positiveControl",
+            ),
+            (QualificationExperimentStage::Restricted, "restricted"),
+            (
+                QualificationExperimentStage::StartupPositive,
+                "startupPositive",
+            ),
+            (
+                QualificationExperimentStage::StartupRestricted,
+                "startupRestricted",
+            ),
+            (
+                QualificationExperimentStage::StartupMetadata,
+                "startupMetadata",
+            ),
+        ] {
+            assert_eq!(
+                serde_json::to_string(&stage).unwrap(),
+                format!("\"{text}\"")
+            );
+            assert_eq!(
+                serde_json::from_str::<QualificationExperimentStage>(&format!("\"{text}\""))
+                    .unwrap(),
+                stage
+            );
+        }
+        for text in ["metadata", "inference", "startup", "restrictedStartup"] {
+            assert!(
+                serde_json::from_str::<QualificationExperimentStage>(&format!("\"{text}\""))
+                    .is_err()
+            );
+        }
     }
 }
