@@ -3,13 +3,16 @@
 use super::*;
 use hmac::{Hmac, Mac};
 #[path = "ordinary_archive_migration_identities.rs"]
-mod identities;
+pub(super) mod identities;
 pub use identities::*;
 #[path = "ordinary_archive_migration_items.rs"]
-mod items;
+pub(super) mod items;
 #[path = "ordinary_archive_migration_observations.rs"]
 mod observations;
 pub use items::*;
+#[path = "ordinary_archive_migration_bodies.rs"]
+pub(super) mod bodies;
+pub use bodies::*;
 
 const STATE_KEY: &str = "ordinary.archive.v1.migration-current";
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]

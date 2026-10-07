@@ -645,6 +645,7 @@ fn exact_headers_domains_and_active_controls_are_independent_of_loaded_history()
     let f = Fixture::new(true);
     f.publish().unwrap();
     let domain = ArchiveDomainRecord {
+        legacy_source: None,
         format: INDEXED_RECORD_FORMAT,
         kind: ArchiveDomainKind::SourceSettlement,
         project_id: f.spec.project_id,

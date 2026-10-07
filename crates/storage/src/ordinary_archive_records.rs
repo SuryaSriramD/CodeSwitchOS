@@ -176,18 +176,59 @@ impl ArchiveDomainKind {
 /// Namespace and ownership are fixed by this closed kind, never supplied paths.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ArchiveLegacyDomainSource {
+    pub manifest_digest: String,
+    pub source: ArchiveSourceReceipt,
+    pub item_ordinal: u64,
+    pub original_key: String,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ArchiveDomainRecord {
     pub format: u32,
     pub kind: ArchiveDomainKind,
     pub project_id: Uuid,
     pub id: Uuid,
     pub body: BlobRef,
+    /// Project-owned exact legacy locator, never protected global metadata.
+    /// Absent for live bodies; populated only by historical source publication.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub legacy_source: Option<ArchiveLegacyDomainSource>,
 }
 impl ArchiveDomainRecord {
     pub fn validate(&self) -> Result<()> {
         indexed_format(self.format)?;
         if self.project_id.is_nil() || self.id.is_nil() {
             return Err(Error::InvalidInput);
+        }
+        if let Some(legacy) = &self.legacy_source {
+            if !hash(&legacy.manifest_digest)
+                || legacy.source.namespace != SourceNamespace::Journal
+                || legacy.source.authority != ArchiveSourceAuthority::ObservedLegacyReceipt
+                || legacy.source.revision == 0
+                || legacy.source.serialized_bytes == 0
+                || legacy.source.serialized_bytes > MAX_LEGACY_JOURNAL_SOURCE_BYTES
+                || !hash(&legacy.source.raw_json_sha256)
+                || !hash(&legacy.source.observed_request_hash)
+                || legacy.source.command_id.is_empty()
+                || legacy.source.command_id.len() > 256
+            {
+                return Err(Error::InvalidInput);
+            }
+            let expected = if self.kind == ArchiveDomainKind::ParallelProposal {
+                legacy_proposal_domain_id(self.project_id, &legacy.original_key)?
+            } else {
+                let id = Uuid::parse_str(&legacy.original_key).map_err(|_| Error::InvalidInput)?;
+                if id.to_string() != legacy.original_key {
+                    return Err(Error::InvalidInput);
+                }
+                id
+            };
+            if expected != self.id
+                || (self.kind == ArchiveDomainKind::FailoverPolicy && self.id != self.project_id)
+            {
+                return Err(Error::InvalidInput);
+            }
         }
         body(&self.body)
     }

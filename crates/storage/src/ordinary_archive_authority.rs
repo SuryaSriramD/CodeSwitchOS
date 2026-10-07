@@ -51,14 +51,20 @@ pub(in crate::ordinary_archive) fn bound_head_in(
     };
     let update = inventory::authenticated_command_projection_in(c, &update_key, &update_key)?;
     let metadata = inventory::authenticated_command_projection_in(c, &metadata_key, &metadata_key)?;
-    let (parent, originating_request, digest) = match (fresh, update, metadata) {
-        (Some(parent), None, None) => {
+    let historical = if raw_key.as_deref() == Some(migration::bodies::KEY) {
+        migration::bodies::original_binding(c, key_material, publication, project)?
+    } else {
+        None
+    };
+    let is_historical = historical.is_some();
+    let (parent, originating_request, digest) = match (fresh, update, metadata, historical) {
+        (Some(parent), None, None, None) => {
             let request = metadata_in(c, key_material, project, publication)?
                 .ok_or(Error::IntegrityFailed)?;
             let digest = request.publication_digest.ok_or(Error::IntegrityFailed)?;
             (parent, Some(publication), digest)
         }
-        (None, Some(parent), None) => {
+        (None, Some(parent), None, None) => {
             let update: UpdateRecord = serde_json::from_value(parent.projection.clone())?;
             if update.format != INDEXED_RECORD_FORMAT
                 || update.publication_id != publication
@@ -81,7 +87,7 @@ pub(in crate::ordinary_archive) fn bound_head_in(
                 update.binding_digest,
             )
         }
-        (None, None, Some(parent)) => {
+        (None, None, Some(parent), None) => {
             let metadata: project_metadata::ProjectMetadataRecord =
                 serde_json::from_value(parent.projection.clone())?;
             if metadata.format != INDEXED_RECORD_FORMAT
@@ -94,9 +100,18 @@ pub(in crate::ordinary_archive) fn bound_head_in(
             }
             (parent, None, metadata.binding_digest)
         }
+        (None, None, None, Some(value)) => value,
         _ => return Err(Error::IntegrityFailed),
     };
-    if parent.ownership != protected(project).ownership {
+    let parent_owner = if is_historical {
+        InventoryOwnership {
+            application: true,
+            projects: vec![],
+        }
+    } else {
+        protected(project).ownership
+    };
+    if parent.ownership != parent_owner {
         return Err(Error::IntegrityFailed);
     }
     let sequence = parent.result.first_sequence.ok_or(Error::IntegrityFailed)?;

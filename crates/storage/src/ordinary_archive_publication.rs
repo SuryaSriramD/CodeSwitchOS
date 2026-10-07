@@ -5,6 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 #[path = "ordinary_archive_authority.rs"]
 mod authority;
+#[path = "ordinary_archive_historical_publication.rs"]
+pub(super) mod historical;
 #[path = "ordinary_archive_index.rs"]
 pub(super) mod index;
 #[path = "ordinary_archive_project_metadata.rs"]
@@ -334,6 +336,7 @@ impl Store {
     ) -> Result<RequestClaimCommit> {
         self.dispatch_gate.validate(dispatch)?;
         blobs.validate_application_key(&self.key)?;
+        validate_live_domain_sources(changes)?;
         request.validate()?;
         if request.provenance != RequestProvenance::Live
             || request.identity
@@ -476,6 +479,7 @@ impl Store {
     ) -> Result<ArchivePublicationReceipt> {
         self.dispatch_gate.validate(dispatch)?;
         blobs.validate_application_key(&self.key)?;
+        validate_live_domain_sources(changes)?;
         let inputs_digest = inputs_digest(
             project_id,
             publication_id,
@@ -623,6 +627,13 @@ fn inputs_digest(
         return Err(Error::InvalidInput);
     }
     Ok(hex::encode(Sha256::digest(bytes)))
+}
+
+pub(super) fn validate_live_domain_sources(changes: &[ArchiveRecordChange]) -> Result<()> {
+    if changes.iter().any(|change| matches!(change,ArchiveRecordChange::Domain{record,..} if record.legacy_source.is_some())) {
+        return Err(Error::InvalidInput);
+    }
+    Ok(())
 }
 
 fn validate_fresh_changes(
