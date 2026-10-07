@@ -1193,4 +1193,7 @@ pub use anchored::AuthenticatedAnchoredProjection;
 
 #[path = "inventory_direct_chat_keys.rs"]
 mod direct_chat_keys;
-pub use direct_chat_keys::DirectChatWriterKeyObservation;
+pub use direct_chat_keys::{
+    CapturedNativeCommand, CapturedNativeEvent, DirectChatWriterEvidence,
+    DirectChatWriterKeyObservation, NativeCommandEvidence, NativeLatestEvidence,
+};

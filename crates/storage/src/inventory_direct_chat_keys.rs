@@ -5,22 +5,52 @@ use hmac::{Hmac, Mac};
 const PREFIX: &str = "direct.chat.writer.v1.";
 const END: &str = "direct.chat.writer.v1/";
 const MAX_WRITERS: usize = 4096;
+#[path = "inventory_direct_chat_evidence.rs"]
+mod evidence;
+pub use evidence::{
+    CapturedNativeCommand, CapturedNativeEvent, DirectChatWriterEvidence, NativeCommandEvidence,
+    NativeLatestEvidence,
+};
 /// Nonserializable read snapshot of all retained candidate writer keys and their
 /// exact current/first/latest original bytes. Native semantics remain separate.
 pub struct DirectChatWriterKeyObservation {
     keys: Vec<String>,
     heads: Vec<String>,
+    entries: Vec<DirectChatWriterEvidence>,
+    reservation_events: Vec<CapturedNativeEvent>,
+    execution_projection: Option<Projection>,
+    execution_state: Value,
     seal: Vec<u8>,
 }
 impl DirectChatWriterKeyObservation {
     pub fn keys(&self) -> &[String] {
         &self.keys
     }
+    pub fn entries(&self) -> &[DirectChatWriterEvidence] {
+        &self.entries
+    }
+    pub fn reservation_events(&self) -> &[CapturedNativeEvent] {
+        &self.reservation_events
+    }
+    /// Raw consistency observation only. Per-run originals/current primaries,
+    /// not this mutable aggregate companion, establish native owner evidence.
+    pub fn execution_projection(&self) -> Option<&Projection> {
+        self.execution_projection.as_ref()
+    }
     fn mac(&self, key: &[u8; 32]) -> Result<Hmac<Sha256>> {
         let mut mac =
             <Hmac<Sha256> as Mac>::new_from_slice(key).map_err(|_| Error::IntegrityFailed)?;
-        mac.update(b"CodeSwitchOS/direct-chat-writer-key-observation/v1\0");
-        mac.update(&serde_json::to_vec(&(&self.keys, &self.heads))?);
+        mac.update(b"CodeSwitchOS/direct-chat-writer-key-observation/v2\0");
+        mac.update(&serde_json::to_vec(&(
+            &self.keys,
+            &self.heads,
+            &self.reservation_events,
+            &self.execution_projection,
+            &self.execution_state,
+        ))?);
+        for entry in &self.entries {
+            mac.update(&serde_json::to_vec(&entry.binding())?);
+        }
         Ok(mac)
     }
 }
@@ -116,6 +146,7 @@ fn observe(c: &Connection, key: &[u8; 32]) -> Result<DirectChatWriterKeyObservat
     let mut budget = ReadBudget::new();
     let keys = keys(c, &mut budget)?;
     let mut heads = Vec::with_capacity(keys.len());
+    let mut entries = Vec::with_capacity(keys.len());
     for name in &keys {
         let projection = record_hash(c, InventoryRecordKind::Projection, name, &mut budget)?;
         let inventory = inventory_row(c, "projection", name, &mut budget)?;
@@ -125,6 +156,7 @@ fn observe(c: &Connection, key: &[u8; 32]) -> Result<DirectChatWriterKeyObservat
         let latest = edge_command(c, name, true)?;
         let first_state = command_state(c, first.as_deref(), &mut budget)?;
         let latest_state = command_state(c, latest.as_deref(), &mut budget)?;
+        entries.push(evidence::entry(c, name, &mut budget)?);
         heads.push(hex::encode(Sha256::digest(serde_json::to_vec(&(
             "direct-chat-writer-head-observation/v1",
             name,
@@ -135,10 +167,16 @@ fn observe(c: &Connection, key: &[u8; 32]) -> Result<DirectChatWriterKeyObservat
             latest_state,
         ))?)));
     }
+    let reservation_events = evidence::reservations(c, &mut budget)?;
+    let (execution_projection, execution_state) = evidence::execution(c, &mut budget)?;
     budget.check()?;
     let mut result = DirectChatWriterKeyObservation {
         keys,
         heads,
+        entries,
+        reservation_events,
+        execution_projection,
+        execution_state,
         seal: vec![],
     };
     result.seal = result.mac(key)?.finalize().into_bytes().to_vec();
@@ -190,3 +228,7 @@ impl Store {
 #[cfg(test)]
 #[path = "inventory_direct_chat_keys_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "inventory_direct_chat_evidence_tests.rs"]
+mod evidence_tests;

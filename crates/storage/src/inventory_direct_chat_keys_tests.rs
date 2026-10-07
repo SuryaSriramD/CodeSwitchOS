@@ -1,13 +1,13 @@
 use super::*;
 use serde_json::json;
 const APP_KEY: [u8; 32] = [211; 32];
-const PROJECT: &str = "00000000-0000-4000-8000-000000000017";
-fn fixture() -> (tempfile::TempDir, Store) {
+pub(super) const PROJECT: &str = "00000000-0000-4000-8000-000000000017";
+pub(super) fn fixture() -> (tempfile::TempDir, Store) {
     let dir = tempfile::tempdir().unwrap();
     let store = Store::open(dir.path().join("keys.db"), &APP_KEY).unwrap();
     (dir, store)
 }
-fn name(n: u128) -> String {
+pub(super) fn name(n: u128) -> String {
     format!("{PREFIX}{}", Uuid::from_u128(n))
 }
 fn save(store: &Store, key: &str, previous: u64, inventoried: bool) {
