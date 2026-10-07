@@ -2,6 +2,9 @@
 //! copied conversation/domain bodies, accepted provider input, or activation.
 use super::*;
 use crate::request_claims::{HistoricalClaimPreparation, PreparedHistoricalClaim};
+#[path = "ordinary_archive_migration_identity_source.rs"]
+mod source_owner;
+pub use source_owner::ArchiveIdentitySourceOwner;
 pub(in crate::ordinary_archive) const KEY: &str = "ordinary.archive.v1.migration-identities";
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -304,12 +307,44 @@ fn next_source(
     }
     let id = original_at(c, namespace, revision)?;
     let proof = sources::capture_in(c, key, namespace, &id, revision)?;
+    accept_source(c, key, freeze, p, proof.receipt())?;
+    Ok(proof)
+}
+fn accept_source(
+    c: &Connection,
+    key: &[u8; 32],
+    freeze: &ArchiveMigrationFreeze,
+    p: &mut ArchiveIdentityMigrationProgress,
+    source: &ArchiveSourceReceipt,
+) -> Result<()> {
+    let (namespace, revision, through) =
+        if p.journal_after_revision < freeze.manifest.journal.through_revision {
+            (
+                SourceNamespace::Journal,
+                p.journal_after_revision + 1,
+                freeze.manifest.journal.through_revision,
+            )
+        } else {
+            (
+                SourceNamespace::OutboxStages,
+                p.outbox_after_revision + 1,
+                freeze.manifest.outbox_stages.through_revision,
+            )
+        };
+    if source.namespace != namespace
+        || source.revision != revision
+        || revision > through
+        || original_at(c, namespace, revision)? != source.command_id
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    sources::receipt_metadata_in(c, source)?;
     let retained = observations::read(c, key, freeze, namespace, revision)?;
     if let Some(prior) = &p.source {
-        if retained.as_ref() != Some(proof.receipt()) {
+        if retained.as_ref() != Some(source) {
             return Err(Error::IntegrityFailed);
         }
-        if prior != proof.receipt() {
+        if prior != source {
             return Err(Error::IntegrityFailed);
         }
     } else {
@@ -321,11 +356,11 @@ fn next_source(
                 SourceNamespace::Journal => freeze.journal_original.as_ref(),
                 SourceNamespace::OutboxStages => freeze.outbox_original.as_ref(),
             };
-            if frozen != Some(proof.receipt()) {
+            if frozen != Some(source) {
                 return Err(Error::IntegrityFailed);
             }
         }
-        p.source = Some(proof.receipt().clone());
+        p.source = Some(source.clone());
         p.observed_sources = p
             .observed_sources
             .checked_add(1)
@@ -333,10 +368,10 @@ fn next_source(
         p.observed_source_chain = hex::encode(Sha256::digest(serde_json::to_vec(&(
             "ordinary-archive-source-observation-v1",
             &p.observed_source_chain,
-            proof.receipt(),
+            source,
         ))?));
     }
-    Ok(proof)
+    Ok(())
 }
 pub(super) fn guarded_freeze(c: &Connection, key: &[u8; 32]) -> Result<ArchiveMigrationFreeze> {
     let freeze = read(c, key)?.ok_or(Error::RequestClaimArchiveUnavailable)?;
@@ -382,23 +417,57 @@ impl Store {
     fn step_archive_migration_identities_observed(
         &self,
         dispatch: &DispatchGuard<'_>,
+        observer: impl FnMut(observation::CommitBoundary) -> Result<()>,
+    ) -> Result<ArchiveIdentityMigrationProgress> {
+        self.step_archive_migration_identities_cached(dispatch, None, observer)
+    }
+    pub fn step_archive_migration_identities_from_source(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        owner: &ArchiveIdentitySourceOwner,
+    ) -> Result<ArchiveIdentityMigrationProgress> {
+        self.step_archive_migration_identities_cached(dispatch, Some(owner), |_| Ok(()))
+    }
+    fn step_archive_migration_identities_cached(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        owner: Option<&ArchiveIdentitySourceOwner>,
         mut observer: impl FnMut(observation::CommitBoundary) -> Result<()>,
     ) -> Result<ArchiveIdentityMigrationProgress> {
         self.dispatch_gate.validate(dispatch)?;
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         observer(observation::CommitBoundary::TransactionOpened)?;
-        let freeze = guarded_freeze(&tx, &self.key)?;
+        let freeze = if owner.is_some() {
+            super::source_owner::guarded_metadata_freeze(&tx, &self.key)?
+        } else {
+            guarded_freeze(&tx, &self.key)?
+        };
         let (revision, mut progress) = read_checkpoint(&tx, &self.key, &freeze)?;
         if progress.identity_scan_complete {
             return Ok(progress);
         }
         let new_source = progress.source.is_none();
-        let proof = next_source(&tx, &self.key, &freeze, &mut progress)?;
-        let original = sources::json_in(&tx, &self.key, &proof)?;
+        let opened;
+        let proof = if let Some(owner) = owner {
+            owner.validate(&tx, &self.key, &freeze, &mut progress)?;
+            owner.proof()
+        } else {
+            opened = next_source(&tx, &self.key, &freeze, &mut progress)?;
+            &opened
+        };
         let index = progress.next_identity;
-        let (source_identity, count) =
-            identity_at(&original, proof.receipt(), &progress.manifest_digest, index)?;
+        let (source_identity, count) = if let Some(owner) = owner {
+            owner.identity(index)?
+        } else {
+            let original = sources::json_in(&tx, &self.key, proof)?;
+            identity_at(&original, proof.receipt(), &progress.manifest_digest, index)?
+        };
+        if let Some(owner) = owner {
+            if index + u64::from(source_identity.is_some()) == count {
+                owner.validate_completion(&tx, &self.key, &freeze)?;
+            }
+        }
         if index > count || (index == count && index != 0) {
             return Err(Error::IntegrityFailed);
         }
@@ -590,9 +659,6 @@ impl Store {
         Ok(progress)
     }
 }
-#[cfg(test)]
-#[path = "ordinary_archive_migration_tests.rs"]
-mod tests;
 
 /// The body pass advances the same immutable root authority and reanchors this
 /// already-complete identity result without changing any first request receipt.
@@ -639,3 +705,7 @@ pub(super) fn body_checkpoint_value(
     checkpoint.mac = hex::encode(checkpoint_mac(key, &checkpoint)?.finalize().into_bytes());
     Ok(serde_json::to_value(checkpoint)?)
 }
+
+#[cfg(test)]
+#[path = "ordinary_archive_migration_tests.rs"]
+mod tests;
