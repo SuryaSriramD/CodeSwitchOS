@@ -156,7 +156,9 @@ fn fresh_finish_preserves_legacy_receipt_without_authenticating_legacy_origin() 
         .unwrap();
     let writer = DirectChatWriter {
         run_id,
-        root_path: f.root.clone(),
+        // Native reservation returns the observed canonical root. On macOS
+        // tempfile's /var path is an alias of the stored /private/var scope.
+        root_path: scope.canonical_path.clone(),
         generation,
         working_copy: binding,
         core_instance: f.session.instance(),
