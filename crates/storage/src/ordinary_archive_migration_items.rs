@@ -403,7 +403,7 @@ impl ArchiveMigrationItem {
     pub fn total_items(&self) -> u64 {
         self.selected.total_items
     }
-    fn mac(&self, key: &[u8; 32]) -> Result<Hmac<Sha256>> {
+    pub(in crate::ordinary_archive) fn mac(&self, key: &[u8; 32]) -> Result<Hmac<Sha256>> {
         let mut mac =
             <Hmac<Sha256> as Mac>::new_from_slice(key).map_err(|_| Error::IntegrityFailed)?;
         mac.update(b"CodeSwitchOS/ordinary-archive/source-item/v1\0");
@@ -422,7 +422,7 @@ impl ArchiveMigrationItem {
         Ok(mac)
     }
 }
-fn open_in(
+pub(in crate::ordinary_archive) fn open_in(
     c: &Connection,
     key: &[u8; 32],
     revision: u64,
@@ -471,6 +471,26 @@ fn open_in(
     };
     item.seal = item.mac(key)?.finalize().into_bytes().to_vec();
     Ok(item)
+}
+pub(in crate::ordinary_archive) fn validate_in(
+    c: &Connection,
+    key: &[u8; 32],
+    item: &ArchiveMigrationItem,
+) -> Result<()> {
+    item.mac(key)?
+        .verify_slice(&item.seal)
+        .map_err(|_| Error::IntegrityFailed)?;
+    let current = open_in(c, key, item.source.revision, item.ordinal)?;
+    if current.manifest_digest != item.manifest_digest
+        || current.source != item.source
+        || current.selected.locator != item.selected.locator
+        || current.selected.kind != item.selected.kind
+        || current.selected.canonical_body != item.selected.canonical_body
+        || current.selected.total_items != item.selected.total_items
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(())
 }
 impl Store {
     /// Returns one source item after every historical request identity has been

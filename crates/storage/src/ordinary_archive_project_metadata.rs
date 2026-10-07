@@ -111,6 +111,7 @@ impl Store {
     ) -> Result<ArchivePublicationReceipt> {
         self.dispatch_gate.validate(dispatch)?;
         blobs.validate_application_key(&self.key)?;
+        validate_live_domain_sources(changes)?;
         let inputs_digest =
             inputs_digest(project_id, publication_id, publication_id, changes, guards)?;
         let key = key(publication_id);

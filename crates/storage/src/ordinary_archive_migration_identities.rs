@@ -2,7 +2,7 @@
 //! copied conversation/domain bodies, accepted provider input, or activation.
 use super::*;
 use crate::request_claims::{HistoricalClaimPreparation, PreparedHistoricalClaim};
-const KEY: &str = "ordinary.archive.v1.migration-identities";
+pub(in crate::ordinary_archive) const KEY: &str = "ordinary.archive.v1.migration-identities";
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -20,6 +20,12 @@ pub struct ArchiveIdentityMigrationProgress {
     /// Only identity discovery is complete. This is never body-copy readiness.
     pub identity_scan_complete: bool,
 }
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(super) struct BodyAnchor {
+    pub(super) revision: u64,
+    pub(super) command_id: Uuid,
+}
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Checkpoint {
@@ -27,6 +33,8 @@ struct Checkpoint {
     progress: ArchiveIdentityMigrationProgress,
     root_revision: u64,
     root_command: Uuid,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    body_anchor: Option<BodyAnchor>,
     mac: String,
 }
 fn checkpoint_mac(key: &[u8; 32], checkpoint: &Checkpoint) -> Result<Hmac<Sha256>> {
@@ -38,6 +46,10 @@ fn checkpoint_mac(key: &[u8; 32], checkpoint: &Checkpoint) -> Result<Hmac<Sha256
         checkpoint.root_revision,
         checkpoint.root_command,
     ))?);
+    if let Some(anchor) = &checkpoint.body_anchor {
+        mac.update(b"\0body-copy-anchor/v1\0");
+        mac.update(&serde_json::to_vec(anchor)?);
+    }
     Ok(mac)
 }
 fn initial(freeze: &ArchiveMigrationFreeze) -> Result<ArchiveIdentityMigrationProgress> {
@@ -96,6 +108,13 @@ pub(super) fn read_checkpoint(
     checkpoint_mac(key, &checkpoint)?
         .verify_slice(&hex::decode(&checkpoint.mac).map_err(|_| Error::IntegrityFailed)?)
         .map_err(|_| Error::IntegrityFailed)?;
+    if checkpoint.body_anchor.as_ref().is_some_and(|anchor| {
+        anchor.revision == 0
+            || anchor.command_id != checkpoint.root_command
+            || !checkpoint.progress.identity_scan_complete
+    }) {
+        return Err(Error::IntegrityFailed);
+    }
     let p = &checkpoint.progress;
     if p.manifest_digest != freeze.manifest.digest()?
         || p.journal_after_revision > freeze.manifest.journal.through_revision
@@ -319,7 +338,7 @@ fn next_source(
     }
     Ok(proof)
 }
-fn guarded_freeze(c: &Connection, key: &[u8; 32]) -> Result<ArchiveMigrationFreeze> {
+pub(super) fn guarded_freeze(c: &Connection, key: &[u8; 32]) -> Result<ArchiveMigrationFreeze> {
     let freeze = read(c, key)?.ok_or(Error::RequestClaimArchiveUnavailable)?;
     verify_head(
         c,
@@ -464,6 +483,7 @@ impl Store {
             progress: progress.clone(),
             root_revision: previous_root.checked_add(1).ok_or(Error::InvalidInput)?,
             root_command: command,
+            body_anchor: None,
             mac: String::new(),
         };
         checkpoint.mac = hex::encode(
@@ -573,3 +593,49 @@ impl Store {
 #[cfg(test)]
 #[path = "ordinary_archive_migration_tests.rs"]
 mod tests;
+
+/// The body pass advances the same immutable root authority and reanchors this
+/// already-complete identity result without changing any first request receipt.
+pub(super) fn body_anchor(
+    c: &Connection,
+    key: &[u8; 32],
+    freeze: &ArchiveMigrationFreeze,
+) -> Result<(u64, ArchiveIdentityMigrationProgress, Option<BodyAnchor>)> {
+    let (revision, progress) = read_checkpoint(c, key, freeze)?;
+    let anchor = if revision == 0 {
+        None
+    } else {
+        let proof =
+            inventory::authenticated_latest_projection_in(c, KEY)?.ok_or(Error::IntegrityFailed)?;
+        serde_json::from_value::<Checkpoint>(proof.projection)?.body_anchor
+    };
+    Ok((revision, progress, anchor))
+}
+pub(super) fn body_checkpoint_value(
+    key: &[u8; 32],
+    progress: ArchiveIdentityMigrationProgress,
+    root_revision: u64,
+    command: Uuid,
+    body_revision: u64,
+) -> Result<Value> {
+    if !progress.identity_scan_complete
+        || root_revision == 0
+        || command.is_nil()
+        || body_revision == 0
+    {
+        return Err(Error::InvalidInput);
+    }
+    let mut checkpoint = Checkpoint {
+        format: INDEXED_RECORD_FORMAT,
+        progress,
+        root_revision,
+        root_command: command,
+        body_anchor: Some(BodyAnchor {
+            revision: body_revision,
+            command_id: command,
+        }),
+        mac: String::new(),
+    };
+    checkpoint.mac = hex::encode(checkpoint_mac(key, &checkpoint)?.finalize().into_bytes());
+    Ok(serde_json::to_value(checkpoint)?)
+}
