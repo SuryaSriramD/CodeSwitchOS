@@ -641,17 +641,17 @@ impl Store {
             {
                 return Err(Error::InvalidInput);
             }
-            let receipt = parent.apply(&tx, &mut observer)?;
+            let receipt = parent.apply(&tx, &self.key, &mut observer)?;
             if receipt.duplicate {
                 return Err(Error::IntegrityFailed);
             }
             claim.publish(&tx, &receipt)?;
-            let checkpoint_receipt = prepared.apply(&tx, &mut observer)?;
+            let checkpoint_receipt = prepared.apply(&tx, &self.key, &mut observer)?;
             if checkpoint_receipt.duplicate {
                 return Err(Error::IntegrityFailed);
             }
         } else {
-            let receipt = prepared.apply(&tx, &mut observer)?;
+            let receipt = prepared.apply(&tx, &self.key, &mut observer)?;
             if receipt.duplicate {
                 return Err(Error::IntegrityFailed);
             }

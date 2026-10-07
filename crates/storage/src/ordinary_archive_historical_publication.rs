@@ -118,12 +118,12 @@ impl HistoricalBatch {
             return Err(Error::InvalidInput);
         }
         claim.validate(tx, key)?;
-        let receipt = parent.apply(tx, observer)?;
+        let receipt = parent.apply(tx, key, observer)?;
         if receipt.duplicate {
             return Err(Error::IntegrityFailed);
         }
         for child in children {
-            if child.apply(tx, observer)?.duplicate {
+            if child.apply(tx, key, observer)?.duplicate {
                 return Err(Error::IntegrityFailed);
             }
         }
@@ -131,7 +131,7 @@ impl HistoricalBatch {
             index::publish(tx, changes, &batch.binding)?;
         }
         claim.publish(tx, &receipt)?;
-        if checkpoint.apply(tx, observer)?.duplicate {
+        if checkpoint.apply(tx, key, observer)?.duplicate {
             return Err(Error::IntegrityFailed);
         }
         Ok(receipt)

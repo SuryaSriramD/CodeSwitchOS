@@ -182,12 +182,12 @@ impl Store {
         let children = batch.prepared()?;
         batch.check_budget(&parent, &children, 0)?;
         let mut observer = |_| Ok(());
-        let receipt = parent.apply(&tx, &mut observer)?;
+        let receipt = parent.apply(&tx, &self.key, &mut observer)?;
         if receipt.duplicate {
             return Err(Error::IntegrityFailed);
         }
         for child in children {
-            if child.apply(&tx, &mut observer)?.duplicate {
+            if child.apply(&tx, &self.key, &mut observer)?.duplicate {
                 return Err(Error::IntegrityFailed);
             }
         }

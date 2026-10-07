@@ -130,6 +130,8 @@ pub enum Error {
     IntegrityFailed,
     #[error("ordinary-request archive has not completed its authenticated cutover")]
     RequestClaimArchiveUnavailable,
+    #[error("legacy ordinary-history sources are frozen for archive migration")]
+    LegacyArchiveSourceFrozen,
     #[error("destination already exists; replacement requires a separate recovery decision")]
     DestinationExists,
     #[error("blob authentication failed or content does not match its reference")]
@@ -680,7 +682,7 @@ impl Store {
         if let Some(claim) = claim {
             claim.validate(&transaction, &self.key)?;
         }
-        let result = prepared.apply(&transaction, &mut observer)?;
+        let result = prepared.apply(&transaction, &self.key, &mut observer)?;
         if result.duplicate {
             return Ok(result);
         }
