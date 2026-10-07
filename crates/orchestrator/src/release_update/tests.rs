@@ -338,6 +338,9 @@ fn damaged_current_heads_never_look_like_unused_metadata() {
         let sql = rusqlite::Connection::open(directory.path().join("release.db")).unwrap();
         sql.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
             .unwrap();
+        // Deliberately damage this fixture's rows without changing production
+        // connection constraints.
+        sql.pragma_update(None, "foreign_keys", "OFF").unwrap();
         match corruption {
             "missing" => {
                 sql.execute(
