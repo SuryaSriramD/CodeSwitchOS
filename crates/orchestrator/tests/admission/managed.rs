@@ -780,7 +780,7 @@ fn managed_wrapper_rejects_another_store_or_supervisor_subject() {
     let volume = h.volume();
     let workspace = h.prepare(&volume);
     let other = Store::open(f.path(), &KEY).unwrap();
-    assert!(AdmissionService::new(&other)
+    assert!(policy_fixture::admission(&other)
         .managed_worker(
             workspace
                 .execution_binding(&h.binding, &VolumeOperationOptions::default())
@@ -1044,7 +1044,7 @@ fn native_preflight_allows_database_progress_and_rechecks_revocation_before_clai
                         )
                         .unwrap();
                     if revoke {
-                        let service = AdmissionService::new(&other);
+                        let service = policy_fixture::admission(&other);
                         service
                             .update_setting(
                                 &session,

@@ -18,6 +18,7 @@ struct StoredState {
 
 pub struct CoordinatorService {
     pub(crate) store: Store,
+    pub(crate) runtime_policy_trust: crate::runtime_policy::NativePolicyTrust,
     pub(crate) managed_workspace_root: Option<std::path::PathBuf>,
 }
 
@@ -25,6 +26,21 @@ impl CoordinatorService {
     pub fn new(store: Store) -> Self {
         Self {
             store,
+            runtime_policy_trust: crate::runtime_policy::PRODUCTION_TRUST,
+            managed_workspace_root: None,
+        }
+    }
+
+    /// Native composition for an explicitly pinned release/test keyring. This
+    /// has no deserialization or renderer endpoint. Application startup uses
+    /// new_for_application and its compiled production anchors exclusively.
+    pub fn with_runtime_policy_trust(
+        store: Store,
+        trust: crate::runtime_policy::NativePolicyTrust,
+    ) -> Self {
+        Self {
+            store,
+            runtime_policy_trust: trust,
             managed_workspace_root: None,
         }
     }
@@ -49,6 +65,7 @@ impl CoordinatorService {
         let root = root.canonicalize().map_err(persistence)?;
         Ok(Self {
             store,
+            runtime_policy_trust: crate::runtime_policy::PRODUCTION_TRUST,
             managed_workspace_root: Some(root),
         })
     }

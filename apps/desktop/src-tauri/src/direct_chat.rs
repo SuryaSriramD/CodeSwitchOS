@@ -746,7 +746,7 @@ impl ChatService {
         // Explicit app disconnect wins over a still-signed-in official CLI.
         // Retain this exact binding across queueing and every outbound write.
         let connection_fence =
-            connection::ConnectionFence::prepare(&self.backend, request.provider)?;
+            connection::ConnectionFence::prepare(&self.backend, &self.tools, request.provider, &request.command_id, &request.project_id)?;
         let settings = request.settings.clone().unwrap_or_default();
         settings.validate_shape()?;
         let previous_settings = {

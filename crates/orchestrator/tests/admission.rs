@@ -17,6 +17,9 @@ use std::{
 };
 use uuid::Uuid;
 
+#[path = "support/runtime_policy.rs"]
+mod policy_fixture;
+
 const KEY: [u8; 32] = [97; 32];
 const ADMISSION: &str = "execution.admission.v1";
 fn id() -> String {
@@ -57,7 +60,7 @@ impl Fixture {
     fn with_profile_lifetime(exposure: ChargeExposure, capacity: u32, lifetime_ms: u64) -> Self {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("admission.db");
-        let coordinator = CoordinatorService::new(Store::open(&path, &KEY).unwrap());
+        let coordinator = policy_fixture::coordinator(Store::open(&path, &KEY).unwrap());
         let observation = ConnectionObservation {
             provider: ProviderKind::Codex,
             installed: true,
@@ -180,7 +183,7 @@ impl Fixture {
         self.directory.path().join("admission.db")
     }
     fn admission(&self) -> AdmissionService<'_> {
-        AdmissionService::new(&self.store)
+        policy_fixture::admission(&self.store)
     }
     fn revision(&self) -> u64 {
         self.admission().snapshot().unwrap().revision
@@ -746,7 +749,7 @@ fn supervisor_and_worker_admission_atomically_reserve_consume_and_dispatch_then_
             Some(request.dispatch_id)
         );
         let reopened = Store::open(f.path(), &KEY).unwrap();
-        let duplicate = AdmissionService::new(&reopened)
+        let duplicate = policy_fixture::admission(&reopened)
             .admit(&f.session, &request, &frame)
             .unwrap();
         assert!(duplicate.duplicate && duplicate.permit.is_none());
@@ -760,7 +763,7 @@ fn supervisor_and_worker_admission_atomically_reserve_consume_and_dispatch_then_
                     calls += 1;
                     assert_eq!(input, frame.bytes());
                     assert_eq!(
-                        AdmissionService::new(&reopened)
+                        policy_fixture::admission(&reopened)
                             .snapshot()
                             .unwrap()
                             .attempts[&request.dispatch_id]
@@ -1021,7 +1024,7 @@ fn concurrent_store_handles_cannot_oversubscribe_shared_account_or_project_budge
             let barrier = barrier.clone();
             std::thread::spawn(move || {
                 barrier.wait();
-                AdmissionService::new(&store).admit(&session, &request, &frame)
+                policy_fixture::admission(&store).admit(&session, &request, &frame)
             })
         })
         .collect();
@@ -1070,7 +1073,7 @@ fn concurrent_exact_duplicate_admissions_mint_only_one_transport_permit() {
             let barrier = barrier.clone();
             std::thread::spawn(move || {
                 barrier.wait();
-                AdmissionService::new(&store).admit(&session, &request, &frame)
+                policy_fixture::admission(&store).admit(&session, &request, &frame)
             })
         })
         .collect();

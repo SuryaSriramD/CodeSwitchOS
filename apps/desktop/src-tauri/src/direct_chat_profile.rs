@@ -9,6 +9,17 @@ pub(crate) struct ExecutionProfile {
     pub connection_fence: Option<super::super::connection::ConnectionFence>,
 }
 impl ExecutionProfile {
+    #[cfg(test)]
+    pub fn synthetic_fixture(tools: &Tools, root: &Path, provider: ChatProvider) -> Result<Self> {
+        Ok(Self {
+            connection_fence: Some(
+                super::super::connection::ConnectionFence::synthetic_fixture(
+                    tools, root, provider,
+                )?,
+            ),
+            ..Self::default()
+        })
+    }
     pub fn verification() -> Self {
         Self {
             verifier: true,
@@ -119,6 +130,12 @@ impl ExecutionProfile {
         args: Vec<OsString>,
     ) -> Result<CommandSpec> {
         self.check_connection()?;
+        let program = program
+            .canonicalize()
+            .map_err(|_| "The original provider executable is unavailable")?;
+        if let Some(fence) = &self.connection_fence {
+            fence.check_program(&program)?;
+        }
         if self.verifier {
             return Err("Read-only provider verification is unavailable: its authenticated native sandbox requires explicit authorization and qualification. No provider was launched.".into());
         }
@@ -130,7 +147,10 @@ impl ExecutionProfile {
     pub fn check_connection(&self) -> Result<()> {
         self.connection_fence
             .as_ref()
-            .map_or(Ok(()), |fence| fence.check())
+            .ok_or_else(|| {
+                "New inference requires its original native signed-policy binding".to_owned()
+            })?
+            .check()
     }
     pub fn write_input(
         &self,
@@ -142,7 +162,7 @@ impl ExecutionProfile {
         }
         match &self.connection_fence {
             Some(fence) => fence.write(write),
-            None => Ok(write()),
+            None => Err("New inference requires its original native signed-policy binding".into()),
         }
     }
 }

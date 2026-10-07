@@ -111,7 +111,7 @@ fn codex_demo_fixed_exec_arguments_and_environment_have_no_renderer_or_secret_ov
 fn codex_demo_complete_turn_retains_diff_pinned_files_usage_and_provider_output() {
     let fixture = Fixture::new(&successful_body());
     let service = fixture.service();
-    service.start(request()).unwrap();
+    service.start_synthetic(request()).unwrap();
     let run = wait_done(&service);
     assert_eq!(run.phase, DemoPhase::Completed, "{:?}", run.error);
     assert!(run.diff.as_deref().unwrap().contains("tasks.filter"));
@@ -155,7 +155,7 @@ fn codex_demo_concurrent_duplicate_request_starts_exactly_one_owned_child() {
             thread::spawn(move || {
                 barrier.wait();
                 service
-                    .start(StartRequest { command_id })
+                    .start_synthetic(StartRequest { command_id })
                     .unwrap()
                     .run
                     .unwrap()
@@ -181,7 +181,7 @@ fn codex_demo_concurrent_duplicate_request_starts_exactly_one_owned_child() {
         b"x"
     );
     let replay = service
-        .start(StartRequest { command_id })
+        .start_synthetic(StartRequest { command_id })
         .unwrap()
         .run
         .unwrap();
@@ -213,14 +213,14 @@ fn codex_demo_restart_fences_unfinished_run_and_preserves_command_receipt() {
     drop(service);
     let service = fixture.service();
     let recovered = service
-        .start(StartRequest { command_id })
+        .start_synthetic(StartRequest { command_id })
         .unwrap()
         .run
         .unwrap();
     assert_eq!(recovered.id, run.id);
     assert_eq!(recovered.phase, DemoPhase::Interrupted);
     assert!(service
-        .start(request())
+        .start_synthetic(request())
         .unwrap_err()
         .contains("Do not retry"));
     assert!(!Path::new(&run.directory).exists());
@@ -351,17 +351,17 @@ fn codex_demo_native_verification_rejects_test_edits_new_files_aliases_and_basel
 fn codex_demo_malformed_child_output_is_interrupted_and_never_replayed() {
     let fixture = Fixture::new("printf 'not JSON\\n'\n/bin/sleep 2");
     let service = fixture.service();
-    service.start(request()).unwrap();
+    service.start_synthetic(request()).unwrap();
     let run = wait_done(&service);
     assert_eq!(run.phase, DemoPhase::Interrupted);
-    assert!(service.start(request()).is_err());
+    assert!(service.start_synthetic(request()).is_err());
 }
 
 #[test]
 fn codex_demo_stop_owns_original_process_group_and_reaps_within_bound() {
     let fixture = Fixture::new("printf '%s\\n' '{\"type\":\"turn.started\"}'\n/bin/sleep 30");
     let service = fixture.service();
-    let id = service.start(request()).unwrap().run.unwrap().id;
+    let id = service.start_synthetic(request()).unwrap().run.unwrap().id;
     let deadline = Instant::now() + Duration::from_secs(5);
     loop {
         let run = service.status(false).unwrap().run.unwrap();
@@ -446,7 +446,7 @@ fn codex_demo_non_chatgpt_login_is_blocked_without_starting_an_execution() {
         .replace("Logged in using ChatGPT", "Logged in using an API key");
     fs::write(program, source).unwrap();
     let service = fixture.service();
-    let status = service.start(request()).unwrap();
+    let status = service.start_synthetic(request()).unwrap();
     assert!(status.runtime_available);
     assert!(!status.signed_in);
     assert!(status.run.is_none());
@@ -460,7 +460,7 @@ fn codex_demo_missing_git_returns_explicit_no_run_without_a_receipt() {
     let service = fixture.service();
     let revision = service.inner.lock().unwrap().journal.revision;
     for _ in 0..2 {
-        let status = service.start(request()).unwrap();
+        let status = service.start_synthetic(request()).unwrap();
         assert!(status.runtime_available && status.signed_in);
         assert!(status.run.is_none());
         assert!(status.error.unwrap().contains("Git is required"));
@@ -497,12 +497,12 @@ fn codex_demo_history_limit_returns_explicit_no_run_but_preserves_previous_recei
         service.save(&mut inner).unwrap();
         revision = inner.journal.revision;
     }
-    let status = service.start(request()).unwrap();
+    let status = service.start_synthetic(request()).unwrap();
     assert!(status.run.is_none());
     assert!(status.error.unwrap().contains("history limit"));
     assert_eq!(service.inner.lock().unwrap().journal.revision, revision);
     let replay = service
-        .start(StartRequest {
+        .start_synthetic(StartRequest {
             command_id: original_command,
         })
         .unwrap();
@@ -520,10 +520,37 @@ fn codex_demo_corrupt_history_and_root_replacement_fail_closed() {
     assert!(service.save(&mut service.inner.lock().unwrap()).is_err());
     assert!(service.inner.lock().unwrap().storage_failed);
     assert!(
-        service.start(request()).is_err(),
+        service.start_synthetic(request()).is_err(),
         "unknown retained state remains fenced"
     );
     drop(service);
     fs::write(fixture.root.join("journal.json"), "invalid").unwrap();
     assert!(Service::open(fixture.root.clone(), fixture.tools.clone()).is_err());
+}
+
+// Explicit test-only entry for the retired protocol's process lifecycle tests.
+// The registered production start still refuses every new request.
+impl Service {
+    fn start_synthetic(self: &Arc<Self>, request: StartRequest) -> Result<DemoStatus> {
+        self.start_with_policy_gate(request, || {
+            let directory = tempfile::tempdir().unwrap();
+            let service = crate::runtime_policy_fixture::coordinator(
+                codeswitch_storage::Store::open(
+                    directory.path().join("synthetic-policy.db"),
+                    &[69; 32],
+                )
+                .unwrap(),
+            );
+            assert!(service.runtime_policy_readiness().inference_enabled);
+            Ok(())
+        })
+    }
+}
+#[test]
+fn registered_demo_new_start_is_policy_fenced_without_a_provider_process() {
+    let fixture = Fixture::new(&successful_body());
+    let service = fixture.service();
+    let error = service.start(request()).unwrap_err();
+    assert!(error.contains("signed runtime policy binding"), "{error}");
+    assert!(service.inner.lock().unwrap().journal.runs.is_empty());
 }

@@ -818,7 +818,7 @@ fn frame_and_ack(
             TurnIntent::new(turn.binding, &config.launch.profile, turn.input, message).unwrap(),
         )
         .unwrap();
-    let admission = AdmissionService::new(&f.service.store);
+    let admission = crate::runtime_policy::tests::fixture_admission(&f.service.store);
     let snapshot = admission.snapshot().unwrap();
     let ack = DirectedTurnAcknowledgment {
         id: Uuid::new_v4(),
@@ -867,10 +867,12 @@ fn real_worker_setup_pins_consumption_context_without_inference() {
                 ))?)
                 .unwrap()
             );
-            assert!(crate::admission::AdmissionService::new(&f.service.store)
-                .snapshot()?
-                .attempts
-                .is_empty());
+            assert!(
+                crate::runtime_policy::tests::fixture_admission(&f.service.store)
+                    .snapshot()?
+                    .attempts
+                    .is_empty()
+            );
             Ok(())
         },
     )
@@ -889,7 +891,7 @@ fn invalidation_after_setup_denies_new_admission_and_keeps_writer_unreleased() {
             complete(owner);
             let (worker, config) = prepared_worker(&f, owner);
             let workspace = owner.execution()?;
-            let admission = crate::admission::AdmissionService::new(&f.service.store);
+            let admission = crate::runtime_policy::tests::fixture_admission(&f.service.store);
             let managed = admission.managed_worker(workspace, VolumeOperationOptions::default())?;
             let (request, frame) = frame_and_ack(&f, &worker, &config, &managed);
             change(&f, &selected, true);
@@ -919,7 +921,7 @@ fn invalidation_after_reservation_prevents_the_exact_transport_claim() {
             complete(owner);
             let (worker, config) = prepared_worker(&f, owner);
             let workspace = owner.execution()?;
-            let admission = crate::admission::AdmissionService::new(&f.service.store);
+            let admission = crate::runtime_policy::tests::fixture_admission(&f.service.store);
             let managed = admission.managed_worker(workspace, VolumeOperationOptions::default())?;
             let (request, frame) = frame_and_ack(&f, &worker, &config, &managed);
             let admitted = managed.admit(&f.session, &request, &frame)?;
@@ -956,7 +958,7 @@ fn active_turn_input_and_tool_guard_detects_invalidation_even_without_new_input(
             complete(owner);
             let (worker, config) = prepared_worker(&f, owner);
             let workspace = owner.execution()?;
-            let admission = crate::admission::AdmissionService::new(&f.service.store);
+            let admission = crate::runtime_policy::tests::fixture_admission(&f.service.store);
             let managed = admission.managed_worker(workspace, VolumeOperationOptions::default())?;
             let (request, frame) = frame_and_ack(&f, &worker, &config, &managed);
             let admitted = managed.admit(&f.session, &request, &frame)?;
@@ -1091,7 +1093,7 @@ fn silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidatio
             );
             assert_eq!(counts[2], 3, "each fixed control frame is sent once");
             assert_eq!(counts[3], 3, "all completed stages remain freshly guarded");
-            let admission = AdmissionService::new(&f.service.store);
+            let admission = crate::runtime_policy::tests::fixture_admission(&f.service.store);
             let state = admission.snapshot()?;
             let acknowledgment = DirectedTurnAcknowledgment {
                 id: Uuid::new_v4(),
@@ -1228,7 +1230,7 @@ fn withdrawal_after_earlier_current_check_blocks_execution_and_fresh_admission()
             complete(owner);
             let (worker, config) = prepared_worker(&f, owner);
             let workspace = owner.execution()?;
-            let admission = crate::admission::AdmissionService::new(&f.service.store);
+            let admission = crate::runtime_policy::tests::fixture_admission(&f.service.store);
             let managed = admission.managed_worker(workspace, VolumeOperationOptions::default())?;
             let (request, frame) = frame_and_ack(&f, &worker, &config, &managed);
             change(&f, &selected, false);
@@ -1401,10 +1403,12 @@ fn interrupted_setup(case: SetupInterruption) {
             )?
             .unwrap();
             assert_eq!(setup.stage, crate::native_worker::WorkerSetupStage::Intent);
-            assert!(crate::admission::AdmissionService::new(&f.service.store)
-                .snapshot()?
-                .attempts
-                .is_empty());
+            assert!(
+                crate::runtime_policy::tests::fixture_admission(&f.service.store)
+                    .snapshot()?
+                    .attempts
+                    .is_empty()
+            );
             assert_ne!(
                 ExecutionAuthority::new(&f.service.store).snapshot()?.runs[&worker.view().run_id]
                     .lease

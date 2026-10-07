@@ -533,7 +533,7 @@ impl<'store, 'workspace, 'session> ManagedNativeTurn<'store, 'workspace, 'sessio
         if !self.stopping && self.record.terminal.is_none() {
             let authorized = self
                 .admission
-                .claimed_write_guard(self.session, self.target.dispatch_id)
+                .claimed_owner_guard(self.session, self.target.dispatch_id)
                 .is_ok();
             if !authorized {
                 self.stop_runtime(Some(StopNotice {

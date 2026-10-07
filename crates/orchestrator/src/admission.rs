@@ -265,6 +265,8 @@ pub struct AdmittedAttempt {
     pub profile_hash: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub launch_command_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub runtime_policy: Option<crate::runtime_policy::PolicyBinding>,
     pub connection: ConnectionBinding,
     pub policy_revision: u64,
     pub request_hash: String,
@@ -348,6 +350,7 @@ pub struct PreparedTurnContext {
 
 pub struct AdmissionService<'a> {
     store: &'a Store,
+    runtime_policy_trust: crate::runtime_policy::NativePolicyTrust,
 }
 /// Historical managed-workspace evidence. Deserializing it grants no capability.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -541,6 +544,26 @@ impl<'store, 'workspace> ManagedWorkerAdmission<'store, 'workspace> {
         session: &CoreSession,
         dispatch_id: Uuid,
     ) -> Result<DispatchGuard<'_>> {
+        self.claimed_guard(session, dispatch_id, true)
+    }
+    /// Retained owner inspection/negative-control path. This grants no input
+    /// authority: callers must validate the original typed denial themselves.
+    pub(crate) fn claimed_owner_guard(
+        &self,
+        session: &CoreSession,
+        dispatch_id: Uuid,
+    ) -> Result<DispatchGuard<'_>> {
+        self.claimed_guard(session, dispatch_id, false)
+    }
+    pub(crate) fn check_runtime_policy(&self, record: &AdmittedAttempt) -> Result<()> {
+        self.service.recheck_runtime_policy(record)
+    }
+    fn claimed_guard(
+        &self,
+        session: &CoreSession,
+        dispatch_id: Uuid,
+        inference: bool,
+    ) -> Result<DispatchGuard<'_>> {
         // Native observers can block; they must finish before the shared gate.
         // The exact held handle and revisions are checked again beneath it.
         let preflight = self.workspace.preflight(&self.options)?;
@@ -592,6 +615,9 @@ impl<'store, 'workspace> ManagedWorkerAdmission<'store, 'workspace> {
             ));
         }
         validate_claimed_ack(&snapshot, record)?;
+        if inference {
+            self.service.recheck_runtime_policy(record)?;
+        }
         Ok(guard)
     }
     fn validate_subject(&self, subject: &AdmissionSubject) -> Result<()> {
@@ -666,7 +692,21 @@ struct CurrentRun {
 
 impl<'a> AdmissionService<'a> {
     pub fn new(store: &'a Store) -> Self {
-        Self { store }
+        Self {
+            store,
+            runtime_policy_trust: crate::runtime_policy::PRODUCTION_TRUST,
+        }
+    }
+    /// Explicit native composition; trust keys are never deserialized from IPC
+    /// or a profile. Application services use the compiled production keyring.
+    pub fn with_runtime_policy_trust(
+        store: &'a Store,
+        trust: crate::runtime_policy::NativePolicyTrust,
+    ) -> Self {
+        Self {
+            store,
+            runtime_policy_trust: trust,
+        }
     }
     pub fn managed_worker<'workspace>(
         &self,
@@ -682,7 +722,7 @@ impl<'a> AdmissionService<'a> {
         }
         workspace.verify(&options)?;
         Ok(ManagedWorkerAdmission {
-            service: Self::new(self.store),
+            service: Self::with_runtime_policy_trust(self.store, self.runtime_policy_trust),
             workspace,
             options,
         })
@@ -1130,6 +1170,13 @@ impl<'a> AdmissionService<'a> {
         } else {
             None
         };
+        let (runtime_policy, runtime_policy_guard) = crate::runtime_policy::storage::bind_guarded(
+            self.store,
+            self.runtime_policy_trust,
+            current.connection.provider,
+            &current.connection.runtime_version,
+            crate::runtime_policy::PolicyAuthMode::ProviderSubscription,
+        )?;
         if let Some(id) = acknowledged_by {
             next.acknowledgments
                 .get_mut(&id)
@@ -1144,6 +1191,7 @@ impl<'a> AdmissionService<'a> {
             profile_id: profile.id,
             profile_hash: profile.profile_hash.clone(),
             launch_command_digest: profile.launch_command_digest.clone(),
+            runtime_policy: Some(runtime_policy),
             connection: current.connection.clone(),
             policy_revision: current.policy_revision,
             request_hash,
@@ -1210,6 +1258,7 @@ impl<'a> AdmissionService<'a> {
         )?;
         let value = serde_json::to_value(&next).map_err(persistence)?;
         let mut guards = current.guards;
+        guards.push(runtime_policy_guard);
         guards.extend(crate::qualification::profile_guard(self.store, &profile)?);
         for guard in trigger_guards {
             // The dispatch companion already compares the execution revision;
@@ -1316,6 +1365,7 @@ impl<'a> AdmissionService<'a> {
             .get(&permit.dispatch_id)
             .ok_or_else(|| invalid("Unknown admission"))?
             .clone();
+        self.recheck_runtime_policy(&record)?;
         if record.supervisor_trigger != permit.supervisor_trigger {
             return Err(denied("Trigger association changed after admission"));
         }
@@ -1404,7 +1454,19 @@ impl<'a> AdmissionService<'a> {
                 "Profile or acknowledgment expired while claiming transport submission",
             ));
         }
+        self.recheck_runtime_policy(&record)?;
         submit(input)
+    }
+
+    fn recheck_runtime_policy(&self, record: &AdmittedAttempt) -> Result<()> {
+        crate::runtime_policy::storage::recheck(
+            self.store,
+            self.runtime_policy_trust,
+            record.runtime_policy.as_ref(),
+            record.connection.provider,
+            &record.connection.runtime_version,
+            crate::runtime_policy::PolicyAuthMode::ProviderSubscription,
+        )
     }
 
     /// Release only after execution has independently reconciled and closed the

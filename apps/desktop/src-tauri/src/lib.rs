@@ -44,6 +44,8 @@ use uuid::Uuid;
 mod application_profile;
 mod chat_export;
 mod codex_demo;
+#[cfg(test)]
+mod runtime_policy_fixture;
 mod conversations;
 mod development;
 mod direct_chat;

@@ -2,6 +2,9 @@
 //! This is a narrowing connection fence, not qualification or spending admission.
 use super::*;
 use crate::execution::{CoreSession, ExecutionAuthority};
+use crate::runtime_policy::{PolicyAuthMode, PolicyBinding};
+use codeswitch_providers::connection::inspection::MeasuredExecutable;
+use codeswitch_storage::{CommitInventory, NewEvent};
 
 /// Frozen by the native owner before queueing a turn. No Deserialize: IPC and
 /// historical receipts cannot replace the original observed binding.
@@ -11,6 +14,33 @@ pub struct ProviderSubmissionBinding {
     connection: Option<ProviderConnection>,
     core_instance: Uuid,
     core_generation: u64,
+    provenance: SubmissionProvenance,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct SubmissionProvenance {
+    original_request: Uuid,
+    project: Uuid,
+    provider: ProviderKind,
+    connection: Option<ProviderConnection>,
+    /// Native protocol pin; not claimed to be a measured --version response.
+    expected_protocol_version: String,
+    measured_runtime: MeasuredExecutable,
+    policy: PolicyBinding,
+    core_instance: Uuid,
+    core_generation: u64,
+}
+impl ProviderSubmissionBinding {
+    pub fn measured_runtime(&self) -> &MeasuredExecutable {
+        &self.provenance.measured_runtime
+    }
+}
+fn provenance_key(request: Uuid) -> String {
+    format!("provider-submission.v2.{request}")
+}
+fn provenance_command(request: Uuid) -> String {
+    format!("provider-submission:{request}")
 }
 
 fn current_core(service: &CoordinatorService, session: &CoreSession) -> Result<()> {
@@ -56,16 +86,35 @@ fn saved_connection(
 }
 
 impl CoordinatorService {
-    /// Existing never-enrolled chats keep their current execution behavior.
+    /// New input requires a signed policy and a native executable measurement.
     /// An explicit app disconnect is authoritative even if the CLI is signed in.
     /// No native status check or automatic reconnect occurs in this method.
     pub fn prepare_provider_submission(
         &self,
         session: &CoreSession,
         provider: ProviderKind,
+        original_request: Uuid,
+        project: Uuid,
+        expected_protocol_version: &str,
+        runtime: &codeswitch_providers::qualification::RuntimeFileMeasurement,
     ) -> Result<ProviderSubmissionBinding> {
         let _gate = self.store.dispatch_guard().map_err(persistence)?;
         current_core(self, session)?;
+        if original_request.is_nil() || project.is_nil() {
+            return Err(Error::InvalidInput(
+                "Provider submission requires its original request and project UUIDs".into(),
+            ));
+        }
+        let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;
+        codeswitch_providers::qualification::verify_file_identity(runtime.runtime())
+            .map_err(|e| Error::Permission(e.to_string()))?;
+        let policy = crate::runtime_policy::storage::bind(
+            &self.store,
+            self.runtime_policy_trust,
+            provider,
+            expected_protocol_version,
+            PolicyAuthMode::ProviderSubscription,
+        )?;
         let connection = saved_connection(self, provider)?;
         if connection
             .as_ref()
@@ -73,11 +122,44 @@ impl CoordinatorService {
         {
             return Err(Error::Permission("This provider is disconnected from CodeSwitchOS. Reconnect it in Connections before sending a new message.".into()));
         }
+        let provenance = SubmissionProvenance {
+            original_request,
+            project,
+            provider,
+            connection: connection.clone(),
+            expected_protocol_version: expected_protocol_version.into(),
+            measured_runtime: runtime.runtime().clone(),
+            policy,
+            core_instance: session.instance(),
+            core_generation: session.generation(),
+        };
+        let key = provenance_key(original_request);
+        if let Some(prior) = self
+            .store
+            .authenticated_latest_projection(&key)
+            .map_err(persistence)?
+        {
+            if prior.ownership
+                != codeswitch_storage::InventoryOwnership::project(project.to_string())
+                || prior.command_id != provenance_command(original_request)
+                || prior.result.revision != 1
+                || serde_json::from_value::<SubmissionProvenance>(prior.projection)
+                    .map_err(persistence)?
+                    != provenance
+            {
+                return Err(Error::Permission("The original provider submission provenance changed; this request cannot be resumed".into()));
+            }
+        } else {
+            self.store.commit_with_inventory_with_dispatch(&_gate, &key, 0, &provenance_command(original_request),
+                &serde_json::to_value(&provenance).map_err(persistence)?,
+                &[NewEvent::new(project.to_string(), "providerSubmissionPolicyBound", serde_json::json!({"requestId":original_request,"policy":provenance.policy,"runtimeSha256":provenance.measured_runtime.sha256}))], &[], &[lifecycle.projection_guard], &CommitInventory::project(&project.to_string(),1)).map_err(persistence)?;
+        }
         Ok(ProviderSubmissionBinding {
             provider,
             connection,
             core_instance: session.instance(),
             core_generation: session.generation(),
+            provenance,
         })
     }
 
@@ -107,6 +189,40 @@ impl CoordinatorService {
         {
             return Err(Error::Permission("The app provider connection was disconnected or replaced. No more input will be sent for this turn; inspect the original turn before starting again.".into()));
         }
+        crate::project_lifecycle::active_project_fence(&self.store, binding.provenance.project)?;
+        let proof = self
+            .store
+            .authenticated_latest_projection(&provenance_key(binding.provenance.original_request))
+            .map_err(persistence)?
+            .ok_or_else(|| {
+                Error::Permission("Original provider submission provenance is unavailable".into())
+            })?;
+        if proof.ownership
+            != codeswitch_storage::InventoryOwnership::project(
+                binding.provenance.project.to_string(),
+            )
+            || proof.command_id != provenance_command(binding.provenance.original_request)
+            || proof.result.revision != 1
+            || serde_json::from_value::<SubmissionProvenance>(proof.projection)
+                .map_err(persistence)?
+                != binding.provenance
+        {
+            return Err(Error::Permission(
+                "Original provider submission provenance changed".into(),
+            ));
+        }
+        codeswitch_providers::qualification::verify_file_identity(
+            &binding.provenance.measured_runtime,
+        )
+        .map_err(|e| Error::Permission(e.to_string()))?;
+        crate::runtime_policy::storage::recheck(
+            &self.store,
+            self.runtime_policy_trust,
+            Some(&binding.provenance.policy),
+            binding.provider,
+            &binding.provenance.expected_protocol_version,
+            PolicyAuthMode::ProviderSubscription,
+        )?;
         write()
     }
 }

@@ -139,6 +139,7 @@ struct ClaudeRequest {
     input: Value,
     tool_use_id: Option<String>,
     questions: Vec<InputQuestion>,
+    approval: bool,
 }
 fn permission_response(request_id: &str, response: Value) -> Value {
     json!({"type":"control_response","response":{"subtype":"success","request_id":request_id,"response":response}})
@@ -466,7 +467,7 @@ pub fn run_claude_with_settings(
         effect,
         replies,
         project_tool,
-        ExecutionProfile::default(),
+        ExecutionProfile::synthetic_fixture(tools, root, ChatProvider::Claude)?,
     )
 }
 #[allow(clippy::too_many_arguments)]
@@ -637,11 +638,14 @@ pub(crate) fn run_claude_profile(
                             json!({"behavior":"allow","updatedInput":input})
                         }
                     };
-                    queue.push_back(frame(
+                    let denied_control = request.approval && response["behavior"] == "deny";
+                    let mut response = frame(
                         permission_response(&request.wire_id, response),
                         false,
                         Some(app_id),
-                    ));
+                    );
+                    response.cleanup = denied_control;
+                    queue.push_back(response);
                 }
             }
             if let Some(next) = queue.front_mut() {
@@ -1022,6 +1026,7 @@ pub(crate) fn run_claude_profile(
                                     input: input.clone(),
                                     tool_use_id: data["tool_use_id"].as_str().map(str::to_owned),
                                     questions,
+                                    approval: kind != "questions",
                                 },
                             );
                         }

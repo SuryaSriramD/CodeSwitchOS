@@ -6,6 +6,72 @@ use codeswitch_providers::{
     AuthenticationState, BillingSource, ConnectionAuthMode, ConnectionObservation, ProviderKind,
 };
 
+#[test]
+fn signed_disable_blocks_new_turn_while_original_receipt_and_stop_remain_available() {
+    let f = Fixture::held("hold");
+    let request = f.request("Original turn", None);
+    let first = f
+        .service
+        .send(request.clone())
+        .unwrap()
+        .conversation
+        .unwrap();
+    f.until(|| f.root.join("owned-pid").exists().then_some(()));
+    crate::runtime_policy_fixture::install(&f.service.backend.service, 2, false);
+    let blocked = f
+        .service
+        .send(f.request("Disabled new turn", None))
+        .unwrap();
+    assert!(blocked.error.unwrap().contains("signed runtime policy"));
+    assert!(blocked.conversation.is_none());
+    assert_eq!(
+        f.service.send(request).unwrap().conversation.unwrap().id,
+        first.id
+    );
+    f.service
+        .stop(StopRequest {
+            project_id: f.project.clone(),
+            conversation_id: first.id.clone(),
+            turn_id: first.turns[0].id.clone(),
+        })
+        .unwrap();
+    assert_eq!(f.wait(&first.id).turns[0].phase, Phase::Stopped);
+    assert_eq!(fs::read_to_string(f.root.join("calls")).unwrap(), "x");
+}
+#[test]
+fn signed_disable_allows_only_original_negative_approval_reply() {
+    for decision in [
+        provider::ApprovalDecision::Decline,
+        provider::ApprovalDecision::ApproveOnce,
+    ] {
+        let f = Fixture::new("approval");
+        let first = f.start("Await permission");
+        let awaiting = f.await_request(&first.id);
+        crate::runtime_policy_fixture::install(&f.service.backend.service, 2, false);
+        let decline = decision == provider::ApprovalDecision::Decline;
+        f.service
+            .reply(ReplyRequest {
+                project_id: f.project.clone(),
+                conversation_id: first.id.clone(),
+                turn_id: awaiting.turns[0].id.clone(),
+                request_id: awaiting.turns[0].requests[0].id.clone(),
+                command_id: Uuid::new_v4().to_string(),
+                response: RequestReply::Approval { decision },
+            })
+            .unwrap();
+        let finished = f.wait(&first.id);
+        if decline {
+            assert_eq!(finished.turns[0].phase, Phase::Completed);
+            let reply: serde_json::Value =
+                serde_json::from_slice(&fs::read(f.root.join("answer.json")).unwrap()).unwrap();
+            assert_eq!(reply["result"]["decision"], "decline");
+        } else {
+            assert_eq!(finished.turns[0].phase, Phase::Interrupted);
+            assert!(!f.root.join("answer.json").exists());
+        }
+    }
+}
+
 fn connect(f: &Fixture, fingerprint: char) {
     let observation = ConnectionObservation {
         provider: ProviderKind::Codex,

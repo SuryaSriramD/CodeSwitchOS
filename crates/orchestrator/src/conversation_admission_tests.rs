@@ -13,6 +13,39 @@ use std::{
     os::unix::fs::PermissionsExt,
 };
 
+#[test]
+fn signed_policy_change_blocks_original_partial_transmission_and_preserves_receipt() {
+    use crate::runtime_policy::tests::{payload, sign};
+    let f = Fixture::new(
+        ChargeExposure::SubscriptionOnly,
+        ConversationPurpose::DirectedTurn,
+    );
+    let admitted = f.admit().unwrap();
+    assert_eq!(
+        admitted.record.runtime_policy.as_ref().unwrap().generation,
+        1
+    );
+    f.write(admitted.permit, || Ok(())).unwrap();
+    f.service
+        .install_runtime_policy(Uuid::new_v4(), &sign(payload(2, false)))
+        .unwrap();
+    assert!(f
+        .write::<()>(None, || panic!("disabled continuation"))
+        .is_err());
+    let original = f.admit().unwrap();
+    assert!(original.duplicate && original.permit.is_none());
+    assert_eq!(
+        original.record.runtime_policy.as_ref().unwrap().generation,
+        1
+    );
+    f.service
+        .install_runtime_policy(Uuid::new_v4(), &sign(payload(3, true)))
+        .unwrap();
+    assert!(f
+        .write::<()>(None, || panic!("renewed policy revived old frame"))
+        .is_err());
+}
+
 struct Fixture {
     _directory: tempfile::TempDir,
     service: CoordinatorService,
@@ -50,7 +83,7 @@ impl Fixture {
         let runtime = directory.path().join("fixture-runtime");
         std::fs::write(&runtime, b"#!/bin/sh\nexit 1\n").unwrap();
         std::fs::set_permissions(&runtime, std::fs::Permissions::from_mode(0o700)).unwrap();
-        let service = CoordinatorService::new(
+        let service = crate::runtime_policy::tests::fixture_service(
             Store::open(directory.path().join("test.db"), &[17; 32]).unwrap(),
         );
         let session = service.begin_execution_lifecycle().unwrap();

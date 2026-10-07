@@ -7,19 +7,57 @@ struct Fixture {
     _directory: tempfile::TempDir,
     service: CoordinatorService,
     session: CoreSession,
+    project: Uuid,
+    runtime: codeswitch_providers::qualification::RuntimeFileMeasurement,
 }
 impl Fixture {
     fn new() -> Self {
         let directory = tempfile::tempdir().unwrap();
-        let service = CoordinatorService::new(
+        let service = crate::runtime_policy::tests::fixture_service(
             Store::open(directory.path().join("binding.db"), &[41; 32]).unwrap(),
         );
         let session = service.begin_execution_lifecycle().unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        let runtime_path = directory
+            .path()
+            .canonicalize()
+            .unwrap()
+            .join("synthetic-runtime");
+        std::fs::write(&runtime_path, b"#!/bin/sh\nexit 99\n").unwrap();
+        std::fs::set_permissions(&runtime_path, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let runtime =
+            codeswitch_providers::qualification::measure_runtime_file(&runtime_path).unwrap();
+        let project = service
+            .execute(crate::Command {
+                command_id: Uuid::new_v4().to_string(),
+                expected_revision: 0,
+                actor: Actor::User,
+                operation: crate::Operation::CreateProject {
+                    name: "Submission policy fixture".into(),
+                    root_path: directory.path().to_string_lossy().into_owned(),
+                },
+            })
+            .unwrap()
+            .project
+            .unwrap();
+        let project = Uuid::parse_str(&project.id).unwrap();
         Self {
+            project,
+            runtime,
             _directory: directory,
             service,
             session,
         }
+    }
+    fn prepare(&self, provider: ProviderKind) -> Result<ProviderSubmissionBinding> {
+        self.service.prepare_provider_submission(
+            &self.session,
+            provider,
+            Uuid::new_v4(),
+            self.project,
+            "fixture-runtime",
+            &self.runtime,
+        )
     }
     fn connect(&self, provider: ProviderKind, fingerprint: char) {
         let observation = ConnectionObservation {
@@ -70,12 +108,9 @@ impl Fixture {
 }
 
 #[test]
-fn never_enrolled_existing_chat_keeps_its_behavior_without_creating_a_binding() {
+fn signed_policy_does_not_implicitly_enroll_an_existing_chat() {
     let f = Fixture::new();
-    let binding = f
-        .service
-        .prepare_provider_submission(&f.session, ProviderKind::Codex)
-        .unwrap();
+    let binding = f.prepare(ProviderKind::Codex).unwrap();
     assert_eq!(
         f.service
             .with_provider_submission(&f.session, &binding, || Ok(7))
@@ -90,10 +125,7 @@ fn explicit_disconnect_blocks_new_and_already_queued_input_despite_signed_in_cli
     for provider in [ProviderKind::Codex, ProviderKind::Claude] {
         let f = Fixture::new();
         f.connect(provider, 'a');
-        let binding = f
-            .service
-            .prepare_provider_submission(&f.session, provider)
-            .unwrap();
+        let binding = f.prepare(provider).unwrap();
         let writes = Cell::new(0);
         f.service
             .with_provider_submission(&f.session, &binding, || {
@@ -102,10 +134,7 @@ fn explicit_disconnect_blocks_new_and_already_queued_input_despite_signed_in_cli
             })
             .unwrap();
         f.disconnect(provider);
-        assert!(f
-            .service
-            .prepare_provider_submission(&f.session, provider)
-            .is_err());
+        assert!(f.prepare(provider).is_err());
         assert!(f
             .service
             .with_provider_submission(&f.session, &binding, || {
@@ -127,20 +156,14 @@ fn explicit_disconnect_blocks_new_and_already_queued_input_despite_signed_in_cli
 fn explicit_reconnect_never_revives_an_original_queued_binding() {
     let f = Fixture::new();
     f.connect(ProviderKind::Codex, 'a');
-    let binding = f
-        .service
-        .prepare_provider_submission(&f.session, ProviderKind::Codex)
-        .unwrap();
+    let binding = f.prepare(ProviderKind::Codex).unwrap();
     f.disconnect(ProviderKind::Codex);
     f.connect(ProviderKind::Codex, 'a');
     assert!(f
         .service
         .with_provider_submission::<()>(&f.session, &binding, || panic!("old input submitted"))
         .is_err());
-    let fresh = f
-        .service
-        .prepare_provider_submission(&f.session, ProviderKind::Codex)
-        .unwrap();
+    let fresh = f.prepare(ProviderKind::Codex).unwrap();
     f.service
         .with_provider_submission(&f.session, &fresh, || Ok(()))
         .unwrap();
@@ -153,10 +176,7 @@ fn account_replacement_and_first_enrollment_fence_old_turns() {
         if existing {
             f.connect(ProviderKind::Claude, 'a');
         }
-        let binding = f
-            .service
-            .prepare_provider_submission(&f.session, ProviderKind::Claude)
-            .unwrap();
+        let binding = f.prepare(ProviderKind::Claude).unwrap();
         f.connect(ProviderKind::Claude, 'b');
         assert!(f
             .service
@@ -170,10 +190,7 @@ fn account_replacement_and_first_enrollment_fence_old_turns() {
 #[test]
 fn other_provider_changes_do_not_rebind_the_original_turn() {
     let f = Fixture::new();
-    let binding = f
-        .service
-        .prepare_provider_submission(&f.session, ProviderKind::Codex)
-        .unwrap();
+    let binding = f.prepare(ProviderKind::Codex).unwrap();
     f.connect(ProviderKind::Claude, 'b');
     f.disconnect(ProviderKind::Claude);
     f.service
@@ -184,10 +201,7 @@ fn other_provider_changes_do_not_rebind_the_original_turn() {
 #[test]
 fn restart_invalidates_even_a_never_enrolled_in_memory_binding() {
     let f = Fixture::new();
-    let binding = f
-        .service
-        .prepare_provider_submission(&f.session, ProviderKind::Codex)
-        .unwrap();
+    let binding = f.prepare(ProviderKind::Codex).unwrap();
     let next = f.service.begin_execution_lifecycle().unwrap();
     assert!(f
         .service
@@ -211,10 +225,7 @@ fn corrupt_or_duplicate_saved_bindings_never_become_never_enrolled_authority() {
     ] {
         let f = Fixture::new();
         f.connect(ProviderKind::Codex, 'a');
-        let binding = f
-            .service
-            .prepare_provider_submission(&f.session, ProviderKind::Codex)
-            .unwrap();
+        let binding = f.prepare(ProviderKind::Codex).unwrap();
         let row = f.service.store.load_projection(KEY).unwrap().unwrap();
         let mut value = row.value;
         value["registry"]["revision"] = serde_json::json!(row.revision + 1);
@@ -245,12 +256,7 @@ fn corrupt_or_duplicate_saved_bindings_never_become_never_enrolled_authority() {
             .store
             .commit(KEY, row.revision, "corrupt-fixture-binding", &value, &[])
             .unwrap();
-        assert!(
-            f.service
-                .prepare_provider_submission(&f.session, ProviderKind::Codex)
-                .is_err(),
-            "{corruption}"
-        );
+        assert!(f.prepare(ProviderKind::Codex).is_err(), "{corruption}");
         assert!(
             f.service
                 .with_provider_submission::<()>(&f.session, &binding, || panic!(
@@ -260,4 +266,64 @@ fn corrupt_or_duplicate_saved_bindings_never_become_never_enrolled_authority() {
             "{corruption}"
         );
     }
+}
+
+#[test]
+fn signed_disable_fences_queued_binding_and_later_allow_cannot_revive_it() {
+    use crate::runtime_policy::tests::{payload, sign};
+    let f = Fixture::new();
+    let binding = f.prepare(ProviderKind::Codex).unwrap();
+    f.service
+        .install_runtime_policy(Uuid::new_v4(), &sign(payload(2, false)))
+        .unwrap();
+    assert!(f.prepare(ProviderKind::Codex).is_err());
+    assert!(f
+        .service
+        .with_provider_submission::<()>(&f.session, &binding, || panic!("disabled input"))
+        .is_err());
+    f.service
+        .install_runtime_policy(Uuid::new_v4(), &sign(payload(3, true)))
+        .unwrap();
+    assert!(f
+        .service
+        .with_provider_submission::<()>(&f.session, &binding, || panic!("old generation revived"))
+        .is_err());
+    let fresh = f.prepare(ProviderKind::Codex).unwrap();
+    f.service
+        .with_provider_submission(&f.session, &fresh, || Ok(()))
+        .unwrap();
+}
+#[test]
+fn measured_runtime_replacement_and_original_request_rebinding_are_refused() {
+    let f = Fixture::new();
+    let id = Uuid::new_v4();
+    let binding = f
+        .service
+        .prepare_provider_submission(
+            &f.session,
+            ProviderKind::Codex,
+            id,
+            f.project,
+            "fixture-runtime",
+            &f.runtime,
+        )
+        .unwrap();
+    f.connect(ProviderKind::Codex, 'a');
+    assert!(f
+        .service
+        .prepare_provider_submission(
+            &f.session,
+            ProviderKind::Codex,
+            id,
+            f.project,
+            "fixture-runtime",
+            &f.runtime
+        )
+        .is_err());
+    std::fs::write(&f.runtime.runtime().path, b"replacement").unwrap();
+    assert!(f
+        .service
+        .with_provider_submission::<()>(&f.session, &binding, || panic!("changed runtime"))
+        .is_err());
+    assert!(f.prepare(ProviderKind::Codex).is_err());
 }

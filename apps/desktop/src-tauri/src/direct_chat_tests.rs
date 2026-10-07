@@ -42,7 +42,7 @@ impl Fixture {
         )
         .unwrap();
         fs::set_permissions(&program, fs::Permissions::from_mode(0o700)).unwrap();
-        let coordinator = Arc::new(CoordinatorService::new(
+        let coordinator = Arc::new(crate::runtime_policy_fixture::coordinator(
             Store::open(temp.path().join("state.db"), &[71; 32]).unwrap(),
         ));
         let session = Arc::new(coordinator.begin_execution_lifecycle().unwrap());

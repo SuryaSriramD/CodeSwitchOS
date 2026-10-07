@@ -636,7 +636,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
     pub fn validate_pending(&self, protocol: &CodexSession, live: &LiveToolApproval) -> Result<()> {
         let _gate = self
             .managed
-            .claimed_write_guard(self.session, self.dispatch_id)?;
+            .claimed_owner_guard(self.session, self.dispatch_id)?;
         self.live(protocol, live)?;
         let snapshot = self.required()?;
         let record = self.match_record(&snapshot, live)?;
@@ -654,7 +654,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
     ) -> Result<bool> {
         let _gate = self
             .managed
-            .claimed_write_guard(self.session, self.dispatch_id)?;
+            .claimed_owner_guard(self.session, self.dispatch_id)?;
         self.live(protocol, live)?;
         let snapshot = self.required()?;
         let record = self.match_record(&snapshot, live)?;
@@ -678,7 +678,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
     ) -> Result<LiveToolApproval> {
         let _gate = self
             .managed
-            .claimed_write_guard(self.session, self.dispatch_id)?;
+            .claimed_owner_guard(self.session, self.dispatch_id)?;
         let token = protocol
             .inspect_approval_request(request)
             .map_err(persist)?;
@@ -752,7 +752,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
     ) -> Result<ToolApprovalSnapshot> {
         let gate = self
             .managed
-            .claimed_write_guard(self.session, self.dispatch_id)?;
+            .claimed_owner_guard(self.session, self.dispatch_id)?;
         self.live(protocol, live)?;
         let command_digest = digest(&json!(["observe", self.session.instance(), live.seed]))?;
         if let Some(old) = self.original(command_id, &command_digest)? {
@@ -824,7 +824,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
         }
         let gate = self
             .managed
-            .claimed_write_guard(self.session, self.dispatch_id)?;
+            .claimed_owner_guard(self.session, self.dispatch_id)?;
         let command_digest = digest(&json!([
             "decide",
             self.session.instance(),
@@ -876,7 +876,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
     ) -> Result<OutboundFrame> {
         let _gate = self
             .managed
-            .claimed_write_guard(self.session, self.dispatch_id)?;
+            .claimed_owner_guard(self.session, self.dispatch_id)?;
         self.live(protocol, live)?;
         let next = self.required()?;
         let record = self.match_record(&next, live)?;
@@ -928,7 +928,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
     ) -> Result<Option<ToolResponseClaim>> {
         let gate = self
             .managed
-            .claimed_write_guard(self.session, self.dispatch_id)?;
+            .claimed_owner_guard(self.session, self.dispatch_id)?;
         let command_digest = digest(&json!([
             "claim",
             self.session.instance(),
@@ -985,7 +985,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
     ) -> Result<bool> {
         let _gate = self
             .managed
-            .claimed_write_guard(self.session, self.dispatch_id)?;
+            .claimed_owner_guard(self.session, self.dispatch_id)?;
         let snapshot = self.required()?;
         let record = self.match_record(&snapshot, live)?;
         self.response_authority(&snapshot.attempt, record, live)?;
@@ -1035,7 +1035,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
     ) -> Result<DispatchGuard<'a>> {
         let guard = self
             .managed
-            .claimed_write_guard(self.session, self.dispatch_id)?;
+            .claimed_owner_guard(self.session, self.dispatch_id)?;
         let next = self.required()?;
         let record = self.match_record(&next, live)?;
         self.response_authority(&next.attempt, record, live)?;
@@ -1279,6 +1279,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
         ToolPolicyCeiling,
         crate::worker_tool_scope::WorkerToolScopePin,
     )> {
+        self.managed.check_runtime_policy(attempt)?;
         let policies: Policies = load(self.store(), POLICIES)?.unwrap_or_default();
         let ceiling = policies
             .entries

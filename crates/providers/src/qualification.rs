@@ -5,6 +5,31 @@ use crate::connection::inspection::{InspectionError, MeasuredExecutable};
 use serde::Serialize;
 use std::path::Path;
 
+/// Sealed zero-process measurement of a single provider executable. It proves
+/// these file bytes/identity, never the reported version, auth mode or loading.
+#[derive(Debug)]
+pub struct RuntimeFileMeasurement {
+    runtime: MeasuredExecutable,
+}
+impl RuntimeFileMeasurement {
+    pub fn runtime(&self) -> &MeasuredExecutable {
+        &self.runtime
+    }
+}
+pub fn measure_runtime_file(runtime: &Path) -> Result<RuntimeFileMeasurement, InspectionError> {
+    #[cfg(unix)]
+    {
+        let runtime = crate::connection::inspection::measure_executable(runtime)?;
+        verify_file_identity(&runtime)?;
+        Ok(RuntimeFileMeasurement { runtime })
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = runtime;
+        Err(InspectionError::UnsupportedPlatform)
+    }
+}
+
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LaunchFileMeasurement {
@@ -135,6 +160,18 @@ mod tests {
         assert_eq!(measured.runtime().sha256.len(), 64);
         verify_file_identity(measured.runtime()).unwrap();
         std::fs::write(&runtime, b"changed").unwrap();
+        assert!(verify_file_identity(measured.runtime()).is_err());
+    }
+    #[test]
+    fn single_file_policy_measurement_never_runs_the_executable_and_detects_replacement() {
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path().canonicalize().unwrap();
+        let path = executable(&root, "provider");
+        let measured = measure_runtime_file(&path).unwrap();
+        assert_eq!(measured.runtime().path, path);
+        assert_eq!(measured.runtime().sha256.len(), 64);
+        assert!(!root.join("execution-marker").exists());
+        std::fs::write(&path, b"replaced").unwrap();
         assert!(verify_file_identity(measured.runtime()).is_err());
     }
     #[test]

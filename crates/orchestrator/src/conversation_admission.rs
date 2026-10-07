@@ -500,6 +500,13 @@ impl CoordinatorService {
             profile_id: profile.id,
             profile_hash: profile.launch_digest.clone(),
             launch_command_digest: Some(profile.launch_digest.clone()),
+            runtime_policy: Some(crate::runtime_policy::storage::bind(
+                &self.store,
+                self.runtime_policy_trust,
+                profile.connection.provider,
+                &profile.connection.runtime_version,
+                crate::runtime_policy::PolicyAuthMode::ProviderSubscription,
+            )?),
             connection: profile.connection.clone(),
             policy_revision: profile.policy_revision,
             request_hash,
@@ -683,6 +690,14 @@ impl CoordinatorService {
             record.mode,
         )?;
         check_reserved_capacity(&snapshot, &record)?;
+        crate::runtime_policy::storage::recheck(
+            &self.store,
+            self.runtime_policy_trust,
+            record.runtime_policy.as_ref(),
+            record.connection.provider,
+            &record.connection.runtime_version,
+            crate::runtime_policy::PolicyAuthMode::ProviderSubscription,
+        )?;
         let ack_expiry = validate_claimed_ack(&snapshot, &record)?;
         if let Some(permit) = permit {
             if permit.dispatch_id != record.dispatch_id
@@ -727,6 +742,14 @@ impl CoordinatorService {
         {
             return Err(denied("Conversation authorization expired before write"));
         }
+        crate::runtime_policy::storage::recheck(
+            &self.store,
+            self.runtime_policy_trust,
+            record.runtime_policy.as_ref(),
+            record.connection.provider,
+            &record.connection.runtime_version,
+            crate::runtime_policy::PolicyAuthMode::ProviderSubscription,
+        )?;
         write()
     }
 }

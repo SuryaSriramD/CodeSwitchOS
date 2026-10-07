@@ -61,7 +61,8 @@ impl Fixture {
     ) -> Self {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("admission.db");
-        let coordinator = CoordinatorService::new(Store::open(&path, &KEY).unwrap());
+        let coordinator =
+            crate::runtime_policy::tests::fixture_service(Store::open(&path, &KEY).unwrap());
         let observation = ConnectionObservation {
             provider: ProviderKind::Codex,
             installed: true,
@@ -184,7 +185,7 @@ impl Fixture {
         self.directory.path().join("admission.db")
     }
     pub(crate) fn admission(&self) -> AdmissionService<'_> {
-        AdmissionService::new(&self.store)
+        crate::runtime_policy::tests::fixture_admission(&self.store)
     }
     pub(crate) fn revision(&self) -> u64 {
         self.admission().snapshot().unwrap().revision

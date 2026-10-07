@@ -487,6 +487,13 @@ impl Service {
         Ok(())
     }
     fn start(self: &Arc<Self>, request: StartRequest) -> Result<DemoStatus> {
+        self.start_with_policy_gate(request, || self.require_runtime_policy())
+    }
+    fn start_with_policy_gate(
+        self: &Arc<Self>,
+        request: StartRequest,
+        policy: impl FnOnce() -> Result<()>,
+    ) -> Result<DemoStatus> {
         checked_uuid(&request.command_id)?;
         {
             let inner = self.inner.lock().map_err(|_| "Demo state is unavailable")?;
@@ -517,6 +524,10 @@ impl Service {
                 );
             }
         }
+        // This retired diagnostic owner has no durable publisher-policy
+        // binding. Original receipt reads above and Stop remain available.
+        // Never let its registered IPC bypass the production inference gate.
+        policy()?;
         self.inspect(true)?;
         let mut inner = self.inner.lock().map_err(|_| "Demo state is unavailable")?;
         if let Some(saved) = inner
@@ -584,6 +595,9 @@ impl Service {
             if let Ok(mut inner) = service.inner.lock() { inner.stop = None; }
         }).is_err() { self.update(&id, |run| { run.phase = DemoPhase::Failed; run.error = Some("The demo owner could not start. Codex was not launched.".into()); })?; self.inner.lock().map_err(|_| "Demo state is unavailable")?.stop = None; }
         self.status(false)
+    }
+    fn require_runtime_policy(&self) -> Result<()> {
+        Err("New demo inference is unavailable: this legacy owner has no signed runtime policy binding. Use the current conversation path after publisher policy provisioning. Existing history and Stop remain available.".into())
     }
     fn update(&self, id: &str, change: impl FnOnce(&mut DemoRun)) -> Result<()> {
         let mut inner = self.inner.lock().map_err(|_| "Demo state is unavailable")?;

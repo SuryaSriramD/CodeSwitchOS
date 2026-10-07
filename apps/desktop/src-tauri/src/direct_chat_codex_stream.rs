@@ -410,6 +410,7 @@ impl CodexStream {
                     NativeRequest {
                         wire_id: request_id.clone(),
                         app_id: id,
+                        approval: kind != "questions",
                     },
                 );
                 continue;

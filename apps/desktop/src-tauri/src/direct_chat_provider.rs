@@ -323,6 +323,7 @@ fn frame(v: Value, delivery: bool, request: Option<String>) -> Frame {
 struct NativeRequest {
     wire_id: Value,
     app_id: String,
+    approval: bool,
 }
 
 fn cancel_codex_reply(queue: &mut VecDeque<Frame>, app_id: &str) -> Result<()> {
@@ -394,7 +395,7 @@ pub fn run_codex_with_settings(
         replies,
         project_tool,
         next_context,
-        ExecutionProfile::default(),
+        ExecutionProfile::synthetic_fixture(tools, root, ChatProvider::Codex)?,
     )
 }
 #[allow(clippy::too_many_arguments)]
@@ -523,11 +524,14 @@ pub(super) fn run_codex_profile(
                             json!({"answers": answers.into_iter().map(|(k,v)|(k,json!({"answers":[v]}))).collect::<BTreeMap<_,_>>() })
                         }
                     };
-                    stream.queue.push_back(frame(
+                    let denied_control = request.approval && result["decision"] == "decline";
+                    let mut response = frame(
                         json!({"id":request.wire_id,"result":result}),
                         false,
                         Some(id),
-                    ));
+                    );
+                    response.cleanup = denied_control;
+                    stream.queue.push_back(response);
                 }
             }
             if stream.boundary
