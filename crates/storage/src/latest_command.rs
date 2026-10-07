@@ -5,17 +5,20 @@ impl Store {
     pub fn latest_command_id(&self, key: &str) -> Result<Option<String>> {
         validate_id(key)?;
         let connection = self.lock()?;
-        let mut statement=connection.prepare("SELECT command_id, CAST(json_extract(result_json, '$.revision') AS INTEGER) AS revision FROM commands INDEXED BY commands_projection_revision WHERE projection_key = ?1 ORDER BY CAST(json_extract(result_json, '$.revision') AS INTEGER) DESC LIMIT 2")?;
-        let rows = statement
-            .query_map([key], |row| {
-                Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
-            })?
-            .collect::<std::result::Result<Vec<_>, _>>()?;
-        if rows.iter().any(|(_, r)| *r <= 0) || (rows.len() == 2 && rows[0].1 == rows[1].1) {
-            return Err(Error::IntegrityFailed);
-        }
-        Ok(rows.into_iter().next().map(|(id, _)| id))
+        latest_command_id_in(&connection, key)
     }
+}
+pub(super) fn latest_command_id_in(connection: &Connection, key: &str) -> Result<Option<String>> {
+    let mut statement=connection.prepare("SELECT command_id, CAST(json_extract(result_json, '$.revision') AS INTEGER) AS revision FROM commands INDEXED BY commands_projection_revision WHERE projection_key = ?1 ORDER BY CAST(json_extract(result_json, '$.revision') AS INTEGER) DESC LIMIT 2")?;
+    let rows = statement
+        .query_map([key], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
+        })?
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    if rows.iter().any(|(_, r)| *r <= 0) || (rows.len() == 2 && rows[0].1 == rows[1].1) {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(rows.into_iter().next().map(|(id, _)| id))
 }
 #[cfg(test)]
 mod tests {
