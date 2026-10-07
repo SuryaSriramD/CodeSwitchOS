@@ -83,6 +83,8 @@ fn latest_primary_snapshot_rejects_removed_receipt_and_retained_or_damaged_inven
         save(&store, 0);
         save(&store, 1);
         let c = store.lock().unwrap();
+        // This deliberately models damaged durable authority, beyond normal FK-protected writes.
+        c.pragma_update(None, "foreign_keys", "OFF").unwrap();
         match corruption {
             0 => {
                 c.execute("DELETE FROM commands WHERE command_id='lifecycle-2'", [])
@@ -187,4 +189,65 @@ fn concurrent_primary_commits_cannot_mix_receipt_and_head_snapshots() {
             .revision,
         25
     );
+}
+
+#[test]
+fn authenticated_companion_overwrite_does_not_impersonate_latest_primary() {
+    let (_dir, store) = fixture();
+    save(&store, 0);
+    let mut inventory = CommitInventory::project(P, 0);
+    inventory
+        .companions
+        .insert(HEAD.into(), InventoryAttribution::project(P));
+    store
+        .commit_with_inventory(
+            "other-primary",
+            0,
+            "companion-overwrite",
+            &json!({}),
+            &[],
+            &[ProjectionUpdate {
+                key: HEAD.into(),
+                expected_revision: 1,
+                value: json!({"sequence":2}),
+            }],
+            &[],
+            &inventory,
+        )
+        .unwrap();
+    assert!(store
+        .projection_revision_with_ownership(HEAD)
+        .unwrap()
+        .is_some());
+    assert!(matches!(
+        store.authenticated_latest_projection(HEAD),
+        Err(Error::IntegrityFailed)
+    ));
+}
+
+#[test]
+fn coherent_command_head_overwrite_and_oversized_metadata_fail_closed() {
+    for oversized in [false, true] {
+        let (_dir, store) = fixture();
+        save(&store, 0);
+        let value = if oversized {
+            json!({"payload":"x".repeat(METADATA_BYTES + 1)})
+        } else {
+            json!({"sequence":999})
+        };
+        let json = serde_json::to_string(&value).unwrap();
+        let c = store.lock().unwrap();
+        c.execute(
+            "UPDATE projections SET value_json=?2 WHERE projection_key=?1",
+            params![HEAD, json],
+        )
+        .unwrap();
+        c.execute(
+            "UPDATE commands SET projection_json=?1 WHERE command_id='lifecycle-1'",
+            [&json],
+        )
+        .unwrap();
+        drop(c);
+        assert!(store.authenticated_latest_projection(HEAD).is_err());
+    }
 }
