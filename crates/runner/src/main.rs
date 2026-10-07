@@ -2,6 +2,17 @@ fn main() -> std::process::ExitCode {
     let mut arguments = std::env::args_os();
     let _executable = arguments.next();
     if let Some(mode) = arguments.next() {
+        #[cfg(unix)]
+        if mode == codeswitch_runner::ordinary_dns::ARGUMENT {
+            if let Some(challenge) = arguments.next() {
+                if arguments.next().is_none() {
+                    return std::process::ExitCode::from(codeswitch_runner::ordinary_dns::serve(
+                        &challenge,
+                    ));
+                }
+            }
+            return std::process::ExitCode::from(2);
+        }
         #[cfg(not(unix))]
         let _ = mode;
         #[cfg(unix)]

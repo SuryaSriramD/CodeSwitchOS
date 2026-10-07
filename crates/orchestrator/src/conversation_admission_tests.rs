@@ -1,4 +1,6 @@
 //! Synthetic admission facts only: no account, runtime process or inference.
+#[path = "ordinary_egress/admission_tests.rs"]
+mod egress_tests;
 use super::*;
 use crate::{
     connections::*,
