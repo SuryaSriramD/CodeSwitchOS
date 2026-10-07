@@ -274,39 +274,7 @@ impl Store {
         validate_id(key)?;
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
-        let id = crate::latest_command::latest_command_id_in(&tx, key)?;
-        let current = tx
-            .query_row(
-                "SELECT revision,value_json FROM projections WHERE projection_key=?1",
-                [key],
-                |r| Ok((r.get::<_, u64>(0)?, bounded_text(r, 1, METADATA_BYTES)?)),
-            )
-            .optional()?;
-        let value = match (id, current) {
-            (None, None) => {
-                if tx.query_row("SELECT EXISTS(SELECT 1 FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1)", [key], |r| r.get::<_,bool>(0))? { return Err(Error::IntegrityFailed); }
-                None
-            }
-            (Some(command_id), Some((revision, json))) => {
-                let proof = authenticated_command_projection_in(&tx, key, &command_id)?
-                    .ok_or(Error::IntegrityFailed)?;
-                let value: Value = serde_json::from_str(&json)?;
-                if proof.result.revision != revision
-                    || proof.projection != value
-                    || projection_revision_with_ownership_in(&tx, key)?
-                        != Some((revision, proof.ownership.clone()))
-                {
-                    return Err(Error::IntegrityFailed);
-                }
-                Some(AuthenticatedLatestProjection {
-                    command_id,
-                    projection: value,
-                    result: proof.result,
-                    ownership: proof.ownership,
-                })
-            }
-            _ => return Err(Error::IntegrityFailed),
-        };
+        let value = authenticated_latest_projection_in(&tx, key)?;
         tx.commit()?;
         Ok(value)
     }
@@ -357,6 +325,47 @@ impl Store {
     }
 }
 
+/// One-snapshot primitive shared by native archive publication and exact reads.
+pub(super) fn authenticated_latest_projection_in(
+    tx: &Connection,
+    key: &str,
+) -> Result<Option<AuthenticatedLatestProjection>> {
+    let id = crate::latest_command::latest_command_id_in(tx, key)?;
+    let current = tx
+        .query_row(
+            "SELECT revision,value_json FROM projections WHERE projection_key=?1",
+            [key],
+            |r| Ok((r.get::<_, u64>(0)?, bounded_text(r, 1, METADATA_BYTES)?)),
+        )
+        .optional()?;
+    let value = match (id, current) {
+        (None, None) => {
+            if tx.query_row("SELECT EXISTS(SELECT 1 FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1)", [key], |r| r.get::<_,bool>(0))? { return Err(Error::IntegrityFailed); }
+            None
+        }
+        (Some(command_id), Some((revision, json))) => {
+            let proof = authenticated_command_projection_in(tx, key, &command_id)?
+                .ok_or(Error::IntegrityFailed)?;
+            let value: Value = serde_json::from_str(&json)?;
+            if proof.result.revision != revision
+                || proof.projection != value
+                || projection_revision_with_ownership_in(tx, key)?
+                    != Some((revision, proof.ownership.clone()))
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            Some(AuthenticatedLatestProjection {
+                command_id,
+                projection: value,
+                result: proof.result,
+                ownership: proof.ownership,
+            })
+        }
+        _ => return Err(Error::IntegrityFailed),
+    };
+    Ok(value)
+}
+
 fn projection_revision_with_ownership_in(
     tx: &Connection,
     key: &str,
@@ -402,11 +411,21 @@ pub(super) fn metadata_only_attribution_in(
     kind: InventoryRecordKind,
     id: &str,
 ) -> Result<bool> {
+    Ok(retained_attribution_in(tx, kind, id)?.resources.is_empty())
+}
+
+/// Read the retained attribution after the caller authenticates actual record
+/// bytes in this same snapshot. Never use the result alone as record authority.
+pub(super) fn retained_attribution_in(
+    tx: &Connection,
+    kind: InventoryRecordKind,
+    id: &str,
+) -> Result<InventoryAttribution> {
     let origin: String = tx.query_row("SELECT origin_command_id FROM data_inventory_records WHERE record_kind=?1 AND record_id=?2", params![kind.key(), id], |r| bounded_text(r, 0, 256)).optional()?.ok_or(Error::IntegrityFailed)?;
     let mut budget = ReadBudget::new();
     let attribution = authenticated_attribution(tx, kind, id, &origin, &mut budget)?;
     budget.check()?;
-    Ok(attribution.resources.is_empty())
+    Ok(attribution)
 }
 
 /// Same-snapshot authentication for native atomic storage extensions.

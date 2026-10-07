@@ -30,6 +30,25 @@ pub struct BlobStore {
 }
 
 impl BlobStore {
+    /// Ensure a native publication cannot mix a database with another
+    /// application's blob encryption domain, including a body-free update.
+    pub(super) fn validate_application_key(&self, app_key: &[u8; 32]) -> Result<()> {
+        use hmac::{Hmac, Mac};
+        let mut expected = Zeroizing::new([0u8; 32]);
+        Hkdf::<Sha256>::new(None, app_key)
+            .expand(b"CodeSwitchOS/blob/aes256gcm/v1", expected.as_mut())
+            .map_err(|_| Error::InvalidKey)?;
+        let mut actual_mac = <Hmac<Sha256> as Mac>::new_from_slice(self.key.as_ref())
+            .map_err(|_| Error::InvalidKey)?;
+        actual_mac.update(b"CodeSwitchOS/archive/blob-key-binding/v1");
+        let mut expected_mac = <Hmac<Sha256> as Mac>::new_from_slice(expected.as_ref())
+            .map_err(|_| Error::InvalidKey)?;
+        expected_mac.update(b"CodeSwitchOS/archive/blob-key-binding/v1");
+        expected_mac
+            .verify_slice(&actual_mac.finalize().into_bytes())
+            .map_err(|_| Error::BlobAuthenticationFailed)
+    }
+
     pub fn open(root: impl AsRef<Path>, app_key: &[u8; 32]) -> Result<Self> {
         let root = root.as_ref();
         if fs::symlink_metadata(root).is_ok_and(|metadata| metadata.file_type().is_symlink()) {

@@ -128,7 +128,7 @@ pub(super) struct PreparedRequestClaim {
     nodes: Vec<(String, Node)>,
     lifecycle_guard: ProjectionGuard,
 }
-enum Preparation {
+pub(super) enum Preparation {
     Fresh(Box<PreparedRequestClaim>),
     Existing(CommitResult),
 }
@@ -147,35 +147,7 @@ impl Store {
         }
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
-        let Some(root) = current_root(&tx, &self.key)? else {
-            return Ok(RequestClaimInspection::Unavailable);
-        };
-        let proof = prove(&tx, &root.commit.body.root_hash, request_id)?;
-        let result = if let Some(leaf) = proof.leaf {
-            if leaf.project_id != project_id.to_string() {
-                return Err(Error::IdempotencyConflict);
-            }
-            let receipt = original_receipt(&tx, &leaf)?;
-            RequestClaimInspection::Occupied {
-                request_id,
-                conversation_id: uuid(&leaf.conversation_id)?,
-                turn_id: uuid(&leaf.turn_id)?,
-                descriptor_digest: leaf.descriptor_digest,
-                receipt,
-            }
-        } else {
-            if tx.query_row(
-                "SELECT EXISTS(SELECT 1 FROM commands WHERE command_id=?1)",
-                [request_id.to_string()],
-                |r| r.get::<_, bool>(0),
-            )? {
-                return Err(Error::IntegrityFailed);
-            }
-            RequestClaimInspection::UnusedAtRoot {
-                epoch: uuid(&root.commit.body.epoch)?,
-                revision: root.commit.body.revision,
-            }
-        };
+        let result = inspect_request_claim_in(&tx, &self.key, project_id, request_id)?;
         tx.commit()?;
         Ok(result)
     }
@@ -184,8 +156,9 @@ impl Store {
     /// implemented and validated archive cutover publishes an initial root.
     /// No production initializer exists in this increment. The held dispatch
     /// guard must remain held through any later independently admitted action.
+    #[cfg(test)]
     #[allow(clippy::too_many_arguments)]
-    pub fn commit_with_request_claim_with_dispatch(
+    pub(super) fn commit_with_request_claim_with_dispatch(
         &self,
         dispatch: &DispatchGuard<'_>,
         spec: &RequestClaimSpec,
@@ -211,6 +184,7 @@ impl Store {
         )
     }
 
+    #[cfg(test)]
     #[allow(clippy::too_many_arguments)]
     fn commit_request_claim_observed(
         &self,
@@ -305,7 +279,48 @@ impl Store {
     }
 }
 
-fn validate_spec(spec: &RequestClaimSpec, key: &str) -> Result<()> {
+pub(super) fn inspect_request_claim_in(
+    c: &Connection,
+    key_material: &[u8; 32],
+    project_id: Uuid,
+    request_id: Uuid,
+) -> Result<RequestClaimInspection> {
+    if project_id.is_nil() || request_id.is_nil() {
+        return Err(Error::InvalidInput);
+    }
+    let Some(root) = current_root(c, key_material)? else {
+        return Ok(RequestClaimInspection::Unavailable);
+    };
+    let proof = prove(c, &root.commit.body.root_hash, request_id)?;
+    let result = if let Some(leaf) = proof.leaf {
+        if leaf.project_id != project_id.to_string() {
+            return Err(Error::IdempotencyConflict);
+        }
+        let receipt = original_receipt(c, &leaf)?;
+        RequestClaimInspection::Occupied {
+            request_id,
+            conversation_id: uuid(&leaf.conversation_id)?,
+            turn_id: uuid(&leaf.turn_id)?,
+            descriptor_digest: leaf.descriptor_digest,
+            receipt,
+        }
+    } else {
+        if c.query_row(
+            "SELECT EXISTS(SELECT 1 FROM commands WHERE command_id=?1)",
+            [request_id.to_string()],
+            |r| r.get::<_, bool>(0),
+        )? {
+            return Err(Error::IntegrityFailed);
+        }
+        RequestClaimInspection::UnusedAtRoot {
+            epoch: uuid(&root.commit.body.epoch)?,
+            revision: root.commit.body.revision,
+        }
+    };
+    Ok(result)
+}
+
+pub(super) fn validate_spec(spec: &RequestClaimSpec, key: &str) -> Result<()> {
     validate_id(key)?;
     if [
         spec.epoch,
@@ -327,7 +342,7 @@ fn validate_spec(spec: &RequestClaimSpec, key: &str) -> Result<()> {
     Ok(())
 }
 
-fn prepare(
+pub(super) fn prepare(
     c: &Connection,
     key_material: &[u8; 32],
     spec: &RequestClaimSpec,
@@ -413,6 +428,30 @@ fn prepare(
 }
 
 impl PreparedRequestClaim {
+    pub(super) fn root_event(&self) -> Result<NewEvent> {
+        Ok(NewEvent::new(
+            ROOT_PROJECT,
+            ROOT_EVENT,
+            serde_json::to_value(&self.root)?,
+        ))
+    }
+
+    /// Only the transaction-owning native publisher calls this after a fresh
+    /// successful commit. Historical seeding has no call path to this method.
+    pub(super) fn fresh_result(
+        &self,
+        spec: &RequestClaimSpec,
+        receipt: CommitResult,
+    ) -> RequestClaimCommit {
+        RequestClaimCommit::Fresh {
+            receipt,
+            claim: FreshRequestClaim {
+                request_id: spec.request_id,
+                epoch: spec.epoch,
+                revision: self.root.body.revision,
+            },
+        }
+    }
     pub(super) fn additional_commit_bytes(&self) -> Result<usize> {
         let mut bytes = serde_json::to_vec(&self.root)?.len() + 128;
         for (hash, node) in &self.nodes {
@@ -460,15 +499,15 @@ impl PreparedRequestClaim {
     }
 }
 
-fn active_lifecycle(c: &Connection, guard: &ProjectionGuard) -> Result<()> {
-    let lifecycle = c
+pub(super) fn active_lifecycle(c: &Connection, guard: &ProjectionGuard) -> Result<()> {
+    let actual: u64 = c
         .query_row(
-            "SELECT revision,value_json FROM projections WHERE projection_key=?1",
+            "SELECT revision FROM projections WHERE projection_key=?1",
             [&guard.key],
-            |r| Ok((r.get::<_, u64>(0)?, bounded_text(r, 1, 4096)?)),
+            |r| r.get(0),
         )
-        .optional()?;
-    let actual = lifecycle.as_ref().map_or(0, |(revision, _)| *revision);
+        .optional()?
+        .unwrap_or(0);
     if actual != guard.expected_revision {
         return Err(Error::GuardConflict {
             key: guard.key.clone(),
@@ -476,9 +515,23 @@ fn active_lifecycle(c: &Connection, guard: &ProjectionGuard) -> Result<()> {
             actual,
         });
     }
-    if let Some((_, json)) = lifecycle {
-        let value: Value = serde_json::from_str(&json)?;
-        if value.get("state").and_then(Value::as_str) != Some("active") {
+    if let Some(proof) = inventory::authenticated_latest_projection_in(c, &guard.key)? {
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Lifecycle {
+            schema_version: u32,
+            project_id: Uuid,
+            generation: u64,
+            state: String,
+        }
+        let value: Lifecycle = serde_json::from_value(proof.projection)?;
+        if value.schema_version != 1
+            || value.generation == 0
+            || value.state != "active"
+            || guard.key != format!("project.lifecycle.v1.{}", value.project_id)
+            || proof.result.revision != actual
+            || proof.ownership != InventoryOwnership::project(value.project_id.to_string())
+        {
             return Err(Error::IntegrityFailed);
         }
     }
@@ -803,7 +856,7 @@ pub(super) fn remove_dormant_schema_for_legacy_fixture(c: &Connection) {
         .unwrap(),
         0
     );
-    c.execute_batch("DROP TABLE request_claim_roots; DROP TABLE request_claim_head; DROP TABLE request_claim_nodes; DROP INDEX request_claim_root_events;").unwrap();
+    c.execute_batch("DROP TABLE ordinary_archive_active; DROP TABLE ordinary_archive_catalog; DROP TABLE ordinary_archive_turns; DELETE FROM storage_format_versions WHERE format='ordinary_archive_records'; DROP TABLE request_claim_roots; DROP TABLE request_claim_head; DROP TABLE request_claim_nodes; DROP INDEX request_claim_root_events;").unwrap();
 }
 
 #[cfg(test)]
