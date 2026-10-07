@@ -407,3 +407,6 @@ fn stable_companion_tampering_is_still_rejected_without_retry() {
         .is_err());
     assert_eq!(reads, 1);
 }
+
+#[path = "direct_chat_inventory_tests.rs"]
+mod inventory_tests;

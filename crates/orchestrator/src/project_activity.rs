@@ -30,6 +30,9 @@ const WINDOW: usize = 512;
 const MAX_RUNS: usize = 4096;
 const MAX_TEXT: usize = 4000;
 
+#[path = "project_activity_association.rs"]
+pub(crate) mod association;
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum RunPhase {
@@ -284,6 +287,7 @@ impl CoordinatorService {
             core_generation: session.generation(),
         };
         mutate(self, session, |state| {
+            association::require_unused(&self.store, writer.run_id)?;
             if state.runs.len() >= MAX_RUNS || state.runs.contains_key(&writer.run_id) {
                 return Err(invalid(
                     "This run is already registered or the registry is full.",
@@ -853,12 +857,13 @@ fn mutate<T>(
     let core_revision = working_copy::check_session(service, session)?;
     let mut state = load(service)?;
     let previous = state.revision;
+    let original_runs: BTreeSet<_> = state.runs.keys().copied().collect();
     fence(&mut state, session);
     let result = change(&mut state)?;
     state.revision = previous
         .checked_add(1)
         .ok_or_else(|| invalid("Project registry revision exhausted."))?;
-    let events: Vec<_> = state
+    let mut events: Vec<_> = state
         .pending_events
         .drain(..)
         .map(|e| {
@@ -869,6 +874,15 @@ fn mutate<T>(
             )
         })
         .collect();
+    // Only a native insertion produces original association evidence. Copying
+    // an older registry into an inventoried revision never backfills provenance.
+    for run in state
+        .runs
+        .values()
+        .filter(|run| !original_runs.contains(&run.run_id))
+    {
+        events.push(association::event(run)?);
+    }
     persist_activity(
         &service.store,
         &gate,
@@ -905,12 +919,15 @@ fn persist_activity(
         .load_projection(RECEIPT_KEY)
         .map_err(persist)?
         .map_or(0, |head| head.revision);
+    let inventory = activity_inventory(events)?;
+    let command_id =
+        association::registration_command(events)?.unwrap_or_else(|| Uuid::new_v4().to_string());
     store
-        .commit_with_updates_with_dispatch(
+        .commit_with_inventory_with_dispatch(
             gate,
             RECEIPT_KEY,
             receipt_revision,
-            &Uuid::new_v4().to_string(),
+            &command_id,
             &serde_json::to_value(receipt).map_err(persist)?,
             events,
             &[ProjectionUpdate {
@@ -922,9 +939,50 @@ fn persist_activity(
                 key: crate::execution::KEY.into(),
                 expected_revision: core_revision,
             }],
+            &inventory,
         )
         .map_err(persist)?;
     Ok(())
+}
+// The shared receipt and registry deliberately use the established protected
+// application attribution. Listing at most 64 projects here would omit owners
+// or impose a new functional cap on the existing 4096-run registry. Individual
+// immutable events retain exact project attribution; aggregate attribution does
+// not certify complete project-content/physical-resource lifecycle coverage.
+fn activity_inventory(events: &[NewEvent]) -> Result<codeswitch_storage::CommitInventory> {
+    use codeswitch_storage::{CommitInventory, InventoryAttribution, InventoryOwnership};
+    let application = InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![],
+    };
+    let events = events
+        .iter()
+        .map(|event| {
+            let project = if event.kind == association::EVENT_KIND {
+                association::decode_event(event)?.project_id
+            } else {
+                let value: ProjectActivityEvent =
+                    serde_json::from_value(event.payload.clone()).map_err(persist)?;
+                if event.kind != "projectActivity"
+                    || value.project_id.is_nil()
+                    || event.project_id != format!("project-activity:{}", value.project_id)
+                {
+                    return Err(invalid("Invalid native activity event ownership."));
+                }
+                value.project_id
+            };
+            Ok(InventoryAttribution::project(project.to_string()))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    Ok(CommitInventory {
+        primary: application.clone(),
+        command: application.clone(),
+        companions: BTreeMap::from([(KEY.into(), application)]),
+        events,
+    })
 }
 fn fence(state: &mut Registry, session: &CoreSession) {
     for run in state.runs.values_mut() {

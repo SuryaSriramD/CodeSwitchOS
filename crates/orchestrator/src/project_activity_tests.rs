@@ -685,3 +685,6 @@ fn stale_execution_rejects_receipt_events_outbox_and_companion_atomically() {
     drop(gate);
     assert_eq!(activity_persistence_snapshot(&f), before);
 }
+
+#[path = "project_activity_inventory_tests.rs"]
+mod inventory_tests;
