@@ -54,6 +54,7 @@ fn latest_primary_snapshot_rejects_missing_or_rolled_back_mutable_head() {
         let c = store.lock().unwrap();
         c.pragma_update(None, "foreign_keys", "OFF").unwrap();
         if missing {
+            c.pragma_update(None, "foreign_keys", "OFF").unwrap();
             c.execute("DELETE FROM projections WHERE projection_key=?1", [HEAD])
                 .unwrap();
         } else {

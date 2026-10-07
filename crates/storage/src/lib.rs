@@ -12,6 +12,7 @@ mod inventory;
 mod keychain;
 mod latest_command;
 mod native_process_search;
+pub mod ordinary_archive;
 mod projection_keys;
 mod recovery_key;
 mod redaction;

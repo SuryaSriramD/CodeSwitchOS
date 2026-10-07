@@ -808,4 +808,4 @@ pub(super) fn remove_dormant_schema_for_legacy_fixture(c: &Connection) {
 
 #[cfg(test)]
 #[path = "request_claims_tests.rs"]
-mod tests;
+pub(super) mod tests;

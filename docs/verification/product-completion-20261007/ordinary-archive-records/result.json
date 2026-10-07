@@ -1,0 +1,406 @@
+{
+  "version": 1,
+  "verificationDate": "2026-10-07",
+  "baselineRevision": "ddc1a820f104bba6ce8185a51ec88d11d247800b",
+  "feature": "EVID-03 dormant ordinary-history records, exact reads and metadata-only redaction tombstones",
+  "schemaVersion": 6,
+  "executionProfile": "Synthetic encrypted stores and blobs only; no provider inference or installed application",
+  "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "finalSourceDigestSha256": "e2b9179bf93fdd25975c7186f9cd890f394aeea2bac58d49f37645f57b6e0edc",
+  "sourceInputs": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "437928f791738d02cc9b46cdb5a7ca0f11d93f753784aac1c94ece84839605a3"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "72947d7c999d115ffd1b768babb4af1c4e6004f8549ac311f092ddf8845a9c20"
+    },
+    {
+      "path": "crates/storage/Cargo.toml",
+      "sha256": "4a923925666b7240b9915d69221095aaeb26ca32ecca0295f2b5bc9c4b72f7f7"
+    },
+    {
+      "path": "crates/storage/src/backup.rs",
+      "sha256": "e7ad75e88b3bbc45eef594cbd03847c89fdd429c9e90ec83524d0659b1e17aef"
+    },
+    {
+      "path": "crates/storage/src/backup_access_tests.rs",
+      "sha256": "fc6d59067876371bb70c4696a8a038d5179a9b2a61ea7035c30f99ebed15eb12"
+    },
+    {
+      "path": "crates/storage/src/backup_activation.rs",
+      "sha256": "355c96f374b974dd8dec65f20dc50dd674c561d4392bf479a9b56c4a1bbbef22"
+    },
+    {
+      "path": "crates/storage/src/backup_codec.rs",
+      "sha256": "1fce08667626cf4e513260f0e00afaef8f947ad3b7950b3b9d7e63b22cb09c8f"
+    },
+    {
+      "path": "crates/storage/src/backup_managed.rs",
+      "sha256": "c86e94381eb2e3c10741e818fd42e51d73a9308e9325f46b17b3cdcda521dc42"
+    },
+    {
+      "path": "crates/storage/src/backup_retention.rs",
+      "sha256": "bb770389c1d23ea7e9ae62c904ab3e6aa50ebee76ddb1a9ac1de0d550ca10eb4"
+    },
+    {
+      "path": "crates/storage/src/backup_tests.rs",
+      "sha256": "0a813dc82271ab4ff4b74526cee9a30b2cd77a2d30506d577147706efd99f0fb"
+    },
+    {
+      "path": "crates/storage/src/backup_upgrade.rs",
+      "sha256": "030ee989f484483252633a20b5ad74b7acfcfc965a1cd116ee41daad87773677"
+    },
+    {
+      "path": "crates/storage/src/backup_upgrade_tests.rs",
+      "sha256": "54b6e2b0555670b2ee1215bf19370cb4c585294ec7249654d08883e50b642d2f"
+    },
+    {
+      "path": "crates/storage/src/backup_v3_tests.rs",
+      "sha256": "f946d359ca61f2dd0aadb0a3e26e3c4a396ef664ff248b0742342f23dab31ef6"
+    },
+    {
+      "path": "crates/storage/src/backup_workspaces.rs",
+      "sha256": "81f53c46b85b4a02f566fef33188182bf78a0f57b82d22f4e571bbb859a1e2d1"
+    },
+    {
+      "path": "crates/storage/src/blobs.rs",
+      "sha256": "daf08631d2f5e586704000fdb117f042e0f9e801a2ce2631faa280804e8cfda7"
+    },
+    {
+      "path": "crates/storage/src/command_evidence_tests.rs",
+      "sha256": "9d0652ed8319642f2d082ead3c28786015ec3a54ca8e18a4e177c5b90e8e1d94"
+    },
+    {
+      "path": "crates/storage/src/command_ids.rs",
+      "sha256": "d363e52be0cf4a3b615090682e1d398d3f8b8f9696cf9610fbdea150d759ace6"
+    },
+    {
+      "path": "crates/storage/src/command_ids_tests.rs",
+      "sha256": "0102a810007c7bae37a0f1304f48376954be170a52ff0fdf2832733be462180b"
+    },
+    {
+      "path": "crates/storage/src/dispatch_gate.rs",
+      "sha256": "db005151ed8b844b06d4f47e6fd0df0faf0f6c8e5a8ef3618fdc7742bbf585c0"
+    },
+    {
+      "path": "crates/storage/src/dispatch_gate_tests.rs",
+      "sha256": "f62d70882bab2efacf7970d33a8d56f4d497cbb946e4a0bb38637f271853d64c"
+    },
+    {
+      "path": "crates/storage/src/event_pages.rs",
+      "sha256": "9f8b141ea9a3801d1c889b821e5018534e8826f422f690b524db92c18de08713"
+    },
+    {
+      "path": "crates/storage/src/event_scope_search.rs",
+      "sha256": "57ecd40373968c72606da6261711d1c99e6e9d927b4dcf196402147c0132b53f"
+    },
+    {
+      "path": "crates/storage/src/experiment_key.rs",
+      "sha256": "1d1c7994f3c0a4a962afa64e783bc7b87aa2e042901b8d113ca9c9e244ba4e0c"
+    },
+    {
+      "path": "crates/storage/src/experiment_key_macos.rs",
+      "sha256": "3031dafbbbe8b198c85cbcadbc83031b0dab49b5360338c64d0d8aa7afc2c233"
+    },
+    {
+      "path": "crates/storage/src/experiment_key_tests.rs",
+      "sha256": "bd3f2d72ddb5cc0025b0191186b4ba8e672853b4fe47c29ab09d7711a4259d61"
+    },
+    {
+      "path": "crates/storage/src/experiment_signing_macos_tests.rs",
+      "sha256": "2effd87f6afd3933db6a6e1159653bdc3bce34c70b6b264e02a3c5cee2f69542"
+    },
+    {
+      "path": "crates/storage/src/experiment_signing_preflight.rs",
+      "sha256": "d1adf827c54f0d5331d26c6ffc2d8b5ad990f47d29983612d2fc7db473f223c6"
+    },
+    {
+      "path": "crates/storage/src/experiment_signing_preflight_tests.rs",
+      "sha256": "b31ecf39e5664ee97d03be00302122cc6bac4f449d8946aca88595b8cd983872"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "sha256": "8a9b26098c4b5543d9361340d66e5850cc4977689a30dbd5dff4ff5a1c29f7d6"
+    },
+    {
+      "path": "crates/storage/src/inventory_latest_tests.rs",
+      "sha256": "b536f92daf0819d95eaa58ba428702fa3c2471118d5bab5548dbbb70bf9b14f5"
+    },
+    {
+      "path": "crates/storage/src/inventory_scan.rs",
+      "sha256": "6fece54d8fdfe520626f693707ad519cbfc296696e922af1b7369da937cb21bf"
+    },
+    {
+      "path": "crates/storage/src/inventory_scan_tests.rs",
+      "sha256": "7e69a066d058a832836f71abd340648061543d29bf511292d34116d74879b705"
+    },
+    {
+      "path": "crates/storage/src/inventory_tests.rs",
+      "sha256": "82497f0fd82a1d01bd7dd853156330d947379da053b0cb19fa0e119c573ec12a"
+    },
+    {
+      "path": "crates/storage/src/keychain.rs",
+      "sha256": "a5315611e7b3c5de9edde030a64a292455241c15c4b60aa1a8668996f487405c"
+    },
+    {
+      "path": "crates/storage/src/latest_command.rs",
+      "sha256": "181ca16206b5836be59c703baa753c4e839ea332e3727c4f40c9d75bc1d350cb"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "sha256": "34aed66c28fb248825a4af2702c29ce377da2d853ad05b63a094480e7aef161a"
+    },
+    {
+      "path": "crates/storage/src/migration_tests.rs",
+      "sha256": "81084dbb6563daa7c4d37fa7330a63640611c7b7a790013cd2e893c3d6465b37"
+    },
+    {
+      "path": "crates/storage/src/native_process_search.rs",
+      "sha256": "3b87deff6c4cdb36a8f65380a81156b4ea7017efa5d090cc2b59593fe7665a3c"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive.rs",
+      "sha256": "30a24c7a9c0b4afe5867d7c02de87217ed2b7ee5f6a6031b3d528f4da53440df"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_tests.rs",
+      "sha256": "33bb02880f3c1d6a1b46e4456100241c840a4a5d8165feb9aca71af4b79bcaeb"
+    },
+    {
+      "path": "crates/storage/src/projection_keys.rs",
+      "sha256": "e65431d682729b76813924011fd46995f1d55c1de915f6cc8c331fb121dbb19f"
+    },
+    {
+      "path": "crates/storage/src/recovery_key.rs",
+      "sha256": "adc0db76e8279a07c51d8ef81c8f501f274af0bbdf906097d73ac0ac7a39d072"
+    },
+    {
+      "path": "crates/storage/src/redaction.rs",
+      "sha256": "e9c156c15cb62018d5516a3e3ad0e32451ead3e461906822f529521d0157c14c"
+    },
+    {
+      "path": "crates/storage/src/request_claims.rs",
+      "sha256": "3c7eda04214e5f3ed0b3d1436c44cdd9505c6e7f6b2e6ba0554b13078dd09ba7"
+    },
+    {
+      "path": "crates/storage/src/request_claims_tests.rs",
+      "sha256": "f7bfe24c6cd4551558f55d8b970cf09e6213de1b41b8a2beee5fb8fe338803d6"
+    },
+    {
+      "path": "crates/storage/src/schema.sql",
+      "sha256": "7f60e208a00c93f29ca975e638a852c0cd3e870843aac12674563192a51bebfb"
+    },
+    {
+      "path": "crates/storage/src/schema_v2.sql",
+      "sha256": "0af4335d7a83aea462c7c6f7230f20f9cdb68844be084acde33dc124667455e3"
+    },
+    {
+      "path": "crates/storage/src/schema_v3.sql",
+      "sha256": "33b9434c44eea143324fddeec8aab83df56c3da019886d6aebc7dea10829db1d"
+    },
+    {
+      "path": "crates/storage/src/schema_v4.sql",
+      "sha256": "fd149182f33a1e73fe04ac79e02899962ee7c71a36fcee73126c4db4467c6cef"
+    },
+    {
+      "path": "crates/storage/src/schema_v5.sql",
+      "sha256": "1d906a6e9e720098f01809428a4ea5e163792d733ea44eef31f00baadc83e03a"
+    },
+    {
+      "path": "crates/storage/src/schema_v6.sql",
+      "sha256": "09840342d2ccbca9194520e821ad1fdeabe9873da6b9081a7f09d0eaa7ec1014"
+    },
+    {
+      "path": "crates/storage/src/search_ranking_tests.rs",
+      "sha256": "7dfc55a2be965b6993f5891363868b26304ef738dcdf0d3af5568ae8c88a4f3f"
+    },
+    {
+      "path": "crates/storage/src/tests.rs",
+      "sha256": "cacb3700bc7739f5b16667cdbf14a120da259012fffc71579cb581407404ffc4"
+    },
+    {
+      "path": "crates/storage/src/workspace_lifecycle_guard_tests.rs",
+      "sha256": "630b433ad24522f16590528f6146c194c1b7a252b4de80496d547e5a509377b6"
+    }
+  ],
+  "runs": [
+    {
+      "startUtc": "2026-10-07T07:52:01.426068+00:00",
+      "cwd": "/Users/suryasriramduvvuri/.codex/worktrees/completion-archive/CodeSwitchOS",
+      "argv": [
+        "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "codeswitch-storage",
+        "ordinary_archive::tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "environment": {
+        "CARGO_BUILD_JOBS": "1",
+        "MACOSX_DEPLOYMENT_TARGET": "14.0",
+        "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/b3a0d5cddcf9d8a575929c2f",
+        "PATH": "/Users/suryasriramduvvuri/.cargo/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      },
+      "internalFreeBytesBefore": 2851418112,
+      "exitCode": 101,
+      "elapsedSeconds": 3.03877675,
+      "endUtc": "2026-10-07T07:52:04.641822+00:00",
+      "internalFreeBytesAfter": 2824888320,
+      "log": "archive-focused-attempt1.log.gz",
+      "sha256": "263277a28835eaff7e9cb0c1801c9f5b4441d0d62a8f25a35fb15edb2e3217ab",
+      "plaintextSha256": "4d061b85c8406e6c382bd93b50f95e04736034cd132bc73ecee9036e7901f3ad",
+      "encoding": "gzip; exact raw log bytes preserved",
+      "result": "Compile failure only: new UUID record derives required explicitly enabling uuid serde; no test predicates ran."
+    },
+    {
+      "startUtc": "2026-10-07T07:53:06.058320+00:00",
+      "cwd": "/Users/suryasriramduvvuri/.codex/worktrees/completion-archive/CodeSwitchOS",
+      "argv": [
+        "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "codeswitch-storage",
+        "ordinary_archive::tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "environment": {
+        "CARGO_BUILD_JOBS": "1",
+        "MACOSX_DEPLOYMENT_TARGET": "14.0",
+        "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/b3a0d5cddcf9d8a575929c2f",
+        "PATH": "/Users/suryasriramduvvuri/.cargo/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      },
+      "internalFreeBytesBefore": 2822066176,
+      "exitCode": 0,
+      "elapsedSeconds": 10.258785166000001,
+      "endUtc": "2026-10-07T07:53:16.494571+00:00",
+      "internalFreeBytesAfter": 2673618944,
+      "log": "archive-focused-attempt2.log.gz",
+      "sha256": "fda91e923ad8c26a1d0e9fcbc84bbde3077b9ed0c2526fa1450c5f9113fd384f",
+      "plaintextSha256": "891897c1cfeb229ba011b57acd0e562f3d100c86ef88ec846f95021a28e7bfa5",
+      "encoding": "gzip; exact raw log bytes preserved",
+      "result": "14 archive contract, authentication, fault/replay, redaction and restore tests passed after dependency feature fix."
+    },
+    {
+      "startUtc": "2026-10-07T07:53:31.422066+00:00",
+      "cwd": "/Users/suryasriramduvvuri/.codex/worktrees/completion-archive/CodeSwitchOS",
+      "argv": [
+        "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "codeswitch-storage",
+        "inventory::latest_tests",
+        "--",
+        "--test-threads=1"
+      ],
+      "environment": {
+        "CARGO_BUILD_JOBS": "1",
+        "MACOSX_DEPLOYMENT_TARGET": "14.0",
+        "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/b3a0d5cddcf9d8a575929c2f",
+        "PATH": "/Users/suryasriramduvvuri/.cargo/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      },
+      "internalFreeBytesBefore": 2673836032,
+      "exitCode": 0,
+      "elapsedSeconds": 0.314135,
+      "endUtc": "2026-10-07T07:53:31.810622+00:00",
+      "internalFreeBytesAfter": 2673602560,
+      "log": "helper-focused-attempt1.log.gz",
+      "sha256": "4e93a1de472682d2861f318554f0ec77be6c918058715e65209ef6752000add9",
+      "plaintextSha256": "1d513509b770791a440422cf29fb77a7a90620067f34249e4f121f2904a3faf1",
+      "encoding": "gzip; exact raw log bytes preserved",
+      "result": "7 bounded authenticated-latest-primary snapshot tests passed."
+    },
+    {
+      "startUtc": "2026-10-07T07:54:04.413495+00:00",
+      "cwd": "/Users/suryasriramduvvuri/.codex/worktrees/completion-archive/CodeSwitchOS",
+      "argv": [
+        "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "codeswitch-storage",
+        "--all-features",
+        "--",
+        "--test-threads=1"
+      ],
+      "environment": {
+        "CARGO_BUILD_JOBS": "1",
+        "MACOSX_DEPLOYMENT_TARGET": "14.0",
+        "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/b3a0d5cddcf9d8a575929c2f",
+        "PATH": "/Users/suryasriramduvvuri/.cargo/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      },
+      "internalFreeBytesBefore": 2671951872,
+      "exitCode": 0,
+      "elapsedSeconds": 52.609400666999996,
+      "endUtc": "2026-10-07T07:54:57.204451+00:00",
+      "internalFreeBytesAfter": 2706411520,
+      "log": "storage-all-attempt1.log.gz",
+      "sha256": "b031efda87a8f30333ae139f254fdff92cf9429fe2d310134b87e550fb1cd51e",
+      "plaintextSha256": "e168ba6c955a3c32a070e9f3dc0149e41cede226d63b3b1c7089cd04f520f44a",
+      "encoding": "gzip; exact raw log bytes preserved",
+      "result": "291 passed; 0 failed; 2 existing ignored; 2 compile-fail documentation tests passed."
+    },
+    {
+      "startUtc": "2026-10-07T07:55:18.185408+00:00",
+      "cwd": "/Users/suryasriramduvvuri/.codex/worktrees/completion-archive/CodeSwitchOS",
+      "argv": [
+        "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "-p",
+        "codeswitch-storage",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "environment": {
+        "CARGO_BUILD_JOBS": "1",
+        "MACOSX_DEPLOYMENT_TARGET": "14.0",
+        "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/b3a0d5cddcf9d8a575929c2f",
+        "PATH": "/Users/suryasriramduvvuri/.cargo/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      },
+      "internalFreeBytesBefore": 2705616896,
+      "exitCode": 0,
+      "elapsedSeconds": 4.211110583,
+      "endUtc": "2026-10-07T07:55:22.591814+00:00",
+      "internalFreeBytesAfter": 2645098496,
+      "log": "clippy-attempt1.log.gz",
+      "sha256": "52da1d10f0b5b635563484d6194bfcf77868a3c38bd761d1ff75362e6f78b103",
+      "plaintextSha256": "4ce3ff08a32e6abc5a2726db730e0f26b898f905e0489f2c784fe038bba38f24",
+      "encoding": "gzip; exact raw log bytes preserved",
+      "result": "Strict all-target/all-feature storage Clippy passed with -D warnings."
+    }
+  ],
+  "additionalChecks": [
+    "cargo fmt -p codeswitch-storage -- --check passed",
+    "git diff --check passed"
+  ],
+  "scope": [
+    "Protected application/project request identity remains distinct from project-owned content.",
+    "Exact Present/Redacted/RecoveryRequired reads authenticate occupied original identity independently of mutable content.",
+    "Missing or rolled-back primary heads, receipts and inventory fail closed; retained input cannot become accepted work.",
+    "Tombstone publication authenticates metadata-only deleting lifecycle before cleanup; interruption and lost acknowledgment preserve atomicity.",
+    "Schema-6 backup restore preserves tombstones and occupied historical identity; original backup bytes remain unchanged."
+  ],
+  "limitations": [
+    "No production request-tree seed, archive publication, migration activation, content cleanup, or provider execution is added.",
+    "Existing ordinary journal consumers, 128-conversation/100-turn limits and other lifetime limits are unchanged.",
+    "Migration source coverage and restore quarantine are contracts only; a restored old root cannot prove non-use of later request UUIDs.",
+    "Future project cleanup must retain the original minimal deleting lifecycle authority and its inventory or introduce a protected metadata-only replacement witness; no erasure API is implemented.",
+    "The public raw schema-6 claim primitive remains dormant; schema-7 activation work must internalize it and authenticate lifecycle in the same snapshot before typed Live publication.",
+    "These source tests do not qualify installed-app behavior, production deletion or scalable-history cutover."
+  ]
+}

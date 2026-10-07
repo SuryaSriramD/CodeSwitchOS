@@ -48,7 +48,7 @@ impl Fixture {
 
 // Test-only bootstrap. Production has no initializer: a future migration must
 // prove complete legacy/pending membership before making an archive available.
-fn seed_empty_fixture(store: &Store, epoch: Uuid) {
+pub(crate) fn seed_empty_fixture(store: &Store, epoch: Uuid) {
     let command = Uuid::new_v4().to_string();
     let root = seal_root(
         &KEY,
