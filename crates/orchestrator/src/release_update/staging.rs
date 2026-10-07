@@ -133,6 +133,15 @@ impl ArtifactStageStop {
     pub fn cancel(&self) {
         self.0.store(true, Ordering::Release);
     }
+    pub(super) fn is_cancelled(&self) -> bool {
+        self.0.load(Ordering::Acquire)
+    }
+}
+pub(super) struct VerifiedArtifactSource<'a> {
+    pub directory: &'a ArtifactStagingDirectory,
+    pub file: &'a mut ArtifactFile,
+    pub original: Record,
+    pub stop: ArtifactStageStop,
 }
 /// No Clone/Deserialize and no restart/adopt constructor. Drop closes original
 /// descriptors only, leaving intent and any partial artifact for inspection.
@@ -285,6 +294,47 @@ impl<'a> ReleaseUpdateService<'a> {
     }
 }
 impl ArtifactStage<'_> {
+    pub(super) fn verified_source(
+        &mut self,
+    ) -> Result<(VerifiedArtifactSource<'_>, ReleaseUpdateService<'_>)> {
+        let _gate = self
+            .service
+            .store
+            .dispatch_guard()
+            .map_err(super::persist)?;
+        let original = self
+            .pending_terminal
+            .as_ref()
+            .filter(|record| record.receipt.status == ArtifactStageStatus::Verified)
+            .ok_or_else(|| {
+                refusal("bundle preparation requires the original live verified artifact")
+            })?;
+        if self.stop.is_cancelled()
+            || journal::original(self.service.store, self.service.trust, self.request_id())?
+                .as_ref()
+                != Some(original)
+        {
+            return Err(refusal("original verified artifact is no longer available"));
+        }
+        storage::current_for_staging(&self.service, &original.intent.manifest)?;
+        self.directory.verify()?;
+        Ok((
+            VerifiedArtifactSource {
+                directory: &self.directory,
+                file: self
+                    .file
+                    .as_mut()
+                    .ok_or_else(|| refusal("original artifact descriptor is absent"))?,
+                original: original.clone(),
+                stop: self.stop.clone(),
+            },
+            ReleaseUpdateService::with_native_trust(
+                self.service.store,
+                self.service.installed.clone(),
+                self.service.trust,
+            ),
+        ))
+    }
     pub(super) fn download_source(&self) -> Result<super::GitHubReleaseAsset> {
         let _gate = self
             .service

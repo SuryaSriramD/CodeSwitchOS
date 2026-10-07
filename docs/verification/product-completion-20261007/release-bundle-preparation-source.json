@@ -1,0 +1,30 @@
+{
+  "checkpoint": "OPS-01 original local bundle preparation",
+  "recordedDate": "2026-10-08",
+  "nativeCompilation": "not run in this source-only checkout",
+  "scopedRustfmt": "passed",
+  "gitDiffCheck": "passed",
+  "nativeTests": { "authored": 16, "executed": 0 },
+  "nodePreflightTests": { "executed": 3, "passed": 3, "failed": 0 },
+  "readOnlyCandidatePreflight": {
+    "candidate": "core-beta-20261006-cf624af/CodeSwitchOS.app",
+    "format": "codeswitch-ustar-gzip-v1",
+    "entriesIncludingRoot": 238,
+    "regularFileBytes": 234111222,
+    "maximumArchivePathBytes": 120,
+    "linksOrSpecialFiles": false,
+    "appAndHelperThinArm64HeaderObserved": true,
+    "signatureQualification": false
+  },
+  "dependencyResolution": {
+    "mode": "offline metadata only",
+    "directDependencies": ["tar=0.4.46 defaults=false", "flate2=1.1.10 defaults=false rust_backend"],
+    "newPackageVersions": 0,
+    "compilerQualification": "central Rust 1.88 gate pending"
+  },
+  "actualReleaseDownload": false,
+  "actualCodeSigningInvocation": false,
+  "installedApplicationMutation": false,
+  "productionBundleTrustProvisioned": false,
+  "installationOrPublicationAvailable": false
+}
