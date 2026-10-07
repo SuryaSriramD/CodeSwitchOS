@@ -30,6 +30,8 @@ pub(super) struct Intent {
     pub directory: StagingDirectoryObservation,
     pub rollback: super::staging::RollbackReferenceObservation,
     pub claimed_at_ms: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub download: Option<super::ReleaseDownloadProvenance>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -128,6 +130,12 @@ fn decode(
         return Err(invalid());
     }
     intent.rollback.validate()?;
+    if let Some(download) = &intent.download {
+        download.validate()?;
+        if manifest.envelope.payload.download.as_ref() != Some(&download.source) {
+            return Err(invalid());
+        }
+    }
     let mut ids = std::collections::BTreeSet::new();
     for (index, seen) in record.retained.iter().enumerate() {
         let first = index as u64 * 2 + 1;

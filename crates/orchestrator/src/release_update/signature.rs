@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 pub(super) const DOMAIN: &[u8] = b"CodeSwitchOS\0publisher-release-manifest\0v1\0";
+const DOMAIN_V2: &[u8] = b"CodeSwitchOS\0publisher-release-manifest\0v2\0";
 const MAX_DOCUMENT: usize = 32 * 1024;
 const MAX_VALIDITY_MS: u64 = 31 * 24 * 60 * 60 * 1000;
 
@@ -75,8 +76,8 @@ pub struct ReleaseArtifact {
     /// A provenance reference, not proof that recorded qualification passed.
     pub source_evidence_sha256: String,
 }
-/// Canonical v1 bytes are domain + compact serde JSON in this struct field
-/// order. No maps, floating point, optional fields or RFC8785 claim.
+/// Canonical bytes are the version's domain + compact serde JSON in this field
+/// order. The absent v2 locator is skipped to preserve exact v1 signed bytes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ReleaseManifest {
@@ -90,6 +91,8 @@ pub struct ReleaseManifest {
     pub artifact: ReleaseArtifact,
     pub rollout_salt: String,
     pub rollout_basis_points: u16,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub download: Option<super::download_policy::GitHubReleaseAsset>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -111,8 +114,19 @@ fn hex(value: &str, length: usize) -> bool {
 pub(super) fn signing_bytes(payload: &ReleaseManifest) -> Result<Vec<u8>> {
     let artifact = &payload.artifact;
     let schema = artifact.data_schema;
-    if payload.schema != 1
-        || payload.generation == 0
+    let domain = match (payload.schema, &payload.download) {
+        (1, None) => DOMAIN,
+        (2, Some(locator)) => {
+            locator.validate()?;
+            DOMAIN_V2
+        }
+        _ => {
+            return Err(refusal(
+                "release manifest format and download locator differ",
+            ))
+        }
+    };
+    if payload.generation == 0
         || payload.release_sequence == 0
         || payload.issued_at_ms == 0
         || payload.expires_at_ms <= payload.issued_at_ms
@@ -132,7 +146,7 @@ pub(super) fn signing_bytes(payload: &ReleaseManifest) -> Result<Vec<u8>> {
             "release metadata is unsupported or exceeds its bounds",
         ));
     }
-    let mut bytes = DOMAIN.to_vec();
+    let mut bytes = domain.to_vec();
     bytes.extend(serde_json::to_vec(payload).map_err(super::persist)?);
     if bytes.len() > MAX_DOCUMENT / 2 {
         return Err(refusal("release metadata exceeds its canonical size bound"));
@@ -145,6 +159,19 @@ pub(super) fn verify(document: &[u8], trust: NativeReleaseTrust) -> Result<Verif
     }
     let envelope: SignedReleaseManifest =
         serde_json::from_slice(document).map_err(|_| refusal("release document is malformed"))?;
+    if envelope.payload.schema == 1 {
+        let shape: serde_json::Value = serde_json::from_slice(document)
+            .map_err(|_| refusal("release document is malformed"))?;
+        if shape
+            .get("payload")
+            .and_then(serde_json::Value::as_object)
+            .is_some_and(|payload| payload.contains_key("download"))
+        {
+            return Err(refusal(
+                "manifest format 1 cannot contain a download locator",
+            ));
+        }
+    }
     if trust.keys.len() > 8
         || envelope.key_id.is_empty()
         || envelope.key_id.len() > 128

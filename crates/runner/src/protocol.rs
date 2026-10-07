@@ -11,6 +11,8 @@ pub const RUNTIME_PROBE_PROTOCOL_VERSION: u32 = 4;
 /// Experiment correlation only. This version does not authorize a launch,
 /// qualify a runtime or permit reuse of an experiment's retained resources.
 pub const QUALIFICATION_EXPERIMENT_PROTOCOL_VERSION: u32 = 5;
+/// Release-download DNS correlation, never inference/project-writer authority.
+pub const RELEASE_DOWNLOAD_PROTOCOL_VERSION: u32 = 6;
 pub const MAX_CONTROL_FRAME_BYTES: usize = 64 * 1024;
 pub const MAX_RESULT_FRAME_BYTES: usize = 128 * 1024;
 pub const MAX_CAPTURE_BYTES: usize = 64 * 1024;
@@ -25,6 +27,13 @@ pub const MAX_PENDING_RESULT_FRAMES: usize = 256;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 pub enum RunnerScope {
+    ReleaseDownload {
+        #[serde(rename = "requestId")]
+        request_id: Uuid,
+        #[serde(rename = "manifestDigest")]
+        manifest_digest: [u8; 32],
+        hop: u8,
+    },
     ProjectWriter {
         generation: u64,
     },
@@ -309,6 +318,7 @@ impl RunnerLaunch {
     pub fn validate(&self) -> Result<(), ProtocolError> {
         self.binding.validate()?;
         let supported = match self.binding.scope {
+            RunnerScope::ReleaseDownload { .. } => RELEASE_DOWNLOAD_PROTOCOL_VERSION,
             RunnerScope::RuntimeProbe { .. } => RUNTIME_PROBE_PROTOCOL_VERSION,
             RunnerScope::QualificationExperiment { .. } => {
                 QUALIFICATION_EXPERIMENT_PROTOCOL_VERSION
@@ -353,6 +363,18 @@ impl RunnerCommand {
 impl RunnerBinding {
     fn validate(&self) -> Result<(), ProtocolError> {
         let invalid_identity = match self.scope {
+            RunnerScope::ReleaseDownload {
+                request_id,
+                manifest_digest,
+                hop,
+            } => {
+                request_id.is_nil()
+                    || manifest_digest == [0; 32]
+                    || hop >= 3
+                    || !self.run_id.is_nil()
+                    || !self.action_id.is_nil()
+                    || !self.dispatch_id.is_nil()
+            }
             RunnerScope::RuntimeProbe { probe_id, .. } => {
                 probe_id.is_nil()
                     || !self.run_id.is_nil()
@@ -447,6 +469,79 @@ impl FrameDecoder {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn release_download_v6_cannot_be_labeled_as_an_action_or_older_protocol() {
+        let mut launch = RunnerLaunch {
+            protocol_version: RELEASE_DOWNLOAD_PROTOCOL_VERSION,
+            binding: RunnerBinding {
+                core_instance: Uuid::new_v4(),
+                core_generation: 1,
+                run_id: Uuid::nil(),
+                action_id: Uuid::nil(),
+                dispatch_id: Uuid::nil(),
+                runner_instance: Uuid::new_v4(),
+                scope: RunnerScope::ReleaseDownload {
+                    request_id: Uuid::new_v4(),
+                    manifest_digest: [7; 32],
+                    hop: 0,
+                },
+                authority_digest: "a".repeat(64),
+            },
+            command: RunnerCommand {
+                program: "/bin/fixed-helper".into(),
+                arguments: vec![],
+                working_directory: "/".into(),
+                environment: BTreeMap::new(),
+            },
+            policy: RunnerPolicy {
+                heartbeat_timeout_ms: 500,
+                max_runtime_ms: 3000,
+                stop_grace_ms: 0,
+                max_output_bytes: 4096,
+                io_mode: RunnerIoMode::TerminalCapture,
+            },
+        };
+        launch.validate().unwrap();
+        for old in [
+            PROTOCOL_VERSION,
+            RUNTIME_PROBE_PROTOCOL_VERSION,
+            QUALIFICATION_EXPERIMENT_PROTOCOL_VERSION,
+        ] {
+            launch.protocol_version = old;
+            assert!(launch.validate().is_err());
+        }
+        launch.protocol_version = RELEASE_DOWNLOAD_PROTOCOL_VERSION;
+        for scope in [
+            RunnerScope::ReleaseDownload {
+                request_id: Uuid::nil(),
+                manifest_digest: [7; 32],
+                hop: 0,
+            },
+            RunnerScope::ReleaseDownload {
+                request_id: Uuid::new_v4(),
+                manifest_digest: [0; 32],
+                hop: 0,
+            },
+            RunnerScope::ReleaseDownload {
+                request_id: Uuid::new_v4(),
+                manifest_digest: [7; 32],
+                hop: 3,
+            },
+            RunnerScope::ProjectWriter { generation: 1 },
+        ] {
+            launch.binding.scope = scope;
+            assert!(launch.validate().is_err());
+        }
+        launch.binding.scope = RunnerScope::ReleaseDownload {
+            request_id: Uuid::new_v4(),
+            manifest_digest: [7; 32],
+            hop: 2,
+        };
+        launch.validate().unwrap();
+        launch.binding.run_id = Uuid::new_v4();
+        assert!(launch.validate().is_err());
+    }
 
     #[test]
     fn result_wire_fields_are_camel_case_and_cannot_claim_reconciliation() {
