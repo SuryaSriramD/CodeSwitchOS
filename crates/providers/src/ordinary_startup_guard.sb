@@ -1,0 +1,36 @@
+; Fixed experimental metadata policy. No inference or distribution qualification.
+(version 1)
+(deny default)
+(deny network*)
+(deny process-fork)
+(deny process-exec)
+
+; Same-path exec is intentionally allowed for the entire lifetime. Qualification
+; must exercise self-exec and repeat every denied effect after it.
+(allow process-exec (literal (param "EXECUTABLE")))
+(allow file-read* (literal (param "EXECUTABLE")))
+(allow file-read* (subpath "/System/Library") (subpath "/usr/lib"))
+(allow file-map-executable (literal (param "EXECUTABLE"))
+    (subpath "/System/Library") (subpath "/usr/lib"))
+(allow sysctl-read)
+(allow file-read-data (literal "/"))
+(allow file-read-metadata (literal "/")
+    (subpath (param "FIXTURE")) (subpath (param "CONFIGURATION")))
+
+; Only fixed synthetic controls, never a user's repository. The same policy is
+; used for control and metadata executables; changing it invalidates the pair.
+(allow file-read* (subpath (param "REPOSITORY")))
+(allow file-write* (subpath (param "REPOSITORY")))
+(deny file-write* (subpath (param "GIT")))
+
+; One newly staged signed-out private configuration and bounded scratch area.
+(allow file-read* (subpath (param "CONFIGURATION")))
+(allow file-write* (subpath (param "CONFIGURATION")))
+(deny file-write* (literal (param "CONFIG_FILE")))
+; Anchor renames are never a way to replace the staged configuration.
+(deny file-write-unlink (literal (param "CONFIGURATION"))
+    (literal (param "PROVIDER_HOME")) (literal (param "HOME"))
+    (literal (param "RUNTIME_TMP")))
+
+; No mach lookup, external credential store, user-home, arbitrary executable,
+; network, inherited configuration directory or fallback policy is granted.

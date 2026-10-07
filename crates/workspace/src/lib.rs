@@ -13,13 +13,14 @@ mod qualification_fixture;
 pub use qualification_fixture::{
     BoundaryCanariesV1, ExperimentConfigurationObservation,
     ExperimentConfigurationRuntimeObservation, ExperimentRuntimeNode, ExperimentRuntimeNodeKind,
-    HeldExperimentConfiguration, HeldQualificationCanaryAnchor, HeldQualificationDirectory,
-    HeldQualificationParent, MaterializedQualificationFixture, QualificationCanaryIdentities,
-    QualificationFixtureFile, QualificationFixtureKind, QualificationFixtureManifest,
-    QualificationFixtureNode, QualificationFixtureRecord, QualificationPhysicalIdentity,
-    EXPERIMENT_CONFIGURATION_CHILD, EXPERIMENT_CONFIGURATION_MAX_BYTES,
-    EXPERIMENT_RUNTIME_MAX_DECLARED_BYTES, EXPERIMENT_RUNTIME_MAX_DEPTH,
-    EXPERIMENT_RUNTIME_MAX_NODES, EXPERIMENT_RUNTIME_MAX_PATH_BYTES,
+    HeldExperimentConfiguration, HeldMetadataConfiguration, HeldQualificationCanaryAnchor,
+    HeldQualificationDirectory, HeldQualificationParent, MaterializedQualificationFixture,
+    QualificationCanaryIdentities, QualificationFixtureFile, QualificationFixtureKind,
+    QualificationFixtureManifest, QualificationFixtureNode, QualificationFixtureRecord,
+    QualificationPhysicalIdentity, EXPERIMENT_CONFIGURATION_CHILD,
+    EXPERIMENT_CONFIGURATION_MAX_BYTES, EXPERIMENT_RUNTIME_MAX_DECLARED_BYTES,
+    EXPERIMENT_RUNTIME_MAX_DEPTH, EXPERIMENT_RUNTIME_MAX_NODES, EXPERIMENT_RUNTIME_MAX_PATH_BYTES,
+    METADATA_CONFIGURATION_CHILD,
 };
 mod safe_fs;
 mod snapshot;

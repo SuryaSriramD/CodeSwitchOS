@@ -9,6 +9,8 @@ pub mod protocol;
 #[cfg(unix)]
 pub mod qualification_canary;
 #[cfg(unix)]
+pub mod startup_canary;
+#[cfg(unix)]
 mod watchdog;
 
 #[cfg(unix)]

@@ -12,6 +12,7 @@ pub use runtime_observation::{
 };
 
 pub const EXPERIMENT_CONFIGURATION_CHILD: &str = "codeswitch-qualification-configuration";
+pub const METADATA_CONFIGURATION_CHILD: &str = "codeswitch-metadata-configuration";
 pub const EXPERIMENT_CONFIGURATION_MAX_BYTES: usize = 64 * 1024;
 const DIRECTORIES: [&str; 4] = ["", "home", "provider-home", "runtime-tmp"];
 
@@ -34,6 +35,7 @@ pub struct ExperimentConfigurationObservation {
 /// the original parent and caller's mount remain the reconciliation anchors.
 pub struct HeldExperimentConfiguration {
     parent: Root,
+    child: &'static str,
     directories: BTreeMap<&'static str, Root>,
     file: Option<File>,
     attempted: bool,
@@ -42,9 +44,13 @@ pub struct HeldExperimentConfiguration {
 }
 impl HeldExperimentConfiguration {
     pub fn from_held_parent(parent: &HeldQualificationParent) -> Result<Self> {
+        Self::for_child(parent, EXPERIMENT_CONFIGURATION_CHILD)
+    }
+    fn for_child(parent: &HeldQualificationParent, child: &'static str) -> Result<Self> {
         verify_dir(&parent.root, None)?;
         Ok(Self {
             parent: clone_root(&parent.root)?,
+            child,
             directories: BTreeMap::new(),
             file: None,
             attempted: false,
@@ -53,7 +59,7 @@ impl HeldExperimentConfiguration {
         })
     }
     pub fn root_path(&self) -> PathBuf {
-        self.parent.path.join(EXPERIMENT_CONFIGURATION_CHILD)
+        self.parent.path.join(self.child)
     }
     pub fn observation(&self) -> Option<&ExperimentConfigurationObservation> {
         self.observed.as_ref()
@@ -107,11 +113,7 @@ impl HeldExperimentConfiguration {
         } else {
             self.directories.get("").ok_or(Error::Integrity)?
         };
-        let leaf = if name.is_empty() {
-            EXPERIMENT_CONFIGURATION_CHILD
-        } else {
-            name
-        };
+        let leaf = if name.is_empty() { self.child } else { name };
         let component = component(leaf)?;
         control.check("configurationMkdir")?;
         if unsafe { libc::mkdirat(parent.directory.as_raw_fd(), component.as_ptr(), 0o700) } != 0 {
@@ -214,11 +216,7 @@ impl HeldExperimentConfiguration {
             } else {
                 self.directories.get("").ok_or(Error::Integrity)?
             };
-            let leaf = if name.is_empty() {
-                EXPERIMENT_CONFIGURATION_CHILD
-            } else {
-                name
-            };
+            let leaf = if name.is_empty() { self.child } else { name };
             if root.path != parent.path.join(leaf)
                 || !named_identity(parent, leaf, &root.directory.metadata()?)?
             {
@@ -329,6 +327,54 @@ impl HeldExperimentConfiguration {
         ))?);
         control.check("configurationComplete")?;
         Ok(record)
+    }
+}
+
+/// Separately named metadata fixture under an original held parent. This cannot
+/// replace or adopt an existing V2 configuration sibling. Like the original
+/// primitive, it grants no journal authority, process launch or runtime trust.
+/// The caller must retain this object after every partial staging outcome.
+pub struct HeldMetadataConfiguration {
+    inner: HeldExperimentConfiguration,
+}
+impl HeldMetadataConfiguration {
+    pub fn from_held_parent(parent: &HeldQualificationParent) -> Result<Self> {
+        Ok(Self {
+            inner: HeldExperimentConfiguration::for_child(parent, METADATA_CONFIGURATION_CHILD)?,
+        })
+    }
+    pub fn root_path(&self) -> PathBuf {
+        self.inner.root_path()
+    }
+    pub fn stage(
+        &mut self,
+        config: &[u8],
+        cancellation: &VolumeCancellation,
+    ) -> Result<&ExperimentConfigurationObservation> {
+        self.inner.stage(config, cancellation)
+    }
+    pub fn verify(&self, cancellation: &VolumeCancellation) -> Result<()> {
+        self.inner.verify(cancellation)
+    }
+    pub fn observe_runtime_state(
+        &self,
+        options: &crate::VolumeOperationOptions,
+    ) -> Result<ExperimentConfigurationRuntimeObservation> {
+        self.inner.observe_runtime_state(options)
+    }
+    /// Duplicate the retained empty synthetic HOME only after strict prelaunch
+    /// verification. No path is reopened, and a record cannot supply this FD.
+    pub fn synthetic_home_fd(&self, cancellation: &VolumeCancellation) -> Result<File> {
+        self.inner.verify(cancellation)?;
+        let fd = self
+            .inner
+            .directories
+            .get("home")
+            .ok_or(Error::Integrity)?
+            .directory
+            .try_clone()?;
+        self.inner.verify(cancellation)?;
+        Ok(fd)
     }
 }
 fn named_identity(parent: &Root, name: &str, metadata: &Metadata) -> Result<bool> {

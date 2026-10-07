@@ -5,6 +5,25 @@ fn main() -> std::process::ExitCode {
         #[cfg(not(unix))]
         let _ = mode;
         #[cfg(unix)]
+        if mode == codeswitch_runner::startup_canary::STARTUP_CANARY_ARGUMENT {
+            if let Some(request) = arguments.next() {
+                let epoch = arguments.next();
+                if arguments.next().is_none()
+                    && epoch
+                        .as_ref()
+                        .is_none_or(|value| value == "after-self-exec")
+                {
+                    return std::process::ExitCode::from(
+                        codeswitch_runner::startup_canary::serve_startup_canary(
+                            &request,
+                            epoch.is_some(),
+                        ),
+                    );
+                }
+            }
+            return std::process::ExitCode::from(2);
+        }
+        #[cfg(unix)]
         if mode == codeswitch_runner::qualification_canary::QUALIFICATION_CANARY_ARGUMENT {
             if let Some(request) = arguments.next() {
                 if arguments.next().is_none() {
