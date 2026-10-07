@@ -581,8 +581,27 @@ fn commit(
         })
         .map_err(persistence)?,
     };
+    // Per-run records and reservation events have one exact project owner. The
+    // execution aggregate is shared application bookkeeping; it is never
+    // project-exclusive or evidence of complete project-content coverage.
+    let mut inventory = codeswitch_storage::CommitInventory::project(
+        &record.run.project_id.to_string(),
+        events.len(),
+    );
+    inventory.companions.insert(
+        KEY.into(),
+        codeswitch_storage::InventoryAttribution {
+            ownership: codeswitch_storage::InventoryOwnership {
+                application: true,
+                projects: vec![],
+            },
+            resources: vec![],
+        },
+    );
+    // This applies only to this fresh revision. Original generic receipts and
+    // un-inventoried reservation events are neither rewritten nor backfilled.
     store
-        .commit_with_updates_with_dispatch(
+        .commit_with_inventory_with_dispatch(
             gate,
             &key(record.run.id),
             record.revision - 1,
@@ -591,6 +610,7 @@ fn commit(
             events,
             &[update],
             guards,
+            &inventory,
         )
         .map_err(persistence)?;
     Ok(())
