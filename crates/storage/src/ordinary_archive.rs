@@ -14,6 +14,9 @@ pub use reads::*;
 #[path = "ordinary_archive_sources.rs"]
 mod sources;
 pub use sources::*;
+#[path = "ordinary_archive_migration.rs"]
+mod migration;
+pub use migration::*;
 
 pub(super) fn verify_index_schema(c: &Connection) -> Result<()> {
     c.prepare("SELECT project_id,conversation_id,record_command_id,record_revision,title,title_folded,provider,updated_at,phase,needs_attention FROM ordinary_archive_catalog LIMIT 0")?;
@@ -662,12 +665,8 @@ fn metadata_in(
     else {
         return Ok(None);
     };
-    let proof = inventory::authenticated_command_projection_in(
-        c,
-        &request_key(request),
-        &request.to_string(),
-    )?
-    .ok_or(Error::IntegrityFailed)?;
+    let proof = request_claims::original_request_projection_in(c, key_material, project, request)?
+        .ok_or(Error::IntegrityFailed)?;
     if proof.ownership != protected(project).ownership {
         return Err(Error::IntegrityFailed);
     }

@@ -117,6 +117,88 @@ fn text(row: &rusqlite::Row<'_>, column: usize, max: usize) -> rusqlite::Result<
     }
     Ok(value.to_owned())
 }
+pub(super) fn capture_in(
+    c: &Connection,
+    key: &[u8; 32],
+    namespace: SourceNamespace,
+    command_id: &str,
+    revision: u64,
+) -> Result<ArchiveSourceProof> {
+    let header = header(c, namespace, command_id, revision)?;
+    let authority = match namespace {
+        SourceNamespace::Journal => ArchiveSourceAuthority::ObservedLegacyReceipt,
+        SourceNamespace::OutboxStages => {
+            let original =
+                inventory::authenticated_command_projection_in(c, namespace.key(), command_id)?
+                    .ok_or(Error::IntegrityFailed)?;
+            if original.result.revision != revision
+                || original.ownership
+                    != (InventoryOwnership {
+                        application: true,
+                        projects: vec![],
+                    })
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            ArchiveSourceAuthority::InventoriedOriginal
+        }
+    };
+    let count = usize::try_from(header.bytes)
+        .map_err(|_| Error::IntegrityFailed)?
+        .div_ceil(ARCHIVE_SOURCE_SEGMENT_BYTES);
+    let mut whole = Sha256::new();
+    let mut hashes = Vec::with_capacity(count);
+    let mut read = 0u64;
+    for index in 0..count {
+        let bytes = segment(c, command_id, index)?;
+        read += bytes.len() as u64;
+        whole.update(&bytes);
+        hashes.push(hex::encode(Sha256::digest(&bytes)));
+    }
+    if read != header.bytes {
+        return Err(Error::IntegrityFailed);
+    }
+    let receipt = ArchiveSourceReceipt {
+        namespace,
+        command_id: command_id.to_owned(),
+        revision,
+        serialized_bytes: header.bytes,
+        raw_json_sha256: hex::encode(whole.finalize()),
+        observed_request_hash: header.request_hash,
+        authority,
+    };
+    let mac = source_mac(key, &receipt, &hashes)?
+        .finalize()
+        .into_bytes()
+        .to_vec();
+    Ok(ArchiveSourceProof {
+        receipt,
+        segment_hashes: hashes,
+        mac,
+    })
+}
+/// Reassembles just one bounded original source in the caller's transaction.
+/// This is migration input, never a reconstructed active whole-history journal.
+pub(super) fn json_in(c: &Connection, key: &[u8; 32], proof: &ArchiveSourceProof) -> Result<Value> {
+    source_mac(key, &proof.receipt, &proof.segment_hashes)?
+        .verify_slice(&proof.mac)
+        .map_err(|_| Error::IntegrityFailed)?;
+    let mut bytes = Vec::with_capacity(proof.receipt.serialized_bytes as usize);
+    for (index, digest) in proof.segment_hashes.iter().enumerate() {
+        let part = segment(c, &proof.receipt.command_id, index)?;
+        if hex::encode(Sha256::digest(&part)) != *digest {
+            return Err(Error::IntegrityFailed);
+        }
+        bytes.extend(part);
+    }
+    if bytes.len() as u64 != proof.receipt.serialized_bytes
+        || hex::encode(Sha256::digest(&bytes)) != proof.receipt.raw_json_sha256
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(serde_json::from_slice(&bytes)?)
+}
+
 impl Store {
     /// Sources are a fixed native namespace allowlist. This does not establish
     /// freeze watermarks or complete coverage; the migration checkpoint must do
@@ -131,63 +213,11 @@ impl Store {
         self.dispatch_gate.validate(dispatch)?;
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
-        let header = header(&tx, namespace, command_id, revision)?;
-        let authority = match namespace {
-            SourceNamespace::Journal => ArchiveSourceAuthority::ObservedLegacyReceipt,
-            SourceNamespace::OutboxStages => {
-                let original = inventory::authenticated_command_projection_in(
-                    &tx,
-                    namespace.key(),
-                    command_id,
-                )?
-                .ok_or(Error::IntegrityFailed)?;
-                if original.result.revision != revision
-                    || original.ownership
-                        != (InventoryOwnership {
-                            application: true,
-                            projects: vec![],
-                        })
-                {
-                    return Err(Error::IntegrityFailed);
-                }
-                ArchiveSourceAuthority::InventoriedOriginal
-            }
-        };
-        let count = usize::try_from(header.bytes)
-            .map_err(|_| Error::IntegrityFailed)?
-            .div_ceil(ARCHIVE_SOURCE_SEGMENT_BYTES);
-        let mut whole = Sha256::new();
-        let mut hashes = Vec::with_capacity(count);
-        let mut read = 0u64;
-        for index in 0..count {
-            let bytes = segment(&tx, command_id, index)?;
-            read += bytes.len() as u64;
-            whole.update(&bytes);
-            hashes.push(hex::encode(Sha256::digest(&bytes)));
-        }
-        if read != header.bytes {
-            return Err(Error::IntegrityFailed);
-        }
-        let receipt = ArchiveSourceReceipt {
-            namespace,
-            command_id: command_id.to_owned(),
-            revision,
-            serialized_bytes: header.bytes,
-            raw_json_sha256: hex::encode(whole.finalize()),
-            observed_request_hash: header.request_hash,
-            authority,
-        };
-        let mac = source_mac(&self.key, &receipt, &hashes)?
-            .finalize()
-            .into_bytes()
-            .to_vec();
+        let proof = capture_in(&tx, &self.key, namespace, command_id, revision)?;
         tx.commit()?;
-        Ok(ArchiveSourceProof {
-            receipt,
-            segment_hashes: hashes,
-            mac,
-        })
+        Ok(proof)
     }
+
     pub fn read_archive_migration_source_segment(
         &self,
         dispatch: &DispatchGuard<'_>,
