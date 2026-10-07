@@ -36,10 +36,12 @@ pub use event_pages::ProjectEventPage;
 pub use event_scope_search::EventSearchScope;
 pub use inventory::{
     AuthenticatedAnchoredProjection, AuthenticatedCommandProjection, AuthenticatedLatestProjection,
-    CommitInventory, DirectChatWriterKeyObservation, InventoryAttribution, InventoryDisposition,
-    InventoryOwnership, InventoryPage, InventoryRecordKind, InventoryRecordSummary,
-    InventoryResource, InventoryResourceKind, InventoryResourceReference, InventoryResourceSummary,
-    InventoryScan, InventoryScanPhase, InventoryScanTotals, ProjectDeletionInventory,
+    CapturedNativeCommand, CapturedNativeEvent, CommitInventory, DirectChatWriterEvidence,
+    DirectChatWriterKeyObservation, InventoryAttribution, InventoryDisposition, InventoryOwnership,
+    InventoryPage, InventoryRecordKind, InventoryRecordSummary, InventoryResource,
+    InventoryResourceKind, InventoryResourceReference, InventoryResourceSummary, InventoryScan,
+    InventoryScanPhase, InventoryScanTotals, NativeCommandEvidence, NativeLatestEvidence,
+    ProjectDeletionInventory,
 };
 pub use keychain::{app_key, install_recovered_app_key};
 pub use native_process_search::{NativeProcessEventRole, NativeProcessEventSearchScope};
