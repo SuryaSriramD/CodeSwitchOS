@@ -322,54 +322,65 @@ impl Store {
         validate_id(command_id)?;
         let mut connection = self.lock()?;
         let tx = connection.transaction_with_behavior(TransactionBehavior::Deferred)?;
-        let mut budget = ReadBudget::new();
-        let Some(hash) = record_hash(&tx, InventoryRecordKind::Command, command_id, &mut budget)?
-        else {
-            return Ok(None);
-        };
-        let saved = tx.query_row("SELECT content_hash, ownership_json, origin_command_id FROM data_inventory_records WHERE record_kind='command' AND record_id=?1", [command_id], |row| Ok((bounded_text(row, 0, 64)?, bounded_text(row, 1, 4096)?, bounded_text(row, 2, 256)?))).optional()?.ok_or(Error::IntegrityFailed)?;
-        if hash != saved.0 {
-            return Err(Error::IntegrityFailed);
-        }
-        let attribution = authenticated_attribution(
-            &tx,
-            InventoryRecordKind::Command,
-            command_id,
-            &saved.2,
-            &mut budget,
-        )?;
-        if serde_json::from_str::<InventoryOwnership>(&saved.1)? != attribution.ownership {
-            return Err(Error::IntegrityFailed);
-        }
-        let (stored_key, projection, result) = tx.query_row(
-            "SELECT projection_key, projection_json, result_json FROM commands WHERE command_id=?1",
-            [command_id],
-            |row| {
-                Ok((
-                    bounded_text(row, 0, 256)?,
-                    bounded_text(row, 1, METADATA_BYTES)?,
-                    bounded_text(row, 2, 1024)?,
-                ))
-            },
-        )?;
-        budget.add(stored_key.len() + projection.len() + result.len())?;
-        if stored_key != key {
-            return Err(Error::IdempotencyConflict);
-        }
-        let result: CommitResult = serde_json::from_str(&result)?;
-        if result.revision == 0 || result.revision > i64::MAX as u64 || result.duplicate {
-            return Err(Error::IntegrityFailed);
-        }
-        let value = AuthenticatedCommandProjection {
-            projection: serde_json::from_str(&projection)?,
-            result,
-            ownership: attribution.ownership,
-        };
-        budget.check()?;
+        let value = authenticated_command_projection_in(&tx, key, command_id)?;
         tx.commit()?;
-        Ok(Some(value))
+        Ok(value)
     }
+}
 
+/// Same-snapshot authentication for native atomic storage extensions.
+pub(super) fn authenticated_command_projection_in(
+    tx: &Connection,
+    key: &str,
+    command_id: &str,
+) -> Result<Option<AuthenticatedCommandProjection>> {
+    let mut budget = ReadBudget::new();
+    let Some(hash) = record_hash(tx, InventoryRecordKind::Command, command_id, &mut budget)? else {
+        return Ok(None);
+    };
+    let saved = tx.query_row("SELECT content_hash, ownership_json, origin_command_id FROM data_inventory_records WHERE record_kind='command' AND record_id=?1", [command_id], |row| Ok((bounded_text(row, 0, 64)?, bounded_text(row, 1, 4096)?, bounded_text(row, 2, 256)?))).optional()?.ok_or(Error::IntegrityFailed)?;
+    if hash != saved.0 {
+        return Err(Error::IntegrityFailed);
+    }
+    let attribution = authenticated_attribution(
+        tx,
+        InventoryRecordKind::Command,
+        command_id,
+        &saved.2,
+        &mut budget,
+    )?;
+    if serde_json::from_str::<InventoryOwnership>(&saved.1)? != attribution.ownership {
+        return Err(Error::IntegrityFailed);
+    }
+    let (stored_key, projection, result) = tx.query_row(
+        "SELECT projection_key, projection_json, result_json FROM commands WHERE command_id=?1",
+        [command_id],
+        |row| {
+            Ok((
+                bounded_text(row, 0, 256)?,
+                bounded_text(row, 1, METADATA_BYTES)?,
+                bounded_text(row, 2, 1024)?,
+            ))
+        },
+    )?;
+    budget.add(stored_key.len() + projection.len() + result.len())?;
+    if stored_key != key {
+        return Err(Error::IdempotencyConflict);
+    }
+    let result: CommitResult = serde_json::from_str(&result)?;
+    if result.revision == 0 || result.revision > i64::MAX as u64 || result.duplicate {
+        return Err(Error::IntegrityFailed);
+    }
+    let value = AuthenticatedCommandProjection {
+        projection: serde_json::from_str(&projection)?,
+        result,
+        ownership: attribution.ownership,
+    };
+    budget.check()?;
+    Ok(Some(value))
+}
+
+impl Store {
     /// All SQL rows are scanned, so unmapped data from a namespace with unknown
     /// project ownership is visible and blocks coverage. No content is returned.
     /// Fails rather than truncating at 4096 records / 32MiB / five seconds.

@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "verificationDate": "2026-10-07",
+  "baselineRevision": "a15a2acf769c9c57fd7b274c8472d3873dc848ea",
+  "feature": "EVID-03 dormant ordinary-request claim archive foundation",
+  "schemaVersion": 6,
+  "executionProfile": "synthetic encrypted stores only; no provider inference or installed application",
+  "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "environment": {
+    "CARGO_BUILD_JOBS": "1",
+    "MACOSX_DEPLOYMENT_TARGET": "14.0",
+    "checkoutSpecificCache": "b3a0d5cddcf9d8a575929c2f",
+    "offline": true
+  },
+  "finalSourceDigestSha256": "6467c9802220b1cd65d79d62a67ab854befefe35c20edba17bdecea011a9a650",
+  "sourceInputs": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "437928f791738d02cc9b46cdb5a7ca0f11d93f753784aac1c94ece84839605a3"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "72947d7c999d115ffd1b768babb4af1c4e6004f8549ac311f092ddf8845a9c20"
+    },
+    {
+      "path": "crates/storage/Cargo.toml",
+      "sha256": "65e112d7d1afff863a8e2bcf805d7a7e8edbc8fa87e4afd3be455dcfc3e4c305"
+    },
+    {
+      "path": "crates/storage/src/backup.rs",
+      "sha256": "e7ad75e88b3bbc45eef594cbd03847c89fdd429c9e90ec83524d0659b1e17aef"
+    },
+    {
+      "path": "crates/storage/src/backup_access_tests.rs",
+      "sha256": "fc6d59067876371bb70c4696a8a038d5179a9b2a61ea7035c30f99ebed15eb12"
+    },
+    {
+      "path": "crates/storage/src/backup_activation.rs",
+      "sha256": "355c96f374b974dd8dec65f20dc50dd674c561d4392bf479a9b56c4a1bbbef22"
+    },
+    {
+      "path": "crates/storage/src/backup_codec.rs",
+      "sha256": "1fce08667626cf4e513260f0e00afaef8f947ad3b7950b3b9d7e63b22cb09c8f"
+    },
+    {
+      "path": "crates/storage/src/backup_managed.rs",
+      "sha256": "c86e94381eb2e3c10741e818fd42e51d73a9308e9325f46b17b3cdcda521dc42"
+    },
+    {
+      "path": "crates/storage/src/backup_retention.rs",
+      "sha256": "bb770389c1d23ea7e9ae62c904ab3e6aa50ebee76ddb1a9ac1de0d550ca10eb4"
+    },
+    {
+      "path": "crates/storage/src/backup_tests.rs",
+      "sha256": "0a813dc82271ab4ff4b74526cee9a30b2cd77a2d30506d577147706efd99f0fb"
+    },
+    {
+      "path": "crates/storage/src/backup_upgrade.rs",
+      "sha256": "030ee989f484483252633a20b5ad74b7acfcfc965a1cd116ee41daad87773677"
+    },
+    {
+      "path": "crates/storage/src/backup_upgrade_tests.rs",
+      "sha256": "54b6e2b0555670b2ee1215bf19370cb4c585294ec7249654d08883e50b642d2f"
+    },
+    {
+      "path": "crates/storage/src/backup_v3_tests.rs",
+      "sha256": "f946d359ca61f2dd0aadb0a3e26e3c4a396ef664ff248b0742342f23dab31ef6"
+    },
+    {
+      "path": "crates/storage/src/backup_workspaces.rs",
+      "sha256": "81f53c46b85b4a02f566fef33188182bf78a0f57b82d22f4e571bbb859a1e2d1"
+    },
+    {
+      "path": "crates/storage/src/blobs.rs",
+      "sha256": "daf08631d2f5e586704000fdb117f042e0f9e801a2ce2631faa280804e8cfda7"
+    },
+    {
+      "path": "crates/storage/src/command_evidence_tests.rs",
+      "sha256": "9d0652ed8319642f2d082ead3c28786015ec3a54ca8e18a4e177c5b90e8e1d94"
+    },
+    {
+      "path": "crates/storage/src/command_ids.rs",
+      "sha256": "d363e52be0cf4a3b615090682e1d398d3f8b8f9696cf9610fbdea150d759ace6"
+    },
+    {
+      "path": "crates/storage/src/command_ids_tests.rs",
+      "sha256": "0102a810007c7bae37a0f1304f48376954be170a52ff0fdf2832733be462180b"
+    },
+    {
+      "path": "crates/storage/src/dispatch_gate.rs",
+      "sha256": "db005151ed8b844b06d4f47e6fd0df0faf0f6c8e5a8ef3618fdc7742bbf585c0"
+    },
+    {
+      "path": "crates/storage/src/dispatch_gate_tests.rs",
+      "sha256": "f62d70882bab2efacf7970d33a8d56f4d497cbb946e4a0bb38637f271853d64c"
+    },
+    {
+      "path": "crates/storage/src/event_pages.rs",
+      "sha256": "9f8b141ea9a3801d1c889b821e5018534e8826f422f690b524db92c18de08713"
+    },
+    {
+      "path": "crates/storage/src/event_scope_search.rs",
+      "sha256": "57ecd40373968c72606da6261711d1c99e6e9d927b4dcf196402147c0132b53f"
+    },
+    {
+      "path": "crates/storage/src/experiment_key.rs",
+      "sha256": "1d1c7994f3c0a4a962afa64e783bc7b87aa2e042901b8d113ca9c9e244ba4e0c"
+    },
+    {
+      "path": "crates/storage/src/experiment_key_macos.rs",
+      "sha256": "3031dafbbbe8b198c85cbcadbc83031b0dab49b5360338c64d0d8aa7afc2c233"
+    },
+    {
+      "path": "crates/storage/src/experiment_key_tests.rs",
+      "sha256": "bd3f2d72ddb5cc0025b0191186b4ba8e672853b4fe47c29ab09d7711a4259d61"
+    },
+    {
+      "path": "crates/storage/src/experiment_signing_macos_tests.rs",
+      "sha256": "2effd87f6afd3933db6a6e1159653bdc3bce34c70b6b264e02a3c5cee2f69542"
+    },
+    {
+      "path": "crates/storage/src/experiment_signing_preflight.rs",
+      "sha256": "d1adf827c54f0d5331d26c6ffc2d8b5ad990f47d29983612d2fc7db473f223c6"
+    },
+    {
+      "path": "crates/storage/src/experiment_signing_preflight_tests.rs",
+      "sha256": "b31ecf39e5664ee97d03be00302122cc6bac4f449d8946aca88595b8cd983872"
+    },
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "sha256": "ad94d36ddbccc0a032b991bd2f18e8b79878ab0a9651b0a5fcb5a14b79b123db"
+    },
+    {
+      "path": "crates/storage/src/inventory_scan.rs",
+      "sha256": "6fece54d8fdfe520626f693707ad519cbfc296696e922af1b7369da937cb21bf"
+    },
+    {
+      "path": "crates/storage/src/inventory_scan_tests.rs",
+      "sha256": "7e69a066d058a832836f71abd340648061543d29bf511292d34116d74879b705"
+    },
+    {
+      "path": "crates/storage/src/inventory_tests.rs",
+      "sha256": "82497f0fd82a1d01bd7dd853156330d947379da053b0cb19fa0e119c573ec12a"
+    },
+    {
+      "path": "crates/storage/src/keychain.rs",
+      "sha256": "a5315611e7b3c5de9edde030a64a292455241c15c4b60aa1a8668996f487405c"
+    },
+    {
+      "path": "crates/storage/src/latest_command.rs",
+      "sha256": "26d9e9d85a735543075c88423f7933894994442b056cd43bdc6a7555a4afa41e"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "sha256": "3c5625f1b015737ddcd5150eabc285a08bac94e2aa1315e593f0e6ced6c4343f"
+    },
+    {
+      "path": "crates/storage/src/migration_tests.rs",
+      "sha256": "81084dbb6563daa7c4d37fa7330a63640611c7b7a790013cd2e893c3d6465b37"
+    },
+    {
+      "path": "crates/storage/src/native_process_search.rs",
+      "sha256": "3b87deff6c4cdb36a8f65380a81156b4ea7017efa5d090cc2b59593fe7665a3c"
+    },
+    {
+      "path": "crates/storage/src/projection_keys.rs",
+      "sha256": "e65431d682729b76813924011fd46995f1d55c1de915f6cc8c331fb121dbb19f"
+    },
+    {
+      "path": "crates/storage/src/recovery_key.rs",
+      "sha256": "adc0db76e8279a07c51d8ef81c8f501f274af0bbdf906097d73ac0ac7a39d072"
+    },
+    {
+      "path": "crates/storage/src/redaction.rs",
+      "sha256": "e9c156c15cb62018d5516a3e3ad0e32451ead3e461906822f529521d0157c14c"
+    },
+    {
+      "path": "crates/storage/src/request_claims.rs",
+      "sha256": "c591fe156694c88ad56901d1e133e1667b6c6c0a5fab6c2e00b34651a2265952"
+    },
+    {
+      "path": "crates/storage/src/request_claims_tests.rs",
+      "sha256": "eb7471b63f06e6e32487e023175e817b399a876eb8723326b392d2d646285df8"
+    },
+    {
+      "path": "crates/storage/src/schema.sql",
+      "sha256": "7f60e208a00c93f29ca975e638a852c0cd3e870843aac12674563192a51bebfb"
+    },
+    {
+      "path": "crates/storage/src/schema_v2.sql",
+      "sha256": "0af4335d7a83aea462c7c6f7230f20f9cdb68844be084acde33dc124667455e3"
+    },
+    {
+      "path": "crates/storage/src/schema_v3.sql",
+      "sha256": "33b9434c44eea143324fddeec8aab83df56c3da019886d6aebc7dea10829db1d"
+    },
+    {
+      "path": "crates/storage/src/schema_v4.sql",
+      "sha256": "fd149182f33a1e73fe04ac79e02899962ee7c71a36fcee73126c4db4467c6cef"
+    },
+    {
+      "path": "crates/storage/src/schema_v5.sql",
+      "sha256": "1d906a6e9e720098f01809428a4ea5e163792d733ea44eef31f00baadc83e03a"
+    },
+    {
+      "path": "crates/storage/src/schema_v6.sql",
+      "sha256": "09840342d2ccbca9194520e821ad1fdeabe9873da6b9081a7f09d0eaa7ec1014"
+    },
+    {
+      "path": "crates/storage/src/search_ranking_tests.rs",
+      "sha256": "7dfc55a2be965b6993f5891363868b26304ef738dcdf0d3af5568ae8c88a4f3f"
+    },
+    {
+      "path": "crates/storage/src/tests.rs",
+      "sha256": "cacb3700bc7739f5b16667cdbf14a120da259012fffc71579cb581407404ffc4"
+    },
+    {
+      "path": "crates/storage/src/workspace_lifecycle_guard_tests.rs",
+      "sha256": "630b433ad24522f16590528f6146c194c1b7a252b4de80496d547e5a509377b6"
+    }
+  ],
+  "runs": [
+    {
+      "log": "focused-attempt1.log.gz",
+      "sha256": "313980a7a69aeb1d0bfa42b8c92f9f6b05896b9a6e048bef0b5084c0ade2488e",
+      "command": "cargo test --locked --offline -p codeswitch-storage request_claims::tests -- --test-threads=1",
+      "exitCode": 0,
+      "result": "17 passed; earlier source before private enum boxing and stronger MAC test",
+      "plaintextSha256": "264ed17e8b1adc71e3690f70a36d29e30fc1652489d34c02860e9025f90d1afc",
+      "encoding": "gzip; original raw log bytes preserved"
+    },
+    {
+      "log": "storage-all-attempt1.log.gz",
+      "sha256": "0c5820a45e7f7508be448445571d62f1a76e4389589e8b5ebb11b2b6b14b9081",
+      "command": "cargo test --locked --offline -p codeswitch-storage --all-features -- --test-threads=1",
+      "exitCode": 0,
+      "result": "269 passed, 2 ignored; 2 compile-fail doctests passed; earlier source",
+      "plaintextSha256": "1f5c795cce86c0ca26cc53c08b0c58e3147cb75fb110051ca4307bc45f8d39ee",
+      "encoding": "gzip; original raw log bytes preserved"
+    },
+    {
+      "log": "clippy-attempt1.log.gz",
+      "sha256": "b20c8b5e223474930f1a38b5f8d9fe7fc213c0d6414853dee537410b79cf460e",
+      "command": "cargo clippy --locked --offline -p codeswitch-storage --all-targets --all-features -- -D warnings",
+      "exitCode": 101,
+      "result": "one large_enum_variant warning; fixed by boxing private PreparedRequestClaim",
+      "plaintextSha256": "99a4ae51d763ab0f82617a2ab3aa27aa1146450b80354dd9635aae14c3d9ce4c",
+      "encoding": "gzip; original raw log bytes preserved"
+    },
+    {
+      "log": "storage-all-attempt2.log.gz",
+      "sha256": "30ac2ca1ddf7f3681f4028dc9f54176d99d4f334fa35ab70345f9c6945c6c405",
+      "command": "cargo test --locked --offline -p codeswitch-storage --all-features -- --test-threads=1",
+      "exitCode": 0,
+      "result": "final source: 270 passed, 2 existing ignored; 2 compile-fail doctests passed",
+      "plaintextSha256": "8d8fedc57861000c1563b7e96ca60c63a4a218dbbfd927cac4b617b70eed29dc",
+      "encoding": "gzip; original raw log bytes preserved"
+    },
+    {
+      "log": "clippy-attempt2.log.gz",
+      "sha256": "d470bbac590435e265b136dbe503620717ed15bed1ab6e0a29c2d676c10f31a8",
+      "command": "cargo clippy --locked --offline -p codeswitch-storage --all-targets --all-features -- -D warnings",
+      "exitCode": 0,
+      "result": "final source: strict all-target/all-feature storage Clippy passed",
+      "plaintextSha256": "235aa5ca7e750eebb0baf3d326f5570509aa8cdb4517c733252d92e2e5adfba3",
+      "encoding": "gzip; original raw log bytes preserved"
+    }
+  ],
+  "additionalChecks": [
+    "cargo fmt -p codeswitch-storage -- --check passed",
+    "git diff --check passed"
+  ],
+  "limitations": [
+    "Production claim archive initialization/activation is absent; fresh schema remains unavailable.",
+    "Ordinary journal consumers and all lifetime limits are unchanged.",
+    "Authenticated legacy/pending-ID coverage, per-turn storage and atomic cutover remain open.",
+    "Project erasure/redacted tombstone receipts are not implemented; altered original content remains fenced.",
+    "Source tests do not establish installed-app or large-history performance qualification.",
+    "The separately implemented native_file_operation owner field uses the combined schema-6 compatibility fence and requires separate native integration qualification."
+  ]
+}

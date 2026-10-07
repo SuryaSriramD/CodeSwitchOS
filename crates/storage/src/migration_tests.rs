@@ -18,6 +18,7 @@ fn legacy_store(path: &Path) -> Store {
             )],
         )
         .unwrap();
+    request_claims::remove_dormant_schema_for_legacy_fixture(&store.lock().unwrap());
     store
         .lock()
         .unwrap()
@@ -196,6 +197,7 @@ fn v5_fence_preserves_v4_evidence_and_rejects_damaged_new_markers() {
     old.commit("legacy", 0, "immutable", &json!({"keep":true}), &[])
         .unwrap();
     let receipt = old.load_command_evidence("legacy", "immutable").unwrap();
+    request_claims::remove_dormant_schema_for_legacy_fixture(&old.lock().unwrap());
     old.lock().unwrap().execute_batch("DELETE FROM storage_format_versions WHERE format != 'direct_chat_journal'; PRAGMA user_version=4;").unwrap();
     drop(old);
     let migrated = Store::open(&path, &KEY).unwrap();
@@ -211,7 +213,7 @@ fn v5_fence_preserves_v4_evidence_and_rejects_damaged_new_markers() {
             .unwrap()
             .query_row("PRAGMA user_version", [], |row| row.get::<_, i64>(0))
             .unwrap(),
-        5
+        SCHEMA_VERSION
     );
     migrated
         .lock()
