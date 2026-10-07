@@ -799,7 +799,7 @@ fn frame_and_ack(
     crate::admission::AdmitRequest,
     codeswitch_providers::session::OutboundFrame,
 ) {
-    use crate::admission::{AdmissionService, AdmissionSetting, DirectedTurnAcknowledgment};
+    use crate::admission::{AdmissionSetting, DirectedTurnAcknowledgment};
     use codeswitch_providers::session::{CodexSession, TurnIntent};
     let mut request = prepared.request().clone();
     let turn = managed.prepare_turn(&f.session, &request).unwrap();
@@ -1016,7 +1016,7 @@ fn missing_consumption_projection_does_not_fall_back_to_common_capture() {
 #[test]
 fn silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation() {
     use crate::{
-        admission::{AdmissionService, AdmissionSetting, DirectedTurnAcknowledgment},
+        admission::{AdmissionSetting, DirectedTurnAcknowledgment},
         approval_desktop::ApprovalRegistry,
         native_dispatch::UserApprovalOptions,
         native_worker::PreparedNativeWorkerTurn,
