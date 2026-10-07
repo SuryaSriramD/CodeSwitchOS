@@ -59,7 +59,7 @@ fn initial(freeze: &ArchiveMigrationFreeze) -> Result<ArchiveIdentityMigrationPr
             && freeze.manifest.outbox_stages.through_revision == 0,
     })
 }
-fn read_checkpoint(
+pub(super) fn read_checkpoint(
     c: &Connection,
     key: &[u8; 32],
     freeze: &ArchiveMigrationFreeze,
@@ -148,7 +148,7 @@ fn uuid_field(value: &Value, key: &str) -> Result<Uuid> {
 }
 /// The descriptor is a migration identity binding, explicitly not a live input
 /// fingerprint or evidence that redacted source input was never admitted.
-fn identity(
+pub(super) fn identity(
     manifest: &str,
     project: Uuid,
     conversation: Uuid,
