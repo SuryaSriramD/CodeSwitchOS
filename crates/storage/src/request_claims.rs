@@ -83,6 +83,10 @@ struct Leaf {
     descriptor_digest: String,
     projection_key: String,
     projection_digest: String,
+    /// Historical seeding preserves any original generic raw-UUID command.
+    /// Absence keeps the schema6 leaf byte encoding exactly unchanged.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    receipt_command_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -152,10 +156,10 @@ impl Store {
         Ok(result)
     }
 
-    /// This remains unavailable on all production stores until a separately
-    /// implemented and validated archive cutover publishes an initial root.
-    /// No production initializer exists in this increment. The held dispatch
-    /// guard must remain held through any later independently admitted action.
+    /// Raw claim entry point for tests only. Production publication separately
+    /// requires the archive activation fence; a historical migration root does
+    /// not enable Fresh. Keep the dispatch guard through independently admitted
+    /// effects in production callers of the typed publisher.
     #[cfg(test)]
     #[allow(clippy::too_many_arguments)]
     pub(super) fn commit_with_request_claim_with_dispatch(
@@ -360,7 +364,7 @@ pub(super) fn prepare(
         return Err(Error::IntegrityFailed);
     }
     let proof = prove(c, &current.commit.body.root_hash, spec.request_id)?;
-    if let Some(leaf) = proof.leaf {
+    if let Some(leaf) = &proof.leaf {
         if leaf.project_id != spec.project_id.to_string()
             || leaf.conversation_id != spec.conversation_id.to_string()
             || leaf.turn_id != spec.turn_id.to_string()
@@ -369,7 +373,7 @@ pub(super) fn prepare(
         {
             return Err(Error::IdempotencyConflict);
         }
-        return Ok(Preparation::Existing(original_receipt(c, &leaf)?));
+        return Ok(Preparation::Existing(original_receipt(c, leaf)?));
     }
     if current.commit.body.revision != spec.expected_root_revision {
         return Err(Error::RevisionConflict {
@@ -397,12 +401,37 @@ pub(super) fn prepare(
         descriptor_digest: spec.descriptor_digest.clone(),
         projection_key: key.into(),
         projection_digest: projection_digest(key, expected_revision + 1, projection)?,
+        receipt_command_id: None,
     };
+    let prepared = prepare_leaf_change(
+        key_material,
+        current,
+        proof,
+        leaf,
+        spec.request_id,
+        spec.request_id,
+        spec.lifecycle_guard.clone(),
+    )?;
+    Ok(Preparation::Fresh(Box::new(prepared)))
+}
+
+fn prepare_leaf_change(
+    key_material: &[u8; 32],
+    current: AuthenticatedRoot,
+    proof: Proof,
+    leaf: Leaf,
+    request: Uuid,
+    command: Uuid,
+    lifecycle_guard: ProjectionGuard,
+) -> Result<PreparedRequestClaim> {
+    if current.commit.body.revision >= i64::MAX as u64 {
+        return Err(Error::InvalidInput);
+    }
     let mut nodes = Vec::with_capacity(DEPTH + 1);
     let node = Node::Leaf { value: leaf };
     let mut hash = node_hash(&node)?;
     nodes.push((hash.clone(), node));
-    let route = request_path(spec.request_id);
+    let route = request_path(request);
     for depth in (0..DEPTH).rev() {
         let (left, right) = if bit(&route, depth) {
             (proof.siblings[depth].clone(), hash)
@@ -417,19 +446,231 @@ pub(super) fn prepare(
         key_material,
         RootBody {
             version: 1,
-            epoch: spec.epoch.to_string(),
+            epoch: current.commit.body.epoch.clone(),
             revision: current.commit.body.revision + 1,
             root_hash: hash,
             previous_digest: Some(current.digest.clone()),
-            command_id: spec.request_id.to_string(),
+            command_id: command.to_string(),
         },
     )?;
-    Ok(Preparation::Fresh(Box::new(PreparedRequestClaim {
+    Ok(PreparedRequestClaim {
         previous: current,
         root,
         nodes,
-        lifecycle_guard: spec.lifecycle_guard.clone(),
-    })))
+        lifecycle_guard,
+    })
+}
+
+/// Historical migration bootstrap. Publishing this root does not create the
+/// independent archive activation record or any Fresh value.
+pub(super) struct PreparedHistoricalGenesis {
+    root: RootCommit,
+}
+pub(super) fn prepare_historical_genesis(
+    c: &Connection,
+    key: &[u8; 32],
+    epoch: Uuid,
+    command: Uuid,
+) -> Result<PreparedHistoricalGenesis> {
+    if epoch.is_nil() || command.is_nil() {
+        return Err(Error::InvalidInput);
+    }
+    if current_root(c, key)?.is_some()
+        || c.query_row(
+            "SELECT EXISTS(SELECT 1 FROM request_claim_nodes)",
+            [],
+            |r| r.get::<_, bool>(0),
+        )?
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(PreparedHistoricalGenesis {
+        root: seal_root(
+            key,
+            RootBody {
+                version: 1,
+                epoch: epoch.to_string(),
+                revision: 1,
+                root_hash: empty_hashes()[0].clone(),
+                previous_digest: None,
+                command_id: command.to_string(),
+            },
+        )?,
+    })
+}
+impl PreparedHistoricalGenesis {
+    pub(super) fn event(&self) -> Result<NewEvent> {
+        Ok(NewEvent::new(
+            ROOT_PROJECT,
+            ROOT_EVENT,
+            serde_json::to_value(&self.root)?,
+        ))
+    }
+    pub(super) fn publish(
+        &self,
+        c: &rusqlite::Transaction<'_>,
+        receipt: &CommitResult,
+    ) -> Result<()> {
+        let sequence = receipt.last_sequence.ok_or(Error::IntegrityFailed)?;
+        c.execute("INSERT INTO request_claim_roots(revision,command_id,event_sequence,commit_json) VALUES(1,?1,?2,?3)",params![self.root.body.command_id,sequence,serde_json::to_string(&self.root)?])?;
+        let changed=c.execute("UPDATE request_claim_head SET revision=1,commit_digest=?1 WHERE singleton=1 AND revision=0 AND commit_digest IS NULL",[digest(&self.root)?])?;
+        if changed != 1 {
+            return Err(Error::IntegrityFailed);
+        }
+        Ok(())
+    }
+}
+pub(super) fn historical_root_epoch(c: &Connection, key: &[u8; 32]) -> Result<Option<Uuid>> {
+    current_root(c, key)?
+        .map(|root| uuid(&root.commit.body.epoch))
+        .transpose()
+}
+
+pub(super) fn historical_root_state(
+    c: &Connection,
+    key: &[u8; 32],
+) -> Result<Option<(Uuid, u64, String)>> {
+    current_root(c, key)?
+        .map(|root| {
+            Ok((
+                uuid(&root.commit.body.epoch)?,
+                root.commit.body.revision,
+                root.commit.body.command_id,
+            ))
+        })
+        .transpose()
+}
+/// A cursor-only migration step advances the authenticated root even if no new
+/// identity was found. Removing its latest checkpoint cannot silently restart.
+pub(super) fn prepare_historical_checkpoint(
+    c: &Connection,
+    key: &[u8; 32],
+    epoch: Uuid,
+    command: Uuid,
+) -> Result<PreparedHistoricalClaim> {
+    let current = current_root(c, key)?.ok_or(Error::RequestClaimArchiveUnavailable)?;
+    if epoch.is_nil()
+        || command.is_nil()
+        || current.commit.body.epoch != epoch.to_string()
+        || current.commit.body.revision >= i64::MAX as u64
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let root = seal_root(
+        key,
+        RootBody {
+            version: 1,
+            epoch: epoch.to_string(),
+            revision: current.commit.body.revision + 1,
+            root_hash: current.commit.body.root_hash.clone(),
+            previous_digest: Some(current.digest.clone()),
+            command_id: command.to_string(),
+        },
+    )?;
+    Ok(PreparedHistoricalClaim {
+        inner: PreparedRequestClaim {
+            previous: current,
+            root,
+            nodes: vec![],
+            lifecycle_guard: ProjectionGuard {
+                key: "ordinary.archive.v1.migration-identities".into(),
+                expected_revision: 0,
+            },
+        },
+    })
+}
+
+pub(super) struct PreparedHistoricalClaim {
+    inner: PreparedRequestClaim,
+}
+pub(super) enum HistoricalClaimPreparation {
+    New(Box<PreparedHistoricalClaim>),
+    Existing(CommitResult),
+}
+pub(super) fn prepare_historical_claim(
+    c: &Connection,
+    key_material: &[u8; 32],
+    epoch: Uuid,
+    request: &crate::ordinary_archive::ProtectedRequestRecord,
+    receipt_command: Uuid,
+) -> Result<HistoricalClaimPreparation> {
+    use crate::ordinary_archive::RequestProvenance;
+    request.validate()?;
+    if matches!(request.provenance, RequestProvenance::Live) || receipt_command.is_nil() {
+        return Err(Error::InvalidInput);
+    }
+    let current = current_root(c, key_material)?.ok_or(Error::RequestClaimArchiveUnavailable)?;
+    if current.commit.body.epoch != epoch.to_string() {
+        return Err(Error::IntegrityFailed);
+    }
+    let identity = &request.identity;
+    let proof = prove(c, &current.commit.body.root_hash, identity.request_id)?;
+    if let Some(leaf) = &proof.leaf {
+        if leaf.project_id != identity.project_id.to_string()
+            || leaf.conversation_id != identity.conversation_id.to_string()
+            || leaf.turn_id != identity.turn_id.to_string()
+            || leaf.descriptor_digest != identity.descriptor_digest
+            || leaf.projection_key != identity.request_key()
+        {
+            return Err(Error::IdempotencyConflict);
+        }
+        return Ok(HistoricalClaimPreparation::Existing(original_receipt(
+            c, leaf,
+        )?));
+    }
+    let leaf = Leaf {
+        request_id: identity.request_id.to_string(),
+        project_id: identity.project_id.to_string(),
+        conversation_id: identity.conversation_id.to_string(),
+        turn_id: identity.turn_id.to_string(),
+        descriptor_digest: identity.descriptor_digest.clone(),
+        projection_key: identity.request_key(),
+        projection_digest: projection_digest(
+            &identity.request_key(),
+            1,
+            &serde_json::to_value(request)?,
+        )?,
+        receipt_command_id: Some(receipt_command.to_string()),
+    };
+    let inner = prepare_leaf_change(
+        key_material,
+        current,
+        proof,
+        leaf,
+        identity.request_id,
+        receipt_command,
+        ProjectionGuard {
+            key: format!("project.lifecycle.v1.{}", identity.project_id),
+            expected_revision: 0,
+        },
+    )?;
+    Ok(HistoricalClaimPreparation::New(Box::new(
+        PreparedHistoricalClaim { inner },
+    )))
+}
+impl PreparedHistoricalClaim {
+    pub(super) fn root_event(&self) -> Result<NewEvent> {
+        self.inner.root_event()
+    }
+    pub(super) fn additional_commit_bytes(&self) -> Result<usize> {
+        self.inner.additional_commit_bytes()
+    }
+    pub(super) fn validate(&self, c: &Connection, key: &[u8; 32]) -> Result<()> {
+        let current = current_root(c, key)?.ok_or(Error::RequestClaimArchiveUnavailable)?;
+        if current.digest != self.inner.previous.digest
+            || current.commit != self.inner.previous.commit
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        Ok(())
+    }
+    pub(super) fn publish(
+        &self,
+        c: &rusqlite::Transaction<'_>,
+        result: &CommitResult,
+    ) -> Result<()> {
+        self.inner.publish(c, result)
+    }
 }
 
 impl PreparedRequestClaim {
@@ -479,7 +720,11 @@ impl PreparedRequestClaim {
 
     /// Domain records, locator companions, immutable receipt/events, inventory,
     /// nodes, new immutable root and its locator share this one transaction.
-    pub(super) fn publish(&self, c: &Connection, result: &CommitResult) -> Result<()> {
+    pub(super) fn publish(
+        &self,
+        c: &rusqlite::Transaction<'_>,
+        result: &CommitResult,
+    ) -> Result<()> {
         for (hash, value) in &self.nodes {
             let json = serde_json::to_string(value)?;
             if json.len() > NODE_BYTES || node_hash(value)? != *hash {
@@ -631,10 +876,43 @@ fn current_root(c: &Connection, key: &[u8; 32]) -> Result<Option<AuthenticatedRo
     }))
 }
 
+/// Exact original metadata follows the authenticated leaf, never a mutable
+/// command locator. Historical seed receipts need not reuse a raw request UUID.
+pub(super) fn original_request_projection_in(
+    c: &Connection,
+    key: &[u8; 32],
+    project: Uuid,
+    request: Uuid,
+) -> Result<Option<AuthenticatedCommandProjection>> {
+    let Some(root) = current_root(c, key)? else {
+        return Ok(None);
+    };
+    let proof = prove(c, &root.commit.body.root_hash, request)?;
+    let Some(leaf) = proof.leaf else {
+        return Ok(None);
+    };
+    if leaf.project_id != project.to_string() {
+        return Err(Error::IdempotencyConflict);
+    }
+    original_receipt(c, &leaf)?;
+    inventory::authenticated_command_projection_in(
+        c,
+        &leaf.projection_key,
+        leaf.receipt_command_id
+            .as_deref()
+            .unwrap_or(&leaf.request_id),
+    )
+}
+
 fn original_receipt(c: &Connection, leaf: &Leaf) -> Result<CommitResult> {
-    let source =
-        inventory::authenticated_command_projection_in(c, &leaf.projection_key, &leaf.request_id)?
-            .ok_or(Error::IntegrityFailed)?;
+    let source = inventory::authenticated_command_projection_in(
+        c,
+        &leaf.projection_key,
+        leaf.receipt_command_id
+            .as_deref()
+            .unwrap_or(&leaf.request_id),
+    )?
+    .ok_or(Error::IntegrityFailed)?;
     if !source.ownership.projects.contains(&leaf.project_id)
         || projection_digest(
             &leaf.projection_key,
@@ -698,6 +976,9 @@ fn prove(c: &Connection, root: &str, request: Uuid) -> Result<Proof> {
         uuid(id)?;
     }
     validate_id(&value.projection_key)?;
+    if let Some(command) = &value.receipt_command_id {
+        uuid(command)?;
+    }
     Ok(Proof {
         siblings,
         leaf: Some(value),
