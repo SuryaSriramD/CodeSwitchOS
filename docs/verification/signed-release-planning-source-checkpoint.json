@@ -1,0 +1,23 @@
+{
+  "status": "UNVALIDATED_NATIVE_SOURCE",
+  "scope": "OPS-01 signed release metadata, original receipts and inert eligibility/rollback requirements",
+  "sourceBase": "24a54e7",
+  "nativeBuildsRun": false,
+  "nativeTestsRun": false,
+  "authoredFocusedTests": 9,
+  "testSelector": "release_update::",
+  "sourceChecks": ["scoped rustfmt", "git diff --check"],
+  "dependenciesAdded": [],
+  "productionReleaseKeysProvisioned": false,
+  "downloadsOrBundleChangesPerformed": false,
+  "executionAvailable": false,
+  "remainingGates": [
+    "Central focused native tests and strict Clippy",
+    "Actual minimum Rust toolchain qualification",
+    "Native installed-build identity and stable rollout ID provisioning",
+    "Trusted publisher key provisioning, rotation, delivery and freshness",
+    "Authenticated download/staging and durable installer/launch-health recovery",
+    "Original upgrade-bound backup and compatible explicit rollback",
+    "Developer ID, notarization and clean-machine installed acceptance"
+  ]
+}

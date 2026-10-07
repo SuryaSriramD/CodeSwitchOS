@@ -55,6 +55,7 @@ pub mod qualification_app_server_transcript;
 pub mod qualification_canary_collector;
 pub mod qualification_desktop;
 pub mod qualification_experiment_desktop;
+pub mod release_update;
 pub mod runtime_evidence;
 pub mod runtime_policy;
 pub mod runtime_probe;
