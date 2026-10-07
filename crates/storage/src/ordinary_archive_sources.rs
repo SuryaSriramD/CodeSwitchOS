@@ -177,6 +177,24 @@ pub(super) fn capture_in(
         mac,
     })
 }
+/// Checks immutable locator/fingerprint metadata without rereading source bytes.
+/// Only a sealed in-memory source owner may use this between full byte checks.
+pub(super) fn receipt_metadata_in(c: &Connection, receipt: &ArchiveSourceReceipt) -> Result<()> {
+    let actual = header(c, receipt.namespace, &receipt.command_id, receipt.revision)?;
+    if actual.bytes != receipt.serialized_bytes
+        || actual.request_hash != receipt.observed_request_hash
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let authority = match receipt.namespace {
+        SourceNamespace::Journal => ArchiveSourceAuthority::ObservedLegacyReceipt,
+        SourceNamespace::OutboxStages => ArchiveSourceAuthority::InventoriedOriginal,
+    };
+    if receipt.authority != authority {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(())
+}
 /// Reassembles just one bounded original source in the caller's transaction.
 /// This is migration input, never a reconstructed active whole-history journal.
 pub(super) fn json_in(c: &Connection, key: &[u8; 32], proof: &ArchiveSourceProof) -> Result<Value> {

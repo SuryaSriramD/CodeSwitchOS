@@ -134,7 +134,16 @@ fn domain_kind(
     key: &str,
     value: &Value,
     conversations: &[Value],
+    owners: Option<&std::collections::BTreeMap<Uuid, Option<Uuid>>>,
 ) -> Result<ArchiveMigrationItemKind> {
+    let owner_for_turn = |turn| match owners {
+        Some(owners) => match owners.get(&turn) {
+            Some(Some(project)) => Ok(Some(*project)),
+            Some(None) => Err(Error::IntegrityFailed),
+            None => Ok(None),
+        },
+        None => project_for_turn(conversations, turn),
+    };
     let (project, record, parent) = match kind {
         ArchiveDomainKind::Handoff => {
             let record = uuid(key)?;
@@ -149,7 +158,7 @@ fn domain_kind(
                 value.get("workingCopy").ok_or(Error::IntegrityFailed)?,
                 "projectId",
             )?;
-            if project_for_turn(conversations, turn)?.is_some_and(|source| source != project) {
+            if owner_for_turn(turn)?.is_some_and(|source| source != project) {
                 return Err(Error::IntegrityFailed);
             }
             (Some(project), Some(turn), Some(turn))
@@ -161,7 +170,7 @@ fn domain_kind(
         ArchiveDomainKind::ParallelProposal => {
             let parent =
                 records::legacy_proposal_parent(key).map_err(|_| Error::IntegrityFailed)?;
-            let project = project_for_turn(conversations, parent)?;
+            let project = owner_for_turn(parent)?;
             let record = project
                 .map(|project| legacy_proposal_domain_id(project, key))
                 .transpose()?;
@@ -249,6 +258,15 @@ fn select(source: &Value, manifest: &str, ordinal: u64) -> Result<SelectedItem> 
         return Err(Error::InvalidInput);
     }
     let (locator, total_items) = select_locator(source, ordinal)?;
+    select_at(source, manifest, locator, total_items, None)
+}
+pub(super) fn select_at(
+    source: &Value,
+    manifest: &str,
+    locator: ArchiveMigrationItemLocator,
+    total_items: u64,
+    owners: Option<&std::collections::BTreeMap<Uuid, Option<Uuid>>>,
+) -> Result<SelectedItem> {
     let conversations = source
         .get("conversations")
         .and_then(Value::as_array)
@@ -357,7 +375,7 @@ fn select(source: &Value, manifest: &str, ordinal: u64) -> Result<SelectedItem> 
                 .and_then(|map| map.get(map_key))
                 .ok_or(Error::IntegrityFailed)?;
             (
-                domain_kind(*domain, map_key, value, conversations)?,
+                domain_kind(*domain, map_key, value, conversations, owners)?,
                 Some(body(value)?),
             )
         }
@@ -380,6 +398,7 @@ pub struct ArchiveMigrationItem {
     ordinal: u64,
     selected: SelectedItem,
     seal: Vec<u8>,
+    cached: bool,
 }
 impl ArchiveMigrationItem {
     pub fn manifest_digest(&self) -> &str {
@@ -414,6 +433,7 @@ impl ArchiveMigrationItem {
             &self.manifest_digest,
             &self.source,
             self.ordinal,
+            self.cached,
             &self.selected.locator,
             &self.selected.kind,
             self.selected.total_items,
@@ -468,6 +488,7 @@ pub(in crate::ordinary_archive) fn open_in(
         ordinal,
         selected,
         seal: vec![],
+        cached: false,
     };
     item.seal = item.mac(key)?.finalize().into_bytes().to_vec();
     Ok(item)
@@ -480,6 +501,10 @@ pub(in crate::ordinary_archive) fn validate_in(
     item.mac(key)?
         .verify_slice(&item.seal)
         .map_err(|_| Error::IntegrityFailed)?;
+    if item.cached {
+        source_owner::validate_cached_item_metadata(c, key, item)?;
+        return Ok(());
+    }
     let current = open_in(c, key, item.source.revision, item.ordinal)?;
     if current.manifest_digest != item.manifest_digest
         || current.source != item.source
@@ -491,6 +516,29 @@ pub(in crate::ordinary_archive) fn validate_in(
         return Err(Error::IntegrityFailed);
     }
     Ok(())
+}
+impl ArchiveMigrationItem {
+    pub(in crate::ordinary_archive) fn cached(&self) -> bool {
+        self.cached
+    }
+    pub(super) fn from_cached_source(
+        key: &[u8; 32],
+        manifest: String,
+        source: ArchiveSourceReceipt,
+        ordinal: u64,
+        selected: SelectedItem,
+    ) -> Result<Self> {
+        let mut item = Self {
+            manifest_digest: manifest,
+            source,
+            ordinal,
+            selected,
+            seal: vec![],
+            cached: true,
+        };
+        item.seal = item.mac(key)?.finalize().into_bytes().to_vec();
+        Ok(item)
+    }
 }
 impl Store {
     /// Returns one source item after every historical request identity has been
@@ -512,30 +560,19 @@ impl Store {
         tx.commit()?;
         Ok(item)
     }
-    /// Rechecks the original observation and exact bytes. Success still carries
-    /// no cursor advancement or publication authority; a missing body is an
-    /// error, never evidence that this item may be omitted from migration.
+    /// Rechecks the original observation and keyed exact item. Uncached items
+    /// reread bytes; cached items recheck retained metadata and defer a complete
+    /// source rehash to source completion. Success supplies no cursor advance,
+    /// publication, activation, or execution authority.
     pub fn validate_archive_migration_item(
         &self,
         dispatch: &DispatchGuard<'_>,
         item: &ArchiveMigrationItem,
     ) -> Result<()> {
         self.dispatch_gate.validate(dispatch)?;
-        item.mac(&self.key)?
-            .verify_slice(&item.seal)
-            .map_err(|_| Error::IntegrityFailed)?;
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
-        let current = open_in(&tx, &self.key, item.source.revision, item.ordinal)?;
-        if current.manifest_digest != item.manifest_digest
-            || current.source != item.source
-            || current.selected.locator != item.selected.locator
-            || current.selected.kind != item.selected.kind
-            || current.selected.canonical_body != item.selected.canonical_body
-            || current.selected.total_items != item.selected.total_items
-        {
-            return Err(Error::IntegrityFailed);
-        }
+        validate_in(&tx, &self.key, item)?;
         tx.commit()?;
         Ok(())
     }

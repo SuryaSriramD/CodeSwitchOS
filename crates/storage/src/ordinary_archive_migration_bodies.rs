@@ -500,21 +500,48 @@ impl Store {
         &self,
         dispatch: &DispatchGuard<'_>,
     ) -> Result<Option<ArchiveNextBodyItem>> {
+        self.prepare_archive_body_item(dispatch, None)
+    }
+    /// Reuses one authenticated original source in memory; returned handles
+    /// remain bound to the current immutable body cursor and process lifetime.
+    pub fn prepare_next_archive_body_item_from_source(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        owner: &ArchiveMigrationSourceOwner,
+    ) -> Result<Option<ArchiveNextBodyItem>> {
+        self.prepare_archive_body_item(dispatch, Some(owner))
+    }
+    fn prepare_archive_body_item(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        owner: Option<&ArchiveMigrationSourceOwner>,
+    ) -> Result<Option<ArchiveNextBodyItem>> {
         self.dispatch_gate.validate(dispatch)?;
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
-        let freeze = freeze(&tx, &self.key)?;
+        let freeze = if owner.is_some() {
+            source_owner::guarded_metadata_freeze(&tx, &self.key)?
+        } else {
+            freeze(&tx, &self.key)?
+        };
         let (revision, progress, _, _) = current(&tx, &self.key, &freeze)?;
         if progress.source_item_scan_complete {
             tx.commit()?;
             return Ok(None);
         }
-        let item = items::open_in(
-            &tx,
-            &self.key,
-            progress.journal_after_revision + 1,
-            progress.next_item,
-        )?;
+        let item = if let Some(owner) = owner {
+            if owner.source().revision != progress.journal_after_revision + 1 {
+                return Err(Error::InvalidInput);
+            }
+            owner.item(&tx, &self.key, progress.next_item)?
+        } else {
+            items::open_in(
+                &tx,
+                &self.key,
+                progress.journal_after_revision + 1,
+                progress.next_item,
+            )?
+        };
         let mut handle = ArchiveNextBodyItem {
             item,
             revision,
@@ -570,7 +597,11 @@ impl Store {
                 progress: record.progress,
             });
         }
-        let freeze = freeze(&tx, &self.key)?;
+        let freeze = if handle.item.cached() {
+            source_owner::guarded_metadata_freeze(&tx, &self.key)?
+        } else {
+            freeze(&tx, &self.key)?
+        };
         let (revision, mut progress, identity_revision, identity) =
             current(&tx, &self.key, &freeze)?;
         if revision != handle.revision
@@ -585,6 +616,9 @@ impl Store {
             });
         }
         items::validate_in(&tx, &self.key, &handle.item)?;
+        if handle.item.cached() && handle.item.ordinal() + 1 == handle.item.total_items() {
+            source_owner::validate_source_completion(&tx, &self.key, &handle.item)?;
+        }
         let (project, request, changes) = changes(&tx, &self.key, blobs, &handle.item, mapped)?;
         let batch = HistoricalBatch::new(
             &tx,
