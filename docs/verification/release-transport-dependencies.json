@@ -1,0 +1,899 @@
+{
+  "schemaVersion": 1,
+  "status": "dependency_metadata_only_not_compiled",
+  "target": "aarch64-apple-darwin",
+  "metadataSha256": "e55050ca0304a4e938941b3bda8660d50c32cd3590d695bacf21417768d0751b",
+  "directPins": {
+    "reqwest": "0.13.5",
+    "rustls": "0.23.45",
+    "webpki-roots": "1.0.9",
+    "tokio": "1.53.1"
+  },
+  "formerRust185Compatible": false,
+  "selectedRootIntegrationMinimum": "1.88",
+  "rust188Executed": false,
+  "nativeBuildPerformed": false,
+  "releaseDownloadPerformed": false,
+  "packages": [
+    {
+      "name": "atomic-waker",
+      "version": "1.1.2",
+      "declaredRustVersion": "1.36",
+      "features": []
+    },
+    {
+      "name": "base64",
+      "version": "0.22.1",
+      "declaredRustVersion": "1.48.0",
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "base64",
+      "version": "0.23.1",
+      "declaredRustVersion": "1.71.0",
+      "features": [
+        "alloc",
+        "default",
+        "simd-unsafe",
+        "std"
+      ]
+    },
+    {
+      "name": "bitflags",
+      "version": "2.13.2",
+      "declaredRustVersion": "1.56.0",
+      "features": [
+        "serde",
+        "serde_core",
+        "std"
+      ]
+    },
+    {
+      "name": "bytes",
+      "version": "1.12.1",
+      "declaredRustVersion": "1.57",
+      "features": [
+        "default",
+        "serde",
+        "std"
+      ]
+    },
+    {
+      "name": "cc",
+      "version": "1.4.6",
+      "declaredRustVersion": "1.65.0",
+      "features": [
+        "parallel"
+      ]
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.4",
+      "declaredRustVersion": "1.32",
+      "features": []
+    },
+    {
+      "name": "core-foundation",
+      "version": "0.10.1",
+      "declaredRustVersion": "1.65",
+      "features": [
+        "default",
+        "link"
+      ]
+    },
+    {
+      "name": "core-foundation-sys",
+      "version": "0.8.7",
+      "declaredRustVersion": null,
+      "features": [
+        "default",
+        "link"
+      ]
+    },
+    {
+      "name": "displaydoc",
+      "version": "0.2.7",
+      "declaredRustVersion": "1.71.0",
+      "features": []
+    },
+    {
+      "name": "find-msvc-tools",
+      "version": "0.1.12",
+      "declaredRustVersion": "1.65.0",
+      "features": []
+    },
+    {
+      "name": "form_urlencoded",
+      "version": "1.2.2",
+      "declaredRustVersion": "1.51",
+      "features": [
+        "alloc",
+        "std"
+      ]
+    },
+    {
+      "name": "futures-channel",
+      "version": "0.3.34",
+      "declaredRustVersion": "1.71",
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "futures-core",
+      "version": "0.3.34",
+      "declaredRustVersion": "1.36",
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "futures-io",
+      "version": "0.3.34",
+      "declaredRustVersion": "1.36",
+      "features": [
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "futures-macro",
+      "version": "0.3.34",
+      "declaredRustVersion": "1.71",
+      "features": []
+    },
+    {
+      "name": "futures-sink",
+      "version": "0.3.34",
+      "declaredRustVersion": "1.36",
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "futures-task",
+      "version": "0.3.34",
+      "declaredRustVersion": "1.71",
+      "features": [
+        "alloc",
+        "std"
+      ]
+    },
+    {
+      "name": "futures-util",
+      "version": "0.3.34",
+      "declaredRustVersion": "1.71",
+      "features": [
+        "alloc",
+        "async-await",
+        "async-await-macro",
+        "default",
+        "futures-io",
+        "futures-macro",
+        "futures-sink",
+        "io",
+        "memchr",
+        "sink",
+        "slab",
+        "std"
+      ]
+    },
+    {
+      "name": "getrandom",
+      "version": "0.2.17",
+      "declaredRustVersion": null,
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "name": "http",
+      "version": "1.5.0",
+      "declaredRustVersion": "1.57.0",
+      "features": [
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "http-body",
+      "version": "1.1.0",
+      "declaredRustVersion": "1.61",
+      "features": []
+    },
+    {
+      "name": "http-body-util",
+      "version": "0.1.5",
+      "declaredRustVersion": "1.61",
+      "features": [
+        "default"
+      ]
+    },
+    {
+      "name": "httparse",
+      "version": "1.10.1",
+      "declaredRustVersion": null,
+      "features": [
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "hyper",
+      "version": "1.11.1",
+      "declaredRustVersion": "1.63",
+      "features": [
+        "client",
+        "default",
+        "http1"
+      ]
+    },
+    {
+      "name": "hyper-rustls",
+      "version": "0.27.10",
+      "declaredRustVersion": "1.85",
+      "features": [
+        "http1",
+        "tls12"
+      ]
+    },
+    {
+      "name": "hyper-util",
+      "version": "0.1.20",
+      "declaredRustVersion": "1.64",
+      "features": [
+        "client",
+        "client-legacy",
+        "client-proxy",
+        "default",
+        "http1",
+        "tokio"
+      ]
+    },
+    {
+      "name": "icu_collections",
+      "version": "2.3.0",
+      "declaredRustVersion": "1.88",
+      "features": []
+    },
+    {
+      "name": "icu_locale_core",
+      "version": "2.3.0",
+      "declaredRustVersion": "1.88",
+      "features": [
+        "zerovec"
+      ]
+    },
+    {
+      "name": "icu_normalizer",
+      "version": "2.3.0",
+      "declaredRustVersion": "1.88",
+      "features": [
+        "compiled_data"
+      ]
+    },
+    {
+      "name": "icu_normalizer_data",
+      "version": "2.3.0",
+      "declaredRustVersion": "1.88",
+      "features": []
+    },
+    {
+      "name": "icu_properties",
+      "version": "2.3.0",
+      "declaredRustVersion": "1.88",
+      "features": [
+        "compiled_data"
+      ]
+    },
+    {
+      "name": "icu_properties_data",
+      "version": "2.3.0",
+      "declaredRustVersion": "1.88",
+      "features": []
+    },
+    {
+      "name": "icu_provider",
+      "version": "2.3.1",
+      "declaredRustVersion": "1.88",
+      "features": [
+        "baked"
+      ]
+    },
+    {
+      "name": "idna",
+      "version": "1.1.0",
+      "declaredRustVersion": "1.57",
+      "features": [
+        "alloc",
+        "compiled_data",
+        "std"
+      ]
+    },
+    {
+      "name": "idna_adapter",
+      "version": "1.2.2",
+      "declaredRustVersion": "1.86",
+      "features": [
+        "compiled_data"
+      ]
+    },
+    {
+      "name": "ipnet",
+      "version": "2.12.2",
+      "declaredRustVersion": null,
+      "features": [
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "itoa",
+      "version": "1.0.18",
+      "declaredRustVersion": "1.68",
+      "features": []
+    },
+    {
+      "name": "jobserver",
+      "version": "0.1.35",
+      "declaredRustVersion": "1.85",
+      "features": []
+    },
+    {
+      "name": "libc",
+      "version": "0.2.189",
+      "declaredRustVersion": "1.65",
+      "features": [
+        "default",
+        "extra_traits",
+        "std"
+      ]
+    },
+    {
+      "name": "litemap",
+      "version": "0.8.3",
+      "declaredRustVersion": "1.82",
+      "features": []
+    },
+    {
+      "name": "log",
+      "version": "0.4.34",
+      "declaredRustVersion": "1.71.0",
+      "features": [
+        "alloc",
+        "std"
+      ]
+    },
+    {
+      "name": "memchr",
+      "version": "2.8.3",
+      "declaredRustVersion": "1.61",
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "mio",
+      "version": "1.2.3",
+      "declaredRustVersion": "1.71",
+      "features": [
+        "default",
+        "log",
+        "net",
+        "os-ext",
+        "os-poll"
+      ]
+    },
+    {
+      "name": "once_cell",
+      "version": "1.21.4",
+      "declaredRustVersion": "1.65",
+      "features": [
+        "alloc",
+        "default",
+        "race",
+        "std"
+      ]
+    },
+    {
+      "name": "percent-encoding",
+      "version": "2.3.2",
+      "declaredRustVersion": "1.51",
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "pin-project-lite",
+      "version": "0.2.17",
+      "declaredRustVersion": "1.37",
+      "features": []
+    },
+    {
+      "name": "potential_utf",
+      "version": "0.1.6",
+      "declaredRustVersion": "1.82",
+      "features": [
+        "zerovec"
+      ]
+    },
+    {
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "declaredRustVersion": "1.71",
+      "features": [
+        "default",
+        "proc-macro",
+        "span-locations"
+      ]
+    },
+    {
+      "name": "quote",
+      "version": "1.0.47",
+      "declaredRustVersion": "1.71",
+      "features": [
+        "default",
+        "proc-macro"
+      ]
+    },
+    {
+      "name": "reqwest",
+      "version": "0.13.5",
+      "declaredRustVersion": "1.85.0",
+      "features": [
+        "__rustls",
+        "__tls",
+        "json",
+        "rustls-no-provider",
+        "stream"
+      ]
+    },
+    {
+      "name": "ring",
+      "version": "0.17.14",
+      "declaredRustVersion": "1.66.0",
+      "features": [
+        "alloc",
+        "default",
+        "dev_urandom_fallback"
+      ]
+    },
+    {
+      "name": "rustls",
+      "version": "0.23.45",
+      "declaredRustVersion": "1.71",
+      "features": [
+        "ring",
+        "std",
+        "tls12"
+      ]
+    },
+    {
+      "name": "rustls-pki-types",
+      "version": "1.15.1",
+      "declaredRustVersion": "1.60",
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "rustls-platform-verifier",
+      "version": "0.7.1",
+      "declaredRustVersion": "1.85",
+      "features": []
+    },
+    {
+      "name": "rustls-webpki",
+      "version": "0.103.15",
+      "declaredRustVersion": "1.71",
+      "features": [
+        "alloc",
+        "ring",
+        "std"
+      ]
+    },
+    {
+      "name": "security-framework",
+      "version": "3.7.0",
+      "declaredRustVersion": "1.85",
+      "features": [
+        "OSX_10_14",
+        "alpn",
+        "default",
+        "session-tickets"
+      ]
+    },
+    {
+      "name": "security-framework-sys",
+      "version": "2.17.0",
+      "declaredRustVersion": "1.70",
+      "features": [
+        "OSX_10_13",
+        "OSX_10_15",
+        "default"
+      ]
+    },
+    {
+      "name": "serde",
+      "version": "1.0.229",
+      "declaredRustVersion": "1.56",
+      "features": [
+        "alloc",
+        "default",
+        "derive",
+        "rc",
+        "serde_derive",
+        "std"
+      ]
+    },
+    {
+      "name": "serde_core",
+      "version": "1.0.229",
+      "declaredRustVersion": "1.56",
+      "features": [
+        "alloc",
+        "default",
+        "rc",
+        "result",
+        "std"
+      ]
+    },
+    {
+      "name": "serde_derive",
+      "version": "1.0.229",
+      "declaredRustVersion": "1.71",
+      "features": [
+        "default"
+      ]
+    },
+    {
+      "name": "serde_json",
+      "version": "1.0.151",
+      "declaredRustVersion": "1.71",
+      "features": [
+        "alloc",
+        "default",
+        "raw_value",
+        "std",
+        "unbounded_depth"
+      ]
+    },
+    {
+      "name": "shlex",
+      "version": "2.0.1",
+      "declaredRustVersion": "1.46.0",
+      "features": [
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "slab",
+      "version": "0.4.12",
+      "declaredRustVersion": "1.51",
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "name": "smallvec",
+      "version": "1.16.1",
+      "declaredRustVersion": null,
+      "features": [
+        "const_generics",
+        "const_new",
+        "union"
+      ]
+    },
+    {
+      "name": "socket2",
+      "version": "0.6.5",
+      "declaredRustVersion": "1.70",
+      "features": [
+        "all"
+      ]
+    },
+    {
+      "name": "stable_deref_trait",
+      "version": "1.2.1",
+      "declaredRustVersion": null,
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ]
+    },
+    {
+      "name": "subtle",
+      "version": "2.6.1",
+      "declaredRustVersion": null,
+      "features": []
+    },
+    {
+      "name": "syn",
+      "version": "2.0.119",
+      "declaredRustVersion": "1.71",
+      "features": [
+        "clone-impls",
+        "default",
+        "derive",
+        "extra-traits",
+        "fold",
+        "full",
+        "parsing",
+        "printing",
+        "proc-macro",
+        "visit"
+      ]
+    },
+    {
+      "name": "syn",
+      "version": "3.0.5",
+      "declaredRustVersion": "1.71",
+      "features": [
+        "clone-impls",
+        "default",
+        "derive",
+        "extra-traits",
+        "full",
+        "parsing",
+        "printing",
+        "proc-macro",
+        "visit",
+        "visit-mut"
+      ]
+    },
+    {
+      "name": "sync_wrapper",
+      "version": "1.0.2",
+      "declaredRustVersion": null,
+      "features": [
+        "futures",
+        "futures-core"
+      ]
+    },
+    {
+      "name": "synstructure",
+      "version": "0.13.2",
+      "declaredRustVersion": null,
+      "features": [
+        "default",
+        "proc-macro"
+      ]
+    },
+    {
+      "name": "tinystr",
+      "version": "0.8.4",
+      "declaredRustVersion": "1.82",
+      "features": [
+        "zerovec"
+      ]
+    },
+    {
+      "name": "tokio",
+      "version": "1.53.1",
+      "declaredRustVersion": "1.71",
+      "features": [
+        "bytes",
+        "default",
+        "fs",
+        "io-util",
+        "libc",
+        "mio",
+        "net",
+        "rt",
+        "rt-multi-thread",
+        "socket2",
+        "sync",
+        "time",
+        "windows-sys"
+      ]
+    },
+    {
+      "name": "tokio-rustls",
+      "version": "0.26.6",
+      "declaredRustVersion": "1.71",
+      "features": [
+        "tls12"
+      ]
+    },
+    {
+      "name": "tokio-util",
+      "version": "0.7.19",
+      "declaredRustVersion": "1.71",
+      "features": [
+        "io"
+      ]
+    },
+    {
+      "name": "tower",
+      "version": "0.5.3",
+      "declaredRustVersion": "1.64.0",
+      "features": [
+        "futures-core",
+        "futures-util",
+        "pin-project-lite",
+        "retry",
+        "sync_wrapper",
+        "timeout",
+        "tokio",
+        "util"
+      ]
+    },
+    {
+      "name": "tower-http",
+      "version": "0.6.11",
+      "declaredRustVersion": "1.64",
+      "features": [
+        "follow-redirect",
+        "futures-util",
+        "tower"
+      ]
+    },
+    {
+      "name": "tower-layer",
+      "version": "0.3.3",
+      "declaredRustVersion": null,
+      "features": []
+    },
+    {
+      "name": "tower-service",
+      "version": "0.3.3",
+      "declaredRustVersion": null,
+      "features": []
+    },
+    {
+      "name": "tracing",
+      "version": "0.1.44",
+      "declaredRustVersion": "1.65.0",
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "name": "tracing-core",
+      "version": "0.1.36",
+      "declaredRustVersion": "1.65.0",
+      "features": [
+        "once_cell",
+        "std"
+      ]
+    },
+    {
+      "name": "try-lock",
+      "version": "0.2.5",
+      "declaredRustVersion": null,
+      "features": []
+    },
+    {
+      "name": "unicode-ident",
+      "version": "1.0.24",
+      "declaredRustVersion": "1.71",
+      "features": []
+    },
+    {
+      "name": "untrusted",
+      "version": "0.9.0",
+      "declaredRustVersion": null,
+      "features": []
+    },
+    {
+      "name": "url",
+      "version": "2.5.8",
+      "declaredRustVersion": "1.63",
+      "features": [
+        "default",
+        "serde",
+        "std"
+      ]
+    },
+    {
+      "name": "utf8_iter",
+      "version": "1.0.4",
+      "declaredRustVersion": null,
+      "features": []
+    },
+    {
+      "name": "want",
+      "version": "0.3.1",
+      "declaredRustVersion": null,
+      "features": []
+    },
+    {
+      "name": "webpki-roots",
+      "version": "1.0.9",
+      "declaredRustVersion": "1.70",
+      "features": []
+    },
+    {
+      "name": "writeable",
+      "version": "0.6.4",
+      "declaredRustVersion": "1.82",
+      "features": []
+    },
+    {
+      "name": "yoke",
+      "version": "0.8.3",
+      "declaredRustVersion": "1.82",
+      "features": [
+        "derive",
+        "zerofrom"
+      ]
+    },
+    {
+      "name": "yoke-derive",
+      "version": "0.8.2",
+      "declaredRustVersion": null,
+      "features": []
+    },
+    {
+      "name": "zerofrom",
+      "version": "0.1.8",
+      "declaredRustVersion": "1.71.1",
+      "features": [
+        "derive"
+      ]
+    },
+    {
+      "name": "zerofrom-derive",
+      "version": "0.1.7",
+      "declaredRustVersion": "1.71.1",
+      "features": []
+    },
+    {
+      "name": "zeroize",
+      "version": "1.9.0",
+      "declaredRustVersion": "1.85",
+      "features": [
+        "alloc",
+        "default"
+      ]
+    },
+    {
+      "name": "zerotrie",
+      "version": "0.2.5",
+      "declaredRustVersion": "1.82",
+      "features": [
+        "yoke",
+        "zerofrom"
+      ]
+    },
+    {
+      "name": "zerovec",
+      "version": "0.11.8",
+      "declaredRustVersion": "1.83",
+      "features": [
+        "derive",
+        "yoke"
+      ]
+    },
+    {
+      "name": "zerovec-derive",
+      "version": "0.11.6",
+      "declaredRustVersion": null,
+      "features": []
+    },
+    {
+      "name": "zmij",
+      "version": "1.0.23",
+      "declaredRustVersion": "1.71",
+      "features": []
+    }
+  ]
+}
