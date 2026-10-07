@@ -1076,8 +1076,8 @@ fn silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidatio
                     Point::BeforeWrite => counts[2] += 1,
                 }
             });
-            let native = PreparedNativeWorkerTurn::prepare(
-                &f.service.store,
+            let native = PreparedNativeWorkerTurn::prepare_with_admission(
+                crate::runtime_policy::tests::fixture_admission(&f.service.store),
                 &f.session,
                 &workspace,
                 prepared.request().clone(),
@@ -1367,8 +1367,8 @@ fn interrupted_setup(case: SetupInterruption) {
                     }
                 }
             });
-            let result = PreparedNativeWorkerTurn::prepare(
-                &f.service.store,
+            let result = PreparedNativeWorkerTurn::prepare_with_admission(
+                crate::runtime_policy::tests::fixture_admission(&f.service.store),
                 &f.session,
                 &workspace,
                 worker.request().clone(),

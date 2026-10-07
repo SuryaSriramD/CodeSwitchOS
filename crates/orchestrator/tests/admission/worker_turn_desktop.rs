@@ -100,8 +100,8 @@ fn confirming_the_frame_does_not_approve_a_subsequent_native_tool_request() {
             .unwrap(),
         )
         .unwrap();
-        let prepared = PreparedNativeWorkerTurn::prepare(
-            &f.store,
+        let prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+            policy_fixture::admission(&f.store),
             &f.session,
             &execution,
             f.request(&p),
@@ -186,8 +186,8 @@ fn retained_confirmation_records_exact_user_ack_then_one_native_frame_and_retrie
     let (command, policy, marker) = synthetic_command(&f, workspace.root(), "normal");
     let p = h.run_with_launch(&workspace, &command, &policy);
     let request = f.request(&p);
-    let prepared = PreparedNativeWorkerTurn::prepare(
-        &f.store,
+    let prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+        policy_fixture::admission(&f.store),
         &f.session,
         &execution,
         request.clone(),
@@ -294,8 +294,8 @@ fn confirmation_stop_remains_available_before_consent_and_during_a_promptless_tu
             .unwrap();
         let (command, policy, marker) = synthetic_command(&f, workspace.root(), "accepted_hang");
         let p = h.run_with_launch(&workspace, &command, &policy);
-        let prepared = PreparedNativeWorkerTurn::prepare(
-            &f.store,
+        let prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+            policy_fixture::admission(&f.store),
             &f.session,
             &execution,
             f.request(&p),
@@ -376,8 +376,8 @@ fn bounded_confirmation_expiry_never_acknowledges_or_sends_a_model_turn() {
         .unwrap();
     let (command, policy, marker) = synthetic_command(&f, workspace.root(), "normal");
     let p = h.run_with_launch(&workspace, &command, &policy);
-    let prepared = PreparedNativeWorkerTurn::prepare(
-        &f.store,
+    let prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+        policy_fixture::admission(&f.store),
         &f.session,
         &execution,
         f.request(&p),
@@ -418,8 +418,8 @@ fn changed_authority_after_review_cannot_turn_queued_user_intent_into_inference(
             .unwrap();
         let (command, policy, marker) = synthetic_command(&f, workspace.root(), "normal");
         let p = h.run_with_launch(&workspace, &command, &policy);
-        let prepared = PreparedNativeWorkerTurn::prepare(
-            &f.store,
+        let prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+            policy_fixture::admission(&f.store),
             &f.session,
             &execution,
             f.request(&p),
@@ -488,8 +488,8 @@ fn confirmation_rejects_foreign_store_and_renderer_authority_fields() {
         .unwrap();
     let (command, policy, marker) = synthetic_command(&f, workspace.root(), "normal");
     let p = h.run_with_launch(&workspace, &command, &policy);
-    let prepared = PreparedNativeWorkerTurn::prepare(
-        &f.store,
+    let prepared = PreparedNativeWorkerTurn::prepare_with_admission(
+        policy_fixture::admission(&f.store),
         &f.session,
         &execution,
         f.request(&p),

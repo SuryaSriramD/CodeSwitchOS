@@ -276,6 +276,30 @@ impl<'store, 'workspace, 'session> PreparedNativeWorkerTurn<'store, 'workspace, 
         options: VolumeOperationOptions,
         cancellation: Arc<AtomicBool>,
     ) -> Result<Self> {
+        Self::prepare_with_admission(
+            AdmissionService::new(store),
+            session,
+            workspace,
+            request,
+            configuration,
+            options,
+            cancellation,
+        )
+    }
+
+    /// Retains the original native admission composition, including its fixed
+    /// publisher trust. The default prepare constructor still uses production
+    /// trust; no manifest, profile or renderer input supplies a keyring.
+    pub fn prepare_with_admission(
+        service: AdmissionService<'store>,
+        session: &'session CoreSession,
+        workspace: &'workspace ManagedWorkspaceExecution<'_>,
+        request: AdmitRequest,
+        configuration: WorkerLaunchConfiguration,
+        options: VolumeOperationOptions,
+        cancellation: Arc<AtomicBool>,
+    ) -> Result<Self> {
+        let store = service.store_ref();
         check_stop(&cancellation)?;
         if configuration.profile.provider() != ProviderKind::Codex
             || request.mode != InferenceMode::DirectedTurn
@@ -294,8 +318,7 @@ impl<'store, 'workspace, 'session> PreparedNativeWorkerTurn<'store, 'workspace, 
         else {
             return Err(denied("A worker action is required"));
         };
-        let admission =
-            AdmissionService::new(store).managed_worker(workspace.reborrow(), options)?;
+        let admission = service.managed_worker(workspace.reborrow(), options)?;
         let input = admission.prepare_turn(session, &request)?;
         if input.profile_hash != configuration.profile.digest() {
             return Err(denied("The enrolled protocol profile does not match setup"));

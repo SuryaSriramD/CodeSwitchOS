@@ -691,6 +691,9 @@ struct CurrentRun {
 }
 
 impl<'a> AdmissionService<'a> {
+    pub(crate) fn store_ref(&self) -> &'a Store {
+        self.store
+    }
     pub fn new(store: &'a Store) -> Self {
         Self {
             store,
