@@ -1,0 +1,26 @@
+{
+  "name": "migration-items",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "migration::items::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T18:26:52.737Z",
+  "finishedAt": "2026-10-07T18:27:00.515Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "7ebcb7a31bcaa7bf06328b5a3c3d9b9d7f83ceb900dae8d76a3b6e4e83334e35",
+  "sourceVerification": "Frozen batch: source snapshots before first command and after last command; no source edits or Git mutations during execution."
+}

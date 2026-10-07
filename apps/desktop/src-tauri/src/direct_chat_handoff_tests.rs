@@ -525,12 +525,7 @@ fn draft_denial_profile_cannot_launch_with_only_catalogue_filtering() {
     // Supply the preceding signed-policy binding so this still exercises the
     // independent native enforcement denial, without launching the fixture.
     assert!(profile
-        .command_spec(
-            &tools,
-            "/usr/bin/false".into(),
-            f._temp.path(),
-            vec![]
-        )
+        .command_spec(&tools, "/usr/bin/false".into(), f._temp.path(), vec![])
         .unwrap_err()
         .contains("native enforcement"));
 }

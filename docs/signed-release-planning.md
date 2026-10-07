@@ -21,7 +21,7 @@ The signature domain is `CodeSwitchOS\0publisher-release-manifest\0v1\0`, distin
 from runtime restriction policy. Ed25519 uses the existing exact
 `ed25519-dalek = 2.2.0` resolution, rejects weak keys and verifies with
 `verify_strict`. No new dependency is added. Dependency source/MSRV evidence is
-in [the runtime policy contract](signed-runtime-policy.md); executed Rust 1.85
+in [the runtime policy contract](signed-runtime-policy.md); executed minimum-Rust
 qualification is still a separate gate.
 
 Canonical signed bytes are that domain followed by compact serde JSON in the

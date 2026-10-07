@@ -1,0 +1,111 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+Private runner staged: 2dd6b82330f5c356ca87d02c649650a8c2c194bdc1795815de75e44cfdc8cabf
+   Compiling smallvec v1.16.1
+   Compiling parking_lot_core v0.9.12
+   Compiling icu_normalizer v2.3.0
+   Compiling idna_adapter v1.2.2
+   Compiling parking_lot v0.12.5
+   Compiling string_cache v0.9.0
+   Compiling idna v1.1.0
+   Compiling url v2.5.8
+   Compiling web_atoms v0.2.6
+   Compiling cssparser v0.36.0
+   Compiling markup5ever v0.38.0
+   Compiling futures-core v0.3.34
+   Compiling selectors v0.36.1
+   Compiling html5ever v0.38.0
+   Compiling ring v0.17.14
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.3
+   Compiling dom_query v0.27.0
+   Compiling schemars v0.8.22
+   Compiling tokio v1.53.1
+   Compiling urlpattern v0.3.0
+   Compiling tauri-utils v2.9.3
+   Compiling rustls-pki-types v1.15.1
+   Compiling untrusted v0.9.0
+   Compiling http-body v1.1.0
+   Compiling rustls v0.23.45
+   Compiling httparse v1.10.1
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling futures-util v0.3.34
+   Compiling rustls-webpki v0.103.15
+   Compiling tower-service v0.3.3
+   Compiling try-lock v0.2.5
+   Compiling want v0.3.1
+   Compiling tauri-build v2.6.3
+   Compiling futures-channel v0.3.34
+   Compiling tracing-core v0.1.36
+   Compiling atomic-waker v1.1.2
+   Compiling hyper v1.11.1
+   Compiling tracing v0.1.44
+   Compiling sync_wrapper v1.0.2
+   Compiling ipnet v2.12.2
+   Compiling tower-layer v0.3.3
+   Compiling tower v0.5.3
+   Compiling hyper-util v0.1.20
+   Compiling tokio-rustls v0.26.6
+   Compiling tauri v2.11.5
+   Compiling rusqlite v0.37.0
+   Compiling tao v0.35.3
+   Compiling hyper-rustls v0.27.10
+   Compiling tauri-codegen v2.6.3
+   Compiling git2 v0.20.4
+   Compiling wry v0.55.1
+   Compiling tauri-runtime v2.11.3
+   Compiling tower-http v0.6.11
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling http-body-util v0.1.5
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+   Compiling reqwest v0.13.5
+   Compiling tauri-runtime-wry v2.11.4
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling tauri-macros v2.6.3
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+   Compiling webpki-roots v1.0.9
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 29s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-979d1ee4b3f77005)
+
+running 16 tests
+test direct_chat::archive_codec::tests::absent_legacy_defaults_are_interpreted_without_rewriting_original_bytes ... ok
+test direct_chat::archive_codec::tests::actual_pending_request_and_model_dtos_are_preserved_without_reopening_requests ... ok
+test direct_chat::archive_codec::tests::archived_read_codec_checks_blob_reference_and_index_identity ... ok
+test direct_chat::archive_codec::tests::checkpoint_and_skill_dtos_keep_defaults_and_exact_scope_without_new_permissions ... ok
+test direct_chat::archive_codec::tests::empty_header_is_only_content_and_active_item_still_requires_owner_evidence ... ok
+test direct_chat::archive_codec::tests::finite_policy_and_exact_receipt_revision_are_required_without_enabling_failover ... ok
+test direct_chat::archive_codec::tests::first_last_closed_and_phase_bounds_are_checked_without_owner_inference ... ok
+test direct_chat::archive_codec::tests::handoff_uses_actual_legacy_defaults_and_rejects_nested_cross_project_binding ... ok
+test direct_chat::archive_codec::tests::header_rejects_embedded_turns_unknown_fields_wrong_scope_and_metadata ... ok
+test direct_chat::archive_codec::tests::latest_turn_requires_exact_snapshot_correlation_and_never_infers_empty_from_missing ... ok
+test direct_chat::archive_codec::tests::proposal_full_opaque_key_is_preserved_and_native_parent_evidence_remains_required ... ok
+test direct_chat::archive_codec::tests::proposal_legacy_snake_case_does_not_silently_drop_unknown_or_cyclic_children ... ok
+test direct_chat::archive_codec::tests::retained_item_cannot_be_mapped_after_original_frozen_source_changes ... ok
+test direct_chat::archive_codec::tests::sealed_items_revalidate_and_only_same_source_header_turn_can_pair ... ok
+test direct_chat::archive_codec::tests::settlement_is_typed_history_and_exact_parent_project_are_required ... ok
+test direct_chat::archive_codec::tests::turn_rejects_cross_request_scope_closed_mismatch_and_noncanonical_body ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 622 filtered out; finished in 0.31s
+

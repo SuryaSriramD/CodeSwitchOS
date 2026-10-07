@@ -16,6 +16,7 @@
     "typecheck": "pnpm --filter @codeswitchos/desktop typecheck",
     "desktop": "pnpm --filter @codeswitchos/desktop tauri",
     "rust": "node scripts/native.mjs cargo",
+    "check:rust:msrv": "node scripts/native.mjs cargo +1.88.0 check --workspace --all-targets --locked",
     "check": "pnpm test:packaging && pnpm typecheck && pnpm test && pnpm test:ide-services && pnpm build"
   }
 }

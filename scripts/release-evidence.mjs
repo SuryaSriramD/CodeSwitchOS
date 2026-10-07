@@ -87,9 +87,15 @@ export async function sourceSnapshot(root = defaultRoot) {
   const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', ...sourceScopes], { cwd: root, maxBuffer: 16 * 1024 * 1024 })
     .toString().split('\0').filter(Boolean).filter(sourcePath);
   const inputs = [];
-  for (const path of [...new Set(files)].sort()) {
-    try { inputs.push(await entry(root, path)); }
-    catch (error) { if (error.code !== 'ENOENT') throw error; } // Tracked deletions are reflected by absence.
+  const paths = [...new Set(files)].sort();
+  // Bound concurrent reads on external volumes, preserving deterministic order
+  // and hashing every byte. No timestamp or metadata cache substitutes for reads.
+  for (let offset = 0; offset < paths.length; offset += 16) {
+    const batch = await Promise.allSettled(paths.slice(offset, offset + 16).map(path => entry(root, path)));
+    for (const result of batch) {
+      if (result.status === 'fulfilled') inputs.push(result.value);
+      else if (result.reason.code !== 'ENOENT') throw result.reason; // Tracked deletions remain absent.
+    }
   }
   const snapshot = { schema: 2, createdAt: new Date().toISOString(), inputs, sha256: hash(inputs), git, dependencies: lockEntries(inputs), toolchain: await toolchain(root, inputs) };
   if (hash(git) !== hash(gitIdentity(root))) throw new Error('Git checkout changed during source capture; capture again.');

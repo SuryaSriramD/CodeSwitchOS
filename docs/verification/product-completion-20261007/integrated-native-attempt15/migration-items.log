@@ -1,0 +1,34 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "migration::items::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.94s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-775c6e1db281a11d)
+
+running 6 tests
+test ordinary_archive::migration::items::tests::empty_source_and_empty_conversation_are_distinct_explicit_items ... ok
+test ordinary_archive::migration::items::tests::exact_items_preserve_absent_defaults_and_independent_active_owner_requirement ... ok
+test ordinary_archive::migration::items::tests::exact_source_items_cover_all_five_collections_without_inventing_proposal_owner ... ok
+test ordinary_archive::migration::items::tests::missing_source_or_retained_observation_never_skips_an_item ... ok
+test ordinary_archive::migration::items::tests::source_item_mapping_refuses_malformed_identity_phase_and_conflicting_domain_owner ... ok
+test ordinary_archive::migration::items::tests::source_item_seal_and_original_source_observation_cannot_be_substituted ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 334 filtered out; finished in 0.42s
+

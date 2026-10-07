@@ -28,6 +28,8 @@ const MAX_CONTEXT: usize = 128 * 1024;
 const MAX_EVENTS: usize = 256;
 const MAX_EVENT_TEXT: usize = 8192;
 
+#[path = "direct_chat_archive_codec.rs"]
+mod archive_codec;
 #[path = "direct_chat_async_questions.rs"]
 pub(crate) mod async_questions;
 #[path = "direct_chat_auth.rs"]

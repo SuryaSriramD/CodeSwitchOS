@@ -41,7 +41,7 @@ The [native team workspace](docs/native-team-workspace.md) now shows the selecte
 
 Run `pnpm progress` for the central delivery board. The commands below develop the existing CodeSwitchOS application. [Workbench development](docs/ide-development.md) describes the integrated editor and native services.
 
-Prerequisites: Apple Silicon macOS 14+, Xcode command-line tools, Node.js, pnpm, and stable Rust. Install Rust using the [official installer](https://rust-lang.org/tools/install/). Desktop packaging follows [Tauri's setup](https://v2.tauri.app/start/create-project/).
+Prerequisites: Apple Silicon macOS 14+, Xcode command-line tools, Node.js, pnpm, and Rust 1.88 or newer. Install Rust using the [official installer](https://rust-lang.org/tools/install/). Desktop packaging follows [Tauri's setup](https://v2.tauri.app/start/create-project/). The locked dependency graph requires Rust 1.88; a newer stable compiler passing does not establish minimum-version compatibility. Install the separate minimum toolchain with `rustup toolchain install 1.88.0 --profile minimal` and run `pnpm check:rust:msrv` for the workspace/all-target compile gate. The selected compiler and exact source belong in each qualification record.
 
 ```sh
 source "$HOME/.cargo/env"

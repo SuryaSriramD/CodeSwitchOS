@@ -1,0 +1,21 @@
+{
+  "name": "format",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "startedAt": "2026-10-07T18:22:38.699Z",
+  "finishedAt": "2026-10-07T18:22:45.341Z",
+  "exitCode": 1,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "21772c6985502e9aaf4c8a07fe41b8842dd4df3444c865870bcebbf89410cf5e",
+  "sourceVerification": "Frozen batch: source snapshots before first command and after last command; no source edits or Git mutations during execution."
+}

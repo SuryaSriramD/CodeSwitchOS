@@ -1,0 +1,29 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_handoff_tests.rs:525:
+     // Supply the preceding signed-policy binding so this still exercises the
+     // independent native enforcement denial, without launching the fixture.
+     assert!(profile
+-        .command_spec(
+-            &tools,
+-            "/usr/bin/false".into(),
+-            f._temp.path(),
+-            vec![]
+-        )
++        .command_spec(&tools, "/usr/bin/false".into(), f._temp.path(), vec![])
+         .unwrap_err()
+         .contains("native enforcement"));
+ }
