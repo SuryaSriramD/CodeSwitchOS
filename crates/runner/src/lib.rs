@@ -19,4 +19,6 @@ pub use protocol::*;
 #[cfg(unix)]
 pub use watchdog::serve_stdio;
 #[cfg(unix)]
+pub mod egress_canary;
+#[cfg(unix)]
 pub mod ordinary_dns;

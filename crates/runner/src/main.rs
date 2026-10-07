@@ -3,6 +3,23 @@ fn main() -> std::process::ExitCode {
     let _executable = arguments.next();
     if let Some(mode) = arguments.next() {
         #[cfg(unix)]
+        if mode == codeswitch_runner::egress_canary::ARGUMENT {
+            if let Some(request) = arguments.next() {
+                let epoch = arguments.next();
+                if arguments.next().is_none()
+                    && epoch
+                        .as_ref()
+                        .is_none_or(|value| value == "after-self-exec")
+                {
+                    return std::process::ExitCode::from(codeswitch_runner::egress_canary::serve(
+                        &request,
+                        epoch.is_some(),
+                    ));
+                }
+            }
+            return std::process::ExitCode::from(2);
+        }
+        #[cfg(unix)]
         if mode == codeswitch_runner::ordinary_dns::ARGUMENT {
             if let Some(challenge) = arguments.next() {
                 if arguments.next().is_none() {
