@@ -69,6 +69,19 @@ impl ReleaseDownload<'_> {
     pub fn stop_handle(&self) -> ArtifactStageStop {
         self.stage.stop_handle()
     }
+    /// Borrows the original live staged artifact; a saved receipt cannot enter
+    /// local extraction/verification, and this method never installs a bundle.
+    pub fn prepare_bundle(
+        &mut self,
+        session: &CoreSession,
+        helper: MeasuredExecutable,
+        trust: super::NativeBundleTrust,
+    ) -> Result<super::BundlePreparation<'_>> {
+        if !self.body_complete {
+            return Err(refusal("original download has not completed"));
+        }
+        self.stage.prepare_bundle(session, helper, trust)
+    }
     /// Drive once on an original native worker thread. A lost caller reply never
     /// exposes a way to rerun DNS, GET, redirect or body bytes.
     pub fn run(&mut self) -> Result<ArtifactStageReceipt> {

@@ -1,6 +1,12 @@
 //! Signed release planning, original-owner staging and bounded public download.
 //! Only an explicitly driven live download owner performs DNS/HTTPS. No API
 //! executes/installs a bundle or activates a backup.
+mod bundle;
+mod bundle_archive;
+mod bundle_commands;
+mod bundle_fs;
+mod bundle_journal;
+mod bundle_policy;
 mod download;
 mod download_binding;
 mod download_dns;
@@ -13,6 +19,11 @@ mod staging_fs;
 mod staging_journal;
 mod storage;
 
+pub use bundle::{
+    BundlePreparation, BundlePreparationFailure, BundlePreparationReceipt, BundlePreparationStatus,
+};
+pub use bundle_fs::PreparedTreeObservation;
+pub use bundle_policy::{BundlePublisherObservation, NativeBundlePublisher, NativeBundleTrust};
 pub use download::ReleaseDownload;
 pub use download_binding::ReleaseDownloadProvenance;
 pub use download_policy::GitHubReleaseAsset;
@@ -37,6 +48,7 @@ pub use storage::{ReleaseReceipt, ReleaseUpdateService};
 /// Release signing is a separate authority from runtime restriction signing.
 /// Test keys must never be provisioned here, even in all-features builds.
 pub const PRODUCTION_RELEASE_TRUST: NativeReleaseTrust = NativeReleaseTrust::pinned(&[]);
+pub const PRODUCTION_BUNDLE_TRUST: NativeBundleTrust = NativeBundleTrust::unprovisioned();
 
 fn refusal(message: &str) -> crate::Error {
     crate::Error::Permission(format!("Release update unavailable: {message}"))

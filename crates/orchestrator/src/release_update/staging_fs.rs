@@ -41,6 +41,14 @@ pub struct ArtifactStagingDirectory {
     observation: StagingDirectoryObservation,
 }
 impl ArtifactStagingDirectory {
+    pub(super) fn descriptor(&self) -> std::os::fd::BorrowedFd<'_> {
+        use std::os::fd::AsFd;
+        self.directory.as_fd()
+    }
+    pub(super) fn metadata(&self) -> Result<Metadata> {
+        self.verify()?;
+        self.directory.metadata().map_err(persist)
+    }
     pub fn from_private_directory(path: &Path, directory: File) -> Result<Self> {
         if !path.is_absolute() || path.as_os_str().len() > 4096 {
             return Err(refusal("artifact staging directory is invalid"));
@@ -141,6 +149,39 @@ pub(super) struct ArtifactFile {
     inode: u64,
 }
 impl ArtifactFile {
+    pub(super) fn verified_reader(
+        &mut self,
+        directory: &ArtifactStagingDirectory,
+        expected: &StagedFileObservation,
+    ) -> Result<(File, Metadata)> {
+        let metadata = self.verify(directory)?;
+        if expected.device != self.device
+            || expected.inode != self.inode
+            || expected.bytes != metadata.len()
+        {
+            return Err(refusal("original verified artifact identity differs"));
+        }
+        self.file.seek(SeekFrom::Start(0)).map_err(persist)?;
+        Ok((self.file.try_clone().map_err(persist)?, metadata))
+    }
+    pub(super) fn unchanged(
+        &self,
+        directory: &ArtifactStagingDirectory,
+        before: &Metadata,
+    ) -> Result<()> {
+        let after = self.verify(directory)?;
+        if before.len() != after.len()
+            || before.mtime() != after.mtime()
+            || before.mtime_nsec() != after.mtime_nsec()
+            || before.ctime() != after.ctime()
+            || before.ctime_nsec() != after.ctime_nsec()
+        {
+            return Err(refusal(
+                "original artifact changed during bundle preparation",
+            ));
+        }
+        Ok(())
+    }
     fn verify(&self, directory: &ArtifactStagingDirectory) -> Result<Metadata> {
         directory.verify()?;
         let held = self.file.metadata().map_err(persist)?;
