@@ -232,6 +232,7 @@ impl Store {
             binding_digest: None,
             quarantine: None,
             validation: Some(progress.clone()),
+            accounting: None,
             mac: String::new(),
         };
         record.mac = hex::encode(checkpoint_mac(&self.key, &record)?.finalize().into_bytes());
