@@ -1190,3 +1190,7 @@ pub use scan::{
 #[path = "inventory_anchored.rs"]
 mod anchored;
 pub use anchored::AuthenticatedAnchoredProjection;
+
+#[path = "inventory_direct_chat_keys.rs"]
+mod direct_chat_keys;
+pub use direct_chat_keys::DirectChatWriterKeyObservation;
