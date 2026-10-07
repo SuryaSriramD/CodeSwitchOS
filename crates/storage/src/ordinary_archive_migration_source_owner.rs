@@ -75,12 +75,13 @@ fn uuid(value: &Value, key: &str) -> Result<Uuid> {
     }
     Ok(id)
 }
-pub(super) fn index(
-    value: &Value,
-) -> Result<(
-    Vec<ArchiveMigrationItemLocator>,
-    BTreeMap<Uuid, Option<Uuid>>,
-)> {
+/// Bounded item order and source-local parent ownership derived together from
+/// the same original journal. Ambiguous turn IDs deliberately retain None.
+pub(super) struct SourceItemIndex {
+    pub(super) locators: Vec<ArchiveMigrationItemLocator>,
+    pub(super) turn_owners: BTreeMap<Uuid, Option<Uuid>>,
+}
+pub(super) fn index(value: &Value) -> Result<SourceItemIndex> {
     let object = value.as_object().ok_or(Error::IntegrityFailed)?;
     if object.keys().any(|key| {
         !matches!(
@@ -167,7 +168,10 @@ pub(super) fn index(
     if locators.is_empty() {
         locators.push(ArchiveMigrationItemLocator::EmptySource);
     }
-    Ok((locators, turns))
+    Ok(SourceItemIndex {
+        locators,
+        turn_owners: turns,
+    })
 }
 fn verify_head_metadata(
     c: &Connection,
@@ -313,7 +317,10 @@ impl Store {
             return Err(Error::IntegrityFailed);
         }
         let value = sources::json_in(&tx, &self.key, &proof)?;
-        let (locators, turn_owners) = index(&value)?;
+        let SourceItemIndex {
+            locators,
+            turn_owners,
+        } = index(&value)?;
         let bytes = serde_json::to_vec(&(&locators, &turn_owners))?;
         if bytes.len() > MAX_INDEX_BYTES {
             return Err(Error::InvalidInput);
