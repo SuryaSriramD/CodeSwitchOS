@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "scope": "OPS-01 original-owner native artifact staging",
+  "status": "source_checkpoint_unvalidated",
+  "nativeCompilation": "not_run",
+  "nativeTests": "not_run",
+  "strictClippy": "not_run",
+  "authoredStagingTests": 12,
+  "authoredCombinedReleaseTests": 21,
+  "sourceChecks": ["scoped rustfmt", "git diff --check"],
+  "testSelector": "release_update::",
+  "stagingTestSelector": "release_update::staging_tests::",
+  "retainedOriginalLimit": 64,
+  "chunkBytes": 65536,
+  "cooperativeDeadlineSeconds": 300,
+  "actualDownloadPerformed": false,
+  "actualInstallPerformed": false,
+  "productionPublisherTrustProvisioned": false,
+  "executionAvailable": false,
+  "remainingGates": [
+    "central native and strict Clippy qualification",
+    "authenticated replay archival before lifting retained-original limit",
+    "native measured installation and publisher provisioning",
+    "download transport ownership and endpoint policy",
+    "safe extraction and physical bundle verification",
+    "original upgrade-bound backup and retained bundle preservation",
+    "replacement, launch-health and rollback reconciliation",
+    "trusted freshness and installed clean-machine acceptance"
+  ]
+}

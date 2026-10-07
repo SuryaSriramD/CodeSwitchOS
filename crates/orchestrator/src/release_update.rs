@@ -1,7 +1,10 @@
-//! Inert release metadata verification and planning. No API in this module
-//! downloads, executes, installs, activates a backup, or grants such authority.
+//! Inert release metadata planning and original-owner artifact staging. No API
+//! opens a network connection, executes/installs a bundle, or activates a backup.
 mod planning;
 mod signature;
+mod staging;
+mod staging_fs;
+mod staging_journal;
 mod storage;
 
 pub use planning::{
@@ -12,6 +15,14 @@ pub use signature::{
     ArtifactFormat, NativeReleaseKey, NativeReleaseTrust, ReleaseArtifact, ReleaseChannel,
     ReleaseManifest, ReleasePlatform, ReleaseVersion, SchemaCompatibility, SignedReleaseManifest,
 };
+pub use staging::{
+    ArtifactStage, ArtifactStageChunkReceipt, ArtifactStageInspection, ArtifactStageStop,
+    RollbackReferenceObservation, RollbackReferences,
+};
+pub use staging_fs::{
+    ArtifactStagingDirectory, StagedFileObservation, StagingDirectoryObservation,
+};
+pub use staging_journal::{ArtifactStageReceipt, ArtifactStageStatus};
 pub use storage::{ReleaseReceipt, ReleaseUpdateService};
 
 /// Release signing is a separate authority from runtime restriction signing.
@@ -28,5 +39,7 @@ fn now() -> u64 {
     chrono::Utc::now().timestamp_millis().max(0) as u64
 }
 
+#[cfg(test)]
+mod staging_tests;
 #[cfg(test)]
 mod tests;

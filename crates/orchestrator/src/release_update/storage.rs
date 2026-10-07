@@ -113,9 +113,44 @@ fn original(
 /// Only persists inert metadata, using the native Store's application-owned
 /// authenticated inventory. There is no IPC registration or install callback.
 pub struct ReleaseUpdateService<'a> {
-    store: &'a Store,
+    pub(super) store: &'a Store,
+    pub(super) trust: NativeReleaseTrust,
+    pub(super) installed: NativeInstallation,
+}
+
+pub(super) fn original_manifest(
+    store: &Store,
     trust: NativeReleaseTrust,
-    installed: NativeInstallation,
+    receipt: &ReleaseReceipt,
+) -> Result<VerifiedManifest> {
+    let (record, verified) = original(store, trust, receipt.request_id)?.ok_or_else(invalid)?;
+    if record.receipt != *receipt {
+        return Err(invalid());
+    }
+    Ok(verified)
+}
+
+/// Caller retains the dispatch guard through the later bounded file effect.
+pub(super) fn current_for_staging(
+    service: &ReleaseUpdateService<'_>,
+    expected: &ReleaseReceipt,
+) -> Result<()> {
+    let (record, verified) = load(service.store, service.trust)?.ok_or_else(invalid)?;
+    if record.receipt != *expected {
+        return Err(refusal("the original staging release is no longer current"));
+    }
+    let plan = planning::plan(
+        &verified.envelope.payload,
+        record.receipt,
+        &service.installed,
+        None,
+    )?;
+    if plan.eligibility != super::Eligibility::MetadataEligible {
+        return Err(refusal(
+            "this installation is not eligible to stage the release",
+        ));
+    }
+    verified.current(super::now())
 }
 impl<'a> ReleaseUpdateService<'a> {
     pub fn new(store: &'a Store, installed: NativeInstallation) -> Self {
