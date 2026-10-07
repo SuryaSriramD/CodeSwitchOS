@@ -75,7 +75,7 @@ fn uuid(value: &Value, key: &str) -> Result<Uuid> {
     }
     Ok(id)
 }
-fn index(
+pub(super) fn index(
     value: &Value,
 ) -> Result<(
     Vec<ArchiveMigrationItemLocator>,
