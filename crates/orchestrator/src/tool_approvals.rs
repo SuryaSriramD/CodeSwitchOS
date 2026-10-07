@@ -1055,6 +1055,11 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
             ));
         }
         check_launch(&next.attempt, chunk.source())?;
+        // Repeat after all receipt/scope reads: expiry may pass while those
+        // complete even though the dispatch gate prevents policy replacement.
+        if record.decision == Some(ToolDecision::ApproveOnce) {
+            self.managed.check_runtime_policy(&next.attempt)?;
+        }
         Ok(guard)
     }
     /// Receipt is a transport observation, never tool success or startup Included.

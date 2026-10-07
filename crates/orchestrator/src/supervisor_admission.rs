@@ -186,11 +186,11 @@ impl<'store> SupervisorAdmission<'store> {
         )?;
         check_reserved_capacity(&snapshot, record)?;
         validate_claimed_ack(&snapshot, record)?;
-        self.service.recheck_runtime_policy(record)?;
         self.directory.verify()?;
         if profile.expires_at_ms <= now_ms() {
             return Err(denied("Supervisor profile expired"));
         }
+        self.service.recheck_runtime_policy(record)?;
         Ok(guard)
     }
 }
