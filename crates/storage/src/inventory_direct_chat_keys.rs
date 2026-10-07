@@ -7,6 +7,8 @@ const END: &str = "direct.chat.writer.v1/";
 const MAX_WRITERS: usize = 4096;
 #[path = "inventory_direct_chat_evidence.rs"]
 mod evidence;
+#[path = "inventory_direct_chat_retained.rs"]
+mod retained;
 pub use evidence::{
     CapturedNativeCommand, CapturedNativeEvent, DirectChatWriterEvidence, NativeCommandEvidence,
     NativeLatestEvidence,
@@ -16,8 +18,10 @@ pub use evidence::{
 pub struct DirectChatWriterKeyObservation {
     keys: Vec<String>,
     heads: Vec<String>,
+    retained_anchors: Vec<Value>,
     entries: Vec<DirectChatWriterEvidence>,
     reservation_events: Vec<CapturedNativeEvent>,
+    association_events: Vec<CapturedNativeEvent>,
     execution_projection: Option<Projection>,
     execution_state: Value,
     seal: Vec<u8>,
@@ -32,6 +36,9 @@ impl DirectChatWriterKeyObservation {
     pub fn reservation_events(&self) -> &[CapturedNativeEvent] {
         &self.reservation_events
     }
+    pub fn association_events(&self) -> &[CapturedNativeEvent] {
+        &self.association_events
+    }
     /// Raw consistency observation only. Per-run originals/current primaries,
     /// not this mutable aggregate companion, establish native owner evidence.
     pub fn execution_projection(&self) -> Option<&Projection> {
@@ -44,7 +51,9 @@ impl DirectChatWriterKeyObservation {
         mac.update(&serde_json::to_vec(&(
             &self.keys,
             &self.heads,
+            &self.retained_anchors,
             &self.reservation_events,
+            &self.association_events,
             &self.execution_projection,
             &self.execution_state,
         ))?);
@@ -144,7 +153,11 @@ fn edge_command(c: &Connection, key: &str, latest: bool) -> Result<Option<String
 }
 fn observe(c: &Connection, key: &[u8; 32]) -> Result<DirectChatWriterKeyObservation> {
     let mut budget = ReadBudget::new();
-    let keys = keys(c, &mut budget)?;
+    let mut known = keys(c, &mut budget)?.into_iter().collect::<BTreeSet<_>>();
+    let retained_anchors = retained::observe(c, &mut known, &mut budget)?;
+    let association_events = evidence::associations(c, &mut budget)?;
+    retained::include_associations(&association_events, &mut known)?;
+    let keys = known.into_iter().collect::<Vec<_>>();
     let mut heads = Vec::with_capacity(keys.len());
     let mut entries = Vec::with_capacity(keys.len());
     for name in &keys {
@@ -173,8 +186,10 @@ fn observe(c: &Connection, key: &[u8; 32]) -> Result<DirectChatWriterKeyObservat
     let mut result = DirectChatWriterKeyObservation {
         keys,
         heads,
+        retained_anchors,
         entries,
         reservation_events,
+        association_events,
         execution_projection,
         execution_state,
         seal: vec![],

@@ -84,6 +84,7 @@ fn same_snapshot_contains_exact_original_latest_registration_and_event_ownership
     let observation = store.observe_direct_chat_writer_keys(&gate).unwrap();
     assert_eq!(observation.entries().len(), 1);
     let entry = &observation.entries()[0];
+    assert!(entry.retained_family_complete());
     assert_eq!(entry.key(), name(1));
     let NativeCommandEvidence::Authenticated(original) = entry.original() else {
         panic!("original")
