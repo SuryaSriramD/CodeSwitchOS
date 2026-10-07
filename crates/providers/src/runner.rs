@@ -217,14 +217,16 @@ impl NativeRunner {
         std::mem::take(&mut stream.chunks)
     }
 
-    /// Cleanup drains remaining output through the bounded sink. Sink failure
-    /// cannot postpone group cleanup and makes stream completeness false.
+    /// Pump remaining output during termination grace and final pipe cleanup.
+    /// Sinks must do bounded synchronous work; the deadline is checked between
+    /// chunks. A first error fences later callbacks while physical cleanup
+    /// continues, and makes stream completeness false.
     pub fn stop_with_stream(
         mut self,
         grace: Duration,
         sink: &mut dyn FnMut(OutputChunk) -> io::Result<()>,
     ) -> io::Result<ProcessOutcome> {
-        self.terminate(grace)?;
+        self.terminate(grace, Some(&mut *sink))?;
         self.finish(true, false, Some(sink))
     }
 
@@ -313,7 +315,7 @@ impl NativeRunner {
                 return self.finish(false, false, None);
             }
             if Instant::now() >= deadline {
-                self.terminate(Duration::from_millis(100))?;
+                self.terminate(Duration::from_millis(100), None)?;
                 return self.finish(true, true, None);
             }
             thread::sleep(Duration::from_millis(5));
@@ -321,25 +323,58 @@ impl NativeRunner {
     }
 
     pub fn stop(mut self, grace: Duration) -> io::Result<ProcessOutcome> {
-        self.terminate(grace)?;
+        self.terminate(grace, None)?;
         self.finish(true, false, None)
     }
 
-    fn terminate(&mut self, grace: Duration) -> io::Result<()> {
+    fn terminate(
+        &mut self,
+        grace: Duration,
+        mut sink: Option<&mut dyn FnMut(OutputChunk) -> io::Result<()>>,
+    ) -> io::Result<()> {
         signal_group(self.child.id(), libc::SIGTERM)?;
         let deadline = Instant::now() + grace;
         loop {
-            if self.poll()?.is_some() {
-                return Ok(());
-            }
             if Instant::now() >= deadline {
                 break;
             }
-            thread::sleep(Duration::from_millis(5));
+            let exited = self.poll()?.is_some();
+            // A terminating child can still be writing its final evidence.
+            // Empty the bounded queue during grace so our own backpressure
+            // does not prevent its exit and force SIGKILL before its tail.
+            self.deliver_stream(deadline, &mut sink);
+            if exited {
+                break;
+            }
+            thread::sleep(
+                Duration::from_millis(5).min(deadline.saturating_duration_since(Instant::now())),
+            );
         }
         // Do not kill/reap here. finish() first cleans the whole group while its
         // original leader PID remains allocated, even if already a zombie.
         Ok(())
+    }
+
+    fn deliver_stream(
+        &mut self,
+        deadline: Instant,
+        sink: &mut Option<&mut dyn FnMut(OutputChunk) -> io::Result<()>>,
+    ) {
+        // Sinks must perform bounded work. A synchronous callback cannot be
+        // preempted, but no later callback may extend this cleanup phase after
+        // its original deadline, or accept more evidence after a first error.
+        while Instant::now() < deadline {
+            let Some(stream) = self.stream.as_mut() else {
+                break;
+            };
+            let Some(chunk) = stream.chunks.pop_front() else {
+                break;
+            };
+            stream.queued_bytes -= chunk.bytes.len();
+            if !stream.delivery_failed && sink.as_mut().is_none_or(|sink| sink(chunk).is_err()) {
+                stream.delivery_failed = true;
+            }
+        }
     }
 
     fn finish(
@@ -354,14 +389,14 @@ impl NativeRunner {
         let deadline = Instant::now() + Duration::from_millis(250);
         loop {
             self.drain()?;
-            for chunk in self.take_stream_chunks() {
-                if sink.as_mut().is_none_or(|sink| sink(chunk).is_err()) {
-                    if let Some(stream) = self.stream.as_mut() {
-                        stream.delivery_failed = true;
-                    }
-                }
-            }
-            if self.stdout.is_none() && self.stderr.is_none() {
+            self.deliver_stream(deadline, &mut sink);
+            if self.stdout.is_none()
+                && self.stderr.is_none()
+                && self
+                    .stream
+                    .as_ref()
+                    .is_none_or(|stream| stream.chunks.is_empty())
+            {
                 self.output.capture_complete = self.output.discarded_bytes == 0;
                 break;
             }
@@ -378,7 +413,10 @@ impl NativeRunner {
             stream: self.stream.take().map(|stream| StreamSummary {
                 stdout_bytes: stream.stdout_bytes,
                 stderr_bytes: stream.stderr_bytes,
-                complete: !stream.delivery_failed && self.stdout.is_none() && self.stderr.is_none(),
+                complete: !stream.delivery_failed
+                    && stream.chunks.is_empty()
+                    && self.stdout.is_none()
+                    && self.stderr.is_none(),
             }),
         })
     }
@@ -579,6 +617,10 @@ fn drain_pipe<R: Read>(
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "runner_stream_tests.rs"]
+mod stream_tests;
 
 #[cfg(test)]
 mod tests {

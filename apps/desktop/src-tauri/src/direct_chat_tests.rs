@@ -206,6 +206,8 @@ def success():
  send({'method':'item/completed','params':{'threadId':'fixture-session','turnId':'fixture-turn','item':{'type':'agentMessage','text':'Completed the requested change.'}}})
  send({'method':'thread/tokenUsage/updated','params':{'threadId':'fixture-session','turnId':'fixture-turn','tokenUsage':{'last':{'inputTokens':8,'outputTokens':5,'cachedInputTokens':2}}}})
  done()
+if MODE=='forced-after-completion':signal.signal(signal.SIGTERM,signal.SIG_IGN)
+if MODE=='nonzero-after-completion':signal.signal(signal.SIGTERM,lambda signum,frame:os._exit(7))
 for line in sys.stdin:
  v=json.loads(line);mid=v.get('id');method=v.get('method');p=v.get('params',{})
  if method: pathlib.Path('methods').open('a').write(method+'\n')
@@ -312,7 +314,7 @@ for line in sys.stdin:
   done()
  elif mid=='decision-1':
   pathlib.Path('answer.json').write_text(json.dumps(v));send({'method':'serverRequest/resolved','params':{'threadId':'fixture-session','requestId':'decision-1'}});success()
-if MODE.startswith('tail-'):
+if MODE.startswith('tail-') or MODE in ('forced-after-completion','nonzero-after-completion','term-after-completion'):
  while True:signal.pause()
 "#;
 

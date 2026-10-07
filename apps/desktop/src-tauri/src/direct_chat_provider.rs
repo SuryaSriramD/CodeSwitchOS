@@ -13,7 +13,7 @@ use std::{
     collections::{BTreeMap, VecDeque},
     ffi::OsString,
     fs,
-    os::unix::fs::MetadataExt,
+    os::unix::{fs::MetadataExt, process::ExitStatusExt},
     path::{Path, PathBuf},
     sync::atomic::{AtomicBool, Ordering},
     time::{Duration, Instant},
@@ -643,6 +643,12 @@ pub(super) fn run_codex_profile(
     let stream_complete = result
         .as_ref()
         .is_ok_and(|r| r.stream.as_ref().is_some_and(|s| s.complete));
+    // Physical EOF after SIGKILL cannot prove that the provider emitted its
+    // complete logical tail. A normal app-server SIGTERM is expected here;
+    // it still needs all the independent turn/command/protocol evidence below.
+    let shutdown_confirmed = result
+        .as_ref()
+        .is_ok_and(|r| r.status.success() || r.status.signal() == Some(libc::SIGTERM));
     if let Some(error) = drain_error {
         protocol_ok = false;
         // A rejected frame may share a read chunk with later frames. Keep the
@@ -655,6 +661,22 @@ pub(super) fn run_codex_profile(
     } else if stream.decoder.finish().is_err() {
         protocol_ok = false;
         stream.error = Some("Provider closed with an incomplete progress frame".into());
+    }
+    if !shutdown_confirmed {
+        protocol_ok = false;
+        let shutdown_error = match &result {
+            Ok(result) => format!(
+                "Codex shutdown ended with {}. Final provider evidence could not be confirmed; the original turn remains held for recovery.",
+                result.status
+            ),
+            Err(error) => format!(
+                "Codex shutdown could not be observed ({error}). The original turn remains held for recovery."
+            ),
+        };
+        stream.error = Some(match stream.error.take() {
+            Some(original) => format!("{original} {shutdown_error}"),
+            None => shutdown_error,
+        });
     }
     if submitted && !stream.terminal_turn {
         protocol_ok = false;
@@ -679,6 +701,7 @@ pub(super) fn run_codex_profile(
         && stream.commands.settled()
         && stop_confirmed
         && !stream.premature_completion
+        && shutdown_confirmed
         && stream_complete;
     if !settled && stream.error.is_none() {
         stream.error = stream.interrupt_rejection.or_else(|| Some("Codex ended, but command completion could not be confirmed. The project remains held for recovery.".into()));
