@@ -25,6 +25,7 @@ codeswitch-workspace = { path = "../../../crates/workspace" }
 tar = { version = "=0.4.46", default-features = false }
 
 [dev-dependencies]
+chrono = "0.4"
 codeswitch-providers = { path = "../../../crates/providers", features = ["fixture-history"] }
 tempfile = "3"
 git2 = { version = "0.20", default-features = false, features = ["vendored-libgit2"] }

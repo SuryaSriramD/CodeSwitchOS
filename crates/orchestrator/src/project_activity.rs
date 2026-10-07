@@ -14,7 +14,7 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
-const KEY: &str = "project.activity.registry.v1";
+pub(crate) const KEY: &str = "project.activity.registry.v1";
 const RECEIPT_KEY: &str = "project.activity.commit-head.v1";
 
 /// Historical evidence of one atomic activity write, never execution authority.

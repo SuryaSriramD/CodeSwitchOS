@@ -34,6 +34,8 @@ pub(crate) mod async_questions;
 pub(crate) mod auth;
 #[path = "direct_chat_codex_auth.rs"]
 pub(crate) mod codex_auth;
+#[path = "direct_chat_connection.rs"]
+mod connection;
 #[path = "direct_chat_evidence.rs"]
 mod evidence;
 #[path = "direct_chat_migration.rs"]
@@ -725,6 +727,10 @@ impl ChatService {
         }
         self.refuse_orphaned_input_retry(&request.command_id)?;
         self.recover_pending_chat_evidence()?;
+        // Explicit app disconnect wins over a still-signed-in official CLI.
+        // Retain this exact binding across queueing and every outbound write.
+        let connection_fence =
+            connection::ConnectionFence::prepare(&self.backend, request.provider)?;
         let settings = request.settings.clone().unwrap_or_default();
         settings.validate_shape()?;
         let previous_settings = {
@@ -1121,6 +1127,7 @@ impl ChatService {
                     &writer,
                     &run,
                     &stop,
+                    connection_fence,
                 );
             });
         if spawned.is_err() {
@@ -1223,9 +1230,11 @@ impl ChatService {
         writer: &DirectChatWriter,
         run: &ProjectRunHandle,
         stop: &AtomicBool,
+        connection_fence: connection::ConnectionFence,
     ) {
         let mut settled = true;
         let result = (|| -> Result<provider::Outcome> {
+            connection_fence.check()?;
             while !self
                 .backend
                 .service
@@ -1305,7 +1314,8 @@ impl ChatService {
             let effect = |effect| {
                 self.record_effect(conversation_id, turn_id, run, brief.manifest_id, effect)
             };
-            let execution_profile = self.continuation_execution_profile(conversation_id)?;
+            let mut execution_profile = self.continuation_execution_profile(conversation_id)?;
+            execution_profile.connection_fence = Some(connection_fence);
             let result = match provider {
                 ChatProvider::Codex => provider::run_codex_profile(
                     &self.tools,

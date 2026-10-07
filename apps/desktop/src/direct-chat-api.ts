@@ -38,7 +38,7 @@ export interface CodexLoginApi {
 export type DirectChatPhase = "queued" | "preparing" | "running" | "completed" | "failed" | "stopping" | "stopped" | "interrupted";
 export type DirectRequestReply = { kind: "approval"; decision: "approveOnce" | "decline" } | { kind: "questions"; answers: Record<string, string> };
 export interface DirectRequest {
-  id: string; kind: "command" | "file" | "questions"; text: string;
+  id: string; kind: "command" | "file" | "questions" | "spending" | "enrollment" | "profileAuthorization"; text: string;
   questions: { id: string; header: string; question: string; isOther: boolean; isSecret: boolean; options: { label: string; description: string }[] | null }[];
   state: "awaiting" | "answered" | "writing" | "written" | "resolved" | "expired";
   response: DirectRequestReply | null; commandId: string | null;

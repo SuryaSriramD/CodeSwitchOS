@@ -12,6 +12,10 @@ use uuid::Uuid;
 pub(crate) const KEY: &str = "providers.connections.v1";
 const EVENTS_SCOPE: &str = "application:connections";
 
+#[path = "provider_submission.rs"]
+mod submission;
+pub use submission::ProviderSubmissionBinding;
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProviderConnection {
