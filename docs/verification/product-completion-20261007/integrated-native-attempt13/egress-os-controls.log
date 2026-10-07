@@ -1,0 +1,48 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--test",
+    "egress_canary",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.30s
+     Running tests/egress_canary.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/egress_canary-a9c0174baee88f00)
+
+running 2 tests
+test distinct_loopback_guard_requires_successful_positive_controls_before_route_denials ... FAILED
+test genuine_local_positive_controls_repeat_every_route_after_self_exec ... FAILED
+
+failures:
+
+---- distinct_loopback_guard_requires_successful_positive_controls_before_route_denials stdout ----
+
+thread 'distinct_loopback_guard_requires_successful_positive_controls_before_route_denials' (4738099) panicked at crates/runner/tests/egress_canary.rs:44:53:
+called `Result::unwrap()` on an `Err` value: Os { code: 49, kind: AddrNotAvailable, message: "Can't assign requested address" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- genuine_local_positive_controls_repeat_every_route_after_self_exec stdout ----
+
+thread 'genuine_local_positive_controls_repeat_every_route_after_self_exec' (4738100) panicked at crates/runner/tests/egress_canary.rs:44:53:
+called `Result::unwrap()` on an `Err` value: Os { code: 49, kind: AddrNotAvailable, message: "Can't assign requested address" }
+
+
+failures:
+    distinct_loopback_guard_requires_successful_positive_controls_before_route_denials
+    genuine_local_positive_controls_repeat_every_route_after_self_exec
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p codeswitch-runner --test egress_canary`

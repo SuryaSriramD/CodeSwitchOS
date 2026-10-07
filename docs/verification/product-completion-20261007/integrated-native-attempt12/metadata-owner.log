@@ -1,0 +1,35 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "experiment_workspace::native::metadata::tests",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-5510ced982220666)
+
+running 7 tests
+test experiment_workspace::native::metadata::tests::changed_request_source_or_duplicate_identifiers_are_rejected_before_journal ... ok
+test experiment_workspace::native::metadata::tests::claim_has_no_staging_launch_or_grant_and_history_cannot_create_an_owner ... ok
+test experiment_workspace::native::metadata::tests::exact_metadata_write_receipt_cannot_be_reconstructed_after_claim_or_replayed ... ok
+test experiment_workspace::native::metadata::tests::lost_launch_batch_ack_retains_original_stager_listener_and_unconsumed_launches ... ok
+test experiment_workspace::native::metadata::tests::lost_staging_claim_ack_returns_only_exact_prior_record_without_effects ... ok
+test experiment_workspace::native::metadata::tests::missing_head_with_original_index_or_receipt_never_becomes_fresh ... ok
+test experiment_workspace::native::metadata::tests::stopped_original_owner_records_failure_before_any_staging ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1501 filtered out; finished in 2.53s
+

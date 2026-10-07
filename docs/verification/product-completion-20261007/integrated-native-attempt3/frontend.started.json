@@ -1,0 +1,21 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/direct-chat-owner.test.ts",
+    "src/direct-chat-preparation-api.test.ts",
+    "src/DirectConversation.test.tsx",
+    "src/ConversationContinuation.test.tsx",
+    "src/ConversationFailover.test.tsx",
+    "src/AppDirectChat.test.tsx",
+    "src/DirectConversation.questions.test.tsx",
+    "src/DirectAsyncQuestionCard.test.tsx",
+    "src/use-direct-question-history.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "startedAt": "2026-10-07T10:11:09.257Z"
+}

@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--test",
+    "startup_canary",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T10:14:04.703Z"
+}

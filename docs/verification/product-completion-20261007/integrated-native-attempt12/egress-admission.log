@@ -1,0 +1,34 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "admission::conversation::tests::egress_tests",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-5510ced982220666)
+
+running 6 tests
+test admission::conversation::tests::egress_tests::activation_is_original_and_single_use_even_after_a_lost_reply ... ok
+test admission::conversation::tests::egress_tests::dropping_original_gate_revokes_provider_input_without_another_pump ... ok
+test admission::conversation::tests::egress_tests::explicit_disconnect_fences_each_purpose_before_native_accept ... ok
+test admission::conversation::tests::egress_tests::prepared_listener_and_proxy_configuration_do_not_authorize_accept_or_dns ... ok
+test admission::conversation::tests::egress_tests::uncertain_original_frame_prevents_all_egress ... ok
+test admission::conversation::tests::egress_tests::wrong_connect_credential_cannot_start_dns_and_failure_cannot_retry ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1502 filtered out; finished in 0.46s
+

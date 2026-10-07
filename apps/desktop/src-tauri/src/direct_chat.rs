@@ -146,6 +146,19 @@ pub struct Summary {
     pub updated_at: u64,
     pub provider: ChatProvider,
 }
+/// Operation observations are independent of the transcript window. They are
+/// historical/status data, never permission to submit or release a writer.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ConversationViewState {
+    pub version: u32,
+    pub project_id: String,
+    pub conversation_id: String,
+    pub provider: ChatProvider,
+    pub active_turn: Option<Turn>,
+    pub latest_turn: Option<Turn>,
+    pub requested_turn: Option<Turn>,
+}
 #[derive(Clone, Default, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Status {
@@ -155,6 +168,8 @@ pub struct Status {
     pub error: Option<String>,
     pub conversations: Vec<Summary>,
     pub conversation: Option<Conversation>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view_state: Option<ConversationViewState>,
     pub provider: ChatProvider,
     pub capabilities: provider::Capabilities,
     pub failover_policy: Option<continuation::FailoverPolicy>,
@@ -745,8 +760,13 @@ impl ChatService {
         self.recover_pending_chat_evidence()?;
         // Explicit app disconnect wins over a still-signed-in official CLI.
         // Retain this exact binding across queueing and every outbound write.
-        let connection_fence =
-            connection::ConnectionFence::prepare(&self.backend, &self.tools, request.provider, &request.command_id, &request.project_id)?;
+        let connection_fence = connection::ConnectionFence::prepare(
+            &self.backend,
+            &self.tools,
+            request.provider,
+            &request.command_id,
+            &request.project_id,
+        )?;
         let settings = request.settings.clone().unwrap_or_default();
         settings.validate_shape()?;
         let previous_settings = {
@@ -2014,6 +2034,28 @@ fn snapshot(inner: &Inner, request: &StatusRequest) -> Result<Status> {
     } else {
         None
     };
+    status.view_state = status
+        .conversation
+        .as_ref()
+        .map(|conversation| ConversationViewState {
+            version: 1,
+            project_id: conversation.project_id.clone(),
+            conversation_id: conversation.id.clone(),
+            provider: conversation.provider,
+            active_turn: conversation
+                .turns
+                .iter()
+                .find(|turn| turn.phase.active())
+                .cloned(),
+            latest_turn: conversation.turns.last().cloned(),
+            requested_turn: request.command_id.as_ref().and_then(|id| {
+                conversation
+                    .turns
+                    .iter()
+                    .find(|turn| turn.command_id == *id)
+                    .cloned()
+            }),
+        });
     if inner.storage_failed {
         status.error =
             Some("Conversation history could not be saved. The response has been stopped.".into());

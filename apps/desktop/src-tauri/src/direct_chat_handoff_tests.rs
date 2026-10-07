@@ -509,13 +509,24 @@ fn native_policy_refuses_unavailable_arming_but_retains_disable_receipt() {
 #[test]
 fn draft_denial_profile_cannot_launch_with_only_catalogue_filtering() {
     let f = HandoffFixture::new();
+    let tools = Tools {
+        codex: Some("/usr/bin/false".into()),
+        ..f.service.tools.clone()
+    };
     let profile = provider::ExecutionProfile {
         deny_file_writes: true,
-        ..Default::default()
+        ..provider::ExecutionProfile::synthetic_fixture(
+            &tools,
+            f._temp.path(),
+            provider::ChatProvider::Codex,
+        )
+        .unwrap()
     };
+    // Supply the preceding signed-policy binding so this still exercises the
+    // independent native enforcement denial, without launching the fixture.
     assert!(profile
         .command_spec(
-            &f.service.tools,
+            &tools,
             "/usr/bin/false".into(),
             f._temp.path(),
             vec![]

@@ -1,0 +1,15 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "qualification_configuration",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T10:14:05.966Z"
+}

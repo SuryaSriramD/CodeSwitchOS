@@ -1,0 +1,71 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "ordinary_startup",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.47s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_providers-45999800648c607a)
+
+running 9 tests
+test ordinary_startup::protocol::tests::account_drift_at_either_read_never_becomes_signed_out_evidence ... ok
+test ordinary_startup::protocol::tests::complete_signed_out_exchange_is_fixed_bounded_evidence_without_authority ... ok
+test ordinary_startup::protocol::tests::duplicate_foreign_unsolicited_or_pipelined_frames_stickily_fence_the_exchange ... ok
+test ordinary_startup::protocol::tests::missing_wrong_or_duplicate_write_receipt_cannot_complete_the_exchange ... ok
+test ordinary_startup::protocol::tests::nested_duplicate_configuration_key_is_not_last_value_wins ... ok
+test ordinary_startup::protocol::tests::oversized_or_truncated_output_and_post_complete_output_fail_closed ... ok
+test ordinary_startup::protocol::tests::provider_reply_before_write_ack_never_reconstructs_or_reissues_input ... ok
+test ordinary_startup::protocol::tests::residual_routes_controls_or_layers_never_qualify_metadata ... ok
+test ordinary_startup::recipe::tests::fixed_recipe_has_no_thread_model_login_or_removed_flag_control ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 82 filtered out; finished in 0.01s
+
+     Running tests/codex_named_permissions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codex_named_permissions-72ac78acbf4b7669)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/codex_supervisor_reads.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codex_supervisor_reads-3fd226b8db980860)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+
+     Running tests/codex_worker_context_reads.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codex_worker_context_reads-9d050221cc2122be)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests/session_input_answers.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/session_input_answers-382652a65123bd15)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/session_questions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/session_questions-cd718578a820037c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/sessions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/sessions-9e1046009e26b080)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.00s
+

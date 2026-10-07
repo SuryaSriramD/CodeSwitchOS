@@ -1,0 +1,49 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-5510ced982220666)
+
+running 21 tests
+test release_update::staging_tests::bounded_spent_identity_index_refuses_capacity_without_eviction_or_new_effect ... ok
+test release_update::staging_tests::chunk_bounds_are_checked_before_effect_and_bad_digest_cannot_verify ... ok
+test release_update::staging_tests::current_manifest_change_stops_new_chunks_but_original_stop_remains ... ok
+test release_update::staging_tests::exclusive_paths_reject_symlinks_hardlinks_and_replaced_parent ... ok
+test release_update::staging_tests::independent_stop_handle_fences_future_bytes_without_touching_the_file ... ok
+test release_update::staging_tests::lost_intent_and_terminal_ack_keep_original_owner_and_exact_receipts ... ok
+test release_update::staging_tests::lost_sync_outcome_is_not_settled_by_matching_artifact_content ... ok
+test release_update::staging_tests::missing_earlier_bodies_preserve_spent_identity_and_never_dispatch_again ... ok
+test release_update::staging_tests::missing_or_rolled_back_current_head_cannot_dispatch_the_live_owner ... ok
+test release_update::staging_tests::original_rollback_references_remain_inspectable_without_preservation_authority ... ok
+test release_update::staging_tests::partial_disk_failure_retains_original_unknown_file_without_retry ... ok
+test release_update::staging_tests::restart_and_matching_file_never_recreate_original_staging_owner ... ok
+test release_update::tests::compatible_authenticated_backup_is_not_an_original_upgrade_binding_or_restore_permit ... ok
+test release_update::tests::damaged_current_heads_never_look_like_unused_metadata ... ok
+test release_update::tests::lost_reply_original_receipt_survives_restart_newer_manifest_and_expiry ... ok
+test release_update::tests::malformed_unknown_duplicate_weak_and_oversized_documents_are_rejected ... ok
+test release_update::tests::platform_channel_os_schema_and_installed_downgrade_checks_precede_persistence ... ok
+test release_update::tests::rollout_is_deterministic_boundary_exact_and_never_an_install_permit ... ok
+test release_update::tests::same_schema_still_requires_record_compatibility_and_verified_backup ... ok
+test release_update::tests::signed_generation_must_advance_without_replacing_or_downgrading_a_build ... ok
+test release_update::tests::strict_distinct_signature_domain_and_production_key_gate ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 1487 filtered out; finished in 3.60s
+

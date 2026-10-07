@@ -1,0 +1,33 @@
+✔ only known, distinct suites are selected; serial native includes desktop and retains all failures (0.699542ms)
+✔ records all independent results, hashes logs, and refuses to overwrite a prior attempt (9.555125ms)
+✔ source drift stops subsequent commands and prevents passing qualification (2.902917ms)
+✔ interruption cannot become success even if the child reports exit zero (2.961334ms)
+✔ signal before startup runs no command and records explicit not-run results (2.32875ms)
+✔ preserves in-progress evidence if recorder fails before a completed result (1.51125ms)
+✔ rejects source paths and parent symlink redirection before executing (1.1465ms)
+✔ actual child records stdout/stderr, nonzero exit and startup failure without a shell (62.437417ms)
+✔ evidence detects modified, deleted and untracked source while excluding generated and documentation changes (1747.3105ms)
+✔ source-scoped discovery retains every source category including untracked wire fixtures and lock files (688.619375ms)
+✔ evidence records symbolic link identity without reading its target (677.256792ms)
+✔ schema 2 captures exact checkout, lockfiles, and declared and observed tools without remote credentials (405.083084ms)
+✔ branch and commit changes invalidate captured identity even when source bytes are unchanged (1413.311208ms)
+✔ staged identity and renamed paths are captured without line-oriented Git parsing (1069.456541ms)
+✔ lockfile and Rust toolchain changes invalidate the source content digest (1053.47525ms)
+✔ shared wire fixtures invalidate evidence while prose and metadata sidecars do not (1109.999042ms)
+✔ both source captures and their provenance are validated before comparison (458.374542ms)
+✔ historical schema-1 snapshots retain source-only semantics but cannot issue new attestations (798.971209ms)
+✔ check validation requires real scope and evidence shape, without imposing suite counts (0.889542ms)
+✔ manifest verification rehashes receipts and optionally the exact application (378.208292ms)
+✔ missing, changed and uncaptured receipt files cannot substantiate manifest checks (384.808ms)
+✔ receipt symlinks cannot escape the repository or substitute for a captured regular file (397.716625ms)
+✔ installed acceptance cannot be carried from a different candidate and signature evidence is mandatory (399.071167ms)
+✔ schema-1 manifests remain verifiable with explicit historical limitations (394.193625ms)
+✔ CLI attests an ad-hoc signed fixture and keeps unperformed installed acceptance explicit (2299.426459ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13844.253125

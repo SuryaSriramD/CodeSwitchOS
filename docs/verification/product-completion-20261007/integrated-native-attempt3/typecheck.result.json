@@ -1,0 +1,17 @@
+{
+  "name": "typecheck",
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "typecheck"
+  ],
+  "startedAt": "2026-10-07T10:10:11.107Z",
+  "finishedAt": "2026-10-07T10:11:09.254Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "fb06b1ec407d6a866f85747473e9f42e14ae5efb61c59336498ce99167b24d6d"
+}

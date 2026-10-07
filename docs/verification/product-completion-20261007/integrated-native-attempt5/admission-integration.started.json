@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "admission",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T10:22:38.618Z"
+}

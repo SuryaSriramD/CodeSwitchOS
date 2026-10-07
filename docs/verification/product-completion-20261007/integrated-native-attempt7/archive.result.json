@@ -1,0 +1,24 @@
+{
+  "name": "archive",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "ordinary_archive",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T10:38:41.187Z",
+  "finishedAt": "2026-10-07T10:39:05.660Z",
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "b1d2bfbdd17c6ea85d10d168f625ddafa2ddb002a10e50dd8c69ffc4e7b87275",
+  "selectionError": "No passing tests selected; not acceptance"
+}

@@ -28,6 +28,34 @@ function saveSettings(scope: DirectChatScope, provider: ChatProvider, settings: 
 export const directChatTurnRunning = (turn: DirectChatTurn | undefined) => !!turn && ["queued", "preparing", "running", "stopping"].includes(turn.phase);
 export const directChatPromptTooLong = (prompt: string) => new TextEncoder().encode(prompt.trim()).length > 32 * 1024;
 
+// Older full-transcript observations remain readable during the additive
+// migration. Native versioned views are authoritative even when their active
+// or requested turn is outside the visible transcript window.
+export const directChatActiveTurn = (value: DirectChatStatus | null | undefined) =>
+  value?.viewState ? value.viewState.activeTurn ?? undefined : value?.conversation?.turns.find(directChatTurnRunning);
+export const directChatLatestTurn = (value: DirectChatStatus | null | undefined) =>
+  value?.viewState ? value.viewState.latestTurn ?? undefined : value?.conversation?.turns.at(-1);
+const directChatRequestedTurn = (value: DirectChatStatus, commandId: string) =>
+  value.viewState ? (value.viewState.requestedTurn?.commandId === commandId ? value.viewState.requestedTurn : undefined)
+    : value.conversation?.turns.find(turn => turn.commandId === commandId);
+const directChatReplyTurn = (value: DirectChatStatus | null, turnId: string) =>
+  value?.viewState ? (value.viewState.activeTurn?.id === turnId ? value.viewState.activeTurn : undefined)
+    : value?.conversation?.turns.find(turn => turn.id === turnId);
+function validateViewState(value: DirectChatStatus) {
+  if (value.viewState === undefined) return;
+  const view = value.viewState, conversation = value.conversation;
+  if (!view || view.version !== 1 || !conversation || view.projectId !== conversation.projectId
+    || view.conversationId !== conversation.id || view.provider !== (conversation.provider ?? value.provider)
+    || ["activeTurn", "latestTurn", "requestedTurn"].some(field => !Object.prototype.hasOwnProperty.call(view, field))
+    || [view.activeTurn, view.latestTurn, view.requestedTurn].some(turn => turn !== null && (!turn || typeof turn.id !== "string"
+      || typeof turn.commandId !== "string" || typeof turn.prompt !== "string" || !Array.isArray(turn.events)))
+    || (view.activeTurn !== null && (!directChatTurnRunning(view.activeTurn) || view.latestTurn === null))
+    || [view.activeTurn, view.latestTurn, view.requestedTurn].some(turn => turn && conversation.turns.some(visible =>
+      visible.id === turn.id && visible.commandId !== turn.commandId))) {
+    throw new Error("The conversation operation observation is incomplete or belongs to another scope.");
+  }
+}
+
 const utf8Length = (text: string) => new TextEncoder().encode(text).length;
 const questionText = (value: unknown, bytes: number): value is string => typeof value === "string" && value.length <= bytes && !!value.trim()
   && utf8Length(value) <= bytes && !/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/u.test(value);
@@ -104,14 +132,14 @@ class DirectChatOwner {
     const { value, busy, pending, uncertain, error, provider } = this.state;
     const conversation = value?.conversation;
     const turn = conversation?.turns.find(turn => turn.id === group.turnId);
-    const latest = conversation?.turns.at(-1);
+    const latest = directChatLatestTurn(value);
     const message = turn?.events.find(event => event.sequence === group.messageSequence && event.kind === "message");
     if (busy || pending || uncertain || error || !value?.runtimeAvailable || !value.signedIn || value.error
       || provider !== "codex" || conversation?.provider !== "codex" || !turn || !message
       || this.scope.projectId !== group.projectId || conversation.projectId !== group.projectId || conversation.id !== group.conversationId
       || (this.scope.conversationId !== null && this.scope.conversationId !== group.conversationId)
       || turn.commandId !== group.originatingRequestId || turn.error || latest?.error
-      || conversation.turns.some(directChatTurnRunning)
+      || directChatActiveTurn(value)
       || [turn, latest].some(turn => turn && (["failed", "interrupted"].includes(turn.phase) || turn.requests?.some(request => request.state === "awaiting")))
       || !conversation.workingCopy || JSON.stringify([conversation.workingCopy.projectId, conversation.workingCopy.workingCopyId, conversation.workingCopy.rootGeneration])
         !== JSON.stringify([group.workingCopy.projectId, group.workingCopy.workingCopyId, group.workingCopy.rootGeneration])) return null;
@@ -156,23 +184,24 @@ class DirectChatOwner {
     void this.refresh();
   };
   setSettings = (settings: ChatExecutionSettings) => {
-    if (this.state.busy || this.state.pending || this.state.uncertain || this.state.value?.conversation?.turns.some(directChatTurnRunning)) return;
+    if (this.state.busy || this.state.pending || this.state.uncertain || directChatActiveTurn(this.state.value)) return;
     const frozen = { ...settings };
     saveSettings({ ...this.scope, conversationId: this.state.value?.conversation?.id ?? this.scope.conversationId }, this.state.provider, frozen);
     this.update({ settings: frozen });
   };
-  setSkill = (selectedSkill:SkillVersionRef|null) => {if(!this.state.busy&&!this.state.pending&&!this.state.uncertain&&!this.state.value?.conversation?.turns.some(directChatTurnRunning))this.update({selectedSkill});};
+  setSkill = (selectedSkill:SkillVersionRef|null) => {if(!this.state.busy&&!this.state.pending&&!this.state.uncertain&&!directChatActiveTurn(this.state.value))this.update({selectedSkill});};
   setParallelEnabled = (parallelEnabled: boolean) => {
-    if (!this.state.busy && !this.state.pending && !this.state.uncertain && !this.state.value?.conversation?.turns.some(directChatTurnRunning)) this.update({ parallelEnabled });
+    if (!this.state.busy && !this.state.pending && !this.state.uncertain && !directChatActiveTurn(this.state.value)) this.update({ parallelEnabled });
   };
   private accept(value: DirectChatStatus, connectionRefresh = false) {
+    validateViewState(value);
     const conversation = value.conversation;
     const expected = this.state.value?.conversation?.id ?? this.scope.conversationId;
     if (conversation && (conversation.projectId !== this.scope.projectId || (expected && conversation.id !== expected))) {
       throw new Error("The response belongs to another conversation.");
     }
     const pending = this.state.pending;
-    const receipt = pending && conversation?.turns.find(turn => turn.commandId === pending.commandId);
+    const receipt = pending && directChatRequestedTurn(value, pending.commandId);
     if (receipt && (receipt.prompt !== pending!.prompt || !sameChatSettings(receipt.requestedSettings, pending!.settings)
       || (receipt.parallelEnabled ?? false) !== pending!.parallelEnabled
       || (receipt.workingCopyId ?? null) !== (pending!.workingCopyId ?? null)
@@ -198,11 +227,11 @@ class DirectChatOwner {
     }
     // An unresolved receipt must not erase the already displayed conversation.
     const displayed = !conversation && pending && this.state.value?.conversation
-      ? { ...value, conversation: this.state.value.conversation } : value;
+      ? { ...value, conversation: this.state.value.conversation, viewState: this.state.value.viewState } : value;
     const unresolvedError = connectionRefresh && !accepted && (pending || this.state.uncertain)
       && this.state.error !== refreshError ? this.state.error : null;
     this.update({ value: displayed, provider, settings,
-      ...(!this.state.value?.conversation && conversation ? { parallelEnabled: conversation.turns.at(-1)?.parallelEnabled ?? this.state.parallelEnabled } : {}), error: unresolvedError, ...(accepted ? { pending: null, uncertain: false,
+      ...(!this.state.value?.conversation && conversation ? { parallelEnabled: directChatLatestTurn(value)?.parallelEnabled ?? this.state.parallelEnabled } : {}), error: unresolvedError, ...(accepted ? { pending: null, uncertain: false,
       draft: this.state.draft.trim() === pending!.prompt ? "" : this.state.draft,selectedSkill:null } : {}) });
   }
   adopt = (value:DirectChatStatus) => this.accept(value);
@@ -262,7 +291,7 @@ class DirectChatOwner {
     if (directChatPromptTooLong(prompt)) { this.update({ error: "This message is too long. Shorten it before sending." }); return; }
     const value = this.state.value;
     if (!prompt || this.state.busy || this.state.uncertain || this.state.pending || !value?.runtimeAvailable || !value.signedIn || value.error
-      || value.conversation?.turns.some(directChatTurnRunning)) return;
+      || directChatActiveTurn(value)) return;
     const conversationId=value.conversation?.id??this.scope.conversationId;
     // A new explicit peer/worktree choice binds only this first send. Omitting
     // original preserves native automatic peer creation for independent chats.
@@ -301,7 +330,7 @@ class DirectChatOwner {
   }
   async stop() {
     const conversation = this.state.value?.conversation;
-    const turn = conversation?.turns.find(directChatTurnRunning);
+    const turn = directChatActiveTurn(this.state.value);
     if (!conversation || !turn || this.state.busy || turn.phase === "stopping") return;
     ++this.generation;
     this.update({ busy: true, error: null });
@@ -312,7 +341,7 @@ class DirectChatOwner {
   async reply(turnId: string, requestId: string, response: DirectRequestReply) {
     const conversation = this.state.value?.conversation;
     if (!conversation || !this.api.reply || this.state.busy) return;
-    const request = conversation.turns.find(t => t.id === turnId)?.requests?.find(r => r.id === requestId);
+    const request = directChatReplyTurn(this.state.value, turnId)?.requests?.find(r => r.id === requestId);
     if (!request || request.state !== "awaiting") return;
     let pending = this.replies.get(requestId);
     if (pending && JSON.stringify(pending.response) !== JSON.stringify(response)) {

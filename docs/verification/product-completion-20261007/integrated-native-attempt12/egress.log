@@ -1,0 +1,42 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "admission::conversation::egress",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-5510ced982220666)
+
+running 14 tests
+test admission::conversation::egress::io_tests::bounded_partial_writes_advance_before_lost_reply_and_preserve_backpressure ... ok
+test admission::conversation::egress::io_tests::invalid_counts_never_advance_the_private_cursor ... ok
+test admission::conversation::egress::io_tests::prepared_listener_revocation_never_refreshes_the_original_resource ... ok
+test admission::conversation::egress::protocol::tests::address_filter_refuses_local_special_transition_and_documentation_routes ... ok
+test admission::conversation::egress::protocol::tests::client_hello_handles_bytewise_and_handshake_record_fragmentation_without_rewriting ... ok
+test admission::conversation::egress::protocol::tests::client_hello_refuses_absent_wrong_duplicate_and_encrypted_names ... ok
+test admission::conversation::egress::protocol::tests::client_hello_refuses_early_data_record_and_lost_or_overlong_prefix ... ok
+test admission::conversation::egress::protocol::tests::connect_rejects_smuggling_duplicates_controls_and_pipelining ... ok
+test admission::conversation::egress::protocol::tests::connect_requires_exact_authority_and_private_credential_at_every_fragment ... ok
+test admission::conversation::egress::resolver::tests::cancelled_original_dns_child_cannot_turn_early_bytes_into_a_pin ... ok
+test admission::conversation::egress::resolver::tests::complete_dns_bytes_with_nonzero_exit_wrong_challenge_or_truncation_never_authorize ... ok
+test admission::conversation::egress::resolver::tests::dns_reply_requires_exact_challenge_host_public_unique_bounded_addresses ... ok
+test admission::conversation::egress::resolver::tests::owned_dns_fixture_requires_terminal_exit_and_has_no_second_launch_or_reply ... ok
+test admission::conversation::egress::socket::tests::actual_peer_check_does_not_accept_an_expected_label ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 1494 filtered out; finished in 1.52s
+

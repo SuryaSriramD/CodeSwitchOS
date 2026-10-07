@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, useState, type FormEvent } from "react";
 import { ArrowUp, ChevronDown, FileCode2, Folder, Laptop, MessageSquare, MoreHorizontal, RefreshCw, Square, Terminal } from "lucide-react";
 import type { ChatModelCatalog, ChatProvider, DirectChatApi, DirectChatPhase, DirectChatSummary, DirectChatTurn, DirectRequest, DirectRequestReply } from "./direct-chat-api";
-import { directChatOwner, directChatPromptTooLong, directChatTurnRunning, sameChatSettings } from "./direct-chat-owner";
+import { directChatOwner, directChatActiveTurn, directChatLatestTurn, directChatPromptTooLong, directChatTurnRunning, sameChatSettings } from "./direct-chat-owner";
 import "./DirectConversation.css";
 import { ConversationMarkdown } from "./ConversationMarkdown";
 import { ConversationSkills } from "./ConversationSkills";
@@ -115,8 +115,8 @@ export function DirectConversation({ api, project, conversationId, active = true
   const providerLabel = provider === "claude" ? "Claude Code" : "Codex";
   const authBlocked = useClaudeAuthenticationBlocked(provider === "claude" && value?.runtimeAvailable ? api.claudeLogin : undefined);
   const conversation = value?.conversation;
-  const runningTurn = conversation?.turns.find(directChatTurnRunning);
-  const latestTurn = conversation?.turns.at(-1);
+  const runningTurn = directChatActiveTurn(value);
+  const latestTurn = directChatLatestTurn(value);
   const latestSettled = latestTurn && !directChatTurnRunning(latestTurn) ? `${latestTurn.id}:${latestTurn.phase}` : null;
   const questionHistory = useDirectQuestionHistory({ api, projectId: project?.id ?? null, conversationId: conversation?.id ?? null,
     active, accessAvailable: provider === "codex" && !!conversation && conversation.projectId === project?.id && (!conversationId || conversation.id === conversationId) && !error && !value?.error,
@@ -267,7 +267,7 @@ export function DirectConversation({ api, project, conversationId, active = true
   const hasLoginControls = showClaudeLogin || showCodexLogin;
   const connection = !project ? "Choose a project to begin" : !value ? `Connecting to ${providerLabel}…` : !value.runtimeAvailable ? `${providerLabel} is unavailable`
     : !value.signedIn ? provider === "claude" && api.claudeLogin ? "Sign in with Claude to start coding" : provider === "codex" && api.codexLogin ? "Sign in with Codex to start coding" : `Sign in with ${provider === "claude" ? "claude auth login" : "codex login"}, then refresh` : `Uses your ${providerLabel} account`;
-  const empty = !conversation?.turns.length && !pending && !conversation?.legacyHistory;
+  const empty = !conversation?.turns.length && !runningTurn && !pending && !conversation?.legacyHistory;
   const workingCopyId=conversation?.workingCopy?.workingCopyId??(conversation?"original":pending?.workingCopyId??preferredWorkingCopyId??"original");
   const workingCopyLabel=workingCopyId==="original"?"Local":workingCopyId.startsWith("agent:")?"Isolated copy":"Linked worktree";
   return <section className="direct-conversation" aria-label="Project conversation">
@@ -280,6 +280,11 @@ export function DirectConversation({ api, project, conversationId, active = true
         <p>Ask a question, fix a bug, or build something new.</p>
       </div> : <div className="dc-messages">{conversation?.legacyHistory&&<section className="dc-turn" aria-label="Imported conversation history"><article className="dc-user-message"><small>Imported objective</small><div className="dc-user-text">{conversation.legacyHistory.objective}</div></article><p className="dc-progress">Your saved objective is available as context. Send a message to continue with Codex.</p>{!!conversation.legacyHistory.historicalTasks.length&&<details className="dc-activity"><summary>Previous task references</summary><ul>{conversation.legacyHistory.historicalTasks.map(task=><li key={task.taskId}>{task.title}</li>)}</ul></details>}</section>}{conversation?.turns.map(turn => <Turn key={turn.id} turn={turn} provider={providerLabel} busy={busy || authBlocked} onOpenFile={onOpenFile} onReply={(turnId, requestId, reply) => { if (provider !== "claude" || !isClaudeAuthenticationBlocked(api.claudeLogin)) void owner.reply(turnId, requestId, reply); }} onChanges={onChanges ? () => onChanges(conversation.workingCopy?.workingCopyId ?? "original") : undefined}
         savedQuestions={questionsByTurn.get(turn.id)} savedQuestionsDisabled={savedQuestionsDisabled} onStageQuestion={stageQuestion} />)}
+        {conversation && runningTurn && !conversation.turns.some(turn => turn.id === runningTurn.id) &&
+          <section aria-label="Current response"><Turn turn={runningTurn} provider={providerLabel} busy={busy || authBlocked} onOpenFile={onOpenFile}
+            onReply={(turnId, requestId, reply) => { if (provider !== "claude" || !isClaudeAuthenticationBlocked(api.claudeLogin)) void owner.reply(turnId, requestId, reply); }}
+            onChanges={onChanges ? () => onChanges(conversation.workingCopy?.workingCopyId ?? "original") : undefined}
+            savedQuestionsDisabled={true} onStageQuestion={stageQuestion} /></section>}
         {pending && <section className="dc-turn"><article className="dc-user-message" aria-label="Your pending message"><div className="dc-user-text">{pending.prompt}</div></article>
           <p className="dc-progress" role="status">{uncertain ? "Recovering your message…" : "Sending…"}</p></section>}
       </div>}

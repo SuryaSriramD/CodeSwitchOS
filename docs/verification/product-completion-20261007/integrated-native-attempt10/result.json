@@ -1,0 +1,64 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-07T11:33:54.748Z",
+      "finishedAt": "2026-10-07T11:33:57.030Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch: source snapshots before first command and after last command; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-07T11:33:57.032Z",
+      "finishedAt": "2026-10-07T11:35:02.586Z",
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "0dcc74da66343af34a7b3bd14f97b2aed8925e9b1b9d5efc1f8a484a78d48b9c",
+      "sourceVerification": "Frozen batch: source snapshots before first command and after last command; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": [
+    "storage",
+    "metadata-owner",
+    "release-update",
+    "egress",
+    "egress-admission",
+    "egress-recipe",
+    "ordinary-history",
+    "direct-chat",
+    "codex-demo",
+    "runner-startup",
+    "egress-os-parser",
+    "egress-os-controls"
+  ]
+}

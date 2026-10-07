@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "passed": 25,
+  "command": [
+    "node",
+    "--test",
+    "scripts/release-evidence.test.mjs",
+    "scripts/qualification-run.test.mjs"
+  ],
+  "recordedAtUnix": 1791372781.6928792,
+  "logSha256": "5f1d0c908f028975d98e72fce23708a7d04ae4fbff2c550dfdac85de9d9f3977",
+  "sourceAfter": [
+    {
+      "path": "scripts/release-evidence.mjs",
+      "sha256": "3aabf342bf863876b1688fbbb82f1d2fd4ca1921f152da0c8ebe10b87436962a"
+    },
+    {
+      "path": "scripts/release-evidence.test.mjs",
+      "sha256": "5cb4642412dfb3f7a224f53faacacc31ac370b49fea61577274808fccd6bcae7"
+    },
+    {
+      "path": "scripts/qualification-run.mjs",
+      "sha256": "e15957dd726dc82d579844b7b9b6d09eae927a55e56ee30ade09c58af7e52ae0"
+    },
+    {
+      "path": "scripts/qualification-run.test.mjs",
+      "sha256": "39553acea96daa928d6f45aab9c271f46c7ca323a3634be0e1d77370dc6a3ee0"
+    }
+  ],
+  "scope": "Focused source-discovery/evidence-recorder regressions only. Hashes recorded after execution; this is not a candidate-wide or installed attestation."
+}

@@ -2371,3 +2371,65 @@ fn exact_catalogue_lookup_finds_old_titles_without_providers_or_other_project_le
 
 #[path = "direct_chat_preparation_service_tests.rs"]
 mod preparation_service_tests;
+
+#[test]
+fn operation_observations_preserve_original_request_and_active_turn_outside_transcript() {
+    let project = Uuid::new_v4().to_string();
+    let conversation_id = Uuid::new_v4().to_string();
+    let original_request = Uuid::new_v4().to_string();
+    let original_turn = Uuid::new_v4().to_string();
+    let active_turn = Uuid::new_v4().to_string();
+    let conversation: Conversation = serde_json::from_value(serde_json::json!({
+        "id":conversation_id,"projectId":project,"title":"Original history","updatedAt":1,
+        "turns":[
+            {"id":original_turn,"commandId":original_request,"prompt":"Original task","phase":"completed","events":[],"usage":null,"error":null},
+            {"id":active_turn,"commandId":Uuid::new_v4().to_string(),"prompt":"Current task","phase":"running","events":[],"usage":null,"error":null}
+        ]
+    })).unwrap();
+    let inner = Inner {
+        revision: 1,
+        journal: Journal {
+            conversations: vec![conversation],
+            ..Journal::default()
+        },
+        runtime: BTreeMap::new(),
+        inspected: BTreeMap::new(),
+        active: BTreeMap::new(),
+        storage_failed: false,
+        evidence_identities: BTreeMap::new(),
+    };
+    let mut result = snapshot(
+        &inner,
+        &StatusRequest {
+            project_id: project.clone(),
+            conversation_id: Some(conversation_id.clone()),
+            command_id: Some(original_request.clone()),
+            provider: ChatProvider::Codex,
+        },
+    )
+    .unwrap();
+    // A bounded transcript projection must not discard operation identity.
+    result.conversation.as_mut().unwrap().turns.clear();
+    let view = result.view_state.unwrap();
+    assert_eq!(view.version, 1);
+    assert_eq!(view.project_id, project);
+    assert_eq!(view.conversation_id, conversation_id);
+    assert_eq!(view.active_turn.unwrap().id, active_turn);
+    assert_eq!(view.latest_turn.unwrap().id, active_turn);
+    let receipt = view.requested_turn.unwrap();
+    assert_eq!(receipt.id, original_turn);
+    assert_eq!(receipt.command_id, original_request);
+    assert_eq!(receipt.prompt, "Original task");
+    let absent = snapshot(
+        &inner,
+        &StatusRequest {
+            project_id: Uuid::new_v4().to_string(),
+            conversation_id: None,
+            command_id: Some(original_request),
+            provider: ChatProvider::Codex,
+        },
+    )
+    .unwrap();
+    assert!(absent.conversation.is_none());
+    assert!(absent.view_state.is_none());
+}

@@ -1,0 +1,219 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@codeswitchos/desktop",
+        "typecheck"
+      ],
+      "startedAt": "2026-10-07T10:10:11.107Z",
+      "finishedAt": "2026-10-07T10:11:09.254Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "fb06b1ec407d6a866f85747473e9f42e14ae5efb61c59336498ce99167b24d6d"
+    },
+    {
+      "name": "frontend",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@codeswitchos/desktop",
+        "exec",
+        "vitest",
+        "run",
+        "src/direct-chat-owner.test.ts",
+        "src/direct-chat-preparation-api.test.ts",
+        "src/DirectConversation.test.tsx",
+        "src/ConversationContinuation.test.tsx",
+        "src/ConversationFailover.test.tsx",
+        "src/AppDirectChat.test.tsx",
+        "src/DirectConversation.questions.test.tsx",
+        "src/DirectAsyncQuestionCard.test.tsx",
+        "src/use-direct-question-history.test.tsx",
+        "--maxWorkers=1"
+      ],
+      "startedAt": "2026-10-07T10:11:09.257Z",
+      "finishedAt": "2026-10-07T10:12:01.063Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "08dd8efec8c3790b5e00a7cc0d1fdd77a4f3cf96d80a9c12e780a9efc72a5f51"
+    },
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-07T10:12:01.066Z",
+      "finishedAt": "2026-10-07T10:12:03.689Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662"
+    },
+    {
+      "name": "archive",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "ordinary_archive",
+        "--offline",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T10:12:03.692Z",
+      "finishedAt": "2026-10-07T10:12:33.814Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "42df496de14fe09b8c5bb6bdb5553d6ee9019518930c66256d640e762b062a45"
+    },
+    {
+      "name": "storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--offline",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T10:12:33.816Z",
+      "finishedAt": "2026-10-07T10:13:42.556Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "30d3bc4b2fd2f3051e13139239b32d721a2f4519443aa4f477704bdc508d0e12"
+    },
+    {
+      "name": "provider-startup",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-providers",
+        "ordinary_startup",
+        "--offline",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T10:13:42.558Z",
+      "finishedAt": "2026-10-07T10:13:53.265Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "6d7c497798158b602d7acb121524e524a91b0b5b12087dea79cc7c068aebbb42"
+    },
+    {
+      "name": "runner-startup",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-runner",
+        "startup_canary",
+        "--offline",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T10:13:53.268Z",
+      "finishedAt": "2026-10-07T10:14:04.700Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "b583aad77fc03e55a405bdeb7ad9d7e68968c058b36fee92d3764f37cdab20d6"
+    },
+    {
+      "name": "runner-startup-process",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-runner",
+        "--test",
+        "startup_canary",
+        "--offline",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T10:14:04.703Z",
+      "finishedAt": "2026-10-07T10:14:05.963Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "9e9dd0349c1c6cc54592206cabe74b408734f24b56d55579b948f763b0b267bd"
+    },
+    {
+      "name": "configuration",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-workspace",
+        "qualification_configuration",
+        "--offline",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T10:14:05.966Z",
+      "finishedAt": "2026-10-07T10:14:21.047Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "2be168c728d770296837046c6be032539a6c40570d811bc4f1f81bd8bf3abd5b",
+      "selectionError": "No passing tests selected; not acceptance"
+    }
+  ],
+  "notRun": [
+    "runtime-policy",
+    "connection-submission",
+    "admission-conversation",
+    "admission-integration",
+    "direct-chat",
+    "codex-demo",
+    "clippy"
+  ]
+}

@@ -651,3 +651,20 @@ describe("explicit account reconnection", () => {
     expect(api.claudeLogin.start).not.toHaveBeenCalled(); expect(api.send).not.toHaveBeenCalled();
   });
 });
+
+describe("current operation outside a history window", () => {
+  it("renders the current response and Stop while the transcript is empty", async () => {
+    const active = turn({ phase: "running", events: [], prompt: "Current task outside this page" });
+    const value = withConversation({ ...conversation([]), provider: "codex" });
+    value.provider = "codex";
+    value.viewState = { version: 1, projectId: project.id, conversationId: "conversation-a", provider: "codex", activeTurn: active, latestTurn: active, requestedTurn: null };
+    const api = apiFor(value);
+    render(<DirectConversation {...propsFor(api)} conversationId="conversation-a" />);
+    await screen.findByRole("region", { name: "Current response" });
+    expect(screen.getByText("Current task outside this page")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /What should we work on/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Stop Codex" }));
+    expect(api.stop).toHaveBeenCalledExactlyOnceWith({ projectId: project.id, conversationId: "conversation-a", turnId: active.id });
+    expect(api.send).not.toHaveBeenCalled();
+  });
+});

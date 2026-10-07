@@ -73,6 +73,9 @@ export interface DirectChatConversation extends DirectChatSummary {
   checkpoint?:{sourceConversationId:string;sourceProvider:ChatProvider;targetProvider:ChatProvider;digest:string;omittedTurns:number}|null;
 }
 export interface DirectChatStatus {
+  /** Native operation observations remain independent of loaded transcript pages. */
+  viewState?: { version: 1; projectId: string; conversationId: string; provider: ChatProvider;
+    activeTurn: DirectChatTurn | null; latestTurn: DirectChatTurn | null; requestedTurn: DirectChatTurn | null };
   submissionRefusal?: { projectId: string; commandId: string; intentId: string };
   failoverPolicy?: FailoverPolicy;
   runtimeAvailable: boolean;

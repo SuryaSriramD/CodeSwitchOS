@@ -43,6 +43,7 @@ pub use native_dispatch::input as worker_input;
 pub mod native_qualification_experiment;
 pub mod native_transport;
 pub mod native_worker;
+pub mod ordinary_history;
 pub mod plan_desktop;
 pub use plan_desktop::conversations;
 pub mod plans;

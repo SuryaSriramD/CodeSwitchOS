@@ -513,3 +513,62 @@ describe("native preparation and original submission", () => {
     expect(api.send).toHaveBeenCalledOnce();
   });
 });
+
+describe("operation observations independent of visible history", () => {
+  const projected = (fields: Partial<DirectChatStatus["viewState"]> = {}): DirectChatStatus => ready({
+    provider: "codex", conversation: { id: "accepted", projectId: scope.projectId, title: "History page", updatedAt: 1, provider: "codex", turns: [] },
+    viewState: { version: 1, projectId: scope.projectId, conversationId: "accepted", provider: "codex", activeTurn: null, latestTurn: null, requestedTurn: null, ...fields },
+  });
+  const active = () => ({ id: "active-turn", commandId: "active-request", prompt: "Current task", phase: "running" as const, events: [], usage: null, error: null,
+    requests: [{ id: "permission", kind: "command" as const, text: "Run check?", questions: [], state: "awaiting" as const, response: null, commandId: null }] });
+
+  it("keeps Stop, reply and settings fences when the transcript page omits the current turn", async () => {
+    const api = { ...makeApi(), reply: vi.fn<NonNullable<DirectChatApi["reply"]>>() };
+    const turn = active(), value = projected({ activeTurn: turn, latestTurn: turn });
+    api.stop.mockResolvedValue(value); api.reply.mockResolvedValue(value);
+    const owner = directChatOwner(api, scope); owner.adopt(value); owner.setDraft("Do not dispatch");
+    owner.setSettings(selection); owner.setParallelEnabled(true);
+    await owner.send();
+    expect(owner.snapshot().settings).toEqual(defaults); expect(owner.snapshot().parallelEnabled).toBe(false);
+    expect(api.prepare).not.toHaveBeenCalled(); expect(api.send).not.toHaveBeenCalled();
+    await owner.reply(turn.id, "permission", { kind: "approval", decision: "decline" });
+    expect(api.reply).toHaveBeenCalledExactlyOnceWith({ projectId: scope.projectId, conversationId: "accepted", turnId: turn.id,
+      requestId: "permission", commandId: expect.any(String), response: { kind: "approval", decision: "decline" } });
+    await owner.stop();
+    expect(api.stop).toHaveBeenCalledExactlyOnceWith({ projectId: scope.projectId, conversationId: "accepted", turnId: turn.id });
+  });
+
+  it("recovers the exact original receipt outside the page without redispatch or clearing a newer draft", async () => {
+    const api = makeApi(); api.send.mockRejectedValueOnce(new Error("lost reply"));
+    const owner = directChatOwner(api, scope); owner.adopt(ready()); owner.setDraft("Original task");
+    await owner.send(); const original = api.send.mock.calls[0][0]; owner.setDraft("Later unsent work");
+    const receipt = { ...active(), commandId: original.commandId, prompt: original.prompt, phase: "completed" as const,
+      requests: [], requestedSettings: defaults, parallelEnabled: false };
+    api.status.mockResolvedValueOnce(projected({ latestTurn: receipt, requestedTurn: receipt }));
+    await owner.refresh();
+    expect(owner.snapshot()).toMatchObject({ pending: null, uncertain: false, draft: "Later unsent work" });
+    expect(owner.snapshot().value?.conversation?.turns).toEqual([]);
+    expect(api.send).toHaveBeenCalledOnce(); expect(api.prepare).toHaveBeenCalledOnce();
+  });
+
+  it("does not recover a pending request from a visible turn when the native exact receipt is absent", async () => {
+    const api = makeApi(); api.send.mockRejectedValueOnce(new Error("lost reply"));
+    const owner = directChatOwner(api, scope); owner.adopt(ready()); owner.setDraft("Original task");
+    await owner.send(); const original = api.send.mock.calls[0][0];
+    const value = projected(); value.conversation!.turns = [{ ...active(), commandId: original.commandId, prompt: original.prompt, requestedSettings: defaults }];
+    api.status.mockResolvedValueOnce(value); await owner.refresh();
+    expect(owner.snapshot().pending?.commandId).toBe(original.commandId); expect(owner.snapshot().uncertain).toBe(true);
+    expect(api.send).toHaveBeenCalledOnce();
+  });
+
+  it.each(["project", "conversation", "version", "missing-active"])("rejects a %s operation binding without discarding the prior observation", kind => {
+    const owner = directChatOwner(makeApi(), scope), value = projected(); owner.adopt(value);
+    const malformed = projected();
+    if (kind === "project") malformed.viewState!.projectId = "foreign";
+    if (kind === "conversation") malformed.viewState!.conversationId = "foreign";
+    if (kind === "version") (malformed.viewState as unknown as { version: number }).version = 2;
+    if (kind === "missing-active") delete (malformed.viewState as unknown as { activeTurn?: unknown }).activeTurn;
+    expect(() => owner.adopt(malformed)).toThrow(/operation observation/);
+    expect(owner.snapshot().value).toBe(value);
+  });
+});

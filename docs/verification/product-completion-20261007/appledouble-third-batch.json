@@ -1,0 +1,18 @@
+{
+  "createdAtUnix": 1791369406.6166809,
+  "scope": "AppleDouble metadata only; actual Git packs and indexes unchanged",
+  "records": [
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/.git/objects/pack/._pack-a15138c6699c3ef407a7e93069d89ea47727b167.idx",
+      "backup": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/git-metadata-preservation-20261007/third-batch/pack-a15138c6699c3ef407a7e93069d89ea47727b167.idx.bin",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/.git/objects/pack/._pack-255ec47b63db0412ff30c48ae47eb00d184bd3e4.idx",
+      "backup": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/git-metadata-preservation-20261007/third-batch/pack-255ec47b63db0412ff30c48ae47eb00d184bd3e4.idx.bin",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    }
+  ]
+}

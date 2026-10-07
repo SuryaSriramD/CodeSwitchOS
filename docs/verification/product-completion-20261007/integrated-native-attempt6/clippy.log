@@ -1,0 +1,50 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s
+Private runner staged: 1be2549c5735581011c956d6d34a084d649332fd865799c69eedea7403566449
+    Checking codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling curve25519-dalek v4.1.3
+    Checking signature v2.2.0
+    Checking ed25519 v2.2.3
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error: this `if` statement can be collapsed
+   --> crates/storage/src/ordinary_archive_index.rs:300:24
+    |
+300 |   ...   } else if previous.is_none() {
+    |  ______________^
+301 | | ...       if !changes.iter().any(|change| matches!(change, ArchiveRecordChange::Conversation { record:conversation, .. } if conve...
+302 | | ...           return Err(Error::InvalidInput);
+303 | | ...       }
+304 | | ...   }
+    | |_______^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#collapsible_if
+    = note: `-D clippy::collapsible-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+    |
+300 ~                 } else if previous.is_none()
+301 ~                     && !changes.iter().any(|change| matches!(change, ArchiveRecordChange::Conversation { record:conversation, .. } if conversation.project_id == record.project_id && conversation.conversation_id == record.conversation_id && conversation.last_turn_ordinal == 0)) {
+302 |                         return Err(Error::InvalidInput);
+303 ~                     }
+    |
+
+error: could not compile `codeswitch-storage` (lib) due to 1 previous error

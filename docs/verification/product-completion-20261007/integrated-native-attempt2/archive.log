@@ -1,0 +1,303 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "ordinary_archive",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error[E0425]: cannot find function `bounded_text` in this scope
+   --> crates/storage/src/ordinary_archive_authority.rs:44:17
+    |
+ 44 |             |r| bounded_text(r, 0, 256),
+    |                 ^^^^^^^^^^^^ not found in this scope
+    |
+note: these functions exist but are inaccessible
+   --> crates/storage/src/inventory.rs:870:1
+    |
+870 | fn bounded_text(row: &rusqlite::Row<'_>, index: usize, limit: usize) -> rusqlite::Result<String> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::inventory::bounded_text`: not accessible
+    |
+   ::: crates/storage/src/request_claims.rs:812:1
+    |
+812 | fn bounded_text(row: &rusqlite::Row<'_>, column: usize, limit: usize) -> rusqlite::Result<String> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::request_claims::bounded_text`: not accessible
+
+error[E0425]: cannot find function `bounded_text` in this scope
+   --> crates/storage/src/ordinary_archive_authority.rs:117:21
+    |
+117 |                     bounded_text(r, 0, 256)?,
+    |                     ^^^^^^^^^^^^ not found in this scope
+    |
+note: these functions exist but are inaccessible
+   --> crates/storage/src/inventory.rs:870:1
+    |
+870 | fn bounded_text(row: &rusqlite::Row<'_>, index: usize, limit: usize) -> rusqlite::Result<String> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::inventory::bounded_text`: not accessible
+    |
+   ::: crates/storage/src/request_claims.rs:812:1
+    |
+812 | fn bounded_text(row: &rusqlite::Row<'_>, column: usize, limit: usize) -> rusqlite::Result<String> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::request_claims::bounded_text`: not accessible
+
+error[E0425]: cannot find function `bounded_text` in this scope
+   --> crates/storage/src/ordinary_archive_authority.rs:118:21
+    |
+118 |                     bounded_text(r, 1, 256)?,
+    |                     ^^^^^^^^^^^^ not found in this scope
+    |
+note: these functions exist but are inaccessible
+   --> crates/storage/src/inventory.rs:870:1
+    |
+870 | fn bounded_text(row: &rusqlite::Row<'_>, index: usize, limit: usize) -> rusqlite::Result<String> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::inventory::bounded_text`: not accessible
+    |
+   ::: crates/storage/src/request_claims.rs:812:1
+    |
+812 | fn bounded_text(row: &rusqlite::Row<'_>, column: usize, limit: usize) -> rusqlite::Result<String> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::request_claims::bounded_text`: not accessible
+
+error[E0425]: cannot find function `bounded_text` in this scope
+   --> crates/storage/src/ordinary_archive_authority.rs:119:21
+    |
+119 |                     bounded_text(r, 2, METADATA_BYTES)?,
+    |                     ^^^^^^^^^^^^ not found in this scope
+    |
+note: these functions exist but are inaccessible
+   --> crates/storage/src/inventory.rs:870:1
+    |
+870 | fn bounded_text(row: &rusqlite::Row<'_>, index: usize, limit: usize) -> rusqlite::Result<String> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::inventory::bounded_text`: not accessible
+    |
+   ::: crates/storage/src/request_claims.rs:812:1
+    |
+812 | fn bounded_text(row: &rusqlite::Row<'_>, column: usize, limit: usize) -> rusqlite::Result<String> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::request_claims::bounded_text`: not accessible
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+   --> crates/storage/src/ordinary_archive_authority.rs:111:31
+    |
+111 |     let (event_project, kind, payload) = c
+    |                               ^^^^^^^ doesn't have a size known at compile-time
+    |
+    = help: the trait `Sized` is not implemented for `str`
+    = note: all local variables must have a statically known size
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+   --> crates/storage/src/ordinary_archive_authority.rs:124:10
+    |
+124 |         .ok_or(Error::IntegrityFailed)?;
+    |          ^^^^^ doesn't have a size known at compile-time
+    |
+    = help: within `(_, _, str)`, the trait `Sized` is not implemented for `str`
+    = note: required because it appears within the type `(_, _, str)`
+note: required by a bound in `std::option::Option::<T>::ok_or`
+   --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/option.rs:1333:4
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+   --> crates/storage/src/ordinary_archive_authority.rs:111:42
+    |
+111 |       let (event_project, kind, payload) = c
+    |  __________________________________________^
+112 | |         .query_row(
+113 | |             "SELECT project_id,kind,payload_json FROM events WHERE sequence=?1",
+114 | |             [sequence],
+...   |
+123 | |         .optional()?
+    | |___________________^ doesn't have a size known at compile-time
+    |
+    = help: within `(_, _, str)`, the trait `Sized` is not implemented for `str`
+    = note: required because it appears within the type `(_, _, str)`
+note: required by an implicit `Sized` bound in `std::option::Option`
+   --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/option.rs:598:0
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+   --> crates/storage/src/ordinary_archive_authority.rs:123:10
+    |
+123 |         .optional()?
+    |          ^^^^^^^^ doesn't have a size known at compile-time
+    |
+    = help: within `(_, _, str)`, the trait `Sized` is not implemented for `str`
+    = note: required because it appears within the type `(_, _, str)`
+note: required by a bound in `optional`
+   --> /Users/suryasriramduvvuri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rusqlite-0.37.0/src/lib.rs:272:29
+    |
+272 | pub trait OptionalExtension<T> {
+    |                             ^ required by this bound in `OptionalExtension::optional`
+...
+278 |     fn optional(self) -> Result<Option<T>>;
+    |        -------- required by a bound in this associated function
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+   --> crates/storage/src/ordinary_archive_authority.rs:112:10
+    |
+112 |         .query_row(
+    |          ^^^^^^^^^ doesn't have a size known at compile-time
+    |
+    = help: within `(_, _, str)`, the trait `Sized` is not implemented for `str`
+    = note: required because it appears within the type `(_, _, str)`
+note: required by an implicit `Sized` bound in `rusqlite::Connection::query_row`
+   --> /Users/suryasriramduvvuri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rusqlite-0.37.0/src/lib.rs:659:22
+    |
+659 |     pub fn query_row<T, P, F>(&self, sql: &str, params: P, f: F) -> Result<T>
+    |                      ^ required by the implicit `Sized` requirement on this type parameter in `Connection::query_row`
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+   --> crates/storage/src/ordinary_archive_authority.rs:124:39
+    |
+124 |         .ok_or(Error::IntegrityFailed)?;
+    |                                       ^ doesn't have a size known at compile-time
+    |
+    = help: within `(_, _, str)`, the trait `Sized` is not implemented for `str`
+    = note: required because it appears within the type `(_, _, str)`
+note: required by an implicit `Sized` bound in `ControlFlow`
+   --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/ops/control_flow.rs:89:0
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+   --> crates/storage/src/ordinary_archive_authority.rs:111:42
+    |
+111 |       let (event_project, kind, payload) = c
+    |  __________________________________________^
+112 | |         .query_row(
+113 | |             "SELECT project_id,kind,payload_json FROM events WHERE sequence=?1",
+114 | |             [sequence],
+...   |
+123 | |         .optional()?
+124 | |         .ok_or(Error::IntegrityFailed)?;
+    | |_______________________________________^ doesn't have a size known at compile-time
+    |
+    = help: within `(_, _, str)`, the trait `Sized` is not implemented for `str`
+    = note: required because it appears within the type `(_, _, str)`
+    = note: required for `std::result::Result<(_, _, str), Error>` to implement `Try`
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+   --> crates/storage/src/ordinary_archive_authority.rs:117:21
+    |
+117 |                     bounded_text(r, 0, 256)?,
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^ doesn't have a size known at compile-time
+    |
+    = help: within `(_, _, str)`, the trait `Sized` is not implemented for `str`
+    = note: required because it appears within the type `(_, _, str)`
+note: required by an implicit `Sized` bound in `std::result::Result`
+   --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/result.rs:557:0
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+   --> crates/storage/src/ordinary_archive_authority.rs:118:21
+    |
+118 |                     bounded_text(r, 1, 256)?,
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^ doesn't have a size known at compile-time
+    |
+    = help: within `(_, _, str)`, the trait `Sized` is not implemented for `str`
+    = note: required because it appears within the type `(_, _, str)`
+note: required by an implicit `Sized` bound in `std::result::Result`
+   --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/result.rs:557:0
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+   --> crates/storage/src/ordinary_archive_authority.rs:119:21
+    |
+119 |                     bounded_text(r, 2, METADATA_BYTES)?,
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ doesn't have a size known at compile-time
+    |
+    = help: within `(_, _, str)`, the trait `Sized` is not implemented for `str`
+    = note: required because it appears within the type `(_, _, str)`
+note: required by an implicit `Sized` bound in `std::result::Result`
+   --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/result.rs:557:0
+
+error[E0373]: closure may outlive the current function, but it borrows `run`, which is owned by the current function
+    --> crates/storage/src/ordinary_archive_publication_tests.rs:1144:31
+     |
+1125 |     let (one, two) = std::thread::scope(|scope| {
+     |                                          ----- has type `&'1 Scope<'1, '_>`
+...
+1144 |         let one = scope.spawn(|| run(&f.store));
+     |                               ^^ --- `run` is borrowed here
+     |                               |
+     |                               may outlive borrowed value `run`
+     |
+note: function requires argument type to outlive `'1`
+    --> crates/storage/src/ordinary_archive_publication_tests.rs:1144:19
+     |
+1144 |         let one = scope.spawn(|| run(&f.store));
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: to force the closure to take ownership of `run` (and any other referenced variables), use the `move` keyword
+     |
+1144 |         let one = scope.spawn(move || run(&f.store));
+     |                               ++++
+
+error[E0373]: closure may outlive the current function, but it borrows `run`, which is owned by the current function
+    --> crates/storage/src/ordinary_archive_publication_tests.rs:1145:31
+     |
+1125 |     let (one, two) = std::thread::scope(|scope| {
+     |                                          ----- has type `&'1 Scope<'1, '_>`
+...
+1145 |         let two = scope.spawn(|| run(&second));
+     |                               ^^ --- `run` is borrowed here
+     |                               |
+     |                               may outlive borrowed value `run`
+     |
+note: function requires argument type to outlive `'1`
+    --> crates/storage/src/ordinary_archive_publication_tests.rs:1145:19
+     |
+1145 |         let two = scope.spawn(|| run(&second));
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: to force the closure to take ownership of `run` (and any other referenced variables), use the `move` keyword
+     |
+1145 |         let two = scope.spawn(move || run(&second));
+     |                               ++++
+
+error[E0373]: closure may outlive the current function, but it borrows `run`, which is owned by the current function
+    --> crates/storage/src/ordinary_archive_publication_tests.rs:1167:31
+     |
+1151 |     let (one, two) = std::thread::scope(|scope| {
+     |                                          ----- has type `&'1 Scope<'1, '_>`
+...
+1167 |         let one = scope.spawn(|| run(&f.store));
+     |                               ^^ --- `run` is borrowed here
+     |                               |
+     |                               may outlive borrowed value `run`
+     |
+note: function requires argument type to outlive `'1`
+    --> crates/storage/src/ordinary_archive_publication_tests.rs:1167:19
+     |
+1167 |         let one = scope.spawn(|| run(&f.store));
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: to force the closure to take ownership of `run` (and any other referenced variables), use the `move` keyword
+     |
+1167 |         let one = scope.spawn(move || run(&f.store));
+     |                               ++++
+
+error[E0373]: closure may outlive the current function, but it borrows `run`, which is owned by the current function
+    --> crates/storage/src/ordinary_archive_publication_tests.rs:1168:31
+     |
+1151 |     let (one, two) = std::thread::scope(|scope| {
+     |                                          ----- has type `&'1 Scope<'1, '_>`
+...
+1168 |         let two = scope.spawn(|| run(&second));
+     |                               ^^ --- `run` is borrowed here
+     |                               |
+     |                               may outlive borrowed value `run`
+     |
+note: function requires argument type to outlive `'1`
+    --> crates/storage/src/ordinary_archive_publication_tests.rs:1168:19
+     |
+1168 |         let two = scope.spawn(|| run(&second));
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: to force the closure to take ownership of `run` (and any other referenced variables), use the `move` keyword
+     |
+1168 |         let two = scope.spawn(move || run(&second));
+     |                               ++++
+
+Some errors have detailed explanations: E0277, E0373, E0425.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `codeswitch-storage` (lib test) due to 18 previous errors

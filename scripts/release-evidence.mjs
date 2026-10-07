@@ -19,6 +19,9 @@ const legacySourcePath = path => !path.split('/').some(part => part.startsWith('
 const sourcePath = path => legacySourcePath(path) || /^rust-toolchain(\.toml)?$/.test(path) ||
   // Wire fixtures are compiled into native tests and imported by frontend tests.
   /^docs\/fixtures\//.test(path) && !path.split('/').some(part => part.startsWith('._') || part === '.DS_Store');
+// Restrict Git discovery before filesystem traversal; omitted documentation,
+// evidence and user notes were already excluded by sourcePath below.
+const sourceScopes = ['apps', 'crates', 'packages', 'scripts', 'extension-fixtures', 'Cargo.toml', 'Cargo.lock', 'package.json', 'pnpm*', '.cargo', 'rust-toolchain', 'rust-toolchain.toml', 'docs/fixtures'];
 const safePath = path => text(path) && !isAbsolute(path) && !path.includes('\\') && !path.split('/').some(part => ['..', '.', ''].includes(part));
 
 async function entry(root, path) {
@@ -32,7 +35,7 @@ function gitIdentity(root) {
   const run = args => spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
   const head = run(['rev-parse', '--verify', '--quiet', 'HEAD']);
   const branch = run(['symbolic-ref', '--quiet', '--short', 'HEAD']);
-  const status = run(['status', '--porcelain=v1', '-z', '--untracked-files=all']);
+  const status = run(['status', '--porcelain=v1', '-z', '--untracked-files=all', '--', ...sourceScopes]);
   if (![0, 1].includes(head.status) || ![0, 1].includes(branch.status) || status.status !== 0) throw new Error('Could not capture Git checkout identity.');
   const records = status.stdout.split('\0').filter(Boolean), dirty = [];
   for (let index = 0; index < records.length; index++) {
@@ -81,7 +84,7 @@ const lockEntries = inputs => inputs.filter(item => /(^|\/)(Cargo\.lock|pnpm-loc
 
 export async function sourceSnapshot(root = defaultRoot) {
   const git = gitIdentity(root);
-  const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], { cwd: root, maxBuffer: 16 * 1024 * 1024 })
+  const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', ...sourceScopes], { cwd: root, maxBuffer: 16 * 1024 * 1024 })
     .toString().split('\0').filter(Boolean).filter(sourcePath);
   const inputs = [];
   for (const path of [...new Set(files)].sort()) {

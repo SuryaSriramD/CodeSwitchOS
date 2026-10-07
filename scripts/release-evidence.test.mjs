@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, writeFile, rm, symlink, stat, readFile, copyFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { attest, sourceSnapshot, unchanged, validateChecks, validateSnapshot, verifyManifest } from './release-evidence.mjs';
 
 test('evidence detects modified, deleted and untracked source while excluding generated and documentation changes', async t => {
@@ -32,6 +32,25 @@ test('evidence detects modified, deleted and untracked source while excluding ge
   const deleted = await sourceSnapshot(root);
   assert.throws(() => unchanged(original, deleted), /Source changed.*apps\/main.ts/);
   assert.throws(() => unchanged({ ...original, inputs: [] }, original), /Invalid source snapshot/);
+});
+
+test('source-scoped discovery retains every source category including untracked wire fixtures and lock files', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'codeswitch-evidence-scope-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  execFileSync('git', ['init', '-q'], { cwd: root });
+  const expected = ['apps/main.ts', 'crates/source.rs', 'packages/space name/source.ts', 'scripts/check.mjs',
+    'extension-fixtures/a.vsix', 'Cargo.toml', 'Cargo.lock', 'package.json', 'pnpm-lock.yaml',
+    'pnpm-workspace.yaml', 'pnpm-extra/nested', '.cargo/config.toml', 'rust-toolchain', 'rust-toolchain.toml',
+    'docs/fixtures/wire.json'];
+  for (const path of [...expected, 'docs/verification/result.json', 'PRODUCT_TRACKER.md', 'apps/._main.ts']) {
+    await mkdir(dirname(join(root, path)), { recursive: true });
+    await writeFile(join(root, path), path === 'package.json' ? '{}' : path === 'rust-toolchain' ? 'stable' : path === 'rust-toolchain.toml' ? '[toolchain]\nchannel = "stable"\n' : 'fixture');
+  }
+  const captured = await sourceSnapshot(root);
+  assert.deepEqual(captured.inputs.map(input => input.path).sort(), expected.sort());
+  assert.deepEqual(captured.git.dirty.map(input => input.path).sort(), expected.sort());
+  await writeFile(join(root, 'docs/verification/result.json'), 'later evidence');
+  unchanged(captured, await sourceSnapshot(root));
 });
 
 test('evidence records symbolic link identity without reading its target', async t => {

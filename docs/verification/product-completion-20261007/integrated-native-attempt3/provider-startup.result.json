@@ -1,0 +1,23 @@
+{
+  "name": "provider-startup",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "ordinary_startup",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T10:13:42.558Z",
+  "finishedAt": "2026-10-07T10:13:53.265Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "6d7c497798158b602d7acb121524e524a91b0b5b12087dea79cc7c068aebbb42"
+}

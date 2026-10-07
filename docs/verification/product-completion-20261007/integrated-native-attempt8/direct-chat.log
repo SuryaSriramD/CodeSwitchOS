@@ -1,0 +1,43 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "direct_chat",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+Private runner staged: 1be2549c5735581011c956d6d34a084d649332fd865799c69eedea7403566449
+   Compiling curve25519-dalek v4.1.3
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling ed25519-dalek v2.2.0
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0425]: cannot find type `Path` in this scope
+  --> apps/desktop/src-tauri/src/direct_chat_connection.rs:70:43
+   |
+70 |     pub fn check_program(&self, program: &Path) -> Result<()> {
+   |                                           ^^^^ not found in this scope
+   |
+   = note: struct `crate::peer_integration::checks::Path` exists but is inaccessible
+help: consider importing this struct
+   |
+ 3 + use std::path::Path;
+   |
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `codeswitch-desktop` (lib) due to 1 previous error

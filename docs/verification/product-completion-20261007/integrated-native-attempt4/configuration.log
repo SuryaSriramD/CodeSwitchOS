@@ -1,0 +1,60 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "qualification_fixture::configuration",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_workspace-230185ed4b7acd15)
+
+running 35 tests
+test qualification_fixture::configuration::runtime_observation::tests::additional_root_entry_is_not_a_runtime_descendant ... ok
+test qualification_fixture::configuration::runtime_observation::tests::cancellation_checkpoints_cover_config_reads_scan_and_final_return ... ok
+test qualification_fixture::configuration::runtime_observation::tests::checked_accounting_rejects_integer_overflow ... ok
+test qualification_fixture::configuration::runtime_observation::tests::config_checks_do_not_change_the_original_descriptor_offset ... ok
+test qualification_fixture::configuration::runtime_observation::tests::declared_size_counts_sparse_files_without_reading_them ... ok
+test qualification_fixture::configuration::runtime_observation::tests::empty_runtime_preserves_original_seal_and_returns_data_only ... ok
+test qualification_fixture::configuration::runtime_observation::tests::exact_fixed_config_rejects_same_bytes_replacement_links_modes_and_content ... ok
+test qualification_fixture::configuration::runtime_observation::tests::failed_observation_and_drop_never_remove_configuration_or_runtime_effects ... ok
+test qualification_fixture::configuration::runtime_observation::tests::generated_depth_bound_excludes_only_fixed_anchors ... ok
+test qualification_fixture::configuration::runtime_observation::tests::generated_node_bound_is_global_and_exact ... ok
+test qualification_fixture::configuration::runtime_observation::tests::generated_setid_and_special_file_modes_are_explicitly_unsupported ... ok
+test qualification_fixture::configuration::runtime_observation::tests::generated_special_files_are_not_opened_or_followed ... ok
+test qualification_fixture::configuration::runtime_observation::tests::generated_symlinks_and_hardlinks_fail_without_reading_targets ... ok
+test qualification_fixture::configuration::runtime_observation::tests::in_read_content_metadata_and_between_pass_directory_changes_are_rejected ... ok
+test qualification_fixture::configuration::runtime_observation::tests::literal_path_text_bound_is_independent_of_node_bound ... ok
+test qualification_fixture::configuration::runtime_observation::tests::local_deadline_clamps_to_caller_remaining_and_never_clears_stop ... ok
+test qualification_fixture::configuration::runtime_observation::tests::non_utf8_and_control_names_fail_with_fixed_safe_diagnostic ... ok
+test qualification_fixture::configuration::runtime_observation::tests::ordinary_runtime_permissions_and_contents_are_metadata_only ... ok
+test qualification_fixture::configuration::runtime_observation::tests::original_config_literal_name_cannot_be_replaced_by_case_alias ... ok
+test qualification_fixture::configuration::runtime_observation::tests::original_fixed_anchor_timestamps_may_change_before_observation ... ok
+test qualification_fixture::configuration::runtime_observation::tests::original_parent_path_substitution_is_rejected_without_adoption ... ok
+test qualification_fixture::configuration::runtime_observation::tests::replaced_or_relaxed_fixed_directory_is_rejected ... ok
+test qualification_fixture::configuration::runtime_observation::tests::serialized_metadata_has_strict_schema_but_cannot_recreate_held_owner ... ok
+test qualification_fixture::configuration::runtime_observation::tests::stop_and_expired_remaining_budget_return_no_observation_and_keep_owner ... ok
+test qualification_fixture::configuration::runtime_observation::tests::unacknowledged_or_partial_configuration_cannot_be_observed ... ok
+test qualification_fixture::configuration::tests::cancellation_retains_obtained_directory_and_file_descriptors_without_retry ... ok
+test qualification_fixture::configuration::tests::config_size_and_stop_checks_precede_mutation ... ok
+test qualification_fixture::configuration::tests::directory_symlink_to_original_is_not_accepted_by_held_relation_checks ... ok
+test qualification_fixture::configuration::tests::extra_nodes_empty_directory_changes_and_owner_drop_never_remove_effects ... ok
+test qualification_fixture::configuration::tests::fixed_sibling_layout_preserves_pristine_fixture_and_has_exact_private_nodes ... ok
+test qualification_fixture::configuration::tests::metadata_anchor_cannot_be_reopened_from_replaced_path_or_dirty_home ... ok
+test qualification_fixture::configuration::tests::metadata_sibling_keeps_original_configuration_and_descriptor_identity ... ok
+test qualification_fixture::configuration::tests::parent_may_be_nonempty_but_configuration_child_is_always_exclusive ... ok
+test qualification_fixture::configuration::tests::same_byte_file_replacement_hardlink_mode_or_bytes_change_invalidates_seal ... ok
+test qualification_fixture::configuration::tests::symlink_child_and_substituted_original_parent_are_rejected ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 294 filtered out; finished in 3.51s
+

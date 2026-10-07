@@ -1,0 +1,11 @@
+{
+  "path": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/incremental",
+  "kind": "Regenerable Rust incremental compiler cache",
+  "files": 14771,
+  "logicalBytes": 13714150145,
+  "freeBefore": 2368581632,
+  "createdAtUnix": 1791371383.2446358,
+  "excluded": "No source, application bundle, test executable, account data or verification evidence removed.",
+  "freeAfter": 12470833152,
+  "status": "complete"
+}

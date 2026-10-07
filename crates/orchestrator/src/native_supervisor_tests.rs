@@ -1,4 +1,5 @@
 use super::*;
+use codeswitch_storage::Store;
 #[test]
 fn observation_summaries_never_serialize_stderr_or_partial_input() {
     let summary = event_summary(&TransportEvent::Stderr {

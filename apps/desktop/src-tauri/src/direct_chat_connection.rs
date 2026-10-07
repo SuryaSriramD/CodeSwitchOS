@@ -2,6 +2,7 @@
 //! This does not grant qualification, spend approval, or containment authority.
 use super::*;
 use codeswitch_orchestrator::connections::ProviderSubmissionBinding;
+use std::path::Path;
 
 #[derive(Clone)]
 pub(crate) struct ConnectionFence {

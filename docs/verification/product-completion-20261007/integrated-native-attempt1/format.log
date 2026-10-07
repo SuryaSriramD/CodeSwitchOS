@@ -1,0 +1,49 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat.rs:745:
+         self.recover_pending_chat_evidence()?;
+         // Explicit app disconnect wins over a still-signed-in official CLI.
+         // Retain this exact binding across queueing and every outbound write.
+-        let connection_fence =
+-            connection::ConnectionFence::prepare(&self.backend, &self.tools, request.provider, &request.command_id, &request.project_id)?;
++        let connection_fence = connection::ConnectionFence::prepare(
++            &self.backend,
++            &self.tools,
++            request.provider,
++            &request.command_id,
++            &request.project_id,
++        )?;
+         let settings = request.settings.clone().unwrap_or_default();
+         settings.validate_shape()?;
+         let previous_settings = {
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/lib.rs:44:
+ mod application_profile;
+ mod chat_export;
+ mod codex_demo;
+-#[cfg(test)]
+-mod runtime_policy_fixture;
+ mod conversations;
+ mod development;
+ mod direct_chat;
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/lib.rs:70:
+ mod projects;
+ mod projects_folder;
+ mod provider_history;
++#[cfg(test)]
++mod runtime_policy_fixture;
+ mod signing_setup;
+ mod skills_hub;
+ mod source_control;

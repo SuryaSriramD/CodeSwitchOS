@@ -1,0 +1,8 @@
+{
+  "source": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/.git/objects/pack/._pack-6daac05d7f064a5d3925f82df0c158d4b3ceedc1.idx",
+  "preserved": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/target/git-metadata-preservation-20261007/appledouble-6daac05d-index.bin",
+  "bytes": 4096,
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "magic": "00051607",
+  "removed": "Only the verified AppleDouble metadata sidecar; actual Git pack and index untouched."
+}

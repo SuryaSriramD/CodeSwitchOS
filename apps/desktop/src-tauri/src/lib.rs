@@ -44,8 +44,6 @@ use uuid::Uuid;
 mod application_profile;
 mod chat_export;
 mod codex_demo;
-#[cfg(test)]
-mod runtime_policy_fixture;
 mod conversations;
 mod development;
 mod direct_chat;
@@ -70,6 +68,8 @@ mod project_history;
 mod projects;
 mod projects_folder;
 mod provider_history;
+#[cfg(test)]
+mod runtime_policy_fixture;
 mod signing_setup;
 mod skills_hub;
 mod source_control;

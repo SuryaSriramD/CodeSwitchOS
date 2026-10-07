@@ -1,0 +1,25 @@
+{
+  "name": "metadata-owner",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "experiment_workspace::native::metadata::tests",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T11:43:37.512Z",
+  "finishedAt": "2026-10-07T11:43:40.719Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "afa0e265c94fbdc60a1b4fdcb1c5dbce7a27fde02094a69d20058cbf3ddc461d",
+  "sourceVerification": "Frozen batch: source snapshots before first command and after last command; no source edits or Git mutations during execution."
+}

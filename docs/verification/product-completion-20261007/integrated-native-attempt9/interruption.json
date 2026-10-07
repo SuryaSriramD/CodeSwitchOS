@@ -1,0 +1,10 @@
+{
+  "status": "interrupted",
+  "timeUnix": 1791372443.0866508,
+  "harnessExitCode": 143,
+  "reason": "Repeated whole-checkout source scans delayed preflight. The owned harness was terminated to implement source-scoped Git discovery. Source-before and formatting startup appeared between process inspection and termination.",
+  "format": "started; no retained completion result; not acceptance",
+  "nativeTests": "not-run",
+  "sourceStable": "not established across interrupted run",
+  "laterSourceEdits": "Source discovery scope and browser diagnostics changed only after the harness exit was observed."
+}

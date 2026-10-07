@@ -1,0 +1,45 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "codex_demo::",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.55s
+Private runner staged: 2dd6b82330f5c356ca87d02c649650a8c2c194bdc1795815de75e44cfdc8cabf
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-6c88d631b66a96d1)
+
+running 16 tests
+test codex_demo::tests::codex_demo_complete_turn_retains_diff_pinned_files_usage_and_provider_output ... ok
+test codex_demo::tests::codex_demo_concurrent_duplicate_request_starts_exactly_one_owned_child ... ok
+test codex_demo::tests::codex_demo_corrupt_history_and_root_replacement_fail_closed ... ok
+test codex_demo::tests::codex_demo_fixed_exec_arguments_and_environment_have_no_renderer_or_secret_overrides ... ok
+test codex_demo::tests::codex_demo_history_limit_returns_explicit_no_run_but_preserves_previous_receipts ... ok
+test codex_demo::tests::codex_demo_lost_child_ownership_never_signals_or_waits_on_a_reused_pid ... ok
+test codex_demo::tests::codex_demo_malformed_child_output_is_interrupted_and_never_replayed ... ok
+test codex_demo::tests::codex_demo_missing_git_returns_explicit_no_run_without_a_receipt ... ok
+test codex_demo::tests::codex_demo_native_verification_rejects_test_edits_new_files_aliases_and_baseline_changes ... ok
+test codex_demo::tests::codex_demo_non_chatgpt_login_is_blocked_without_starting_an_execution ... ok
+test codex_demo::tests::codex_demo_output_bound_and_timeout_are_uncertain_and_cleanup_is_bounded ... ok
+test codex_demo::tests::codex_demo_protocol_redacts_errors_omits_reasoning_and_rejects_untyped_or_duplicate_completion ... ok
+test codex_demo::tests::codex_demo_reported_check_requires_exact_command_cwd_and_is_invalidated_by_later_activity ... ok
+test codex_demo::tests::codex_demo_restart_fences_unfinished_run_and_preserves_command_receipt ... ok
+test codex_demo::tests::codex_demo_stop_owns_original_process_group_and_reaps_within_bound ... ok
+test codex_demo::tests::registered_demo_new_start_is_policy_fenced_without_a_provider_process ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 606 filtered out; finished in 3.75s
+

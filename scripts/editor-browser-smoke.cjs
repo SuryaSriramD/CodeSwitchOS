@@ -46,27 +46,36 @@ for name,profile,expected in [('prettier-vscode-12.4.0.vsix','prettier-web-12.4.
  const packageDir = path.join(artifactDir, 'packages');
  console.log(`Evidence: ${artifactDir}`);
  const report={schema:2,started:new Date().toISOString(),engine,runtime:{node:process.version,platform:process.platform,architecture:process.arch},console:[],pageErrors:[],requests:[],cancelledWorkerRequests:[],workers:[],phases:[],qualification:'Headless browser fixture with actual pinned archives and read-only fixture IPC. This does not qualify installed Tauri/Wry, native asset admission, Keychain, or provider accounts.'};
+ const bootstrapStarted=process.hrtime.bigint();
+ const bootstrap=(stage)=>{const entry={stage,elapsedMs:Number((process.hrtime.bigint()-bootstrapStarted)/1_000_000n)};(report.bootstrap??=[]).push(entry);console.log('BOOTSTRAP',JSON.stringify(entry));};
+ let pendingRequests=new Map();
  let browser,server,captureSource,checkUnchanged,sourceBefore;
  const deadline=setTimeout(()=>{report.deadlineExceeded=true;void browser?.close().catch(error=>{report.browserCleanupError=errorText(error)});void server?.close().catch(error=>{report.serverCleanupError=errorText(error)});},180000);
  try {
  const evidence=await import(pathToFileURL(path.join(__dirname,'release-evidence.mjs')).href);
  captureSource=evidence.sourceSnapshot;checkUnchanged=evidence.unchanged;
- sourceBefore=await captureSource(root);
+ bootstrap('source_capture_started');
+ sourceBefore=await captureSource(root);bootstrap('source_capture_completed');
  await fs.writeFile(path.join(artifactDir,'source-before.json'),JSON.stringify(sourceBefore,null,2));
  report.source={before:'source-before.json',sha256:sourceBefore.sha256,identitySha256:sourceBefore.identitySha256,git:sourceBefore.git,unchanged:false};
  const playwright=require(playwrightModule);
  report.runtime.playwright={module:playwrightModule,version:JSON.parse(await fs.readFile(require.resolve(playwrightModule+'/package.json'),'utf8')).version};
  report.browserExecutable=process.env.PLAYWRIGHT_EXECUTABLE_PATH||playwright[engine].executablePath();
  report.fixtures=await Promise.all(['prettier-vscode-12.4.0.vsix','vscode-yaml-1.24.0-298.vsix'].map(async name=>{const relativePath='extension-fixtures/upstream/'+name;const bytes=await fs.readFile(path.join(root,relativePath));return{path:relativePath,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};}));
+ bootstrap('fixture_extraction_started');
  execFileSync(process.env.PYTHON_PATH || 'python3', ['-c', extract, path.join(root, 'extension-fixtures/upstream'), packageDir]);
+ bootstrap('fixture_extraction_completed');
  const { createServer } = await import(pathToFileURL(path.join(desktop, 'node_modules/vite/dist/node/index.js')).href);
  server = await createServer({root:desktop,configFile:path.join(desktop,'vite.config.ts'),cacheDir:path.join(artifactDir,'vite-cache'),server:{host:'127.0.0.1',port:0,strictPort:false,hmr:false}});
- await server.listen();
+ await server.listen();bootstrap('vite_listening');
  const base = `http://127.0.0.1:${server.httpServer.address().port}`;
  // Launch the exact recorded executable; Chromium's implicit headless-shell choice can differ from executablePath().
  browser=await playwright[engine].launch({headless:true,executablePath:report.browserExecutable,...(engine==='chromium'?{args:['--disable-gpu']}: {})});
- report.runtime.browserVersion=browser.version();
+ report.runtime.browserVersion=browser.version();bootstrap('browser_launched');
  const page=await browser.newPage();
+ page.on('request',request=>{const url=new URL(request.url());if(pendingRequests.size>=256){report.pendingRequestOmissions=(report.pendingRequestOmissions??0)+1;return;}pendingRequests.set(request,{path:url.pathname,local:url.origin===base,resourceType:request.resourceType(),startedMs:Number((process.hrtime.bigint()-bootstrapStarted)/1_000_000n)});});
+ page.on('requestfinished',request=>pendingRequests.delete(request));
+ page.on('requestfailed',request=>pendingRequests.delete(request));
  page.on('console',m=>{const e={type:m.type(),text:m.text(),location:m.location()};report.console.push(e);if(['error','warning'].includes(e.type))console.log('CONSOLE',JSON.stringify(e));});
  page.on('pageerror',e=>{report.pageErrors.push(e.stack);console.log('PAGEERROR',e.stack);});
  page.on('requestfailed',r=>{const e={url:r.url(),error:r.failure(),phase:report.phases.at(-1)?.phase};
@@ -88,18 +97,22 @@ for name,profile,expected in [('prettier-vscode-12.4.0.vsix','prettier-web-12.4.
  const packages=JSON.parse(await fs.readFile(path.join(packageDir,'descriptors.json'),'utf8'));report.packages=packages.map(({id,version,hash,browserEntry,files})=>({id,version,hash,browserEntry,files:files.length}));
  await page.route(base+'/__fixture/packages',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(packages)}));
  await page.route(base+'/__fixture/asset/**',async route=>{try{const requested=decodeURIComponent(new URL(route.request().url()).pathname.slice('/__fixture/asset/'.length));const slash=requested.indexOf('/'), hash=requested.slice(0,slash), path=requested.slice(slash+1);const pkg=packages.find(p=>p.hash===hash), file=pkg?.files.find(f=>f.path===path);if(!file)throw Error('Unknown fixture asset');const body=await fs.readFile(packageDir+'/'+hash+'/'+path);await route.fulfill({status:200,contentType:file.mimeType,body});}catch(e){await route.fulfill({status:404,body:String(e)})}});
+ bootstrap('module_preparation_started');
  const source=await(await fetch(base+'/src/features/ide/editor-services.ts')).text();
  const editor=await(await fetch(base+'/src/features/ide/MonacoEditor.tsx')).text();
  const api=source.match(/from "([^\"]*\/\@codingame_monaco-vscode-api\.js[^\"]*)"/)[1];
  const monaco=editor.match(/import \* as monaco from "([^\"]*)"/)[1];
  const models=editor.match(/createModelReference[^\n]*from "([^\"]*)"/)[1];
+ bootstrap('module_preparation_completed');
  const conf=JSON.parse(await fs.readFile(path.join(desktop,'src-tauri/tauri.conf.json'),'utf8'));
  report.csp=conf.app.security.csp;
  await page.route(base+'/__smoke',route=>route.fulfill({status:200,contentType:'text/html',headers:{'Content-Security-Policy':report.csp},body:'<!doctype html><html><body><div id="editor" style="height:600px;width:1000px"></div><script type="module" src="/__smoke.mjs"></script></body></html>'}));
  await page.route(base+'/__smoke.mjs',route=>route.fulfill({status:200,contentType:'text/javascript',body:`import * as services from '/src/features/ide/editor-services.ts';import * as api from '${api}';import * as monaco from '${monaco}';import {createModelReference} from '${models}';window.smoke={services,api,monaco,createModelReference};window.smokeReady=true;`}));
  try {
+  bootstrap('navigation_started');
   await page.goto(base+'/__smoke',{waitUntil:'domcontentloaded',timeout:60000});
-  await page.waitForFunction(()=>window.smokeReady,null,{timeout:60000});
+  bootstrap('navigation_completed');
+  await page.waitForFunction(()=>window.smokeReady,null,{timeout:60000});bootstrap('module_ready');
   const initial=await page.evaluate(async()=>{try{await window.smoke.services.initializeEditorServices();return{ok:true}}catch(e){return{ok:false,error:String(e),stack:e.stack}}});report.phases.push({phase:'initial',...initial});console.log('INITIAL',JSON.stringify(initial));
   const bind=await page.evaluate(async()=>{try{
    const {services,api,monaco,createModelReference}=window.smoke;
@@ -153,6 +166,7 @@ for name,profile,expected in [('prettier-vscode-12.4.0.vsix','prettier-web-12.4.
  }catch(e){report.harnessError=errorText(e);console.log('HARNESSERROR',report.harnessError)}
  } catch(error) { report.harnessError=errorText(error);console.log('HARNESSERROR',report.harnessError); }
  finally {
+  report.pendingRequests=Array.from(pendingRequests.values()).slice(0,64);
   clearTimeout(deadline);
   try { await browser?.close(); } catch(error) { report.browserCleanupError=errorText(error); }
   try { await server?.close(); } catch(error) { report.serverCleanupError=errorText(error); }

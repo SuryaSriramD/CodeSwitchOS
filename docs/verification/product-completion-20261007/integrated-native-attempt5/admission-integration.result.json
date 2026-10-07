@@ -1,0 +1,25 @@
+{
+  "name": "admission-integration",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "admission",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T10:22:38.618Z",
+  "finishedAt": "2026-10-07T10:24:47.138Z",
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "bd5882e361c87d4b73418fdc35b4b1416d08d5d0af4c5058c5ae3ac2adf9eb9e",
+  "selectionError": "No passing tests selected; not acceptance"
+}

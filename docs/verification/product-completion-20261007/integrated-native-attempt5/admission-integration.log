@@ -1,0 +1,188 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "admission",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.10s
+     Running tests/admission.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/admission-18fb0241a2a44347)
+
+running 98 tests
+test acknowledgment_expiry_before_admission_or_submission_never_reaches_transport ... ok
+test acknowledgments_are_exact_to_subject_project_profile_policy_and_payload ... ok
+test an_active_assignment_cannot_take_another_slot_through_a_different_workspace ... ok
+test concurrent_exact_duplicate_admissions_mint_only_one_transport_permit ... ok
+test concurrent_store_handles_cannot_oversubscribe_shared_account_or_project_budget ... ok
+test duplicate_profile_observation_never_unrevokes_its_current_record ... ok
+test duplicate_settings_return_exact_historical_receipts_without_restoring_old_limits ... ok
+test failed_transport_keeps_claimed_reservation_until_execution_resolves_and_reconciles ... ok
+test managed::a_path_only_admission_service_cannot_claim_a_managed_permit_or_recreate_its_receipt ... ok
+test managed::claimed_managed_writes_recheck_current_plan_account_profile_policy_capacity_and_core ... ok
+test managed::claimed_write_guard_blocks_separate_store_revocation_until_the_bounded_write_finishes ... ok
+test managed::delivered_context_does_not_allow_an_unclaimed_managed_turn_to_submit ... ok
+test managed::managed_admission_claim_and_each_delivery_phase_retain_exact_workspace_authority ... ok
+test managed::managed_claimed_writes_reject_replaced_directory_missing_mount_and_shared_cancellation ... ok
+test managed::managed_prepare_requires_exact_project_assignment_workspace_and_physical_writer_scope ... ok
+test managed::managed_workspace_revision_changes_fence_prepare_admit_claim_and_claimed_writes ... ok
+test managed::managed_wrapper_rejects_another_store_or_supervisor_subject ... ok
+test managed::native_preflight_allows_database_progress_and_rechecks_revocation_before_claim_or_write ... ok
+test native_dispatch::changed_launch_command_or_policy_cannot_enter_managed_dispatch ... ok
+test native_dispatch::completed_persistent_turn_invalidates_pending_approval_without_post_completion_reply ... ok
+test native_dispatch::core_restart_preserves_native_receipts_but_cannot_replay_the_claimed_turn ... ok
+test native_dispatch::managed_native_turn_persists_actual_delivery_without_promoting_success ... ok
+test native_dispatch::native_approval_is_recorded_redacted_and_stopped_without_acceptance_or_tool_effects ... ok
+test native_dispatch::persistent_completed_provider_turn_stops_original_owner_without_watchdog_expiry ... ok
+test native_dispatch::persistent_failed_provider_turn_remains_unknown_and_stops_original_owner ... ok
+test native_dispatch::persistent_interrupted_provider_turn_remains_unknown_and_stops_original_owner ... ok
+test native_dispatch::revoked_managed_native_turn_stops_before_any_model_input_and_never_requeues ... ok
+test native_dispatch::user_stop_after_completion_keeps_the_original_completion_stop_and_effect_uncertainty ... ok
+test native_worker::approval_registry_finishes_a_persistent_completed_child_and_preserves_actual_input_receipts ... FAILED
+test native_worker::bridge_general_stop_after_admission_needs_no_tool_prompt ... FAILED
+test native_worker::bridge_rechecks_account_and_exact_configuration_before_any_model_input ... ok
+test native_worker::bridge_rejects_missing_or_foreign_exact_frame_consent_without_sending_input ... ok
+test native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects ... FAILED
+test native_worker::bridge_stop_is_available_during_silent_handshake_and_before_or_after_preview ... ok
+test native_worker::delayed_startup_notification_rejects_consent_wait_and_keeps_original_frame ... ok
+test native_worker::pinned_startup_suppression_allows_preparation_without_sending_model_input ... ok
+test native_worker::prepared_bridge_retains_exact_frame_for_fresh_acknowledgment_and_one_submission ... FAILED
+test native_worker::retained_expired_confirmation_keeps_original_owner_without_input_or_rearm ... ok
+test native_worker::setup_history_rejects_latest_projection_tampering_and_keeps_original_receipts ... ok
+test native_worker::startup_notification_despite_opt_out_rejects_setup_without_retry_or_turn ... ok
+test plan_revocation_cannot_commit_between_the_transport_claim_and_submission ... ok
+test previously_minted_permit_rechecks_current_authority_before_transport ... ok
+test profile_expiry_is_rechecked_at_admission_and_before_transport ... ok
+test profile_for_another_physical_worker_directory_and_replaced_directories_are_rejected ... ok
+test reconciled_attempts_still_count_toward_a_reduced_total_account_limit ... ok
+test reconciliation_duplicate_is_a_receipt_and_cannot_release_another_attempt ... ok
+test reconnecting_the_same_subscription_account_does_not_reset_its_usage ... ok
+test reduced_project_or_account_limits_fence_existing_permits_and_keep_reservations ... ok
+test revoked_plan_account_profile_policy_or_core_prevents_fresh_admission ... ok
+test startup_recovery::altered_scheduler_cursor_cannot_claim_completion_without_original_receipt ... ok
+test startup_recovery::bounded_issue_samples_do_not_stop_later_valid_records ... ok
+test startup_recovery::completed_context_checkpoint_corruption_is_an_issue_not_completed_or_retry_forever ... ok
+test startup_recovery::empty_startup_is_bounded_idempotent_and_delayed_receipts_refresh_current_view ... ok
+test startup_recovery::interrupt_approvals_before_context_then_recover_child_commit_without_scheduler_ack ... ok
+test startup_recovery::retained_page_receipt_follows_a_concurrent_later_checkpoint_instead_of_livelocking ... ok
+test startup_recovery::second_core_resumes_native_page_after_ack_gap_without_rescanning_original_receipts ... ok
+test startup_recovery::separate_store_owners_converge_without_duplicate_historical_facts ... ok
+test supervisor_and_worker_admission_atomically_reserve_consume_and_dispatch_then_submit_exactly_once ... ok
+test tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts ... ok
+test tool_approvals::approval_projection_revision_dispatch_and_admission_tampering_fail_closed ... ok
+test tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope ... ok
+test tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply ... ok
+test tool_approvals::changed_qualified_workspace_revision_blocks_enrollment_before_any_ceiling_is_written ... ok
+test tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent ... ok
+test tool_approvals::deny_needs_no_positive_ceiling_and_stop_never_prepares_a_native_response ... ok
+test tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope ... ok
+test tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision ... ok
+test tool_approvals::legacy_exact_policy_serialization_and_command_receipt_digest_remain_compatible ... ok
+test tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority ... ok
+test tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority ... ok
+test tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms ... ok
+test tool_approvals::observed_request_bound_and_elapsed_deadline_cannot_be_reset_by_reinspection ... ok
+test tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims ... ok
+test tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once ... ok
+test tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty ... ok
+test tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser ... ok
+test tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect ... ok
+test tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent ... ok
+test tool_approvals::restarted_core_interrupts_requests_and_never_remints_claim_or_replays_response ... ok
+test tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt ... ok
+test tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply ... ok
+test tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply ... ok
+test unknown_charges_require_a_fresh_directed_ack_and_never_allow_unattended_inference ... ok
+test unrelated_or_changed_input_cannot_be_admitted_or_submitted_under_queued_context ... ok
+test worker_context_reads::another_original_worker_request_or_store_cannot_choose_reader_scope ... ok
+test worker_context_reads::current_core_plan_profile_and_managed_workspace_fences_prevent_new_samples ... ok
+test worker_context_reads::failed_original_submit_returns_no_reader_and_does_not_restore_permit ... ok
+test worker_context_reads::invented_cursor_and_unwritten_snapshot_handle_are_refused_without_sampling ... ok
+test worker_context_reads::legacy_profile_or_missing_original_team_seal_cannot_mint_read_owner ... ok
+test worker_context_reads::original_user_exclusion_is_not_reintroduced_by_fresh_snapshot ... ok
+test worker_context_reads::post_start_recent_page_contains_new_peer_sources_without_startup_or_delivery_mutation ... ok
+test worker_context_reads::replaced_startup_seal_is_rejected_without_rebinding_original_reader ... ok
+test worker_turn_desktop::bounded_confirmation_expiry_never_acknowledges_or_sends_a_model_turn ... ok
+test worker_turn_desktop::changed_authority_after_review_cannot_turn_queued_user_intent_into_inference ... ok
+test worker_turn_desktop::confirmation_rejects_foreign_store_and_renderer_authority_fields ... ok
+test worker_turn_desktop::confirmation_stop_remains_available_before_consent_and_during_a_promptless_turn ... FAILED
+test worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request ... FAILED
+test worker_turn_desktop::retained_confirmation_records_exact_user_ack_then_one_native_frame_and_retries_receipt ... FAILED
+
+failures:
+
+---- native_worker::approval_registry_finishes_a_persistent_completed_child_and_preserves_actual_input_receipts stdout ----
+
+thread 'native_worker::approval_registry_finishes_a_persistent_completed_child_and_preserves_actual_input_receipts' (4571469) panicked at crates/orchestrator/tests/admission/native_worker.rs:963:10:
+called `Result::unwrap()` on an `Err` value: Permission("New inference is unavailable: the publisher signature is not trusted by this application release. History, export and original Stop remain available.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- native_worker::bridge_general_stop_after_admission_needs_no_tool_prompt stdout ----
+
+thread 'native_worker::bridge_general_stop_after_admission_needs_no_tool_prompt' (4571482) panicked at crates/orchestrator/tests/admission/native_worker.rs:275:14:
+called `Result::unwrap()` on an `Err` value: Permission("New inference is unavailable: the publisher signature is not trusted by this application release. History, export and original Stop remain available.")
+
+thread '<unnamed>' (4571491) panicked at crates/orchestrator/tests/admission/native_worker.rs:264:17:
+assertion failed: Instant::now() < deadline
+
+---- native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects stdout ----
+
+thread 'native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects' (4571711) panicked at crates/orchestrator/tests/admission/native_worker.rs:586:18:
+called `Result::unwrap()` on an `Err` value: Permission("New inference is unavailable: the publisher signature is not trusted by this application release. History, export and original Stop remain available.")
+
+thread '<unnamed>' (4571719) panicked at crates/orchestrator/tests/admission/native_worker.rs:575:21:
+approval did not appear
+
+---- native_worker::prepared_bridge_retains_exact_frame_for_fresh_acknowledgment_and_one_submission stdout ----
+
+thread 'native_worker::prepared_bridge_retains_exact_frame_for_fresh_acknowledgment_and_one_submission' (4571827) panicked at crates/orchestrator/tests/admission/native_worker.rs:426:10:
+called `Result::unwrap()` on an `Err` value: Permission("New inference is unavailable: the publisher signature is not trusted by this application release. History, export and original Stop remain available.")
+
+---- worker_turn_desktop::confirmation_stop_remains_available_before_consent_and_during_a_promptless_turn stdout ----
+
+thread 'worker_turn_desktop::confirmation_stop_remains_available_before_consent_and_during_a_promptless_turn' (4572323) panicked at crates/orchestrator/tests/admission/worker_turn_desktop.rs:338:18:
+called `Result::unwrap()` on an `Err` value: Permission("New inference is unavailable: the publisher signature is not trusted by this application release. History, export and original Stop remain available.")
+
+thread '<unnamed>' (4572345) panicked at crates/orchestrator/tests/admission/worker_turn_desktop.rs:318:25:
+assertion failed: Instant::now() < deadline
+
+---- worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request stdout ----
+
+thread 'worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request' (4572396) panicked at crates/orchestrator/tests/admission/worker_turn_desktop.rs:153:18:
+called `Result::unwrap()` on an `Err` value: Permission("New inference is unavailable: the publisher signature is not trusted by this application release. History, export and original Stop remain available.")
+
+thread '<unnamed>' (4572409) panicked at crates/orchestrator/tests/admission/worker_turn_desktop.rs:144:21:
+Native tool request did not appear
+
+---- worker_turn_desktop::retained_confirmation_records_exact_user_ack_then_one_native_frame_and_retries_receipt stdout ----
+
+thread 'worker_turn_desktop::retained_confirmation_records_exact_user_ack_then_one_native_frame_and_retries_receipt' (4572569) panicked at crates/orchestrator/tests/admission/worker_turn_desktop.rs:240:14:
+called `Result::unwrap()` on an `Err` value: Permission("New inference is unavailable: the publisher signature is not trusted by this application release. History, export and original Stop remain available.")
+
+
+failures:
+    native_worker::approval_registry_finishes_a_persistent_completed_child_and_preserves_actual_input_receipts
+    native_worker::bridge_general_stop_after_admission_needs_no_tool_prompt
+    native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects
+    native_worker::prepared_bridge_retains_exact_frame_for_fresh_acknowledgment_and_one_submission
+    worker_turn_desktop::confirmation_stop_remains_available_before_consent_and_during_a_promptless_turn
+    worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request
+    worker_turn_desktop::retained_confirmation_records_exact_user_ack_then_one_native_frame_and_retries_receipt
+
+test result: FAILED. 91 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 66.35s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --test admission`

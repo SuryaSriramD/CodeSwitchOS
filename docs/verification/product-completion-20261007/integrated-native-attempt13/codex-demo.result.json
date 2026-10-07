@@ -1,0 +1,25 @@
+{
+  "name": "codex-demo",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "codex_demo::",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T11:58:02.108Z",
+  "finishedAt": "2026-10-07T11:58:08.486Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "9a4bb01d727fed5f71b0dc9b7428fc5f854b20ea5b6c16353b0f07154715ad42",
+  "sourceVerification": "Frozen batch: source snapshots before first command and after last command; no source edits or Git mutations during execution."
+}

@@ -1,0 +1,23 @@
+{
+  "name": "archive",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "ordinary_archive",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T10:12:03.692Z",
+  "finishedAt": "2026-10-07T10:12:33.814Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "42df496de14fe09b8c5bb6bdb5553d6ee9019518930c66256d640e762b062a45"
+}

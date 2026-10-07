@@ -1,0 +1,45 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "request_claims::tests",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.36s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-775c6e1db281a11d)
+
+running 19 tests
+test request_claims::tests::active_lifecycle_is_rechecked_and_deletion_never_claims_even_at_current_revision ... ok
+test request_claims::tests::coherent_forged_empty_root_cannot_authorize_an_unrelated_new_request ... ok
+test request_claims::tests::encrypted_backup_restore_retains_claims_without_minting_freshness ... ok
+test request_claims::tests::every_precommit_fault_rolls_back_nodes_root_domain_locator_receipt_and_inventory ... ok
+test request_claims::tests::failed_schema_six_creation_keeps_prior_header_and_receipts ... ok
+test request_claims::tests::first_claim_is_atomic_and_exact_retry_after_later_claims_and_reopen_is_history_only ... ok
+test request_claims::tests::fresh_claim_authenticates_native_lifecycle_instead_of_mutable_active_state ... ok
+test request_claims::tests::independent_store_contenders_produce_only_one_fresh_claim ... ok
+test request_claims::tests::latest_immutable_event_blocks_removed_root_or_reverted_head ... ok
+test request_claims::tests::latest_root_discovery_uses_bounded_immutable_event_index ... ok
+test request_claims::tests::lost_commit_reply_never_reissues_a_fresh_claim ... ok
+test request_claims::tests::missing_nonempty_node_and_forged_empty_path_fail_closed ... ok
+test request_claims::tests::missing_occupied_body_or_locator_never_becomes_an_unused_request ... ok
+test request_claims::tests::new_schema_is_dormant_and_generic_receipts_are_unchanged ... ok
+test request_claims::tests::retained_tombstone_identity_cannot_become_a_fresh_request_when_content_is_removed ... ok
+test request_claims::tests::same_global_uuid_cannot_be_reused_by_another_project_or_changed_descriptor ... ok
+test request_claims::tests::schema_six_upgrade_preserves_v5_receipts_and_only_migrates_restored_destination ... ok
+test request_claims::tests::stale_negative_observation_and_changed_epoch_cannot_claim ... ok
+test request_claims::tests::unrelated_generic_command_id_cannot_be_omitted_then_claimed ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 299 filtered out; finished in 1.96s
+

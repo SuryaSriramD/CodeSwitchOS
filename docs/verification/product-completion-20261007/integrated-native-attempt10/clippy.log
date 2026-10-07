@@ -1,0 +1,50 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.89s
+Private runner staged: 2dd6b82330f5c356ca87d02c649650a8c2c194bdc1795815de75e44cfdc8cabf
+    Checking codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking ed25519-dalek v2.2.0
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0433]: cannot find type `Store` in this scope
+  --> crates/orchestrator/src/native_supervisor_tests.rs:36:17
+   |
+36 |     let store = Store::open(&path, &[152; 32]).unwrap();
+   |                 ^^^^^ use of undeclared type `Store`
+
+error[E0433]: cannot find type `Store` in this scope
+  --> crates/orchestrator/src/native_supervisor_tests.rs:37:17
+   |
+37 |     let other = Store::open(&path, &[152; 32]).unwrap();
+   |                 ^^^^^ use of undeclared type `Store`
+
+error[E0433]: cannot find type `Store` in this scope
+  --> crates/orchestrator/src/native_supervisor_tests.rs:90:17
+   |
+90 |     let store = Store::open(dir.path().join("gate.db"), &[152; 32]).unwrap();
+   |                 ^^^^^ use of undeclared type `Store`
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `codeswitch-orchestrator` (lib test) due to 3 previous errors

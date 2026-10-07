@@ -1,0 +1,40 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-07T09:57:40.479Z",
+      "finishedAt": "2026-10-07T09:58:10.768Z",
+      "exitCode": 1,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "02b2e0a768f35f1db5c80be82c1f874af61162d494188019b6c7c32ba1b52346"
+    }
+  ],
+  "notRun": [
+    "archive",
+    "storage",
+    "provider-startup",
+    "runner-startup",
+    "runner-startup-process",
+    "configuration",
+    "runtime-policy",
+    "connection-submission",
+    "admission-conversation",
+    "admission-integration",
+    "direct-chat",
+    "codex-demo",
+    "clippy"
+  ]
+}
