@@ -2,6 +2,9 @@
 //! effect and grants no admission. A consumed or restored handle is history-only.
 use super::*;
 
+#[path = "direct_chat_archive_preparation.rs"]
+pub(super) mod archive;
+
 const MAX_PREPARED: usize = 64;
 const PREPARED_TTL: Duration = Duration::from_secs(300);
 
@@ -90,9 +93,28 @@ struct PreparedIntent {
     epoch: (Uuid, u64),
 }
 
+enum PreparedEntry {
+    Legacy(PreparedIntent),
+    // Internal only until the complete archive writer consumer is connected.
+    Archive(Box<archive::ArchiveIntent>),
+}
+impl PreparedEntry {
+    fn input(&self) -> &SendRequest {
+        match self {
+            Self::Legacy(entry) => &entry.input,
+            Self::Archive(entry) => entry.input(),
+        }
+    }
+    fn created(&self) -> Instant {
+        match self {
+            Self::Legacy(entry) => entry.created,
+            Self::Archive(entry) => entry.created(),
+        }
+    }
+}
 #[derive(Default)]
 pub(super) struct PreparedIntents {
-    entries: BTreeMap<String, PreparedIntent>,
+    entries: BTreeMap<String, PreparedEntry>,
 }
 impl PreparedIntents {
     fn prepare(
@@ -102,7 +124,7 @@ impl PreparedIntents {
         at: Instant,
     ) -> Result<PreparedMessage> {
         self.entries
-            .retain(|_, entry| at.saturating_duration_since(entry.created) < PREPARED_TTL);
+            .retain(|_, entry| at.saturating_duration_since(entry.created()) < PREPARED_TTL);
         if self.entries.len() >= MAX_PREPARED {
             return Err(
                 "Too many unsubmitted messages are prepared. Wait before preparing another.".into(),
@@ -111,11 +133,11 @@ impl PreparedIntents {
         let intent_id = Uuid::new_v4().to_string();
         self.entries.insert(
             intent_id.clone(),
-            PreparedIntent {
+            PreparedEntry::Legacy(PreparedIntent {
                 input: input.clone(),
                 created: at,
                 epoch,
-            },
+            }),
         );
         Ok(PreparedMessage { intent_id, input })
     }
@@ -131,18 +153,23 @@ impl PreparedIntents {
         let Some(entry) = self.entries.get(&request.intent_id) else {
             return Ok(None);
         };
-        if serde_json::to_value(&entry.input).map_err(|_| "Prepared message is unavailable")?
+        if serde_json::to_value(entry.input()).map_err(|_| "Prepared message is unavailable")?
             != serde_json::to_value(&request.input)
                 .map_err(|_| "Prepared message is unavailable")?
         {
             return Err("The submitted message differs from its native preparation.".into());
         }
-        let expired =
-            at.saturating_duration_since(entry.created) >= PREPARED_TTL || entry.epoch != epoch;
         let entry = self
             .entries
             .remove(&request.intent_id)
             .ok_or("Prepared message is unavailable")?;
+        let PreparedEntry::Legacy(entry) = entry else {
+            // A mode change cannot unwrap archived native authority as a legacy
+            // SendRequest. This consumed handle is historical-only.
+            return Ok(None);
+        };
+        let expired =
+            at.saturating_duration_since(entry.created) >= PREPARED_TTL || entry.epoch != epoch;
         Ok((!expired).then_some(entry.input))
     }
 }

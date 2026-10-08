@@ -83,7 +83,7 @@ pub(in crate::direct_chat) fn route(
     Ok(Some(observed))
 }
 
-pub(super) fn read(backend: &Backend, request: &StatusRequest) -> Result<Status> {
+pub(in crate::direct_chat) fn read(backend: &Backend, request: &StatusRequest) -> Result<Status> {
     let project = uuid(&request.project_id)?;
     let selected = request.conversation_id.as_deref().map(uuid).transpose()?;
     let original = request.command_id.as_deref().map(uuid).transpose()?;
