@@ -135,10 +135,11 @@ scope proofs readable after live requests advance the global used-request tree.
 The scanner has bounded metadata pages and unchanged commit budgets; final native
 capture retains its existing 32 MiB/five-second limit, and requested scope/active
 lookups separately cap 4096 selections, 32 MiB returned projections and five seconds.
-Workload timing remains unqualified. Fifteen authored tests cover scan gaps,
+Workload timing remains unqualified. Sixteen authored tests cover scan gaps,
 current owner drift, explicit scope membership, native callback refusal, six fault
 stages/lost acknowledgement, prepared Fresh, advancing live roots, deletion,
-activation loss, format downgrade/forgery, evidence offsets, and backup/reopen
-freshness. No native tests ran in this worktree for this checkpoint. All ordinary,
+activation loss, format downgrade/forgery, evidence offsets, backup/reopen
+freshness, and an activated migrated-header update that leaves the first request
+receipt and closed turn bytes unchanged. No native tests ran in this worktree for this checkpoint. All ordinary,
 helper, evaluation, handoff/domain and outbox consumers must be converted together
 before enabling the caller or removing existing history caps.

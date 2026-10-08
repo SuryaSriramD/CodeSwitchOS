@@ -906,3 +906,191 @@ fn downgraded_format_and_lost_activation_family_cannot_hide_retained_body_author
     drop(f.store);
     assert!(Store::open(&path, &APP_KEY).is_err());
 }
+
+#[test]
+fn activated_historical_header_update_preserves_first_request_and_closed_body_bytes() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(dir.path().join("blockers.db"), &APP_KEY).unwrap();
+    let blobs = BlobStore::open(dir.path().join("blobs"), &APP_KEY).unwrap();
+    let project = Uuid::new_v4();
+    let conversation = Uuid::new_v4();
+    let turn = Uuid::new_v4();
+    let request = Uuid::new_v4();
+    store.commit(SourceNamespace::Journal.key(),0,"activated-historical-source",&json!({"conversations":[{"id":conversation,"projectId":project,"title":"original title","updatedAt":1,"turns":[{"id":turn,"commandId":request,"phase":"completed","prompt":"exact original"}]}]}),&[]).unwrap();
+    let mut quarantines = vec![];
+    {
+        let gate = store.dispatch_guard().unwrap();
+        store
+            .begin_archive_migration(&gate, &"b".repeat(64), 0)
+            .unwrap();
+        while !store
+            .archive_identity_migration_progress(&gate)
+            .unwrap()
+            .identity_scan_complete
+        {
+            store.step_archive_migration_identities(&gate).unwrap();
+        }
+        while let Some(handle) = store.prepare_next_archive_body_item(&gate).unwrap() {
+            let item = handle.item();
+            let mapped = match item.kind() {
+                ArchiveMigrationItemKind::ConversationHeader {
+                    project_id,
+                    conversation_id,
+                    first_turn,
+                    last_turn_ordinal,
+                    closed_through_ordinal,
+                    title,
+                    provider,
+                    updated_at,
+                    phase,
+                } => ArchiveMappedBodyItem::Conversation(Box::new(IndexedConversationRecord {
+                    format: INDEXED_RECORD_FORMAT,
+                    project_id: *project_id,
+                    conversation_id: *conversation_id,
+                    body: blobs.put(item.canonical_body().unwrap()).unwrap(),
+                    catalog: CatalogMetadata {
+                        title: title.clone(),
+                        provider: *provider,
+                        updated_at: *updated_at,
+                        phase: *phase,
+                        needs_attention: false,
+                    },
+                    first_turn: first_turn.clone(),
+                    last_turn_ordinal: *last_turn_ordinal,
+                    closed_through_ordinal: *closed_through_ordinal,
+                    redaction_generation: 1,
+                })),
+                ArchiveMigrationItemKind::Turn {
+                    identity,
+                    ordinal,
+                    closed,
+                } => ArchiveMappedBodyItem::Turn(Box::new(IndexedTurnRecord {
+                    format: INDEXED_RECORD_FORMAT,
+                    identity: identity.clone(),
+                    body: blobs.put(item.canonical_body().unwrap()).unwrap(),
+                    ordinal: *ordinal,
+                    closed: *closed,
+                })),
+                ArchiveMigrationItemKind::ActiveTurn { .. } => {
+                    quarantines.push(handle.publication_id());
+                    ArchiveMappedBodyItem::Quarantine(ArchiveBodyQuarantine::OwnerEvidenceRequired)
+                }
+                _ => panic!("unexpected historical fixture item"),
+            };
+            store
+                .publish_archive_body_item(&gate, &blobs, &handle, &mapped)
+                .unwrap();
+        }
+        while !store
+            .archive_migration_source_validation_progress(&gate)
+            .unwrap()
+            .sources_complete
+        {
+            store
+                .step_archive_migration_source_validation(&gate)
+                .unwrap();
+        }
+    }
+    let f = Fixture {
+        dir,
+        store,
+        projects: vec![project],
+        quarantines,
+        request: Some(request),
+    };
+    f.finish();
+    activity(&f);
+    let gate = f.store.dispatch_guard().unwrap();
+    let (writers, activity) = capture(&f, &gate);
+    resolve_owner(&f, &gate, &writers, &activity);
+    let ready = ready(&f, &gate, &writers, &activity);
+    f.store
+        .activate_ordinary_archive(
+            &gate,
+            &ready,
+            &writers,
+            Some(&activity),
+            &[],
+            |_, _, _, _| Ok(()),
+        )
+        .unwrap();
+    let original_before = request_claims::original_request_projection_in(
+        &f.store.lock().unwrap(),
+        &APP_KEY,
+        project,
+        request,
+    )
+    .unwrap()
+    .unwrap();
+    assert!(original_before
+        .projection
+        .get("publicationDigest")
+        .is_none());
+    let ArchiveRecordRead::Present(header) = f
+        .store
+        .read_archive_conversation(&gate, &blobs, project, conversation)
+        .unwrap()
+    else {
+        panic!("missing copied header")
+    };
+    let ArchiveRecordRead::Present(latest) = f
+        .store
+        .read_archive_latest_turn(&gate, &blobs, project, conversation)
+        .unwrap()
+    else {
+        panic!("missing exact copied latest turn")
+    };
+    let closed = latest.turn.unwrap();
+    assert!(closed.record.closed);
+    let mut body: Value = serde_json::from_slice(&header.body).unwrap();
+    body["title"] = json!("updated title");
+    let mut record = header.record;
+    record.body = blobs.put(&serde_json::to_vec(&body).unwrap()).unwrap();
+    record.catalog.title = "updated title".into();
+    let publication = Uuid::new_v4();
+    let changes = [ArchiveRecordChange::Conversation {
+        expected_revision: header.revision,
+        record,
+    }];
+    let receipt = f
+        .store
+        .publish_archive_update(&gate, &blobs, publication, request, project, &changes, &[])
+        .unwrap();
+    assert!(!receipt.receipt.duplicate);
+    assert!(
+        f.store
+            .publish_archive_update(&gate, &blobs, publication, request, project, &changes, &[])
+            .unwrap()
+            .receipt
+            .duplicate
+    );
+    let original_after = request_claims::original_request_projection_in(
+        &f.store.lock().unwrap(),
+        &APP_KEY,
+        project,
+        request,
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(original_before.projection, original_after.projection);
+    assert_eq!(original_before.result, original_after.result);
+    let ArchiveRecordRead::Present(header) = f
+        .store
+        .read_archive_conversation(&gate, &blobs, project, conversation)
+        .unwrap()
+    else {
+        panic!("updated header is not readable")
+    };
+    assert_eq!(header.record.catalog.title, "updated title");
+    let ArchiveRecordRead::Present(latest) = f
+        .store
+        .read_archive_latest_turn(&gate, &blobs, project, conversation)
+        .unwrap()
+    else {
+        panic!("closed original lost")
+    };
+    let retained = latest.turn.unwrap();
+    assert_eq!(retained.body, closed.body);
+    assert_eq!(retained.record, closed.record);
+    assert_eq!(retained.revision, closed.revision);
+}
