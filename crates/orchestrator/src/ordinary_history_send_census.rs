@@ -228,7 +228,8 @@ impl CoordinatorService {
             .validate_ordinary_send_starts(&gate, &observation.captured)
             .map_err(persist)?;
         ensure(classify(&observation.captured)? == observation.entries)?;
-        crate::working_copy::check_session(self, session)
+        crate::working_copy::check_session(self, session)?;
+        Ok(())
     }
 }
 #[cfg(test)]

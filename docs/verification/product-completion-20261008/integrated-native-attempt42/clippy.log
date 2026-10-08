@@ -1,0 +1,62 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.92s
+Private runner staged: ad8e33415e3b5a6b5ee28e41b7a85f68ebf2de54f41c1ba7febc176a858e96f4
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error[E0308]: mismatched types
+   --> crates/storage/src/evidence_read_budget_tests.rs:253:39
+    |
+253 |             &CommitInventory::project(Uuid::new_v4().to_string(), 0),
+    |              ------------------------ ^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&str`, found `String`
+    |              |
+    |              arguments to this function are incorrect
+    |
+note: associated function defined here
+   --> crates/storage/src/inventory.rs:118:12
+    |
+118 |     pub fn project(project: &str, events: usize) -> Self {
+    |            ^^^^^^^ -------------
+help: consider borrowing here
+    |
+253 |             &CommitInventory::project(&Uuid::new_v4().to_string(), 0),
+    |                                       +
+
+error[E0308]: mismatched types
+   --> crates/storage/src/native_check_search_tests.rs:29:39
+    |
+ 29 |             &CommitInventory::project(owner.to_string(), 1),
+    |              ------------------------ ^^^^^^^^^^^^^^^^^ expected `&str`, found `String`
+    |              |
+    |              arguments to this function are incorrect
+    |
+note: associated function defined here
+   --> crates/storage/src/inventory.rs:118:12
+    |
+118 |     pub fn project(project: &str, events: usize) -> Self {
+    |            ^^^^^^^ -------------
+help: consider borrowing here
+    |
+ 29 |             &CommitInventory::project(&owner.to_string(), 1),
+    |                                       +
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `codeswitch-storage` (lib test) due to 2 previous errors

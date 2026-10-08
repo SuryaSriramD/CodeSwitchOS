@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "sourceStable": true,
+  "outcomes": [
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "typecheck"
+      ],
+      "startedAt": "2026-10-08T16:58:19.044Z",
+      "finishedAt": "2026-10-08T16:58:55.643Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "c09e7739018600831d38422d003d533c5a2aee69902956cf3ba5722d88152ae3"
+    },
+    {
+      "name": "focused-ui",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@codeswitchos/desktop",
+        "exec",
+        "vitest",
+        "run",
+        "src/direct-chat-history.test.ts",
+        "--maxWorkers=1"
+      ],
+      "startedAt": "2026-10-08T16:58:55.646Z",
+      "finishedAt": "2026-10-08T16:59:22.920Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "672b8e8c7f6345d920e54aa030c0283b0a8c2a70ab929e16c179c024a4e610d7"
+    }
+  ],
+  "notRun": []
+}

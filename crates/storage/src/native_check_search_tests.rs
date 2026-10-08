@@ -26,7 +26,7 @@ fn append(
             )],
             &[],
             &[],
-            &CommitInventory::project(owner.to_string(), 1),
+            &CommitInventory::project(&owner.to_string(), 1),
         )
         .unwrap();
     store

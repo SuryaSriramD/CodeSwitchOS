@@ -386,13 +386,12 @@ fn capture(
                 return Err(Error::IntegrityFailed);
             }
         }
-        if command.starts_with("ordinary-record:") {
-            if children
+        if command.starts_with("ordinary-record:")
+            && children
                 .insert(command.clone(), (name.clone(), proof))
                 .is_some()
-            {
-                return Err(Error::IntegrityFailed);
-            }
+        {
+            return Err(Error::IntegrityFailed);
         }
         if name.starts_with(&format!("{NAMESPACE}domain-origin."))
             || name.starts_with(&format!("{NAMESPACE}domain-source."))

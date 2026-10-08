@@ -494,7 +494,7 @@ fn native_admission_claim_remains_a_blocker_after_recorded_runner_close_until_re
         runner_instance: run.bindings.runner_instance,
         core_instance: f.core.instance(),
         core_generation: f.core.generation(),
-        mode: crate::admission::InferenceMode::DirectedTurn,
+        mode: codeswitch_providers::InferenceMode::DirectedTurn,
         acknowledged_by: None,
         state: AdmissionState::Reserved,
         request_digest: "f".repeat(64),

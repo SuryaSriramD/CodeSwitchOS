@@ -250,7 +250,7 @@ fn inventory_text_participates_in_same_aggregate_budget() {
             &[],
             &[],
             &[],
-            &CommitInventory::project(Uuid::new_v4().to_string(), 0),
+            &CommitInventory::project(&Uuid::new_v4().to_string(), 0),
         )
         .unwrap();
     let dispatch = store.dispatch_guard().unwrap();

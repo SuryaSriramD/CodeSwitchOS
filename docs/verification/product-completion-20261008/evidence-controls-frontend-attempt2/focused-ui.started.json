@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-08T16:58:55.646Z",
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/direct-chat-history.test.ts",
+    "--maxWorkers=1"
+  ]
+}
