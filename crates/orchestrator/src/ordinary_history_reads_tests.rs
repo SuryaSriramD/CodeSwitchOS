@@ -652,3 +652,81 @@ fn lost_header_does_not_erase_actual_active_identity_or_exact_active_body() {
         }
     ));
 }
+
+#[test]
+fn exact_original_view_is_independent_of_missing_active_and_latest_discovery() {
+    let f = Fixture::new();
+    let (identity, _) = f.live_conversation();
+    f.corrupt(&format!("DELETE FROM projections WHERE projection_key='ordinary.archive.v1.active.{}.{}'; DELETE FROM ordinary_archive_turns", f.project, identity.conversation_id));
+    let ArchiveRecordRead::Present(view) = f
+        .service
+        .ordinary_history_original_view(
+            &f.session,
+            &f.blobs,
+            f.project,
+            identity.conversation_id,
+            identity.request_id,
+        )
+        .unwrap()
+    else {
+        panic!()
+    };
+    assert_eq!(
+        view.conversation.record.conversation_id,
+        identity.conversation_id
+    );
+    let ExactRequestRead::Present { request, turn, .. } = view.original else {
+        panic!()
+    };
+    assert_eq!(request.identity, identity);
+    assert_eq!(turn.identity, identity);
+    let current = f
+        .service
+        .ordinary_history_working_view(&f.session, &f.blobs, f.project, identity.conversation_id)
+        .unwrap();
+    assert!(matches!(
+        current.active.unwrap(),
+        ArchiveRecordRead::RecoveryRequired { .. }
+    ));
+    assert!(matches!(
+        current.content.unwrap(),
+        ArchiveRecordRead::RecoveryRequired { .. }
+    ));
+}
+#[test]
+fn exact_original_view_refuses_unavailable_original_or_foreign_scope() {
+    let f = Fixture::new();
+    let (identity, _) = f.live_conversation();
+    assert!(matches!(
+        f.service
+            .ordinary_history_original_view(
+                &f.session,
+                &f.blobs,
+                f.project,
+                identity.conversation_id,
+                Uuid::new_v4()
+            )
+            .unwrap(),
+        ArchiveRecordRead::RecoveryRequired { .. }
+    ));
+    assert!(matches!(
+        f.service.ordinary_history_original_view(
+            &f.session,
+            &f.blobs,
+            Uuid::new_v4(),
+            identity.conversation_id,
+            identity.request_id
+        ),
+        Err(Error::Permission(_))
+    ));
+    assert!(matches!(
+        f.service.ordinary_history_original_view(
+            &f.session,
+            &f.blobs,
+            f.project,
+            identity.conversation_id,
+            Uuid::nil()
+        ),
+        Err(Error::InvalidInput(_))
+    ));
+}

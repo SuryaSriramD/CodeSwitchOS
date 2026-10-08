@@ -39,6 +39,14 @@ pub struct OrdinaryHistoryWorkingContent {
     pub latest: ArchiveLatestTurnView,
 }
 
+/// Exact original-request content and header, independent of active/latest
+/// controls or transcript pages. The original can remain explicitly redacted.
+#[derive(Debug)]
+pub struct OrdinaryHistoryOriginalView {
+    pub conversation: ArchiveConversationView,
+    pub original: ExactRequestRead,
+}
+
 fn exact_identity(value: ExactRequestRead, identity: &RequestIdentity) -> ExactRequestRead {
     let matches = match &value {
         ExactRequestRead::Present { request, turn, .. } => {
@@ -179,6 +187,72 @@ impl CoordinatorService {
             .map_err(persist)?;
         self.ordinary_history_scope(session, &[project])?;
         Ok(value)
+    }
+
+    /// Reading an older question's original cannot depend on the current latest
+    /// turn, active pointer or a visible page. Missing content remains explicit.
+    pub fn ordinary_history_original_view(
+        &self,
+        session: &CoreSession,
+        blobs: &BlobStore,
+        project: Uuid,
+        conversation: Uuid,
+        request: Uuid,
+    ) -> Result<ArchiveRecordRead<OrdinaryHistoryOriginalView>> {
+        if conversation.is_nil() || request.is_nil() {
+            return Err(invalid(
+                "Choose an exact conversation and original request.",
+            ));
+        }
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.ordinary_history_scope(session, &[project])?;
+        let header = match self
+            .store
+            .read_archive_conversation(&gate, blobs, project, conversation)
+            .map_err(persist)?
+        {
+            ArchiveRecordRead::Present(value) => value,
+            ArchiveRecordRead::RecoveryRequired { reason } => {
+                return Ok(ArchiveRecordRead::RecoveryRequired { reason })
+            }
+        };
+        let original = self
+            .store
+            .read_ordinary_archive_request_with_dispatch(&gate, blobs, project, request)
+            .map_err(persist)?;
+        let identity = match &original {
+            ExactRequestRead::Present { request, turn, .. }
+                if request.identity == turn.identity =>
+            {
+                &request.identity
+            }
+            ExactRequestRead::Redacted { request, tombstone }
+                if request.identity == tombstone.identity =>
+            {
+                &request.identity
+            }
+            ExactRequestRead::RecoveryRequired { .. } => {
+                let ExactRequestRead::RecoveryRequired { reason } = original else {
+                    unreachable!()
+                };
+                return Ok(ArchiveRecordRead::RecoveryRequired { reason });
+            }
+            _ => return Ok(unavailable()),
+        };
+        if identity.project_id != project
+            || identity.conversation_id != conversation
+            || identity.request_id != request
+        {
+            return Ok(unavailable());
+        }
+        let mut bytes = encoded_bytes(&header.record)?;
+        add_bytes(&mut bytes, header.body.len(), WORKING_BYTES)?;
+        add_bytes(&mut bytes, exact_bytes(&original)?, WORKING_BYTES)?;
+        self.ordinary_history_scope(session, &[project])?;
+        Ok(ArchiveRecordRead::Present(OrdinaryHistoryOriginalView {
+            conversation: header,
+            original,
+        }))
     }
 
     pub fn ordinary_history_working_view(
