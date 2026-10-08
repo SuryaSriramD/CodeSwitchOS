@@ -10,15 +10,15 @@ use codeswitch_storage::{
 use serde_json::json;
 
 const KEY: [u8; 32] = [139; 32];
-struct Fixture {
-    dir: tempfile::TempDir,
-    service: CoordinatorService,
-    session: CoreSession,
-    project: Uuid,
-    blobs: BlobStore,
+pub(in crate::ordinary_history) struct Fixture {
+    pub(in crate::ordinary_history) dir: tempfile::TempDir,
+    pub(in crate::ordinary_history) service: CoordinatorService,
+    pub(in crate::ordinary_history) session: CoreSession,
+    pub(in crate::ordinary_history) project: Uuid,
+    pub(in crate::ordinary_history) blobs: BlobStore,
 }
 impl Fixture {
-    fn new() -> Self {
+    pub(in crate::ordinary_history) fn new() -> Self {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().join("project");
         std::fs::create_dir(&root).unwrap();
@@ -53,7 +53,7 @@ impl Fixture {
             .begin_archive_migration(&gate, &"a".repeat(64), 0)
             .unwrap()
     }
-    fn corrupt(&self, sql: &str) {
+    pub(in crate::ordinary_history) fn corrupt(&self, sql: &str) {
         let c = rusqlite::Connection::open(self.dir.path().join("store.db")).unwrap();
         c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
             .unwrap();
@@ -62,7 +62,7 @@ impl Fixture {
     }
     // The pure native classifier is deliberately a test stub. This fixture
     // tests mode observation, never production activation readiness or owners.
-    fn activate_empty(
+    pub(in crate::ordinary_history) fn activate_empty(
         &self,
     ) -> (
         Uuid,
@@ -77,18 +77,24 @@ impl Fixture {
             },
             resources: vec![],
         };
+        let registry =
+            json!({"revision":1,"limit":3,"order":0,"last_project":null,"runs":{},"projects":{}});
+        let registry_sha256 = format!(
+            "{:x}",
+            <sha2::Sha256 as sha2::Digest>::digest(serde_json::to_vec(&registry).unwrap())
+        );
         self.service
             .store
             .commit_with_inventory(
                 "project.activity.commit-head.v1",
                 0,
                 "read-fixture-activity",
-                &json!({"registryRevision":1}),
+                &json!({"registryRevision":1,"registrySha256":registry_sha256,"eventCount":0}),
                 &[],
                 &[ProjectionUpdate {
                     key: "project.activity.registry.v1".into(),
                     expected_revision: 0,
-                    value: json!({"nativeActivity":[]}),
+                    value: registry,
                 }],
                 &[],
                 &CommitInventory {

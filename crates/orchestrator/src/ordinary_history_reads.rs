@@ -338,4 +338,4 @@ impl CoordinatorService {
 
 #[cfg(test)]
 #[path = "ordinary_history_reads_tests.rs"]
-mod tests;
+pub(super) mod tests;
