@@ -324,6 +324,14 @@ impl Fixture {
             );
         }
     }
+    /// Drop the setup ChatService/cache completely; retain only actual native
+    /// read dependencies and the temporary files for the production route tests.
+    pub(super) fn into_backend(self) -> (Backend, tempfile::TempDir) {
+        (self.chat.backend, self.temp)
+    }
+    pub(super) fn into_cached(self) -> (Arc<ChatService>, tempfile::TempDir) {
+        (Arc::new(self.chat), self.temp)
+    }
     pub(super) fn page_request(&self) -> async_questions::QuestionPageRequest {
         async_questions::QuestionPageRequest {
             project_id: self.identity.project_id.to_string(),

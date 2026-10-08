@@ -1,8 +1,7 @@
 //! Explicit archived historical-question readers. The native activated-mode
-//! caller selects these methods; missing legacy cache rows never select them.
+//! caller selects this source; no legacy ChatService or cache is constructed.
 //! Evidence supplies the exact original request. No full turn enumeration,
 //! inferred active owner or question-answer dispatch is introduced here.
-#![allow(dead_code)]
 use super::*;
 use codeswitch_orchestrator::ordinary_history::OrdinaryHistoryOriginalView;
 use codeswitch_storage::ordinary_archive::{
@@ -108,168 +107,197 @@ fn owner_from_original(
         messages,
     })
 }
-impl ChatService {
-    pub(super) fn archive_question_owner(
-        &self,
-        project: Uuid,
-        conversation: Uuid,
-        turn: Uuid,
-        original_request: Uuid,
-    ) -> Result<QuestionOwner> {
-        let value = self
-            .backend
-            .service
-            .ordinary_history_original_view(
-                &self.backend.session,
-                &self.backend.blobs,
+fn owner(
+    backend: &Backend,
+    project: Uuid,
+    conversation: Uuid,
+    turn: Uuid,
+    original_request: Uuid,
+) -> Result<QuestionOwner> {
+    let value = backend
+        .service
+        .ordinary_history_original_view(
+            &backend.session,
+            &backend.blobs,
+            project,
+            conversation,
+            original_request,
+        )
+        .map_err(|error| error.to_string())?;
+    match value {
+        ArchiveRecordRead::Present(value) => {
+            owner_from_original(value, project, conversation, turn, original_request)
+        }
+        ArchiveRecordRead::RecoveryRequired { .. } => Err(UNAVAILABLE.into()),
+    }
+}
+/// Scope-only bounded catalog read, never a completeness or absence proof.
+/// It rechecks Core/catalog/lifecycle even when the evidence page is empty.
+fn scope(backend: &Backend, project: Uuid, conversation: Uuid) -> Result<()> {
+    match backend
+        .service
+        .ordinary_history_catalog(
+            &backend.session,
+            &ArchiveCatalogQuery {
+                project_ids: vec![project],
+                query: String::new(),
+                provider: None,
+                conversation_id: Some(conversation),
+                limit: 1,
+                cursor: None,
+            },
+        )
+        .map_err(|error| error.to_string())?
+    {
+        ArchiveRecordRead::Present(_) => Ok(()),
+        ArchiveRecordRead::RecoveryRequired { .. } => Err(UNAVAILABLE.into()),
+    }
+}
+pub(super) fn read(backend: &Backend, request: QuestionReadRequest) -> Result<QuestionGroup> {
+    if request
+        .expected_identity
+        .as_ref()
+        .is_none_or(|id| id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()))
+    {
+        return Err("Select the original question evidence before answering.".into());
+    }
+    let project = uuid(&request.project_id)?;
+    let conversation = uuid(&request.conversation_id)?;
+    let turn = uuid(&request.turn_id)?;
+    for reference in [&request.raw_evidence, &request.assistant_evidence] {
+        require(reference.project_id == project && reference.conversation_id == conversation)?;
+    }
+    scope(backend, project, conversation)?;
+    let event = backend
+        .service
+        .read_chat_evidence_event(&backend.session, &request.assistant_evidence.request())
+        .map_err(|error| error.to_string())?;
+    let original = original_selector(&event.event, project, conversation, turn)?;
+    let owner = owner(backend, project, conversation, turn, original)?;
+    // Shared parser and verifier re-read exact ordered/raw evidence and now
+    // re-open this same archived original, never the legacy Journal.
+    let result = read_with_owner(backend, &owner, &request)?
+        .ok_or("The original message has no structured question.")?;
+    require(result.lifecycle_generation == event.lifecycle_generation)?;
+    scope(backend, project, conversation)?;
+    Ok(result)
+}
+pub(super) fn page(backend: &Backend, request: QuestionPageRequest) -> Result<QuestionPage> {
+    if !(1..=16).contains(&request.limit) {
+        return Err("Choose one to 16 evidence batches.".into());
+    }
+    let project = uuid(&request.project_id)?;
+    let conversation = uuid(&request.conversation_id)?;
+    scope(backend, project, conversation)?;
+    let service = &backend.service;
+    let session = &backend.session;
+    let page = service
+        .read_chat_evidence(
+            session,
+            project,
+            conversation,
+            request.after_revision,
+            request.through_revision,
+            request.limit,
+        )
+        .map_err(|error| error.to_string())?;
+    let mut previous = if let Some(after) = request.after_revision.filter(|revision| *revision > 0)
+    {
+        service
+            .read_chat_evidence(
+                session,
                 project,
                 conversation,
-                original_request,
-            )
-            .map_err(|error| error.to_string())?;
-        match value {
-            ArchiveRecordRead::Present(value) => {
-                owner_from_original(value, project, conversation, turn, original_request)
-            }
-            ArchiveRecordRead::RecoveryRequired { .. } => Err(UNAVAILABLE.into()),
-        }
-    }
-    /// Scope-only bounded catalog read, never a completeness or absence proof.
-    /// It rechecks Core/catalog/lifecycle even when the evidence page is empty.
-    fn archive_question_scope(&self, project: Uuid, conversation: Uuid) -> Result<()> {
-        match self
-            .backend
-            .service
-            .ordinary_history_catalog(
-                &self.backend.session,
-                &ArchiveCatalogQuery {
-                    project_ids: vec![project],
-                    query: String::new(),
-                    provider: None,
-                    conversation_id: Some(conversation),
-                    limit: 1,
-                    cursor: None,
-                },
+                (after > 1).then_some(after - 1),
+                Some(after),
+                1,
             )
             .map_err(|error| error.to_string())?
-        {
-            ArchiveRecordRead::Present(_) => Ok(()),
-            ArchiveRecordRead::RecoveryRequired { .. } => Err(UNAVAILABLE.into()),
+            .batches
+            .into_iter()
+            .last()
+            .and_then(|batch| batch.events.into_iter().last())
+    } else {
+        None
+    };
+    let mut groups = Vec::new();
+    let mut unavailable_count = 0;
+    for event in page.batches.into_iter().flat_map(|batch| batch.events) {
+        if matches!(
+            event.data,
+            ChatEvidenceData::AssistantMessage { complete: true, .. }
+        ) {
+            if let Some(raw) = previous.as_ref().filter(|raw|matches!(&raw.data,ChatEvidenceData::ProviderObservation { name,summary } if name=="providerProtocol" && summary=="item/completed")) {
+                let candidate = (|| {
+                    let original = original_selector(&event,project,conversation,event.identity.turn_id)?;
+                    let owner = owner(backend, project,conversation,event.identity.turn_id,original)?;
+                    let request = QuestionReadRequest {
+                        project_id:project.to_string(),conversation_id:conversation.to_string(),turn_id:event.identity.turn_id.to_string(),
+                        raw_evidence:QuestionReference::from_event(raw),assistant_evidence:QuestionReference::from_event(&event),expected_identity:None,
+                    };
+                    read_with_owner(backend, &owner, &request)
+                })();
+                match candidate {
+                    Ok(Some(group)) if groups.len()<8 => groups.push(group),
+                    Ok(None) => {},
+                    _ => unavailable_count += 1,
+                }
+            }
         }
+        previous = Some(event);
     }
+    scope(backend, project, conversation)?;
+    Ok(QuestionPage {
+        project_id: request.project_id,
+        conversation_id: request.conversation_id,
+        groups,
+        next_revision: page.next_revision,
+        through_revision: page.through_revision,
+        has_more: page.has_more,
+        unavailable_count,
+        coverage: "exactDeliveredHistoricalQuestions",
+        execution_available: false,
+    })
+}
+
+fn read_with_owner(
+    backend: &Backend,
+    original: &QuestionOwner,
+    request: &QuestionReadRequest,
+) -> Result<Option<QuestionGroup>> {
+    reader::read(backend, original, request, |original| {
+        let QuestionOwnerSource::Archive {
+            originating_request,
+        } = original.source
+        else {
+            return Err(UNAVAILABLE.into());
+        };
+        require(originating_request == uuid(&original.command_id)?)?;
+        owner(
+            backend,
+            uuid(&original.project_id)?,
+            uuid(&original.conversation_id)?,
+            uuid(&original.turn_id)?,
+            originating_request,
+        )
+    })
+}
+
+// Preserve component-level joined tests without retaining this compatibility
+// surface in production. The IPC route above uses only Backend-borrowing reads.
+#[cfg(test)]
+impl ChatService {
     pub(crate) fn read_archive_async_question(
         &self,
         request: QuestionReadRequest,
     ) -> Result<QuestionGroup> {
-        if request
-            .expected_identity
-            .as_ref()
-            .is_none_or(|id| id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()))
-        {
-            return Err("Select the original question evidence before answering.".into());
-        }
-        let project = uuid(&request.project_id)?;
-        let conversation = uuid(&request.conversation_id)?;
-        let turn = uuid(&request.turn_id)?;
-        for reference in [&request.raw_evidence, &request.assistant_evidence] {
-            require(reference.project_id == project && reference.conversation_id == conversation)?;
-        }
-        self.archive_question_scope(project, conversation)?;
-        let event = self
-            .backend
-            .service
-            .read_chat_evidence_event(&self.backend.session, &request.assistant_evidence.request())
-            .map_err(|error| error.to_string())?;
-        let original = original_selector(&event.event, project, conversation, turn)?;
-        let owner = self.archive_question_owner(project, conversation, turn, original)?;
-        // Shared parser and verifier re-read exact ordered/raw evidence and now
-        // re-open this same archived original, never the legacy Journal.
-        let result = self
-            .read_question_with_owner(&owner, &request)?
-            .ok_or("The original message has no structured question.")?;
-        require(result.lifecycle_generation == event.lifecycle_generation)?;
-        self.archive_question_scope(project, conversation)?;
-        Ok(result)
+        read(&self.backend, request)
     }
     pub(crate) fn archive_async_question_page(
         &self,
         request: QuestionPageRequest,
     ) -> Result<QuestionPage> {
-        if !(1..=16).contains(&request.limit) {
-            return Err("Choose one to 16 evidence batches.".into());
-        }
-        let project = uuid(&request.project_id)?;
-        let conversation = uuid(&request.conversation_id)?;
-        self.archive_question_scope(project, conversation)?;
-        let service = &self.backend.service;
-        let session = &self.backend.session;
-        let page = service
-            .read_chat_evidence(
-                session,
-                project,
-                conversation,
-                request.after_revision,
-                request.through_revision,
-                request.limit,
-            )
-            .map_err(|error| error.to_string())?;
-        let mut previous =
-            if let Some(after) = request.after_revision.filter(|revision| *revision > 0) {
-                service
-                    .read_chat_evidence(
-                        session,
-                        project,
-                        conversation,
-                        (after > 1).then_some(after - 1),
-                        Some(after),
-                        1,
-                    )
-                    .map_err(|error| error.to_string())?
-                    .batches
-                    .into_iter()
-                    .last()
-                    .and_then(|batch| batch.events.into_iter().last())
-            } else {
-                None
-            };
-        let mut groups = Vec::new();
-        let mut unavailable_count = 0;
-        for event in page.batches.into_iter().flat_map(|batch| batch.events) {
-            if matches!(
-                event.data,
-                ChatEvidenceData::AssistantMessage { complete: true, .. }
-            ) {
-                if let Some(raw) = previous.as_ref().filter(|raw|matches!(&raw.data,ChatEvidenceData::ProviderObservation { name,summary } if name=="providerProtocol" && summary=="item/completed")) {
-                    let candidate = (|| {
-                        let original = original_selector(&event,project,conversation,event.identity.turn_id)?;
-                        let owner = self.archive_question_owner(project,conversation,event.identity.turn_id,original)?;
-                        let request = QuestionReadRequest {
-                            project_id:project.to_string(),conversation_id:conversation.to_string(),turn_id:event.identity.turn_id.to_string(),
-                            raw_evidence:QuestionReference::from_event(raw),assistant_evidence:QuestionReference::from_event(&event),expected_identity:None,
-                        };
-                        self.read_question_with_owner(&owner,&request)
-                    })();
-                    match candidate {
-                        Ok(Some(group)) if groups.len()<8 => groups.push(group),
-                        Ok(None) => {},
-                        _ => unavailable_count += 1,
-                    }
-                }
-            }
-            previous = Some(event);
-        }
-        self.archive_question_scope(project, conversation)?;
-        Ok(QuestionPage {
-            project_id: request.project_id,
-            conversation_id: request.conversation_id,
-            groups,
-            next_revision: page.next_revision,
-            through_revision: page.through_revision,
-            has_more: page.has_more,
-            unavailable_count,
-            coverage: "exactDeliveredHistoricalQuestions",
-            execution_available: false,
-        })
+        page(&self.backend, request)
     }
 }
 
