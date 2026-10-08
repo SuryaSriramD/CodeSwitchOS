@@ -120,3 +120,15 @@ same-owner retry/no adoption, package/blob/managed-root tampering, namespace sub
 selected-generation custody and migration compatibility. Formatting/diff checks only;
 native qualification and the actual desktop startup/backup/installer caller remain
 separate. No schema or recovery-package format changes are introduced by this seam.
+
+External installer journals may validate a private retained directory through
+`UpgradeBackupSource::validate_external_journal_root` before reservation and
+through the corresponding verified-capability method afterward. Both require the
+original Store/guard and reject any ancestor/descendant overlap with the base or
+selected source and exact backup destination. The journal service must retain and
+revalidate its own descriptor; this read-only check does not reserve a directory.
+`package_binding_digest` revalidates the live package and hashes its original UUID,
+authenticated metadata pin, path and root/pages/blobs identities under a versioned
+domain. It is a serialized observation only; the retained capability still carries
+authority. Three additional authored tests cover containment/alias/foreign-guard
+refusal and external-only writes versus source writes. No native checks ran here.

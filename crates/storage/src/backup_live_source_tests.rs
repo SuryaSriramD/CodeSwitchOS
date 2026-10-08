@@ -508,3 +508,89 @@ fn verified_package_distinguishes_frozen_legacy_sources_from_activated_archive()
     );
     verified.revalidate().unwrap();
 }
+
+#[test]
+fn external_journal_root_cannot_overlap_source_or_package_and_does_not_create_package() {
+    let f = Fixture::new();
+    let gate = f.store.dispatch_guard().unwrap();
+    let source = f.prepare(&gate, Uuid::new_v4()).unwrap();
+    let external = Directory::open(f.dir.path())
+        .unwrap()
+        .create_dir("external-journal")
+        .unwrap();
+    source
+        .validate_external_journal_root(&f.store, &gate, &external.path)
+        .unwrap();
+    for path in [
+        f.dir.path().to_path_buf(),
+        f.lock.root_path().to_path_buf(),
+        f.lock.root_path().join("blobs"),
+        f.dir.path().join("backups"),
+    ] {
+        assert!(source
+            .validate_external_journal_root(&f.store, &gate, &path)
+            .is_err());
+    }
+    let alias = f.dir.path().join("external-alias");
+    std::os::unix::fs::symlink(&external.path, &alias).unwrap();
+    assert!(source
+        .validate_external_journal_root(&f.store, &gate, &alias)
+        .is_err());
+    assert!(!f.destination.path().exists());
+}
+#[test]
+fn external_journal_validation_requires_exact_source_guard_and_retained_directory() {
+    let f = Fixture::new();
+    let other = Fixture::new();
+    let gate = f.store.dispatch_guard().unwrap();
+    let foreign = other.store.dispatch_guard().unwrap();
+    let source = f.prepare(&gate, Uuid::new_v4()).unwrap();
+    let external = Directory::open(f.dir.path())
+        .unwrap()
+        .create_dir("external-journal")
+        .unwrap();
+    assert!(source
+        .validate_external_journal_root(&other.store, &foreign, &external.path)
+        .is_err());
+    fs::set_permissions(&external.path, fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(source
+        .validate_external_journal_root(&f.store, &gate, &external.path)
+        .is_err());
+    assert!(!f.destination.path().exists());
+}
+#[test]
+fn external_intent_file_preserves_source_snapshot_but_package_digest_never_masks_store_write() {
+    let f = Fixture::new();
+    let gate = f.store.dispatch_guard().unwrap();
+    let mut source = f.prepare(&gate, Uuid::new_v4()).unwrap();
+    let external = Directory::open(f.dir.path())
+        .unwrap()
+        .create_dir("external-journal")
+        .unwrap();
+    source
+        .validate_external_journal_root(&f.store, &gate, &external.path)
+        .unwrap();
+    external
+        .create("original-intent")
+        .unwrap()
+        .write_all(b"external original intent")
+        .unwrap();
+    let verified = source.create_verified().unwrap();
+    let digest = verified.package_binding_digest().unwrap();
+    assert_eq!(digest.len(), 64);
+    assert_eq!(verified.package_binding_digest().unwrap(), digest);
+    verified
+        .validate_external_journal_root(&f.store, &gate, &external.path)
+        .unwrap();
+    external
+        .create("published-intent")
+        .unwrap()
+        .write_all(b"external original publication")
+        .unwrap();
+    assert_eq!(verified.package_binding_digest().unwrap(), digest);
+    assert!(verified
+        .validate_external_journal_root(&f.store, &gate, f.destination.path())
+        .is_err());
+    f.mutate(&gate).unwrap();
+    assert!(verified.package_binding_digest().is_err());
+}

@@ -252,6 +252,33 @@ impl<'owner> UpgradeBackupSource<'owner> {
     pub fn request_id(&self) -> Uuid {
         self.request
     }
+    /// Read-only containment check before an external intent journal is reserved.
+    /// The journal owner must separately retain/revalidate its own directory;
+    /// this check neither reserves it nor creates an installation capability.
+    pub fn validate_external_journal_root(
+        &self,
+        store: &Store,
+        dispatch: &DispatchGuard<'_>,
+        root: &Path,
+    ) -> BackupResult<()> {
+        if !std::ptr::eq(store, self.store) || !std::ptr::eq(dispatch, self.dispatch) {
+            return Err(BackupError::Drift);
+        }
+        self.verify_source()?;
+        let external = Directory::open(root)?;
+        external.verify()?;
+        for reserved in [
+            &self.locks.base.custody.root.path,
+            &self.source.root.path,
+            &self.destination.path,
+        ] {
+            if external.path.starts_with(reserved) || reserved.starts_with(&external.path) {
+                return Err(BackupError::InvalidPackage);
+            }
+        }
+        self.verify_source()?;
+        external.verify()
+    }
     fn verify_source(&self) -> BackupResult<()> {
         self.store.validate_dispatch_guard(self.dispatch)?;
         self.locks.base.verify(&self.source.budget)?;
@@ -399,6 +426,42 @@ impl VerifiedUpgradeBackup<'_, '_> {
             .as_ref()
             .expect("verified owner")
             .summary
+    }
+    /// Exact package binding observation, never a replacement for this retained
+    /// capability. Includes authenticated metadata and physical package identity.
+    pub fn package_binding_digest(&self) -> BackupResult<String> {
+        self.revalidate()?;
+        let original = self
+            .owner
+            .inspected
+            .as_ref()
+            .ok_or(BackupError::InvalidPackage)?;
+        let mut hash = Sha256::new();
+        hash.update(b"CodeSwitchOS/verified-upgrade-package-binding/v1\0");
+        hash.update(self.owner.request.as_bytes());
+        for bytes in [
+            original.pin.path.as_os_str().as_bytes(),
+            original.pin.metadata_sha256.as_bytes(),
+        ] {
+            hash.update((bytes.len() as u64).to_be_bytes());
+            hash.update(bytes);
+        }
+        for identity in [&original.pin.root, &original.pin.pages, &original.pin.blobs] {
+            hash.update(identity.device.to_be_bytes());
+            hash.update(identity.inode.to_be_bytes());
+        }
+        self.owner.source.budget.check()?;
+        Ok(hex::encode(hash.finalize()))
+    }
+    pub fn validate_external_journal_root(
+        &self,
+        store: &Store,
+        dispatch: &DispatchGuard<'_>,
+        root: &Path,
+    ) -> BackupResult<()> {
+        self.revalidate_with_dispatch(store, dispatch)?;
+        self.owner
+            .validate_external_journal_root(store, dispatch, root)
     }
     pub fn journal_format(&self) -> i64 {
         self.owner
