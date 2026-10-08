@@ -45,6 +45,10 @@ pub(crate) struct Fixture {
 }
 impl Fixture {
     pub(crate) fn new() -> Self {
+        Self::with_service(CoordinatorService::new)
+    }
+
+    fn with_service(create_service: impl FnOnce(Store) -> CoordinatorService) -> Self {
         let temp = tempfile::tempdir().unwrap();
         fs::set_permissions(temp.path(), fs::Permissions::from_mode(0o700)).unwrap();
         let source = temp.path().join("source");
@@ -57,7 +61,7 @@ impl Fixture {
             .success());
         fs::write(source.join("app.txt"), "original captured bytes\n").unwrap();
         let database = temp.path().join("store.db");
-        let service = CoordinatorService::new(Store::open(&database, &KEY).unwrap());
+        let service = create_service(Store::open(&database, &KEY).unwrap());
         let session = service.begin_execution_lifecycle().unwrap();
         let blobs = BlobStore::open(temp.path().join("blobs"), &KEY).unwrap();
         let snapshot = service
@@ -1095,7 +1099,11 @@ fn complete_job_producer_native_confirmation_path_writes_exactly_one_synthetic_t
             WorkerTurnConfirmationInput, WorkerTurnRegistry, WorkerTurnWaitOptions,
         },
     };
-    let f = Fixture::new();
+    // This fixture reaches actual native submission. Pin and install the
+    // synthetic policy on the same service retained by its nested native owner;
+    // the ordinary fixture and production constructors keep empty trust.
+    let f = Fixture::with_service(crate::runtime_policy::tests::fixture_service);
+    assert!(f.service.runtime_policy_readiness().inference_enabled);
     let mut delivered_recipient = None;
     with_ready(&f, |job, workspace| {
         let config = synthetic_configuration(&f, workspace);
