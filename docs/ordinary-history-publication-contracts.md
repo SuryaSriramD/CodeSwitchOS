@@ -123,3 +123,61 @@ Schema 8 adds only `events_kind_sequence(kind, sequence)`, required for bounded 
 The nonserializable observation retains authenticated numeric-order records/events, the original/latest evidence, and raw execution projection consistency bytes. Its keyed seal includes the exact Store instance. `validate_scm_operation_keys` rechecks the captured sources without issuing admission, settlement, restore or all-writer authority. Native code must validate SCM request/owner/stage semantics and compare the exact complete event union and execution owner set. Other producer domains remain explicit blockers.
 
 Bounds remain 4,096 candidate operations, 4,096 retained receipts per operation, 4,096 SCM events, and the existing cumulative 32 MiB/five-second read budget. Candidate overflow refuses; event overflow explicitly returns incomplete coverage and cannot count as an empty domain. These lifetime-family bounds remain a qualification limit. Eleven authored storage regressions cover actual 11,000 unrelated events, original-only retained proofs after reopen, missing/rolled-back heads, malformed/gapped families, event-only evidence, exact observation tamper and both overflow paths. Two additional migration tests cover older schemas and damaged index refusal. No native checks or actual backup/package effects were run in this source checkpoint.
+
+## Private domain-origin contract for reserved journal format 4
+
+The additive `ordinary_archive_domain_origins` module is test-registered only.
+It does not change the default journal format 2, current activated format 3,
+normal activation output, public Store methods, used-request claim rules, or
+any native producer. Format 4 remains reserved; production writers do not yet
+have its origin fence. Existing format-3 reads and writes retain their current
+behavior during this private implementation phase.
+
+For SourceSettlement and ParallelProposal only, the future first publication
+will atomically write its ordinary update parent and domain child together with
+fixed original `ordinary.archive.v1.domain-origin.<kind>.<project>.<domain>`
+and `ordinary.archive.v1.domain-source.<kind>.<project>.<domain>` primary records.
+Each original command ID equals its fixed primary key. The protected origin
+contains exact original request identity, epoch, first parent/child identities
+and domain-separated source/record/publication digests. It contains no raw
+source key, suffix, body or BlobRef. The project-owned source retains the exact
+full proposal map key, including the entire opaque suffix, and any provable
+legacy source locator without normalization. SourceSettlement derives its
+identity from the original turn. No fictitious request/turn or new global
+request claim is created for auxiliary records.
+
+The private preparation validates the occupied original receipt and exact first
+bound domain child; apply rechecks the original request, lifecycle, epoch,
+first parent and first child in the caller's transaction. The source and origin
+writes contribute to the existing aggregate publication budget. Fixed original
+lookup precedes mutable-head interpretation, so command-inventory-only and
+commit-only survivors cannot become unused. The typed read distinguishes vacant
+accounting, present records and recovery. Vacant accounting alone is explicitly
+not a format-4 first-create permission. After private source deletion, protected
+origin occupancy and exact original receipt recovery remain; an exact retry
+neither republishes content nor creates a claim.
+
+Legacy preparation additionally rechecks a sealed frozen source item, exact
+canonical body and complete retained locator. This is frozen-source association,
+not retroactive native ownership: proposal parent association still requires the
+native immutable registration/owner validator at the future publication seam.
+Unknown or conflicting origins stay quarantined. No legacy seed is Fresh.
+
+Before production registration, the complete origin accounting/upgrade must
+cover every frozen legacy item and retained native publication/child, including
+orphan evidence, with origins or explicit scoped blockers and no unexplained
+holes. The format-4 initializer must bind that accounting to activation; all new
+intent/first-effect writers must require the compatible contract while format-3
+content and exact historical receipts remain readable. SourceSettlement and
+Proposal first-create DTO callbacks receive `domain: None` only after the
+private origin/fence proves new creation is allowed, never from a missing or
+corrupt read. Updates retain the original source locator. Renderer-facing
+policy/handoff command alias occupiedness is a separate unsolved contract.
+
+Ten source-only fixtures exercise fixed-origin privacy/ownership, transaction
+rollback points, lost acknowledgement without replay, source deletion,
+retained-only original anchors, exact identity/kind/body/parent refusal,
+unanchored existing-domain recovery, sealed legacy source/body/provenance and
+lifecycle revocation. These fixtures are authored, not locally executed; the
+integration parent owns native qualification. No real activation, provider,
+backup or installer effect is performed by this checkpoint.
