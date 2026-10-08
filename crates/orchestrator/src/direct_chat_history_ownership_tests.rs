@@ -257,8 +257,8 @@ fn human_or_file_owner_is_not_an_agent_request_settlement() {
         classify_request(&history, &[], Some(&native), Some(&association)),
         OwnershipUnknownReason::InvalidNativeOwnership,
     );
-    native.original.run.human_workspace = false;
-    native.current.run.human_workspace = false;
+    native.original.run.human_workspace = true;
+    native.current.run.human_workspace = true;
     native.original.run.native_file_operation = true;
     native.current.run.native_file_operation = true;
     unresolved(
@@ -483,4 +483,25 @@ fn legacy_header_provider_default_does_not_rewrite_source_or_invent_a_turn_field
         &turn
     )
     .is_err());
+}
+
+#[test]
+fn native_file_type_is_an_explicit_subset_of_the_human_workspace_domain() {
+    let (_, mut native, _) = fixture();
+    for (human, file, valid) in [
+        (false, false, true),
+        (true, false, true),
+        (true, true, true),
+        (false, true, false),
+    ] {
+        native.original.run.human_workspace = human;
+        native.current.run.human_workspace = human;
+        native.original.run.native_file_operation = file;
+        native.current.run.native_file_operation = file;
+        assert_eq!(
+            valid_native_transition(&native.original, &native.current),
+            valid,
+            "human={human}, file={file}"
+        );
+    }
 }

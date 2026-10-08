@@ -217,3 +217,47 @@ fn native_registration_without_frozen_request_prevents_false_empty_after_known_o
         &HistoricalActiveObservation::ReconciliationRequired
     );
 }
+
+#[test]
+fn native_file_owner_is_classified_explicitly_without_becoming_an_agent_settlement() {
+    let (dir, service, session, project, revision) = super::tests::native_service();
+    let conversation = Uuid::new_v4();
+    let finished = register(&service, &session, project, revision, conversation);
+    service
+        .finish_direct_chat_writer(&session, &finished, true)
+        .unwrap();
+    let file = service
+        .reserve_native_file_writer(&session, &finished.working_copy, Uuid::new_v4())
+        .unwrap();
+    let quarantine = freeze(
+        &service,
+        dir.path(),
+        project,
+        conversation,
+        finished.run_id,
+        Uuid::new_v4(),
+    );
+    let audit = service
+        .audit_historical_ordinary_owners(&session, quarantine)
+        .unwrap();
+    assert!(matches!(
+        audit.active_observation(),
+        HistoricalActiveObservation::Settled
+    ));
+    assert!(audit.unknown_associations().is_empty());
+    assert!(audit
+        .native_owners()
+        .iter()
+        .any(|owner| owner.run_id == file.run_id
+            && matches!(
+                owner.classification,
+                NativeOwnerClassification::NativeFileOperation
+            )));
+    let snapshot = ExecutionAuthority::new(&service.store).snapshot().unwrap();
+    let native = &snapshot.direct_chat_runs[&file.run_id];
+    assert!(!native.finished);
+    assert!(native
+        .leases
+        .iter()
+        .all(|lease| lease.state == LeaseState::Held));
+}

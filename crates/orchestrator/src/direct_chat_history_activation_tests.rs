@@ -196,3 +196,27 @@ fn authenticated_human_workspace_owner_remains_held_in_its_original_domain() {
         .iter()
         .all(|lease| lease.state == LeaseState::Held));
 }
+
+#[test]
+fn actual_native_file_reservation_remains_held_in_its_separate_domain() {
+    let (_dir, service, session, project, revision) = native_service();
+    let finished = register(&service, &session, project, revision, Uuid::new_v4());
+    service
+        .finish_direct_chat_writer(&session, &finished, true)
+        .unwrap();
+    let file = service
+        .reserve_native_file_writer(&session, &finished.working_copy, Uuid::new_v4())
+        .unwrap();
+    let required = requirements(&capture(&service, &session));
+    assert!(!required.application);
+    assert!(required.held.is_empty());
+    assert!(validate_coverage(&required, false, |_, _| None).is_ok());
+    let snapshot = ExecutionAuthority::new(&service.store).snapshot().unwrap();
+    let original = &snapshot.direct_chat_runs[&file.run_id];
+    assert!(original.human_workspace && original.native_file_operation);
+    assert!(!original.finished);
+    assert!(original
+        .leases
+        .iter()
+        .all(|lease| lease.state == LeaseState::Held));
+}
