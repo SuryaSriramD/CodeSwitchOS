@@ -114,6 +114,42 @@ pub struct PreparedInstallExclusion<'a> {
 pub struct InstallExclusionLease<'claim, 'owner> {
     claim: &'claim PreparedInstallExclusion<'owner>,
 }
+fn current_core(store: &Store, record: &Record) -> Result<()> {
+    let state = ExecutionAuthority::new(store).snapshot()?;
+    if state.core_instance != Some(record.owner.core_instance)
+        || state.core_generation != record.owner.core_generation
+    {
+        return Err(refusal("original install claim core changed"));
+    }
+    Ok(())
+}
+/// Persistence/readback only. This helper neither constructs a lease nor checks
+/// physical bundle owners. The live publisher must surround it with native().
+fn persist_original(
+    store: &Store,
+    dispatch: &DispatchGuard<'_>,
+    trust: crate::release_update::NativeReleaseTrust,
+    record: &Record,
+    attempted: &mut bool,
+) -> Result<()> {
+    store.validate_dispatch_guard(dispatch).map_err(persist)?;
+    current_core(store, record)?;
+    if !*attempted {
+        if journal::latest(store, trust)?.is_some()
+            || journal::original(store, trust, record.owner.request_id)?.is_some()
+        {
+            return Err(refusal("global install exclusion was already occupied"));
+        }
+        *attempted = true;
+        journal::commit(store, dispatch, record)?;
+    }
+    if journal::latest(store, trust)?.as_ref() != Some(record)
+        || journal::original(store, trust, record.owner.request_id)?.as_ref() != Some(record)
+    {
+        return Err(refusal("original global install claim requires recovery"));
+    }
+    current_core(store, record)
+}
 impl CoordinatorService {
     pub fn prepare_install_exclusion<'a>(
         &'a self,
@@ -224,12 +260,7 @@ impl<'owner> PreparedInstallExclusion<'owner> {
         self.service
             .install_exclusion
             .require(&self.record.attempt())?;
-        let state = ExecutionAuthority::new(&self.service.store).snapshot()?;
-        if state.core_instance != Some(self.record.owner.core_instance)
-            || state.core_generation != self.record.owner.core_generation
-        {
-            return Err(refusal("original install claim core changed"));
-        }
+        current_core(&self.service.store, &self.record)?;
         (self.validate)()?;
         self.directory.verify()
     }
@@ -245,17 +276,13 @@ impl<'owner> PreparedInstallExclusion<'owner> {
     }
     pub fn publish(&mut self) -> Result<InstallExclusionLease<'_, 'owner>> {
         self.native()?;
-        if !self.attempted {
-            // Read guards are separate from first persistence attempt. A failed
-            // first commit never gets automatically reissued, even if absent.
-            if journal::latest(&self.service.store, self.trust)?.is_some()
-                || journal::original(&self.service.store, self.trust, self.request_id())?.is_some()
-            {
-                return Err(refusal("global install exclusion was already occupied"));
-            }
-            self.attempted = true;
-            journal::commit(&self.service.store, self.dispatch, &self.record)?;
-        }
+        persist_original(
+            &self.service.store,
+            self.dispatch,
+            self.trust,
+            &self.record,
+            &mut self.attempted,
+        )?;
         self.recorded()?;
         Ok(InstallExclusionLease { claim: self })
     }
@@ -290,3 +317,7 @@ impl InstallExclusionLease<'_, '_> {
 #[cfg(test)]
 #[path = "install_exclusion_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "install_exclusion_store_tests.rs"]
+mod store_tests;

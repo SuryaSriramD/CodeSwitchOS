@@ -166,6 +166,7 @@ pub(super) fn inspect(store: &Store) -> Result<Option<Record>> {
 }
 pub(super) fn commit(store: &Store, dispatch: &DispatchGuard<'_>, record: &Record) -> Result<()> {
     validate_shape(record)?;
+    commit_fault(1)?;
     let attribution = InventoryAttribution {
         ownership: owner(),
         resources: vec![],
@@ -193,5 +194,24 @@ pub(super) fn commit(store: &Store, dispatch: &DispatchGuard<'_>, record: &Recor
             &inventory,
         )
         .map_err(persist)?;
+    commit_fault(2)?;
+    Ok(())
+}
+#[cfg(not(test))]
+fn commit_fault(_: u8) -> Result<()> {
+    Ok(())
+}
+#[cfg(test)]
+thread_local! {
+    pub(super) static FAULT: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
+}
+#[cfg(test)]
+fn commit_fault(boundary: u8) -> Result<()> {
+    if FAULT.get() == boundary {
+        FAULT.set(0);
+        return Err(crate::Error::Persistence(
+            "synthetic install claim reply failure".into(),
+        ));
+    }
     Ok(())
 }
