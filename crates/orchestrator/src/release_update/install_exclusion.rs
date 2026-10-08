@@ -185,7 +185,7 @@ impl CoordinatorService {
         let native = self.install_exclusion.original()?;
         // Status can authenticate the structural inventory receipt without
         // acquiring a release publisher or granting an execution capability.
-        let proof = journal::inspect(&self.store, request);
+        let proof = journal::inspect(&self.store);
         let (state, durable) = match proof {
             Ok(Some(record)) => (
                 if record.owner.request_id == request {

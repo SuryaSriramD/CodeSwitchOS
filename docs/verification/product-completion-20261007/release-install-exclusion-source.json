@@ -7,7 +7,8 @@
     "release_update::bundle::preservation::external::exclusion::tests",
     "release_update::bundle::preservation::external::tests"
   ],
-  "newPureFixturesAuthored": 7,
+  "newPureFixturesAuthored": 9,
+  "originalCommand": "release-install-exclusion-original.v1",
   "maximumClaimBytes": 65536,
   "maximumClaimRevision": 1,
   "firstCommitRetry": false,
@@ -17,7 +18,7 @@
   "postSnapshotStoreWrites": false,
   "nativeJobsOrBackupCopyInstallLaunchSigningPerformed": false,
   "limitations": [
-    "peer review requested; pending at checkpoint",
+    "peer review found cross-UUID orphan-anchor omission; fixed singleton-original read now pairs with every head/absence read; follow-up review requested",
     "same-owner Store failure/lost-reply and live lease integration remain unqualified",
     "never-persisted pre-effect attempts have only the retained native service fence",
     "parent owns single service retention, fresh-start no-live-job checks and all-writer quiescence",
