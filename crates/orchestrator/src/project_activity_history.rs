@@ -124,6 +124,15 @@ pub(crate) fn current(store: &Store, gate: &DispatchGuard<'_>) -> Result<Current
     let anchor = store
         .authenticated_projection_from_latest_primary_with_dispatch(gate, RECEIPT_KEY, KEY)
         .map_err(persist)?;
+    let values = values_from_anchor(&anchor)?;
+    Ok(CurrentRunAssociations { anchor, values })
+}
+
+/// Pure decoding of the exact anchored bytes rechecked by a Store transaction.
+/// No registry load, filesystem read, or mutation occurs in this callback seam.
+pub(crate) fn values_from_anchor(
+    anchor: &AuthenticatedAnchoredProjection,
+) -> Result<BTreeMap<Uuid, association::OriginalAssociation>> {
     let receipt: ActivityCommitReceipt =
         serde_json::from_value(anchor.anchor().projection.clone()).map_err(persist)?;
     let registry: Registry =
@@ -132,7 +141,9 @@ pub(crate) fn current(store: &Store, gate: &DispatchGuard<'_>) -> Result<Current
         "{:x}",
         Sha256::digest(serde_json::to_vec(&anchor.projection().value).map_err(persist)?)
     );
-    if !application_owner(&anchor.anchor().ownership)
+    if anchor.primary_key() != RECEIPT_KEY
+        || anchor.companion_key() != KEY
+        || !application_owner(&anchor.anchor().ownership)
         || !application_owner(anchor.ownership())
         || registry.revision != anchor.projection().revision
         || registry.revision != receipt.registry_revision
@@ -153,5 +164,5 @@ pub(crate) fn current(store: &Store, gate: &DispatchGuard<'_>) -> Result<Current
         let value = association::decode_event(&association::event(&run)?)?;
         values.insert(id, value);
     }
-    Ok(CurrentRunAssociations { anchor, values })
+    Ok(values)
 }

@@ -1,13 +1,16 @@
 //! Native complete-source/native-domain join. Read observations never release a
 //! writer or publish an ActiveTurn. The original dispatch gate stays owned by
-//! this nonserializable result until it is dropped or a future publisher uses
-//! the Store's same-transaction recheck seam.
+//! this nonserializable result until it is dropped or consumed into the native
+//! resolution owner's Store-controlled atomic recheck and publication seam.
 use super::*;
 use crate::project_activity::historical::{self, CurrentRunAssociations, OriginalRunAssociation};
-use codeswitch_storage::{
-    ordinary_archive::ArchiveConversationCoverage, DirectChatWriterKeyObservation,
-    NativeCommandEvidence,
-};
+use codeswitch_storage::{DirectChatWriterKeyObservation, NativeCommandEvidence};
+
+#[path = "direct_chat_history_classification.rs"]
+mod classification;
+#[path = "direct_chat_history_resolution.rs"]
+mod resolution;
+pub use resolution::HistoricalOwnershipResolution;
 
 #[derive(Debug)]
 pub enum NativeOwnerClassification {
@@ -37,9 +40,14 @@ pub struct HistoricalOwnershipAudit<'a> {
     store: &'a Store,
     gate: DispatchGuard<'a>,
     core: CoreSession,
-    coverage: ArchiveConversationCoverage,
+    source: sources::CompleteSourceObservations,
     writers: DirectChatWriterKeyObservation,
     activity: Option<CurrentRunAssociations>,
+    report: Classification,
+}
+/// Recomputed inside the transaction callback; never serialized or accepted
+/// from callers as a publication verdict.
+struct Classification {
     requests: Vec<HistoricalRequestOwner>,
     native: Vec<NativeOwnerObservation>,
     unknown_native: BTreeSet<Uuid>,
@@ -49,46 +57,50 @@ pub struct HistoricalOwnershipAudit<'a> {
 }
 impl HistoricalOwnershipAudit<'_> {
     pub fn project_id(&self) -> Uuid {
-        self.coverage.project_id()
+        self.source.coverage.project_id()
     }
     pub fn conversation_id(&self) -> Uuid {
-        self.coverage.conversation_id()
+        self.source.coverage.conversation_id()
     }
     pub fn original_quarantine_publication(&self) -> Uuid {
-        self.coverage.original_quarantine_publication()
+        self.source.coverage.original_quarantine_publication()
     }
     pub fn coverage_digest(&self) -> &str {
-        self.coverage.coverage_digest()
+        self.source.coverage.coverage_digest()
     }
     pub fn requests(&self) -> &[HistoricalRequestOwner] {
-        &self.requests
+        &self.report.requests
     }
     pub fn native_owners(&self) -> &[NativeOwnerObservation] {
-        &self.native
+        &self.report.native
     }
     pub fn unknown_associations(&self) -> &BTreeSet<Uuid> {
-        &self.unknown_native
+        &self.report.unknown_native
     }
     pub fn global_unknown(&self) -> &BTreeSet<GlobalOwnershipUnknown> {
-        &self.global_unknown
+        &self.report.global_unknown
     }
     pub fn unclassified_keys(&self) -> &[String] {
-        &self.unclassified_keys
+        &self.report.unclassified_keys
     }
     pub fn active_observation(&self) -> &HistoricalActiveObservation {
-        &self.active
+        &self.report.active
     }
 
-    /// Read-only recheck, not the atomic publication boundary. A future publisher
-    /// must revalidate these same opaque handles together in its transaction.
-    pub fn revalidate(&self, session: &CoreSession) -> Result<()> {
+    fn same_core(&self, session: &CoreSession) -> Result<()> {
         if session.instance() != self.core.instance()
             || session.generation() != self.core.generation()
         {
             return Err(invalid());
         }
+        Ok(())
+    }
+    /// Read-only recheck, never a substitute for the consuming resolution's
+    /// single-transaction recheck and native classification callback.
+    pub fn revalidate(&self, session: &CoreSession) -> Result<()> {
+        self.same_core(session)?;
         self.store
-            .validate_archive_conversation_coverage(&self.gate, &self.coverage)
+            .validate_archive_conversation_coverage(&self.gate, &self.source.coverage)
             .map_err(persistence)?;
         self.store
             .validate_direct_chat_writer_keys(&self.gate, &self.writers)
@@ -199,270 +211,21 @@ impl CoordinatorService {
             .store
             .observe_direct_chat_writer_keys(&gate)
             .map_err(persistence)?;
-        let execution = writers.execution_projection().ok_or_else(invalid)?;
-        let stored: StoredExecution =
-            serde_json::from_value(execution.value.clone()).map_err(persistence)?;
-        if stored.snapshot.revision != execution.revision {
-            return Err(invalid());
-        }
-        validate_session(&stored.snapshot, session)?;
         let activity = historical::current(&self.store, &gate).ok();
-        let mut global_unknown = BTreeSet::new();
-        if activity.is_none() {
-            global_unknown.insert(GlobalOwnershipUnknown::ActivityRegistryUnavailable);
-        }
-        let mut candidates: BTreeSet<Uuid> =
-            stored.snapshot.direct_chat_runs.keys().copied().collect();
-        let mut unclassified_keys = Vec::new();
-        let mut reservation_rows: BTreeMap<Uuid, Vec<&codeswitch_storage::CapturedNativeEvent>> =
-            BTreeMap::new();
-        for event in writers.reservation_events() {
-            let original =
-                serde_json::from_value::<DirectChatExecutionRun>(event.event().payload.clone());
-            match original {
-                Ok(original) if !original.id.is_nil() => {
-                    candidates.insert(original.id);
-                    reservation_rows.entry(original.id).or_default().push(event);
-                }
-                _ => {
-                    global_unknown.insert(GlobalOwnershipUnknown::ReservationStreamMalformed);
-                }
-            }
-        }
-        let mut association_rows: BTreeMap<Uuid, Vec<&codeswitch_storage::CapturedNativeEvent>> =
-            BTreeMap::new();
-        for event in writers.association_events() {
-            let run = event
-                .event()
-                .project_id
-                .strip_prefix("project.run.association.v1.")
-                .and_then(conversation_id);
-            if let Some(run) = run {
-                candidates.insert(run);
-                association_rows.entry(run).or_default().push(event);
-                match serde_json::from_value::<OriginalAssociation>(event.event().payload.clone()) {
-                    Ok(value)
-                        if value.run_id == run
-                            && event.event().kind == "projectRunRegistered"
-                            && event.schema_version() == 1 => {}
-                    Ok(value) => {
-                        if !value.run_id.is_nil() {
-                            candidates.insert(value.run_id);
-                        }
-                        global_unknown.insert(GlobalOwnershipUnknown::AssociationStreamMalformed);
-                    }
-                    Err(_) => {
-                        global_unknown.insert(GlobalOwnershipUnknown::AssociationStreamMalformed);
-                    }
-                }
-            } else {
-                global_unknown.insert(GlobalOwnershipUnknown::AssociationStreamMalformed);
-            }
-        }
-        for (id, run) in &stored.snapshot.direct_chat_runs {
-            if id.is_nil() || *id != run.id {
-                global_unknown.insert(GlobalOwnershipUnknown::ExecutionMapMalformed);
-                if !run.id.is_nil() {
-                    candidates.insert(run.id);
-                }
-            }
-        }
-        if let Some(activity) = &activity {
-            candidates.extend(activity.values().keys().copied());
-        }
-        let mut known = BTreeMap::new();
-        for entry in writers.entries() {
-            let Some(run) = run_key(entry.key()) else {
-                global_unknown.insert(GlobalOwnershipUnknown::UnclassifiedWriterKey);
-                unclassified_keys.push(entry.key().to_owned());
-                continue;
-            };
-            candidates.insert(run);
-            if let Ok(native) = writer_from_capture(entry) {
-                let reserved = reservation_rows
-                    .get(&run)
-                    .filter(|rows| rows.len() == 1)
-                    .and_then(|rows| rows.first());
-                let stream_matches = reserved.is_some_and(|event| {
-                    event.schema_version() == 1
-                        && event.event() == &native.original_command.events[0]
-                        && event.ownership()
-                            == Some(&InventoryOwnership::project(
-                                native.original.run.project_id.to_string(),
-                            ))
-                });
-                let mut consistent = stream_matches
-                    && stored
-                        .snapshot
-                        .direct_chat_runs
-                        .get(&run)
-                        .is_some_and(|current| map_consistent(current, &native.current.run))
-                    && activity
-                        .as_ref()
-                        .and_then(|current| current.values().get(&run))
-                        .is_none_or(|association| {
-                            association.project_id == native.original.run.project_id
-                                && association.working_copy.project_id
-                                    == native.original.run.project_id
-                        });
-                let association = match entry.registration() {
-                    NativeCommandEvidence::Authenticated(command) => {
-                        historical::original(command, run).ok()
-                    }
-                    NativeCommandEvidence::Unproven => None,
-                };
-                consistent &= association_stream_matches(
-                    association_rows.get(&run).map(Vec::as_slice),
-                    association.as_ref(),
-                    native.original.run.project_id,
-                );
-                known.insert(
-                    run,
-                    KnownWriter {
-                        native,
-                        association,
-                        consistent,
-                    },
-                );
-            }
-        }
-        // All native candidate families are retained; overflow refuses the
-        // audit rather than removing unknown owners to fit the intended limit.
-        if candidates.len() > MAX_RUNS {
-            return Err(invalid());
-        }
-        let accepted_source_runs: BTreeSet<_> = source
-            .requests
-            .values()
-            .filter(|request| request.first.is_some())
-            .map(|request| request.identity.turn_id)
-            .collect();
-        let mut native = Vec::with_capacity(candidates.len());
-        let mut unknown_native = BTreeSet::new();
-        for run in candidates {
-            let mut reasons = BTreeSet::new();
-            let classification = match known.get(&run) {
-                Some(value) if value.consistent => {
-                    let original = &value.native.original.run;
-                    if original.project_id != source.coverage.project_id() {
-                        NativeOwnerClassification::OtherProject(original.project_id)
-                    } else if original.human_workspace {
-                        NativeOwnerClassification::HumanWorkspace
-                    } else if original.native_file_operation {
-                        NativeOwnerClassification::NativeFileOperation
-                    } else if let Some(association) =
-                        value.association.as_ref().filter(|association| {
-                            association_matches(&value.native, association.value())
-                                && activity
-                                    .as_ref()
-                                    .and_then(|current| current.values().get(&run))
-                                    == Some(association.value())
-                        })
-                    {
-                        match conversation_id(&association.value().conversation_id) {
-                            Some(id) if id == source.coverage.conversation_id() => {
-                                if accepted_source_runs.contains(&run) {
-                                    NativeOwnerClassification::TargetConversation
-                                } else {
-                                    reasons.insert(OwnershipUnknownReason::UnknownAssociation);
-                                    NativeOwnerClassification::UnknownAssociation
-                                }
-                            }
-                            Some(id) => NativeOwnerClassification::OtherConversation(id),
-                            None => {
-                                reasons.insert(OwnershipUnknownReason::UnknownAssociation);
-                                NativeOwnerClassification::UnknownAssociation
-                            }
-                        }
-                    } else {
-                        reasons.insert(OwnershipUnknownReason::MissingOriginalAssociation);
-                        NativeOwnerClassification::UnknownAssociation
-                    }
-                }
-                Some(_) => {
-                    reasons.insert(OwnershipUnknownReason::InvalidNativeOwnership);
-                    NativeOwnerClassification::UnknownAssociation
-                }
-                None => {
-                    reasons.insert(OwnershipUnknownReason::UnprovenNativeOrigin);
-                    NativeOwnerClassification::UnknownAssociation
-                }
-            };
-            if matches!(
-                classification,
-                NativeOwnerClassification::UnknownAssociation
-            ) {
-                unknown_native.insert(run);
-            }
-            native.push(NativeOwnerObservation {
-                run_id: run,
-                classification,
-                reasons,
-            });
-        }
-        let mut requests = Vec::with_capacity(source.requests.len());
-        for request in source.requests.into_values() {
-            let candidate = known.get(&request.identity.turn_id);
-            let association = candidate
-                .and_then(|candidate| candidate.association.as_ref())
-                .filter(|association| {
-                    candidate.is_some_and(|candidate| {
-                        association_matches(&candidate.native, association.value())
-                    }) && activity
-                        .as_ref()
-                        .and_then(|current| current.values().get(&request.identity.turn_id))
-                        == Some(association.value())
-                });
-            let mut state = match &request.first {
-                Some(first) => classify_request(
-                    first,
-                    &[],
-                    candidate.map(|candidate| &candidate.native),
-                    association.map(OriginalRunAssociation::value),
-                ),
-                None => HistoricalOwnerState::Unresolved(BTreeSet::from([
-                    OwnershipUnknownReason::MissingNativeOwner,
-                ])),
-            };
-            let mut additional = request.conflicts;
-            if candidate.is_some_and(|candidate| !candidate.consistent) {
-                additional.insert(OwnershipUnknownReason::InvalidNativeOwnership);
-            }
-            if !additional.is_empty() {
-                match &mut state {
-                    HistoricalOwnerState::Settled => {
-                        state = HistoricalOwnerState::Unresolved(additional)
-                    }
-                    HistoricalOwnerState::Unresolved(reasons) => reasons.extend(additional),
-                }
-            }
-            let active_identity_proven = request.first.is_some()
-                && association.is_some()
-                && candidate.is_some_and(|candidate| candidate.consistent);
-            requests.push(HistoricalRequestOwner {
-                identity: request.identity,
-                state,
-                active_identity_proven,
-            });
-        }
-        let active = if global_unknown.is_empty() {
-            active_observation(&requests, &unknown_native)
-        } else {
-            HistoricalActiveObservation::ReconciliationRequired
-        };
+        let report = classification::classify(
+            &source,
+            &writers,
+            activity.as_ref().map(CurrentRunAssociations::anchor),
+            session,
+        )?;
         let result = HistoricalOwnershipAudit {
             store: &self.store,
             gate,
             core: session.clone(),
-            coverage: source.coverage,
+            source,
             writers,
             activity,
-            requests,
-            native,
-            unknown_native,
-            global_unknown,
-            unclassified_keys,
-            active,
+            report,
         };
         result.revalidate(session)?;
         Ok(result)
