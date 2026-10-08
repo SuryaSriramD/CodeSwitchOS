@@ -1,0 +1,37 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
+Private runner staged: 82a39e256b76aaa6f6554f83560547f45a3643722cf62c1b21899a61b831a461
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0308]: mismatched types
+   --> crates/orchestrator/src/ordinary_history_send_startup.rs:436:28
+    |
+436 |         ensure(identity == owner.original.identity)?;
+    |                --------    ^^^^^^^^^^^^^^^^^^^^^^^ expected `(Uuid, Uuid, u64)`, found `RequestIdentity`
+    |                |
+    |                expected because this is `(uuid::Uuid, uuid::Uuid, u64)`
+    |
+    = note: expected tuple `(uuid::Uuid, uuid::Uuid, u64)`
+              found struct `codeswitch_storage::ordinary_archive::RequestIdentity`
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `codeswitch-orchestrator` (lib) due to 1 previous error
