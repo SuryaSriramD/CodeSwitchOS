@@ -505,3 +505,57 @@ fn atomic_cache_capacity_failure_retains_committed_child_and_prior_pinned_entry(
     assert!(runtime.working.evict(scope).is_err());
     assert_eq!(pending.send_identity(key).unwrap(), id);
 }
+
+#[test]
+fn retained_send_provenance_precedes_inner_metadata_without_legacy_reconstruction() {
+    let f = Fixture::new();
+    let mut pending = f.chat.pending_publications.lock().unwrap();
+    let (mut runtime, key, id) = begin(&f, &mut pending);
+    runtime
+        .update(
+            &f.chat,
+            &mut pending,
+            &id.conversation_id.to_string(),
+            &id.turn_id.to_string(),
+            None,
+            |turn| turn.phase = Phase::Running,
+        )
+        .unwrap();
+    let original = pending.send_evidence_identity(key).unwrap().unwrap();
+    let mut stale = original.clone();
+    stale.originating_request_id = Uuid::new_v4();
+    f.chat
+        .inner
+        .lock()
+        .unwrap()
+        .evidence_identities
+        .insert(id.turn_id.to_string(), stale);
+    *f.chat.archive_runtime.lock().unwrap() = Some(runtime);
+    drop(pending);
+    f.chat
+        .update_archive(
+            &id.conversation_id.to_string(),
+            &id.turn_id.to_string(),
+            |turn| turn.phase = Phase::Stopping,
+        )
+        .unwrap();
+    let retained = f
+        .chat
+        .pending_publications
+        .lock()
+        .unwrap()
+        .send_evidence_identity(key)
+        .unwrap()
+        .unwrap();
+    assert_eq!(retained.originating_request_id, id.request_id);
+    assert_eq!(retained.turn_id, id.turn_id);
+    assert_eq!(retained.run_id, original.run_id);
+    assert!(f
+        .chat
+        .inner
+        .lock()
+        .unwrap()
+        .journal
+        .conversations
+        .is_empty());
+}

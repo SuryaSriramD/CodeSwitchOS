@@ -127,10 +127,61 @@ impl ArchiveRuntime {
         let previous = (turn.phase.clone(), turn.error.clone());
         change(&mut turn);
         header.updated_at = now().max(header.updated_at);
+        let original_evidence = pending.send_evidence_identity(key)?;
         let evidence = (previous != (turn.phase.clone(), turn.error.clone()))
-            .then(|| crate::direct_chat::evidence::turn_status_request(&header, &turn, inherited))
+            .then(|| {
+                crate::direct_chat::evidence::turn_status_request(
+                    &header,
+                    &turn,
+                    original_evidence.as_ref().or(inherited),
+                )
+            })
             .transpose()?;
         let child = pending.retain_send_update(key, &baseline, &header, &turn, evidence)?;
+        self.finish(chat, pending, scope, key, child, &original)
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn effect(
+        &mut self,
+        chat: &ChatService,
+        pending: &mut pending::PendingPublications,
+        conversation: &str,
+        turn: &str,
+        inherited: Option<&ChatEvidenceIdentity>,
+        run: &ProjectRunHandle,
+        manifest: Uuid,
+        effect: Effect,
+    ) -> Result<()> {
+        self.current(&chat.backend, pending)?;
+        let (scope, key, original) = self.original(conversation, turn)?;
+        checked(pending.send_identity(key)? == original)?;
+        checked(pending.send_update_id(key)?.is_none())?;
+        let WorkingLookup::Present(entry) = self.working.get(scope) else {
+            return invalid();
+        };
+        require_original(entry, &original)?;
+        let baseline = update::RecordBinding::from_entry(entry)?;
+        let WorkingLookup::Present(header) = entry.header() else {
+            return invalid();
+        };
+        let mut header = header.conversation_without_turns().clone();
+        let WorkingLookup::Present(turn) = entry.exact(&original) else {
+            return invalid();
+        };
+        let mut turn = turn.clone();
+        let retained = pending.send_evidence_identity(key)?;
+        let prepared = effects::prepare(
+            &mut header,
+            &mut turn,
+            retained.as_ref().or(inherited),
+            run.run_id,
+            manifest,
+            effect,
+        )?;
+        header.updated_at = now().max(header.updated_at);
+        // This exact live run pointer must match native Send custody before a
+        // child or any evidence/publication/activity effect can be installed.
+        let child = pending.retain_send_effect(key, &baseline, &header, &turn, run, prepared)?;
         self.finish(chat, pending, scope, key, child, &original)
     }
     /// Explicit recovery never invokes an update closure or prepares new input.

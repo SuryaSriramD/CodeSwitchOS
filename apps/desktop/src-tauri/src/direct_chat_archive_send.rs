@@ -2,7 +2,8 @@
 //! No archived IPC/activation/legacy perform path is connected by this module.
 use super::*;
 use crate::direct_chat::preparation::archive::{ArchiveSendFence, ConsumedArchivePreparation};
-use codeswitch_orchestrator::chat_evidence::AppendChatEvidence;
+use codeswitch_orchestrator::chat_evidence::{AppendChatEvidence, ChatEvidenceIdentity};
+use codeswitch_orchestrator::ordinary_history::NativeOrdinarySendObservation;
 use codeswitch_orchestrator::ordinary_history::{NativeOrdinarySend, OrdinarySendDisposition};
 use codeswitch_storage::ordinary_archive::{ArchivePublicationReceipt, ArchiveRecordRead};
 
@@ -14,6 +15,8 @@ pub(super) struct UpdateChild {
     evidence_retained: bool,
     receipt: Option<ArchivePublicationReceipt>,
     bytes: usize,
+    observation: Option<NativeOrdinarySendObservation>,
+    bookkeeping_complete: bool,
 }
 impl UpdateChild {
     pub(super) fn id(&self) -> Uuid {
@@ -37,6 +40,8 @@ pub(super) struct Send {
     retained_bytes: usize,
     fenced: bool,
     update: Option<Box<UpdateChild>>,
+    evidence_identity: Option<ChatEvidenceIdentity>,
+    evidence_identity_bytes: usize,
 }
 impl Send {
     pub(super) fn identity(&self) -> &RequestIdentity {
@@ -48,7 +53,9 @@ impl Send {
         self.native.cancellation_control()
     }
     pub(super) fn retained_bytes(&self) -> usize {
-        self.retained_bytes + self.update.as_ref().map_or(0, |child| child.bytes())
+        self.retained_bytes
+            + self.evidence_identity_bytes
+            + self.update.as_ref().map_or(0, |child| child.bytes())
     }
     pub(super) fn disposition(&self) -> OrdinarySendDisposition {
         if self.fenced {
@@ -81,6 +88,39 @@ impl Send {
             .advance_ordinary_history_send(&self.backend.session, &mut self.native)
             .map_err(|e| e.to_string())?;
         super::checked(checked == prior)
+    }
+    pub(super) fn evidence_identity(&self) -> Option<&ChatEvidenceIdentity> {
+        self.evidence_identity.as_ref()
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn prepare_effect_update(
+        &mut self,
+        current: &Backend,
+        baseline: &update::RecordBinding,
+        header: &Conversation,
+        turn: &Turn,
+        run: &ProjectRunHandle,
+        effect: effects::PreparedEffect,
+    ) -> Result<UpdateChild> {
+        self.check_bookkeeping(current)?;
+        let observation = self
+            .backend
+            .service
+            .prepare_ordinary_history_send_observation(
+                &self.backend.session,
+                &self.native,
+                run,
+                effect.bookkeeping,
+            )
+            .map_err(|e| e.to_string())?;
+        let mut child = self.prepare_update(current, baseline, header, turn, effect.evidence)?;
+        child.bytes = child
+            .bytes
+            .checked_add(observation.retained_bytes())
+            .ok_or(INVALID)?;
+        child.observation = Some(observation);
+        child.bookkeeping_complete = false;
+        Ok(child)
     }
     pub(super) fn update_id(&self) -> Option<Uuid> {
         self.update.as_ref().map(|child| child.id())
@@ -138,6 +178,8 @@ impl Send {
             evidence_retained: false,
             receipt: None,
             bytes,
+            observation: None,
+            bookkeeping_complete: true,
         })
     }
     pub(super) fn retain_update(&mut self, child: UpdateChild) -> Result<Uuid> {
@@ -189,6 +231,19 @@ impl Send {
             )?;
         }
         child.receipt = Some(receipt);
+        if let Some(observation) = &mut child.observation {
+            // Marking native attempt precedes its activity/delivery effect. A
+            // missing ACK stays unknown; receipt retry cannot reissue that call.
+            self.backend
+                .service
+                .publish_ordinary_history_send_observation(
+                    &self.backend.session,
+                    &self.native,
+                    observation,
+                )
+                .map_err(|e| e.to_string())?;
+        }
+        child.bookkeeping_complete = true;
         Ok(())
     }
     pub(super) fn verify_update(
@@ -199,7 +254,9 @@ impl Send {
         let child = self
             .update
             .as_ref()
-            .filter(|child| child.id() == child_id && child.receipt.is_some())
+            .filter(|child| {
+                child.id() == child_id && child.receipt.is_some() && child.bookkeeping_complete
+            })
             .ok_or("The original child save has no authenticated committed receipt.")?;
         child.bound.expected.matches(entry)
     }
@@ -209,11 +266,29 @@ impl Send {
         entry: &working_set::WorkingEntry,
     ) -> Result<usize> {
         self.verify_update(child_id, entry)?;
+        let child = self.update.as_ref().ok_or(INVALID)?;
+        let next_bytes = child
+            .evidence
+            .as_ref()
+            .map(|evidence| serde_json::to_vec(&evidence.identity))
+            .transpose()
+            .map_err(|e| e.to_string())?
+            .map_or(self.evidence_identity_bytes, |bytes| bytes.len());
+        let removed = child
+            .bytes
+            .checked_add(self.evidence_identity_bytes)
+            .and_then(|n| n.checked_sub(next_bytes))
+            .ok_or(INVALID)?;
+        // All fallible accounting precedes removal. Only the child is removed;
+        // native Fresh/run/writer and the original Send survive terminal phases.
         let child = self.update.take().ok_or(INVALID)?;
-        // Only the child is removed. Native Fresh/run/writer and the original
-        // Send survive terminal DTO phases and cache replacement.
-        Ok(child.bytes())
+        if let Some(evidence) = child.evidence {
+            self.evidence_identity = Some(evidence.identity);
+            self.evidence_identity_bytes = next_bytes;
+        }
+        Ok(removed)
     }
+
     fn check(&self, current: &Backend) -> Result<()> {
         checked(
             Arc::ptr_eq(&current.service, &self.backend.service)
@@ -426,5 +501,7 @@ pub(super) fn prepare(current: &Backend, consumed: ConsumedArchivePreparation) -
         retained_bytes,
         fenced: false,
         update: None,
+        evidence_identity: None,
+        evidence_identity_bytes: 0,
     })
 }

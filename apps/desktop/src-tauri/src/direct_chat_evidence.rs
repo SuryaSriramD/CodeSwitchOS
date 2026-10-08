@@ -70,8 +70,188 @@ fn observation(
     ChatObservationInput { event_id, source_event_id, data, normalized_pre_redacted: false,
         raw: RawChatEvidenceInput::Unavailable { reason: "This is a normalized native observation; its original provider JSON is not captured by this event.".into() } }
 }
+/// Freeze source evidence once before publication. Parsing/normalization does
+/// not assert provider admission. The caller supplies actual original custody.
+pub(super) fn effect_request(
+    c: &Conversation,
+    t: &Turn,
+    inherited: Option<&ChatEvidenceIdentity>,
+    run_id: Uuid,
+    effect: &Effect,
+) -> Result<Option<AppendChatEvidence>> {
+    let mut provenance = identity(c, t, inherited)?;
+    if provenance.run_id.is_some_and(|prior| prior != run_id) {
+        return Err("Original native evidence run changed".into());
+    }
+    provenance.run_id = Some(run_id);
+    let mut source_id = None;
+    let mut captured_raw = None;
+    let data = match effect {
+        Effect::ProtocolObservation {
+            source_event_id,
+            value,
+        } => {
+            source_id = source_event_id.clone();
+            captured_raw = Some(
+                if serde_json::to_vec(value)
+                    .map_err(|error| error.to_string())?
+                    .len()
+                    <= 256 * 1024
+                {
+                    RawChatEvidenceInput::Captured {
+                        value: value.clone(),
+                        pre_redacted: false,
+                    }
+                } else {
+                    RawChatEvidenceInput::Omitted {
+                        reason: "Parsed provider frame exceeds the 256 KiB raw evidence limit."
+                            .into(),
+                    }
+                },
+            );
+            ChatEvidenceData::ProviderObservation {
+                name: "providerProtocol".into(),
+                summary: value
+                    .get("method")
+                    .or_else(|| value.get("type"))
+                    .and_then(serde_json::Value::as_str)
+                    .unwrap_or("response")
+                    .chars()
+                    .take(256)
+                    .collect(),
+            }
+        }
+        Effect::Session(session) => {
+            provenance.native_session_id = Some(session.id.clone());
+            // NativeSession::new copies the adapter pin into this field;
+            // it is not a version reported by the coding subprocess.
+            ChatEvidenceData::ProviderObservation {
+                    name: "nativeSession".into(),
+                    summary: format!(
+                        "Native session {} observed; pinned adapter runtime {} (actual runtime version unavailable).",
+                        session.id, session.runtime_version
+                    ),
+                }
+        }
+        Effect::Settings { model, effort } => {
+            provenance.effective_model = model.clone().or(provenance.effective_model);
+            provenance.effective_effort = effort.clone().or(provenance.effective_effort);
+            ChatEvidenceData::ProviderObservation {
+                name: "effectiveSettings".into(),
+                summary: serde_json::json!({"model":model,"effort":effort}).to_string(),
+            }
+        }
+        Effect::StreamMessage { id, text, complete } => {
+            if !complete {
+                return Ok(None);
+            }
+            source_id = Some(id.clone());
+            ChatEvidenceData::AssistantMessage {
+                text: text.clone(),
+                complete: *complete,
+            }
+        }
+        Effect::CommandCompleted {
+            command,
+            output,
+            exit_code,
+        } => ChatEvidenceData::ProviderCommandResult {
+            command: command.clone(),
+            output: output.clone(),
+            exit_code: exit_code.and_then(|code| i32::try_from(code).ok()),
+        },
+        Effect::FilesChanged { text, paths } => ChatEvidenceData::FileObservation {
+            summary: text.clone(),
+            paths: paths.clone(),
+        },
+        Effect::Event(kind, text) => ChatEvidenceData::ProviderObservation {
+            name: format!("providerEvent:{kind:?}"),
+            summary: text.clone(),
+        },
+        Effect::Usage(usage) => ChatEvidenceData::ProviderObservation {
+            name: "usage".into(),
+            summary: serde_json::to_string(usage).map_err(|error| error.to_string())?,
+        },
+        Effect::Request(request) => {
+            source_id = Some(request.id.clone());
+            ChatEvidenceData::ProviderObservation {
+                name: "nativeRequest".into(),
+                summary: serde_json::to_string(request).map_err(|error| error.to_string())?,
+            }
+        }
+        Effect::RequestWritten(id) => {
+            source_id = Some(id.clone());
+            ChatEvidenceData::ProviderObservation {
+                name: "nativeRequestWritten".into(),
+                summary: "The original native request reply was written.".into(),
+            }
+        }
+        Effect::Resolved(id) => {
+            source_id = Some(id.clone());
+            ChatEvidenceData::ProviderObservation {
+                name: "nativeRequestResolved".into(),
+                summary: "The original native request was resolved.".into(),
+            }
+        }
+        Effect::Delivered(ack) => ChatEvidenceData::ProviderObservation {
+            name: "inputDelivery".into(),
+            summary: if *ack {
+                "Provider acknowledged the original turn.".into()
+            } else {
+                "Input write completed; provider acknowledgment is not established.".into()
+            },
+        },
+        Effect::ContextDelivery {
+            manifest_id,
+            acknowledged,
+        } => ChatEvidenceData::ProviderObservation {
+            name: "contextDelivery".into(),
+            summary: serde_json::json!({"manifestId":manifest_id,"acknowledged":acknowledged})
+                .to_string(),
+        },
+    };
+    let mut observation = observation(Uuid::new_v4(), data, source_id);
+    if let Some(raw) = captured_raw {
+        observation.raw = raw;
+    }
+    let request = AppendChatEvidence {
+        command_id: Uuid::new_v4(),
+        expected_revision: 0,
+        identity: provenance,
+        observations: vec![observation],
+    };
+    Ok(Some(request))
+}
+
+pub(super) fn turn_status_request(
+    c: &Conversation,
+    t: &Turn,
+    inherited: Option<&ChatEvidenceIdentity>,
+) -> Result<AppendChatEvidence> {
+    Ok(AppendChatEvidence {
+        command_id: Uuid::new_v4(),
+        expected_revision: 0,
+        identity: identity(c, t, inherited)?,
+        observations: vec![observation(
+            Uuid::new_v4(),
+            ChatEvidenceData::TurnStatus {
+                phase: serde_json::to_value(&t.phase)
+                    .map_err(|error| error.to_string())?
+                    .as_str()
+                    .ok_or("Invalid turn phase")?
+                    .into(),
+                detail: t.error.clone(),
+            },
+            None,
+        )],
+    })
+}
+
 impl ChatService {
-    fn retain_chat_evidence(&self, request: &AppendChatEvidence) -> Result<ChatEvidenceDelivery> {
+    pub(super) fn retain_chat_evidence(
+        &self,
+        request: &AppendChatEvidence,
+    ) -> Result<ChatEvidenceDelivery> {
         #[cfg(test)]
         if self.fail_evidence_retention.load(Ordering::Acquire) {
             return Err("Injected evidence staging failure".into());
@@ -346,147 +526,12 @@ impl ChatService {
             .iter()
             .find(|t| t.id == turn_id)
             .ok_or("Response is unavailable")?;
-        let mut provenance = identity(c, t, inner.evidence_identities.get(turn_id))?;
-        if provenance.run_id.is_some_and(|prior| prior != run_id) {
-            return Err("Original native evidence run changed".into());
-        }
-        provenance.run_id = Some(run_id);
-        let mut source_id = None;
-        let mut captured_raw = None;
-        let data = match effect {
-            Effect::ProtocolObservation {
-                source_event_id,
-                value,
-            } => {
-                source_id = source_event_id.clone();
-                captured_raw = Some(
-                    if serde_json::to_vec(value)
-                        .map_err(|error| error.to_string())?
-                        .len()
-                        <= 256 * 1024
-                    {
-                        RawChatEvidenceInput::Captured {
-                            value: value.clone(),
-                            pre_redacted: false,
-                        }
-                    } else {
-                        RawChatEvidenceInput::Omitted {
-                            reason: "Parsed provider frame exceeds the 256 KiB raw evidence limit."
-                                .into(),
-                        }
-                    },
-                );
-                ChatEvidenceData::ProviderObservation {
-                    name: "providerProtocol".into(),
-                    summary: value
-                        .get("method")
-                        .or_else(|| value.get("type"))
-                        .and_then(serde_json::Value::as_str)
-                        .unwrap_or("response")
-                        .chars()
-                        .take(256)
-                        .collect(),
-                }
-            }
-            Effect::Session(session) => {
-                provenance.native_session_id = Some(session.id.clone());
-                // NativeSession::new copies the adapter pin into this field;
-                // it is not a version reported by the coding subprocess.
-                ChatEvidenceData::ProviderObservation {
-                    name: "nativeSession".into(),
-                    summary: format!(
-                        "Native session {} observed; pinned adapter runtime {} (actual runtime version unavailable).",
-                        session.id, session.runtime_version
-                    ),
-                }
-            }
-            Effect::Settings { model, effort } => {
-                provenance.effective_model = model.clone().or(provenance.effective_model);
-                provenance.effective_effort = effort.clone().or(provenance.effective_effort);
-                ChatEvidenceData::ProviderObservation {
-                    name: "effectiveSettings".into(),
-                    summary: serde_json::json!({"model":model,"effort":effort}).to_string(),
-                }
-            }
-            Effect::StreamMessage { id, text, complete } => {
-                if !complete {
-                    return Ok(());
-                }
-                source_id = Some(id.clone());
-                ChatEvidenceData::AssistantMessage {
-                    text: text.clone(),
-                    complete: *complete,
-                }
-            }
-            Effect::CommandCompleted {
-                command,
-                output,
-                exit_code,
-            } => ChatEvidenceData::ProviderCommandResult {
-                command: command.clone(),
-                output: output.clone(),
-                exit_code: exit_code.and_then(|code| i32::try_from(code).ok()),
-            },
-            Effect::FilesChanged { text, paths } => ChatEvidenceData::FileObservation {
-                summary: text.clone(),
-                paths: paths.clone(),
-            },
-            Effect::Event(kind, text) => ChatEvidenceData::ProviderObservation {
-                name: format!("providerEvent:{kind:?}"),
-                summary: text.clone(),
-            },
-            Effect::Usage(usage) => ChatEvidenceData::ProviderObservation {
-                name: "usage".into(),
-                summary: serde_json::to_string(usage).map_err(|error| error.to_string())?,
-            },
-            Effect::Request(request) => {
-                source_id = Some(request.id.clone());
-                ChatEvidenceData::ProviderObservation {
-                    name: "nativeRequest".into(),
-                    summary: serde_json::to_string(request).map_err(|error| error.to_string())?,
-                }
-            }
-            Effect::RequestWritten(id) => {
-                source_id = Some(id.clone());
-                ChatEvidenceData::ProviderObservation {
-                    name: "nativeRequestWritten".into(),
-                    summary: "The original native request reply was written.".into(),
-                }
-            }
-            Effect::Resolved(id) => {
-                source_id = Some(id.clone());
-                ChatEvidenceData::ProviderObservation {
-                    name: "nativeRequestResolved".into(),
-                    summary: "The original native request was resolved.".into(),
-                }
-            }
-            Effect::Delivered(ack) => ChatEvidenceData::ProviderObservation {
-                name: "inputDelivery".into(),
-                summary: if *ack {
-                    "Provider acknowledged the original turn.".into()
-                } else {
-                    "Input write completed; provider acknowledgment is not established.".into()
-                },
-            },
-            Effect::ContextDelivery {
-                manifest_id,
-                acknowledged,
-            } => ChatEvidenceData::ProviderObservation {
-                name: "contextDelivery".into(),
-                summary: serde_json::json!({"manifestId":manifest_id,"acknowledged":acknowledged})
-                    .to_string(),
-            },
+        let Some(request) =
+            effect_request(c, t, inner.evidence_identities.get(turn_id), run_id, effect)?
+        else {
+            return Ok(());
         };
-        let mut observation = observation(Uuid::new_v4(), data, source_id);
-        if let Some(raw) = captured_raw {
-            observation.raw = raw;
-        }
-        let request = AppendChatEvidence {
-            command_id: Uuid::new_v4(),
-            expected_revision: 0,
-            identity: provenance.clone(),
-            observations: vec![observation],
-        };
+        let provenance = request.identity.clone();
         self.retain_chat_evidence(&request)?;
         inner.evidence_identities.insert(turn_id.into(), provenance);
         Ok(())
@@ -497,23 +542,7 @@ impl ChatService {
         t: &Turn,
         inherited: Option<&ChatEvidenceIdentity>,
     ) -> Result<()> {
-        self.retain_chat_evidence(&AppendChatEvidence {
-            command_id: Uuid::new_v4(),
-            expected_revision: 0,
-            identity: identity(c, t, inherited)?,
-            observations: vec![observation(
-                Uuid::new_v4(),
-                ChatEvidenceData::TurnStatus {
-                    phase: serde_json::to_value(&t.phase)
-                        .map_err(|error| error.to_string())?
-                        .as_str()
-                        .ok_or("Invalid turn phase")?
-                        .into(),
-                    detail: t.error.clone(),
-                },
-                None,
-            )],
-        })?;
+        self.retain_chat_evidence(&turn_status_request(c, t, inherited)?)?;
         Ok(())
     }
 }

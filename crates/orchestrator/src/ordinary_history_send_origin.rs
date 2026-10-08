@@ -18,6 +18,9 @@ use std::path::{Path, PathBuf};
 #[path = "ordinary_history_send_control.rs"]
 mod control;
 pub use control::NativeOrdinarySendControl;
+#[path = "ordinary_history_send_observation.rs"]
+mod observation;
+pub use observation::{NativeOrdinarySendObservation, OrdinarySendBookkeeping};
 
 const PREFIX: &str = "ordinary.chat.send-start.v1.";
 const COMMAND: &str = "ordinary-chat-send-start:v1:";
