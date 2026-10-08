@@ -1,0 +1,43 @@
+{
+  "status": "passed",
+  "sourceStable": true,
+  "outcomes": [
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "typecheck"
+      ],
+      "startedAt": "2026-10-08T18:02:12.236Z",
+      "finishedAt": "2026-10-08T18:02:55.300Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "c09e7739018600831d38422d003d533c5a2aee69902956cf3ba5722d88152ae3"
+    },
+    {
+      "name": "focused-ui",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@codeswitchos/desktop",
+        "exec",
+        "vitest",
+        "run",
+        "src/file-evidence-validation.test.ts",
+        "src/FileEvidence.test.tsx",
+        "src/ImportedHistoryContext.test.tsx",
+        "--maxWorkers=1"
+      ],
+      "startedAt": "2026-10-08T18:02:55.304Z",
+      "finishedAt": "2026-10-08T18:03:59.223Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "4efb0e25d89f0e42376f30eb81cbe831932a7cc6a1e7244b5f90b217ea334f48"
+    }
+  ],
+  "notRun": []
+}

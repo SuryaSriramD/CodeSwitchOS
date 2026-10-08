@@ -623,3 +623,6 @@ pub(super) fn validate_header_turn(
     };
     turn_in_header(facts, identity, *ordinal, *closed, &body.decoded)
 }
+
+#[path = "direct_chat_archive_domain_backfill.rs"]
+pub(super) mod domain_backfill;

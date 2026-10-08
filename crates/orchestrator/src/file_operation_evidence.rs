@@ -174,6 +174,21 @@ fn observation(
         execution_available: false,
     })
 }
+/// Caller retains the Store dispatch gate and current project lifecycle through
+/// its bounded export scan. This authenticates an exact original observation.
+pub(crate) fn export_observation(
+    service: &CoordinatorService,
+    project: Uuid,
+    event: &EventRecord,
+) -> Result<FileEvidenceObservation> {
+    let candidate = service
+        .store
+        .native_file_candidate_for_event(&project.to_string(), &event.id)
+        .map_err(persist)?
+        .ok_or_else(|| invalid("Original file export evidence is unavailable."))?;
+    require(candidate.event == *event)?;
+    observation(authenticate(service, project, &candidate)?, candidate)
+}
 impl CoordinatorService {
     pub fn search_file_evidence(
         &self,

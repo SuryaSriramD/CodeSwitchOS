@@ -296,3 +296,70 @@ fn oversized_nonselected_head_original_or_event_cannot_escape_the_read_budget() 
         });
     }
 }
+
+#[test]
+fn native_check_export_retains_observation_provenance_and_explicit_output_omission() {
+    with_observation(|f, request, finished| {
+        use crate::chat_export::*;
+        let project = query(f).project_id;
+        let preview = f
+            .service
+            .prepare_chat_export_preview(
+                &f.session,
+                &ArchiveExportPreviewRequest {
+                    request_id: Uuid::new_v4(),
+                    expected_revision: 0,
+                    project_id: project,
+                    expected_lifecycle_generation: 0,
+                },
+            )
+            .unwrap();
+        let work = preview.work.unwrap();
+        let mut found = vec![];
+        loop {
+            let chunk = f
+                .service
+                .read_chat_export_chunk(&f.session, &f.blobs, &work)
+                .unwrap();
+            for row in &chunk.rows {
+                if matches!(
+                    &row.source,
+                    ArchiveExportSource::Native {
+                        domain: "nativeCheckObservation",
+                        ..
+                    }
+                ) {
+                    assert!(row.raw.is_none());
+                    found.push(
+                        serde_json::from_slice::<serde_json::Value>(&row.normalized).unwrap(),
+                    );
+                }
+            }
+            let done = chunk.final_chunk;
+            f.service
+                .acknowledge_chat_export_chunk(
+                    &f.session,
+                    &work,
+                    chunk,
+                    ArchiveExportWriteProgress::default(),
+                )
+                .unwrap();
+            if done {
+                break;
+            }
+        }
+        assert_eq!(found.len(), 1);
+        assert_eq!(
+            found[0]["originalRequestId"],
+            request.command_id.to_string()
+        );
+        assert_eq!(
+            found[0]["observation"]["result"]["actionId"],
+            finished.results[0].action_id.to_string()
+        );
+        assert_eq!(found[0]["observation"]["syntheticRuntime"], true);
+        assert_eq!(found[0]["observation"]["result"]["exitCode"], 0);
+        assert!(!found[0]["omissions"].as_array().unwrap().is_empty());
+        assert_eq!(stored(f, request).revision, 4);
+    });
+}

@@ -13,6 +13,14 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 pub(super) const FORMAT: &str = "codeswitchos.ordinary-history.v1";
+pub(super) const PROJECT_FORMAT: &str = "codeswitchos.project-evidence.v2";
+pub(super) fn portable_format(version: u32) -> Result<&'static str> {
+    match version {
+        1 => Ok(FORMAT),
+        2 => Ok(PROJECT_FORMAT),
+        _ => Err(invalid("Unsupported export version.")),
+    }
+}
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct Owner {
@@ -224,7 +232,7 @@ impl CoordinatorService {
         let through = self.store.event_sequence_watermark().map_err(persist)?;
         let (coverage, omissions) = coverage();
         let record = Record {
-            format: 1,
+            format: 2,
             operation_id: request.request_id,
             revision: 1,
             creation_digest: requested_digest,
@@ -297,7 +305,7 @@ impl CoordinatorService {
             return Err(invalid("The completed preview proof is inconsistent."));
         }
         let record = Record {
-            format: 1,
+            format: preview.format,
             operation_id: request.request_id,
             revision: 1,
             creation_digest: requested_digest,
@@ -366,10 +374,15 @@ impl CoordinatorService {
         }
         if let Some(original) = self
             .store
-            .load_command_projection(&key(record.operation_id), &command)
+            .authenticated_command_projection(&key(record.operation_id), &command)
             .map_err(persist)?
         {
-            let prior: Record = serde_json::from_value(original).map_err(persist)?;
+            if original.ownership != InventoryOwnership::project(record.project_id.to_string())
+                || original.result.revision > record.revision
+            {
+                return Err(invalid("The original cancellation receipt changed."));
+            }
+            let prior: Record = serde_json::from_value(original.projection).map_err(persist)?;
             if prior.action_digest.as_deref() != Some(&action) {
                 return Err(invalid(
                     "This cancellation request already names different input.",
@@ -389,6 +402,7 @@ impl CoordinatorService {
                 "The original export lifecycle changed; inspect its interrupted outcome.",
             ));
         }
+        let mut progress = load_progress(self, &record)?;
         if matches!(
             record.state,
             ArchiveExportPhase::Saved { .. }
@@ -399,6 +413,11 @@ impl CoordinatorService {
             // Even a settled no-op binds its exact cancellation request. A
             // later reuse of the request ID cannot silently name other input.
             record.action_digest = Some(action);
+            progress.view.revision = progress
+                .view
+                .revision
+                .checked_add(1)
+                .ok_or_else(|| invalid("Export progress revision exhausted."))?;
             update_control(
                 self,
                 &gate,
@@ -406,7 +425,7 @@ impl CoordinatorService {
                 lifecycle.projection_guard,
                 &mut record,
                 &command,
-                None,
+                Some(&progress),
             )?;
             return Ok(view(&record, load_progress(self, &record)?.view));
         }
@@ -426,6 +445,16 @@ impl CoordinatorService {
             ArchiveExportPhase::CancelRequested
         };
         record.action_digest = Some(action);
+        let terminal_progress = if in_progress(&record.state) {
+            None
+        } else {
+            progress.view.revision = progress
+                .view
+                .revision
+                .checked_add(1)
+                .ok_or_else(|| invalid("Export progress revision exhausted."))?;
+            Some(&progress)
+        };
         update_control(
             self,
             &gate,
@@ -433,7 +462,7 @@ impl CoordinatorService {
             lifecycle.projection_guard,
             &mut record,
             &command,
-            None,
+            terminal_progress,
         )?;
         Ok(view(&record, load_progress(self, &record)?.view))
     }
@@ -491,11 +520,30 @@ pub(super) fn load(service: &CoordinatorService, id: Uuid) -> Result<Option<Reco
     if id.is_nil() {
         return Err(invalid("The export operation identity is missing."));
     }
-    let Some(head) = service.store.load_projection(&key(id)).map_err(persist)? else {
-        return Ok(None);
+    let latest = service
+        .store
+        .authenticated_latest_projection(&key(id))
+        .map_err(persist)?;
+    let first = service
+        .store
+        .authenticated_command_projection(&key(id), &create_command(id))
+        .map_err(persist)?;
+    let (latest, original) = match (latest, first) {
+        (None, None) => return Ok(None),
+        (Some(latest), Some(original)) => (latest, original),
+        _ => {
+            return Err(invalid(
+                "The original export intent or latest control is missing.",
+            ))
+        }
+    };
+    let ownership = latest.ownership;
+    let head = codeswitch_storage::Projection {
+        value: latest.projection,
+        revision: latest.result.revision,
     };
     let record: Record = serde_json::from_value(head.value).map_err(persist)?;
-    if record.format != 1
+    if ![1, 2].contains(&record.format)
         || record.operation_id != id
         || record.revision != head.revision
         || record.project_id.is_nil()
@@ -506,24 +554,17 @@ pub(super) fn load(service: &CoordinatorService, id: Uuid) -> Result<Option<Reco
     {
         return Err(invalid("Export metadata is inconsistent."));
     }
-    if service
-        .store
-        .projection_revision_with_ownership(&key(id))
-        .map_err(persist)?
-        != Some((
-            head.revision,
-            InventoryOwnership::project(record.project_id.to_string()),
-        ))
+    if ownership != InventoryOwnership::project(record.project_id.to_string())
+        || original.ownership != ownership
+        || original.result.revision != 1
     {
-        return Err(invalid("Export ownership is inconsistent."));
+        return Err(invalid(
+            "Export ownership or original revision is inconsistent.",
+        ));
     }
-    let original = service
-        .store
-        .load_command_projection(&key(id), &create_command(id))
-        .map_err(persist)?
-        .ok_or_else(|| invalid("The original export intent is unavailable."))?;
-    let first: Record = serde_json::from_value(original).map_err(persist)?;
-    if first.operation_id != id
+    let first: Record = serde_json::from_value(original.projection).map_err(persist)?;
+    if first.format != record.format
+        || first.operation_id != id
         || first.creation_digest != record.creation_digest
         || first.project_id != record.project_id
         || first.lifecycle_generation != record.lifecycle_generation
@@ -535,6 +576,16 @@ pub(super) fn load(service: &CoordinatorService, id: Uuid) -> Result<Option<Reco
         || first.selection != record.selection
     {
         return Err(invalid("The original export selection changed."));
+    }
+    let expected_format = portable_format(record.format)?;
+    for seal in record.selection.iter().chain(match &record.state {
+        ArchiveExportPhase::Ready { seal } => Some(seal),
+        _ => None,
+    }) {
+        validate_seal(seal)?;
+        if seal.format != expected_format {
+            return Err(invalid("The original export format changed."));
+        }
     }
     Ok(Some(record))
 }
@@ -566,9 +617,63 @@ pub(super) fn load_progress(service: &CoordinatorService, record: &Record) -> Re
     {
         return Err(invalid("Export progress is inconsistent."));
     }
+    if in_progress(&record.state) {
+        let maintenance = format!(
+            "ordinary-chat.export-progress-receipt.v1:{}",
+            record.operation_id
+        );
+        match service
+            .store
+            .authenticated_latest_projection(&maintenance)
+            .map_err(persist)?
+        {
+            Some(latest) => {
+                if latest.ownership != InventoryOwnership::project(record.project_id.to_string())
+                    || latest.projection
+                        != json!({"format":1,"operationId":record.operation_id,"progressRevision":progress.view.revision,"progressSha256":digest(&progress)?})
+                {
+                    return Err(invalid("Original export progress receipt changed."));
+                }
+                let bound = service
+                    .store
+                    .authenticated_projection_from_latest_primary(&maintenance, &key)
+                    .map_err(persist)?;
+                if bound.projection().revision != head.revision
+                    || bound.projection().value != json!(progress)
+                {
+                    return Err(invalid("Original export progress anchor changed."));
+                }
+            }
+            None => {
+                // No successful chunk receipt exists: only the complete exact
+                // initial companion from the immutable create input is valid.
+                if progress.complete
+                    || progress.view.revision != 1
+                    || progress.view.after_sequence != 0
+                    || progress.view.totals != ArchiveExportTotals::default()
+                    || progress.view.evidence_digest != initial_digest(record)?
+                    || progress.view.written_bytes != 0
+                    || progress.view.part_count != 0
+                    || progress.view.retained_blob_files != 0
+                {
+                    return Err(invalid("Original initial export progress changed."));
+                }
+            }
+        }
+    } else {
+        let bound = service
+            .store
+            .authenticated_projection_from_latest_primary(&self::key(record.operation_id), &key)
+            .map_err(persist)?;
+        if bound.projection().revision != head.revision
+            || bound.projection().value != json!(progress)
+        {
+            return Err(invalid("Original terminal export progress changed."));
+        }
+    }
     Ok(progress)
 }
-fn create(
+pub(super) fn create(
     service: &CoordinatorService,
     gate: &DispatchGuard<'_>,
     core: u64,
@@ -701,11 +806,11 @@ pub(super) fn update_control(
 }
 pub(super) fn initial_digest(record: &Record) -> Result<String> {
     digest(
-        &json!({"format":FORMAT,"projectId":record.project_id,"lifecycleGeneration":record.lifecycle_generation,"throughSequence":record.through_sequence,"domainCoverage":record.coverage,"omissions":record.omissions}),
+        &json!({"format":portable_format(record.format)?,"projectId":record.project_id,"lifecycleGeneration":record.lifecycle_generation,"throughSequence":record.through_sequence,"domainCoverage":record.coverage,"omissions":record.omissions}),
     )
 }
 pub(super) fn validate_seal(seal: &ArchiveExportPreviewSeal) -> Result<()> {
-    if seal.format != FORMAT
+    if ![FORMAT, PROJECT_FORMAT].contains(&seal.format.as_str())
         || seal.project_id.is_nil()
         || !valid_hash(&seal.evidence_digest)
         || !valid_hash(&seal.preview_digest)
@@ -721,9 +826,17 @@ pub(super) fn validate_seal(seal: &ArchiveExportPreviewSeal) -> Result<()> {
 }
 fn coverage() -> (Vec<ArchiveExportCoverage>, Vec<String>) {
     (vec![
-    ArchiveExportCoverage{domain:"ordinaryCanonicalHistory".into(),status:"selected".into(),reason:"All authenticated canonical ordinary-chat events committed at or below the fixed event boundary, including recovered journal snapshots.".into()},
-    ArchiveExportCoverage{domain:"otherProjectDomains".into(),status:"notIncluded".into(),reason:"Imported provider-history collections, memory versions, checkpoints outside canonical chat, terminal/task journals, repositories, credentials and executable grants require separate typed exports.".into()},
-],vec!["Raw provider evidence is included only when the original canonical event retained permitted redacted bytes. Omitted/unavailable reasons remain explicit per event.".into(),"Recovered journal snapshots preserve their source omissions and are not reconstructed raw provider history. Unbackfilled legacy data and events committed after the fixed boundary are outside this export.".into(),"This portable bundle grants no execution authority. Separately saved exports and backups remain outside project erasure.".into()])
+        ArchiveExportCoverage { domain:"ordinaryCanonicalHistory".into(), status:"selected".into(), reason:"Authenticated canonical ordinary-chat events through the fixed event boundary, including recovered journal snapshots.".into() },
+        ArchiveExportCoverage { domain:"nativeFileOperation".into(), status:"selected".into(), reason:"Original native Explorer intent, start and result observations with authenticated project ownership.".into() },
+        ArchiveExportCoverage { domain:"nativeCheckObservation".into(), status:"selected".into(), reason:"Original single-check native observations, frozen definitions/runtime identities and retained output references.".into() },
+        ArchiveExportCoverage { domain:"nativeProcessObservation".into(), status:"selected".into(), reason:"Original native terminal/task launch and leader observations; no reconstructed shell transcripts.".into() },
+        ArchiveExportCoverage { domain:"otherProjectDomains".into(), status:"notIncluded".into(), reason:"Memory versions, checkpoints outside canonical chat, imported collections, editor saves, repository contents, credentials and executable grants are omitted.".into() },
+    ], vec![
+        "Only schema-1 events with authenticated exclusive project attribution in the selected domains are included. Missing/ambiguous legacy ownership, shared events and unsupported event versions are omitted; available candidates must authenticate against their original commands.".into(),
+        "Raw provider bytes are included only when originally retained as permitted redacted evidence. Native observations include explicit content/output omissions and do not assert current file state or descendant settlement.".into(),
+        "The fixed watermark excludes later events. Recovered journal snapshots retain their original omissions; unavailable evidence is never reconstructed.".into(),
+        "This bundle grants no execution authority. Separately saved exports and backups remain outside project erasure.".into(),
+    ])
 }
 fn validate_create(id: Uuid, revision: u64, project: Uuid) -> Result<()> {
     if id.is_nil() || project.is_nil() || revision != 0 {

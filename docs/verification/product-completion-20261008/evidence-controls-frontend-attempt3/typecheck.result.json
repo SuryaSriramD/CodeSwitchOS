@@ -1,0 +1,14 @@
+{
+  "name": "typecheck",
+  "command": [
+    "pnpm",
+    "typecheck"
+  ],
+  "startedAt": "2026-10-08T18:02:12.236Z",
+  "finishedAt": "2026-10-08T18:02:55.300Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "status": "passed",
+  "logSha256": "c09e7739018600831d38422d003d533c5a2aee69902956cf3ba5722d88152ae3"
+}

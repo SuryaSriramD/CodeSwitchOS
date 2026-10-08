@@ -64,6 +64,7 @@ struct Shared {
 #[derive(Clone)]
 pub(crate) struct InboxIngestion {
     shared: Arc<Shared>,
+    activity: Arc<crate::native_activity::NativeActivity>,
 }
 pub(crate) struct InboxIngestionOwner {
     shared: Arc<Shared>,
@@ -77,19 +78,23 @@ trait Backend: Send + 'static {
     fn poll(&self, scan: &mut TeamInboxScan) -> Result<TeamInboxPoll, TeamInboxPumpError>;
 }
 struct CoreBackend {
-    service: Arc<CoordinatorService>,
-    session: Arc<CoreSession>,
-    // Duplicated already-held application-lock descriptor, retained through active IO.
-    _application_lock: crate::application_lock::ApplicationLockLease,
+    resources: Arc<crate::native_activity::resources::Resources>,
 }
 impl Backend for CoreBackend {
     fn poll(&self, scan: &mut TeamInboxScan) -> Result<TeamInboxPoll, TeamInboxPumpError> {
-        self.service.poll_team_inboxes(&self.session, scan)
+        self.resources
+            .service()
+            .poll_team_inboxes(self.resources.session(), scan)
     }
 }
 impl InboxIngestion {
+    #[cfg(test)]
     pub fn new() -> Self {
+        Self::with_activity(crate::native_activity::NativeActivity::new())
+    }
+    pub(crate) fn with_activity(activity: Arc<crate::native_activity::NativeActivity>) -> Self {
         Self {
+            activity,
             shared: Arc::new(Shared {
                 state: Mutex::new(State {
                     status: InboxIngestionStatus {
@@ -118,24 +123,54 @@ impl InboxIngestion {
     }
     pub fn start(
         &self,
-        service: Arc<CoordinatorService>,
-        session: Arc<CoreSession>,
-        application_lock: crate::application_lock::ApplicationLockLease,
+        service: &Arc<CoordinatorService>,
+        session: &Arc<CoreSession>,
+        blobs: &Arc<codeswitch_storage::BlobStore>,
+        application_lock: &crate::application_lock::ApplicationLockLease,
     ) -> Result<InboxIngestionOwner, String> {
-        self.start_backend(CoreBackend {
-            service,
-            session,
-            _application_lock: application_lock,
-        })
-    }
-    fn start_backend(&self, backend: impl Backend) -> Result<InboxIngestionOwner, String> {
         {
-            let mut state = self.shared.state.lock().map_err(|_| STATUS_UNAVAILABLE)?;
+            let state = self.shared.state.lock().map_err(|_| STATUS_UNAVAILABLE)?;
             if state.started {
                 return Err("Shared evidence already has a background owner.".into());
             }
             if self.shared.stopped() {
                 return Err("Shared evidence owner has stopped.".into());
+            }
+        }
+        let mut ticket = self
+            .activity
+            .admit(crate::native_activity::Family::Inbox, uuid::Uuid::new_v4())?;
+        let resources = ticket.bind_original(
+            service,
+            session,
+            blobs,
+            application_lock,
+            crate::native_activity::resources::Scope::Inbox,
+        )?;
+        self.start_owned(CoreBackend { resources }, Some(ticket))
+    }
+    #[cfg(test)]
+    fn start_backend(&self, backend: impl Backend) -> Result<InboxIngestionOwner, String> {
+        self.start_owned(backend, None)
+    }
+    fn start_owned(
+        &self,
+        backend: impl Backend,
+        mut activity: Option<crate::native_activity::Ticket>,
+    ) -> Result<InboxIngestionOwner, String> {
+        {
+            let mut state = self.shared.state.lock().map_err(|_| STATUS_UNAVAILABLE)?;
+            if state.started || self.shared.stopped() {
+                drop(state);
+                if let Some(ticket) = activity {
+                    ticket.refuse_before_effect()?;
+                }
+                return Err(
+                    "Shared evidence already has a background owner or has stopped.".into(),
+                );
+            }
+            if let Some(ticket) = activity.as_mut() {
+                ticket.begin()?;
             }
             state.started = true;
             state.status.phase = InboxIngestionPhase::Running;
@@ -149,7 +184,11 @@ impl InboxIngestion {
                 if result.is_err() {
                     shared.finish(Some(InboxIngestionError::OwnerFailed));
                 }
-                // backend (including its retained application lock) drops only after run returns.
+                // The complete resources and ticket stay on this original thread.
+                // Owner Drop/Stop never substitutes for this return observation.
+                if let Some(ticket) = activity {
+                    let _ = ticket.scope_returned();
+                }
             });
         if result.is_err() {
             self.shared.finish(Some(InboxIngestionError::OwnerFailed));

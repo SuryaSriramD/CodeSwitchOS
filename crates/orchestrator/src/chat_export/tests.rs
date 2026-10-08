@@ -682,3 +682,6 @@ fn settled_cancel_still_binds_its_exact_request_without_restarting_work() {
     changed.expected_revision = cancelled.control_revision;
     assert!(f.service.cancel_chat_export(&f.session, &changed).is_err());
 }
+
+#[path = "domains_tests.rs"]
+mod domains;

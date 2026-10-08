@@ -8,9 +8,10 @@ pub use records::*;
 #[path = "ordinary_archive_publication.rs"]
 mod publication;
 pub use publication::{
-    ArchiveDomainAccountingBlocker, ArchiveDomainAccountingRecord, ArchiveDomainCreateIntent,
-    ArchiveDomainOriginCensus, ArchiveDomainOriginScope, ArchivePublicationReceipt,
-    ArchiveRequestDomain, ArchiveWriterSettlementIntent,
+    ArchiveDomainAccountingBlocker, ArchiveDomainAccountingRecord, ArchiveDomainAccountingVersion,
+    ArchiveDomainCreateIntent, ArchiveDomainOriginBackfillIntent,
+    ArchiveDomainOriginBackfillReceipt, ArchiveDomainOriginCensus, ArchiveDomainOriginScope,
+    ArchivePublicationReceipt, ArchiveRequestDomain, ArchiveWriterSettlementIntent,
 };
 #[path = "ordinary_archive_reads.rs"]
 mod reads;

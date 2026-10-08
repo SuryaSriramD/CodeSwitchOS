@@ -125,11 +125,11 @@ function ExportContent({ api, projectId, snapshotRevision }: { api: Api; project
   }, [native, operation?.operationId, operation?.phase]);
   const running = operation && !exportOperationSettled(operation);
   return <section className="panel history-context" aria-label="Chat archive export">
-    <header className="panel-heading"><h2>Export saved chat evidence</h2></header>
+    <header className="panel-heading"><h2>Export saved project evidence</h2></header>
     <p>Create one uncompressed tar archive containing JSONL history, retained raw evidence and an omission manifest. Review its coverage before choosing a destination.</p>
     <p>The archive is unencrypted and may contain private conversation content after credential redaction. Copies and backups remain separate from later project deletion.</p>
     {!native && <p>Exports require the native desktop app.</p>}
-    <button className="button secondary" disabled={!native || busy || !!unknown || !!running || !api.previewChatExport} onClick={() => void preview()}>Preview chat export</button>
+    <button className="button secondary" disabled={!native || busy || !!unknown || !!running || !api.previewChatExport} onClick={() => void preview()}>Preview project export</button>
     <button className="button secondary" disabled={!native || busy || !api.listChatExportOperations} onClick={() => void list()}>Find previous export operations</button>
     {busy && <p role="status">Reading the original export operation…</p>}{error && <p role="alert">{error}</p>}
     {unknown && <p>The original request is {unknown.operationId}. Its outcome is not confirmed; inspection does not start another export.</p>}

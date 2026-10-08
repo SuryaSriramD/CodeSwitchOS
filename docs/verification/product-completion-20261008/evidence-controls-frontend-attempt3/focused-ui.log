@@ -1,0 +1,27 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/file-evidence-validation.test.ts",
+    "src/FileEvidence.test.tsx",
+    "src/ImportedHistoryContext.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  3 passed (3)
+      Tests  23 passed (23)
+   Start at  23:32:59
+   Duration  59.72s (transform 513ms, setup 9.38s, import 552ms, tests 671ms, environment 46.95s)
+

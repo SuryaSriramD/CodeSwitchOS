@@ -61,6 +61,25 @@ fn row(value: &rusqlite::Row<'_>) -> rusqlite::Result<NativeFileEvidenceCandidat
     })
 }
 impl Store {
+    /// Exact event selection for a native export adapter. The original command
+    /// must be unique; ambiguous joins never silently choose a candidate.
+    pub fn native_file_candidate_for_event(
+        &self,
+        project: &str,
+        event: &str,
+    ) -> Result<Option<NativeFileEvidenceCandidate>> {
+        identifier(project)?;
+        identifier(event)?;
+        let sql = format!("SELECT {FIELDS} {JOIN} WHERE {SCOPE} AND e.event_id=?2 LIMIT 2");
+        let connection = self.lock()?;
+        let mut statement = connection.prepare(&sql)?;
+        let rows = statement.query_map(params![project, event], row)?;
+        let mut candidates = rows.collect::<std::result::Result<Vec<_>, _>>()?;
+        if candidates.len() > 1 {
+            return Err(Error::IntegrityFailed);
+        }
+        Ok(candidates.pop())
+    }
     /// Literal ASCII-case-insensitive substring search in recorded action,
     /// paths and detail. Scope precedes newest-first ordering and limit. No live
     /// filesystem read, inferred file contents or reconstructed event payload.

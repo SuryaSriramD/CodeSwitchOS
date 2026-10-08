@@ -10,6 +10,16 @@ function writing(): ChatExportOperation {
   return { ...rest, phase: "writing", controlRevision: 3 };
 }
 describe("native export receipts", () => {
+  it("accepts the new evidence format with the frozen original coverage and refuses invented versions", () => {
+    const value=ready() as Extract<ChatExportOperation,{phase:"ready"}>;
+    value.seal.format="codeswitchos.project-evidence.v2";
+    const native={domain:"nativeFileOperation",status:"selected",reason:"Original native observation"};
+    value.domainCoverage.push(native);value.seal.domainCoverage.push({...native});
+    expect(validate(value)).toBe(value);
+    value.seal.format="codeswitchos.project-evidence.v3";
+    expect(()=>validate(value)).toThrow();
+  });
+
   it("accepts the shared Rust wire contract without treating metadata as execution authority", () => {
     expect(validate(ready()).phase).toBe("ready"); expect(validate(saved()).phase).toBe("saved");
     const page = structuredClone(fixture.page) as ChatExportPage;

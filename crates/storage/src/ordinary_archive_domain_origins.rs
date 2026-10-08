@@ -854,7 +854,8 @@ pub(super) fn validate_update_format_in(
 #[path = "ordinary_archive_domain_accounting.rs"]
 mod accounting;
 pub use accounting::{
-    ArchiveDomainAccountingBlocker, ArchiveDomainAccountingRecord, ArchiveDomainOriginCensus,
+    ArchiveDomainAccountingBlocker, ArchiveDomainAccountingRecord, ArchiveDomainAccountingVersion,
+    ArchiveDomainOriginCensus,
 };
 
 #[path = "ordinary_archive_domain_publication.rs"]
@@ -864,3 +865,7 @@ pub use publication::{ArchiveDomainCreateIntent, ArchiveDomainOriginScope};
 #[cfg(test)]
 #[path = "ordinary_archive_domain_origins_tests.rs"]
 mod tests;
+
+#[path = "ordinary_archive_domain_backfill.rs"]
+mod backfill;
+pub use backfill::{ArchiveDomainOriginBackfillIntent, ArchiveDomainOriginBackfillReceipt};

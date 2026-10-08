@@ -206,11 +206,15 @@ async fn prepare_worker_turn(
 ) -> Result<WorkerRequestView, String> {
     let runtime = state.startup.runtime()?;
     let dispatch = Arc::clone(&state.worker_dispatch);
+    let original = match dispatch.original(&runtime, request)? {
+        worker_dispatch::Preparation::Existing(view) => return Ok(view),
+        worker_dispatch::Preparation::Original(original) => original,
+    };
     let workspaces = Arc::clone(&state.workspaces);
     let turns = Arc::clone(&state.worker_turns);
     let approvals = Arc::clone(&state.approvals);
     tauri::async_runtime::spawn_blocking(move || {
-        dispatch.prepare(runtime, &workspaces, turns, approvals, request)
+        dispatch.prepare(original, &workspaces, turns, approvals)
     })
     .await
     .map_err(|_| {
@@ -529,23 +533,13 @@ async fn retry_recovery(state: State<'_, DesktopState>) -> Result<RecoveryStatus
         return Ok(current);
     }
     let runtime = state.startup.runtime()?;
-    tauri::async_runtime::spawn_blocking(move || {
-        let (job, service, session, application_lock) = {
-            let runtime = runtime.lock().map_err(|_| "Recovery is unavailable")?;
-            (
-                Arc::clone(&runtime.recovery),
-                Arc::clone(&runtime.service),
-                Arc::clone(&runtime.execution_session),
-                runtime
-                    ._application_lock
-                    .try_clone()
-                    .map_err(|_| "Application ownership could not be retained")?,
-            )
-        };
-        job.start(service, session, application_lock)
-    })
-    .await
-    .map_err(|_| "Recovery could not start. Refresh its saved status.".to_string())?
+    let runtime = runtime.lock().map_err(|_| "Recovery is unavailable")?;
+    runtime.recovery.start(
+        &runtime.service,
+        &runtime.execution_session,
+        &runtime.blobs,
+        &runtime._application_lock,
+    )
 }
 
 #[tauri::command]
@@ -1084,20 +1078,8 @@ fn open_service(
         session: execution_session,
         ownership: application_ownership,
     } = unpublished.publish();
-    recovery.start(
-        Arc::clone(&service),
-        Arc::clone(&execution_session),
-        application_lock
-            .try_clone()
-            .map_err(|_| "Application ownership could not be retained")?,
-    )?;
-    let inbox_owner = ingestion.start(
-        Arc::clone(&service),
-        Arc::clone(&execution_session),
-        application_lock
-            .try_clone()
-            .map_err(|_| "Shared evidence ownership could not be retained")?,
-    )?;
+    recovery.start(&service, &execution_session, &blobs, &application_lock)?;
+    let inbox_owner = ingestion.start(&service, &execution_session, &blobs, &application_lock)?;
     Ok(DesktopRuntime {
         service,
         execution_session,
@@ -1168,9 +1150,9 @@ pub fn run() {
             let offline_backup = Arc::new(offline_backup::OfflineBackupBroker::default());
             let startup = application_profile::startup_for_launch(recovery_launch, &offline_backup)
                 .map_err(std::io::Error::other)?;
-            let recovery = RecoveryJob::new();
             let native_activity = native_activity::NativeActivity::new();
-            let ingestion = InboxIngestion::new();
+            let recovery = RecoveryJob::with_activity(Arc::clone(&native_activity));
+            let ingestion = InboxIngestion::with_activity(Arc::clone(&native_activity));
             app.manage(Arc::new(codex_demo::DemoBroker::default()));
             app.manage(Arc::new(direct_chat::DirectChatBroker::default()));
             app.manage(Arc::new(direct_chat::ClaudeLoginBroker::with_activity(Arc::clone(&native_activity))));
@@ -1180,7 +1162,7 @@ pub fn run() {
             app.manage(editor_lifecycle::EditorLifecycle::default());
             app.manage(support_bundle::SupportBroker::default());
             app.manage(DesktopState {
-                native_activity,
+                native_activity: Arc::clone(&native_activity),
                 chat_exports: chat_export::ChatExportBroker::default(),
                 offline_backup,
                 history: Arc::new(project_history::HistoryBroker::default()),
@@ -1192,9 +1174,9 @@ pub fn run() {
                 inbox_ingestion: ingestion.clone(),
                 runtime_inspection: Arc::new(runtime_inspection::RuntimeInspectionBroker::default()),
                 worker_turns: Arc::new(WorkerTurnRegistry::default()),
-                worker_dispatch: Arc::new(WorkerDispatch::default()),
+                worker_dispatch: Arc::new(WorkerDispatch::with_activity(Arc::clone(&native_activity))),
                 worker_tool_scope: Arc::new(worker_tool_scope::WorkerToolScopeBroker::default()),
-                supervisor_dispatch: Arc::new(supervisor_dispatch::SupervisorDispatch::default()),
+                supervisor_dispatch: Arc::new(supervisor_dispatch::SupervisorDispatch::with_activity(Arc::clone(&native_activity))),
                 workspaces: WorkspaceExecutor::new(),
                 approvals: Arc::new(ApprovalRegistry::default()),
                 startup: Arc::clone(&startup),

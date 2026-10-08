@@ -1,6 +1,6 @@
-use super::{state::*, types::*, ArchiveExportWork};
+use super::{domains, state::*, types::*, ArchiveExportSource, ArchiveExportWork};
 use crate::{
-    chat_evidence::{ChatEvidenceData, ChatEvidenceEvent, RawChatEvidence, EVENT_KIND},
+    chat_evidence::{ChatEvidenceData, RawChatEvidence, EVENT_KIND},
     execution::CoreSession,
     service::CoordinatorService,
     Result,
@@ -18,7 +18,7 @@ const ROW_LIMIT: usize = 8;
 const ROW_BYTES: usize = 2 * 1024 * 1024;
 pub struct ArchiveExportRow {
     pub sequence: u64,
-    pub event: ChatEvidenceEvent,
+    pub source: ArchiveExportSource,
     /// Exact portable normalized JSON; append one newline when writing JSONL.
     pub normalized: Vec<u8>,
     /// Exact retained, authenticated redacted blob bytes, never reconstructed wire.
@@ -49,7 +49,8 @@ impl CoordinatorService {
         blobs: &BlobStore,
         work: &ArchiveExportWork,
     ) -> Result<ArchiveExportChunk> {
-        let _gate = self.store.dispatch_guard().map_err(persist)?;
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        let budget = self.store.evidence_read_budget(&gate).map_err(persist)?;
         let (record, progress, _, _) = checked_work(self, session, work)?;
         if !matches!(
             record.state,
@@ -58,16 +59,23 @@ impl CoordinatorService {
         {
             return Err(invalid("The export scan is not active."));
         }
-        let page = self
-            .store
-            .project_events_page(
+        let page = if record.format == 1 {
+            self.store.project_events_page(
                 &record.project_id.to_string(),
                 EVENT_KIND,
                 progress.view.after_sequence,
                 record.through_sequence,
                 ROW_LIMIT,
             )
-            .map_err(persist)?;
+        } else {
+            self.store.project_evidence_events_page(
+                &record.project_id.to_string(),
+                progress.view.after_sequence,
+                record.through_sequence,
+                ROW_LIMIT,
+            )
+        }
+        .map_err(persist)?;
         let mut next = progress.clone();
         next.view.revision = progress
             .view
@@ -76,45 +84,38 @@ impl CoordinatorService {
             .ok_or_else(|| invalid("Export progress revision exhausted."))?;
         let mut rows = vec![];
         for row in page.events {
-            let candidate: ChatEvidenceEvent =
-                serde_json::from_value(row.payload.clone()).map_err(persist)?;
-            let (sequence, event) = crate::chat_evidence_query::exact_event(
+            budget.check().map_err(persist)?;
+            let exported = domains::read(
                 self,
                 record.project_id,
-                candidate.identity.conversation_id,
-                candidate.command_id,
-                candidate.event_id,
+                record.lifecycle_generation,
+                row,
+                blobs,
             )?;
-            if sequence != row.sequence
-                || serde_json::to_value(&event).map_err(persist)? != row.payload
-            {
-                return Err(invalid("The original export event changed."));
-            }
-            let normalized=serde_json::to_vec(&json!({"format":"codeswitchos.ordinary-history.event.v1","sourceSequence":sequence,"event":event,"executionAvailable":false})).map_err(persist)?;
-            let raw = match &event.raw {
-                RawChatEvidence::Captured { blob, .. } => {
-                    if blob.size > ROW_BYTES as u64 {
-                        return Err(invalid(
-                            "The retained blob exceeds the canonical event contract.",
-                        ));
-                    }
-                    let bytes = blobs.get(blob).map_err(persist)?;
-                    codeswitch_storage::screen_bytes(&bytes).map_err(persist)?;
+            let raw_kind = match &exported.source {
+                ArchiveExportSource::Ordinary(event) => Some(&event.raw),
+                ArchiveExportSource::Native { .. } => None,
+            };
+            match raw_kind {
+                Some(RawChatEvidence::Captured { .. }) => {
                     next.view.totals.captured_raw_references =
                         add(next.view.totals.captured_raw_references, 1)?;
-                    next.view.totals.referenced_raw_bytes =
-                        add(next.view.totals.referenced_raw_bytes, bytes.len() as u64)?;
-                    Some(bytes)
+                    next.view.totals.referenced_raw_bytes = add(
+                        next.view.totals.referenced_raw_bytes,
+                        exported
+                            .raw
+                            .as_ref()
+                            .ok_or_else(|| invalid("Original raw export bytes are missing."))?
+                            .len() as u64,
+                    )?;
                 }
-                RawChatEvidence::Omitted { .. } => {
-                    next.view.totals.omitted_raw = add(next.view.totals.omitted_raw, 1)?;
-                    None
+                Some(RawChatEvidence::Unavailable { .. }) => {
+                    next.view.totals.unavailable_raw = add(next.view.totals.unavailable_raw, 1)?
                 }
-                RawChatEvidence::Unavailable { .. } => {
-                    next.view.totals.unavailable_raw = add(next.view.totals.unavailable_raw, 1)?;
-                    None
-                }
-            };
+                _ => next.view.totals.omitted_raw = add(next.view.totals.omitted_raw, 1)?,
+            }
+            let normalized = &exported.normalized;
+            let raw = &exported.raw;
             if normalized
                 .len()
                 .checked_add(raw.as_ref().map_or(0, Vec::len))
@@ -124,35 +125,32 @@ impl CoordinatorService {
                     "The normalized event exceeds its canonical export bound.",
                 ));
             }
-            codeswitch_storage::screen_bytes(&normalized).map_err(persist)?;
+            codeswitch_storage::screen_bytes(normalized).map_err(persist)?;
             next.view.totals.events = add(next.view.totals.events, 1)?;
             next.view.totals.normalized_bytes = add(
                 next.view.totals.normalized_bytes,
                 normalized.len() as u64 + 1,
             )?;
-            if matches!(event.data, ChatEvidenceData::HistoricalSnapshot { .. }) {
+            if matches!(&exported.source, ArchiveExportSource::Ordinary(event) if matches!(&event.data, ChatEvidenceData::HistoricalSnapshot { .. }))
+            {
                 next.view.totals.recovered_historical_events =
                     add(next.view.totals.recovered_historical_events, 1)?;
             }
             let mut chain = Sha256::new();
             chain.update(next.view.evidence_digest.as_bytes());
             chain.update((normalized.len() as u64 + 1).to_be_bytes());
-            chain.update(&normalized);
+            chain.update(normalized);
             chain.update(b"\n");
             next.view.evidence_digest = format!("{:x}", chain.finalize());
-            next.view.after_sequence = sequence;
-            rows.push(ArchiveExportRow {
-                sequence,
-                event,
-                normalized,
-                raw,
-            });
+            next.view.after_sequence = exported.sequence;
+            rows.push(exported);
         }
         next.view.after_sequence = page.next_sequence;
         next.complete = !page.has_more;
         if next.complete {
             next.view.after_sequence = record.through_sequence;
         }
+        budget.check().map_err(persist)?;
         Ok(ArchiveExportChunk {
             rows,
             final_chunk: next.complete,
@@ -204,7 +202,7 @@ impl CoordinatorService {
         }
         if record.kind == ArchiveExportKind::Preview && chunk.next.complete {
             let mut seal = ArchiveExportPreviewSeal {
-                format: FORMAT.into(),
+                format: portable_format(record.format)?.into(),
                 project_id: record.project_id,
                 lifecycle_generation: record.lifecycle_generation,
                 through_sequence: record.through_sequence,

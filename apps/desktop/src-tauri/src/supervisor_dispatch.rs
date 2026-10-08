@@ -48,16 +48,22 @@ struct StateInner {
     registrations: BTreeMap<uuid::Uuid, QualifiedSupervisorRegistration>,
     requests: BTreeMap<String, Entry>,
 }
-#[derive(Default)]
 pub(crate) struct SupervisorDispatch {
     inner: Mutex<StateInner>,
     pub(crate) turns: SupervisorTurnRegistry,
     shutdown: AtomicBool,
+    activity: Arc<crate::native_activity::NativeActivity>,
+}
+#[cfg(test)]
+impl Default for SupervisorDispatch {
+    fn default() -> Self {
+        Self::with_activity(crate::native_activity::NativeActivity::new())
+    }
 }
 struct Ticket {
     broker: Arc<SupervisorDispatch>,
     command: String,
-    _application_lock: crate::application_lock::ApplicationLockLease,
+    activity: Option<crate::native_activity::Ticket>,
 }
 impl Drop for Ticket {
     fn drop(&mut self) {
@@ -69,7 +75,55 @@ impl Drop for Ticket {
         );
     }
 }
+pub(crate) enum Preparation {
+    Existing(SupervisorDispatchView),
+    Original(Original),
+}
+pub(crate) struct Original {
+    request: PrepareSupervisorRequest,
+    resources: Arc<crate::native_activity::resources::Resources>,
+    activity: crate::native_activity::Ticket,
+}
 impl SupervisorDispatch {
+    fn original(
+        &self,
+        runtime: &Arc<Mutex<DesktopRuntime>>,
+        request: PrepareSupervisorRequest,
+    ) -> Result<Preparation, String> {
+        request.validate_shape().map_err(|_| RETAINED)?;
+        {
+            let state = self.inner.lock().map_err(|_| RETAINED)?;
+            if let Some(prior) = state.requests.get(&request.command_id) {
+                return if same(&prior.view.request, &request) {
+                    Ok(Preparation::Existing(prior.view.clone()))
+                } else {
+                    Err(RETAINED.into())
+                };
+            }
+        }
+        let mut activity = self.activity.admit(
+            crate::native_activity::Family::Supervisor,
+            uuid::Uuid::new_v4(),
+        )?;
+        let resources = activity.bind_runtime(
+            runtime,
+            crate::native_activity::resources::Scope::supervisor(&request)?,
+        )?;
+        activity.begin()?;
+        Ok(Preparation::Original(Original {
+            request,
+            resources,
+            activity,
+        }))
+    }
+    pub(crate) fn with_activity(activity: Arc<crate::native_activity::NativeActivity>) -> Self {
+        Self {
+            inner: Mutex::new(StateInner::default()),
+            turns: SupervisorTurnRegistry::default(),
+            shutdown: AtomicBool::new(false),
+            activity,
+        }
+    }
     // Genuine qualification enrollment/installation is a separate trusted path.
     // No IPC endpoint can manufacture this sealed token. Empty on every restart.
     // Never-owned blocked receipts remain history and do not prevent later
@@ -123,28 +177,32 @@ impl SupervisorDispatch {
             }
         }
     }
+    #[cfg(test)]
     pub(crate) fn prepare(
         self: &Arc<Self>,
         runtime: Arc<Mutex<DesktopRuntime>>,
         request: PrepareSupervisorRequest,
     ) -> Result<SupervisorDispatchView, String> {
-        request.validate_shape().map_err(|_| {
-            "A bounded stable supervisor request with valid identifiers is required."
-        })?;
-        let (service, session, application_lock) = {
-            let runtime = runtime.lock().map_err(|_| RETAINED)?;
-            (
-                Arc::clone(&runtime.service),
-                Arc::clone(&runtime.execution_session),
-                runtime
-                    ._application_lock
-                    .try_clone()
-                    .map_err(|_| RETAINED)?,
-            )
-        };
+        match self.original(&runtime, request)? {
+            Preparation::Existing(view) => Ok(view),
+            Preparation::Original(original) => self.prepare_owned(original),
+        }
+    }
+    fn prepare_owned(
+        self: &Arc<Self>,
+        original: Original,
+    ) -> Result<SupervisorDispatchView, String> {
+        let Original {
+            request,
+            resources,
+            activity,
+        } = original;
+        let service = Arc::clone(resources.service());
+        let session = Arc::clone(resources.session());
         let registration = {
             let state = self.inner.lock().map_err(|_| RETAINED)?;
             if let Some(prior) = state.requests.get(&request.command_id) {
+                activity.scope_returned()?;
                 return if same(&prior.view.request, &request) {
                     Ok(prior.view.clone())
                 } else {
@@ -167,6 +225,7 @@ impl SupervisorDispatch {
         let view = {
             let mut state = self.inner.lock().map_err(|_| RETAINED)?;
             if let Some(prior) = state.requests.get(&request.command_id) {
+                activity.scope_returned()?;
                 return if same(&prior.view.request, &request) {
                     Ok(prior.view.clone())
                 } else {
@@ -204,17 +263,18 @@ impl SupervisorDispatch {
             view
         };
         if !eligible {
+            activity.scope_returned()?;
             return Ok(view);
         }
         let ticket = Ticket {
             broker: Arc::clone(self),
             command: request.command_id.clone(),
-            _application_lock: application_lock,
+            activity: Some(activity),
         };
         // Entire ticket is owned by the actual worker, independent of its waiting
         // JoinHandle. Navigation and dropped IPC replies cannot retire it.
         tauri::async_runtime::spawn_blocking(move || {
-            let ticket = ticket;
+            let mut ticket = ticket;
             ticket
                 .broker
                 .update(&ticket.command, RequestPhase::Preparing, true, None);
@@ -241,6 +301,9 @@ impl SupervisorDispatch {
                     false,
                     Some(RETAINED.into()),
                 );
+            }
+            if let Some(activity) = ticket.activity.take() {
+                let _ = activity.scope_returned();
             }
             drop(ticket);
         });
@@ -280,7 +343,11 @@ pub(crate) async fn prepare_supervisor_turn(
         .map_err(|_| "A bounded stable supervisor request with valid identifiers is required.")?;
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(&state.supervisor_dispatch);
-    tauri::async_runtime::spawn_blocking(move || broker.prepare(runtime, request))
+    let original = match broker.original(&runtime, request)? {
+        Preparation::Existing(view) => return Ok(view),
+        Preparation::Original(original) => original,
+    };
+    tauri::async_runtime::spawn_blocking(move || broker.prepare_owned(original))
         .await
         .map_err(|_| "Supervisor preparation reply is uncertain; inspect the original request.")?
 }

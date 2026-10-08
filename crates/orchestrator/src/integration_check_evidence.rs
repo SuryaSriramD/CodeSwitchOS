@@ -333,9 +333,29 @@ impl CoordinatorService {
         require(scope(self, session, selected.project_id)? == lifecycle)?;
         within(start)?;
         budget.check().map_err(persist)?;
-        let definition = &record.definitions[0];
-        Ok(NativeCheckEvidenceReadResult {
-            project_id: selected.project_id, lifecycle_generation: lifecycle, reference: selected.clone(),
+        portable_observation(selected.project_id, lifecycle, row, record)
+    }
+}
+
+// Caller holds the Store dispatch/lifecycle fence across the bounded export.
+pub(crate) fn export_observation(
+    service: &CoordinatorService,
+    project: Uuid,
+    lifecycle: u64,
+    row: EventRecord,
+) -> Result<NativeCheckEvidenceReadResult> {
+    let record = authenticate(service, project, &row)?;
+    portable_observation(project, lifecycle, row, record)
+}
+fn portable_observation(
+    project: Uuid,
+    lifecycle: u64,
+    row: EventRecord,
+    record: IntegrationCheckRecord,
+) -> Result<NativeCheckEvidenceReadResult> {
+    let definition = &record.definitions[0];
+    Ok(NativeCheckEvidenceReadResult {
+            project_id: project, lifecycle_generation: lifecycle, reference: reference(project, &record, &row)?,
             recorded_at: row.recorded_at, title: definition.approved.definition.title.clone(), purpose: definition.approved.definition.purpose.clone(),
             program: definition.approved.definition.program.clone(), arguments: definition.approved.definition.args.clone(),
             relative_cwd: definition.approved.definition.relative_cwd.clone(), check_id: definition.pin.check_id,
@@ -345,5 +365,4 @@ impl CoordinatorService {
             omissions: vec!["This evidence view includes retained output references, not output bodies. It does not reconstruct missing command output.".into()],
             execution_available: false,
         })
-    }
 }

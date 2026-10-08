@@ -1,0 +1,46 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: ad8e33415e3b5a6b5ee28e41b7a85f68ebf2de54f41c1ba7febc176a858e96f4
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 18s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-19e4cf815ebcfe5c)
+
+running 13 tests
+test direct_chat::auth::native_activity_boundary_tests::closed_app_epoch_refuses_sign_in_before_original_or_process_creation ... ok
+test direct_chat::codex_auth::native_activity_boundary_tests::closed_app_epoch_refuses_sign_in_before_original_or_process_creation ... ok
+test native_activity::tests::abandoned_collection_never_implicitly_reopens ... ok
+test native_activity::tests::closing_admission_keeps_already_admitted_scope_visible_and_invalidates_snapshot ... ok
+test native_activity::tests::empty_ledger_never_reports_complete_live_or_resource_coverage ... ok
+test native_activity::tests::foreign_instance_or_later_capture_cannot_validate_original_observation ... ok
+test native_activity::tests::only_live_pre_effect_refusal_can_remove_a_ticket ... ok
+test native_activity::tests::original_ticket_is_held_before_first_attempt_and_duplicate_cannot_adopt ... ok
+test native_activity::tests::overflow_and_poison_refuse_instead_of_clearing_originals ... ok
+test native_activity::tests::retained_unknowns_are_bounded_without_eviction ... ok
+test native_activity::tests::scope_return_and_lost_reply_never_release_original_effect ... ok
+test startup::native_activity_tests::closed_native_epoch_refuses_startup_before_initializer_or_phase_change ... ok
+test startup::native_activity_tests::original_startup_ticket_survives_lost_reply_and_blocks_capture_until_return ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 813 filtered out; finished in 0.02s
+

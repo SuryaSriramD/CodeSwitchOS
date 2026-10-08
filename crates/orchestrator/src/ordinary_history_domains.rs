@@ -473,3 +473,10 @@ impl CoordinatorService {
 #[cfg(test)]
 #[path = "ordinary_history_domains_tests.rs"]
 mod tests;
+
+#[path = "ordinary_history_domain_backfill.rs"]
+mod backfill;
+pub use backfill::{
+    DomainOriginNativeRun, OrdinaryHistoryDomainBackfillSource,
+    OrdinaryHistoryDomainBackfillValidator, PreparedOrdinaryHistoryDomainBackfill,
+};

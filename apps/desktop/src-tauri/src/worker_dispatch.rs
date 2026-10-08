@@ -53,9 +53,15 @@ struct DispatchState {
     requests: BTreeMap<String, WorkerRequestView>,
 }
 
-#[derive(Default)]
 pub(crate) struct WorkerDispatch {
     state: Mutex<DispatchState>,
+    activity: Arc<crate::native_activity::NativeActivity>,
+}
+#[cfg(test)]
+impl Default for WorkerDispatch {
+    fn default() -> Self {
+        Self::with_activity(crate::native_activity::NativeActivity::new())
+    }
 }
 
 /// A queued closure may be dropped before it runs (Stop, owner death, full queue).
@@ -65,6 +71,7 @@ struct QueuedRequest {
     dispatch: Arc<WorkerDispatch>,
     command_id: String,
     finished: bool,
+    activity: Option<crate::native_activity::Ticket>,
 }
 impl Drop for QueuedRequest {
     fn drop(&mut self) {
@@ -78,7 +85,52 @@ impl Drop for QueuedRequest {
     }
 }
 
+pub(crate) enum Preparation {
+    Existing(WorkerRequestView),
+    Original(Original),
+}
+pub(crate) struct Original {
+    request: PrepareAssignmentWorkerRequest,
+    resources: Arc<crate::native_activity::resources::Resources>,
+    activity: crate::native_activity::Ticket,
+}
 impl WorkerDispatch {
+    pub(crate) fn original(
+        &self,
+        runtime: &Arc<Mutex<DesktopRuntime>>,
+        request: PrepareAssignmentWorkerRequest,
+    ) -> Result<Preparation, String> {
+        validate_command(&request.command_id)?;
+        {
+            let state = self.state.lock().map_err(|_| RECONCILE)?;
+            if let Some(prior) = state.requests.get(&request.command_id) {
+                return if same_request(&prior.request, &request) {
+                    Ok(Preparation::Existing(prior.clone()))
+                } else {
+                    Err(RECONCILE.into())
+                };
+            }
+        }
+        let mut activity = self
+            .activity
+            .admit(crate::native_activity::Family::Worker, uuid::Uuid::new_v4())?;
+        let resources = activity.bind_runtime(
+            runtime,
+            crate::native_activity::resources::Scope::worker(&request)?,
+        )?;
+        activity.begin()?;
+        Ok(Preparation::Original(Original {
+            request,
+            resources,
+            activity,
+        }))
+    }
+    pub(crate) fn with_activity(activity: Arc<crate::native_activity::NativeActivity>) -> Self {
+        Self {
+            state: Mutex::new(DispatchState::default()),
+            activity,
+        }
+    }
     // The qualification workflow will call this only after independently
     // enrolling the exact profile/account/launch/scope. The producer and native
     // admission revalidate those facts; this map itself grants no authority.
@@ -133,23 +185,22 @@ impl WorkerDispatch {
     /// before queueing; no UI/runtime mutex remains held while native work waits.
     pub fn prepare(
         self: &Arc<Self>,
-        runtime: Arc<Mutex<DesktopRuntime>>,
+        original: Original,
         workspaces: &WorkspaceExecutor,
         turns: Arc<WorkerTurnRegistry>,
         approvals: Arc<ApprovalRegistry>,
-        request: PrepareAssignmentWorkerRequest,
     ) -> Result<WorkerRequestView, String> {
-        validate_command(&request.command_id)?;
-        let (service, session) = {
-            let runtime = runtime.lock().map_err(|_| RECONCILE)?;
-            (
-                Arc::clone(&runtime.service),
-                Arc::clone(&runtime.execution_session),
-            )
-        };
+        let Original {
+            request,
+            resources,
+            activity,
+        } = original;
+        let service = Arc::clone(resources.service());
+        let session = Arc::clone(resources.session());
         let registration = {
             let mut state = self.state.lock().map_err(|_| RECONCILE)?;
             if let Some(existing) = state.requests.get(&request.command_id) {
+                activity.scope_returned()?;
                 return if same_request(&existing.request, &request) {
                     Ok(existing.clone())
                 } else {
@@ -188,6 +239,7 @@ impl WorkerDispatch {
             dispatch: Arc::clone(self),
             command_id: request.command_id.clone(),
             finished: false,
+            activity: Some(activity),
         };
         let command_id = request.command_id.clone();
         let job_id = request.job_id.to_string();
@@ -256,6 +308,9 @@ impl WorkerDispatch {
                     .dispatch
                     .update(&ticket.command_id, WorkerRequestPhase::Ended, None);
                 ticket.finished = true;
+                if let Some(activity) = ticket.activity.take() {
+                    activity.scope_returned()?;
+                }
                 drop(ticket);
                 Ok(())
             }),
@@ -314,7 +369,9 @@ mod tests {
 
     #[test]
     fn discarded_queued_owner_is_reconciliation_and_retains_exact_request() {
-        let owner = Arc::new(WorkerDispatch::default());
+        let activity = crate::native_activity::NativeActivity::new();
+        let fixture = crate::native_activity::resources::tests::Fixture::new();
+        let owner = Arc::new(WorkerDispatch::with_activity(Arc::clone(&activity)));
         let request = request();
         owner.state.lock().unwrap().requests.insert(
             request.command_id.clone(),
@@ -329,6 +386,11 @@ mod tests {
             dispatch: owner.clone(),
             command_id: request.command_id.clone(),
             finished: false,
+            activity: Some(fixture.ticket(
+                &activity,
+                crate::native_activity::Family::Worker,
+                crate::native_activity::resources::Scope::worker(&request).unwrap(),
+            )),
         };
         let callback = Box::new(move || {
             let ticket = queued;
@@ -340,6 +402,12 @@ mod tests {
         );
         // Cancellation before execution destroys the captured owner too.
         drop(callback);
+        let collection = activity.collect().unwrap();
+        let observation = collection.observe().unwrap();
+        assert_eq!(
+            observation.entries()[0].state,
+            crate::native_activity::State::LostRecoveryRequired
+        );
         let state = owner.state.lock().unwrap();
         let receipt = &state.requests[&request.command_id];
         assert_eq!(receipt.phase, WorkerRequestPhase::ReconciliationRequired);
@@ -350,7 +418,9 @@ mod tests {
 
     #[test]
     fn completed_owner_drop_keeps_saved_dispatch_and_never_restores_configuration() {
-        let owner = Arc::new(WorkerDispatch::default());
+        let activity = crate::native_activity::NativeActivity::new();
+        let fixture = crate::native_activity::resources::tests::Fixture::new();
+        let owner = Arc::new(WorkerDispatch::with_activity(Arc::clone(&activity)));
         let request = request();
         owner.state.lock().unwrap().requests.insert(
             request.command_id.clone(),
@@ -365,14 +435,87 @@ mod tests {
             dispatch: owner.clone(),
             command_id: request.command_id.clone(),
             finished: false,
+            activity: Some(fixture.ticket(
+                &activity,
+                crate::native_activity::Family::Worker,
+                crate::native_activity::resources::Scope::worker(&request).unwrap(),
+            )),
         };
         owner.update(&request.command_id, WorkerRequestPhase::Ended, None);
         queued.finished = true;
+        queued.activity.take().unwrap().scope_returned().unwrap();
         drop(queued);
+        let collection = activity.collect().unwrap();
+        let observation = collection.observe().unwrap();
+        assert_eq!(
+            observation.entries()[0].state,
+            crate::native_activity::State::ReturnedRecoveryRequired
+        );
         let state = owner.state.lock().unwrap();
         let receipt = &state.requests[&request.command_id];
         assert_eq!(receipt.phase, WorkerRequestPhase::Ended);
         assert_eq!(receipt.dispatch_id.as_deref(), Some("dispatch"));
         assert!(state.configurations.is_empty());
+    }
+}
+
+#[cfg(test)]
+mod activity_boundary_tests {
+    use super::*;
+    #[test]
+    fn closed_epoch_refuses_new_worker_and_exact_history_stays_read_only() {
+        let fixture = crate::native_activity::resources::tests::Fixture::new();
+        let activity = crate::native_activity::NativeActivity::new();
+        let broker = WorkerDispatch::with_activity(Arc::clone(&activity));
+        let request: PrepareAssignmentWorkerRequest = serde_json::from_value(serde_json::json!({"commandId":"activity-original", "jobId":uuid::Uuid::new_v4(), "expectedJobRevision":1})).unwrap();
+        let runtime = fixture.runtime();
+        let collection = activity.collect().unwrap();
+        let before = collection.observe().unwrap();
+        assert!(broker.original(&runtime, request.clone()).is_err());
+        assert!(broker.views_empty());
+        broker.state.lock().unwrap().requests.insert(
+            request.command_id.clone(),
+            WorkerRequestView {
+                request: request.clone(),
+                phase: WorkerRequestPhase::ReconciliationRequired,
+                dispatch_id: None,
+                error: Some(RECONCILE.into()),
+            },
+        );
+        assert!(matches!(
+            broker.original(&runtime, request.clone()).unwrap(),
+            Preparation::Existing(_)
+        ));
+        let mut foreign = request;
+        foreign.expected_job_revision += 1;
+        assert!(broker.original(&runtime, foreign).is_err());
+        collection.revalidate(&before).unwrap();
+        assert!(before.entries().is_empty());
+    }
+    impl WorkerDispatch {
+        fn views_empty(&self) -> bool {
+            self.state.lock().unwrap().requests.is_empty()
+        }
+    }
+    #[test]
+    fn lost_outer_handoff_keeps_exact_worker_resource_ticket() {
+        let fixture = crate::native_activity::resources::tests::Fixture::new();
+        let activity = crate::native_activity::NativeActivity::new();
+        let broker = WorkerDispatch::with_activity(Arc::clone(&activity));
+        let request: PrepareAssignmentWorkerRequest = serde_json::from_value(serde_json::json!({"commandId":"activity-queued", "jobId":uuid::Uuid::new_v4(), "expectedJobRevision":1})).unwrap();
+        let Preparation::Original(original) = broker.original(&fixture.runtime(), request).unwrap()
+        else {
+            panic!("fresh native original required")
+        };
+        let callback = move || {
+            let _whole_original = original;
+        };
+        drop(callback);
+        let collection = activity.collect().unwrap();
+        assert_eq!(
+            collection.observe().unwrap().entries()[0].state,
+            crate::native_activity::State::LostRecoveryRequired
+        );
+        assert!(broker.views_empty());
     }
 }

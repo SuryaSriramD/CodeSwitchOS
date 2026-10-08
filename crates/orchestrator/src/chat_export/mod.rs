@@ -5,6 +5,8 @@ mod types;
 pub use state::{ArchiveExportEffectGuard, ArchiveExportPrepared, ArchiveExportWork};
 pub use types::*;
 
+mod domains;
+pub use domains::ArchiveExportSource;
 mod scan;
 pub use scan::{ArchiveExportChunk, ArchiveExportRow, ArchiveExportWriteProgress};
 

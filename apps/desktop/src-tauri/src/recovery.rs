@@ -42,6 +42,7 @@ struct State {
 
 pub(crate) struct RecoveryJob {
     state: Mutex<State>,
+    activity: Arc<crate::native_activity::NativeActivity>,
 }
 
 trait Backend: Send + 'static {
@@ -51,33 +52,43 @@ trait Backend: Send + 'static {
 }
 
 struct CoreBackend {
-    service: Arc<CoordinatorService>,
-    session: Arc<CoreSession>,
-    // Sealed leases retain both original base and selected-store locks.
-    _application_lock: crate::application_lock::ApplicationLockLease,
+    resources: Arc<crate::native_activity::resources::Resources>,
 }
 
 impl Backend for CoreBackend {
     fn binding(&self) -> String {
-        format!("{}:{}", self.session.instance(), self.session.generation())
+        format!(
+            "{}:{}",
+            self.resources.session().instance(),
+            self.resources.session().generation()
+        )
     }
 
     fn snapshot(&self) -> Result<StartupRecoveryView, String> {
-        self.service
-            .startup_recovery_status(&self.session)
+        self.resources
+            .service()
+            .startup_recovery_status(self.resources.session())
             .map_err(|_| RETRY.into())
     }
 
     fn advance(&self, command: &RecoveryStepCommand) -> Result<StartupRecoveryView, String> {
-        self.service
-            .advance_startup_recovery(&self.session, command)
+        self.resources
+            .service()
+            .advance_startup_recovery(self.resources.session(), command)
             .map_err(|_| RETRY.into())
     }
 }
 
 impl RecoveryJob {
+    #[cfg(test)]
     pub fn new() -> Arc<Self> {
+        Self::with_activity(crate::native_activity::NativeActivity::new())
+    }
+    pub(crate) fn with_activity(
+        activity: Arc<crate::native_activity::NativeActivity>,
+    ) -> Arc<Self> {
         Arc::new(Self {
+            activity,
             state: Mutex::new(State {
                 status: RecoveryStatus {
                     phase: RecoveryJobPhase::Idle,
@@ -99,18 +110,48 @@ impl RecoveryJob {
 
     pub fn start(
         self: &Arc<Self>,
-        service: Arc<CoordinatorService>,
-        session: Arc<CoreSession>,
-        application_lock: crate::application_lock::ApplicationLockLease,
+        service: &Arc<CoordinatorService>,
+        session: &Arc<CoreSession>,
+        blobs: &Arc<codeswitch_storage::BlobStore>,
+        application_lock: &crate::application_lock::ApplicationLockLease,
     ) -> Result<RecoveryStatus, String> {
-        self.start_backend(CoreBackend {
+        // Duplicate observations create no activity scope or backend clone.
+        {
+            let state = self.state.lock().map_err(|_| UNAVAILABLE)?;
+            let binding = format!("{}:{}", session.instance(), session.generation());
+            if state.binding.as_ref().is_some_and(|old| old != &binding) {
+                return Err(UNAVAILABLE.into());
+            }
+            if matches!(
+                state.status.phase,
+                RecoveryJobPhase::Running | RecoveryJobPhase::Finished
+            ) {
+                return Ok(state.status.clone());
+            }
+        }
+        let mut ticket = self.activity.admit(
+            crate::native_activity::Family::Recovery,
+            uuid::Uuid::new_v4(),
+        )?;
+        let resources = ticket.bind_original(
             service,
             session,
-            _application_lock: application_lock,
-        })
+            blobs,
+            application_lock,
+            crate::native_activity::resources::Scope::Recovery,
+        )?;
+        self.start_owned(CoreBackend { resources }, Some(ticket))
     }
 
+    #[cfg(test)]
     fn start_backend(self: &Arc<Self>, backend: impl Backend) -> Result<RecoveryStatus, String> {
+        self.start_owned(backend, None)
+    }
+    fn start_owned(
+        self: &Arc<Self>,
+        backend: impl Backend,
+        mut activity: Option<crate::native_activity::Ticket>,
+    ) -> Result<RecoveryStatus, String> {
         {
             let mut state = self.state.lock().map_err(|_| UNAVAILABLE)?;
             let binding = backend.binding();
@@ -121,7 +162,15 @@ impl RecoveryJob {
                 state.status.phase,
                 RecoveryJobPhase::Running | RecoveryJobPhase::Finished
             ) {
-                return Ok(state.status.clone());
+                let view = state.status.clone();
+                drop(state);
+                if let Some(ticket) = activity {
+                    ticket.refuse_before_effect()?;
+                }
+                return Ok(view);
+            }
+            if let Some(ticket) = activity.as_mut() {
+                ticket.begin()?;
             }
             state.binding = Some(binding);
             state.status.phase = RecoveryJobPhase::Running;
@@ -135,6 +184,10 @@ impl RecoveryJob {
                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| owner.run(&backend)));
                 if !matches!(result, Ok(Ok(()))) {
                     owner.failed();
+                }
+                // Only original loop return is observed; no child/effect release.
+                if let Some(ticket) = activity {
+                    let _ = ticket.scope_returned();
                 }
             })
             .is_err()

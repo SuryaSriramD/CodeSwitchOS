@@ -316,3 +316,8 @@ mod tests {
         assert!(!association_matches(&native, &association));
     }
 }
+
+#[path = "direct_chat_history_domain_backfill.rs"]
+mod domain_backfill;
+pub(crate) use domain_backfill::domain_origin_native_run;
+pub use domain_backfill::DomainOriginNativeRun;

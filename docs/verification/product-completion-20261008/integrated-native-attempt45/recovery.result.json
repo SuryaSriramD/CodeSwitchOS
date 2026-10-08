@@ -1,0 +1,27 @@
+{
+  "name": "recovery",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "recovery::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T18:11:33.237Z",
+  "finishedAt": "2026-10-08T18:11:33.834Z",
+  "durationMs": 596,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "d16e68a1bbb0461d1081c26837723ef71e9b37019e53afb10ab2a80037638040",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

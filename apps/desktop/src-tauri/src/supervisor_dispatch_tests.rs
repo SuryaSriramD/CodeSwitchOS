@@ -33,9 +33,9 @@ fn queued_stop_sets_original_token_before_any_worker_can_be_scheduled() {
 }
 #[test]
 fn dropping_actual_ticket_retains_receipt_without_recreating_authority() {
-    let directory = tempfile::tempdir().unwrap();
-    let lock = std::fs::File::create(directory.path().join("fixture-lock")).unwrap();
-    let broker = Arc::new(SupervisorDispatch::default());
+    let fixture = crate::native_activity::resources::tests::Fixture::new();
+    let activity = crate::native_activity::NativeActivity::new();
+    let broker = Arc::new(SupervisorDispatch::with_activity(Arc::clone(&activity)));
     let request = request();
     broker.inner.lock().unwrap().requests.insert(
         request.command_id.clone(),
@@ -44,13 +44,23 @@ fn dropping_actual_ticket_retains_receipt_without_recreating_authority() {
     let ticket = Ticket {
         broker: broker.clone(),
         command: request.command_id.clone(),
-        _application_lock: lock.into(),
+        activity: Some(fixture.ticket(
+            &activity,
+            crate::native_activity::Family::Supervisor,
+            crate::native_activity::resources::Scope::supervisor(&request).unwrap(),
+        )),
     };
     let callback = move || {
         let ticket = ticket;
         drop(ticket);
     };
     drop(callback);
+    let collection = activity.collect().unwrap();
+    let observation = collection.observe().unwrap();
+    assert_eq!(
+        observation.entries()[0].state,
+        crate::native_activity::State::LostRecoveryRequired
+    );
     let view = broker.views().unwrap().remove(0);
     assert_eq!(view.phase, RequestPhase::ReconciliationRequired);
     assert!(!view.live);
@@ -248,4 +258,51 @@ fn blocked_stop_and_exact_retry_create_no_reconciliation_or_execution_authority(
             "blockedExactRetry":retry,"requests":broker.views().unwrap(),"turns":broker.turns.views().unwrap()
         })).unwrap();
     }
+}
+
+#[test]
+fn closed_activity_refuses_new_supervisor_but_exact_original_history_remains() {
+    let fixture = crate::native_activity::resources::tests::Fixture::new();
+    let activity = crate::native_activity::NativeActivity::new();
+    let broker = SupervisorDispatch::with_activity(Arc::clone(&activity));
+    let runtime = fixture.runtime();
+    let request = request();
+    let collection = activity.collect().unwrap();
+    let before = collection.observe().unwrap();
+    assert!(broker.original(&runtime, request.clone()).is_err());
+    assert!(broker.views().unwrap().is_empty());
+    broker.inner.lock().unwrap().requests.insert(
+        request.command_id.clone(),
+        entry(request.clone(), Arc::new(AtomicBool::new(false))),
+    );
+    assert!(matches!(
+        broker.original(&runtime, request.clone()).unwrap(),
+        Preparation::Existing(_)
+    ));
+    let mut foreign = request;
+    foreign.expected_team_revision += 1;
+    assert!(broker.original(&runtime, foreign).is_err());
+    collection.revalidate(&before).unwrap();
+    assert!(before.entries().is_empty());
+}
+
+#[test]
+fn lost_supervisor_outer_handoff_retains_native_activity() {
+    let fixture = crate::native_activity::resources::tests::Fixture::new();
+    let activity = crate::native_activity::NativeActivity::new();
+    let broker = SupervisorDispatch::with_activity(Arc::clone(&activity));
+    let Preparation::Original(original) = broker.original(&fixture.runtime(), request()).unwrap()
+    else {
+        panic!("fresh native original required")
+    };
+    let callback = move || {
+        let _whole_original = original;
+    };
+    drop(callback);
+    let collection = activity.collect().unwrap();
+    assert_eq!(
+        collection.observe().unwrap().entries()[0].state,
+        crate::native_activity::State::LostRecoveryRequired
+    );
+    assert!(broker.views().unwrap().is_empty());
 }

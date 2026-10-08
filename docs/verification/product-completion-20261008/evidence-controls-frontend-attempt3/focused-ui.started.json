@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-10-08T18:02:55.304Z",
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/file-evidence-validation.test.ts",
+    "src/FileEvidence.test.tsx",
+    "src/ImportedHistoryContext.test.tsx",
+    "--maxWorkers=1"
+  ]
+}

@@ -454,3 +454,6 @@ mod tests;
 #[cfg(test)]
 #[path = "direct_chat_history_integration_tests.rs"]
 mod integration_tests;
+
+pub(crate) use audit::domain_origin_native_run;
+pub use audit::DomainOriginNativeRun;

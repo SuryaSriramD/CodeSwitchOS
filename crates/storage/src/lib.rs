@@ -19,6 +19,7 @@ mod native_check_search;
 mod native_file_search;
 mod native_process_search;
 pub mod ordinary_archive;
+mod project_evidence_page;
 mod projection_keys;
 mod recovery_key;
 mod redaction;

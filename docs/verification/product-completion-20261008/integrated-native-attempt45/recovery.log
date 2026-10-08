@@ -1,0 +1,45 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "recovery::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: ad8e33415e3b5a6b5ee28e41b7a85f68ebf2de54f41c1ba7febc176a858e96f4
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-19e4cf815ebcfe5c)
+
+running 15 tests
+test offline_recovery::inspection_tests::cached_inspection_still_requires_current_exclusive_maintenance_admission ... ok
+test offline_recovery::inspection_tests::changed_session_cannot_reuse_an_authenticated_inspection ... ok
+test offline_recovery::inspection_tests::exact_completed_inspection_resolves_only_its_native_generation ... ok
+test offline_recovery::inspection_tests::only_root_kinds_present_in_the_inspected_generation_are_admitted ... ok
+test offline_recovery::inspection_tests::other_recovery_operations_never_authorize_restored_file_reads ... ok
+test offline_recovery::inspection_tests::renderer_cannot_choose_a_generation_or_native_root_through_read_requests ... ok
+test offline_recovery::inspection_tests::unfinished_failed_cancelled_or_missing_inspections_do_not_admit_reads ... ok
+test offline_recovery::tests::encrypted_key_file_export_is_exclusive_private_and_does_not_follow_links ... ok
+test offline_recovery::tests::recovery_import_can_prepare_a_fresh_private_root_without_replacing_existing_data ... ok
+test offline_recovery::tests::renderer_requests_cannot_contain_keys_passwords_or_filesystem_destinations ... ok
+test recovery::tests::blocked_recovery_keeps_status_responsive_and_retains_application_lock ... ok
+test recovery::tests::caught_panic_retains_exact_retry_and_rejects_a_different_core ... ok
+test recovery::tests::desktop_status_does_not_wait_for_the_foreground_runtime_mutex ... ok
+test recovery::tests::uncertain_ack_retries_same_command_before_reading_a_new_revision ... ok
+test workspace_recovery::tests::bounded_recovery_lane_releases_on_drop ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 811 filtered out; finished in 0.08s
+

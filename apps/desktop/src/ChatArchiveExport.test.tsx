@@ -20,7 +20,7 @@ function apiFixture() {
   } satisfies ChatExportApi & { transport: string };
 }
 function snapshot() { const value = historySnapshot(); return { ...value, project: { ...value.project!, id: fixture.context.projectId } }; }
-async function preview() { fireEvent.click(screen.getByRole("button", { name: "Preview chat export" })); return screen.findByRole("button", { name: "Choose destination and export this preview" }); }
+async function preview() { fireEvent.click(screen.getByRole("button", { name: "Preview project export" })); return screen.findByRole("button", { name: "Choose destination and export this preview" }); }
 
 describe("portable chat export controls", () => {
   it("requires preview and exact explicit save approval without starting work on mount", async () => {
@@ -36,7 +36,7 @@ describe("portable chat export controls", () => {
   it("recovers a lost submission by original ID and rejects its delayed same-version running reply", async () => {
     const api = apiFixture(), pending = deferred<ChatExportOperation>(); api.previewChatExport.mockReturnValue(pending.promise);
     render(<ChatArchiveExport api={api} snapshot={snapshot()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Preview chat export" })); await waitFor(() => expect(api.previewChatExport).toHaveBeenCalledOnce());
+    fireEvent.click(screen.getByRole("button", { name: "Preview project export" })); await waitFor(() => expect(api.previewChatExport).toHaveBeenCalledOnce());
     const id = api.previewChatExport.mock.calls[0][0].requestId;
     api.inspectChatExport.mockResolvedValue({ ...preparing(id), phase: "interrupted", partial: false, reason: "Original worker is unavailable" });
     fireEvent.click(screen.getByRole("button", { name: "Inspect original export status" })); await screen.findByText("Original worker is unavailable");
@@ -47,14 +47,14 @@ describe("portable chat export controls", () => {
   it("keeps an absent original request inspectable without replaying or permitting replacement", async () => {
     const api = apiFixture(); api.previewChatExport.mockImplementation(() => new Promise(() => {})); api.inspectChatExport.mockResolvedValue(null);
     render(<ChatArchiveExport api={api} snapshot={snapshot()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Preview chat export" })); await waitFor(() => expect(api.previewChatExport).toHaveBeenCalledOnce());
+    fireEvent.click(screen.getByRole("button", { name: "Preview project export" })); await waitFor(() => expect(api.previewChatExport).toHaveBeenCalledOnce());
     fireEvent.click(screen.getByRole("button", { name: "Inspect original export status" })); await screen.findByText(/no saved operation yet/);
-    expect(screen.getByRole("button", { name: "Preview chat export" })).toBeDisabled(); expect(api.previewChatExport).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Preview project export" })).toBeDisabled(); expect(api.previewChatExport).toHaveBeenCalledOnce();
   });
   it("preserves the revision floor after a failed inspection hides displayed content", async () => {
     const api = apiFixture(), pending = deferred<ChatExportOperation>(); api.previewChatExport.mockReturnValue(pending.promise);
     render(<ChatArchiveExport api={api} snapshot={snapshot()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Preview chat export" })); await waitFor(() => expect(api.previewChatExport).toHaveBeenCalledOnce());
+    fireEvent.click(screen.getByRole("button", { name: "Preview project export" })); await waitFor(() => expect(api.previewChatExport).toHaveBeenCalledOnce());
     const id = api.previewChatExport.mock.calls[0][0].requestId;
     api.inspectChatExport.mockResolvedValueOnce(ready(id)).mockRejectedValueOnce(new Error("Project access is unavailable"));
     fireEvent.click(screen.getByRole("button", { name: "Inspect original export status" })); await screen.findByRole("button", { name: "Choose destination and export this preview" });
@@ -87,10 +87,10 @@ describe("portable chat export controls", () => {
   it("retains the original request when a same-project snapshot revision changes", async () => {
     const api = apiFixture(), pending = deferred<ChatExportOperation>(); api.previewChatExport.mockReturnValue(pending.promise);
     const initial = snapshot(), view = render(<ChatArchiveExport api={api} snapshot={initial} />);
-    fireEvent.click(screen.getByRole("button", { name: "Preview chat export" })); await waitFor(() => expect(api.previewChatExport).toHaveBeenCalledOnce());
+    fireEvent.click(screen.getByRole("button", { name: "Preview project export" })); await waitFor(() => expect(api.previewChatExport).toHaveBeenCalledOnce());
     const id = api.previewChatExport.mock.calls[0][0].requestId;
     view.rerender(<ChatArchiveExport api={api} snapshot={{ ...initial, revision: initial.revision + 1 }} />);
-    expect(screen.getByRole("button", { name: "Preview chat export" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Preview project export" })).toBeDisabled();
     await act(async () => pending.resolve(ready(id)));
     expect(screen.queryByRole("region", { name: "Selected export operation" })).not.toBeInTheDocument();
     api.inspectChatExport.mockResolvedValue(ready(id)); fireEvent.click(screen.getByRole("button", { name: "Inspect original export status" }));
@@ -126,12 +126,12 @@ describe("portable chat export controls", () => {
   it("cannot forget an unresolved submission by selecting an older saved export", async () => {
     const api = apiFixture(); api.previewChatExport.mockRejectedValue(new Error("Submission reply lost"));
     render(<ChatArchiveExport api={api} snapshot={snapshot()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Preview chat export" })); await screen.findByRole("alert");
+    fireEvent.click(screen.getByRole("button", { name: "Preview project export" })); await screen.findByRole("alert");
     const id = api.previewChatExport.mock.calls[0][0].requestId;
     fireEvent.click(screen.getByRole("button", { name: "Find previous export operations" }));
     const previous = await screen.findByRole("region", { name: "Previous export operations" });
     for (const button of within(previous).getAllByRole("button", { name: "Inspect saved export" })) expect(button).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Preview chat export" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Preview project export" })).toBeDisabled();
     api.inspectChatExport.mockResolvedValue(ready(id)); fireEvent.click(screen.getByRole("button", { name: "Inspect original export status" }));
     await screen.findByRole("button", { name: "Choose destination and export this preview" });
     expect(api.inspectChatExport).toHaveBeenCalledWith({ projectId: fixture.context.projectId, operationId: id });
@@ -140,10 +140,10 @@ describe("portable chat export controls", () => {
   it("retains unresolved submission and Stop identities across leaving and reopening Context", async () => {
     const api = apiFixture(); api.previewChatExport.mockRejectedValueOnce(new Error("Preview reply lost"));
     let view = render(<ChatArchiveExport api={api} snapshot={snapshot()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Preview chat export" })); await screen.findByRole("alert");
+    fireEvent.click(screen.getByRole("button", { name: "Preview project export" })); await screen.findByRole("alert");
     const id = api.previewChatExport.mock.calls[0][0].requestId; view.unmount();
     view = render(<ChatArchiveExport api={api} snapshot={snapshot()} />);
-    expect(screen.getByRole("button", { name: "Preview chat export" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Preview project export" })).toBeDisabled();
     api.inspectChatExport.mockResolvedValue(ready(id)); fireEvent.click(screen.getByRole("button", { name: "Inspect original export status" }));
     fireEvent.click(await screen.findByRole("button", { name: "Choose destination and export this preview" })); await screen.findByText(/Saved history.codeswitch-history.tar/);
     // A later running save loses its Stop acknowledgment before the pane closes.
@@ -155,7 +155,7 @@ describe("portable chat export controls", () => {
     api.cancelChatExport.mockRejectedValue(new Error("Stop reply lost")); fireEvent.click(screen.getByRole("button", { name: "Stop export" })); await screen.findByRole("alert");
     const stop = api.cancelChatExport.mock.calls[0][0]; view.unmount();
     render(<ChatArchiveExport api={api} snapshot={snapshot()} />);
-    expect(screen.getByRole("button", { name: "Preview chat export" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Preview project export" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Inspect original export status" }));
     fireEvent.click(await screen.findByRole("button", { name: "Retry unconfirmed Stop" }));
     await waitFor(() => expect(api.cancelChatExport).toHaveBeenCalledTimes(2)); expect(api.cancelChatExport.mock.calls[1][0]).toEqual(stop);
@@ -169,22 +169,22 @@ describe("portable chat export controls", () => {
     fireEvent.click(within(second.container).getByRole("button", { name: "Inspect original export status" }));
     await within(second.container).findByText(/Saved history.codeswitch-history.tar/);
     api.previewChatExport.mockImplementation(() => new Promise(() => {}));
-    fireEvent.click(within(second.container).getByRole("button", { name: "Preview chat export" })); await waitFor(() => expect(api.previewChatExport).toHaveBeenCalledTimes(2));
+    fireEvent.click(within(second.container).getByRole("button", { name: "Preview project export" })); await waitFor(() => expect(api.previewChatExport).toHaveBeenCalledTimes(2));
     const next = api.previewChatExport.mock.calls[1][0].requestId;
     fireEvent.click(within(first.container).getByRole("button", { name: "Stop export" }));
     expect(api.cancelChatExport).not.toHaveBeenCalled(); expect(await within(first.container).findByRole("alert")).toHaveTextContent("selected export changed");
     first.unmount(); second.unmount(); render(<ChatArchiveExport api={api} snapshot={snapshot()} />);
     expect(screen.getByText(new RegExp(`original request is ${next}`))).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Preview chat export" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Preview project export" })).toBeDisabled();
   });
   it("discards a late old-project response and never exposes export in browser preview", async () => {
     const api = apiFixture(), pending = deferred<ChatExportOperation>(); api.previewChatExport.mockReturnValue(pending.promise);
     const view = render(<ChatArchiveExport api={api} snapshot={snapshot()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Preview chat export" })); await waitFor(() => expect(api.previewChatExport).toHaveBeenCalledOnce());
+    fireEvent.click(screen.getByRole("button", { name: "Preview project export" })); await waitFor(() => expect(api.previewChatExport).toHaveBeenCalledOnce());
     const next = snapshot(); next.project = { ...next.project!, id: "99999999-9999-4999-8999-999999999999" }; view.rerender(<ChatArchiveExport api={api} snapshot={next} />);
     await act(async () => pending.resolve(ready(api.previewChatExport.mock.calls[0][0].requestId)));
     expect(screen.queryByRole("region", { name: "Selected export operation" })).not.toBeInTheDocument();
     view.rerender(<ChatArchiveExport api={{ ...api, transport: "browser-preview" }} snapshot={next} />);
-    expect(within(screen.getByRole("region", { name: "Chat archive export" })).getByRole("button", { name: "Preview chat export" })).toBeDisabled();
+    expect(within(screen.getByRole("region", { name: "Chat archive export" })).getByRole("button", { name: "Preview project export" })).toBeDisabled();
   });
 });

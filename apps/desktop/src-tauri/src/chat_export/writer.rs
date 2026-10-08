@@ -279,8 +279,12 @@ impl BundleWriter {
             let offset = events.len();
             append_bounded(&mut events, &row.normalized, MEMBER_LIMIT)?;
             append_bounded(&mut events, b"\n", MEMBER_LIMIT)?;
-            let raw_file = match (&row.event.raw, &row.raw) {
-                (RawChatEvidence::Captured { blob, .. }, Some(bytes)) => {
+            let raw_metadata = match &row.source {
+                ArchiveExportSource::Ordinary(event) => Some(&event.raw),
+                ArchiveExportSource::Native { .. } => None,
+            };
+            let raw_file = match (raw_metadata, &row.raw) {
+                (Some(RawChatEvidence::Captured { blob, .. }), Some(bytes)) => {
                     if blob.size != bytes.len() as u64
                         || blob.hash != format!("{:x}", Sha256::digest(bytes))
                     {
@@ -296,7 +300,7 @@ impl BundleWriter {
                     descriptors.push(descriptor.clone());
                     Some(descriptor)
                 }
-                (RawChatEvidence::Captured { .. }, None) | (_, Some(_)) => {
+                (Some(RawChatEvidence::Captured { .. }), None) | (_, Some(_)) => {
                     return Err("The retained raw evidence contract changed.".into())
                 }
                 _ => None,
@@ -304,11 +308,29 @@ impl BundleWriter {
             let mut normalized_hash = Sha256::new();
             normalized_hash.update(&row.normalized);
             normalized_hash.update(b"\n");
-            let object = json!({"format":"codeswitchos.ordinary-history.object.v1","sourceSequence":row.sequence,
-                "projectId":row.event.identity.project_id,"conversationId":row.event.identity.conversation_id,
-                "commandId":row.event.command_id,"eventId":row.event.event_id,
-                "normalized":{"path":events_name,"offset":offset,"bytes":row.normalized.len()+1,"sha256":format!("{:x}",normalized_hash.finalize())},
-                "raw":row.event.raw,"retainedRawFile":raw_file,"executionAvailable":false});
+            let normalized = json!({"path":events_name,"offset":offset,"bytes":row.normalized.len()+1,"sha256":format!("{:x}",normalized_hash.finalize())});
+            let object = match &row.source {
+                ArchiveExportSource::Ordinary(event) => {
+                    json!({"format":"codeswitchos.ordinary-history.object.v1","sourceSequence":row.sequence,
+                    "projectId":event.identity.project_id,"conversationId":event.identity.conversation_id,
+                    "commandId":event.command_id,"eventId":event.event_id,
+                    "normalized":normalized,"raw":event.raw,"retainedRawFile":raw_file,"executionAvailable":false})
+                }
+                ArchiveExportSource::Native {
+                    domain,
+                    project_id,
+                    event_id,
+                    original_request_id,
+                    source_digest,
+                    affected_objects,
+                    omissions,
+                } => {
+                    json!({"format":"codeswitchos.project-evidence.object.v1","sourceSequence":row.sequence,
+                        "domain":domain,"projectId":project_id,"eventId":event_id,"originalRequestId":original_request_id,
+                        "sourceDigest":source_digest,"affectedObjects":affected_objects,"omissions":omissions,
+                        "normalized":normalized,"retainedRawFile":null,"executionAvailable":false})
+                }
+            };
             let mut bytes = serde_json::to_vec(&object).map_err(io_error)?;
             bytes.push(b'\n');
             if bytes.len() > INDEX_LIMIT {
@@ -390,13 +412,18 @@ impl BundleWriter {
             Ok(())
         })?;
         let stamp = self.verify_prefix(fence)?;
-        let bytes = serde_json::to_vec_pretty(&json!({"format":"codeswitchos.ordinary-history.tar.v1",
+        let (format,scope)=match selection.format.as_str() {
+            "codeswitchos.ordinary-history.v1" => ("codeswitchos.ordinary-history.tar.v1","canonical ordinary chat, including recovered journal snapshots"),
+            "codeswitchos.project-evidence.v2" => ("codeswitchos.project-evidence.tar.v2","selected canonical chat and native observations; exact domain coverage and omissions are frozen in selection"),
+            _ => return Err("Unsupported original export format.".into()),
+        };
+        let bytes = serde_json::to_vec_pretty(&json!({"format":format,
             "operationId":operation,"selection":selection,
             "partsIndexes":{"pattern":"index-*.jsonl","order":"ascending zero-padded chunk number","count":self.chunks,
                 "entries":self.index_entries,"sha256OfConcatenatedIndexBytes":format!("{:x}",self.index_hash.clone().finalize())},
             "archivePrefix":{"bytes":self.stats.written_bytes,"sha256":format!("{:x}",self.archive_hash.clone().finalize())},
             "normalizedAndObjectParts":self.stats.part_count,"retainedRawFiles":self.stats.retained_blob_files,
-            "rawFilesMayRepeatReferences":true,"scope":"canonical ordinary chat, including recovered journal snapshots",
+            "rawFilesMayRepeatReferences":true,"scope":scope,
             "executionAvailable":false})).map_err(io_error)?;
         if bytes.is_empty() || bytes.len() > INDEX_LIMIT {
             return Err("The final export manifest exceeds its bounded contract.".into());
@@ -839,6 +866,125 @@ mod tests {
             std::fs::metadata(path).unwrap().len(),
             output.stats.written_bytes
         );
+    }
+    #[test]
+    fn native_file_rows_write_versioned_objects_with_exact_original_identity() {
+        use codeswitch_orchestrator::file_operations::*;
+        let f = Fixture::new();
+        f.append();
+        let request = FileEntryRequest {
+            project_id: f.project,
+            original_project_revision: f.service.snapshot().unwrap().revision,
+            requested_binding: Some(
+                f.service
+                    .resolve_working_copy(&f.session, f.project, "original")
+                    .unwrap()
+                    .binding,
+            ),
+            command_id: Uuid::new_v4(),
+            operation: FileEntryOperation::CreateFile {
+                path: "export-source.txt".into(),
+            },
+        };
+        f.service
+            .perform_file_entry(&f.session, &request, |root| {
+                std::fs::write(
+                    root.join("export-source.txt"),
+                    "Private file contents are not part of this export.",
+                )
+                .unwrap();
+                FileEntryOutcome::Completed(FileEntryChange {
+                    project_id: f.project,
+                    command_id: request.command_id,
+                    path: "export-source.txt".into(),
+                    destination: None,
+                })
+            })
+            .unwrap();
+        let (work, selection) = f.save();
+        assert_eq!(selection.format, "codeswitchos.project-evidence.v2");
+        assert_eq!(selection.totals.events, 4);
+        let dir = tempfile::tempdir().unwrap();
+        let path = target(&dir, "native-evidence.tar");
+        let destination = Destination::open(&path).unwrap();
+        f.service
+            .select_chat_export_destination(
+                &f.session,
+                &work,
+                destination.name(),
+                destination.audit(),
+            )
+            .unwrap();
+        let mut fence = |effect: &mut dyn FnMut() -> Result<()>| {
+            let _guard = f
+                .service
+                .lock_chat_export_effect(&f.session, &work)
+                .map_err(|e| e.to_string())?;
+            effect()
+        };
+        let mut output = BundleWriter::create(destination, &mut fence).unwrap();
+        loop {
+            let chunk = f
+                .service
+                .read_chat_export_chunk(&f.session, &f.blobs, &work)
+                .unwrap();
+            let done = chunk.final_chunk;
+            output.write_chunk(&chunk, &mut fence).unwrap();
+            f.service
+                .acknowledge_chat_export_chunk(&f.session, &work, chunk, output.progress())
+                .unwrap();
+            if done {
+                break;
+            }
+        }
+        assert_eq!(output.progress().retained_blob_files, 1);
+        let manifest = output
+            .prepare_manifest(work.operation_id(), &selection, &mut fence)
+            .unwrap();
+        f.service
+            .seal_chat_export(&f.session, &work, manifest.seal.clone(), || {
+                output
+                    .write_final_manifest(&manifest)
+                    .map_err(codeswitch_orchestrator::Error::Persistence)
+            })
+            .unwrap();
+        let entries = members(&path);
+        assert_eq!(entries.last().unwrap().0, "manifest.json");
+        let manifest_json: serde_json::Value = serde_json::from_slice(&manifest.bytes).unwrap();
+        assert_eq!(
+            manifest_json["format"],
+            "codeswitchos.project-evidence.tar.v2"
+        );
+        let objects: Vec<serde_json::Value> = entries
+            .iter()
+            .filter(|(name, _)| name.starts_with("objects-"))
+            .flat_map(|(_, bytes)| {
+                bytes
+                    .split(|b| *b == b'\n')
+                    .filter(|line| !line.is_empty())
+                    .map(|line| serde_json::from_slice(line).unwrap())
+            })
+            .collect();
+        assert_eq!(objects.len(), 4);
+        let files: Vec<_> = objects
+            .iter()
+            .filter(|object| object["domain"] == "nativeFileOperation")
+            .collect();
+        assert_eq!(files.len(), 3);
+        for object in files {
+            assert_eq!(object["format"], "codeswitchos.project-evidence.object.v1");
+            assert_eq!(object["originalRequestId"], request.command_id.to_string());
+            assert_eq!(object["executionAvailable"], false);
+            assert!(object["retainedRawFile"].is_null());
+            assert_eq!(object["affectedObjects"]["sourcePath"], "export-source.txt");
+        }
+        assert!(!String::from_utf8_lossy(&std::fs::read(&path).unwrap())
+            .contains("Private file contents"));
+        f.service
+            .perform_file_entry(&f.session, &request, |_| {
+                panic!("Export must not replay file effects")
+            })
+            .unwrap();
     }
     #[test]
     fn canonical_tar_manifest_is_last_with_independent_member_and_archive_accounting() {
