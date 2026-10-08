@@ -5,9 +5,11 @@
   "dependencies": ["c9e26c2", "84be377", "3b095c0", "d9990ee"],
   "selectors": [
     "release_update::bundle::preservation::external::exclusion::tests",
+    "release_update::bundle::preservation::external::exclusion::store_tests",
     "release_update::bundle::preservation::external::tests"
   ],
   "newPureFixturesAuthored": 9,
+  "disposableStoreFixturesAuthored": 6,
   "originalCommand": "release-install-exclusion-original.v1",
   "maximumClaimBytes": 65536,
   "maximumClaimRevision": 1,
@@ -18,7 +20,7 @@
   "postSnapshotStoreWrites": false,
   "nativeJobsOrBackupCopyInstallLaunchSigningPerformed": false,
   "limitations": [
-    "peer review found cross-UUID orphan-anchor omission; fixed singleton-original read now pairs with every head/absence read; follow-up review requested",
+    "peer review confirmed singleton-original fix closes cross-UUID orphan-anchor omission; new Store fixture/helper delta review pending",
     "same-owner Store failure/lost-reply and live lease integration remain unqualified",
     "never-persisted pre-effect attempts have only the retained native service fence",
     "parent owns single service retention, fresh-start no-live-job checks and all-writer quiescence",
