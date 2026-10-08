@@ -30,7 +30,8 @@ pub use append::{
     NativeOrdinaryRequest, NativeOrdinarySend, NativeOrdinarySendControl,
     NativeOrdinarySendObservation, NativeOrdinarySendStarts, OrdinarySendBookkeeping,
     OrdinarySendDisposition, OrdinarySendStartEntry, OrdinarySendStartStage,
-    PreparedOrdinaryHistoryAppend,
+    OrdinaryStartupCleanup, OrdinaryStartupOutput, OrdinaryStartupProgress,
+    PreparedOrdinaryHistoryAppend, PreparedOrdinaryStartup,
 };
 
 #[path = "ordinary_history_reads.rs"]

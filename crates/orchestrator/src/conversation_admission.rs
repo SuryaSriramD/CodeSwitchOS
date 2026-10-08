@@ -8,6 +8,11 @@ use crate::{
 };
 use codeswitch_providers::{connection::inspection::MeasuredExecutable, ProviderKind};
 
+#[path = "conversation_runtime_profile.rs"]
+mod runtime_profile;
+pub(crate) use runtime_profile::ConversationStartupBinding;
+pub use runtime_profile::RetainedConversationProfile;
+
 #[cfg(unix)]
 #[path = "ordinary_egress/mod.rs"]
 pub mod egress;
