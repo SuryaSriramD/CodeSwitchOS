@@ -385,9 +385,16 @@ fn aggregate_budget_prioritizes_original_body_and_preserves_atomic_cache_capacit
     let mut v = view(&c);
     let body = if let ExactRequestRead::Present { turn, body, .. } = original(&mut v) {
         let mut value: Value = serde_json::from_slice(body).unwrap();
-        value["prompt"] = json!("x".repeat(LOAD_CANONICAL_BYTES / 2 + 1));
+        // Each body must fit the existing 8 MiB storage record bound. Two
+        // maximal valid bodies plus metadata exceed the 16 MiB aggregate bound.
+        value["prompt"] = json!("");
+        let overhead = bytes(&value).unwrap().len();
+        let maximum = codeswitch_storage::ordinary_archive::MAX_BODY_BYTES as usize;
+        value["prompt"] = json!("x".repeat(maximum - overhead));
         *body = bytes(&value).unwrap();
+        assert_eq!(body.len(), maximum);
         turn.body = body_ref(body);
+        turn.validate().unwrap();
         body.clone()
     } else {
         unreachable!()
