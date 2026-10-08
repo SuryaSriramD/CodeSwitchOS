@@ -24,8 +24,8 @@ mod audit;
 mod sources;
 pub use audit::{
     archive_activation_owner_queries, validate_archive_activation_owners, GlobalOwnershipUnknown,
-    HistoricalOwnershipAudit, HistoricalOwnershipResolution, NativeOwnerClassification,
-    NativeOwnerObservation,
+    HistoricalOwnershipAudit, HistoricalOwnershipResolution, NativeArchiveWriterSettlement,
+    NativeOwnerClassification, NativeOwnerObservation,
 };
 
 /// Interpretation of two exact sealed source items; not execution evidence.
