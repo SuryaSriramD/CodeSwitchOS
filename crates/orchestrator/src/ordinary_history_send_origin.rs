@@ -15,6 +15,10 @@ use codeswitch_storage::{
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
+#[path = "ordinary_history_send_control.rs"]
+mod control;
+pub use control::NativeOrdinarySendControl;
+
 const PREFIX: &str = "ordinary.chat.send-start.v1.";
 const COMMAND: &str = "ordinary-chat-send-start:v1:";
 const MAX_ORIGIN_BYTES: usize = 32 * 1024;
@@ -94,6 +98,7 @@ pub struct NativeOrdinarySend {
     fresh: Option<FreshRequestClaim>,
     receipt: Option<CommitResult>,
     retained_bytes: usize,
+    control: NativeOrdinarySendControl,
 }
 impl NativeOrdinarySend {
     pub fn identity(&self) -> &RequestIdentity {
@@ -104,6 +109,9 @@ impl NativeOrdinarySend {
     }
     pub fn retained_bytes(&self) -> usize {
         self.retained_bytes
+    }
+    pub fn cancellation_control(&self) -> NativeOrdinarySendControl {
+        self.control.clone()
     }
     /// Historical observation only; a copied receipt cannot unwrap `fresh`.
     pub fn publication_receipt(&self) -> Option<&CommitResult> {
@@ -244,6 +252,7 @@ impl CoordinatorService {
             depends_on: vec![],
             parallel_enabled,
         };
+        let control = NativeOrdinarySendControl::new(original.identity.clone(), original.provider);
         Ok(NativeOrdinarySend {
             append,
             original,
@@ -255,6 +264,7 @@ impl CoordinatorService {
             fresh: None,
             receipt: None,
             retained_bytes,
+            control,
         })
     }
 
@@ -386,6 +396,7 @@ impl CoordinatorService {
         owner: &mut NativeOrdinarySend,
         stage: Stage,
     ) -> Result<()> {
+        owner.control.require_not_cancelled()?;
         let gate = self.store.dispatch_guard().map_err(persist)?;
         self.validate_send_owner(&gate, session, owner)?;
         self.authenticate_send_journal(owner)?;
@@ -399,6 +410,7 @@ impl CoordinatorService {
         inventory.primary.ownership = attribution.clone();
         inventory.command.ownership = attribution.clone();
         inventory.events[0].ownership = attribution;
+        owner.control.require_not_cancelled()?;
         self.store
             .commit_with_inventory_with_dispatch(
                 &gate,
@@ -447,6 +459,7 @@ impl CoordinatorService {
                 "The original native send requires recovery; no effect will be retried.",
             ));
         }
+        owner.control.require_not_cancelled()?;
         owner.disposition = OrdinarySendDisposition::RecoveryRequired;
         match prior {
             OrdinarySendDisposition::Prepared => {
@@ -455,6 +468,7 @@ impl CoordinatorService {
             }
             OrdinarySendDisposition::OriginRetained => {
                 self.retain_send_stage(session, owner, Stage::WriterReservationClaimed)?;
+                owner.control.require_not_cancelled()?;
                 let writer = self.reserve_working_copy_writer(
                     session,
                     &owner.original.working_copy,
@@ -465,6 +479,7 @@ impl CoordinatorService {
             }
             OrdinarySendDisposition::WriterHeld => {
                 self.retain_send_stage(session, owner, Stage::RunRegistrationClaimed)?;
+                owner.control.require_not_cancelled()?;
                 let run = self.register_project_run(
                     session,
                     owner
@@ -478,6 +493,7 @@ impl CoordinatorService {
             }
             OrdinarySendDisposition::RunHeld => {
                 self.retain_send_stage(session, owner, Stage::ArchivePublicationClaimed)?;
+                owner.control.require_not_cancelled()?;
                 let result = self.publish_ordinary_history_append(session, &mut owner.append)?;
                 // Store custody before returning any inert caller disposition.
                 match result {

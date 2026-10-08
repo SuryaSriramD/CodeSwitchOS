@@ -351,3 +351,77 @@ fn failed_preclaim_publication_cannot_be_retried_as_fresh_and_retains_owners() {
         .is_err());
     assert!(owner.fresh.is_none());
 }
+
+#[test]
+fn original_stop_before_first_stage_has_no_effect_and_never_resets() {
+    let f = Fixture::new();
+    let mut owner = f.prepare();
+    let control = owner.cancellation_control();
+    let same = owner.cancellation_control();
+    assert!(control.is_same_original(&same));
+    assert_eq!(control.identity(), owner.identity());
+    control.request_stop();
+    assert!(same.requested());
+    assert!(f
+        .service
+        .advance_ordinary_history_send(&f.session, &mut owner)
+        .is_err());
+    assert_eq!(owner.journal_revision, 0);
+    assert!(owner.writer.is_none() && owner.run.is_none() && owner.fresh.is_none());
+    assert!(f
+        .service
+        .store
+        .authenticated_latest_projection(&key(owner.identity().request_id))
+        .unwrap()
+        .is_none());
+    assert!(f
+        .service
+        .advance_ordinary_history_send(&f.session, &mut owner)
+        .is_err());
+}
+#[test]
+fn exact_stop_after_reservation_survives_core_revocation_and_preserves_held_writer() {
+    let f = Fixture::new();
+    let mut owner = f.prepare();
+    for _ in 0..2 {
+        f.service
+            .advance_ordinary_history_send(&f.session, &mut owner)
+            .unwrap();
+    }
+    let control = owner.cancellation_control();
+    f.service.begin_execution_lifecycle().unwrap();
+    control.request_stop();
+    assert!(control.requested());
+    assert!(f
+        .service
+        .advance_ordinary_history_send(&f.session, &mut owner)
+        .is_err());
+    assert_eq!(owner.journal_revision, 2);
+    assert!(owner.writer.is_some() && owner.run.is_none() && owner.fresh.is_none());
+    // A requested signal is not settlement and never removes the original head.
+    assert!(f
+        .service
+        .store
+        .authenticated_latest_projection(&key(owner.identity().request_id))
+        .unwrap()
+        .is_some());
+}
+#[test]
+fn cancelled_published_owner_keeps_original_fresh_and_allows_history_only_observation() {
+    let f = Fixture::new();
+    let mut owner = f.prepare();
+    f.through_run(&mut owner);
+    f.service
+        .advance_ordinary_history_send(&f.session, &mut owner)
+        .unwrap();
+    let control = owner.cancellation_control();
+    control.request_stop();
+    assert_eq!(
+        f.service
+            .advance_ordinary_history_send(&f.session, &mut owner)
+            .unwrap(),
+        OrdinarySendDisposition::FreshRetained
+    );
+    assert!(owner.fresh.is_some() && owner.writer.is_some() && owner.run.is_some());
+    assert!(control.requested());
+}

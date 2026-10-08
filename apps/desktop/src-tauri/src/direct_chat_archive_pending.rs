@@ -207,6 +207,12 @@ impl PendingPublications {
             _ => Err("The original live Send is unavailable; history cannot recreate it.".into()),
         }
     }
+    pub(super) fn send_control(
+        &mut self,
+        key: PendingKey,
+    ) -> Result<codeswitch_orchestrator::ordinary_history::NativeOrdinarySendControl> {
+        Ok(self.send_owner(key)?.cancellation_control())
+    }
     pub(super) fn send_identity(&mut self, key: PendingKey) -> Result<RequestIdentity> {
         let backend = &self.backend;
         let Some(Publication::Send(owner)) = self
