@@ -32,6 +32,7 @@ pub struct InstallInputObservation {
     pub preservation: PreviousBundleReceipt,
     pub manifest: ReleaseReceipt,
     pub recovery_backup: BackupSummary,
+    pub backup_package_digest: String,
     pub backup_journal_format: i64,
     pub backup_indexed_record_format: Option<i64>,
     pub backup_activation_authenticated: bool,
@@ -49,8 +50,17 @@ pub struct InstallInputObservation {
 pub struct PreparedInstallInputs<'a> {
     view: InstallInputObservation,
     inspect: Box<dyn Fn() -> Result<InstallInputObservation> + 'a>,
+    owner: super::external::OwnerBinding,
+    external_root: Box<ExternalRootCheck<'a>>,
 }
+type ExternalRootCheck<'a> = dyn Fn(&std::path::Path) -> Result<()> + 'a;
 impl PreparedInstallInputs<'_> {
+    pub(super) fn original_owner(&self) -> &super::external::OwnerBinding {
+        &self.owner
+    }
+    pub(super) fn validate_external_root(&self, path: &std::path::Path) -> Result<()> {
+        (self.external_root)(path)
+    }
     pub fn observation(&self) -> &InstallInputObservation {
         &self.view
     }
@@ -136,7 +146,7 @@ fn blockers(
     }
     out.into_iter().collect()
 }
-fn bind_digest(value: &mut InstallInputObservation) -> Result<()> {
+pub(super) fn bind_digest(value: &mut InstallInputObservation) -> Result<()> {
     value.digest.clear();
     let bytes = serde_json::to_vec(value).map_err(persist)?;
     if bytes.len() > 256 * 1024 {
@@ -195,6 +205,7 @@ fn inspect(
         preservation: previous.receipt().clone(),
         manifest: owner.claim.intent.manifest.clone(),
         recovery_backup: backup.summary().clone(),
+        backup_package_digest: backup.package_binding_digest().map_err(persist)?,
         backup_journal_format: formats.journal,
         backup_indexed_record_format: formats.indexed,
         backup_activation_authenticated: formats.activated,
@@ -224,6 +235,16 @@ impl PreservedPreviousBundle<'_, '_, '_> {
         Ok(PreparedInstallInputs {
             view,
             inspect: Box::new(inspect),
+            owner: super::external::binding(self),
+            external_root: Box::new(move |path| {
+                backup
+                    .validate_external_journal_root(
+                        self.owner.preparation.service.store,
+                        dispatch,
+                        path,
+                    )
+                    .map_err(persist)
+            }),
         })
     }
 }

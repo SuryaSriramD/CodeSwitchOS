@@ -23,9 +23,11 @@ mod storage;
 
 pub use bundle::{
     BundlePreparation, BundlePreparationFailure, BundlePreparationReceipt, BundlePreparationStatus,
-    InertInstallIntent, InstallInputCompatibilityBlocker, InstallInputObservation,
-    InstallIntentAcknowledgment, InstallIntentBlocker, InstallIntentPreview, InstallIntentReceipt,
-    InstallIntentState, InstallLaunchHealth, InstallReplacementState, PreparedInstallInputs,
+    ExternalInstallJournal, FrozenInstallPublicationInput, InertInstallIntent,
+    InstallInputCompatibilityBlocker, InstallInputObservation, InstallIntentAcknowledgment,
+    InstallIntentBlocker, InstallIntentPreview, InstallIntentReceipt, InstallIntentState,
+    InstallJournalInspection, InstallJournalObservedState, InstallJournalReceipt,
+    InstallLaunchHealth, InstallReplacementState, OriginalInstallIntent, PreparedInstallInputs,
     PreservedPreviousBundle, PreviousBundlePreservation, PreviousBundleReceipt,
     PreviousBundleStatus,
 };
