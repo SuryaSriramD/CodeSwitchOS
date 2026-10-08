@@ -1,6 +1,13 @@
 use super::*;
 use crate::{BlobStore, CommitResult};
 use serde_json::json;
+use std::os::unix::fs::PermissionsExt;
+fn private_temp() -> tempfile::TempDir {
+    tempfile::Builder::new()
+        .permissions(fs::Permissions::from_mode(0o700))
+        .tempdir()
+        .unwrap()
+}
 const KEY: [u8; 32] = [219; 32];
 struct Fixture {
     dir: tempfile::TempDir,
@@ -11,8 +18,8 @@ struct Fixture {
 }
 impl Fixture {
     fn new() -> Self {
-        let dir = tempfile::tempdir().unwrap();
-        let parent = Directory::open(dir.path()).unwrap();
+        let dir = private_temp();
+        let parent = Directory::open(&fs::canonicalize(dir.path()).unwrap()).unwrap();
         let source = parent.create_dir("source").unwrap();
         let backups = parent.create_dir("backups").unwrap();
         let lock = RetainedApplicationLock::acquire(&source.path).unwrap();
@@ -106,7 +113,7 @@ fn opaque_application_lock_rejects_competitors_and_detects_explicit_unlock_witho
     ));
     let gate = f.store.dispatch_guard().unwrap();
     assert_eq!(
-        unsafe { libc::flock(f.lock.as_file().as_raw_fd(), libc::LOCK_UN) },
+        unsafe { libc::flock(f.lock.custody.lock.as_raw_fd(), libc::LOCK_UN) },
         0
     );
     assert!(matches!(
@@ -115,6 +122,161 @@ fn opaque_application_lock_rejects_competitors_and_detects_explicit_unlock_witho
     ));
     let _competitor = RetainedApplicationLock::acquire(f.lock.root_path()).unwrap();
     assert!(!f.destination.path().exists());
+}
+// Deliberately violates the private custody invariant to document why the
+// supplemental probe is not a kernel proof of uninterrupted ownership. No
+// production owner/lease API provides the descriptor needed for this injection.
+#[test]
+fn private_unlock_then_competitor_exposes_probe_limit_not_supported_custody() {
+    let f = Fixture::new();
+    assert_eq!(
+        unsafe { libc::flock(f.lock.custody.lock.as_raw_fd(), libc::LOCK_UN) },
+        0
+    );
+    let _competitor = RetainedApplicationLock::acquire(f.lock.root_path()).unwrap();
+    f.lock
+        .verify(&Budget::new(BackupOptions::default()).unwrap())
+        .unwrap();
+    assert!(!f.destination.path().exists());
+}
+#[test]
+fn typed_job_leases_keep_original_custody_until_last_lease_drops() {
+    let dir = private_temp();
+    let owner = RetainedApplicationLock::acquire(dir.path()).unwrap();
+    let first = owner.lease().unwrap();
+    let second = first.try_clone().unwrap();
+    drop(owner);
+    first.verify_root(dir.path()).unwrap();
+    assert!(matches!(
+        RetainedApplicationLock::acquire(dir.path()),
+        Err(BackupError::Busy)
+    ));
+    drop(first);
+    second.verify_root(dir.path()).unwrap();
+    assert!(matches!(
+        RetainedApplicationLock::acquire(dir.path()),
+        Err(BackupError::Busy)
+    ));
+    drop(second);
+    RetainedApplicationLock::acquire(dir.path()).unwrap();
+}
+#[test]
+fn typed_lease_rejects_foreign_root_and_replaced_lock_path() {
+    let f = Fixture::new();
+    let other = Fixture::new();
+    let lease = f.lock.lease().unwrap();
+    assert!(matches!(
+        lease.verify_root(other.lock.root_path()),
+        Err(BackupError::Drift)
+    ));
+    let path = f.lock.root_path().join("application.lock");
+    fs::rename(&path, f.lock.root_path().join("original.lock")).unwrap();
+    let replacement = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&path)
+        .unwrap();
+    assert!(matches!(
+        lease.verify_root(f.lock.root_path()),
+        Err(BackupError::Drift)
+    ));
+    drop(replacement);
+}
+#[test]
+fn typed_startup_adapter_opens_only_retained_root_and_preserves_job_custody() {
+    let dir = private_temp();
+    let root = Directory::open(&fs::canonicalize(dir.path()).unwrap())
+        .unwrap()
+        .create_dir("source")
+        .unwrap();
+    let owner = RetainedApplicationLock::acquire(&root.path).unwrap();
+    let lease = owner.lease().unwrap();
+    let mut stages = Vec::new();
+    let (store, receipt) = owner
+        .open_with_upgrade_backup_observed(
+            dir.path().join("backups"),
+            &KEY,
+            Uuid::new_v4(),
+            BackupOptions::default(),
+            |stage| {
+                stages.push(stage);
+                Ok(())
+            },
+        )
+        .unwrap();
+    assert!(receipt.is_none());
+    assert_eq!(
+        stages,
+        vec![UpgradeStage::Inspecting, UpgradeStage::OpeningStore]
+    );
+    store.integrity_check().unwrap();
+    assert!(!dir.path().join("backups").exists());
+    drop(store);
+    drop(owner);
+    lease.verify_root(&root.path).unwrap();
+    assert!(matches!(
+        RetainedApplicationLock::acquire(&root.path),
+        Err(BackupError::Busy)
+    ));
+}
+#[test]
+fn typed_startup_adapter_authenticates_legacy_backup_and_observer_cancellation() {
+    let dir = private_temp();
+    let root = Directory::open(&fs::canonicalize(dir.path()).unwrap())
+        .unwrap()
+        .create_dir("source")
+        .unwrap();
+    let owner = RetainedApplicationLock::acquire(&root.path).unwrap();
+    let store = Store::open(root.path.join("projects.db"), &KEY).unwrap();
+    crate::BlobStore::open(root.path.join("blobs"), &KEY).unwrap();
+    crate::request_claims::remove_dormant_schema_for_legacy_fixture(&store.lock().unwrap());
+    store
+        .lock()
+        .unwrap()
+        .execute_batch("DROP TABLE storage_format_versions; PRAGMA user_version=3;")
+        .unwrap();
+    drop(store);
+    let mut stages = Vec::new();
+    let (store, receipt) = owner
+        .open_with_upgrade_backup_observed(
+            dir.path().join("backups"),
+            &KEY,
+            Uuid::new_v4(),
+            BackupOptions::default(),
+            |stage| {
+                stages.push(stage);
+                Ok(())
+            },
+        )
+        .unwrap();
+    assert!(receipt.is_some());
+    assert_eq!(
+        stages,
+        vec![
+            UpgradeStage::Inspecting,
+            UpgradeStage::BackingUp,
+            UpgradeStage::VerifyingBackup,
+            UpgradeStage::Migrating
+        ]
+    );
+    store.integrity_check().unwrap();
+    drop(store);
+    let cancelled = owner.open_with_upgrade_backup_observed(
+        dir.path().join("backups"),
+        &KEY,
+        Uuid::new_v4(),
+        BackupOptions::default(),
+        |stage| {
+            if stage == UpgradeStage::OpeningStore {
+                Err(BackupError::Interrupted)
+            } else {
+                Ok(())
+            }
+        },
+    );
+    assert!(matches!(cancelled, Err(BackupError::Interrupted)));
+    owner.lease().unwrap().verify_root(&root.path).unwrap();
 }
 #[test]
 fn wrong_store_or_retained_lock_refuses_before_any_destination_effect() {

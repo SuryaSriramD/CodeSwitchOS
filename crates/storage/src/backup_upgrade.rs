@@ -72,6 +72,31 @@ pub fn open_with_upgrade_backup_observed(
     if unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
         return Err(BackupError::Busy);
     }
+    open_locked(
+        root,
+        lock,
+        lock_id,
+        backup_parent.as_ref(),
+        key,
+        request_id,
+        budget,
+        observe,
+    )
+}
+
+// Only storage can bridge an original typed custody owner to the existing
+// snapshot engine. Callers cannot supply a boolean or File as typed custody.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn open_locked(
+    root: Directory,
+    lock: File,
+    lock_id: Identity,
+    backup_parent: &Path,
+    key: &[u8; 32],
+    request_id: Uuid,
+    budget: Budget,
+    mut observe: impl FnMut(UpgradeStage) -> BackupResult<()>,
+) -> BackupResult<(Store, Option<UpgradeBackup>)> {
     let database = root.path.join("projects.db");
     let schema = match root.read("projects.db") {
         Err(BackupError::Io(error)) if error.kind() == std::io::ErrorKind::NotFound => None,
@@ -94,7 +119,7 @@ pub fn open_with_upgrade_backup_observed(
     // directory identities and coverage of every supported managed-copy root.
     observe(UpgradeStage::BackingUp)?;
     let mut source = OfflineBackupSource::from_locked(root, lock, lock_id, key, budget.clone())?;
-    let requested_parent = backup_parent.as_ref();
+    let requested_parent = backup_parent;
     let parent_leaf = requested_parent
         .file_name()
         .ok_or(BackupError::InvalidPackage)?;
