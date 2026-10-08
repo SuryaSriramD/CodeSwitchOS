@@ -79,15 +79,32 @@ impl PreservedPreviousBundle<'_, '_, '_> {
     pub fn revalidate(&self) -> Result<()> {
         self.owner.verify_preserved()
     }
+    pub fn revalidate_with_dispatch(&self, dispatch: &DispatchGuard<'_>) -> Result<()> {
+        self.owner.verify_preserved_with_dispatch(dispatch)
+    }
     /// Reads only original signed resources/binaries while the physical owner
     /// remains live. Missing legacy metadata proves no compatibility. This
     /// observation still does not bind a backup or grant replacement authority.
     pub fn compatibility(
         &self,
     ) -> Result<Option<crate::release_update::BundleCompatibilityObservation>> {
+        let dispatch = self
+            .owner
+            .preparation
+            .service
+            .store
+            .dispatch_guard()
+            .map_err(persist)?;
+        self.compatibility_with_dispatch(&dispatch)
+    }
+    /// Same original descriptors and receipts, with no recursive acquisition.
+    pub fn compatibility_with_dispatch(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+    ) -> Result<Option<crate::release_update::BundleCompatibilityObservation>> {
         use crate::release_update::compatibility;
         use std::io::Read;
-        self.revalidate()?;
+        self.revalidate_with_dispatch(dispatch)?;
         let source = &self.owner.source;
         let value = if let Some(mut resource) =
             source.compatibility_file(compatibility::RESOURCE, compatibility::MAX_RESOURCE)?
@@ -113,7 +130,7 @@ impl PreservedPreviousBundle<'_, '_, '_> {
         } else {
             None
         };
-        self.revalidate()?;
+        self.revalidate_with_dispatch(dispatch)?;
         Ok(value)
     }
 }
@@ -125,7 +142,20 @@ struct PreservationGate<'a, 's> {
 }
 impl EffectGate for PreservationGate<'_, '_> {
     fn run<T>(&self, effect: impl FnOnce() -> Result<T>) -> Result<T> {
-        let _guard = self.service.store.dispatch_guard().map_err(persist)?;
+        let dispatch = self.service.store.dispatch_guard().map_err(persist)?;
+        self.run_with_dispatch(&dispatch, effect)
+    }
+}
+impl GuardedEffectGate for PreservationGate<'_, '_> {
+    fn run_with_dispatch<T>(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        effect: impl FnOnce() -> Result<T>,
+    ) -> Result<T> {
+        self.service
+            .store
+            .validate_dispatch_guard(dispatch)
+            .map_err(persist)?;
         if self.stop.is_cancelled()
             || Instant::now() >= self.deadline
             || log::original(
@@ -157,7 +187,12 @@ impl EffectGate for PreservationGate<'_, '_> {
             return Err(refusal("original preservation core changed"));
         }
         storage::current_for_staging(self.service, &self.record.intent.manifest)?;
-        effect()
+        let value = effect()?;
+        self.service
+            .store
+            .validate_dispatch_guard(dispatch)
+            .map_err(persist)?;
+        Ok(value)
     }
 }
 impl<'s> BundlePreparation<'s> {
@@ -508,6 +543,17 @@ impl<'p, 's> PreviousBundlePreservation<'p, 's> {
         self.persist()
     }
     fn verify_preserved(&self) -> Result<()> {
+        let dispatch = self
+            .preparation
+            .service
+            .store
+            .dispatch_guard()
+            .map_err(persist)?;
+        self.verify_preserved_with_dispatch(&dispatch)
+    }
+    fn verify_preserved_with_dispatch(&self, dispatch: &DispatchGuard<'_>) -> Result<()> {
+        self.preparation
+            .verified_install_input_with_dispatch(dispatch)?;
         let record = self
             .pending
             .as_ref()
@@ -516,11 +562,15 @@ impl<'p, 's> PreviousBundlePreservation<'p, 's> {
                     && self.completed == bundle_commands::CHECKS * 2
             })
             .ok_or_else(|| refusal("original successful previous-bundle owner absent"))?;
-        let gate = PreservationGate {
+        let original_gate = PreservationGate {
             service: &self.preparation.service,
             record,
             stop: &self.preparation.source.stop,
             deadline: self.deadline,
+        };
+        let gate = WithDispatch {
+            gate: &original_gate,
+            dispatch,
         };
         self.source.verify(&gate)?;
         let observed = self
@@ -535,6 +585,13 @@ impl<'p, 's> PreviousBundlePreservation<'p, 's> {
     }
     pub fn verified<'a>(&'a mut self) -> Result<PreservedPreviousBundle<'a, 'p, 's>> {
         self.verify_preserved()?;
+        Ok(PreservedPreviousBundle { owner: self })
+    }
+    pub fn verified_with_dispatch<'a>(
+        &'a mut self,
+        dispatch: &DispatchGuard<'_>,
+    ) -> Result<PreservedPreviousBundle<'a, 'p, 's>> {
+        self.verify_preserved_with_dispatch(dispatch)?;
         Ok(PreservedPreviousBundle { owner: self })
     }
     pub fn stop(&mut self) -> Result<PreviousBundleReceipt> {

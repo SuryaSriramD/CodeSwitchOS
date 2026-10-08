@@ -205,6 +205,26 @@ impl<'s> BundlePreparation<'s> {
         })
     }
     pub(super) fn verified_install_input(&self) -> Result<journal::Record> {
+        let dispatch = self.service.store.dispatch_guard().map_err(persist)?;
+        self.verified_install_input_with_dispatch(&dispatch)
+    }
+    /// Read-only revalidation for a backup/installer retaining the original
+    /// dispatch exclusion. This is neither backup nor replacement authority.
+    pub fn revalidate_with_dispatch(
+        &self,
+        dispatch: &codeswitch_storage::DispatchGuard<'_>,
+    ) -> Result<()> {
+        self.verified_install_input_with_dispatch(dispatch)
+            .map(|_| ())
+    }
+    pub(super) fn verified_install_input_with_dispatch(
+        &self,
+        dispatch: &codeswitch_storage::DispatchGuard<'_>,
+    ) -> Result<journal::Record> {
+        self.service
+            .store
+            .validate_dispatch_guard(dispatch)
+            .map_err(persist)?;
         let record = self
             .pending
             .as_ref()
@@ -215,13 +235,19 @@ impl<'s> BundlePreparation<'s> {
             .ok_or_else(|| {
                 refusal("installation preview requires the original live verified preparation")
             })?;
-        let gate = Gate {
+        let original_gate = Gate {
             service: &self.service,
             claim: record,
             stop: &self.source.stop,
             deadline: Instant::now() + Duration::from_secs(300),
         };
+        let gate = WithDispatch {
+            gate: &original_gate,
+            dispatch,
+        };
         gate.check()?;
+        self.source
+            .revalidate_with_dispatch(&self.service, dispatch, original_gate.deadline)?;
         let observed = self
             .tree
             .as_ref()

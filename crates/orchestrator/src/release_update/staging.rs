@@ -9,6 +9,7 @@ use super::{
     ReleaseUpdateService,
 };
 use crate::Result;
+use codeswitch_storage::DispatchGuard;
 use journal::{Intent, Record, Seen};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -142,6 +143,52 @@ pub(super) struct VerifiedArtifactSource<'a> {
     pub file: &'a mut ArtifactFile,
     pub original: Record,
     pub stop: ArtifactStageStop,
+}
+fn revalidate_original(
+    service: &ReleaseUpdateService<'_>,
+    original: &Record,
+    stop: &ArtifactStageStop,
+    dispatch: &DispatchGuard<'_>,
+    deadline: Instant,
+) -> Result<()> {
+    service
+        .store
+        .validate_dispatch_guard(dispatch)
+        .map_err(super::persist)?;
+    if original.receipt.status != ArtifactStageStatus::Verified
+        || stop.is_cancelled()
+        || Instant::now() >= deadline
+        || journal::original(service.store, service.trust, original.intent.request_id)?.as_ref()
+            != Some(original)
+    {
+        return Err(refusal("original verified artifact is no longer available"));
+    }
+    if let Some(download) = &original.intent.download {
+        download.current_core(service.store)?;
+    }
+    storage::current_for_staging(service, &original.intent.manifest)?;
+    Ok(())
+}
+impl VerifiedArtifactSource<'_> {
+    pub(super) fn revalidate_with_dispatch(
+        &self,
+        service: &ReleaseUpdateService<'_>,
+        dispatch: &DispatchGuard<'_>,
+        deadline: Instant,
+    ) -> Result<()> {
+        let expected = self
+            .original
+            .receipt
+            .file
+            .as_ref()
+            .ok_or_else(|| refusal("original verified artifact observation absent"))?;
+        self.file.revalidate(
+            self.directory,
+            expected,
+            &self.original.intent.artifact.sha256,
+            || revalidate_original(service, &self.original, &self.stop, dispatch, deadline),
+        )
+    }
 }
 /// No Clone/Deserialize and no restart/adopt constructor. Drop closes original
 /// descriptors only, leaving intent and any partial artifact for inspection.
@@ -294,6 +341,30 @@ impl<'a> ReleaseUpdateService<'a> {
     }
 }
 impl ArtifactStage<'_> {
+    /// Rechecks a completed live staging owner under the caller's exact Store
+    /// guard. Does not resume, download, create, write or settle anything.
+    pub fn revalidate_with_dispatch(&self, dispatch: &DispatchGuard<'_>) -> Result<()> {
+        let original = self
+            .pending_terminal
+            .as_ref()
+            .ok_or_else(|| refusal("original verified staging result absent"))?;
+        let deadline = Instant::now() + Duration::from_secs(300);
+        revalidate_original(&self.service, original, &self.stop, dispatch, deadline)?;
+        let expected = original
+            .receipt
+            .file
+            .as_ref()
+            .ok_or_else(|| refusal("original staged file observation absent"))?;
+        self.file
+            .as_ref()
+            .ok_or_else(|| refusal("original artifact descriptor absent"))?
+            .revalidate(
+                &self.directory,
+                expected,
+                &original.intent.artifact.sha256,
+                || revalidate_original(&self.service, original, &self.stop, dispatch, deadline),
+            )
+    }
     pub(super) fn verified_source(
         &mut self,
     ) -> Result<(VerifiedArtifactSource<'_>, ReleaseUpdateService<'_>)> {

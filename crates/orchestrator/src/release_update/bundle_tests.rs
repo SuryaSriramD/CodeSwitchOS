@@ -13,6 +13,62 @@ static PUBLISHER: super::super::NativeBundlePublisher = super::super::NativeBund
     team: "TEST000001",
     helper_identifier: "fixture-helper",
 };
+#[test]
+fn completed_preparation_revalidates_with_held_guard_and_rejects_foreign_store() {
+    let f = Fixture::new();
+    let bytes = archive(|_| {});
+    let mut stage = f.stage(&bytes);
+    let mut owner = stage
+        .prepare_bundle(&f.session, f.helper.clone(), trust())
+        .unwrap();
+    let receipt = owner
+        .run_once(|o| {
+            let tree = extract(o)?;
+            o.completed = bundle_commands::CHECKS;
+            Ok(tree)
+        })
+        .unwrap();
+    let guard = f.store.dispatch_guard().unwrap();
+    owner.revalidate_with_dispatch(&guard).unwrap();
+    drop(guard);
+    let other = Fixture::new();
+    let guard = other.store.dispatch_guard().unwrap();
+    assert!(owner.revalidate_with_dispatch(&guard).is_err());
+    drop(guard);
+    assert_eq!(
+        f.service()
+            .inspect_bundle_preparation(receipt.request_id)
+            .unwrap(),
+        Some(receipt)
+    );
+}
+#[test]
+fn guarded_preparation_rechecks_original_staged_archive_and_candidate_tree() {
+    for candidate in [false, true] {
+        let f = Fixture::new();
+        let bytes = archive(|_| {});
+        let mut stage = f.stage(&bytes);
+        let mut owner = stage
+            .prepare_bundle(&f.session, f.helper.clone(), trust())
+            .unwrap();
+        owner
+            .run_once(|o| {
+                let tree = extract(o)?;
+                o.completed = bundle_commands::CHECKS;
+                Ok(tree)
+            })
+            .unwrap();
+        let path = if candidate {
+            owner.tree.as_ref().unwrap().path().join(policy::INFO)
+        } else {
+            f.path
+                .join(super::super::staging_fs::leaf(owner.request_id()))
+        };
+        fs::write(path, b"changed after original verification").unwrap();
+        let guard = f.store.dispatch_guard().unwrap();
+        assert!(owner.revalidate_with_dispatch(&guard).is_err());
+    }
+}
 pub(super) fn trust() -> NativeBundleTrust {
     NativeBundleTrust::pinned(&PUBLISHER)
 }

@@ -1,0 +1,11 @@
+{
+  "date": "2026-10-08",
+  "status": "source-only, native compilation and tests unrun",
+  "storageDependency": "eca4b64 Store::validate_dispatch_guard",
+  "newTestsAuthored": 8,
+  "selectors": ["release_update::staging_tests", "release_update::bundle::tests", "release_update::bundle::preservation::tests"],
+  "effects": "read-only original descriptor and authenticated receipt revalidation",
+  "postSnapshotStoreWritesAllowed": false,
+  "backupInstallLaunchOrSigningPerformed": false,
+  "schemaChange": false
+}

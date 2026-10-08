@@ -9,6 +9,86 @@ use std::{
 use uuid::Uuid;
 
 const BYTES: &[u8] = b"synthetic bounded artifact";
+#[test]
+fn verified_stage_uses_the_exact_held_guard_and_lost_ack_never_replays() {
+    let f = Fixture::new();
+    let manifest = f.manifest(1, BYTES);
+    let id = Uuid::new_v4();
+    let mut stage = f.prepare(id, &manifest);
+    stage.reserve().unwrap();
+    stage.write_chunk(0, BYTES).unwrap();
+    staging::FAULT.set(2);
+    assert!(stage.finish().is_err());
+    let receipt = f.service().inspect_artifact_stage(id).unwrap().unwrap();
+    let guard = f.store.dispatch_guard().unwrap();
+    stage.revalidate_with_dispatch(&guard).unwrap();
+    stage.revalidate_with_dispatch(&guard).unwrap();
+    assert_eq!(fs::read(f.file(id)).unwrap(), BYTES);
+    drop(guard);
+    assert_eq!(stage.finish().unwrap(), receipt);
+    let foreign = Fixture::new();
+    let guard = foreign.store.dispatch_guard().unwrap();
+    assert!(stage.revalidate_with_dispatch(&guard).is_err());
+}
+#[test]
+fn guarded_stage_readback_rejects_changed_bytes_and_sticky_stop() {
+    for stop in [false, true] {
+        let f = Fixture::new();
+        let manifest = f.manifest(1, BYTES);
+        let id = Uuid::new_v4();
+        let mut stage = f.prepare(id, &manifest);
+        stage.reserve().unwrap();
+        stage.write_chunk(0, BYTES).unwrap();
+        stage.finish().unwrap();
+        if stop {
+            stage.stop_handle().cancel();
+        } else {
+            fs::write(f.file(id), vec![b'x'; BYTES.len()]).unwrap();
+        }
+        let guard = f.store.dispatch_guard().unwrap();
+        assert!(stage.revalidate_with_dispatch(&guard).is_err());
+    }
+}
+#[test]
+fn guarded_stage_revalidation_refuses_a_new_manifest_without_overwriting_history() {
+    let f = Fixture::new();
+    let manifest = f.manifest(1, BYTES);
+    let id = Uuid::new_v4();
+    let mut stage = f.prepare(id, &manifest);
+    stage.reserve().unwrap();
+    stage.write_chunk(0, BYTES).unwrap();
+    let receipt = stage.finish().unwrap();
+    f.manifest(2, BYTES);
+    let guard = f.store.dispatch_guard().unwrap();
+    assert!(stage.revalidate_with_dispatch(&guard).is_err());
+    drop(guard);
+    assert_eq!(
+        f.service().inspect_artifact_stage(id).unwrap(),
+        Some(receipt)
+    );
+}
+#[test]
+fn guarded_stage_matching_bytes_cannot_replace_a_missing_original_receipt() {
+    let f = Fixture::new();
+    let manifest = f.manifest(1, BYTES);
+    let id = Uuid::new_v4();
+    let mut stage = f.prepare(id, &manifest);
+    stage.reserve().unwrap();
+    stage.write_chunk(0, BYTES).unwrap();
+    stage.finish().unwrap();
+    let db = rusqlite::Connection::open(f.directory.path().join("staging.db")).unwrap();
+    db.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
+        .unwrap();
+    db.pragma_update(None, "foreign_keys", "OFF").unwrap();
+    db.execute(
+        "DELETE FROM commands WHERE command_id=?1",
+        [format!("release-staging:{id}:intent")],
+    )
+    .unwrap();
+    let guard = f.store.dispatch_guard().unwrap();
+    assert!(stage.revalidate_with_dispatch(&guard).is_err());
+    assert_eq!(fs::read(f.file(id)).unwrap(), BYTES);
+}
 struct Fixture {
     directory: tempfile::TempDir,
     destination: PathBuf,
