@@ -1554,3 +1554,102 @@ fn record_and_discovery_reads_reject_activation_epoch_outside_authenticated_clai
         ArchiveRecordRead::RecoveryRequired { .. }
     ));
 }
+
+#[test]
+fn read_only_original_update_receipt_does_not_publish_and_survives_body_cleanup() {
+    let f = Fixture::new(true);
+    f.publish().unwrap();
+    let changes = [f.update_turn()];
+    let publication = Uuid::new_v4();
+    {
+        let gate = f.store.dispatch_guard().unwrap();
+        assert!(f
+            .store
+            .read_archive_update_receipt(
+                &gate,
+                publication,
+                f.spec.request_id,
+                f.spec.project_id,
+                &changes,
+                &[]
+            )
+            .unwrap()
+            .is_none());
+        assert!(f
+            .store
+            .load_projection(&publication_key(publication))
+            .unwrap()
+            .is_none());
+    }
+    let original = f.update(publication, &changes).unwrap();
+    assert!(!original.receipt.duplicate);
+    let reference = changes[0].body().unwrap();
+    fs::remove_file(
+        f.dir
+            .path()
+            .join("blobs")
+            .join(format!("{}.blob", reference.hash)),
+    )
+    .unwrap();
+    let gate = f.store.dispatch_guard().unwrap();
+    let read = f
+        .store
+        .read_archive_update_receipt(
+            &gate,
+            publication,
+            f.spec.request_id,
+            f.spec.project_id,
+            &changes,
+            &[],
+        )
+        .unwrap()
+        .unwrap();
+    assert_eq!(read.receipt.revision, original.receipt.revision);
+    assert_eq!(read.receipt.first_sequence, original.receipt.first_sequence);
+    assert!(read.receipt.duplicate);
+    let changed = [f.changes[1].clone()];
+    assert!(matches!(
+        f.store.read_archive_update_receipt(
+            &gate,
+            publication,
+            f.spec.request_id,
+            f.spec.project_id,
+            &changed,
+            &[]
+        ),
+        Err(Error::IdempotencyConflict)
+    ));
+}
+
+#[test]
+fn read_only_update_receipt_refuses_missing_retained_original_after_reopen() {
+    let f = Fixture::new(true);
+    f.publish().unwrap();
+    let changes = [f.update_turn()];
+    let publication = Uuid::new_v4();
+    f.update(publication, &changes).unwrap();
+    let key = publication_key(publication);
+    let connection = Connection::open(f.dir.path().join("records.db")).unwrap();
+    connection
+        .pragma_update(None, "key", format!("x'{}'", hex::encode(KEY)))
+        .unwrap();
+    connection
+        .pragma_update(None, "foreign_keys", "OFF")
+        .unwrap();
+    connection
+        .execute("DELETE FROM commands WHERE command_id=?1", [&key])
+        .unwrap();
+    drop(connection);
+    let reopened = Store::open(f.dir.path().join("records.db"), &KEY).unwrap();
+    let gate = reopened.dispatch_guard().unwrap();
+    assert!(reopened
+        .read_archive_update_receipt(
+            &gate,
+            publication,
+            f.spec.request_id,
+            f.spec.project_id,
+            &changes,
+            &[]
+        )
+        .is_err());
+}

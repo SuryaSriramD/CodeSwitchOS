@@ -1,0 +1,65 @@
+{
+  "status": "passed",
+  "outcomes": [
+    {
+      "name": "rustc-version",
+      "command": [
+        "/Users/suryasriramduvvuri/.cargo/bin/rustc",
+        "--version",
+        "--verbose"
+      ],
+      "startedAt": "2026-10-08T10:05:31.824Z",
+      "finishedAt": "2026-10-08T10:05:32.138Z",
+      "durationMs": 313,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "e97b795e91c37e257ad961d6bf9c71ea769dcb05e4e2af7c1bbf4005848ccd0f",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "cargo-version",
+      "command": [
+        "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+        "--version",
+        "--verbose"
+      ],
+      "startedAt": "2026-10-08T10:05:32.142Z",
+      "finishedAt": "2026-10-08T10:05:32.649Z",
+      "durationMs": 506,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "e67fd6598bde3b735ec48f4fdea73bce936694d30d166a5f169c348c1fced349",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "msrv-workspace",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ],
+      "startedAt": "2026-10-08T10:05:32.653Z",
+      "finishedAt": "2026-10-08T10:14:43.560Z",
+      "durationMs": 550907,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "eeb54cdde060d755dbca1cfa5d29ddc35255a1f0d7f487baec9256b302289cde",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": []
+}

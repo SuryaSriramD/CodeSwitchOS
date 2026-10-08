@@ -26,6 +26,8 @@ pub(super) mod projection;
 #[cfg(test)]
 #[path = "direct_chat_archive_codec_tests.rs"]
 mod tests;
+#[path = "direct_chat_archive_update.rs"]
+pub(super) mod update;
 #[path = "direct_chat_archive_wire.rs"]
 pub(super) mod wire;
 

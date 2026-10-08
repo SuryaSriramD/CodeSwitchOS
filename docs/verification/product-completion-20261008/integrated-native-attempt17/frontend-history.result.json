@@ -1,0 +1,26 @@
+{
+  "name": "frontend-history",
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/direct-chat-history.test.ts",
+    "src/direct-chat-operation-view.test.ts",
+    "src/direct-chat-owner.test.ts",
+    "src/DirectConversation.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "startedAt": "2026-10-08T11:05:26.084Z",
+  "finishedAt": "2026-10-08T11:05:41.504Z",
+  "durationMs": 15419,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "08e2ffa87c94a116ec5472a1faf5f0ae16a49b407924db825ef10e3ff5143974",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

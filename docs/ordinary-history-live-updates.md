@@ -1,0 +1,11 @@
+# Native bounded ordinary-history updates
+
+The live update adapter prepares a conversation header and at most one latest-turn body from authenticated original archive records. It does not reconstruct a full Journal, claim a new request, clear an active owner, or grant provider admission. The desktop adapter uses the actual conversation/turn DTO codec and freezes the original prompt, settings, working-copy binding and selected Skill before assembling content.
+
+`PreparedOrdinaryHistoryUpdate` retains the exact originating coordinator and blob-store references, current core identity, authenticated original request, complete header/latest/active baselines, fixed publication UUID, bounded bytes and fixed revision guards. It is neither cloneable nor serializable. A different same-key blob directory cannot receive staged content for the original store.
+
+Publishing first authenticates the exact original publication receipt. A lost acknowledgment can therefore return the historical result without loading current transcript bodies or staging them again. If no original result exists, the caller must still have current project access and an active lifecycle, and all original records—including unchanged or omitted turn/active records—must match under the same dispatch fence. Native staging then writes only the frozen bodies and commits the typed bounded update with those original guards. Missing or corrupt retained receipts fail closed.
+
+Closing a turn's content does not clear its active pointer. The original native-writer settlement path owns that separate transition. An update cannot replace another request, rewrite a closed body, change provider/scope, alter the redaction generation, skip closed ordinals, or modify a separate history domain.
+
+The new adapter is not yet the normal ChatService save path. Archive activation and cap removal remain disabled pending native startup quiescence, verified backup, fresh append preparation, bounded active cache, auxiliary-domain conversion and all send/Stop/reply/helper/evaluation consumers. Decision fixtures cover update shape, omitted-record guards, body budgets, original-store binding and held-owner preservation; storage fixtures cover original receipt lookup and missing-original recovery. Combined native validation is still in progress and is recorded separately from source review.

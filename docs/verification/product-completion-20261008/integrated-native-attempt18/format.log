@@ -1,0 +1,30 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_archive_codec.rs:23:
+ pub(super) mod mutation;
+ #[path = "direct_chat_archive_projection.rs"]
+ pub(super) mod projection;
+-#[path = "direct_chat_archive_update.rs"]
+-pub(super) mod update;
+ #[cfg(test)]
+ #[path = "direct_chat_archive_codec_tests.rs"]
+ mod tests;
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/src/direct_chat_archive_codec.rs:31:
++#[path = "direct_chat_archive_update.rs"]
++pub(super) mod update;
+ #[path = "direct_chat_archive_wire.rs"]
+ pub(super) mod wire;
+ 

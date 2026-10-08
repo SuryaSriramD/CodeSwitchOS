@@ -1,0 +1,87 @@
+{
+  "command": [
+    "pnpm",
+    "test:packaging"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ node --test scripts/runner-packaging.test.mjs scripts/release-evidence.test.mjs scripts/qualification-run.test.mjs scripts/editor-host.test.mjs scripts/native-environment.test.mjs scripts/release-archive-preflight.test.mjs scripts/release-compatibility.test.mjs
+✔ primary RPC retains the real port and relays unchanged buffers with transfer lists (3.97775ms)
+✔ opaque parent origins normalize outbound addressing without weakening admission (0.832875ms)
+✔ RPC permits a full 8 MiB frame, then fails closed on an oversized frame (0.590875ms)
+✔ RPC byte-rate is shared across directions and never drops or delays excess frames (0.370959ms)
+✔ RPC frame rate uses a rolling second and admits new frames only after expiry (22.763875ms)
+✔ unexpected structured RPC data or extra transferred ports closes the boundary (0.676ms)
+✔ ordinary controls remain limited to 512 KiB independently of RPC (1.468166ms)
+✔ trusted initialization preserves the Map and its transferred ports (0.548959ms)
+✔ nested worker ports are preserved while duplicate IDs fail closed (0.367541ms)
+✔ shutdown fences ports and handlers before ACK and ignores queued worker creation (0.422083ms)
+✔ shutdown before bootstrap is acknowledged and permanently prevents bootstrap revival (0.177917ms)
+✔ foreign windows cannot bootstrap or stop the host and pagehide stops everything (0.205625ms)
+✔ additional primary ports cannot bypass the proxy or revive a stopped host (0.189333ms)
+✔ generated artifacts match pinned bootstrap and exact inline-script CSP hash (29.389917ms)
+✔ a trusted stop remains available when the control traffic budget is saturated (1.869375ms)
+✔ malformed bootstrap and queued nested ports are closed without worker revival (0.286291ms)
+✔ real MessageChannels transfer and detach binary RPC frames in both directions (51.703375ms)
+✔ independent checkouts use separate stable caches, including nested invocation and path aliases (15.820083ms)
+✔ explicit target/toolchain environment is retained without changing the caller (0.349625ms)
+✔ non-macOS builds keep Cargo default target selection (0.148334ms)
+✔ only known, distinct suites are selected; serial native includes desktop and retains all failures (2.115917ms)
+✔ records all independent results, hashes logs, and refuses to overwrite a prior attempt (42.564875ms)
+✔ source drift stops subsequent commands and prevents passing qualification (10.521708ms)
+✔ interruption cannot become success even if the child reports exit zero (16.892583ms)
+✔ signal before startup runs no command and records explicit not-run results (12.424833ms)
+✔ preserves in-progress evidence if recorder fails before a completed result (7.311125ms)
+✔ rejects source paths and parent symlink redirection before executing (3.25475ms)
+✔ actual child records stdout/stderr, nonzero exit and startup failure without a shell (146.437916ms)
+✔ plain bundle compatibility is read-only and never publication authority (13.573917ms)
+✔ links are rejected rather than silently copied or omitted (23.879583ms)
+✔ traversal, alternate roots, Unicode and unrepresentable USTAR names are rejected (0.515792ms)
+✔ passive binary parser binds independent app/helper UUIDs and explicit unsupported activation (8.043167ms)
+✔ architecture, load-command, range and section bounds fail closed before large allocations (1.258ms)
+✔ missing/duplicate identities and foreign capability sections are rejected (0.44575ms)
+✔ unknown flags, reserved bytes, versions and active ordinary claims are not accepted (0.89925ms)
+✔ exclusive resource generation matches actual artifacts and reset removes stale claims (37.516ms)
+✔ symlink/hardlink artifacts never become packaging compatibility inputs (8.006958ms)
+✔ missing binary never silently reuses a previously generated resource (23.007083ms)
+✔ evidence detects modified, deleted and untracked source while excluding generated and documentation changes (3346.721458ms)
+✔ source-scoped discovery retains every source category including untracked wire fixtures and lock files (1310.123042ms)
+✔ evidence records symbolic link identity without reading its target (1286.748083ms)
+✔ schema 2 captures exact checkout, lockfiles, and declared and observed tools without remote credentials (747.078334ms)
+✔ branch and commit changes invalidate captured identity even when source bytes are unchanged (2707.579916ms)
+✔ staged identity and renamed paths are captured without line-oriented Git parsing (2045.812ms)
+✔ lockfile and Rust toolchain changes invalidate the source content digest (1995.06975ms)
+✔ shared wire fixtures invalidate evidence while prose and metadata sidecars do not (1979.826291ms)
+✔ both source captures and their provenance are validated before comparison (708.665917ms)
+✔ historical schema-1 snapshots retain source-only semantics but cannot issue new attestations (1355.146209ms)
+✔ check validation requires real scope and evidence shape, without imposing suite counts (1.796041ms)
+✔ manifest verification rehashes receipts and optionally the exact application (707.444166ms)
+✔ missing, changed and uncaptured receipt files cannot substantiate manifest checks (694.245708ms)
+✔ receipt symlinks cannot escape the repository or substitute for a captured regular file (695.635125ms)
+✔ installed acceptance cannot be carried from a different candidate and signature evidence is mandatory (703.843667ms)
+✔ schema-1 manifests remain verifiable with explicit historical limitations (700.032083ms)
+✔ CLI attests an ad-hoc signed fixture and keeps unperformed installed acceptance explicit (3764.331125ms)
+✔ scoped native owner tests prepare their watchdog independently of desktop staging (3.936083ms)
+✔ only desktop compilation prepares the helper; test-program arguments have no authority (0.46325ms)
+✔ workspace, desktop package identities and globs cannot bypass staging (0.2625ms)
+✔ runner target is explicit and its output never aliases the staged executable (1.921125ms)
+✔ Cargo target-directory precedence remains relative to invocation directory (0.252625ms)
+✔ Tauri debug and release, Cargo shorthand and bench choose the matching profile (0.435125ms)
+✔ explicit target forms and toolchain select the helper without shell interpolation (0.305333ms)
+✔ unsupported target/profile and ambiguous Tauri pass-through fail before staging (0.372333ms)
+✔ atomic staging records the copied bytes and avoids replacing an identical helper (26.451791ms)
+✔ invalid source preserves the last staged helper and rejects a symlink source (10.271292ms)
+✔ destination symlink is replaced without changing its referent (5.974208ms)
+✔ unsafe staging directory and failed replacement leave no temporary files (6.959875ms)
+✔ interrupted preparation cannot continue after a child exits successfully (959.992542ms)
+ℹ tests 68
+ℹ suites 0
+ℹ pass 68
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24904.022334

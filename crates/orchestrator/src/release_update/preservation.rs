@@ -1,7 +1,8 @@
 //! Original installed-bundle capture/copy/check owner. No replacement or launch.
 use super::*;
 use crate::release_update::{
-    preservation_source::InstalledSource, ArtifactStagingDirectory, InstalledBundleObservation,
+    bundle_policy as policy, preservation_source::InstalledSource, ArtifactStagingDirectory,
+    InstalledBundleObservation,
 };
 
 #[path = "preservation_journal.rs"]

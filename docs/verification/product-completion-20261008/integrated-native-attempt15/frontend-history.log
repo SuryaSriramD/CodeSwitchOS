@@ -1,0 +1,28 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/direct-chat-history.test.ts",
+    "src/direct-chat-operation-view.test.ts",
+    "src/direct-chat-owner.test.ts",
+    "src/DirectConversation.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  4 passed (4)
+      Tests  186 passed (186)
+   Start at  16:29:43
+   Duration  31.54s (transform 289ms, setup 4.03s, import 4.42s, tests 11.04s, environment 10.63s)
+

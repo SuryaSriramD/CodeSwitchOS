@@ -1,0 +1,121 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-08T10:59:06.856Z",
+      "finishedAt": "2026-10-08T10:59:11.270Z",
+      "durationMs": 4413,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "typecheck"
+      ],
+      "startedAt": "2026-10-08T10:59:11.274Z",
+      "finishedAt": "2026-10-08T10:59:41.413Z",
+      "durationMs": 30139,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "c09e7739018600831d38422d003d533c5a2aee69902956cf3ba5722d88152ae3",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "frontend-history",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@codeswitchos/desktop",
+        "exec",
+        "vitest",
+        "run",
+        "src/direct-chat-history.test.ts",
+        "src/direct-chat-operation-view.test.ts",
+        "src/direct-chat-owner.test.ts",
+        "src/DirectConversation.test.tsx",
+        "--maxWorkers=1"
+      ],
+      "startedAt": "2026-10-08T10:59:41.417Z",
+      "finishedAt": "2026-10-08T11:00:15.475Z",
+      "durationMs": 34057,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "812477c38337f4ab1436cbd96aa3435e10d83fe3261db20de59e178241a2745e",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "packaging",
+      "command": [
+        "pnpm",
+        "test:packaging"
+      ],
+      "startedAt": "2026-10-08T11:00:15.480Z",
+      "finishedAt": "2026-10-08T11:00:41.353Z",
+      "durationMs": 25873,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "4bbf2c2f7a546451571b119bd18b281aa670cc9e165ccc19a6506ca76fe3d4e0",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-08T11:00:41.359Z",
+      "finishedAt": "2026-10-08T11:00:52.755Z",
+      "durationMs": 11396,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "e96a1ce815b9b4c5f123709611ef8ad5abb78ee84f4a2bd1ed21ffa2f0f453fb",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": [
+    "storage",
+    "native-ownership",
+    "outbox",
+    "release-update",
+    "runner",
+    "desktop-chat"
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "RUSTUP_TOOLCHAIN": "1.88.0",
+  "CARGO_TARGET_DIR": "/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/msrv-1.88.0",
+  "scope": "Minimum compiler workspace/all-target compilation only; runtime and installed qualification remain separate."
+}

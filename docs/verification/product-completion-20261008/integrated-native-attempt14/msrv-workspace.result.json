@@ -1,0 +1,23 @@
+{
+  "name": "msrv-workspace",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "check",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked"
+  ],
+  "startedAt": "2026-10-08T10:05:32.653Z",
+  "finishedAt": "2026-10-08T10:14:43.560Z",
+  "durationMs": 550907,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "eeb54cdde060d755dbca1cfa5d29ddc35255a1f0d7f487baec9256b302289cde",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

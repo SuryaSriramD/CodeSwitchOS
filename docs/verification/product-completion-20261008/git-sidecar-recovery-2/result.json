@@ -1,0 +1,10 @@
+{
+  "original": ".git/objects/pack/._pack-fc1998df544420728690b73e35a98f6d3a1b6fea.idx",
+  "bytes": 4096,
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "magic": "00051607",
+  "realIndexExitCode": 0,
+  "realIndexOutput": "non delta: 155 objects\nchain length = 1: 80 objects\nchain length = 2: 34 objects\nchain length = 3: 12 objects\nchain length = 4: 4 objects\n",
+  "realIndexError": "",
+  "action": "Removed only the verified AppleDouble sidecar from Git pack discovery; real pack and index unchanged."
+}

@@ -1,0 +1,58 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+Private runner staged: ad8e33415e3b5a6b5ee28e41b7a85f68ebf2de54f41c1ba7febc176a858e96f4
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0433]: cannot find module or crate `policy` in this scope
+   --> crates/orchestrator/src/release_update/preservation.rs:119:37
+    |
+119 |                 .compatibility_file(policy::MAIN, policy::MAX_FILE)?
+    |                                     ^^^^^^ use of unresolved module or unlinked crate `policy`
+    |
+    = help: if you wanted to use a crate named `policy`, use `cargo add policy` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `policy` in this scope
+   --> crates/orchestrator/src/release_update/preservation.rs:119:51
+    |
+119 |                 .compatibility_file(policy::MAIN, policy::MAX_FILE)?
+    |                                                   ^^^^^^ use of unresolved module or unlinked crate `policy`
+    |
+    = help: if you wanted to use a crate named `policy`, use `cargo add policy` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `policy` in this scope
+   --> crates/orchestrator/src/release_update/preservation.rs:122:37
+    |
+122 |                 .compatibility_file(policy::HELPER, policy::MAX_FILE)?
+    |                                     ^^^^^^ use of unresolved module or unlinked crate `policy`
+    |
+    = help: if you wanted to use a crate named `policy`, use `cargo add policy` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `policy` in this scope
+   --> crates/orchestrator/src/release_update/preservation.rs:122:53
+    |
+122 |                 .compatibility_file(policy::HELPER, policy::MAX_FILE)?
+    |                                                     ^^^^^^ use of unresolved module or unlinked crate `policy`
+    |
+    = help: if you wanted to use a crate named `policy`, use `cargo add policy` to add it to your `Cargo.toml`
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `codeswitch-orchestrator` (lib) due to 4 previous errors

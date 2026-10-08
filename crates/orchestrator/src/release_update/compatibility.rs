@@ -188,8 +188,7 @@ fn parse(
     let size = u32_at(&header, 20) as usize;
     if count == 0
         || count > MAX_COMMANDS
-        || size > MAX_COMMAND_BYTES
-        || size < 8
+        || !(8..=MAX_COMMAND_BYTES).contains(&size)
         || 32 + size as u64 > length
     {
         return Err(bad());

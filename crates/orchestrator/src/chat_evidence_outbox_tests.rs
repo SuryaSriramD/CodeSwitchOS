@@ -2,15 +2,15 @@ use super::*;
 use crate::{Actor, Command, Operation, Provider};
 use codeswitch_storage::Store;
 
-struct Fixture {
-    dir: tempfile::TempDir,
-    service: CoordinatorService,
-    session: CoreSession,
-    blobs: BlobStore,
-    project: Uuid,
+pub(super) struct Fixture {
+    pub(super) dir: tempfile::TempDir,
+    pub(super) service: CoordinatorService,
+    pub(super) session: CoreSession,
+    pub(super) blobs: BlobStore,
+    pub(super) project: Uuid,
 }
 impl Fixture {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().join("project");
         std::fs::create_dir(&root).unwrap();
@@ -42,7 +42,7 @@ impl Fixture {
             project,
         }
     }
-    fn request(&self) -> AppendChatEvidence {
+    pub(super) fn request(&self) -> AppendChatEvidence {
         AppendChatEvidence {
             command_id: Uuid::new_v4(),
             expected_revision: 0,
@@ -714,7 +714,13 @@ fn unclassified_retirement_receipt_cannot_hide_a_retained_descriptor() {
     let f = Fixture::new();
     let request = f.request();
     f.service.stage_chat_evidence(&f.session, &request).unwrap();
-    let stage = load_stage(&f.service, request.command_id).unwrap().unwrap();
+    let stage = load_stage(
+        &f.service,
+        &f.service.store.dispatch_guard().unwrap(),
+        request.command_id,
+    )
+    .unwrap()
+    .unwrap();
     let mut forged = delivery(&stage, ChatEvidenceDeliveryState::Omitted);
     forged.omission = Some(ChatEvidenceOmission {
         reason: "projectDeleted".into(),

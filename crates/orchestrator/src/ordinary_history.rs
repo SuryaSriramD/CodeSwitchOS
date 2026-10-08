@@ -12,6 +12,12 @@ use codeswitch_storage::{
 use std::collections::BTreeSet;
 use uuid::Uuid;
 
+#[path = "ordinary_history_mutation.rs"]
+mod mutation;
+pub use mutation::{
+    OrdinaryHistoryUpdateContent, OrdinaryHistoryUpdateSource, PreparedOrdinaryHistoryUpdate,
+};
+
 /// Native-only request. The renderer cannot supply a catalog or an access grant.
 #[derive(Clone, Debug)]
 pub struct OrdinaryHistoryRequest {

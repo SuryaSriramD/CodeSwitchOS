@@ -1,0 +1,9 @@
+{
+  "command": [
+    "/Users/suryasriramduvvuri/.cargo/bin/cargo",
+    "--version",
+    "--verbose"
+  ],
+  "startedAt": "2026-10-08T10:05:32.142Z",
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

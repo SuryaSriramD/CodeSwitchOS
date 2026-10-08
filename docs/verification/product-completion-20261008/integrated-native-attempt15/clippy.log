@@ -1,0 +1,49 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.08s
+Private runner staged: ad8e33415e3b5a6b5ee28e41b7a85f68ebf2de54f41c1ba7febc176a858e96f4
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error: this `if` statement can be collapsed
+   --> crates/storage/src/ordinary_archive_publication.rs:432:9
+    |
+432 | /         if activated.migration.is_some() {
+433 | |             if native_intent.is_none()
+434 | |                 || self.archive_scope_blocked_in(&tx, spec.project_id, spec.conversation_id)?
+...   |
+438 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#collapsible_if
+    = note: `-D clippy::collapsible-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+    |
+432 ~         if activated.migration.is_some()
+433 ~             && (native_intent.is_none()
+434 ~                 || self.archive_scope_blocked_in(&tx, spec.project_id, spec.conversation_id)?)
+435 |             {
+436 |                 return Err(Error::RequestClaimArchiveUnavailable);
+437 ~             }
+    |
+
+error: could not compile `codeswitch-storage` (lib) due to 1 previous error

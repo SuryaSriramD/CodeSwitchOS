@@ -1,0 +1,8 @@
+{
+  "command": [
+    "pnpm",
+    "test:packaging"
+  ],
+  "startedAt": "2026-10-08T11:05:41.509Z",
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

@@ -429,12 +429,11 @@ impl Store {
         if activated.migration.is_none() {
             return Err(Error::RequestClaimArchiveUnavailable);
         }
-        if activated.migration.is_some() {
-            if native_intent.is_none()
-                || self.archive_scope_blocked_in(&tx, spec.project_id, spec.conversation_id)?
-            {
-                return Err(Error::RequestClaimArchiveUnavailable);
-            }
+        if activated.migration.is_some()
+            && (native_intent.is_none()
+                || self.archive_scope_blocked_in(&tx, spec.project_id, spec.conversation_id)?)
+        {
+            return Err(Error::RequestClaimArchiveUnavailable);
         }
         validate_fresh_changes(request, changes)?;
         let batch = Batch::new(
@@ -507,6 +506,45 @@ impl Store {
         Ok(claim.fresh_result(spec, receipt))
     }
 
+    /// Read only the exact original publication receipt. A missing or damaged
+    /// retained receipt is an error, never permission to publish another update.
+    /// Body reads and current head guards are deliberately unnecessary for a
+    /// historical lost-acknowledgment result.
+    #[allow(clippy::too_many_arguments)]
+    pub fn read_archive_update_receipt(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        publication_id: Uuid,
+        originating_request_id: Uuid,
+        project_id: Uuid,
+        changes: &[ArchiveRecordChange],
+        guards: &[ProjectionGuard],
+    ) -> Result<Option<ArchivePublicationReceipt>> {
+        self.dispatch_gate.validate(dispatch)?;
+        let digest = inputs_digest(
+            project_id,
+            publication_id,
+            originating_request_id,
+            changes,
+            guards,
+        )?;
+        let mut c = self.lock()?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let original = metadata_in(&tx, &self.key, project_id, originating_request_id)?
+            .ok_or(Error::RequestClaimArchiveUnavailable)?;
+        validate_update_origin(&tx, &self.key, &original)?;
+        activation(&tx)?;
+        let receipt = update_receipt_in(
+            &tx,
+            publication_id,
+            originating_request_id,
+            project_id,
+            &digest,
+        )?;
+        tx.commit()?;
+        Ok(receipt)
+    }
+
     /// Append an original observation to an occupied request. This API never
     /// returns Fresh, including when every updated record has a new key.
     #[allow(clippy::too_many_arguments)]
@@ -561,25 +599,14 @@ impl Store {
             .ok_or(Error::RequestClaimArchiveUnavailable)?;
         validate_update_origin(&tx, &self.key, &original)?;
         activation(&tx)?;
-        if let Some(proof) = inventory::authenticated_command_projection_in(&tx, &key, &key)? {
-            let prior: UpdateRecord = serde_json::from_value(proof.projection)?;
-            if proof.ownership != protected(project_id).ownership
-                || prior.format != INDEXED_RECORD_FORMAT
-                || prior.publication_id != publication_id
-                || prior.originating_request_id != originating_request_id
-                || prior.project_id != project_id
-                || prior.inputs_digest != inputs_digest
-                || !hash(&prior.binding_digest)
-            {
-                return Err(Error::IdempotencyConflict);
-            }
-            return Ok(ArchivePublicationReceipt {
-                publication_id,
-                receipt: CommitResult {
-                    duplicate: true,
-                    ..proof.result
-                },
-            });
+        if let Some(receipt) = update_receipt_in(
+            &tx,
+            publication_id,
+            originating_request_id,
+            project_id,
+            &inputs_digest,
+        )? {
+            return Ok(receipt);
         }
         if activation(&tx)?.migration.is_some()
             && self.archive_scope_blocked_in(&tx, project_id, original.identity.conversation_id)?
@@ -655,6 +682,37 @@ impl Store {
             receipt,
         })
     }
+}
+
+fn update_receipt_in(
+    c: &Connection,
+    publication_id: Uuid,
+    originating_request_id: Uuid,
+    project_id: Uuid,
+    inputs_digest: &str,
+) -> Result<Option<ArchivePublicationReceipt>> {
+    let key = publication_key(publication_id);
+    let Some(proof) = inventory::authenticated_command_projection_in(c, &key, &key)? else {
+        return Ok(None);
+    };
+    let prior: UpdateRecord = serde_json::from_value(proof.projection)?;
+    if proof.ownership != protected(project_id).ownership
+        || prior.format != INDEXED_RECORD_FORMAT
+        || prior.publication_id != publication_id
+        || prior.originating_request_id != originating_request_id
+        || prior.project_id != project_id
+        || prior.inputs_digest != inputs_digest
+        || !hash(&prior.binding_digest)
+    {
+        return Err(Error::IdempotencyConflict);
+    }
+    Ok(Some(ArchivePublicationReceipt {
+        publication_id,
+        receipt: CommitResult {
+            duplicate: true,
+            ..proof.result
+        },
+    }))
 }
 
 fn inputs_digest(

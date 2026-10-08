@@ -18,6 +18,10 @@ use serde_json::json;
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
+#[path = "chat_evidence_stage_index.rs"]
+mod stage_index;
+use stage_index::StageIndex;
+
 const INDEX: &str = "ordinary-chat.outbox-stage.v1";
 const MAINTENANCE: &str = "ordinary-chat.outbox-maintenance.v1";
 const RECOVERY: &str = "ordinary-chat.outbox-recovery.v1";
@@ -131,16 +135,11 @@ impl CoordinatorService {
         working_copy::check_session(self, session)?;
         let lifecycle =
             crate::project_lifecycle::active_project_fence(&self.store, first.project_id)?;
+        let stages = StageIndex::read(self, &_gate)?;
         let read = |reference: &crate::chat_evidence_query::ChatEvidenceEventRequest| -> Result<(u64, ChatEvidenceEvent)> {
-            let original = self.store.authenticated_command_projection(INDEX, &stage_key(reference.command_id)).map_err(persist)?
+            let original = stages.original(self, reference.command_id)?
                 .ok_or_else(|| invalid("Original live observation staging is unavailable."))?;
-            if original.ownership != application_attribution().ownership
-                || original.result.first_sequence.is_some() || original.result.last_sequence.is_some()
-            {
-                return Err(invalid("Original observation staging ownership changed."));
-            }
-            let stage: Stage = serde_json::from_value(original.projection).map_err(persist)?;
-            validate_stage(&stage)?;
+            let stage = original.stage;
             if stage.command_id != reference.command_id
                 || stage.identity.project_id != reference.project_id
                 || stage.identity.conversation_id != reference.conversation_id
@@ -159,7 +158,7 @@ impl CoordinatorService {
             if digest(&event.identity)? != digest(&stage.identity)? {
                 return Err(invalid("Original observation provenance changed."));
             }
-            Ok((original.result.revision, event))
+            Ok((original.global_revision, event))
         };
         let (first_revision, first_event) = read(first)?;
         let (second_revision, second_event) = read(second)?;
@@ -214,7 +213,11 @@ impl CoordinatorService {
         let core = working_copy::check_session(self, session)?;
         let lifecycle = project_lifecycle_snapshot(&self.store, stage.identity.project_id)?;
         require_active(&lifecycle)?;
-        if let Some(original) = load_stage(self, stage.command_id)? {
+        let stages = StageIndex::read(self, &gate)?;
+        if let Some(original) = stages
+            .original(self, stage.command_id)?
+            .map(|original| original.stage)
+        {
             if digest(&original)? != digest(&stage)? {
                 return Err(invalid(
                     "This evidence delivery ID already names different input.",
@@ -244,11 +247,7 @@ impl CoordinatorService {
             delivery: delivery.clone(),
         };
         let key = record_key(stage.command_id);
-        let index_revision = self
-            .store
-            .projection_revision(INDEX)
-            .map_err(persist)?
-            .unwrap_or(0);
+        let (index, index_revision) = stages.append_head();
         let mut inventory = application_inventory();
         inventory.companions.insert(
             key.clone(),
@@ -257,7 +256,7 @@ impl CoordinatorService {
         self.store
             .commit_with_inventory_with_dispatch(
                 &gate,
-                INDEX,
+                index,
                 index_revision,
                 &stage_key(stage.command_id),
                 &json!(stage),
@@ -317,7 +316,7 @@ impl CoordinatorService {
     ) -> Result<Option<ChatEvidenceDelivery>> {
         let _gate = self.store.dispatch_guard().map_err(persist)?;
         working_copy::check_session(self, session)?;
-        let Some(stage) = load_stage(self, command_id)? else {
+        let Some(stage) = load_stage(self, &_gate, command_id)? else {
             return Ok(None);
         };
         require_active(&project_lifecycle_snapshot(
@@ -417,15 +416,12 @@ fn prepare_recovery_page(
     if !(1..=16).contains(&limit) {
         return Err(invalid("Choose between one and 16 evidence deliveries."));
     }
-    let (after, through) = {
-        let _gate = service.store.dispatch_guard().map_err(persist)?;
+    let (after, through, originals) = {
+        let gate = service.store.dispatch_guard().map_err(persist)?;
         working_copy::check_session(service, session)?;
         let (_, after) = read_recovery_cursor(service)?;
-        let available = service
-            .store
-            .projection_revision(INDEX)
-            .map_err(persist)?
-            .unwrap_or(0);
+        let stages = StageIndex::read(service, &gate)?;
+        let available = stages.through()?;
         if after > available {
             return Err(invalid(
                 "Evidence recovery cursor exceeds its original stage receipts.",
@@ -437,7 +433,13 @@ fn prepare_recovery_page(
                 "Evidence recovery watermark exceeds the staged prefix.",
             ));
         }
-        (after, through)
+        // A concurrent recovery may already be beyond this caller's prefix.
+        let originals = if after >= through {
+            vec![]
+        } else {
+            stages.page(service, after, through, limit)?
+        };
+        (after, through, originals)
     };
     let mut recovered = ReconciledRecoveryPage {
         after,
@@ -445,43 +447,15 @@ fn prepare_recovery_page(
         next: after,
         deliveries: vec![],
     };
-    // Another recovery may already have reconciled beyond this caller's fixed
-    // prefix. Do not scan later arrivals or move the shared cursor backwards.
-    if after >= through {
-        return Ok(recovered);
-    }
-    let page = service
-        .store
-        .command_ids_page(INDEX, (after > 0).then_some(after), Some(through), limit)
-        .map_err(persist)?;
-    for entry in page.entries {
-        if entry.revision != recovered.next + 1 {
-            return Err(invalid(
-                "Evidence recovery is missing an original stage receipt.",
-            ));
-        }
-        let original = service
-            .store
-            .load_command_evidence(INDEX, &entry.command_id)
-            .map_err(persist)?
-            .ok_or_else(|| invalid("Original stage receipt is unavailable."))?;
-        let stage: Stage = serde_json::from_value(original.projection).map_err(persist)?;
-        validate_stage(&stage)?;
-        if entry.command_id != stage_key(stage.command_id)
-            || original.result.revision != entry.revision
-            || !original.events.is_empty()
-        {
-            return Err(invalid("Evidence stage locator is inconsistent."));
-        }
-        recovered
-            .deliveries
-            .push(service.flush_chat_evidence(session, blobs, stage.command_id)?);
-        recovered.next = entry.revision;
-    }
-    if recovered.next == after {
-        return Err(invalid(
-            "Evidence recovery is missing an original stage receipt.",
-        ));
+    // Each selected identity was authenticated under one read gate. Flushing
+    // rechecks that exact original independently; it never holds a nested gate.
+    for original in originals {
+        recovered.deliveries.push(service.flush_chat_evidence(
+            session,
+            blobs,
+            original.stage.command_id,
+        )?);
+        recovered.next = original.global_revision;
     }
     Ok(recovered)
 }
@@ -496,11 +470,7 @@ fn finish_recovery_page(
     // Read the authenticated current cursor under the final commit gate, not the
     // revision captured before this page's independent evidence writes.
     let (revision, current_after) = read_recovery_cursor(service)?;
-    let available = service
-        .store
-        .projection_revision(INDEX)
-        .map_err(persist)?
-        .unwrap_or(0);
+    let available = StageIndex::read(service, &gate)?.through()?;
     if current_after < page.after || current_after > available || page.next > available {
         return Err(invalid(
             "Evidence recovery cursor changed outside its reconciled prefix.",
@@ -547,7 +517,7 @@ fn prepare(
 ) -> Result<Prepared> {
     let gate = service.store.dispatch_guard().map_err(persist)?;
     let core = working_copy::check_session(service, session)?;
-    let stage = load_stage(service, command_id)?
+    let stage = load_stage(service, &gate, command_id)?
         .ok_or_else(|| invalid("Original evidence delivery was not staged."))?;
     let lifecycle = project_lifecycle_snapshot(&service.store, stage.identity.project_id)?;
     if lifecycle.state == ProjectLifecycleState::Deleting {
@@ -726,26 +696,14 @@ fn save_record(
     ).map_err(persist)?;
     Ok(())
 }
-fn load_stage(service: &CoordinatorService, command: Uuid) -> Result<Option<Stage>> {
-    if command.is_nil() {
-        return Err(invalid("Evidence delivery identity is missing."));
-    }
-    service
-        .store
-        .load_command_evidence(INDEX, &stage_key(command))
-        .map_err(persist)?
-        .map(|original| {
-            if !original.events.is_empty() {
-                return Err(invalid("Unexpected evidence staging event range."));
-            }
-            let stage: Stage = serde_json::from_value(original.projection).map_err(persist)?;
-            validate_stage(&stage)?;
-            if stage.command_id != command {
-                return Err(invalid("Evidence staging identity changed."));
-            }
-            Ok(stage)
-        })
-        .transpose()
+fn load_stage(
+    service: &CoordinatorService,
+    gate: &DispatchGuard<'_>,
+    command: Uuid,
+) -> Result<Option<Stage>> {
+    Ok(StageIndex::read(service, gate)?
+        .original(service, command)?
+        .map(|original| original.stage))
 }
 fn validate_stage(stage: &Stage) -> Result<()> {
     if stage.format != 1
