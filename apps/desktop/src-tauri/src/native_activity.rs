@@ -1,0 +1,270 @@
+//! Initial app-instance admission ledger. This observes native scopes only;
+//! it never proves all producers are covered or grants backup/activation.
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex, MutexGuard};
+use uuid::Uuid;
+
+#[path = "native_activity_census.rs"]
+mod census;
+pub(crate) use census::MissingCoverage;
+
+const LIMIT: usize = 4096;
+const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
+type Result<T> = std::result::Result<T, String>;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum Family {
+    Startup,
+    ClaudeLogin,
+    CodexLogin,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum State {
+    Held,
+    /// The original scope returned, but child/effect settlement is unproven.
+    ReturnedRecoveryRequired,
+    /// The original ticket was lost/dropped; it cannot be reminted.
+    LostRecoveryRequired,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Entry {
+    pub family: Family,
+    pub original: Uuid,
+    pub generation: u64,
+    pub state: State,
+    pub attempted: bool,
+}
+
+struct Inner {
+    generation: u64,
+    capture: Option<Uuid>,
+    entries: BTreeMap<(Family, Uuid), Entry>,
+}
+
+/// Created once by native app setup, before startup and independent auth brokers.
+/// This is not a global path map and has no serialized or restart constructor.
+pub(crate) struct NativeActivity {
+    inner: Mutex<Inner>,
+}
+
+/// One original scope. Moving it transfers custody; copying IDs cannot do so.
+pub(crate) struct Ticket {
+    owner: Arc<NativeActivity>,
+    family: Family,
+    original: Uuid,
+    generation: u64,
+    returned: bool,
+}
+
+/// Closes only the explicitly integrated admission roots. Missing families stay
+/// incomplete; this must never be accepted by a backup or activation API.
+pub(crate) struct Collection {
+    owner: Arc<NativeActivity>,
+    id: Uuid,
+}
+
+/// Read-only original scope observation, not a live owner or settlement proof.
+pub(crate) struct Observation {
+    owner: Arc<NativeActivity>,
+    capture: Uuid,
+    generation: u64,
+    entries: Vec<Entry>,
+}
+
+impl NativeActivity {
+    pub(crate) fn new() -> Arc<Self> {
+        Arc::new(Self {
+            inner: Mutex::new(Inner {
+                generation: 0,
+                capture: None,
+                entries: BTreeMap::new(),
+            }),
+        })
+    }
+
+    fn lock(&self) -> Result<MutexGuard<'_, Inner>> {
+        self.inner.lock().map_err(|_| UNAVAILABLE.into())
+    }
+
+    pub(crate) fn admit(self: &Arc<Self>, family: Family, original: Uuid) -> Result<Ticket> {
+        let mut inner = self.lock()?;
+        if original.is_nil()
+            || inner.capture.is_some()
+            || inner.entries.len() >= LIMIT
+            || inner.entries.contains_key(&(family, original))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        let generation = next(&mut inner)?;
+        inner.entries.insert(
+            (family, original),
+            Entry {
+                family,
+                original,
+                generation,
+                state: State::Held,
+                attempted: false,
+            },
+        );
+        Ok(Ticket {
+            owner: Arc::clone(self),
+            family,
+            original,
+            generation,
+            returned: false,
+        })
+    }
+
+    // No production caller yet: the root must wire every mandatory family and
+    // compose exact Store/Core/blob/lock custody before any positive barrier.
+    #[allow(dead_code)]
+    pub(crate) fn collect(self: &Arc<Self>) -> Result<Collection> {
+        let mut inner = self.lock()?;
+        if inner.capture.is_some() {
+            return Err(UNAVAILABLE.into());
+        }
+        next(&mut inner)?;
+        let id = Uuid::new_v4();
+        inner.capture = Some(id);
+        Ok(Collection {
+            owner: Arc::clone(self),
+            id,
+        })
+    }
+}
+
+impl Ticket {
+    fn exact<'a>(&self, inner: &'a mut Inner) -> Result<&'a mut Entry> {
+        inner
+            .entries
+            .get_mut(&(self.family, self.original))
+            .filter(|e| e.generation == self.generation && e.state == State::Held)
+            .ok_or_else(|| UNAVAILABLE.into())
+    }
+
+    /// Call before the first spawn, persistence attempt or native effect. A
+    /// collection may have closed new admission after this scope was admitted;
+    /// its already-held original remains visible and cannot be declared absent.
+    pub(crate) fn begin(&mut self) -> Result<()> {
+        let mut inner = self.owner.lock()?;
+        self.exact(&mut inner)?;
+        next(&mut inner)?;
+        self.exact(&mut inner)?.attempted = true;
+        Ok(())
+    }
+
+    /// Native pre-effect rejection only. No attempted operation can use this
+    /// branch, even if no durable record was found afterward.
+    #[allow(dead_code)]
+    pub(crate) fn refuse_before_effect(mut self) -> Result<()> {
+        {
+            let mut inner = self.owner.lock()?;
+            if self.exact(&mut inner)?.attempted {
+                return Err(UNAVAILABLE.into());
+            }
+            next(&mut inner)?;
+            inner.entries.remove(&(self.family, self.original));
+        }
+        self.returned = true;
+        Ok(())
+    }
+
+    /// Returning a closure is evidence about that scope only. It does not
+    /// remove its record, release a child/lease, or make the collection complete.
+    pub(crate) fn scope_returned(mut self) -> Result<()> {
+        {
+            let mut inner = self.owner.lock()?;
+            self.exact(&mut inner)?;
+            next(&mut inner)?;
+            self.exact(&mut inner)?.state = State::ReturnedRecoveryRequired;
+        }
+        self.returned = true;
+        Ok(())
+    }
+}
+
+impl Drop for Ticket {
+    fn drop(&mut self) {
+        if self.returned {
+            return;
+        }
+        // Poison never permits erasure. The entire collection then refuses.
+        if let Ok(mut inner) = self.owner.lock() {
+            if self.exact(&mut inner).is_ok() && next(&mut inner).is_ok() {
+                if let Ok(entry) = self.exact(&mut inner) {
+                    entry.state = State::LostRecoveryRequired;
+                }
+            }
+        }
+    }
+}
+
+// These methods are deliberately unused until a native collector is wired.
+// Keeping annotations here avoids an application-wide dead-code exemption.
+#[allow(dead_code)]
+impl Collection {
+    pub(crate) fn observe(&self) -> Result<Observation> {
+        let inner = self.owner.lock()?;
+        if inner.capture != Some(self.id) {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(Observation {
+            owner: Arc::clone(&self.owner),
+            capture: self.id,
+            generation: inner.generation,
+            entries: inner.entries.values().cloned().collect(),
+        })
+    }
+
+    pub(crate) fn revalidate(&self, observation: &Observation) -> Result<()> {
+        let inner = self.owner.lock()?;
+        if !Arc::ptr_eq(&self.owner, &observation.owner)
+            || inner.capture != Some(self.id)
+            || observation.capture != self.id
+            || observation.generation != inner.generation
+            || !inner.entries.values().eq(observation.entries.iter())
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(())
+    }
+
+    /// Ends this observation scope only. There is no snapshot capability to
+    /// retire in this initial module. Future positive composition must own this
+    /// method privately and retain closure through actual capability use.
+    pub(crate) fn reopen(self) -> Result<()> {
+        let mut inner = self.owner.lock()?;
+        if inner.capture != Some(self.id) {
+            return Err(UNAVAILABLE.into());
+        }
+        next(&mut inner)?;
+        inner.capture = None;
+        Ok(())
+    }
+}
+
+// Dropping Collection intentionally leaves admission closed. There is no
+// constructor that adopts that abandoned capture or reopens from a saved ID.
+
+#[allow(dead_code)]
+impl Observation {
+    pub(crate) fn entries(&self) -> &[Entry] {
+        &self.entries
+    }
+
+    pub(crate) fn missing_coverage(&self) -> &'static [MissingCoverage] {
+        census::MISSING
+    }
+}
+
+fn next(inner: &mut Inner) -> Result<u64> {
+    let generation = inner.generation.checked_add(1).ok_or(UNAVAILABLE)?;
+    inner.generation = generation;
+    Ok(generation)
+}
+
+#[cfg(test)]
+#[path = "native_activity_tests.rs"]
+mod tests;
