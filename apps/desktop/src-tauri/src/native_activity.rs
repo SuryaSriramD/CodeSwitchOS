@@ -9,6 +9,8 @@ mod census;
 pub(crate) use census::MissingCoverage;
 #[path = "native_activity_resources.rs"]
 pub(crate) mod resources;
+#[path = "native_activity_workbench.rs"]
+pub(crate) mod workbench;
 
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
@@ -23,6 +25,13 @@ pub(crate) enum Family {
     Inbox,
     Worker,
     Supervisor,
+    FileEntry,
+    FileSave,
+    Terminal,
+    TerminalInput,
+    Scm,
+    ScmInspection,
+    ScmRecovery,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -161,7 +170,17 @@ impl Ticket {
         if self.exact(&mut inner)?.attempted
             || (matches!(
                 self.family,
-                Family::Recovery | Family::Inbox | Family::Worker | Family::Supervisor
+                Family::Recovery
+                    | Family::Inbox
+                    | Family::Worker
+                    | Family::Supervisor
+                    | Family::FileEntry
+                    | Family::FileSave
+                    | Family::Terminal
+                    | Family::TerminalInput
+                    | Family::Scm
+                    | Family::ScmInspection
+                    | Family::ScmRecovery
             ) && !inner.resources.contains_key(&(self.family, self.original)))
         {
             return Err(UNAVAILABLE.into());
