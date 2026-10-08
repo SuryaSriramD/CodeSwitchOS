@@ -234,6 +234,7 @@ impl Store {
             validation: Some(progress.clone()),
             accounting: None,
             resolution: None,
+            activation: None,
             mac: String::new(),
         };
         record.mac = hex::encode(checkpoint_mac(&self.key, &record)?.finalize().into_bytes());

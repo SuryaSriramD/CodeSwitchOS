@@ -11,6 +11,8 @@ mod coverage;
 pub use coverage::*;
 #[path = "ordinary_archive_blockers.rs"]
 mod blockers;
+pub(in crate::ordinary_archive) use blockers::migration_root_state;
+pub(crate) use blockers::verify_activation_format;
 pub use blockers::*;
 pub(in crate::ordinary_archive) const KEY: &str = "ordinary.archive.v1.migration-bodies";
 
@@ -101,6 +103,8 @@ struct BodyCheckpoint {
     accounting: Option<blockers::Accounting>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     resolution: Option<blockers::ResolutionRecord>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    activation: Option<ArchiveActivationAnchor>,
     mac: String,
 }
 fn checkpoint_mac(key: &[u8; 32], record: &BodyCheckpoint) -> Result<Hmac<Sha256>> {
@@ -131,6 +135,10 @@ fn checkpoint_mac(key: &[u8; 32], record: &BodyCheckpoint) -> Result<Hmac<Sha256
     if let Some(resolution) = &record.resolution {
         mac.update(b"\0ownership-resolution/v1\0");
         mac.update(&serde_json::to_vec(resolution)?);
+    }
+    if let Some(activation) = &record.activation {
+        mac.update(b"\0archive-activation/v1\0");
+        mac.update(&serde_json::to_vec(activation)?);
     }
     Ok(mac)
 }
@@ -175,6 +183,9 @@ fn authenticated_record(
             && (record.project_id.is_none() || record.quarantine.is_some()))
     {
         return Err(Error::IntegrityFailed);
+    }
+    if let Some(activation) = &record.activation {
+        activation.validate_checkpoint(&record)?;
     }
     if let Some(resolution) = &record.resolution {
         resolution.validate(&record)?;
@@ -292,7 +303,7 @@ fn current(
     let publication = Uuid::parse_str(&proof.command_id).map_err(|_| Error::IntegrityFailed)?;
     let (original, record) = original(c, key, publication)?.ok_or(Error::IntegrityFailed)?;
     let (_, root_revision, root_command) =
-        request_claims::historical_root_state(c, key)?.ok_or(Error::IntegrityFailed)?;
+        blockers::migration_root_state(c, key)?.ok_or(Error::IntegrityFailed)?;
     if original.projection != proof.projection
         || original.result.revision != proof.result.revision
         || record.root_revision != root_revision
@@ -743,6 +754,7 @@ impl Store {
             validation: None,
             accounting: None,
             resolution: None,
+            activation: None,
             mac: String::new(),
         };
         record.mac = hex::encode(checkpoint_mac(&self.key, &record)?.finalize().into_bytes());

@@ -78,7 +78,7 @@ pub fn open_with_upgrade_backup_observed(
         Err(error) => return Err(error),
         Ok(_) => {
             let connection = keyed(&database, key, true, &budget)?;
-            crate::verify_schema(&connection)?;
+            crate::verify_schema(&connection, key)?;
             Some(connection.query_row("PRAGMA user_version", [], |row| row.get::<_, u64>(0))?)
         }
     };

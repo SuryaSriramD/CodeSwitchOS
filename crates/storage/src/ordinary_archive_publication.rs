@@ -15,26 +15,39 @@ pub(super) use authority::bound_head_in;
 
 const BINDING_EVENT: &str = "ordinary.archive.publication.v1";
 const METADATA_BYTES: usize = 1024 * 1024;
-const ACTIVATION_KEY: &str = "ordinary.archive.v1.activation";
+pub(super) const ACTIVATION_KEY: &str = "ordinary.archive.v1.activation";
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct Activation {
-    format: u32,
+    pub(super) format: u32,
     pub(super) epoch: Uuid,
-    manifest_digest: String,
-    checkpoint_digest: String,
+    pub(super) manifest_digest: String,
+    pub(super) checkpoint_digest: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) migration: Option<migration::ArchiveActivationAnchor>,
 }
-// There is intentionally no public activation constructor or initializer.
-// Source migration and every consumer must be converted before one is added.
+// The native activation producer remains uncalled until every consumer switches.
+// Metadata alone never supplies its process-local readiness or freshness owner.
 pub(super) fn activation(c: &Connection) -> Result<Activation> {
-    let proof = inventory::authenticated_latest_projection_in(c, ACTIVATION_KEY)?
-        .ok_or(Error::RequestClaimArchiveUnavailable)?;
+    let proof = inventory::authenticated_latest_projection_in(c, ACTIVATION_KEY)?;
+    // The independent retained migration receipt fences a lost activation
+    // locator/original too; absence must not reopen pre-cutover writers.
+    let body = inventory::authenticated_latest_projection_in(c, migration::bodies::KEY)?;
+    let retained_activation = body
+        .as_ref()
+        .is_some_and(|p| p.projection.get("activation").is_some_and(|v| !v.is_null()));
+    let proof = proof.ok_or(if retained_activation {
+        Error::IntegrityFailed
+    } else {
+        Error::RequestClaimArchiveUnavailable
+    })?;
     let value: Activation = serde_json::from_value(proof.projection)?;
     if value.format != INDEXED_RECORD_FORMAT
         || value.epoch.is_nil()
         || !hash(&value.manifest_digest)
         || !hash(&value.checkpoint_digest)
+        || (retained_activation && value.migration.is_none())
         || proof.ownership
             != (InventoryOwnership {
                 application: true,
@@ -332,6 +345,44 @@ impl Store {
         request: &ProtectedRequestRecord,
         changes: &[ArchiveRecordChange],
         guards: &[ProjectionGuard],
+        observer: impl FnMut(observation::CommitBoundary) -> Result<()>,
+    ) -> Result<RequestClaimCommit> {
+        self.publish_fresh_archive_with_intent_observed(
+            dispatch, blobs, None, spec, request, changes, guards, observer,
+        )
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub fn publish_prepared_archive_request(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        blobs: &BlobStore,
+        intent: ArchiveNewRequestIntent,
+        spec: &RequestClaimSpec,
+        request: &ProtectedRequestRecord,
+        changes: &[ArchiveRecordChange],
+        guards: &[ProjectionGuard],
+    ) -> Result<RequestClaimCommit> {
+        self.publish_fresh_archive_with_intent_observed(
+            dispatch,
+            blobs,
+            Some(&intent),
+            spec,
+            request,
+            changes,
+            guards,
+            |_| Ok(()),
+        )
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn publish_fresh_archive_with_intent_observed(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        blobs: &BlobStore,
+        native_intent: Option<&ArchiveNewRequestIntent>,
+        spec: &RequestClaimSpec,
+        request: &ProtectedRequestRecord,
+        changes: &[ArchiveRecordChange],
+        guards: &[ProjectionGuard],
         mut observer: impl FnMut(observation::CommitBoundary) -> Result<()>,
     ) -> Result<RequestClaimCommit> {
         self.dispatch_gate.validate(dispatch)?;
@@ -355,7 +406,11 @@ impl Store {
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         observer(observation::CommitBoundary::TransactionOpened)?;
-        if activation(&tx)?.epoch != spec.epoch {
+        let activated = activation(&tx)?;
+        if let Some(intent) = native_intent {
+            self.validate_archive_new_intent_in(&tx, intent, spec)?;
+        }
+        if activated.epoch != spec.epoch {
             return Err(Error::IntegrityFailed);
         }
         // Historical retry precedes body access and new record preparation.
@@ -369,6 +424,17 @@ impl Store {
             &serde_json::to_value(request)?,
         )? {
             return Ok(RequestClaimCommit::Existing { receipt });
+        }
+        #[cfg(not(test))]
+        if activated.migration.is_none() {
+            return Err(Error::RequestClaimArchiveUnavailable);
+        }
+        if activated.migration.is_some() {
+            if native_intent.is_none()
+                || self.archive_scope_blocked_in(&tx, spec.project_id, spec.conversation_id)?
+            {
+                return Err(Error::RequestClaimArchiveUnavailable);
+            }
         }
         validate_fresh_changes(request, changes)?;
         let batch = Batch::new(
@@ -493,11 +559,7 @@ impl Store {
         observer(observation::CommitBoundary::TransactionOpened)?;
         let original = metadata_in(&tx, &self.key, project_id, originating_request_id)?
             .ok_or(Error::RequestClaimArchiveUnavailable)?;
-        if original.publication_digest.is_none()
-            || matches!(original.provenance, RequestProvenance::RetainedInput { .. })
-        {
-            return Err(Error::IntegrityFailed);
-        }
+        validate_update_origin(&tx, &self.key, &original)?;
         activation(&tx)?;
         if let Some(proof) = inventory::authenticated_command_projection_in(&tx, &key, &key)? {
             let prior: UpdateRecord = serde_json::from_value(proof.projection)?;
@@ -518,6 +580,11 @@ impl Store {
                     ..proof.result
                 },
             });
+        }
+        if activation(&tx)?.migration.is_some()
+            && self.archive_scope_blocked_in(&tx, project_id, original.identity.conversation_id)?
+        {
+            return Err(Error::RequestClaimArchiveUnavailable);
         }
         let life_key = format!("project.lifecycle.v1.{project_id}");
         let life_revision = inventory::authenticated_latest_projection_in(&tx, &life_key)?
@@ -676,6 +743,29 @@ fn validate_fresh_changes(
     }
     Ok(())
 }
+fn validate_update_origin(
+    c: &Connection,
+    key: &[u8; 32],
+    original: &ProtectedRequestRecord,
+) -> Result<()> {
+    match &original.provenance {
+        RequestProvenance::Live if original.publication_digest.is_some() => Ok(()),
+        RequestProvenance::FrozenJournal {
+            manifest_digest, ..
+        } if original.publication_digest.is_none() => {
+            let active = activation(c)?;
+            if active.migration.is_none()
+                || active.manifest_digest != *manifest_digest
+                || migration::bodies::migration_root_state(c, key)?
+                    .is_none_or(|root| root.0 != active.epoch)
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            Ok(())
+        }
+        _ => Err(Error::IntegrityFailed),
+    }
+}
 fn validate_update_changes(
     c: &Connection,
     key_material: &[u8; 32],
@@ -683,6 +773,12 @@ fn validate_update_changes(
     changes: &[ArchiveRecordChange],
 ) -> Result<()> {
     for change in changes {
+        if matches!(original.provenance, RequestProvenance::FrozenJournal { .. })
+            && !matches!(change, ArchiveRecordChange::Domain { .. })
+            && change.expected_revision() == 0
+        {
+            return Err(Error::IntegrityFailed);
+        }
         match change {
             ArchiveRecordChange::Turn {
                 expected_revision,

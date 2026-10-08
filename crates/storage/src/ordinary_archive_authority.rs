@@ -76,11 +76,7 @@ pub(in crate::ordinary_archive) fn bound_head_in(
             }
             let original = metadata_in(c, key_material, project, update.originating_request_id)?
                 .ok_or(Error::IntegrityFailed)?;
-            if original.publication_digest.is_none()
-                || matches!(original.provenance, RequestProvenance::RetainedInput { .. })
-            {
-                return Err(Error::IntegrityFailed);
-            }
+            validate_update_origin(c, key_material, &original)?;
             (
                 parent,
                 Some(update.originating_request_id),
