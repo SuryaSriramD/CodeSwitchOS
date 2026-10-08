@@ -94,7 +94,7 @@ struct PreparedIntent {
 }
 
 enum PreparedEntry {
-    Legacy(PreparedIntent),
+    Legacy(Box<PreparedIntent>),
     // Internal only until the complete archive writer consumer is connected.
     Archive(Box<archive::ArchiveIntent>),
 }
@@ -133,11 +133,11 @@ impl PreparedIntents {
         let intent_id = Uuid::new_v4().to_string();
         self.entries.insert(
             intent_id.clone(),
-            PreparedEntry::Legacy(PreparedIntent {
+            PreparedEntry::Legacy(Box::new(PreparedIntent {
                 input: input.clone(),
                 created: at,
                 epoch,
-            }),
+            })),
         );
         Ok(PreparedMessage { intent_id, input })
     }
