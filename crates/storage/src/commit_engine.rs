@@ -1,5 +1,7 @@
 //! Shared commit preparation and transaction-local receipt engine.
 use super::*;
+#[path = "execution_receipts.rs"]
+pub(super) mod execution_receipts;
 
 pub(super) struct PreparedCommit<'a> {
     pub(super) key: &'a str,
@@ -14,10 +16,13 @@ pub(super) struct PreparedCommit<'a> {
     fingerprint: String,
     projection_bindings: Option<std::collections::BTreeMap<String, String>>,
     pub(super) commit_bytes: usize,
+    continuity: bool,
+    continuity_projection_count: usize,
+    additional_commit_bytes: usize,
 }
 impl<'a> PreparedCommit<'a> {
     pub(super) fn dependent_count(&self) -> usize {
-        self.updates.len() + self.guards.len()
+        self.updates.len() + self.guards.len() + self.continuity_projection_count
     }
     #[allow(clippy::too_many_arguments)]
     pub(super) fn new(
@@ -30,6 +35,32 @@ impl<'a> PreparedCommit<'a> {
         guards: &[ProjectionGuard],
         inventory: Option<&'a CommitInventory>,
         additional_commit_bytes: usize,
+    ) -> Result<Self> {
+        Self::new_internal(
+            key,
+            expected_revision,
+            command_id,
+            new_projection,
+            new_events,
+            updates,
+            guards,
+            inventory,
+            additional_commit_bytes,
+            true,
+        )
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn new_internal(
+        key: &'a str,
+        expected_revision: u64,
+        command_id: &'a str,
+        new_projection: &Value,
+        new_events: &'a [NewEvent],
+        updates: &'a [ProjectionUpdate],
+        guards: &[ProjectionGuard],
+        inventory: Option<&'a CommitInventory>,
+        additional_commit_bytes: usize,
+        continuity: bool,
     ) -> Result<Self> {
         validate_id(key)?;
         validate_id(command_id)?;
@@ -155,6 +186,26 @@ impl<'a> PreparedCommit<'a> {
             return Err(Error::SensitiveData);
         }
         let fingerprint = hex::encode(Sha256::digest(request.as_slice()));
+        // This reserve is computed before any transaction effects and joins
+        // every existing batch aggregate. Original request bytes are unchanged.
+        // Apply checks the combined bound only after original duplicate lookup.
+        let commit_bytes = if continuity {
+            commit_bytes
+                .checked_add(execution_receipts::budget(
+                    key,
+                    command_id,
+                    new_projection,
+                    &updates,
+                )?)
+                .ok_or(Error::InvalidInput)?
+        } else {
+            commit_bytes
+        };
+        let continuity_projection_count = if continuity {
+            execution_receipts::dependent_count(key, new_projection, &updates)
+        } else {
+            0
+        };
         Ok(Self {
             key,
             expected_revision,
@@ -168,6 +219,9 @@ impl<'a> PreparedCommit<'a> {
             fingerprint,
             projection_bindings,
             commit_bytes,
+            continuity,
+            continuity_projection_count,
+            additional_commit_bytes,
         })
     }
 
@@ -179,6 +233,9 @@ impl<'a> PreparedCommit<'a> {
         key_material: &[u8; 32],
         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
     ) -> Result<CommitResult> {
+        if self.continuity {
+            execution_receipts::reject_reserved(self)?;
+        }
         let key = self.key;
         let expected_revision = self.expected_revision;
         let command_id = self.command_id;
@@ -222,6 +279,25 @@ impl<'a> PreparedCommit<'a> {
             result.duplicate = true;
             return Ok(result);
         }
+        if self.dependent_count() > MAX_DEPENDENT_PROJECTIONS {
+            return Err(Error::InvalidInput);
+        }
+        if self
+            .commit_bytes
+            .checked_add(self.additional_commit_bytes)
+            .is_none_or(|bytes| bytes > MAX_COMMIT_BYTES)
+        {
+            return Err(Error::InvalidInput);
+        }
+        let continuity = if self.continuity {
+            Some(execution_receipts::prepare(
+                transaction,
+                key_material,
+                self,
+            )?)
+        } else {
+            None
+        };
         // Exact receipt recovery above is read-only. Every new primary or
         // companion legacy-source mutation must respect the durable freeze.
         ordinary_archive::guard_legacy_writes(
@@ -326,6 +402,16 @@ impl<'a> PreparedCommit<'a> {
             for update in updates {
                 inventory::invalidate(transaction, &update.key)?;
             }
+        }
+        if let Some(continuity) = continuity {
+            execution_receipts::publish(
+                transaction,
+                key_material,
+                self,
+                &result,
+                continuity,
+                observer,
+            )?;
         }
         Ok(result)
     }
