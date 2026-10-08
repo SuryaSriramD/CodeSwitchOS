@@ -1,0 +1,72 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-08T18:53:26.539Z",
+      "finishedAt": "2026-10-08T18:53:29.075Z",
+      "durationMs": 2536,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-08T18:53:29.077Z",
+      "finishedAt": "2026-10-08T18:53:54.436Z",
+      "durationMs": 25358,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "38a79208c5f0ec3742aa5ca779a32cc1503e1951541696ed7c0b49d7f4548b3f",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": [
+    "storage",
+    "execution",
+    "ordinary-history",
+    "chat-export",
+    "native-check-evidence",
+    "file-operations",
+    "providers",
+    "native-activity",
+    "workbench",
+    "source-control",
+    "worker-dispatch",
+    "supervisor-dispatch",
+    "inbox",
+    "startup",
+    "recovery",
+    "desktop-export",
+    "desktop-chat"
+  ]
+}

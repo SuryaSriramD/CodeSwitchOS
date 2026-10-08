@@ -2270,7 +2270,7 @@ pub async fn ide_terminal_write(
         .activity
         .as_ref()
         .ok_or("Original terminal activity is unavailable")?;
-    let activity = pending.bind_retained(&retained.resources()?)?;
+    let activity = pending.bind_retained(retained.resources()?.as_ref())?;
     tauri::async_runtime::spawn_blocking(move || {
         let result = (|| {
         if !terminal.active() || terminal.stop.load(Ordering::SeqCst) {
@@ -2313,7 +2313,7 @@ pub fn ide_terminal_resize(
         .activity
         .as_ref()
         .ok_or("Original terminal activity is unavailable")?;
-    let activity = pending.bind_retained(&retained.resources()?)?;
+    let activity = pending.bind_retained(retained.resources()?.as_ref())?;
     let result = (|| {
         terminal
             .pty
