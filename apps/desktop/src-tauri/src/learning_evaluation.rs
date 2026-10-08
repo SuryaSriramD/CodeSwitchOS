@@ -101,8 +101,12 @@ fn catalog(
                 .service
                 .evaluation_run_grant(&h.session, project, view.id, arm.arm)
                 .map_err(error)?;
-            let status = broker.inspect_evaluation(runtime, &grant)?;
-            arm.conversation_id = status.conversation.map(|conversation| conversation.id);
+            let observation = broker.inspect_evaluation(runtime, &grant)?;
+            arm.conversation_id = observation.conversation_id().map(str::to_owned);
+            if let Some(reason) = observation.recovery_reason() {
+                // Display-only recovery context, never a stored phase transition.
+                view.message = reason.to_owned();
+            }
         }
     }
     Ok(EvaluationCatalog {
@@ -129,7 +133,12 @@ fn reconcile(
             .service
             .evaluation_run_grant(&h.session, view.project_id, view.id, arm)
             .map_err(error)?;
-        let status = broker.inspect_evaluation(runtime, &grant)?;
+        let observation = broker.inspect_evaluation(runtime, &grant)?;
+        let Some(status) = observation.into_legacy_status() else {
+            // A historical Clone grant cannot authorize a new native output
+            // capture writer or turn missing archived content into unavailability.
+            continue;
+        };
         if let Some(conversation) = status.conversation {
             let turn = conversation
                 .turns
@@ -203,10 +212,19 @@ pub async fn get_learning_evaluations(
             .lock()
             .map_err(|_| "Evaluation inspection unavailable")?;
         let h = handles(&runtime)?;
+        let recover_legacy = match h.service.ordinary_history_mode(&h.session).map_err(error)? {
+            codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode::Legacy => true,
+            codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode::Activated { .. } => false,
+            codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode::Frozen { .. } => return Err("Evaluation history requires upgrade recovery; the original runs remain retained.".into()),
+        };
+        // Archived catalog reads do not mark historical preparing/checking arms
+        // interrupted, either. Only the existing legacy recovery loop mutates.
         for view in h
             .service
             .learning_evaluations(&h.session, request.project_id)
             .map_err(error)?
+            .into_iter()
+            .filter(|_| recover_legacy)
         {
             if view.phase == "checking" {
                 let checks = CHECKS
@@ -415,4 +433,15 @@ pub async fn rollback_learning_evaluation(
     })
     .await
     .map_err(error)?
+}
+
+#[cfg(test)]
+pub(crate) fn inspect_archive_for_test(
+    runtime: &Arc<Mutex<DesktopRuntime>>,
+    broker: &DirectChatBroker,
+    view: &LearningEvaluationView,
+) -> Result<Vec<LearningEvaluationView>, String> {
+    let h = handles(runtime)?;
+    reconcile(&h, runtime, broker, view)?;
+    catalog(&h, runtime, broker, view.project_id).map(|catalog| catalog.evaluations)
 }
