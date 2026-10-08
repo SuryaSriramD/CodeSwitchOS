@@ -443,17 +443,37 @@ fn replaced_database_or_destination_parent_never_becomes_the_original_source() {
 #[test]
 fn selected_generation_requires_both_original_locks_and_unchanged_authenticated_selection() {
     let f = Fixture::new();
+    // Version-1 activation recovers inherited root aliases from the original
+    // authenticated recovery manifest/backup attempt. Build a real restored
+    // generation rather than claiming that a DB/blob copy has that provenance.
+    let package_id = Uuid::new_v4();
+    {
+        let gate = f.store.dispatch_guard().unwrap();
+        let mut source = f.prepare(&gate, package_id).unwrap();
+        assert_eq!(source.create_verified().unwrap().request_id(), package_id);
+    }
     let root = Directory::open(f.lock.root_path()).unwrap();
     let stores = root.create_dir("restored-stores").unwrap();
     let id = Uuid::new_v4();
-    let selected = stores.create_dir(&id.to_string()).unwrap();
-    f.store
-        .backup_to(selected.path.join("projects.db"))
-        .unwrap();
-    BlobStore::open(selected.path.join("blobs"), &KEY).unwrap();
+    let restored = restore_backup_to_new(
+        f.destination.path(),
+        stores.path.join(id.to_string()),
+        &KEY,
+        Uuid::new_v4(),
+        BackupOptions::default(),
+    )
+    .unwrap();
+    assert_eq!(restored.backup.request_id, package_id);
+    let selected = Directory::open(&restored.directory).unwrap();
+    assert!(selected.path.join("recovery.enc").is_file());
+    assert!(selected.path.join("backup-attempt.enc").is_file());
+    let destination = BackupDestination::open_existing_parent(
+        f.dir.path().join("backups").join("selected-package"),
+    )
+    .unwrap();
     let selected_lock = RetainedApplicationLock::acquire(&selected.path).unwrap();
     let store = Store::open(selected.path.join("projects.db"), &KEY).unwrap();
-    let selection:activation::Selection=serde_json::from_value(json!({"version":1,"id":id.to_string(),"previous":null,"source_package":Uuid::new_v4().to_string(),"root":selected.id,"managed_workspaces":false})).unwrap();
+    let selection:activation::Selection=serde_json::from_value(json!({"version":1,"id":id.to_string(),"previous":null,"source_package":package_id.to_string(),"root":selected.id,"managed_workspaces":false})).unwrap();
     let budget = Budget::new(BackupOptions::default()).unwrap();
     let encoded = codec::encode_activation(&KEY, &selection, &mut || budget.check()).unwrap();
     selected.write("activation.enc", &encoded, &budget).unwrap();
@@ -467,7 +487,7 @@ fn selected_generation_requires_both_original_locks_and_unchanged_authenticated_
                 selected: None
             },
             Uuid::new_v4(),
-            &f.destination,
+            &destination,
             BackupOptions::default(),
             || Ok(())
         )
@@ -480,7 +500,7 @@ fn selected_generation_requires_both_original_locks_and_unchanged_authenticated_
                 selected: Some(&selected_lock),
             },
             Uuid::new_v4(),
-            &f.destination,
+            &destination,
             BackupOptions::default(),
             || Ok(()),
         )
