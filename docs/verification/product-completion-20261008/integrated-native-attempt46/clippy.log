@@ -1,0 +1,50 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.85s
+Private runner staged: 82a39e256b76aaa6f6554f83560547f45a3643722cf62c1b21899a61b831a461
+    Checking codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error: unused import: `NativeRunner`
+ --> apps/desktop/src-tauri/src/direct_chat_provider.rs:7:27
+  |
+7 |     runner::{CommandSpec, NativeRunner, ProcessStream},
+  |                           ^^^^^^^^^^^^
+  |
+  = note: `-D unused-imports` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error[E0277]: `?` couldn't convert the error to `codeswitch_orchestrator::Error`
+   --> apps/desktop/src-tauri/src/worker_dispatch.rs:312:46
+    |
+312 |                     activity.scope_returned()?;
+    |                              ----------------^ the trait `std::convert::From<std::string::String>` is not implemented for `codeswitch_orchestrator::Error`
+    |                              |
+    |                              this can't be annotated with `?` because it has type `Result<_, std::string::String>`
+    |
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `codeswitch-desktop` (lib) due to 2 previous errors

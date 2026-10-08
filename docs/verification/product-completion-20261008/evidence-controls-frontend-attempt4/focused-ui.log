@@ -1,0 +1,27 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/chat-export-validation.test.ts",
+    "src/ChatArchiveExport.test.tsx",
+    "src/ImportedHistoryContext.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  3 passed (3)
+      Tests  28 passed (28)
+   Start at  00:01:24
+   Duration  27.63s (transform 532ms, setup 4.97s, import 481ms, tests 821ms, environment 18.04s)
+

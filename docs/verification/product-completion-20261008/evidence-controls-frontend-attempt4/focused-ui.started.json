@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-10-08T18:31:05.448Z",
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/chat-export-validation.test.ts",
+    "src/ChatArchiveExport.test.tsx",
+    "src/ImportedHistoryContext.test.tsx",
+    "--maxWorkers=1"
+  ]
+}

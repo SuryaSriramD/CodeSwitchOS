@@ -1,0 +1,22 @@
+{
+  "name": "focused-ui",
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/chat-export-validation.test.ts",
+    "src/ChatArchiveExport.test.tsx",
+    "src/ImportedHistoryContext.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "startedAt": "2026-10-08T18:31:05.448Z",
+  "finishedAt": "2026-10-08T18:31:52.678Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "status": "passed",
+  "logSha256": "f21b2e68951b7840e590700737f7742fac626f989d17a909b99733f4b6a295e7"
+}

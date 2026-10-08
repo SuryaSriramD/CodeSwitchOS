@@ -1,10 +1,12 @@
 //! Versioned direct-conversation adapters. The original chat owner supplies the
 //! writer and records every effect; this module owns only its native process.
 use super::{safe, DemoEventKind, DemoUsage, Result, Tools, MAX_EVENT_TEXT};
+#[cfg(test)]
+use codeswitch_providers::runner::NativeRunner;
 use codeswitch_providers::session::{validate_input_questions, InputQuestion};
 use codeswitch_providers::{
     ordinary_runtime_owner::OrdinaryRuntimeOwner,
-    runner::{CommandSpec, NativeRunner, ProcessStream},
+    runner::{CommandSpec, ProcessStream},
     JsonLineDecoder,
 };
 use serde::{Deserialize, Serialize};

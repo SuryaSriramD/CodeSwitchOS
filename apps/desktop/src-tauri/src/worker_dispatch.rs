@@ -309,7 +309,9 @@ impl WorkerDispatch {
                     .update(&ticket.command_id, WorkerRequestPhase::Ended, None);
                 ticket.finished = true;
                 if let Some(activity) = ticket.activity.take() {
-                    activity.scope_returned()?;
+                    activity
+                        .scope_returned()
+                        .map_err(codeswitch_orchestrator::Error::Permission)?;
                 }
                 drop(ticket);
                 Ok(())
