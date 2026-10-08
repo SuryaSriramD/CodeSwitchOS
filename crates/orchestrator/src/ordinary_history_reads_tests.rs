@@ -218,7 +218,9 @@ fn mode_distinguishes_authenticated_legacy_frozen_and_activated() {
 fn retained_freeze_cannot_become_legacy_after_mutable_head_loss() {
     let f = Fixture::new();
     f.freeze();
-    f.corrupt("DELETE FROM projections WHERE key='ordinary.archive.v1.migration-current'");
+    f.corrupt(
+        "DELETE FROM projections WHERE projection_key='ordinary.archive.v1.migration-current'",
+    );
     assert!(f.service.ordinary_history_mode(&f.session).is_err());
 }
 #[test]
@@ -628,7 +630,7 @@ fn lost_header_does_not_erase_actual_active_identity_or_exact_active_body() {
     let f = Fixture::new();
     let (identity, _) = f.live_conversation();
     f.corrupt(&format!(
-        "DELETE FROM projections WHERE key='ordinary.archive.v1.conversation.{}.{}'",
+        "DELETE FROM projections WHERE projection_key='ordinary.archive.v1.conversation.{}.{}'",
         f.project, identity.conversation_id
     ));
     let view = f
