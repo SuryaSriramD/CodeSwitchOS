@@ -45,3 +45,41 @@ An optional `accounting` extension in the MACed migration body checkpoint preser
 Scope keys distinguish application-wide blockers, project-wide blockers, conversation blockers, and a project cleanup rollup. `OwnerEvidenceRequired`, `ParentRunEvidenceRequired`, `OwnershipUnknown`, and every unresolved ActiveTurn start application-wide. They cannot be narrowed merely from observed legacy project labels or turn phase. Other content-only quarantine can use its exact observed conversation/project. Conversation reads/admission eventually need application+project+conversation counts; project cleanup needs application+project rollup. Authenticated point absence comes from the ordered tree root and ranges, never an empty SQL catalog. Exact quarantine lookup also authenticates its retained original metadata receipt. `ArchiveScopedBlockers` is an opaque recheckable read observation, not a freshness or execution capability.
 
 This checkpoint implements accounting and read contracts only. It provides no quarantine resolution publisher, activation initializer, native admission integration, source cleanup or changed execution fences. Independent native ownership proof must later atomically resolve/narrow each original UUID with the same captured evidence rechecked inside its publication transaction. All reader/writer/admission/cleanup consumers must consult the corresponding scope proof before activation can permit unrelated verified fresh work. Source-item reopening currently reparses one bounded original journal per quarantined item; metadata reads/writes grow with tree depth. That migration amplification is explicit and unqualified for 10,000-entry histories, and is not used by live transcript paging.
+
+### Native ownership quarantine resolution (source checkpoint)
+
+`prepare_archive_ownership_resolution` creates an opaque, process-local native
+intent from complete frozen conversation coverage, the complete bounded retained
+native-writer capture, and the activity registry anchored to its latest primary.
+`resolve_archive_owner_quarantine` rechecks those exact capsules, complete source
+accounting, original quarantine, and active project lifecycle in one immediate
+transaction before invoking a native pure classifier. The classifier must not
+call Store recursively or derive settlement from transcript phases. Storage
+accepts no serialized decision input. Missing activity evidence permits only an
+application-wide Unknown result; an active request must be an exact covered
+FrozenJournal original, including when its closed body is absent.
+
+The transaction publishes the metadata ActiveTurn record when classification is
+positive, the original quarantine's latest resolution, authenticated scope counts,
+body cursor, and protected claim/identity root. Unknown preserves or widens the
+blocker; proven multiple original owners can narrow it to their conversation.
+The original quarantine and first request receipt are immutable. An identical
+intent after a lost acknowledgement returns only its original historical receipt,
+before stale-current-state checks, and never reapplies its ActiveTurn pointer.
+A new complete audit and native intent can revise the latest bookkeeping after
+native evidence changes; old receipts remain historical.
+
+The complete source scan authenticated the interpreted original bytes. Resolution
+rechecks its retained frozen range/root/source-chain commitments, rather than
+rereading every legacy body. Each latest resolution retains a metadata-only digest
+of the captured native writer/activity snapshot. Final activation must fence native
+producers and require every narrowed/resolved owner entry to match a final current
+snapshot (or re-audit it); prior resolution is not perpetual writer settlement.
+This slice does not activate archive mode, mint a fresh request, release a lease,
+relax a history cap, or prove freshness after restoration of an older backup.
+
+Nine authored storage regressions cover atomic pointer/ledger publication,
+missing closed content, conservative scope transitions, missing activity/unknown
+request rejection, six transaction fault stages and lost acknowledgement, changed
+native bytes and deletion, exact reopen/tamper handling, new-audit widening, and
+stale parallel intents. They await central native validation.

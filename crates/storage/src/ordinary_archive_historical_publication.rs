@@ -67,6 +67,29 @@ impl HistoricalBatch {
             metadata: vec![],
         })
     }
+    /// Native owner resolution publishes only a metadata ActiveTurn record.
+    /// Its original identity and owner proof are checked by the resolver.
+    pub(in crate::ordinary_archive) fn active(
+        c: &Connection,
+        key: &[u8; 32],
+        publication: Uuid,
+        project: Uuid,
+        request: Option<Uuid>,
+        changes: &[ArchiveRecordChange],
+    ) -> Result<Self> {
+        if changes.len() != 1 || !matches!(&changes[0], ArchiveRecordChange::ActiveTurn { .. }) {
+            return Err(Error::InvalidInput);
+        }
+        let batch = Batch::new(c, key, project, publication, request, changes)?;
+        if !batch.bodies.is_empty() {
+            return Err(Error::IntegrityFailed);
+        }
+        batch.validate_heads(c, key)?;
+        Ok(Self {
+            records: Some(batch),
+            metadata: vec![],
+        })
+    }
     /// Immutable metadata pages share the root/cursor transaction and total
     /// commit byte budget. They carry no archive body or execution authority.
     pub(in crate::ordinary_archive) fn with_metadata(

@@ -99,6 +99,8 @@ struct BodyCheckpoint {
     validation: Option<ArchiveSourceValidationProgress>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     accounting: Option<blockers::Accounting>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    resolution: Option<blockers::ResolutionRecord>,
     mac: String,
 }
 fn checkpoint_mac(key: &[u8; 32], record: &BodyCheckpoint) -> Result<Hmac<Sha256>> {
@@ -125,6 +127,10 @@ fn checkpoint_mac(key: &[u8; 32], record: &BodyCheckpoint) -> Result<Hmac<Sha256
     if let Some(accounting) = &record.accounting {
         mac.update(b"\0blocker-accounting/v1\0");
         mac.update(&serde_json::to_vec(accounting)?);
+    }
+    if let Some(resolution) = &record.resolution {
+        mac.update(b"\0ownership-resolution/v1\0");
+        mac.update(&serde_json::to_vec(resolution)?);
     }
     Ok(mac)
 }
@@ -170,32 +176,38 @@ fn authenticated_record(
     {
         return Err(Error::IntegrityFailed);
     }
-    match (&record.source, &record.validation) {
-        (Some(source), None)
-            if source.namespace == SourceNamespace::Journal
-                && source.revision > 0
-                && source.authority == ArchiveSourceAuthority::ObservedLegacyReceipt => {}
-        (Some(source), Some(_))
-            if source.revision > 0
-                && record.project_id.is_none()
-                && record.originating_request_id.is_none()
-                && record.binding_digest.is_none()
-                && record.quarantine.is_none()
-                && source.authority
-                    == match source.namespace {
-                        SourceNamespace::Journal => ArchiveSourceAuthority::ObservedLegacyReceipt,
-                        SourceNamespace::OutboxStages => {
-                            ArchiveSourceAuthority::InventoriedOriginal
-                        }
-                    } => {}
-        (None, Some(validation))
-            if validation.validated_sources == 0
-                && validation.sources_complete
-                && record.project_id.is_none()
-                && record.originating_request_id.is_none()
-                && record.binding_digest.is_none()
-                && record.quarantine.is_none() => {}
-        _ => return Err(Error::IntegrityFailed),
+    if let Some(resolution) = &record.resolution {
+        resolution.validate(&record)?;
+    } else {
+        match (&record.source, &record.validation) {
+            (Some(source), None)
+                if source.namespace == SourceNamespace::Journal
+                    && source.revision > 0
+                    && source.authority == ArchiveSourceAuthority::ObservedLegacyReceipt => {}
+            (Some(source), Some(_))
+                if source.revision > 0
+                    && record.project_id.is_none()
+                    && record.originating_request_id.is_none()
+                    && record.binding_digest.is_none()
+                    && record.quarantine.is_none()
+                    && source.authority
+                        == match source.namespace {
+                            SourceNamespace::Journal => {
+                                ArchiveSourceAuthority::ObservedLegacyReceipt
+                            }
+                            SourceNamespace::OutboxStages => {
+                                ArchiveSourceAuthority::InventoriedOriginal
+                            }
+                        } => {}
+            (None, Some(validation))
+                if validation.validated_sources == 0
+                    && validation.sources_complete
+                    && record.project_id.is_none()
+                    && record.originating_request_id.is_none()
+                    && record.binding_digest.is_none()
+                    && record.quarantine.is_none() => {}
+            _ => return Err(Error::IntegrityFailed),
+        }
     }
     if let Some(accounting) = &record.accounting {
         accounting.validate(&record)?;
@@ -730,6 +742,7 @@ impl Store {
             quarantine,
             validation: None,
             accounting: None,
+            resolution: None,
             mac: String::new(),
         };
         record.mac = hex::encode(checkpoint_mac(&self.key, &record)?.finalize().into_bytes());

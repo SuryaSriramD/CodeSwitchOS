@@ -106,6 +106,9 @@ pub struct ArchiveConversationCoverage {
     seal: Vec<u8>,
 }
 impl ArchiveConversationCoverage {
+    pub(super) fn observation_seal(&self) -> &[u8] {
+        &self.seal
+    }
     pub fn project_id(&self) -> Uuid {
         self.binding.project
     }
@@ -497,14 +500,24 @@ impl Store {
         self.dispatch_gate.validate(dispatch)?;
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
-        coverage
-            .mac(&self.key)?
-            .verify_slice(&coverage.seal)
-            .map_err(|_| Error::IntegrityFailed)?;
-        verify_binding(&tx, &self.key, &coverage.binding)?;
+        validate_in(&tx, &self.key, coverage)?;
         tx.commit()?;
         Ok(())
     }
+}
+
+// Rechecks the sealed complete scan and retained frozen source commitments.
+// It does not reread every private legacy body on each publication.
+pub(super) fn validate_in(
+    c: &Connection,
+    key: &[u8; 32],
+    coverage: &ArchiveConversationCoverage,
+) -> Result<()> {
+    coverage
+        .mac(key)?
+        .verify_slice(&coverage.seal)
+        .map_err(|_| Error::IntegrityFailed)?;
+    verify_binding(c, key, &coverage.binding).map(|_| ())
 }
 
 #[cfg(test)]

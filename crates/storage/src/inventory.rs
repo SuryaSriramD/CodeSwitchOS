@@ -1189,10 +1189,12 @@ pub use scan::{
 
 #[path = "inventory_anchored.rs"]
 mod anchored;
+pub(crate) use anchored::validate_anchored_projection_in;
 pub use anchored::AuthenticatedAnchoredProjection;
 
 #[path = "inventory_direct_chat_keys.rs"]
 mod direct_chat_keys;
+pub(crate) use direct_chat_keys::validate_direct_chat_writer_keys_in;
 pub use direct_chat_keys::{
     CapturedNativeCommand, CapturedNativeEvent, DirectChatWriterEvidence,
     DirectChatWriterKeyObservation, NativeCommandEvidence, NativeLatestEvidence,
