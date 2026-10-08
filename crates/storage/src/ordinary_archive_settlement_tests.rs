@@ -239,11 +239,37 @@ fn original_settlement_retry_never_reapplies_to_a_newer_active_revision() {
         .store
         .publish_archive_writer_settlement(&gate, &intent, &writers, &activity, |_, _, _, _| Ok(()))
         .unwrap();
-    let current = live.active(&gate);
-    let changes = [ArchiveRecordChange::ActiveTurn {
-        expected_revision: current.revision,
-        record: intent.active().record.clone(),
-    }];
+    // Finish only the original content, retaining the authenticated empty
+    // active pointer produced above. Ordinary updates must never rearm it.
+    let ArchiveRecordRead::Present(mut header) = live
+        .f
+        .store
+        .read_archive_conversation(
+            &gate,
+            &live.blobs,
+            live.identity.project_id,
+            live.identity.conversation_id,
+        )
+        .unwrap()
+    else {
+        panic!("missing original header")
+    };
+    let ArchiveRecordRead::Present(latest) = live
+        .f
+        .store
+        .read_archive_latest_turn(
+            &gate,
+            &live.blobs,
+            live.identity.project_id,
+            live.identity.conversation_id,
+        )
+        .unwrap()
+    else {
+        panic!("missing original latest turn")
+    };
+    let mut closed = latest.turn.unwrap();
+    closed.record.closed = true;
+    header.record.closed_through_ordinal = 1;
     live.f
         .store
         .publish_archive_update(
@@ -252,11 +278,114 @@ fn original_settlement_retry_never_reapplies_to_a_newer_active_revision() {
             Uuid::new_v4(),
             live.identity.request_id,
             live.identity.project_id,
-            &changes,
+            &[
+                ArchiveRecordChange::Conversation {
+                    expected_revision: header.revision,
+                    record: header.record.clone(),
+                },
+                ArchiveRecordChange::Turn {
+                    expected_revision: closed.revision,
+                    record: closed.record,
+                },
+            ],
             &[],
         )
         .unwrap();
+    let native = live
+        .f
+        .store
+        .open_archive_native_session(&gate, || Ok(()))
+        .unwrap();
+    let next_turn = Uuid::new_v4();
+    let next_intent = live
+        .f
+        .store
+        .mint_native_archive_request(
+            &gate,
+            &native,
+            live.identity.project_id,
+            live.identity.conversation_id,
+            next_turn,
+        )
+        .unwrap();
+    let next_identity = RequestIdentity {
+        request_id: next_intent.request_id(),
+        turn_id: next_turn,
+        descriptor_digest: "d".repeat(64),
+        ..live.identity.clone()
+    };
+    let spec = RequestClaimSpec {
+        epoch: native.epoch(),
+        expected_root_revision: request_claims::historical_root_state(
+            &live.f.store.lock().unwrap(),
+            &APP_KEY,
+        )
+        .unwrap()
+        .unwrap()
+        .1,
+        request_id: next_identity.request_id,
+        project_id: next_identity.project_id,
+        conversation_id: next_identity.conversation_id,
+        turn_id: next_identity.turn_id,
+        descriptor_digest: next_identity.descriptor_digest.clone(),
+        lifecycle_guard: ProjectionGuard {
+            key: format!("project.lifecycle.v1.{}", next_identity.project_id),
+            expected_revision: 0,
+        },
+    };
+    header.record.last_turn_ordinal = 2;
+    let current = live.active(&gate);
+    let next_request = ProtectedRequestRecord {
+        format: FORMAT,
+        identity: next_identity.clone(),
+        provenance: RequestProvenance::Live,
+        publication_digest: None,
+    };
+    let changes = [
+        ArchiveRecordChange::Conversation {
+            expected_revision: header.revision + 1,
+            record: header.record,
+        },
+        ArchiveRecordChange::Turn {
+            expected_revision: 0,
+            record: IndexedTurnRecord {
+                format: INDEXED_RECORD_FORMAT,
+                identity: next_identity.clone(),
+                body: live
+                    .blobs
+                    .put(br#"{"prompt":"second native original"}"#)
+                    .unwrap(),
+                ordinal: 2,
+                closed: false,
+            },
+        },
+        ArchiveRecordChange::ActiveTurn {
+            expected_revision: current.revision,
+            record: ActiveTurnRecord {
+                identity: Some(next_identity.clone()),
+                ..current.record
+            },
+        },
+    ];
+    assert!(matches!(
+        live.f
+            .store
+            .publish_prepared_archive_request(
+                &gate,
+                &live.blobs,
+                next_intent,
+                &spec,
+                &next_request,
+                &changes,
+                &[],
+            )
+            .unwrap(),
+        RequestClaimCommit::Fresh { .. }
+    ));
     let newer = live.active(&gate);
+    assert_eq!(newer.record.identity.as_ref(), Some(&next_identity));
+    assert_ne!(next_identity.request_id, live.identity.request_id);
+    assert_ne!(next_identity.turn_id, live.identity.turn_id);
     let result = live
         .f
         .store
