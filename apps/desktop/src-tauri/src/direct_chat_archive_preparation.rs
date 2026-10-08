@@ -115,6 +115,39 @@ impl ConsumedArchivePreparation {
     ) -> Result<(Backend, SendRequest, NativeOrdinaryRequest)> {
         self.take_at(current, Instant::now())
     }
+    pub(in crate::direct_chat) fn into_send_parts(
+        self,
+        current: &Backend,
+    ) -> Result<(
+        Backend,
+        SendRequest,
+        NativeOrdinaryRequest,
+        ArchiveSendFence,
+    )> {
+        self.original.current(current, Instant::now())?;
+        let ArchiveIntent {
+            backend,
+            input,
+            native,
+            lifecycle,
+            mode,
+            connection,
+            ..
+        } = self.original;
+        let fence = ArchiveSendFence {
+            service: Arc::clone(&backend.service),
+            session: Arc::clone(&backend.session),
+            blobs: Arc::clone(&backend.blobs),
+            workspace_root: backend.workspace_root.clone(),
+            project: native.project_id(),
+            request: native.request_id(),
+            provider: input.provider,
+            lifecycle,
+            mode,
+            connection,
+        };
+        Ok((backend, input, native, fence))
+    }
     fn take_at(
         self,
         current: &Backend,
@@ -128,6 +161,63 @@ impl ConsumedArchivePreparation {
             ..
         } = self.original;
         Ok((backend, input, native))
+    }
+}
+/// Exact original negative fences survive custody transfer into the native
+/// send ledger. This observation is not account/runtime/inference admission.
+pub(in crate::direct_chat) struct ArchiveSendFence {
+    service: Arc<CoordinatorService>,
+    session: Arc<CoreSession>,
+    blobs: Arc<codeswitch_storage::BlobStore>,
+    workspace_root: std::path::PathBuf,
+    project: Uuid,
+    request: Uuid,
+    provider: ChatProvider,
+    lifecycle: Arc<Lifecycle>,
+    mode: OrdinaryHistoryMode,
+    connection: ConnectionObservation,
+}
+impl ArchiveSendFence {
+    pub(in crate::direct_chat) fn retained_bytes(&self) -> Result<usize> {
+        Ok(serde_json::to_vec(&(
+            &self.connection.saved,
+            &self.connection.expected_protocol,
+            &self.workspace_root,
+            self.project,
+            self.request,
+        ))
+        .map_err(|error| error.to_string())?
+        .len())
+    }
+    pub(in crate::direct_chat) fn check(&self, backend: &Backend) -> Result<()> {
+        require(
+            !self.lifecycle.closing.load(Ordering::SeqCst)
+                && Arc::ptr_eq(&self.service, &backend.service)
+                && Arc::ptr_eq(&self.session, &backend.session)
+                && Arc::ptr_eq(&self.blobs, &backend.blobs)
+                && self.workspace_root == backend.workspace_root,
+        )?;
+        require(
+            backend
+                .service
+                .ordinary_history_mode(&backend.session)
+                .map_err(|e| e.to_string())?
+                == self.mode,
+        )?;
+        // Occupied is expected after publication; only the exact native scope
+        // check matters here. Neither branch is exposed as dispatch authority.
+        let identity = backend
+            .service
+            .ordinary_history_request_identity(&backend.session, self.project, self.request)
+            .map_err(|e| e.to_string())?;
+        require(matches!(
+            identity,
+            ArchiveRecordRead::Present(_)
+                | ArchiveRecordRead::RecoveryRequired {
+                    reason: RecoveryReason::RequestNotOccupied
+                }
+        ))?;
+        require(connection(backend, self.provider)? == self.connection)
     }
 }
 fn require(condition: bool) -> Result<()> {
