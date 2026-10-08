@@ -17,6 +17,13 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 
+#[cfg(test)]
+#[path = "direct_chat_archive_joined_tests.rs"]
+mod joined_tests;
+#[cfg(test)]
+#[path = "direct_chat_archive_store_fixture.rs"]
+mod store_fixture;
+
 #[path = "direct_chat_archive_append.rs"]
 pub(super) mod append;
 #[path = "direct_chat_archive_catalogue.rs"]
