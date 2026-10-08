@@ -10,6 +10,11 @@ use codeswitch_storage::ordinary_archive::{
 };
 use std::sync::Arc;
 
+const ENTRY_METADATA_BYTES: usize = 128;
+
+#[path = "direct_chat_archive_load.rs"]
+pub(crate) mod load;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) struct WorkingScope {
     pub project: Uuid,
@@ -216,7 +221,7 @@ impl WorkingEntry {
             }
         };
         // Fixed metadata itself remains bounded by entry count even without bodies.
-        charge(&mut canonical_bytes, 128)?;
+        charge(&mut canonical_bytes, ENTRY_METADATA_BYTES)?;
         let content_watermark = content.as_ref().map(ContentWatermark::from_content);
         let active_watermark = active.clone();
         if let Some(value) = &content_watermark {
@@ -348,6 +353,7 @@ impl WorkingEntry {
             if let (Some((old_revision, old)), Some((new_revision, new))) =
                 (&old.latest, &new.latest)
             {
+                require(old.ordinal != new.ordinal || old.identity == new.identity)?;
                 if old.identity == new.identity {
                     require(
                         new_revision >= old_revision
