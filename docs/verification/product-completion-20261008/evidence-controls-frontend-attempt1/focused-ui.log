@@ -1,0 +1,70 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/native-check-evidence-validation.test.ts",
+    "src/NativeCheckEvidence.test.tsx",
+    "src/direct-chat-operation-view.test.ts",
+    "src/direct-chat-original-stop.test.ts",
+    "src/direct-chat-owner.test.ts",
+    "src/direct-chat-history.test.ts",
+    "src/DirectConversation.test.tsx",
+    "src/ImportedHistoryContext.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+ ❯ src/direct-chat-history.test.ts (22 tests | 3 failed) 22ms
+     × invalidates failed status without losing original Stop (pending: false) 3ms
+     × invalidates failed status without losing original Stop (pending: true) 1ms
+     × keeps a loaded page through valid provider-disabled observations and lost Stop replies 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/direct-chat-history.test.ts > history observation boundaries > invalidates failed status without losing original Stop (pending: false)
+ FAIL  src/direct-chat-history.test.ts > history observation boundaries > invalidates failed status without losing original Stop (pending: true)
+AssertionError: expected "vi.fn()" to be called once with arguments: [ { …(3) } ]
+
+Number of calls: 0
+
+ ❯ src/direct-chat-history.test.ts:99:24
+     97|     expect(f.result.current.page).toBeNull();expect(f.result.current.c…
+     98|     expect(f.owner.snapshot().value).toBe(f.value);await act(()=>f.own…
+     99|     expect(f.api.stop).toHaveBeenCalledExactlyOnceWith({projectId,conv…
+       |                        ^
+    100|     const restored={...status(),signedIn:false,runtimeAvailable:false,…
+    101|     f.api.status.mockResolvedValueOnce(restored);await act(()=>f.owner…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/direct-chat-history.test.ts > history observation boundaries > keeps a loaded page through valid provider-disabled observations and lost Stop replies
+TypeError: .toMatch() expects to receive a string, but got object
+ ❯ src/direct-chat-history.test.ts:118:38
+    116|     act(()=>f.owner.adopt({...status(),signedIn:false,error:"Provider …
+    117|     expect(f.result.current.page).toBe(original);await act(()=>f.owner…
+    118|     expect(f.owner.snapshot().error).toMatch(/Stop reply/);expect(f.re…
+       |                                      ^
+    119|   });
+    120|   it("invalidates an observation scope round trip before rendering",as…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  3 failed | 262 passed (265)
+   Start at  22:25:00
+   Duration  93.55s (transform 1.44s, setup 19.40s, import 16.09s, tests 7.37s, environment 49.11s)
+
+undefined
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL] Command failed with exit code 1: vitest run src/native-check-evidence-validation.test.ts src/NativeCheckEvidence.test.tsx src/direct-chat-operation-view.test.ts src/direct-chat-original-stop.test.ts src/direct-chat-owner.test.ts src/direct-chat-history.test.ts src/DirectConversation.test.tsx src/ImportedHistoryContext.test.tsx '--maxWorkers=1'

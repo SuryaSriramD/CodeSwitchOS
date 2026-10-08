@@ -11,6 +11,7 @@ const turn = (n: number): DirectChatTurn => ({ id:`40000000-0000-4000-8000-${n.t
 const status = (): DirectChatStatus => ({runtimeAvailable:true,signedIn:true,runtimeVersion:"test",error:null,provider:"codex",conversations:[],
   conversation:{id:conversationId,projectId,title:"Archive",updatedAt:1,provider:"codex",turns:[turn(99)]},
   viewState:{version:2,projectId,conversationId,provider:"codex",active:{state:"held",request:{state:"available",commandId:turn(100).commandId,turnId:turn(100).id,turn:{...turn(100),phase:"running"}}},
+    originalControl:{commandId:turn(100).commandId,turnId:turn(100).id,stopRequested:false,canRequestStop:true,canReply:false},
     latest:{state:"available",turn:turn(100)},requested:null,history:{state:"available",throughOrdinal:100,nextCursor:"first-cursor",identity,pageSize:32}} });
 const page = (n = 50): DirectHistoryPage => ({projectId,conversationId,provider:"codex",identity,throughOrdinal:100,nextCursor:"second-cursor",turns:[turn(n)]});
 function fixture() {

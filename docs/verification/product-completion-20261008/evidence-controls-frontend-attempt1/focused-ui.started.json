@@ -1,0 +1,20 @@
+{
+  "startedAt": "2026-10-08T16:54:56.601Z",
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/native-check-evidence-validation.test.ts",
+    "src/NativeCheckEvidence.test.tsx",
+    "src/direct-chat-operation-view.test.ts",
+    "src/direct-chat-original-stop.test.ts",
+    "src/direct-chat-owner.test.ts",
+    "src/direct-chat-history.test.ts",
+    "src/DirectConversation.test.tsx",
+    "src/ImportedHistoryContext.test.tsx",
+    "--maxWorkers=1"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "startedAt": "2026-10-08T16:54:11.679Z",
+  "command": [
+    "pnpm",
+    "typecheck"
+  ]
+}
