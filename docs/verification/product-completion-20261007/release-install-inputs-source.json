@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-08",
+  "scope": "borrowed exact backup and preserved/candidate bundle compatibility observation",
+  "status": "source-only; native compilation and tests unrun",
+  "dependencies": ["dc9c353", "757958a", "eca4b64", "c3c8756 and data-owned fixes"],
+  "pureFixturesAuthored": 8,
+  "selectors": ["release_update::bundle::preservation::inputs::tests", "release_update::bundle::tests::completed_preparation_revalidates_with_held_guard_and_rejects_foreign_store"],
+  "originalRequestUuidRequired": true,
+  "equalSchemaOnly": true,
+  "migrationFreezeSupported": false,
+  "acknowledgmentAvailable": false,
+  "replacementAvailable": false,
+  "postSnapshotStoreWritesAllowed": false,
+  "nativeJobsOrBackupInstallLaunchSigningPerformed": false,
+  "approvalReviewRejection": {
+    "action": "add two source fixtures invoking the real backup create_verified path on disposable roots",
+    "reason": "backup/package copy conflicts with the explicit source-only/no-real-backup restriction",
+    "patchApplied": false,
+    "retried": false,
+    "remainingGap": "real joined capability, mismatched original UUID and post-snapshot bookkeeping invalidation fixtures"
+  }
+}

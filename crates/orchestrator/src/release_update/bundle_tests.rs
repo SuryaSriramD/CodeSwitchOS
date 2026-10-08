@@ -30,10 +30,12 @@ fn completed_preparation_revalidates_with_held_guard_and_rejects_foreign_store()
         .unwrap();
     let guard = f.store.dispatch_guard().unwrap();
     owner.revalidate_with_dispatch(&guard).unwrap();
+    assert_eq!(owner.compatibility_with_dispatch(&guard).unwrap(), None);
     drop(guard);
     let other = Fixture::new();
     let guard = other.store.dispatch_guard().unwrap();
     assert!(owner.revalidate_with_dispatch(&guard).is_err());
+    assert!(owner.compatibility_with_dispatch(&guard).is_err());
     drop(guard);
     assert_eq!(
         f.service()

@@ -330,6 +330,17 @@ impl PreparedTree {
         gate.run(|| parent.sync_all().map_err(persist))?;
         Ok(())
     }
+    pub(super) fn compatibility_file(&self, path: &str, max: u64) -> Result<Option<File>> {
+        let Some(item) = self.items.get(path) else {
+            return Ok(None);
+        };
+        if item.directory || item.stamp.bytes > max {
+            return Err(refusal(
+                "compatibility input is not a bounded original file",
+            ));
+        }
+        self.read_file(path).map(Some)
+    }
     fn read_file(&self, path: &str) -> Result<File> {
         let item = self
             .items
