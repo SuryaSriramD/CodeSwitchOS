@@ -34,6 +34,8 @@ const MAX_TEXT: usize = 4000;
 pub(crate) mod association;
 #[path = "project_activity_history.rs"]
 pub(crate) mod historical;
+#[path = "project_activity_observation.rs"]
+pub(crate) mod ordinary_observation;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -856,6 +858,15 @@ fn mutate<T>(
     change: impl FnOnce(&mut Registry) -> Result<T>,
 ) -> Result<T> {
     let gate = service.store.dispatch_guard().map_err(persist)?;
+    mutate_with_dispatch(service, session, &gate, &[], change)
+}
+fn mutate_with_dispatch<T>(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    gate: &DispatchGuard<'_>,
+    extra_guards: &[ProjectionGuard],
+    change: impl FnOnce(&mut Registry) -> Result<T>,
+) -> Result<T> {
     let core_revision = working_copy::check_session(service, session)?;
     let mut state = load(service)?;
     let previous = state.revision;
@@ -887,11 +898,12 @@ fn mutate<T>(
     }
     persist_activity(
         &service.store,
-        &gate,
+        gate,
         previous,
         core_revision,
         &state,
         &events,
+        extra_guards,
     )?;
     Ok(result)
 }
@@ -903,6 +915,7 @@ fn persist_activity(
     core_revision: u64,
     state: &Registry,
     events: &[NewEvent],
+    extra_guards: &[ProjectionGuard],
 ) -> Result<()> {
     let registry = serde_json::to_value(state).map_err(persist)?;
     // Hash precisely the Value serialization written by the companion commit.
@@ -924,6 +937,11 @@ fn persist_activity(
     let inventory = activity_inventory(events)?;
     let command_id =
         association::registration_command(events)?.unwrap_or_else(|| Uuid::new_v4().to_string());
+    let mut guards = vec![ProjectionGuard {
+        key: crate::execution::KEY.into(),
+        expected_revision: core_revision,
+    }];
+    guards.extend_from_slice(extra_guards);
     store
         .commit_with_inventory_with_dispatch(
             gate,
@@ -937,10 +955,7 @@ fn persist_activity(
                 expected_revision: previous,
                 value: registry,
             }],
-            &[ProjectionGuard {
-                key: crate::execution::KEY.into(),
-                expected_revision: core_revision,
-            }],
+            &guards,
             &inventory,
         )
         .map_err(persist)?;

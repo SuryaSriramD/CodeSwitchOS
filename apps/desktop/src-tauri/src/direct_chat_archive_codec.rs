@@ -35,6 +35,8 @@ pub(super) mod catalogue;
 pub(super) mod controls;
 #[path = "direct_chat_archive_domains.rs"]
 mod domains;
+#[path = "direct_chat_archive_effects.rs"]
+pub(super) mod effects;
 #[path = "direct_chat_archive_evaluation.rs"]
 pub(super) mod evaluation;
 #[path = "direct_chat_archive_mutation.rs"]

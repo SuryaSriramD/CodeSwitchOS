@@ -10,6 +10,8 @@ use codeswitch_storage::{
 pub mod inference;
 #[path = "execution_continuity_native.rs"]
 mod native;
+#[path = "execution_workspace_census.rs"]
+pub mod workspace;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SharedExecutionContinuityState {

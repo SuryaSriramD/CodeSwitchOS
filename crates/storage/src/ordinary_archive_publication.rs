@@ -292,9 +292,7 @@ impl Batch {
         children: &[commit_engine::PreparedCommit<'_>],
         claim_bytes: usize,
     ) -> Result<()> {
-        if parent.dependent_count() + children.len() > MAX_DEPENDENT_PROJECTIONS {
-            return Err(Error::InvalidInput);
-        }
+        parent.check_batch_dependencies(&children.iter().collect::<Vec<_>>())?;
         let bytes = children
             .iter()
             .try_fold(parent.commit_bytes, |sum, child| {

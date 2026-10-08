@@ -1504,6 +1504,22 @@ impl ChatService {
         manifest: Uuid,
         effect: Effect,
     ) -> Result<()> {
+        match self
+            .backend
+            .service
+            .ordinary_history_mode(&self.backend.session)
+            .map_err(|error| error.to_string())?
+        {
+            codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode::Legacy => {}
+            codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode::Frozen { .. } => {
+                return Err("Original conversation storage requires upgrade recovery.".into())
+            }
+            codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode::Activated {
+                ..
+            } => {
+                return self.record_archive_effect(conversation_id, turn_id, run, manifest, effect)
+            }
+        }
         self.retain_effect(conversation_id, turn_id, run.run_id, &effect)?;
         match effect {
             Effect::ProtocolObservation { .. } => Ok(()),
@@ -1694,6 +1710,15 @@ impl ChatService {
         run: &ProjectRunHandle,
         turn_id: &str,
     ) -> Result<Option<provider::ContextUpdate>> {
+        if !matches!(
+            self.backend
+                .service
+                .ordinary_history_mode(&self.backend.session)
+                .map_err(|error| error.to_string())?,
+            codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode::Legacy
+        ) {
+            return Err("Archived context input requires the original qualified native transmission owner. No new context was prepared.".into());
+        }
         if self
             .backend
             .service

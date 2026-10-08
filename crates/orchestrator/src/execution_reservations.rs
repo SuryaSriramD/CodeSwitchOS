@@ -9,10 +9,15 @@ pub use chat_census::{
 use codeswitch_storage::{
     DirectChatWriterKeyObservation, DispatchGuard, ExecutionContinuityObservation,
     InferenceHeadObservation, NativeReservationKeyObservation, ScmOperationKeyObservation,
+    WorkspaceHeadObservation,
 };
 pub use continuity::inference::{
     InferenceReservationCensus, InferenceReservationKind, InferenceReservationObservation,
     InferenceReservationState,
+};
+pub use continuity::workspace::{
+    WorkspaceReservationCensus, WorkspaceReservationKind, WorkspaceReservationObservation,
+    WorkspaceReservationState,
 };
 pub use continuity::{SharedExecutionContinuityObservation, SharedExecutionContinuityState};
 use direct_chat::history_ownership::reservation_census as chat_census;
@@ -61,6 +66,11 @@ const INCOMPLETE_WITH_INFERENCE: &[IncompleteReservationDomain] = &[
     IncompleteReservationDomain::LiveNativeProducers,
 ];
 
+const INCOMPLETE_WITH_WORKSPACE: &[IncompleteReservationDomain] = &[
+    IncompleteReservationDomain::PendingPublicationAndAdmission,
+    IncompleteReservationDomain::LiveNativeProducers,
+];
+
 /// Holds the original dispatch borrow, Store and current native Core. No Clone,
 /// Serde, path constructor, execution effect, writer release or backup adapter.
 pub struct ExecutionReservationObservation<'guard, 'store> {
@@ -71,6 +81,8 @@ pub struct ExecutionReservationObservation<'guard, 'store> {
     continuity: SharedExecutionContinuityObservation,
     inference_heads: InferenceHeadObservation,
     inference: InferenceReservationCensus,
+    workspace_heads: WorkspaceHeadObservation,
+    workspace: WorkspaceReservationCensus,
     scm_capture: ScmOperationKeyObservation,
     scm: Vec<ScmReservationObservation>,
     check_capture: NativeReservationKeyObservation,
@@ -105,8 +117,21 @@ impl ExecutionReservationObservation<'_, '_> {
                 .any(|r| r.state != InferenceReservationState::Released)
     }
 
+    pub fn workspace_reservations(&self) -> &WorkspaceReservationCensus {
+        &self.workspace
+    }
+
+    pub fn workspace_has_recovery_obligations(&self) -> bool {
+        !self.workspace.original_write_coverage_complete()
+            || !self.workspace.reservations().is_empty()
+    }
+
     pub fn incomplete_domains(&self) -> &'static [IncompleteReservationDomain] {
-        if self.inference.continuity() == SharedExecutionContinuityState::Complete {
+        if self.inference.continuity() == SharedExecutionContinuityState::Complete
+            && self.workspace.original_write_coverage_complete()
+        {
+            INCOMPLETE_WITH_WORKSPACE
+        } else if self.inference.continuity() == SharedExecutionContinuityState::Complete {
             INCOMPLETE_WITH_INFERENCE
         } else if self.continuity.state() == SharedExecutionContinuityState::Complete {
             INCOMPLETE_WITH_CONTINUITY
@@ -144,6 +169,9 @@ impl ExecutionReservationObservation<'_, '_> {
             .validate_inference_heads(self.gate, &self.inference_heads)
             .map_err(persistence)?;
         self.store
+            .validate_workspace_heads(self.gate, &self.workspace_heads)
+            .map_err(persistence)?;
+        self.store
             .validate_scm_operation_keys(self.gate, &self.scm_capture)
             .map_err(persistence)?;
         self.store
@@ -173,12 +201,18 @@ impl ExecutionReservationObservation<'_, '_> {
             &self.inference_heads,
             self.session,
         )?;
+        let workspace = continuity::workspace::authenticate(
+            &self.continuity_capture,
+            &self.workspace_heads,
+            self.session,
+        )?;
         if current != self.scm
             || checks != self.checks
             || applications != self.applications
             || chat != self.chat
             || continuity != self.continuity
             || inference != self.inference
+            || workspace != self.workspace
         {
             return Err(Error::Permission(
                 "The original reservation observation changed; recovery is required.".into(),
@@ -207,6 +241,10 @@ impl<'store> ExecutionAuthority<'store> {
             .store
             .observe_inference_heads(gate)
             .map_err(persistence)?;
+        let workspace_heads = self
+            .store
+            .observe_workspace_heads(gate)
+            .map_err(persistence)?;
         let captured = self
             .store
             .observe_scm_operation_keys(gate)
@@ -223,7 +261,8 @@ impl<'store> ExecutionAuthority<'store> {
             .store
             .observe_direct_chat_writer_keys(gate)
             .map_err(persistence)?;
-        if captured.execution_projection() != inference_heads.execution_projection()
+        if captured.execution_projection() != workspace_heads.execution_projection()
+            || captured.execution_projection() != inference_heads.execution_projection()
             || captured.execution_projection() != continuity_capture.execution_projection()
             || captured.execution_projection() != chat_capture.execution_projection()
             || captured.execution_projection() != check_capture.execution_projection()
@@ -243,6 +282,8 @@ impl<'store> ExecutionAuthority<'store> {
         let continuity = continuity::authenticate(&continuity_capture, session)?;
         let inference =
             continuity::inference::authenticate(&continuity_capture, &inference_heads, session)?;
+        let workspace =
+            continuity::workspace::authenticate(&continuity_capture, &workspace_heads, session)?;
         let observation = ExecutionReservationObservation {
             store: self.store,
             gate,
@@ -251,6 +292,8 @@ impl<'store> ExecutionAuthority<'store> {
             continuity,
             inference_heads,
             inference,
+            workspace_heads,
+            workspace,
             scm_capture: captured,
             scm,
             check_capture,

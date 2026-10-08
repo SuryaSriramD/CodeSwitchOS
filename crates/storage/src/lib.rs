@@ -10,6 +10,7 @@ mod event_pages;
 mod event_scope_search;
 mod evidence_read_budget;
 mod execution_inference_heads;
+mod execution_workspace_heads;
 pub mod experiment_key;
 mod inventory;
 mod keychain;
@@ -37,14 +38,15 @@ pub use blobs::{BlobRef, BlobStore};
 pub use command_ids::{CommandIdEntry, CommandIdPage};
 pub use commit_engine::execution_receipts::{
     ExecutionContinuityAnchorKind, ExecutionContinuityClassification,
-    ExecutionContinuityObservation, ExecutionContinuityOriginal, ExecutionContinuityTransition,
-    EXECUTION_CONTINUITY_FORMAT,
+    ExecutionContinuityObservation, ExecutionContinuityOriginal,
+    ExecutionContinuityProjectionWrite, ExecutionContinuityTransition, EXECUTION_CONTINUITY_FORMAT,
 };
 pub use dispatch_gate::{DispatchGuard, WorkspaceLifecycleGuard};
 pub use event_pages::ProjectEventPage;
 pub use event_scope_search::EventSearchScope;
 pub use evidence_read_budget::EvidenceReadBudget;
 pub use execution_inference_heads::{InferenceHeadEvidence, InferenceHeadObservation};
+pub use execution_workspace_heads::{WorkspaceHeadEvidence, WorkspaceHeadObservation};
 pub use inventory::{
     AuthenticatedAnchoredProjection, AuthenticatedCommandProjection, AuthenticatedLatestProjection,
     CapturedNativeCommand, CapturedNativeEvent, CommitInventory, DirectChatWriterEvidence,
