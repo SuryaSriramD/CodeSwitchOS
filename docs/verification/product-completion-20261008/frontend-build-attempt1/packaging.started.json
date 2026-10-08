@@ -1,0 +1,21 @@
+{
+  "name": "packaging",
+  "command": [
+    "pnpm",
+    "test:packaging"
+  ],
+  "scope": "Packaging and release evidence unit tests",
+  "startedAt": "2026-10-08T13:37:34.598Z",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      1.50244140625,
+      1.80126953125,
+      2.15625
+    ],
+    "freeMemoryBytes": 3764142080,
+    "totalMemoryBytes": 25769803776
+  }
+}

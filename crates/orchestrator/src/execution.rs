@@ -24,10 +24,10 @@ pub use checks::CheckExecutionRun;
 pub(crate) mod application;
 #[path = "direct_chat.rs"]
 pub mod direct_chat;
-#[path = "source_control/ownership.rs"]
-pub(crate) mod scm;
 #[path = "execution_reservations.rs"]
 pub mod reservations;
+#[path = "source_control/ownership.rs"]
+pub(crate) mod scm;
 
 pub(crate) const KEY: &str = "execution.authority.v1";
 const EVENTS: &str = "application:execution";

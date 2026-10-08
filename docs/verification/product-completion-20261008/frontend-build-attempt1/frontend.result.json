@@ -1,0 +1,47 @@
+{
+  "name": "frontend",
+  "command": [
+    "pnpm",
+    "test"
+  ],
+  "scope": "Desktop frontend tests; installed UI is not exercised",
+  "status": "failed",
+  "startedAt": "2026-10-08T13:38:46.567Z",
+  "finishedAt": "2026-10-08T13:40:40.960Z",
+  "recordedAt": "2026-10-08T13:40:40.960Z",
+  "durationMs": 114392,
+  "exitCode": 1,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      1.96337890625,
+      1.869140625,
+      2.15380859375
+    ],
+    "freeMemoryBytes": 3532341248,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      19.203125,
+      7.638671875,
+      4.33154296875
+    ],
+    "freeMemoryBytes": 2906636288,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/frontend-build-attempt1/frontend.log",
+      "sha256": "4a068f07f8cb4a1cbe86614cf494de9d195ed707bd0c04ea07bb6a36901cee0a"
+    }
+  ],
+  "reason": "Command did not exit successfully; inspect the retained log."
+}

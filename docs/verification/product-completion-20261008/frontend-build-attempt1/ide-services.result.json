@@ -1,0 +1,46 @@
+{
+  "name": "ide-services",
+  "command": [
+    "pnpm",
+    "test:ide-services"
+  ],
+  "scope": "Packaged language, task and debugger service fixtures",
+  "status": "passed",
+  "startedAt": "2026-10-08T13:40:41.978Z",
+  "finishedAt": "2026-10-08T13:40:47.804Z",
+  "recordedAt": "2026-10-08T13:40:47.804Z",
+  "durationMs": 5826,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      19.203125,
+      7.638671875,
+      4.33154296875
+    ],
+    "freeMemoryBytes": 122044416,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      17.7451171875,
+      7.5283203125,
+      4.31201171875
+    ],
+    "freeMemoryBytes": 156385280,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/frontend-build-attempt1/ide-services.log",
+      "sha256": "0a13df1faed6bc8e2c59f255d67a13f5d82ce09b1545076d0ae87eb9c60a6318"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "command": [
+    "pnpm",
+    "test:ide-services"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ pnpm --filter @codeswitchos/desktop test:ide-services
+$ node --test src-tauri/resources/ide/*.test.cjs
+✔ Installed Rust LSP follows modules and renames against unsaved buffers without running project hooks (661.805375ms)
+✔ TypeScript follows tsconfig aliases and changes all references against unsaved snapshots (888.757041ms)
+✔ Named task streams output and completes with its exit code (876.028958ms)
+✔ Real js-debug hits a breakpoint, reports stack/variables and continues (933.592625ms)
+✔ TypeScript source maps bind a source breakpoint while launching emitted JavaScript (861.609875ms)
+✔ Named task pending evidence blocks another start while Stop and request replies stay responsive (768.183584ms)
+✔ lost ACK retransmits exact immutable metadata, never creates a second run (3.161958ms)
+✔ next observation waits for exact previous ACK and queue exhaustion stays pending (0.255084ms)
+✔ metadata identities, count and byte bounds fail before another launch (0.296375ms)
+✔ task output resembling private frames remains encoded output data (0.162416ms)
+✔ original metadata retry preserves active and exhausted automatic retry budgets (0.460959ms)
+✔ metadata recovery advances only through exact ACKs without restarting the task (1.340292ms)
+✔ metadata recovery cannot expand the queue or revive a closed transport (0.219375ms)
+✔ closed task control retains queued uncertainty and ignores late ACKs and captured timers (0.1755ms)
+✔ genuine helper exit after control EOF cannot emit metadata or restart delivery (0.557875ms)
+✔ closure during metadata send cannot install an automatic retry afterward (0.314292ms)
+✔ retains exact structured task identity and observed nonzero status independently of output (3.353791ms)
+✔ signal termination keeps exitCode null and spawn failure never claims process start (0.500542ms)
+✔ never manufactures an exit status from a close-only observation (1.032709ms)
+✔ process observation does not wait for inherited output pipes to close (0.276375ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4514.750375

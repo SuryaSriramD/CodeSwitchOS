@@ -1,0 +1,46 @@
+{
+  "name": "typecheck",
+  "command": [
+    "pnpm",
+    "typecheck"
+  ],
+  "scope": "Desktop TypeScript type checking",
+  "status": "passed",
+  "startedAt": "2026-10-08T13:38:01.668Z",
+  "finishedAt": "2026-10-08T13:38:45.479Z",
+  "recordedAt": "2026-10-08T13:38:45.479Z",
+  "durationMs": 43810,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      1.7392578125,
+      1.83154296875,
+      2.1572265625
+    ],
+    "freeMemoryBytes": 2982133760,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      1.96337890625,
+      1.869140625,
+      2.15380859375
+    ],
+    "freeMemoryBytes": 3504570368,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/frontend-build-attempt1/typecheck.log",
+      "sha256": "c09e7739018600831d38422d003d533c5a2aee69902956cf3ba5722d88152ae3"
+    }
+  ]
+}

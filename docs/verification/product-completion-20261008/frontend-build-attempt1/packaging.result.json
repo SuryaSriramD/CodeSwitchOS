@@ -1,0 +1,46 @@
+{
+  "name": "packaging",
+  "command": [
+    "pnpm",
+    "test:packaging"
+  ],
+  "scope": "Packaging and release evidence unit tests",
+  "status": "passed",
+  "startedAt": "2026-10-08T13:37:34.598Z",
+  "finishedAt": "2026-10-08T13:38:00.474Z",
+  "recordedAt": "2026-10-08T13:38:00.474Z",
+  "durationMs": 25876,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      1.50244140625,
+      1.80126953125,
+      2.15625
+    ],
+    "freeMemoryBytes": 3764142080,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      1.7392578125,
+      1.83154296875,
+      2.1572265625
+    ],
+    "freeMemoryBytes": 3400482816,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/frontend-build-attempt1/packaging.log",
+      "sha256": "ae387c4b5d91d3364801e0d932f31526cbf208fa7d6cb8c46fb69a31d815c9a4"
+    }
+  ]
+}

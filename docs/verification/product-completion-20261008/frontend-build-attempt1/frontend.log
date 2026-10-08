@@ -1,0 +1,458 @@
+{
+  "command": [
+    "pnpm",
+    "test"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ pnpm --filter @codeswitchos/desktop test
+$ vitest run
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+ ❯ src/ConversationWorkspace.test.tsx (13 tests | 1 failed) 28660ms
+     × keeps normal chats separate from saved team history and permits returning to its controls 5394ms
+ ❯ src/AppProjects.test.tsx (12 tests | 4 failed) 33784ms
+     × opens project chat from code layout, closes the small-window drawer, and restores each project's draft 5901ms
+     × hides resolved old-project results while the new project's scoped search is pending 6378ms
+     × drops an old in-flight search after switching even when it resolves after the new results 6183ms
+     × hides resolved search results on query or revision change before replacement replies 2855ms
+ ❯ src/App.test.tsx (24 tests | 2 failed) 35285ms
+     × searches evidence and combines the search with kind filtering 5079ms
+     × connects an exact roster recipient to Context while preserving imported-history inspection 5154ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.tsx > project coordination UI > searches evidence and combines the search with kind filtering
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/App.test.tsx:382:3
+    380|   });
+    381|
+    382|   it("searches evidence and combines the search with kind filtering", …
+       |   ^
+    383|     const { user } = await openProject();
+    384|     await user.click(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/App.test.tsx > native team workspace application placement > connects an exact roster recipient to Context while preserving imported-history inspection
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/App.test.tsx:645:3
+    643|     expect(f.api.proposeDemoPlan).not.toHaveBeenCalled(); expect(f.api…
+    644|   });
+    645|   it("connects an exact roster recipient to Context while preserving i…
+       |   ^
+    646|     const f = await nativeWorkspaceFixture(); render(<App initialView=…
+    647|     const action = await screen.findByRole("button", { name: `Inspect …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/AppProjects.test.tsx > project navigation and scoped evidence > opens project chat from code layout, closes the small-window drawer, and restores each project's draft
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/AppProjects.test.tsx:61:3
+     59|
+     60| describe("project navigation and scoped evidence", () => {
+     61|   it("opens project chat from code layout, closes the small-window dra…
+       |   ^
+     62|     const f = await setup("conversation");
+     63|     const chooseProject = async (name: string) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/AppProjects.test.tsx > project navigation and scoped evidence > hides resolved old-project results while the new project's scoped search is pending
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/AppProjects.test.tsx:161:3
+    159|   });
+    160|
+    161|   it("hides resolved old-project results while the new project's scope…
+       |   ^
+    162|     const f = await setup(), next = deferred<ProjectEvidenceView>();
+    163|     f.api.getProjectEvidence = vi.fn(request => request.expectedProjec…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/AppProjects.test.tsx > project navigation and scoped evidence > drops an old in-flight search after switching even when it resolves after the new results
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/AppProjects.test.tsx:175:3
+    173|   });
+    174|
+    175|   it("drops an old in-flight search after switching even when it resol…
+       |   ^
+    176|     const f = await setup(), delayed = deferred<ProjectEvidenceView>();
+    177|     f.api.getProjectEvidence = vi.fn(request => request.expectedProjec…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/AppProjects.test.tsx > project navigation and scoped evidence > hides resolved search results on query or revision change before replacement replies
+TestingLibraryElementError: Unable to find role="heading" and name "First project private search result"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"app-shell workspace-ui codex-shell   sidebar-closed "[39m
+      [33mdata-view[39m=[32m"evidence"[39m
+      [33mstyle[39m=[32m"--sidebar-width: 280px; --review-width: 420px;"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"skip-link"[39m
+        [33mhref[39m=[32m"#main-content"[39m
+      [36m>[39m
+        [0mSkip to workspace[0m
+      [36m</a>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"codex-workspace-header"[39m
+        [33mdata-tauri-drag-region[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"shell-window-navigation"[39m
+          [33mdata-tauri-drag-region[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"workbench-sidebar"[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-label[39m=[32m"Show project sidebar"[39m
+            [33mclass[39m=[32m"shell-icon-button"[39m
+            [33mtitle[39m=[32m"Show project sidebar"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"shell-conversation-heading"[39m
+          [33mdata-tauri-drag-region[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<strong[39m
+            [33mdata-tauri-drag-region[39m=[32m"true"[39m
+            [33mtitle[39m=[32m"Project evidence"[39m
+          [36m>[39m
+            [0mProject evidence[0m
+          [36m</strong>[39m
+          [36m<span[39m
+            [33mdata-tauri-drag-region[39m=[32m"true"[39m
+            [33mtitle[39m=[32m"First"[39m
+          [36m>[39m
+            [0mFirst[0m
+          [36m</span>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"shell-header-actions"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Refresh workspace"[39m
+            [33mclass[39m=[32m"shell-icon-button"[39m
+            [33mtitle[39m=[32m"Refresh workspace"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-refresh-cw"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"16"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"16"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 3v5h-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 16H3v5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"Workspace panels"[39m
+            [33mclass[39m=[32m"shell-tool-actions"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Code"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"shell-tool-button"[39m
+              [33mtitle[39m=[32m"Open code editor"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-code-xml"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"16"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"16"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m18 16 4-4-4-4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m6 8-4 4 4 4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m14.5 4-5 16"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span>[39m
+                [0mCode[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Changes"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"shell-tool-button"[39m
+              [33mtitle[39m=[32m"Changes"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-git-branch"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"16"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+         ...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"app-shell workspace-ui codex-shell   sidebar-closed "[39m
+      [33mdata-view[39m=[32m"evidence"[39m
+      [33mstyle[39m=[32m"--sidebar-width: 280px; --review-width: 420px;"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"skip-link"[39m
+        [33mhref[39m=[32m"#main-content"[39m
+      [36m>[39m
+        [0mSkip to workspace[0m
+      [36m</a>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"codex-workspace-header"[39m
+        [33mdata-tauri-drag-region[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"shell-window-navigation"[39m
+          [33mdata-tauri-drag-region[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"workbench-sidebar"[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-label[39m=[32m"Show project sidebar"[39m
+            [33mclass[39m=[32m"shell-icon-button"[39m
+            [33mtitle[39m=[32m"Show project sidebar"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"shell-conversation-heading"[39m
+          [33mdata-tauri-drag-region[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<strong[39m
+            [33mdata-tauri-drag-region[39m=[32m"true"[39m
+            [33mtitle[39m=[32m"Project evidence"[39m
+          [36m>[39m
+            [0mProject evidence[0m
+          [36m</strong>[39m
+          [36m<span[39m
+            [33mdata-tauri-drag-region[39m=[32m"true"[39m
+            [33mtitle[39m=[32m"First"[39m
+          [36m>[39m
+            [0mFirst[0m
+          [36m</span>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"shell-header-actions"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Refresh workspace"[39m
+            [33mclass[39m=[32m"shell-icon-button"[39m
+            [33mtitle[39m=[32m"Refresh workspace"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-refresh-cw"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"16"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"16"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 3v5h-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 16H3v5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"Workspace panels"[39m
+            [33mclass[39m=[32m"shell-tool-actions"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Code"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"shell-tool-button"[39m
+              [33mtitle[39m=[32m"Open code editor"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-code-xml"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"16"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"16"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m18 16 4-4-4-4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m6 8-4 4 4 4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m14.5 4-5 16"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span>[39m
+                [0mCode[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Changes"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"shell-tool-button"[39m
+              [33mtitle[39m=[32m"Changes"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-git-branch"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"16"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+         ...
+ ❯ waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/AppProjects.test.tsx:189:34
+    187|     const f = await setup(), delayed = deferred<ProjectEvidenceView>();
+    188|     f.api.getProjectEvidence = vi.fn().mockResolvedValueOnce({ project…
+    189|     await search(); await screen.findByRole("heading", { name: oldEven…
+       |                                  ^
+    190|     fireEvent.change(screen.getByRole("textbox", { name: "Search evide…
+    191|     expect(screen.queryByRole("heading", { name: oldEvent.title })).no…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/ConversationWorkspace.test.tsx > conversation-first workspace and retained team history > keeps normal chats separate from saved team history and permits returning to its controls
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/ConversationWorkspace.test.tsx:58:3
+     56|   });
+     57|
+     58|   it("keeps normal chats separate from saved team history and permits …
+       |   ^
+     59|     const api = await preview();
+     60|     const snapshot = await api.getSnapshot();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  3 failed | 176 passed (179)
+      Tests  7 failed | 2505 passed | 1 skipped (2513)
+   Start at  19:08:50
+   Duration  110.00s (transform 16.18s, setup 92.97s, import 84.51s, tests 452.87s, environment 289.41s)
+
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @codeswitchos/desktop@0.1.0 test: `vitest run`
+Exit status 1
+[ELIFECYCLE] Test failed. See above for more details.

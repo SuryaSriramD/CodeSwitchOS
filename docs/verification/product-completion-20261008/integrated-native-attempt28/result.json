@@ -1,0 +1,40 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-08T13:36:26.242Z",
+      "finishedAt": "2026-10-08T13:36:30.889Z",
+      "durationMs": 4647,
+      "exitCode": 1,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "885d1f08b4c29b6606edda4a49d07d4afd986f6281be51683be6e83ebcb64eee",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": [
+    "clippy",
+    "storage",
+    "native-ownership",
+    "ordinary-history",
+    "scm-census",
+    "outbox",
+    "release-update",
+    "experiment-custody",
+    "desktop-custody",
+    "runner",
+    "desktop-chat"
+  ]
+}

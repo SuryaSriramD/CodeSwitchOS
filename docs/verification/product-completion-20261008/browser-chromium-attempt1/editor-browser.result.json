@@ -1,0 +1,47 @@
+{
+  "name": "editor-browser",
+  "command": [
+    "pnpm",
+    "test:editor-browser"
+  ],
+  "scope": "Source browser extension fixtures; installed Tauri assets are separate",
+  "status": "failed",
+  "startedAt": "2026-10-08T13:39:20.196Z",
+  "finishedAt": "2026-10-08T13:39:27.708Z",
+  "recordedAt": "2026-10-08T13:39:27.708Z",
+  "durationMs": 7512,
+  "exitCode": 1,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      3.1259765625,
+      2.11572265625,
+      2.228515625
+    ],
+    "freeMemoryBytes": 719044608,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      5.03759765625,
+      2.52880859375,
+      2.37353515625
+    ],
+    "freeMemoryBytes": 568229888,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/browser-chromium-attempt1/editor-browser.log",
+      "sha256": "bebf0de1776736d0d9644850c68175aa4333df892193898b5eb98bca5b521935"
+    }
+  ],
+  "reason": "Command did not exit successfully; inspect the retained log."
+}
