@@ -1,7 +1,6 @@
-//! Private format-4 building blocks. No Store entry point, activation writer,
-//! new request claim, native owner or public first-create capability is added.
-//! A future publisher must apply these owned inputs in its existing transaction
-//! with the first domain child/parent and complete origin-accounting fence.
+//! Authenticated request-bound domain origins. The opaque first-create scope
+//! has no production issuer until complete format4 origin accounting is ready.
+//! No activation writer, request claim, native effect or writer owner is added.
 use super::*;
 
 const ORIGIN_FORMAT: u32 = 1;
@@ -9,11 +8,12 @@ const ORIGIN_FORMAT: u32 = 1;
 /// The caller supplies native parameters; actual original native association and
 /// DTO validation remain the coordinator's obligation. IDs are always derived.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) enum DomainOriginLocator {
+pub enum ArchiveRequestDomain {
     SourceSettlement,
     ParallelProposal { native_request_id: String },
 }
-impl DomainOriginLocator {
+pub(super) type DomainOriginLocator = ArchiveRequestDomain;
+impl ArchiveRequestDomain {
     fn source(&self, original: &RequestIdentity) -> Result<(ArchiveDomainKind, Uuid, String)> {
         original.validate()?;
         match self {
@@ -484,6 +484,7 @@ pub(super) fn prepare_native(
 /// This validates frozen source association, not native writer ownership. The
 /// eventual backfill publisher must also require its trusted native parent-run
 /// validator; source-local proposal hints alone remain activation blockers.
+#[cfg(test)]
 pub(super) fn prepare_legacy(
     c: &Connection,
     key: &[u8; 32],
@@ -662,6 +663,102 @@ fn prepare(
         lifecycle,
     })
 }
+
+fn format_four(c: &Connection) -> Result<bool> {
+    let format: i64 = c.query_row(
+        "SELECT version FROM storage_format_versions WHERE format='direct_chat_journal'",
+        [],
+        |r| r.get(0),
+    )?;
+    Ok(format == 4)
+}
+
+/// New request publication cannot smuggle an unanchored domain into format4.
+/// First-domain authority belongs to its separate opaque origin scope.
+pub(super) fn validate_fresh_format_in(
+    c: &Connection,
+    changes: &[ArchiveRecordChange],
+) -> Result<()> {
+    if format_four(c)?
+        && changes
+            .iter()
+            .any(|change| matches!(change, ArchiveRecordChange::Domain { .. }))
+    {
+        return Err(Error::RequestClaimArchiveUnavailable);
+    }
+    Ok(())
+}
+
+/// Receipt-first recovery happens before this new-write check. Old format2/3
+/// behavior is unchanged; format4 cannot use a generic missing-domain create.
+pub(super) fn validate_update_format_in(
+    c: &Connection,
+    key: &[u8; 32],
+    original: &ProtectedRequestRecord,
+    changes: &[ArchiveRecordChange],
+) -> Result<()> {
+    if !format_four(c)? {
+        return validate_live_domain_sources(changes);
+    }
+    for change in changes {
+        let ArchiveRecordChange::Domain {
+            expected_revision,
+            record,
+        } = change
+        else {
+            continue;
+        };
+        if *expected_revision == 0 || record.project_id != original.identity.project_id {
+            return Err(Error::RequestClaimArchiveUnavailable);
+        }
+        let owner = InventoryOwnership::project(record.project_id.to_string());
+        let proof = fixed_current(
+            c,
+            &source_key(record.project_id, record.kind, record.id),
+            &owner,
+        )?
+        .ok_or(Error::RequestClaimArchiveUnavailable)?;
+        let source: DomainOriginSource = serde_json::from_value(proof.projection)?;
+        let target = match record.kind {
+            ArchiveDomainKind::SourceSettlement => ArchiveRequestDomain::SourceSettlement,
+            ArchiveDomainKind::ParallelProposal => {
+                let prefix = format!("{}:", original.identity.turn_id);
+                ArchiveRequestDomain::ParallelProposal {
+                    native_request_id: source
+                        .original_key
+                        .strip_prefix(&prefix)
+                        .ok_or(Error::IntegrityFailed)?
+                        .to_owned(),
+                }
+            }
+            _ => return Err(Error::RequestClaimArchiveUnavailable),
+        };
+        match read_in(c, key, &original.identity, &target)? {
+            DomainOriginRead::Present { origin, source } => {
+                let source: DomainOriginSource = serde_json::from_value(source)?;
+                if origin.domain_id != record.id
+                    || origin.kind != record.kind
+                    || origin.epoch != activation(c)?.epoch
+                    || source.legacy_source != record.legacy_source
+                {
+                    return Err(Error::IntegrityFailed);
+                }
+            }
+            DomainOriginRead::RecoveryRequired { origin } => {
+                if let Some(origin) = origin {
+                    origin.validate()?;
+                }
+                return Err(Error::RequestClaimArchiveUnavailable);
+            }
+            DomainOriginRead::Vacant => return Err(Error::RequestClaimArchiveUnavailable),
+        }
+    }
+    Ok(())
+}
+
+#[path = "ordinary_archive_domain_publication.rs"]
+mod publication;
+pub use publication::{ArchiveDomainCreateIntent, ArchiveDomainOriginScope};
 
 #[cfg(test)]
 #[path = "ordinary_archive_domain_origins_tests.rs"]

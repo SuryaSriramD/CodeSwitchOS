@@ -1,14 +1,14 @@
 use super::*;
 use serde_json::json;
-const KEY: [u8; 32] = [229; 32];
-struct Fixture {
+pub(super) const KEY: [u8; 32] = [229; 32];
+pub(super) struct Fixture {
     _dir: tempfile::TempDir,
-    store: Store,
-    blobs: BlobStore,
-    original: ProtectedRequestRecord,
+    pub(super) store: Store,
+    pub(super) blobs: BlobStore,
+    pub(super) original: ProtectedRequestRecord,
 }
 impl Fixture {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let dir = tempfile::tempdir().unwrap();
         let store = Store::open(dir.path().join("origin.db"), &KEY).unwrap();
         let blobs = BlobStore::open(dir.path().join("blobs"), &KEY).unwrap();
@@ -167,7 +167,7 @@ impl Fixture {
         let recipe = prepare_native(&c, &KEY, &self.original, locator, &batch).unwrap();
         (batch, recipe)
     }
-    fn counts(&self) -> (u64, u64, u64) {
+    pub(super) fn counts(&self) -> (u64, u64, u64) {
         self.store.lock().unwrap().query_row("SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM events),(SELECT count(*) FROM request_claim_roots)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap()
     }
     fn publish(
@@ -230,7 +230,7 @@ impl Fixture {
         observer(observation::CommitBoundary::Committed)?;
         Ok(receipt)
     }
-    fn corrupt(&self, sql: &str) {
+    pub(super) fn corrupt(&self, sql: &str) {
         let c = self.store.lock().unwrap();
         c.pragma_update(None, "foreign_keys", "OFF").unwrap();
         c.execute_batch(sql).unwrap();
