@@ -73,11 +73,19 @@ Two unchanged inventory cases initially returned InvalidInput and later passed b
 
 Native startup may acquire an opaque `RetainedApplicationLock` and retain it for
 the Store's lifetime. There is no constructor from an arbitrary File; existing
-native jobs can duplicate its already-held description. The upgrade source borrows
+native jobs retain `RetainedApplicationLockLease` values sharing the original
+private custody. Neither owner nor lease exposes a File, raw descriptor, Deref,
+unlock operation, or constructor from a legacy File. The typed startup
+`open_with_upgrade_backup_observed` method uses a storage-internal adapter that
+never reasserts flock; the older raw-File startup function remains a separate
+legacy boundary and cannot create typed custody. The upgrade source borrows
 the actual base and optional selected-generation owners, the exact Store and its
 original DispatchGuard, and a callback borrowing the real native producer-quiescence
 owner. Original acquisition provides custody; an independent lock probe only detects
-drift and never reasserts or reacquires the original lock. Filesystem paths are
+free-lock or identity drift and never reasserts or reacquires the original lock.
+The probe cannot distinguish a privately injected unlock followed by another
+owner taking the same inode: uninterrupted custody depends on the sealed API
+invariant, not a claimed kernel ownership query. Filesystem paths are
 locators validated against retained descriptors and authenticated selection data.
 
 `Store::prepare_upgrade_backup` fixes a native request UUID, retained destination,
@@ -105,7 +113,8 @@ can already contain a durable Journal/Outbox freeze; binary parser support for f
 alone cannot authorize resuming legacy writes. These observations never replace the
 retained capability or establish that an installed binary supports ordinary activation.
 
-Eleven authored tests cover exact source capture, lock exclusion/unlock drift, foreign
+Sixteen authored tests plus two compile-fail descriptor-encapsulation examples cover exact source capture, lock exclusion/unlock drift and the probe limitation, typed-lease final-drop
+custody, typed startup migration/cancellation, foreign
 Store/lock refusal, writes before/after snapshot, cancellation/quiescence revocation,
 same-owner retry/no adoption, package/blob/managed-root tampering, namespace substitution,
 selected-generation custody and migration compatibility. Formatting/diff checks only;

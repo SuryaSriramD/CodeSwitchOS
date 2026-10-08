@@ -6,11 +6,52 @@ use crate::{DispatchGuard, Store};
 use rusqlite::OptionalExtension;
 
 /// Acquired once by native startup and retained for the Store's entire life.
-/// There is intentionally no constructor accepting an arbitrary File.
+/// There is intentionally no constructor accepting or exporting an arbitrary
+/// File. Custody is enforced by encapsulation, not by the supplemental probe.
+///
+/// ```compile_fail
+/// use codeswitch_storage::RetainedApplicationLock;
+/// fn release(owner: &RetainedApplicationLock) { let _ = owner.as_file(); }
+/// ```
 pub struct RetainedApplicationLock {
+    custody: std::sync::Arc<ApplicationLockCustody>,
+}
+struct ApplicationLockCustody {
     root: Directory,
     lock: File,
     identity: Identity,
+}
+/// Keeps the original acquisition alive for a native job. It cannot acquire a
+/// new lock, release the original one, or become an upgrade-source owner.
+///
+/// ```compile_fail
+/// use codeswitch_storage::RetainedApplicationLockLease;
+/// use std::os::fd::AsRawFd;
+/// fn release(lease: &RetainedApplicationLockLease) { let _ = lease.as_raw_fd(); }
+/// ```
+pub struct RetainedApplicationLockLease {
+    custody: std::sync::Arc<ApplicationLockCustody>,
+}
+impl RetainedApplicationLockLease {
+    pub fn try_clone(&self) -> std::io::Result<Self> {
+        Ok(Self {
+            custody: self.custody.clone(),
+        })
+    }
+    pub fn root_path(&self) -> &Path {
+        &self.custody.root.path
+    }
+    /// Verifies the retained root and lock identities without exposing or
+    /// reasserting the original lock. Paths are selection checks only.
+    pub fn verify_root(&self, root: &Path) -> BackupResult<()> {
+        let budget = Budget::new(BackupOptions::default())?;
+        let requested = Directory::open(root)?;
+        self.custody.verify(&budget)?;
+        if requested.path != self.custody.root.path || requested.id != self.custody.root.id {
+            return Err(BackupError::Drift);
+        }
+        Ok(())
+    }
 }
 impl RetainedApplicationLock {
     pub fn acquire(root: impl AsRef<Path>) -> BackupResult<Self> {
@@ -18,26 +59,62 @@ impl RetainedApplicationLock {
         let budget = Budget::new(BackupOptions::default())?;
         let (lock, identity) = acquire_application_lock(&root, &budget)?;
         Ok(Self {
-            root,
-            lock,
-            identity,
+            custody: std::sync::Arc::new(ApplicationLockCustody {
+                root,
+                lock,
+                identity,
+            }),
         })
     }
-    /// Interoperation with existing native callers. This duplicates the same
-    /// already-held open-file description, never acquires or transfers custody.
-    pub fn try_clone(&self) -> std::io::Result<File> {
-        self.lock.try_clone()
-    }
-    pub fn as_file(&self) -> &File {
-        &self.lock
+    pub fn lease(&self) -> std::io::Result<RetainedApplicationLockLease> {
+        Ok(RetainedApplicationLockLease {
+            custody: self.custody.clone(),
+        })
     }
     pub fn root_path(&self) -> &Path {
-        &self.root.path
+        &self.custody.root.path
     }
     fn verify(&self, budget: &Budget) -> BackupResult<()> {
+        self.custody.verify(budget)
+    }
+    /// Startup-only migration adapter. The caller retains this original owner
+    /// for the Store lifetime. It never exposes/reacquires a raw lock descriptor.
+    pub fn open_with_upgrade_backup_observed(
+        &self,
+        backup_parent: impl AsRef<Path>,
+        key: &[u8; 32],
+        request: Uuid,
+        options: BackupOptions,
+        mut observe: impl FnMut(UpgradeStage) -> BackupResult<()>,
+    ) -> BackupResult<(Store, Option<UpgradeBackup>)> {
+        if request.is_nil() {
+            return Err(BackupError::InvalidPackage);
+        }
+        let budget = Budget::new(options)?;
+        budget.check()?;
+        observe(UpgradeStage::Inspecting)?;
+        self.verify(&budget)?;
+        upgrade::open_locked(
+            self.custody.root.retained_clone()?,
+            self.custody.lock.try_clone()?,
+            self.custody.identity.clone(),
+            backup_parent.as_ref(),
+            key,
+            request,
+            budget.clone(),
+            |stage| {
+                self.verify(&budget)?;
+                observe(stage)
+            },
+        )
+    }
+}
+impl ApplicationLockCustody {
+    fn verify(&self, budget: &Budget) -> BackupResult<()> {
         verify_application_lock(&self.root, &self.lock, &self.identity, budget)?;
-        // Supplemental drift check only. Custody comes from this opaque
-        // original acquisition, not from inability to lock an arbitrary path.
+        // Supplemental drift check only: this cannot distinguish a privately
+        // injected unlock followed by a competitor acquiring the same inode.
+        // Production continuity comes from never exporting the original File.
         let probe = at(
             &self.root.file,
             OsStr::new("application.lock"),
@@ -47,8 +124,6 @@ impl RetainedApplicationLock {
             return Err(BackupError::Drift);
         }
         if unsafe { libc::flock(probe.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0 {
-            // Only this fresh probe acquired anything. Never reassert/reacquire
-            // the original owner after its lock has been explicitly released.
             unsafe { libc::flock(probe.as_raw_fd(), libc::LOCK_UN) };
             return Err(BackupError::Drift);
         }
@@ -112,18 +187,19 @@ impl Store {
         }
         let budget = Budget::new(options)?;
         locks.base.verify(&budget)?;
-        let selection = activation::selected(&locks.base.root, &self.key, &budget)?;
+        let selection = activation::selected(&locks.base.custody.root, &self.key, &budget)?;
         let selected = match (&selection, locks.selected) {
             (None, None) => locks.base,
             (Some(value), Some(lock)) => {
                 lock.verify(&budget)?;
                 let expected = locks
                     .base
+                    .custody
                     .root
                     .path
                     .join("restored-stores")
                     .join(value.id.to_string());
-                if lock.root.path != expected || lock.root.id != value.root {
+                if lock.custody.root.path != expected || lock.custody.root.id != value.root {
                     return Err(BackupError::Drift);
                 }
                 lock
@@ -131,8 +207,8 @@ impl Store {
             _ => return Err(BackupError::Drift),
         };
         let (path, device, inode) = self.dispatch_gate.backup_database_identity(dispatch)?;
-        if path != selected.root.path.join("projects.db")
-            || identity(&regular(&selected.root.read("projects.db")?)?)
+        if path != selected.custody.root.path.join("projects.db")
+            || identity(&regular(&selected.custody.root.read("projects.db")?)?)
                 != (Identity { device, inode })
         {
             return Err(BackupError::Drift);
@@ -140,17 +216,17 @@ impl Store {
         let destination = destination.destination.retained_clone()?;
         // Never place a recovery package in either the base store or its
         // selected subtree; the retained destination descriptor still binds it.
-        if destination.path.starts_with(&locks.base.root.path)
-            || locks.base.root.path.starts_with(&destination.path)
+        if destination.path.starts_with(&locks.base.custody.root.path)
+            || locks.base.custody.root.path.starts_with(&destination.path)
         {
             return Err(BackupError::InvalidPackage);
         }
         destination.absent()?;
         native_quiescence()?;
         let source = OfflineBackupSource::from_locked(
-            selected.root.retained_clone()?,
-            selected.lock.try_clone()?,
-            selected.identity.clone(),
+            selected.custody.root.retained_clone()?,
+            selected.custody.lock.try_clone()?,
+            selected.custody.identity.clone(),
             &self.key,
             budget,
         )?;
@@ -182,8 +258,11 @@ impl<'owner> UpgradeBackupSource<'owner> {
         if let Some(lock) = self.locks.selected {
             lock.verify(&self.source.budget)?;
         }
-        if activation::selected(&self.locks.base.root, &self.store.key, &self.source.budget)?
-            != self.selection
+        if activation::selected(
+            &self.locks.base.custody.root,
+            &self.store.key,
+            &self.source.budget,
+        )? != self.selection
         {
             return Err(BackupError::Drift);
         }
