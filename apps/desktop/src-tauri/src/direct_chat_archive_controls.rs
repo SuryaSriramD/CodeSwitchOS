@@ -108,6 +108,30 @@ impl ArchiveControls {
         }
     }
 }
+/// Selection is synchronous and touches only the bounded negative registry on
+/// an original hit. In particular the Startup mutex is not acquired first.
+pub(in crate::direct_chat) enum StopRoute {
+    Original(Box<Status>),
+    Legacy(Arc<Mutex<DesktopRuntime>>),
+}
+pub(in crate::direct_chat) fn stop_before_runtime(
+    registry: &ArchiveControls,
+    request: &StopRequest,
+    runtime: impl FnOnce() -> Result<Arc<Mutex<DesktopRuntime>>>,
+) -> Result<StopRoute> {
+    if let Some(original) = registry.request(request)? {
+        return wire::stop_requested(original).map(|status| StopRoute::Original(Box::new(status)));
+    }
+    runtime().map(StopRoute::Legacy)
+}
+/// This check runs in the blocking fallback before broker.open/any legacy
+/// Journal access. Missing live negative custody can never be rebuilt by mode.
+pub(in crate::direct_chat) fn require_legacy_stop(backend: &Backend) -> Result<()> {
+    match backend.service.ordinary_history_mode(&backend.session).map_err(|e| e.to_string())? {
+        codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode::Legacy => Ok(()),
+        _ => Err("No original live Stop control is retained for this archived operation. Its ownership remains unresolved.".into()),
+    }
+}
 /// This cutover has no accepting transmission owner for archived answers.
 /// Historical Awaiting/Answered flags, bare grant IDs and control observations
 /// cannot send provider bytes through the legacy reply implementation.
