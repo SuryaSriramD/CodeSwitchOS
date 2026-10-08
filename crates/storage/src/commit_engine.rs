@@ -275,6 +275,9 @@ impl<'a> PreparedCommit<'a> {
             if stored_hash != fingerprint {
                 return Err(Error::IdempotencyConflict);
             }
+            if self.continuity {
+                execution_receipts::authenticate_duplicate(transaction, key_material, self)?;
+            }
             let mut result: CommitResult = serde_json::from_str(&result_json)?;
             result.duplicate = true;
             return Ok(result);

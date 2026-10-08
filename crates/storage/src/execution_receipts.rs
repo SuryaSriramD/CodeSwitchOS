@@ -4,6 +4,8 @@
 use super::*;
 use hmac::{Hmac, Mac};
 use std::collections::{BTreeMap, BTreeSet};
+#[path = "execution_receipts_baseline.rs"]
+mod baseline;
 
 pub const EXECUTION_CONTINUITY_FORMAT: u32 = 1;
 const FORMAT: u32 = EXECUTION_CONTINUITY_FORMAT;
@@ -37,7 +39,7 @@ struct Anchor {
     instance: Uuid,
     kind: ExecutionContinuityAnchorKind,
     baseline: State,
-    legacy_orphans: Vec<String>,
+    legacy_membership: baseline::Manifest,
     through_event_sequence: u64,
     seal: String,
 }
@@ -265,14 +267,14 @@ fn anchor(c: &Connection, key: &[u8; 32]) -> Result<(Anchor, String)> {
         || proof.result.revision != 1
         || proof.result.first_sequence.is_some()
         || proof.result.last_sequence.is_some()
-        || value.legacy_orphans.len() > MAX_ORPHANS
-        || value.legacy_orphans.iter().any(|v| !hash(v))
-        || value.legacy_orphans.windows(2).any(|v| v[0] >= v[1])
         || (value.kind == ExecutionContinuityAnchorKind::FreshStore
-            && (value.baseline != state(None)? || !value.legacy_orphans.is_empty()))
+            && value.baseline != state(None)?)
     {
         return Err(Error::IntegrityFailed);
     }
+    value
+        .legacy_membership
+        .validate(value.kind == ExecutionContinuityAnchorKind::FreshStore)?;
     Ok((
         value,
         digest(
@@ -606,26 +608,49 @@ fn orphan_names(c: &Connection) -> Result<BTreeSet<String>> {
     }
     Ok(names)
 }
+fn check_one_orphan(c: &Connection, anchor: &Anchor, key: &[u8; 32], name: &str) -> Result<()> {
+    if anchor.kind == ExecutionContinuityAnchorKind::LegacyUnproven
+        && anchor.legacy_membership.lookup(c, name)?.is_some()
+    {
+        return Ok(());
+    }
+    if private_command(name) {
+        return Err(Error::IntegrityFailed);
+    }
+    let command = receipt_command(name);
+    let proof = inventory::authenticated_command_projection_in(c, HEAD, &command)?
+        .ok_or(Error::IntegrityFailed)?;
+    if proof.ownership != application() {
+        return Err(Error::IntegrityFailed);
+    }
+    let receipt: Receipt = serde_json::from_value(proof.projection)?;
+    validate_receipt(&receipt, &command, proof.result.revision, key)?;
+    if receipt.original.command_id != name {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(())
+}
 fn check_orphans(c: &Connection, anchor: &Anchor, key: &[u8; 32]) -> Result<()> {
-    for name in orphan_names(c)? {
-        if anchor.kind == ExecutionContinuityAnchorKind::LegacyUnproven
-            && anchor.legacy_orphans.binary_search(&suffix(&name)).is_ok()
-        {
-            continue;
+    if anchor.kind == ExecutionContinuityAnchorKind::FreshStore {
+        for name in orphan_names(c)? {
+            check_one_orphan(c, anchor, key, &name)?;
         }
-        if private_command(&name) {
-            return Err(Error::IntegrityFailed);
-        }
-        let command = receipt_command(&name);
-        let proof = inventory::authenticated_command_projection_in(c, HEAD, &command)?
-            .ok_or(Error::IntegrityFailed)?;
-        if proof.ownership != application() {
-            return Err(Error::IntegrityFailed);
-        }
-        let receipt: Receipt = serde_json::from_value(proof.projection)?;
-        validate_receipt(&receipt, &command, proof.result.revision, key)?;
-        if receipt.original.command_id != name {
-            return Err(Error::IntegrityFailed);
+        return Ok(());
+    }
+    // Historical membership is paged at migration/open too. The bounded full
+    // positive census retains its separate limit; no count cap is introduced
+    // on upgrading a legacy store with retained bodyless originals.
+    for query in [
+        "SELECT record_id FROM data_inventory_records WHERE record_kind='command' AND record_id>?1 AND NOT EXISTS(SELECT 1 FROM commands WHERE command_id=record_id) ORDER BY record_id LIMIT 64",
+        "SELECT command_id FROM data_inventory_commits i WHERE command_id>?1 AND NOT EXISTS(SELECT 1 FROM commands c WHERE c.command_id=i.command_id) ORDER BY command_id LIMIT 64",
+    ] {
+        let mut after=String::new();
+        loop {
+            let mut statement=c.prepare(query)?;
+            let names=statement.query_map([&after],|r|bounded(r,0,256))?.collect::<rusqlite::Result<Vec<_>>>()?;
+            if names.is_empty() {break;}
+            for name in &names {check_one_orphan(c,anchor,key,name)?;}
+            after=names.last().ok_or(Error::IntegrityFailed)?.clone();
         }
     }
     Ok(())
@@ -670,6 +695,90 @@ fn current(c: &Connection, key: &[u8; 32]) -> Result<Current> {
         head: latest,
     })
 }
+/// An exact original retry authenticates its own protected receipt and private
+/// source. It deliberately does not compare a historical execution snapshot to
+/// the current head or apply any transition again.
+pub(super) fn authenticate_duplicate(
+    c: &Connection,
+    key: &[u8; 32],
+    prepared: &PreparedCommit<'_>,
+) -> Result<()> {
+    let (anchor, anchor_digest) = anchor(c, key)?;
+    let command = receipt_command(prepared.command_id);
+    let original = original(c, prepared.command_id)?.ok_or(Error::IntegrityFailed)?;
+    let proof = inventory::authenticated_command_projection_in(c, HEAD, &command)?;
+    let Some(proof) = proof else {
+        // An old baseline member never had a generated Q/private source. Any
+        // surviving exact marker makes absence contradictory, not a downgrade.
+        let retained: bool = c.query_row(
+            "SELECT EXISTS(SELECT 1 FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1 AND origin_command_id=?2) OR EXISTS(SELECT 1 FROM projections WHERE projection_key=?1 AND json_extract(value_json,'$.original.commandId')=?3)",
+            params![HEAD, command, prepared.command_id], |r| r.get(0),
+        )?;
+        if retained
+            || fixed(
+                c,
+                &content_key(prepared.command_id),
+                &content_command(prepared.command_id),
+            )?
+            .is_some()
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        return if anchor.kind == ExecutionContinuityAnchorKind::LegacyUnproven
+            && anchor.legacy_membership.lookup(c, prepared.command_id)?
+                == Some(Some(original_digest(&original)?))
+        {
+            Ok(())
+        } else {
+            Err(Error::IntegrityFailed)
+        };
+    };
+    if proof.ownership != application()
+        || proof.result.first_sequence.is_some()
+        || proof.result.last_sequence.is_some()
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let receipt: Receipt = serde_json::from_value(proof.projection)?;
+    validate_receipt(&receipt, &command, proof.result.revision, key)?;
+    if receipt.anchor_digest != anchor_digest
+        || receipt.original.command_id != prepared.command_id
+        || receipt.original.primary_key != prepared.key
+        || receipt.original.request_fingerprint != prepared.fingerprint
+        || original.key != prepared.key
+        || original.fingerprint != prepared.fingerprint
+        || original_digest(&original)? != receipt.original.content_digest
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    if let Some(reference) = &receipt.content {
+        let proof = fixed(c, &reference.key, &reference.command)?.ok_or(Error::IntegrityFailed)?;
+        let value: SnapshotContent = serde_json::from_value(proof.projection)?;
+        if value.format != FORMAT
+            || value.receipt_command != command
+            || value.attribution != "applicationSharedUnresolved"
+            || value.execution.revision != receipt.after.revision
+            || state(Some(&value.execution))? != receipt.after
+            || serde_json::to_vec(&value)?.len() as u64 != reference.bytes
+            || digest(
+                "CodeSwitchOS/execution-continuity/private-snapshot/v1",
+                &value,
+            )? != reference.digest
+        {
+            return Err(Error::IntegrityFailed);
+        }
+    } else if fixed(
+        c,
+        &content_key(prepared.command_id),
+        &content_command(prepared.command_id),
+    )?
+    .is_some()
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(())
+}
+
 pub(super) fn prepare(
     c: &Connection,
     key: &[u8; 32],
@@ -681,9 +790,9 @@ pub(super) fn prepare(
         head: latest,
     } = current(c, key)?;
     if anchor
-        .legacy_orphans
-        .binary_search(&suffix(prepared.command_id))
-        .is_ok()
+        .legacy_membership
+        .lookup(c, prepared.command_id)?
+        .is_some()
         || inventory::authenticated_command_projection_in(
             c,
             HEAD,
@@ -818,7 +927,7 @@ pub(crate) fn bootstrap(tx: &rusqlite::Transaction<'_>, key: &[u8; 32], fresh: b
     if fixed(tx, ANCHOR, ANCHOR_COMMAND)?.is_some() {
         return verify_schema(tx, key);
     }
-    let private:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM commands WHERE command_id>=?1 AND command_id<?2) OR EXISTS(SELECT 1 FROM projections WHERE projection_key>=?3 AND projection_key<?4)",params![PREFIX,"execution-continuity;","execution.continuity.","execution.continuity/"],|r|r.get(0))?;
+    let private:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM commands WHERE command_id>=?1 AND command_id<?2) OR EXISTS(SELECT 1 FROM projections WHERE projection_key>=?3 AND projection_key<?4) OR EXISTS(SELECT 1 FROM data_inventory_records WHERE (record_kind='command' AND record_id>=?1 AND record_id<?2) OR (record_kind='projection' AND record_id>=?3 AND record_id<?4)) OR EXISTS(SELECT 1 FROM data_inventory_commits WHERE command_id>=?1 AND command_id<?2)",params![PREFIX,"execution-continuity;","execution.continuity.","execution.continuity/"],|r|r.get(0))?;
     if private {
         return Err(Error::IntegrityFailed);
     }
@@ -833,17 +942,7 @@ pub(crate) fn bootstrap(tx: &rusqlite::Transaction<'_>, key: &[u8; 32], fresh: b
     if fresh && baseline != state(None)? {
         return Err(Error::IntegrityFailed);
     }
-    let legacy_orphans = if fresh {
-        vec![]
-    } else {
-        let mut hashes = orphan_names(tx)?
-            .iter()
-            .map(|name| suffix(name))
-            .collect::<Vec<_>>();
-        hashes.sort();
-        hashes.dedup();
-        hashes
-    };
+    let legacy_membership = baseline::build(tx, key, fresh)?;
     let mut anchor = Anchor {
         format: FORMAT,
         schema: 9,
@@ -854,7 +953,7 @@ pub(crate) fn bootstrap(tx: &rusqlite::Transaction<'_>, key: &[u8; 32], fresh: b
             ExecutionContinuityAnchorKind::LegacyUnproven
         },
         baseline,
-        legacy_orphans,
+        legacy_membership,
         through_event_sequence: event_watermark(tx)?,
         seal: String::new(),
     };
