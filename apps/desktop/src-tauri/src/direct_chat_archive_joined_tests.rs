@@ -252,3 +252,96 @@ fn selected_status_preserves_held_original_identity_after_body_loss() {
     assert_eq!(view["history"]["state"], "recoveryRequired");
     assert!(status::read(backend, &f.status_request(false)).is_err());
 }
+
+#[test]
+fn activated_question_route_works_without_any_chat_service_or_broker_entry() {
+    let f = Fixture::new();
+    let request = f.page_request();
+    let (backend, _files) = f.into_backend();
+    let broker = DirectChatBroker::default();
+    let page = async_questions::page_routed(&backend, &broker, request).unwrap();
+    assert_eq!(page.groups.len(), 1);
+    assert_eq!(page.unavailable_count, 0);
+    let group = &page.groups[0];
+    let read = async_questions::read_routed(
+        &backend,
+        &broker,
+        async_questions::QuestionReadRequest {
+            project_id: group.project_id.clone(),
+            conversation_id: group.conversation_id.clone(),
+            turn_id: group.turn_id.clone(),
+            raw_evidence: group.raw_evidence.clone(),
+            assistant_evidence: group.assistant_evidence.clone(),
+            expected_identity: Some(group.identity.clone()),
+        },
+    )
+    .unwrap();
+    assert_eq!(read.identity, group.identity);
+    assert!(!read.execution_available);
+    assert!(broker.service.lock().unwrap().is_none());
+    assert!(broker.lifecycle.runs.lock().unwrap().is_empty());
+    assert_eq!(broker.lifecycle.active.load(Ordering::SeqCst), 0);
+}
+
+#[test]
+fn activated_route_does_not_create_a_legacy_fallback_after_original_body_loss() {
+    let f = Fixture::new();
+    let page = f
+        .chat
+        .archive_async_question_page(f.page_request())
+        .unwrap();
+    let read = f.read_request(&page.groups[0]);
+    let request = f.page_request();
+    f.remove_original_body();
+    let (backend, _files) = f.into_backend();
+    let broker = DirectChatBroker::default();
+    let page = async_questions::page_routed(&backend, &broker, request).unwrap();
+    assert!(page.groups.is_empty());
+    assert_eq!(page.unavailable_count, 1);
+    assert!(async_questions::read_routed(&backend, &broker, read).is_err());
+    assert!(broker.service.lock().unwrap().is_none());
+}
+
+#[test]
+fn activated_route_checks_current_core_and_lifecycle_without_a_chat_service() {
+    for revoke_core in [false, true] {
+        let f = Fixture::new();
+        let page = f
+            .chat
+            .archive_async_question_page(f.page_request())
+            .unwrap();
+        let read = f.read_request(&page.groups[0]);
+        let request = f.page_request();
+        if revoke_core {
+            f.chat.backend.service.begin_execution_lifecycle().unwrap();
+        } else {
+            f.revoke_lifecycle();
+        }
+        let (backend, _files) = f.into_backend();
+        let broker = DirectChatBroker::default();
+        assert!(async_questions::page_routed(&backend, &broker, request).is_err());
+        assert!(async_questions::read_routed(&backend, &broker, read).is_err());
+        assert!(broker.service.lock().unwrap().is_none());
+    }
+}
+
+#[test]
+fn activated_cached_broker_refuses_legacy_open_without_replacing_original() {
+    let f = Fixture::new();
+    f.retain_legacy_fallback(false);
+    let (service, files) = f.into_cached();
+    let runtime = async_questions::test_runtime(&service.backend, files.path());
+    let broker = DirectChatBroker::default();
+    let before = serde_json::to_value(&service.inner.lock().unwrap().journal).unwrap();
+    *broker.service.lock().unwrap() = Some(Arc::clone(&service));
+    assert!(broker.open(&runtime).is_err());
+    assert!(Arc::ptr_eq(
+        broker.service.lock().unwrap().as_ref().unwrap(),
+        &service
+    ));
+    assert_eq!(
+        serde_json::to_value(&service.inner.lock().unwrap().journal).unwrap(),
+        before
+    );
+    assert!(broker.lifecycle.runs.lock().unwrap().is_empty());
+}

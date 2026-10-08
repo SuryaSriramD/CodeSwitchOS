@@ -10,6 +10,8 @@ use sha2::{Digest, Sha256};
 
 #[path = "direct_chat_archive_questions.rs"]
 mod archived;
+#[path = "direct_chat_question_read.rs"]
+mod reader;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -91,7 +93,7 @@ pub struct QuestionPage {
     pub coverage: &'static str,
     pub execution_available: bool,
 }
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 enum QuestionOwnerSource {
     Legacy,
     Archive { originating_request: Uuid },
@@ -207,133 +209,30 @@ impl ChatService {
             messages,
         })
     }
-    fn verify_question_owner(&self, owner: &QuestionOwner, item_id: &str) -> Result<()> {
-        let current = match owner.source {
-            QuestionOwnerSource::Legacy => {
-                self.question_owner(&owner.project_id, &owner.conversation_id, &owner.turn_id)?
-            }
-            QuestionOwnerSource::Archive {
-                originating_request,
-            } => self.archive_question_owner(
-                uuid(&owner.project_id)?,
-                uuid(&owner.conversation_id)?,
-                uuid(&owner.turn_id)?,
-                originating_request,
-            )?,
-        };
-        if owner.target_digest(item_id)? != current.target_digest(item_id)? {
-            return Err("The original message changed. Refresh its question evidence.".into());
-        }
-        let root = self
-            .backend
-            .service
-            .verify_working_copy(&self.backend.session, &owner.working_copy)
-            .map_err(|e| e.to_string())?;
-        owner
-            .native_session
-            .validate(ChatProvider::Codex, &root, &owner.native_session.account)
-    }
     fn read_question_with_owner(
         &self,
         owner: &QuestionOwner,
         request: &QuestionReadRequest,
     ) -> Result<Option<QuestionGroup>> {
-        let project = uuid(&owner.project_id)?;
-        let conversation = uuid(&owner.conversation_id)?;
-        for reference in [&request.raw_evidence, &request.assistant_evidence] {
-            if reference.project_id != project || reference.conversation_id != conversation {
-                return Err("Question evidence belongs to another conversation.".into());
-            }
+        reader::read(&self.backend, owner, request, |original| {
+            self.reread_legacy_question_owner(original)
+        })
+    }
+    fn reread_legacy_question_owner(&self, original: &QuestionOwner) -> Result<QuestionOwner> {
+        if original.source != QuestionOwnerSource::Legacy {
+            return Err("Choose the original question source.".into());
         }
-        let pair = self
-            .backend
-            .service
-            .read_ordered_chat_observations(
-                &self.backend.session,
-                &request.raw_evidence.request(),
-                &request.assistant_evidence.request(),
-            )
-            .map_err(|e| e.to_string())?;
-        if pair.first.identity.turn_id != uuid(&owner.turn_id)?
-            || pair.first.identity.originating_request_id != uuid(&owner.command_id)?
-            || pair.first.identity.native_session_id.as_deref()
-                != Some(owner.native_session.id.as_str())
-        {
-            return Err("Question evidence belongs to another native turn.".into());
-        }
-        let raw = self
-            .backend
-            .service
-            .read_chat_raw_evidence(
-                &self.backend.session,
-                &self.backend.blobs,
-                project,
-                conversation,
-                request.raw_evidence.command_id,
-                request.raw_evidence.event_id,
-            )
-            .map_err(|e| e.to_string())?;
-        let Some(parsed) = super::question_parse::parse_question(&pair, &raw)? else {
-            return Ok(None);
-        };
-        let (message_sequence, text) = owner
-            .messages
-            .get(&parsed.item_id)
-            .ok_or("The original displayed message is no longer retained.")?;
-        if text != &parsed.text {
-            return Err("The original displayed message is truncated or changed.".into());
-        }
-        self.verify_question_owner(owner, &parsed.item_id)?;
-        // A second exact read rechecks lifecycle after the separate raw read.
-        let current = self
-            .backend
-            .service
-            .read_chat_evidence_event(&self.backend.session, &request.assistant_evidence.request())
-            .map_err(|e| e.to_string())?;
-        if current.lifecycle_generation != pair.lifecycle_generation
-            || digest(&current.event)? != digest(&pair.second)?
-        {
-            return Err("The original question evidence changed.".into());
-        }
-        let identity = digest(&(
-            1_u32,
-            owner.target_digest(&parsed.item_id)?,
-            &request.raw_evidence,
-            &request.assistant_evidence,
-            pair.first_stage_revision,
-            pair.lifecycle_generation,
-            &parsed,
-        ))?;
-        if request
-            .expected_identity
-            .as_ref()
-            .is_some_and(|expected| expected != &identity)
-        {
-            return Err("The selected question changed. Refresh before answering.".into());
-        }
-        Ok(Some(QuestionGroup {
-            identity,
-            project_id: owner.project_id.clone(),
-            conversation_id: owner.conversation_id.clone(),
-            turn_id: owner.turn_id.clone(),
-            originating_request_id: owner.command_id.clone(),
-            run_id: pair
-                .second
-                .identity
-                .run_id
-                .ok_or("The original native run is unavailable")?,
-            native_thread_id: parsed.native_thread_id,
-            native_turn_id: parsed.native_turn_id,
-            item_id: parsed.item_id,
-            message_sequence: *message_sequence,
-            recorded_at: pair.second.recorded_at,
-            working_copy: owner.working_copy.clone(),
-            lifecycle_generation: pair.lifecycle_generation,
-            raw_evidence: request.raw_evidence.clone(),
-            assistant_evidence: request.assistant_evidence.clone(),
-            questions: parsed.questions,
-            execution_available: false,
-        }))
+        self.question_owner(
+            &original.project_id,
+            &original.conversation_id,
+            &original.turn_id,
+        )
+    }
+    #[cfg(test)]
+    fn verify_question_owner(&self, owner: &QuestionOwner, item_id: &str) -> Result<()> {
+        reader::verify_owner(&self.backend, owner, item_id, |original| {
+            self.reread_legacy_question_owner(original)
+        })
     }
     fn read_async_question(&self, request: QuestionReadRequest) -> Result<QuestionGroup> {
         if request
@@ -457,25 +356,133 @@ fn existing_service(broker: &DirectChatBroker) -> Result<Arc<ChatService>> {
         .clone()
         .ok_or_else(|| "Open the original conversation before reading its questions.".into())
 }
+enum ReadSource {
+    Legacy(Arc<ChatService>),
+    Archive,
+}
+const FROZEN_QUESTIONS: &str =
+    "Conversation storage needs upgrade recovery before its original questions can be read.";
+fn select_source(
+    backend: &Backend,
+    broker: &DirectChatBroker,
+) -> Result<(
+    codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode,
+    ReadSource,
+)> {
+    use codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode;
+    // Native storage mode is selected before touching the legacy broker. No
+    // missing history/cache condition can cause another source to be selected.
+    let mode = backend
+        .service
+        .ordinary_history_mode(&backend.session)
+        .map_err(|e| e.to_string())?;
+    let source = match &mode {
+        OrdinaryHistoryMode::Frozen { .. } => return Err(FROZEN_QUESTIONS.into()),
+        OrdinaryHistoryMode::Activated { .. } => ReadSource::Archive,
+        OrdinaryHistoryMode::Legacy => {
+            let service = existing_service(broker)?;
+            if !Arc::ptr_eq(&backend.service, &service.backend.service)
+                || !Arc::ptr_eq(&backend.session, &service.backend.session)
+                || !Arc::ptr_eq(&backend.blobs, &service.backend.blobs)
+            {
+                return Err("The original conversation reader is no longer current.".into());
+            }
+            ReadSource::Legacy(service)
+        }
+    };
+    Ok((mode, source))
+}
+fn recheck_source(
+    backend: &Backend,
+    original: &codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode,
+) -> Result<()> {
+    if &backend
+        .service
+        .ordinary_history_mode(&backend.session)
+        .map_err(|e| e.to_string())?
+        != original
+    {
+        return Err("Conversation storage changed while reading its original questions.".into());
+    }
+    Ok(())
+}
+pub(super) fn read_routed(
+    backend: &Backend,
+    broker: &DirectChatBroker,
+    request: QuestionReadRequest,
+) -> Result<QuestionGroup> {
+    let (mode, source) = select_source(backend, broker)?;
+    let result = match source {
+        ReadSource::Archive => archived::read(backend, request),
+        ReadSource::Legacy(service) => service.read_async_question(request),
+    }?;
+    recheck_source(backend, &mode)?;
+    Ok(result)
+}
+pub(super) fn page_routed(
+    backend: &Backend,
+    broker: &DirectChatBroker,
+    request: QuestionPageRequest,
+) -> Result<QuestionPage> {
+    let (mode, source) = select_source(backend, broker)?;
+    let result = match source {
+        ReadSource::Archive => archived::page(backend, request),
+        ReadSource::Legacy(service) => service.async_question_page(request),
+    }?;
+    recheck_source(backend, &mode)?;
+    Ok(result)
+}
 #[tauri::command]
 pub async fn read_direct_chat_async_question(
+    state: State<'_, DesktopState>,
     broker: State<'_, Arc<DirectChatBroker>>,
     request: QuestionReadRequest,
 ) -> Result<QuestionGroup> {
-    let service = existing_service(&broker)?;
-    tauri::async_runtime::spawn_blocking(move || service.read_async_question(request))
-        .await
-        .map_err(|_| "Question validation was interrupted.")?
+    let runtime = state.startup.runtime()?;
+    let broker = Arc::clone(broker.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = Backend::from_runtime(&runtime)?;
+        read_routed(&backend, &broker, request)
+    })
+    .await
+    .map_err(|_| "Question validation was interrupted.")?
 }
 #[tauri::command]
 pub async fn read_direct_chat_async_question_page(
+    state: State<'_, DesktopState>,
     broker: State<'_, Arc<DirectChatBroker>>,
     request: QuestionPageRequest,
 ) -> Result<QuestionPage> {
-    let service = existing_service(&broker)?;
-    tauri::async_runtime::spawn_blocking(move || service.async_question_page(request))
-        .await
-        .map_err(|_| "Question evidence could not be read.")?
+    let runtime = state.startup.runtime()?;
+    let broker = Arc::clone(broker.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = Backend::from_runtime(&runtime)?;
+        page_routed(&backend, &broker, request)
+    })
+    .await
+    .map_err(|_| "Question evidence could not be read.")?
+}
+
+#[cfg(test)]
+pub(super) fn test_runtime(
+    backend: &Backend,
+    directory: &std::path::Path,
+) -> Arc<Mutex<DesktopRuntime>> {
+    // Idle read fixture only. No startup recovery/capture/ingestion job begins,
+    // and the legacy test lease cannot create typed production lock custody.
+    Arc::new(Mutex::new(DesktopRuntime {
+        service: Arc::clone(&backend.service),
+        execution_session: Arc::clone(&backend.session),
+        blobs: Arc::clone(&backend.blobs),
+        capture_busy: Arc::new(AtomicBool::new(false)),
+        capture_state: Arc::new(Mutex::new(crate::project_capture::CaptureState::default())),
+        recovery: crate::recovery::RecoveryJob::new(),
+        _inbox_owner: None,
+        application_directory: directory.into(),
+        workspace_root: backend.workspace_root.clone(),
+        _application_ownership: None,
+        _application_lock: backend._application_lock.try_clone().unwrap(),
+    }))
 }
 
 #[cfg(test)]
@@ -913,5 +920,113 @@ mod tests {
         assert!(existing_service(&broker).is_err());
         assert!(broker.service.lock().unwrap().is_none());
         assert!(broker.lifecycle.runs.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn legacy_route_uses_only_the_already_open_original_service() {
+        let f = Fixture::new();
+        f.append_question("original-question");
+        let request = QuestionPageRequest {
+            project_id: f.project.clone(),
+            conversation_id: f.conversation.clone(),
+            after_revision: None,
+            through_revision: None,
+            limit: 16,
+        };
+        let expected = f.page(None, None, 16).groups.remove(0);
+        let read = f.request(&expected);
+        let Fixture {
+            service,
+            temp: _files,
+            ..
+        } = f;
+        let service = Arc::new(service);
+        let broker = DirectChatBroker::default();
+        *broker.service.lock().unwrap() = Some(Arc::clone(&service));
+        let page = page_routed(&service.backend, &broker, request).unwrap();
+        assert_eq!(page.groups.len(), 1);
+        assert_eq!(page.groups[0].identity, expected.identity);
+        assert_eq!(
+            read_routed(&service.backend, &broker, read)
+                .unwrap()
+                .identity,
+            expected.identity
+        );
+        assert!(Arc::ptr_eq(
+            broker.service.lock().unwrap().as_ref().unwrap(),
+            &service
+        ));
+    }
+
+    #[test]
+    fn legacy_route_cannot_adopt_another_backend_cached_service() {
+        let f = Fixture::new();
+        let other = Fixture::new();
+        let Fixture {
+            service,
+            temp: _files,
+            ..
+        } = f;
+        let broker = DirectChatBroker::default();
+        *broker.service.lock().unwrap() = Some(Arc::new(service));
+        assert!(
+            matches!(select_source(&other.service.backend, &broker), Err(error) if error == "The original conversation reader is no longer current.")
+        );
+    }
+
+    #[test]
+    fn frozen_route_refuses_before_legacy_broker_and_mode_changes_refuse_results() {
+        let f = Fixture::new();
+        f.append_question("original-question");
+        let group = f.page(None, None, 16).groups.remove(0);
+        let read = f.request(&group);
+        let request = QuestionPageRequest {
+            project_id: f.project.clone(),
+            conversation_id: f.conversation.clone(),
+            after_revision: None,
+            through_revision: None,
+            limit: 16,
+        };
+        let store = Store::open(f.temp.path().join("state.db"), &[71; 32]).unwrap();
+        let gate = store.dispatch_guard().unwrap();
+        store
+            .begin_archive_migration(
+                &gate,
+                &"a".repeat(64),
+                f.service.inner.lock().unwrap().revision,
+            )
+            .unwrap();
+        drop(gate);
+        let broker = DirectChatBroker::default();
+        assert!(
+            matches!(page_routed(&f.service.backend, &broker, request), Err(error) if error == FROZEN_QUESTIONS)
+        );
+        assert!(
+            matches!(read_routed(&f.service.backend, &broker, read), Err(error) if error == FROZEN_QUESTIONS)
+        );
+        assert!(recheck_source(
+            &f.service.backend,
+            &codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode::Legacy
+        )
+        .is_err());
+        assert!(broker.service.lock().unwrap().is_none());
+        let Fixture {
+            service,
+            temp: files,
+            ..
+        } = f;
+        let service = Arc::new(service);
+        let runtime = test_runtime(&service.backend, files.path());
+        let before = serde_json::to_value(&service.inner.lock().unwrap().journal).unwrap();
+        *broker.service.lock().unwrap() = Some(Arc::clone(&service));
+        assert!(broker.open(&runtime).is_err());
+        assert!(Arc::ptr_eq(
+            broker.service.lock().unwrap().as_ref().unwrap(),
+            &service
+        ));
+        assert_eq!(
+            serde_json::to_value(&service.inner.lock().unwrap().journal).unwrap(),
+            before
+        );
     }
 }
