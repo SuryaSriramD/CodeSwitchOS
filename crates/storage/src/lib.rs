@@ -42,7 +42,7 @@ pub use inventory::{
     InventoryPage, InventoryRecordKind, InventoryRecordSummary, InventoryResource,
     InventoryResourceKind, InventoryResourceReference, InventoryResourceSummary, InventoryScan,
     InventoryScanPhase, InventoryScanTotals, NativeCommandEvidence, NativeLatestEvidence,
-    ProjectDeletionInventory,
+    ProjectDeletionInventory, ScmOperationEvidence, ScmOperationKeyObservation,
 };
 pub use keychain::{app_key, install_recovered_app_key};
 pub use native_process_search::{NativeProcessEventRole, NativeProcessEventSearchScope};
@@ -84,7 +84,7 @@ use uuid::Uuid;
 use zeroize::Zeroizing;
 
 pub type Result<T> = std::result::Result<T, Error>;
-const SCHEMA_VERSION: i64 = 7;
+const SCHEMA_VERSION: i64 = 8;
 /// Schema understood by this binary; this does not inspect any open store.
 pub const fn supported_schema_version() -> i64 {
     SCHEMA_VERSION
@@ -960,6 +960,9 @@ fn migrate(connection: &mut Connection, key: &[u8; 32]) -> Result<()> {
     if locked_version < 7 {
         transaction.execute_batch(include_str!("schema_v7.sql"))?;
     }
+    if locked_version < 8 {
+        transaction.execute_batch(include_str!("schema_v8.sql"))?;
+    }
     transaction.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     verify_schema(&transaction, key)?;
     transaction.commit()?;
@@ -1035,6 +1038,34 @@ fn verify_schema(connection: &Connection, key: &[u8; 32]) -> Result<()> {
     if found >= 7 {
         ordinary_archive::verify_index_schema(connection)?;
     }
+    if found >= 8 {
+        verify_event_kind_index(connection)?;
+    }
+    Ok(())
+}
+
+fn verify_event_kind_index(connection: &Connection) -> Result<()> {
+    let flags = connection.query_row(
+        "SELECT \"unique\",partial FROM pragma_index_list('events') WHERE name='events_kind_sequence'",
+        [], |row| Ok((row.get::<_,i64>(0)?,row.get::<_,i64>(1)?)),
+    ).optional()?;
+    if flags != Some((0, 0)) {
+        return Err(Error::IntegrityFailed);
+    }
+    let columns = connection.prepare(
+        "SELECT name,\"desc\",coll FROM pragma_index_xinfo('events_kind_sequence') WHERE \"key\"=1 ORDER BY seqno"
+    )?.query_map([], |row|Ok((row.get::<_,String>(0)?,row.get::<_,i64>(1)?,row.get::<_,String>(2)?)))?
+        .collect::<std::result::Result<Vec<_>,_>>()?;
+    if columns
+        != vec![
+            ("kind".into(), 0, "BINARY".into()),
+            ("sequence".into(), 0, "BINARY".into()),
+        ]
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    // The named INDEXED BY query also refuses a missing or unusable index.
+    connection.prepare("SELECT sequence FROM events INDEXED BY events_kind_sequence WHERE kind=?1 ORDER BY sequence LIMIT 1")?;
     Ok(())
 }
 
