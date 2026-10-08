@@ -61,6 +61,8 @@ pub(crate) struct HistoryWindow {
     pub epoch: Uuid,
     pub lifecycle_revision: u64,
     pub conversation_revision: u64,
+    pub redaction_generation: u64,
+    pub page_size: usize,
 }
 pub(crate) struct NativeArchiveProjection {
     pub project_id: Uuid,
@@ -286,6 +288,8 @@ fn history(
             epoch: header.epoch,
             lifecycle_revision: header.lifecycle_revision,
             conversation_revision: header.revision,
+            redaction_generation: header.record.redaction_generation,
+            page_size: query.limit,
         })
     })();
     match decoded {

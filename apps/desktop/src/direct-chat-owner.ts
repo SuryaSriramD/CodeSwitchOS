@@ -4,7 +4,8 @@ import type { ChatExecutionSettings, ChatProvider, DirectChatApi, DirectChatScop
 import { validateArchivedOperationView } from "./direct-chat-operation-view";
 
 type PendingMessage = { commandId: string; intentId: string; prompt: string; provider: ChatProvider; parallelEnabled: boolean; settings: ChatExecutionSettings; workingCopyId?:string; selectedSkill?:SkillVersionRef };
-type State = { value: DirectChatStatus | null; draft: string; busy: boolean; error: string | null; uncertain: boolean; pending: PendingMessage | null; provider: ChatProvider; parallelEnabled: boolean; selectedSkill:SkillVersionRef|null; settings: ChatExecutionSettings };
+export type DirectHistoryObservation = { valid: boolean; generation: number };
+type State = { historyObservation: DirectHistoryObservation; value: DirectChatStatus | null; draft: string; busy: boolean; error: string | null; uncertain: boolean; pending: PendingMessage | null; provider: ChatProvider; parallelEnabled: boolean; selectedSkill:SkillVersionRef|null; settings: ChatExecutionSettings };
 const owners = new WeakMap<DirectChatApi, Map<string, DirectChatOwner>>();
 const key = (scope: DirectChatScope) => JSON.stringify([scope.projectId, scope.conversationId]);
 const defaultSettings = (): ChatExecutionSettings => ({ model: null, effort: null });
@@ -68,6 +69,11 @@ const directChatReplyTurn = (value: DirectChatStatus | null, turnId: string) => 
 };
 export const directChatCanReply = (value: DirectChatStatus | null | undefined, turnId: string) =>
   !!value?.conversation && !!directChatReplyTurn(value, turnId);
+function historyBinding(value: DirectChatStatus | null): string | null {
+  const view = value?.viewState;
+  if (view?.version !== 2 || view.history.state !== "available" || !view.history.identity || !view.history.pageSize) return null;
+  return JSON.stringify([view.projectId, view.conversationId, view.provider, view.history.identity, view.history.pageSize]);
+}
 function validateViewState(value: DirectChatStatus) {
   if (value.viewState === undefined) return;
   const view = value.viewState, conversation = value.conversation;
@@ -137,7 +143,7 @@ class DirectChatOwner {
   private questionStage: { group: DirectQuestionEvidenceGroup; context: string; invalidated: boolean } | null = null;
   private replies = new Map<string, { commandId: string; response: DirectRequestReply }>();
   constructor(private readonly api: DirectChatApi, private readonly scope: DirectChatScope, private readonly registry: Map<string, DirectChatOwner>) {
-    this.state = { value: null, draft: "", busy: false, error: null, uncertain: false, pending: null, provider: "codex", parallelEnabled: false, selectedSkill: null,
+    this.state = { historyObservation: { valid: false, generation: 0 }, value: null, draft: "", busy: false, error: null, uncertain: false, pending: null, provider: "codex", parallelEnabled: false, selectedSkill: null,
       settings: loadSettings(scope, "codex") ?? defaultSettings() };
   }
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
@@ -208,7 +214,7 @@ class DirectChatOwner {
   setProvider = (provider: ChatProvider) => {
     if (this.state.busy || this.state.pending || this.state.uncertain || directChatConversationId(this.state.value) || this.state.provider === provider) return;
     ++this.generation;
-    this.update({ provider, value: null, error: null, selectedSkill: null, settings: loadSettings(this.scope, provider) ?? defaultSettings() });
+    this.update({ historyObservation: this.invalidHistoryObservation(), provider, value: null, error: null, selectedSkill: null, settings: loadSettings(this.scope, provider) ?? defaultSettings() });
     void this.refresh();
   };
   setSettings = (settings: ChatExecutionSettings) => {
@@ -221,7 +227,18 @@ class DirectChatOwner {
   setParallelEnabled = (parallelEnabled: boolean) => {
     if (!this.state.busy && !this.state.pending && !this.state.uncertain && !directChatOperationBlocked(this.state.value)) this.update({ parallelEnabled });
   };
+  private invalidHistoryObservation(): DirectHistoryObservation {
+    const current = this.state.historyObservation;
+    return current.valid ? { valid: false, generation: current.generation + 1 } : current;
+  }
   private accept(value: DirectChatStatus, connectionRefresh = false) {
+    try { this.acceptValidated(value, connectionRefresh); }
+    catch (error) {
+      this.update({ historyObservation: this.invalidHistoryObservation() });
+      throw error;
+    }
+  }
+  private acceptValidated(value: DirectChatStatus, connectionRefresh: boolean) {
     validateViewState(value);
     const conversation = value.conversation;
     const expected = directChatConversationId(this.state.value) ?? this.scope.conversationId;
@@ -262,7 +279,12 @@ class DirectChatOwner {
       ? { ...value, conversation: this.state.value.conversation, viewState: this.state.value.viewState } : value;
     const unresolvedError = connectionRefresh && !accepted && (pending || this.state.uncertain)
       && this.state.error !== refreshError ? this.state.error : null;
-    this.update({ value: displayed, provider, settings,
+    const binding = displayed === value ? historyBinding(value) : null;
+    const currentHistory = this.state.historyObservation;
+    const historyObservation = binding === null ? this.invalidHistoryObservation()
+      : currentHistory.valid && binding === historyBinding(this.state.value) ? currentHistory
+      : { valid: true, generation: currentHistory.generation + 1 };
+    this.update({ historyObservation, value: displayed, provider, settings,
       ...(!this.state.value?.conversation && conversation ? { parallelEnabled: directChatLatestTurn(value)?.parallelEnabled ?? this.state.parallelEnabled } : {}), error: unresolvedError, ...(accepted ? { pending: null, uncertain: false,
       draft: this.state.draft.trim() === pending!.prompt ? "" : this.state.draft,selectedSkill:null } : {}) });
   }
@@ -303,7 +325,7 @@ class DirectChatOwner {
     } catch {
       if (generation === this.generation && connectionGeneration === this.connectionReadGeneration) {
         const originalError = connectionRefresh && (this.state.pending || this.state.uncertain) ? this.state.error : null;
-        this.update({ error: originalError ?? refreshError });
+        this.update({ historyObservation: this.invalidHistoryObservation(), error: originalError ?? refreshError });
       }
     } finally {
       this.reading = false;

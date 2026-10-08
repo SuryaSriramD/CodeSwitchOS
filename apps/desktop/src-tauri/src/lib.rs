@@ -1239,6 +1239,7 @@ pub fn run() {
             development::get_project_activity,
             development::set_project_concurrency,
             direct_chat::get_direct_chat_status,
+            direct_chat::history_page::read_direct_chat_history_page,
             direct_chat::auth::start_claude_login,
             direct_chat::auth::get_claude_login_status,
             direct_chat::auth::cancel_claude_login,

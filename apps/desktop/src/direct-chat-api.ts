@@ -2,6 +2,7 @@ import type { SkillVersionRef } from "@codeswitchos/shared";
 import { invoke } from "@tauri-apps/api/core";
 import type { DirectQuestionEvidenceGroup, DirectQuestionPage, DirectQuestionPageRequest, DirectQuestionReadRequest } from "./direct-async-question-api";
 import type { ArchivedOperationView } from "./direct-chat-operation-view";
+import type { DirectHistoryPage, DirectHistoryRequest } from "./direct-chat-history";
 
 export type ChatProvider = "codex" | "claude";
 export interface ChatExecutionSettings { model: string | null; effort: string | null; }
@@ -103,6 +104,7 @@ export interface ContinuationPreview {
   activation?: { commandId: string; conversationId: string } | null;
 }
 export interface DirectChatApi {
+  historyPage?(request: DirectHistoryRequest): Promise<DirectHistoryPage>;
   asyncQuestionsPage?(request: DirectQuestionPageRequest): Promise<DirectQuestionPage>;
   readAsyncQuestion?(request: DirectQuestionReadRequest): Promise<DirectQuestionEvidenceGroup>;
   claudeLogin?: ClaudeLoginApi;
@@ -130,6 +132,7 @@ export function createDirectChatApi(native: boolean): DirectChatApi {
     return { status: unavailable, prepare: async () => { throw Error("Open the CodeSwitchOS desktop app to prepare a message."); }, send: unavailable, stop: unavailable, reply: unavailable };
   }
   return {
+    historyPage: request => invoke<DirectHistoryPage>("read_direct_chat_history_page", { request }),
     asyncQuestionsPage: request => invoke<DirectQuestionPage>("read_direct_chat_async_question_page", { request }),
     readAsyncQuestion: request => invoke<DirectQuestionEvidenceGroup>("read_direct_chat_async_question", { request }),
     claudeLogin: {

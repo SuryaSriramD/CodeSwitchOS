@@ -40,6 +40,8 @@ pub(crate) mod codex_auth;
 mod connection;
 #[path = "direct_chat_evidence.rs"]
 mod evidence;
+#[path = "direct_chat_history_page.rs"]
+pub(crate) mod history_page;
 #[path = "direct_chat_migration.rs"]
 mod migration;
 #[path = "direct_chat_models.rs"]

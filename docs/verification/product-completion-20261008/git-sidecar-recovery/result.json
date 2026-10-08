@@ -1,0 +1,14 @@
+{
+  "observedAt": "2026-10-08T09:45:07.106055+00:00",
+  "original": ".git/objects/pack/._pack-47cf59ad39e035504a226351bdf8e0f48eead5ce.idx",
+  "bytes": 4096,
+  "magic": "00051607",
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "realIndex": ".git/objects/pack/pack-47cf59ad39e035504a226351bdf8e0f48eead5ce.idx",
+  "realPackVerification": {
+    "exitCode": 0,
+    "stdout": "non delta: 439 objects\nchain length = 1: 310 objects\nchain length = 2: 124 objects\nchain length = 3: 88 objects\nchain length = 4: 44 objects\nchain length = 5: 44 objects\nchain length = 6: 37 objects\nchain length = 7: 35 objects\nchain length = 8: 11 objects\nchain length = 9: 5 objects\nchain length = 10: 5 objects\nchain length = 11: 4 objects\nchain length = 12: 4 objects\nchain length = 13: 3 objects\nchain length = 14: 3 objects\nchain length = 15: 4 objects\nchain length = 16: 3 objects\nchain length = 17: 3 objects\nchain length = 18: 4 objects\nchain length = 19: 3 objects\nchain length = 20: 4 objects\nchain length = 21: 3 objects\nchain length = 22: 1 object\nchain length = 23: 1 object\nchain length = 24: 2 objects\nchain length = 25: 3 objects\nchain length = 26: 2 objects\n",
+    "stderr": ""
+  },
+  "action": "Preserved exact AppleDouble bytes then removed only the metadata sidecar from Git pack discovery; real index and pack unchanged."
+}

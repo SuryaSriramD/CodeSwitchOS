@@ -727,3 +727,29 @@ describe("current operation outside a history window", () => {
     expect(api.send).not.toHaveBeenCalled();
   });
 });
+
+describe("paged archived transcript", () => {
+  it("keeps the original Stop target while browsing older closed messages", async () => {
+    const projectId = "10000000-0000-4000-8000-000000000001", conversationId = "20000000-0000-4000-8000-000000000002";
+    const current = turn({id:"30000000-0000-4000-8000-000000000003",commandId:"40000000-0000-4000-8000-000000000004",prompt:"Original live request",phase:"running",events:[]});
+    const old = turn({id:"50000000-0000-4000-8000-000000000005",commandId:"60000000-0000-4000-8000-000000000006",prompt:"Older closed request",events:[],
+      requests:[{id:"old-permission",kind:"command",text:"Old recorded approval",questions:[],state:"awaiting",response:null,commandId:null}]});
+    const identity = {epoch:"70000000-0000-4000-8000-000000000007",lifecycleRevision:0,redactionGeneration:1};
+    const value = status({provider:"codex",conversation:{...conversation([]),id:conversationId,projectId,provider:"codex"},
+      viewState:{version:2,projectId,conversationId,provider:"codex",active:{state:"held",request:{state:"available",commandId:current.commandId,turnId:current.id,turn:current}},
+        latest:{state:"available",turn:current},requested:null,history:{state:"available",throughOrdinal:100,nextCursor:"older-cursor",identity,pageSize:32}}});
+    const api = {...apiFor(value),historyPage:vi.fn<NonNullable<DirectChatApi["historyPage"]>>().mockResolvedValue({projectId,conversationId,provider:"codex",identity,throughOrdinal:100,nextCursor:null,turns:[old]})};
+    api.stop.mockResolvedValue(value);
+    render(<DirectConversation {...propsFor(api)} project={{...project,id:projectId}} conversationId={conversationId} />);
+    await userEvent.click(await screen.findByRole("button",{name:"Older messages"}));
+    await screen.findByText("Older closed request");
+    expect(screen.getByText("Original live request")).toBeInTheDocument();
+    expect(screen.getByRole("button",{name:"Allow once"})).toBeDisabled();
+    await userEvent.click(screen.getByRole("button",{name:"Stop Codex"}));
+    expect(api.stop).toHaveBeenCalledExactlyOnceWith({projectId,conversationId,turnId:current.id});
+    expect(api.send).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button",{name:"Back to latest"}));
+    expect(screen.queryByText("Older closed request")).not.toBeInTheDocument();
+    expect(screen.getByText("Original live request")).toBeInTheDocument();
+  });
+});

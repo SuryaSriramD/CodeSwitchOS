@@ -1,0 +1,64 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "execution::direct_chat::history_ownership",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 28s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-6cd97cf6659571bc)
+
+running 33 tests
+test execution::direct_chat::history_ownership::audit::resolution::integration_tests::absent_native_original_remains_application_blocker_without_an_active_record ... ok
+test execution::direct_chat::history_ownership::audit::resolution::integration_tests::changed_exact_native_capture_refuses_publication_before_a_cached_settled_view_can_be_used ... ok
+test execution::direct_chat::history_ownership::audit::resolution::integration_tests::settled_native_resolution_publishes_once_and_exact_retry_returns_original_receipt ... ok
+test execution::direct_chat::history_ownership::audit::resolution::integration_tests::terminal_history_keeps_original_active_identity_and_receipt_never_releases_writer ... ok
+test execution::direct_chat::history_ownership::audit::resolution::tests::completed_native_facts_can_settle_without_using_the_display_observation ... ok
+test execution::direct_chat::history_ownership::audit::resolution::tests::missing_original_identity_or_conflicting_evidence_never_narrows_application_scope ... ok
+test execution::direct_chat::history_ownership::audit::resolution::tests::multiple_exact_held_owners_narrow_scope_without_publishing_an_active_pointer ... ok
+test execution::direct_chat::history_ownership::audit::resolution::tests::only_the_single_proven_held_original_can_supply_its_request_identity ... ok
+test execution::direct_chat::history_ownership::audit::resolution::tests::orphan_native_and_global_unknowns_override_even_all_settled_requests ... ok
+test execution::direct_chat::history_ownership::audit::tests::duplicate_orphan_association_event_cannot_be_ignored_when_original_is_valid ... ok
+test execution::direct_chat::history_ownership::audit::tests::original_other_conversation_classification_requires_matching_native_project_and_core ... ok
+test execution::direct_chat::history_ownership::integration_tests::complete_audit_preserves_original_held_owner_despite_terminal_phase_and_latest_absence ... ok
+test execution::direct_chat::history_ownership::integration_tests::complete_audit_retains_removed_request_and_only_original_released_owner_is_settled ... ok
+test execution::direct_chat::history_ownership::integration_tests::missing_native_original_is_unknown_even_with_complete_terminal_history ... ok
+test execution::direct_chat::history_ownership::integration_tests::native_registration_without_frozen_request_prevents_false_empty_after_known_owner_finishes ... ok
+test execution::direct_chat::history_ownership::sources::tests::different_requests_for_one_native_run_are_all_retained_as_ambiguous ... ok
+test execution::direct_chat::history_ownership::sources::tests::metadata_overflow_refuses_the_audit_without_a_truncated_success ... ok
+test execution::direct_chat::history_ownership::tests::a_raw_uninventoried_latest_head_cannot_supply_captured_settlement ... ok
+test execution::direct_chat::history_ownership::tests::a_single_missing_owner_is_not_an_authenticated_active_identity ... ok
+test execution::direct_chat::history_ownership::tests::an_unmapped_native_run_blocks_known_empty_and_cannot_become_a_request_identity ... ok
+test execution::direct_chat::history_ownership::tests::captured_native_values_are_authenticated_and_later_release_invalidates_the_old_snapshot ... ok
+test execution::direct_chat::history_ownership::tests::exact_captured_registration_is_distinct_from_the_current_registry ... ok
+test execution::direct_chat::history_ownership::tests::exact_project_conversation_copy_and_core_generation_must_agree ... ok
+test execution::direct_chat::history_ownership::tests::held_unknown_or_partially_released_native_state_stays_unresolved ... ok
+test execution::direct_chat::history_ownership::tests::human_or_file_owner_is_not_an_agent_request_settlement ... ok
+test execution::direct_chat::history_ownership::tests::later_header_handoff_does_not_reassign_an_older_turn_but_turn_copy_changes_conflict ... ok
+test execution::direct_chat::history_ownership::tests::legacy_header_provider_default_does_not_rewrite_source_or_invent_a_turn_field ... ok
+test execution::direct_chat::history_ownership::tests::missing_owner_or_original_association_never_means_no_submission ... ok
+test execution::direct_chat::history_ownership::tests::multiple_unresolved_requests_are_never_clipped_to_one_active_identity ... ok
+test execution::direct_chat::history_ownership::tests::original_released_writer_and_exact_association_can_be_settled_without_touching_files ... ok
+test execution::direct_chat::history_ownership::tests::same_revision_changed_native_scope_or_generation_is_not_original_evidence ... ok
+test execution::direct_chat::history_ownership::tests::source_identity_and_nested_copy_scope_corruption_are_rejected ... ok
+test execution::direct_chat::history_ownership::tests::source_phase_and_legacy_absence_are_interpretation_not_owner_evidence ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 1553 filtered out; finished in 5.86s
+

@@ -1,4 +1,5 @@
 import type { ChatProvider, DirectChatStatus, DirectChatTurn } from "./direct-chat-api";
+import { validHistoryIdentity, type HistoryIdentity } from "./direct-chat-history";
 
 export type ArchiveRecovery = "unavailable" | "invalidContent" | "inconsistentObservation" | "responseBudgetExceeded";
 export type ExactOperationTurn = { commandId: string; turnId: string | null } & (
@@ -16,7 +17,7 @@ export interface ArchivedOperationView {
   latest: { state: "available"; turn: DirectChatTurn | null }
     | { state: "recoveryRequired"; reason: ArchiveRecovery };
   requested: ExactOperationTurn | null;
-  history: { state: "available"; throughOrdinal: number; nextCursor: string | null }
+  history: { state: "available"; throughOrdinal: number; nextCursor: string | null; identity?: HistoryIdentity; pageSize?: number }
     | { state: "recoveryRequired"; reason: ArchiveRecovery };
 }
 
@@ -48,7 +49,9 @@ export function validateArchivedOperationView(value: DirectChatStatus, view: Arc
     || !(view.requested === null || exact(view.requested))
     || !record(view.history) || !(recovery(view.history) || (view.history.state === "available"
       && Number.isSafeInteger(view.history.throughOrdinal) && view.history.throughOrdinal >= 0
-      && (view.history.nextCursor === null || (typeof view.history.nextCursor === "string" && view.history.nextCursor.length > 0 && view.history.nextCursor.length <= 8192))))
+      && (view.history.nextCursor === null || (typeof view.history.nextCursor === "string" && view.history.nextCursor.length > 0 && view.history.nextCursor.length <= 8192))
+      && ((view.history.identity === undefined && view.history.pageSize === undefined)
+        || (validHistoryIdentity(view.history.identity) && Number.isInteger(view.history.pageSize) && view.history.pageSize! >= 1 && view.history.pageSize! <= 100))))
     || (view.provider !== null && value.provider !== undefined && view.provider !== value.provider)
     || (conversation && (conversation.projectId !== view.projectId || conversation.id !== view.conversationId
       || view.provider !== (conversation.provider ?? value.provider)))

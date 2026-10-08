@@ -75,6 +75,8 @@ enum HistoryView {
     Available {
         through_ordinal: u64,
         next_cursor: Option<String>,
+        identity: super::super::history_page::HistoryIdentity,
+        page_size: usize,
     },
     RecoveryRequired {
         reason: Recovery,
@@ -122,6 +124,8 @@ pub(super) fn into_status(
     checked(!projection.project_id.is_nil() && !projection.conversation_id.is_nil())?;
     let (conversation, provider, latest, history) = match projection.history {
         Observation::Available(window) => {
+            let history_identity =
+                super::super::history_page::HistoryIdentity::from_history(&window)?;
             checked(window.header.provider == status.provider)?;
             checked(
                 window.header.project_id == projection.project_id.to_string()
@@ -140,6 +144,8 @@ pub(super) fn into_status(
                 HistoryView::Available {
                     through_ordinal: window.through_ordinal,
                     next_cursor: window.next_cursor,
+                    identity: history_identity,
+                    page_size: window.page_size,
                 },
             )
         }

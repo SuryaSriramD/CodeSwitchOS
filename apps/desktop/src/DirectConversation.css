@@ -171,3 +171,5 @@
   .dc-composer-hint, .dc-turn-footer, .dc-assistant-label { color: var(--ui-muted, #425b4c); }
   .dc-composer textarea::placeholder { color: var(--ui-muted, #687a6e); }
 }
+
+.dc-history-navigation { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }

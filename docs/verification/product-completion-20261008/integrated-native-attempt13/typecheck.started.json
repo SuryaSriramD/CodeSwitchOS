@@ -1,0 +1,8 @@
+{
+  "command": [
+    "pnpm",
+    "typecheck"
+  ],
+  "startedAt": "2026-10-08T09:48:13.232Z",
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

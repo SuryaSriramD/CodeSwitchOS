@@ -4,6 +4,7 @@ import type { ChatModelCatalog, ChatProvider, DirectChatApi, DirectChatPhase, Di
 import { directChatOwner, directChatActiveTurn, directChatLatestTurn, directChatCanReply, directChatConversationId, directChatOperationBlocked, directChatStopTarget, directChatPromptTooLong, directChatTurnRunning, sameChatSettings } from "./direct-chat-owner";
 import "./DirectConversation.css";
 import { ConversationMarkdown } from "./ConversationMarkdown";
+import { useDirectHistory } from "./direct-chat-history";
 import { ConversationSkills } from "./ConversationSkills";
 import { ConversationContinuation } from "./ConversationContinuation";
 import { ConversationFailover } from "./ConversationFailover";
@@ -111,10 +112,12 @@ export function DirectConversation({ api, project, conversationId, active = true
   const currentOwner = useRef({ owner, active, preferredWorkingCopyId });
   currentOwner.current = { owner, active, preferredWorkingCopyId };
   const [checkingFiles, setCheckingFiles] = useState(false);
-  const { value, draft, busy, error, uncertain, pending, provider, parallelEnabled, selectedSkill, settings } = useSyncExternalStore(owner.subscribe, owner.snapshot, owner.snapshot);
+  const { historyObservation, value, draft, busy, error, uncertain, pending, provider, parallelEnabled, selectedSkill, settings } = useSyncExternalStore(owner.subscribe, owner.snapshot, owner.snapshot);
   const providerLabel = provider === "claude" ? "Claude Code" : "Codex";
   const authBlocked = useClaudeAuthenticationBlocked(provider === "claude" && value?.runtimeAvailable ? api.claudeLogin : undefined);
   const conversation = value?.conversation;
+  const history = useDirectHistory(api, value, active, historyObservation);
+  const visibleTurns = history.page?.turns ?? conversation?.turns ?? [];
   const runningTurn = directChatActiveTurn(value);
   const operationBlocked = directChatOperationBlocked(value);
   const stopTarget = directChatStopTarget(value);
@@ -203,8 +206,11 @@ export function DirectConversation({ api, project, conversationId, active = true
     if (conversation && conversation.id !== conversationId) callbacks.current.onConversationCreated(conversation.id);
   }, [conversation?.id, conversationId]);
   useEffect(() => {
-    if (active && followBottom.current && transcript.current) transcript.current.scrollTop = transcript.current.scrollHeight;
-  }, [conversation, runningTurn, pending, active]);
+    if (active && transcript.current) {
+      if (history.page) transcript.current.scrollTop = 0;
+      else if (followBottom.current) transcript.current.scrollTop = transcript.current.scrollHeight;
+    }
+  }, [conversation, runningTurn, pending, active, history.page]);
   useEffect(() => {
     if (input.current) { input.current.style.height = "auto"; input.current.style.height = `${Math.min(input.current.scrollHeight, 180)}px`; }
   }, [draft]);
@@ -272,7 +278,7 @@ export function DirectConversation({ api, project, conversationId, active = true
   const hasLoginControls = showClaudeLogin || showCodexLogin;
   const connection = !project ? "Choose a project to begin" : !value ? `Connecting to ${providerLabel}…` : !value.runtimeAvailable ? `${providerLabel} is unavailable`
     : !value.signedIn ? provider === "claude" && api.claudeLogin ? "Sign in with Claude to start coding" : provider === "codex" && api.codexLogin ? "Sign in with Codex to start coding" : `Sign in with ${provider === "claude" ? "claude auth login" : "codex login"}, then refresh` : `Uses your ${providerLabel} account`;
-  const empty = !conversation?.turns.length && !separateTurn && !pending && !conversation?.legacyHistory && !operationBlocked;
+  const empty = !visibleTurns.length && !separateTurn && !pending && !conversation?.legacyHistory && !operationBlocked;
   const workingCopyId=conversation?.workingCopy?.workingCopyId??(conversation?"original":pending?.workingCopyId??preferredWorkingCopyId??"original");
   const workingCopyLabel=workingCopyId==="original"?"Local":workingCopyId.startsWith("agent:")?"Isolated copy":"Linked worktree";
   return <section className="direct-conversation" aria-label="Project conversation">
@@ -283,12 +289,18 @@ export function DirectConversation({ api, project, conversationId, active = true
       {empty ? <div className="dc-welcome"><MessageSquare size={36} strokeWidth={1.25} aria-hidden />
         <h1>{project ? <>What should we work on in <button className="dc-project-title" onClick={onChooseProject}>{project.name}</button>?</> : "What should we build?"}</h1>
         <p>Ask a question, fix a bug, or build something new.</p>
-      </div> : <div className="dc-messages">{conversation?.legacyHistory&&<section className="dc-turn" aria-label="Imported conversation history"><article className="dc-user-message"><small>Imported objective</small><div className="dc-user-text">{conversation.legacyHistory.objective}</div></article><p className="dc-progress">Your saved objective is available as context. Send a message to continue with Codex.</p>{!!conversation.legacyHistory.historicalTasks.length&&<details className="dc-activity"><summary>Previous task references</summary><ul>{conversation.legacyHistory.historicalTasks.map(task=><li key={task.taskId}>{task.title}</li>)}</ul></details>}</section>}{conversation?.turns.map(turn => <Turn key={turn.id} turn={turn} provider={providerLabel} busy={busy || authBlocked} onOpenFile={onOpenFile} onReply={(turnId, requestId, reply) => { if (provider !== "claude" || !isClaudeAuthenticationBlocked(api.claudeLogin)) void owner.reply(turnId, requestId, reply); }} onChanges={onChanges ? () => onChanges(conversation.workingCopy?.workingCopyId ?? "original") : undefined}
-        repliesDisabled={!directChatCanReply(value, turn.id)} savedQuestions={questionsByTurn.get(turn.id)} savedQuestionsDisabled={savedQuestionsDisabled} onStageQuestion={stageQuestion} />)}
-        {separateTurn && !conversation?.turns.some(turn => turn.id === separateTurn.id) &&
+      </div> : <div className="dc-messages">
+        {(history.canLoadOlder || history.page || history.error) && <nav className="dc-history-navigation" aria-label="Conversation history pages">
+          {history.canLoadOlder && <button type="button" className="dc-review" disabled={history.busy} onClick={() => { followBottom.current = false; void history.older(); }}>{history.busy ? "Loading messages…" : "Older messages"}</button>}
+          {(history.page || history.error || history.busy) && <button type="button" className="dc-review" onClick={() => { followBottom.current = true; history.latest(); }}>Back to latest</button>}
+        </nav>}
+        {history.error && <p className="dc-error" role="alert">{history.error}</p>}
+        {conversation?.legacyHistory&&<section className="dc-turn" aria-label="Imported conversation history"><article className="dc-user-message"><small>Imported objective</small><div className="dc-user-text">{conversation.legacyHistory.objective}</div></article><p className="dc-progress">Your saved objective is available as context. Send a message to continue with Codex.</p>{!!conversation.legacyHistory.historicalTasks.length&&<details className="dc-activity"><summary>Previous task references</summary><ul>{conversation.legacyHistory.historicalTasks.map(task=><li key={task.taskId}>{task.title}</li>)}</ul></details>}</section>}{visibleTurns.map(turn => <Turn key={turn.id} turn={turn} provider={providerLabel} busy={busy || authBlocked} onOpenFile={onOpenFile} onReply={(turnId, requestId, reply) => { if (provider !== "claude" || !isClaudeAuthenticationBlocked(api.claudeLogin)) void owner.reply(turnId, requestId, reply); }} onChanges={onChanges ? () => onChanges(conversation?.workingCopy?.workingCopyId ?? "original") : undefined}
+        repliesDisabled={!!history.page || !directChatCanReply(value, turn.id)} savedQuestions={questionsByTurn.get(turn.id)} savedQuestionsDisabled={!!history.page || savedQuestionsDisabled} onStageQuestion={stageQuestion} />)}
+        {separateTurn && !visibleTurns.some(turn => turn.id === separateTurn.id) &&
           <section aria-label={runningTurn ? "Current response" : "Latest response"}><Turn turn={separateTurn} provider={providerLabel} busy={busy || authBlocked} onOpenFile={onOpenFile}
             onReply={(turnId, requestId, reply) => { if (provider !== "claude" || !isClaudeAuthenticationBlocked(api.claudeLogin)) void owner.reply(turnId, requestId, reply); }}
-            onChanges={onChanges && conversation ? () => onChanges(conversation.workingCopy?.workingCopyId ?? "original") : undefined}
+            onChanges={onChanges && conversation ? () => onChanges(conversation?.workingCopy?.workingCopyId ?? "original") : undefined}
             repliesDisabled={!directChatCanReply(value, separateTurn.id)} savedQuestionsDisabled={true} onStageQuestion={stageQuestion} /></section>}
         {pending && <section className="dc-turn"><article className="dc-user-message" aria-label="Your pending message"><div className="dc-user-text">{pending.prompt}</div></article>
           <p className="dc-progress" role="status">{uncertain ? "Recovering your message…" : "Sending…"}</p></section>}

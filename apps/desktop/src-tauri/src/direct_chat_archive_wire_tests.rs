@@ -45,6 +45,8 @@ fn fixture() -> (Status, NativeArchiveProjection, RequestIdentity) {
             epoch,
             lifecycle_revision: 0,
             conversation_revision: 1,
+            redaction_generation: 1,
+            page_size: 32,
         }),
     };
     (
