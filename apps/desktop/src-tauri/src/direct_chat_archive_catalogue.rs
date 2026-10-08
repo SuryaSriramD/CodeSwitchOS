@@ -45,7 +45,7 @@ fn query(
     })
 }
 
-pub(super) fn route(
+pub(in crate::direct_chat) fn route(
     runtime: &Arc<Mutex<DesktopRuntime>>,
     request: &models::CatalogueRequest,
 ) -> Result<Option<models::Catalogue>> {

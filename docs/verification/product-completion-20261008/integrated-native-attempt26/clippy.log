@@ -1,0 +1,74 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
+Private runner staged: ad8e33415e3b5a6b5ee28e41b7a85f68ebf2de54f41c1ba7febc176a858e96f4
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0603]: function `require_legacy_startup` is private
+   --> apps/desktop/src-tauri/src/direct_chat.rs:399:32
+    |
+399 |         archive_codec::status::require_legacy_startup(
+    |                                ^^^^^^^^^^^^^^^^^^^^^^ private function
+    |
+note: the function `require_legacy_startup` is defined here
+   --> apps/desktop/src-tauri/src/direct_chat_archive_status.rs:12:1
+    |
+ 12 | pub(super) fn require_legacy_startup(mode: OrdinaryHistoryMode) -> Result<()> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0603]: function `route` is private
+    --> apps/desktop/src-tauri/src/direct_chat.rs:2255:54
+     |
+2255 |         if let Some(status) = archive_codec::status::route(&runtime, &request)? {
+     |                                                      ^^^^^ private function
+     |
+note: the function `route` is defined here
+    --> apps/desktop/src-tauri/src/direct_chat_archive_status.rs:45:1
+     |
+  45 | / pub(super) fn route(
+  46 | |     runtime: &Arc<Mutex<DesktopRuntime>>,
+  47 | |     request: &StatusRequest,
+  48 | | ) -> Result<Option<Status>> {
+...    |
+  59 | |     read(&backend, request).map(Some)
+  60 | | }
+     | |_^
+
+error[E0603]: function `route` is private
+    --> apps/desktop/src-tauri/src/direct_chat.rs:2284:60
+     |
+2284 |         if let Some(catalogue) = archive_codec::catalogue::route(&runtime, &request)? {
+     |                                                            ^^^^^ private function
+     |
+note: the function `route` is defined here
+    --> apps/desktop/src-tauri/src/direct_chat_archive_catalogue.rs:48:1
+     |
+  48 | / pub(super) fn route(
+  49 | |     runtime: &Arc<Mutex<DesktopRuntime>>,
+  50 | |     request: &models::CatalogueRequest,
+  51 | | ) -> Result<Option<models::Catalogue>> {
+...    |
+  62 | |     read(&backend, request).map(Some)
+  63 | | }
+     | |_^
+
+For more information about this error, try `rustc --explain E0603`.
+error: could not compile `codeswitch-desktop` (lib) due to 3 previous errors

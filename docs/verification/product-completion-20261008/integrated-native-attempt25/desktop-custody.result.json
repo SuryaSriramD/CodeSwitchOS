@@ -1,0 +1,27 @@
+{
+  "name": "desktop-custody",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "application_lock::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T12:48:21.823Z",
+  "finishedAt": "2026-10-08T12:50:36.891Z",
+  "durationMs": 135067,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "6121e163fb26101d54ce5505a62868db29b17e3761fedd0d5dcc4823c1dc06ee",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

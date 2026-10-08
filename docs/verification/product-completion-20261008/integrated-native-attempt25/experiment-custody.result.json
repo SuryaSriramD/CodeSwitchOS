@@ -1,0 +1,27 @@
+{
+  "name": "experiment-custody",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "experiment_workspace::native::tests::retained_application_lease",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T12:48:20.857Z",
+  "finishedAt": "2026-10-08T12:48:21.819Z",
+  "durationMs": 961,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "87b076316aef95dcc978280195ff8dfdccf0d03951750714f023abe17da0e978",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

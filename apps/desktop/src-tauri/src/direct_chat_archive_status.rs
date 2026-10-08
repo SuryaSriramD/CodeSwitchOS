@@ -9,7 +9,7 @@ use codeswitch_storage::ordinary_archive::{
 const FROZEN: &str = "Conversation storage needs upgrade recovery before sending. Its original records remain retained.";
 const READ_ONLY: &str = "Sending from archived conversations is not available in this build. Saved history remains readable.";
 
-pub(super) fn require_legacy_startup(mode: OrdinaryHistoryMode) -> Result<()> {
+pub(in crate::direct_chat) fn require_legacy_startup(mode: OrdinaryHistoryMode) -> Result<()> {
     match mode {
         OrdinaryHistoryMode::Legacy => Ok(()),
         OrdinaryHistoryMode::Frozen { .. } => Err(FROZEN.into()),
@@ -42,7 +42,7 @@ fn original_conversation(
     )?;
     Ok(Some(original.identity.conversation_id))
 }
-pub(super) fn route(
+pub(in crate::direct_chat) fn route(
     runtime: &Arc<Mutex<DesktopRuntime>>,
     request: &StatusRequest,
 ) -> Result<Option<Status>> {
@@ -58,7 +58,7 @@ pub(super) fn route(
     }
     read(&backend, request).map(Some)
 }
-fn read(backend: &Backend, request: &StatusRequest) -> Result<Status> {
+pub(super) fn read(backend: &Backend, request: &StatusRequest) -> Result<Status> {
     let project = uuid(&request.project_id)?;
     let selected = request.conversation_id.as_deref().map(uuid).transpose()?;
     let original = request.command_id.as_deref().map(uuid).transpose()?;

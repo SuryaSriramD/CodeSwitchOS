@@ -1,0 +1,12 @@
+{
+  "source": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/.git/objects/pack/._pack-866267b2dcd32be38cbef8e4f6821bc6060871de.idx",
+  "size": 4096,
+  "prefix": "0005160700020000",
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "realPackVerification": {
+    "exitCode": 0,
+    "stdout": "non delta: 91 objects\nchain length = 1: 68 objects\nchain length = 2: 31 objects\nchain length = 3: 7 objects\nchain length = 4: 1 object\n",
+    "stderr": ""
+  },
+  "action": "Removed only verified AppleDouble sidecar after preserving exact bytes; real pack and index retained"
+}
