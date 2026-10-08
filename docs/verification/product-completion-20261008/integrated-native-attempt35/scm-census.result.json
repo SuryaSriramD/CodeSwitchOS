@@ -1,0 +1,27 @@
+{
+  "name": "scm-census",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "source_control::reservations::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T14:53:07.643Z",
+  "finishedAt": "2026-10-08T14:53:11.120Z",
+  "durationMs": 3477,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "37445ada8c15191ec7278bfca09827015a4d763a1a7a6effe3da71fe08b52512",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

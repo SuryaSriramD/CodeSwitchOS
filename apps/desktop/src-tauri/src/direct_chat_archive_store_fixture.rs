@@ -139,6 +139,16 @@ impl Fixture {
         let turn_blob = blobs
             .put(&bytes(&serde_json::to_value(&turn).unwrap()).unwrap())
             .unwrap();
+        // A fresh request is initially open. Complete it through the real
+        // original-request update path; a terminal display never settles its
+        // independent native ownership pointer.
+        let mut queued = turn.clone();
+        queued.phase = Phase::Queued;
+        queued.events.clear();
+        queued.message_events.clear();
+        let queued_blob = blobs
+            .put(&bytes(&serde_json::to_value(&queued).unwrap()).unwrap())
+            .unwrap();
         let RequestClaimInspection::UnusedAtRoot { revision, .. } = store
             .inspect_request_claim(project, identity.request_id)
             .unwrap()
@@ -170,12 +180,12 @@ impl Fixture {
                         title: original.title.clone(),
                         provider: ArchiveProvider::Codex,
                         updated_at: 1,
-                        phase: Some(ArchivePhase::Completed),
+                        phase: Some(ArchivePhase::Queued),
                         needs_attention: false,
                     },
                     last_turn_ordinal: 1,
                     first_turn: Some(identity.clone()),
-                    closed_through_ordinal: 1,
+                    closed_through_ordinal: 0,
                     redaction_generation: 1,
                 },
             },
@@ -184,9 +194,9 @@ impl Fixture {
                 record: IndexedTurnRecord {
                     format: INDEXED_RECORD_FORMAT,
                     identity: identity.clone(),
-                    body: turn_blob.clone(),
+                    body: queued_blob,
                     ordinal: 1,
-                    closed: true,
+                    closed: false,
                 },
             },
             // Terminal display phase deliberately does not clear native ownership.
@@ -214,6 +224,41 @@ impl Fixture {
                 &claim,
                 &protected,
                 &changes,
+                &[],
+            )
+            .unwrap();
+        let completed = changes
+            .iter()
+            .filter_map(|change| match change {
+                ArchiveRecordChange::Conversation { record, .. } => {
+                    let mut record = record.clone();
+                    record.catalog.phase = Some(ArchivePhase::Completed);
+                    record.closed_through_ordinal = 1;
+                    Some(ArchiveRecordChange::Conversation {
+                        expected_revision: 1,
+                        record,
+                    })
+                }
+                ArchiveRecordChange::Turn { record, .. } => {
+                    let mut record = record.clone();
+                    record.body = turn_blob.clone();
+                    record.closed = true;
+                    Some(ArchiveRecordChange::Turn {
+                        expected_revision: 1,
+                        record,
+                    })
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        store
+            .publish_archive_update(
+                &gate,
+                &blobs,
+                Uuid::new_v4(),
+                identity.request_id,
+                identity.project_id,
+                &completed,
                 &[],
             )
             .unwrap();
@@ -261,6 +306,67 @@ impl Fixture {
         };
         f.deliver_question(raw, text);
         f
+    }
+    /// Actual native request/append and desktop DTO encoding, with fixture-only
+    /// activation. No provider, writer reservation or inference is performed.
+    pub(super) fn seed_catalogue_conversation(
+        &self,
+        title: &str,
+        provider: ChatProvider,
+        updated_at: u64,
+    ) -> RequestIdentity {
+        let backend = &self.chat.backend;
+        let native = backend
+            .service
+            .mint_ordinary_history_request(&backend.session, self.identity.project_id, None)
+            .unwrap();
+        let mut header = self.original.clone();
+        header.id = native.conversation_id().to_string();
+        header.title = title.into();
+        header.updated_at = updated_at;
+        header.provider = provider;
+        header.native_session = None;
+        header.turns.clear();
+        let mut turn = self.original.turns[0].clone();
+        turn.id = native.turn_id().to_string();
+        turn.command_id = native.request_id().to_string();
+        turn.phase = Phase::Queued;
+        turn.events.clear();
+        turn.message_events.clear();
+        let input = SendRequest {
+            settings: None,
+            project_id: self.identity.project_id.to_string(),
+            conversation_id: None,
+            command_id: native.request_id().to_string(),
+            prompt: turn.prompt.clone(),
+            provider,
+            parallel_enabled: false,
+            working_copy_id: Some("original".into()),
+            selected_skill: None,
+        };
+        let mut prepared = append::prepare(
+            &backend.service,
+            &backend.session,
+            &backend.blobs,
+            native,
+            append::AppendInput {
+                original: &input,
+                working_copy: header.working_copy.as_ref().unwrap(),
+                working_copy_root: header.working_copy_root.as_deref().unwrap(),
+                header: &header,
+                turn: &turn,
+            },
+        )
+        .unwrap();
+        let identity = prepared.identity().clone();
+        assert!(matches!(
+            backend
+                .service
+                .publish_ordinary_history_append(&backend.session, &mut prepared,)
+                .unwrap(),
+            codeswitch_storage::RequestClaimCommit::Fresh { .. }
+        ));
+        identity
     }
     fn deliver_question(&self, raw: Value, text: String) {
         let native = ChatEvidenceIdentity {

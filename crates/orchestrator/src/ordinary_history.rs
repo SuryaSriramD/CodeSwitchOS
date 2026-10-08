@@ -24,7 +24,10 @@ pub use domains::{
 
 #[path = "ordinary_history_append.rs"]
 mod append;
-pub use append::{NativeOrdinaryRequest, PreparedOrdinaryHistoryAppend};
+pub use append::{
+    NativeOrdinaryRequest, NativeOrdinarySend, OrdinarySendDisposition,
+    PreparedOrdinaryHistoryAppend,
+};
 
 #[path = "ordinary_history_reads.rs"]
 mod reads;

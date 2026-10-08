@@ -1,0 +1,39 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "census_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-6cd97cf6659571bc)
+
+running 10 tests
+test execution::direct_chat::tests::reservation_census_tests::association_event_only_survivor_is_not_optional_command_absence ... ok
+test execution::direct_chat::tests::reservation_census_tests::exact_original_result_classifies_each_native_writer_kind_without_a_chat_phase ... ok
+test execution::direct_chat::tests::reservation_census_tests::forged_current_release_and_later_authentic_revision_cannot_clear_unknown ... ok
+test execution::direct_chat::tests::reservation_census_tests::lost_original_bodies_and_execution_map_do_not_erase_inventory_only_writer ... ok
+test execution::direct_chat::tests::reservation_census_tests::original_native_association_is_joined_without_requiring_current_chat_content ... ok
+test execution::direct_chat::tests::reservation_census_tests::retained_optional_registration_loss_is_not_equivalent_to_no_registration ... ok
+test execution::direct_chat::tests::reservation_census_tests::unknown_original_and_restart_remain_fenced_and_old_core_cannot_classify ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::census_tests::actual_original_check_remains_recovery_required_after_new_core ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::census_tests::actual_reserved_check_census_refuses_empty_or_released_current_owner ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::census_tests::original_check_inventory_survives_missing_body_events_head_and_reopen ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 1741 filtered out; finished in 42.55s
+

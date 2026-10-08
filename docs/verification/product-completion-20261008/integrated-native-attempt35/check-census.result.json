@@ -1,0 +1,27 @@
+{
+  "name": "check-census",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "census_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T14:53:12.870Z",
+  "finishedAt": "2026-10-08T14:53:56.588Z",
+  "durationMs": 43718,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "931b1e8bd52bfccc49d09cfa80ecfab2a2ec0875046b578743219d9d8c47d307",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

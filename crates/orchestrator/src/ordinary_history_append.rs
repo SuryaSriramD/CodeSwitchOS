@@ -2,6 +2,9 @@
 //! from spending admission: only the single Fresh result can proceed to that
 //! independent boundary. A lost result cannot recreate its native intent.
 use super::*;
+
+#[path = "ordinary_history_send_origin.rs"]
+mod send_origin;
 use codeswitch_storage::{
     ordinary_archive::{
         ArchiveAppendBaseline, ArchiveNewRequestIntent, ArchiveRecordChange,
@@ -9,6 +12,7 @@ use codeswitch_storage::{
     },
     BlobRef, ProjectionGuard, RequestClaimCommit, RequestClaimSpec,
 };
+pub use send_origin::{NativeOrdinarySend, OrdinarySendDisposition};
 use sha2::{Digest, Sha256};
 use std::sync::Arc;
 

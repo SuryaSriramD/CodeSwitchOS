@@ -1,0 +1,31 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "experiment_workspace::native::tests::retained_application_lease",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.57s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.47s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-6cd97cf6659571bc)
+
+running 2 tests
+test experiment_workspace::native::tests::retained_application_lease_from_another_root_fails_before_native_effects ... ok
+test experiment_workspace::native::tests::retained_application_lease_validates_exact_root_and_keeps_ownership_without_raw_aliases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1749 filtered out; finished in 0.15s
+

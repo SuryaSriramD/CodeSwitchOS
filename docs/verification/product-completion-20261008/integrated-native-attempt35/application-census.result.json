@@ -1,0 +1,27 @@
+{
+  "name": "application-census",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "execution::application::census::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T14:53:11.125Z",
+  "finishedAt": "2026-10-08T14:53:12.866Z",
+  "durationMs": 1740,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "7ec4a843aa81679e5b02a50049756fa03fbb6b52a9c2101e02529627681c2e81",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

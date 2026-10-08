@@ -43,6 +43,8 @@ pub(super) mod pending;
 pub(super) mod projection;
 #[path = "direct_chat_archive_replay.rs"]
 pub(super) mod replay;
+#[path = "direct_chat_archive_send.rs"]
+pub(super) mod send;
 #[path = "direct_chat_archive_status.rs"]
 pub(super) mod status;
 #[cfg(test)]

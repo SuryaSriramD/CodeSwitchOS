@@ -51,7 +51,7 @@ impl Fixture {
 pub(crate) fn seed_empty_fixture(store: &Store, epoch: Uuid) {
     let command = Uuid::new_v4().to_string();
     let root = seal_root(
-        &KEY,
+        &store.key,
         RootBody {
             version: 1,
             epoch: epoch.to_string(),

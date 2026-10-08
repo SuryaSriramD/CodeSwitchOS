@@ -1,0 +1,33 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "execution::application::census::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-6cd97cf6659571bc)
+
+running 4 tests
+test execution::application::census::tests::forged_released_current_owner_and_future_event_schema_are_refused ... ok
+test execution::application::census::tests::orphan_original_family_and_missing_middle_cannot_match_empty_or_newer_state ... ok
+test execution::application::census::tests::terminal_application_journal_never_means_writer_release ... ok
+test execution::application::census::tests::uncertain_result_and_original_stop_stay_recovery_required ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1747 filtered out; finished in 0.65s
+

@@ -175,3 +175,7 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "direct_chat_archive_catalogue_joined_tests.rs"]
+mod joined_tests;
