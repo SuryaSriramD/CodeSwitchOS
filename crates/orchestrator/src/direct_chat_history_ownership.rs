@@ -292,7 +292,9 @@ fn valid_native_transition(original: &Record, current: &Record) -> bool {
         && !a.unknown
         && a.human_workspace == b.human_workspace
         && a.native_file_operation == b.native_file_operation
-        && !(a.human_workspace && a.native_file_operation)
+        // Native file writes are an explicitly typed subset of the shared
+        // human-workspace exclusion domain, not an agent owner.
+        && (!a.native_file_operation || a.human_workspace)
         && !a.leases.is_empty()
         && a.leases.len() == b.leases.len()
         && a.leases.iter().zip(&b.leases).all(|(first, last)| {

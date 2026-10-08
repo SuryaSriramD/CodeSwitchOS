@@ -30,10 +30,10 @@ pub(super) fn classify(
                 let original = &value.native.original.run;
                 if original.project_id != source.coverage.project_id() {
                     NativeOwnerClassification::OtherProject(original.project_id)
-                } else if original.human_workspace {
-                    NativeOwnerClassification::HumanWorkspace
                 } else if original.native_file_operation {
                     NativeOwnerClassification::NativeFileOperation
+                } else if original.human_workspace {
+                    NativeOwnerClassification::HumanWorkspace
                 } else if let Some(association) = value.association.as_ref().filter(|association| {
                     association_matches(&value.native, association.value())
                         && activity.as_ref().and_then(|current| current.get(&run))
