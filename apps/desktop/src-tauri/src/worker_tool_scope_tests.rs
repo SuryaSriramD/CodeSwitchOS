@@ -175,7 +175,13 @@ impl Fixture {
         Held {
             service: Arc::clone(&self.service),
             session: Arc::clone(&self.session),
-            _application_lock: self.application_lock.as_ref().unwrap().try_clone().unwrap(),
+            _application_lock: self
+                .application_lock
+                .as_ref()
+                .unwrap()
+                .try_clone()
+                .unwrap()
+                .into(),
         }
     }
     fn context(&self, job: &WorkspacePreparationView) -> WorkerToolScopeContext {

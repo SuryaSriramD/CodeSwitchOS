@@ -11,7 +11,6 @@ use codeswitch_workspace::VolumeCancellation;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
-    fs::File,
     sync::{
         atomic::{AtomicBool, Ordering},
         mpsc::{self, Receiver, SyncSender},
@@ -161,7 +160,7 @@ struct Held {
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
     blobs: Arc<BlobStore>,
-    _app_lock: File,
+    _app_lock: crate::application_lock::ApplicationLockLease,
 }
 impl Held {
     fn capture(runtime: &Arc<Mutex<DesktopRuntime>>) -> Result<Self, String> {

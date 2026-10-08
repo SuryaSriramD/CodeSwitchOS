@@ -33,7 +33,7 @@ struct Backend {
     session: Arc<CoreSession>,
     // Retain the application's single store owner until the blocking operation ends,
     // including when its renderer goes away before receiving a reply.
-    _application_lock: std::fs::File,
+    _application_lock: crate::application_lock::ApplicationLockLease,
 }
 
 #[derive(Deserialize)]

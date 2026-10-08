@@ -54,7 +54,7 @@ struct Handles {
     session: Arc<CoreSession>,
     blobs: Arc<BlobStore>,
     parent: PathBuf,
-    _lock: std::fs::File,
+    _lock: crate::application_lock::ApplicationLockLease,
 }
 fn handles(runtime: &Arc<Mutex<DesktopRuntime>>) -> Result<Handles, String> {
     let r = runtime

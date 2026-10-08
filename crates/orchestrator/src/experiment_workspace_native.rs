@@ -69,18 +69,39 @@ const KEY_BUDGET: Duration = Duration::from_secs(10);
 const KEY_POLL: Duration = Duration::from_millis(10);
 
 /// Trusted application-owner inputs only, never a renderer DTO or authority.
-/// `application_lock` must be a clone of the app's already-held real lock.
+/// Production startup supplies sealed leases. The legacy File constructor is
+/// separate and cannot create original typed backup ownership.
 pub struct NativeExperimentResources {
     directory: PathBuf,
-    application_lock: Arc<File>,
+    application_lock: Arc<ApplicationKeepalive>,
 }
+enum ApplicationKeepalive {
+    Retained {
+        selected: Option<codeswitch_storage::RetainedApplicationLockLease>,
+        base: codeswitch_storage::RetainedApplicationLockLease,
+    },
+    Legacy(File),
+}
+
 impl NativeExperimentResources {
     /// No IO or effects. The original journal owner retains these inputs even
     /// if its first intent cannot be persisted. Validation occurs before effects.
     pub fn from_application_owner(directory: PathBuf, application_lock: File) -> Self {
         Self {
             directory,
-            application_lock: Arc::new(application_lock),
+            application_lock: Arc::new(ApplicationKeepalive::Legacy(application_lock)),
+        }
+    }
+    /// Retain both original base selection and selected-store custody without
+    /// exposing an unlock-capable descriptor to the experiment or key worker.
+    pub fn from_retained_application_owner(
+        directory: PathBuf,
+        base: codeswitch_storage::RetainedApplicationLockLease,
+        selected: Option<codeswitch_storage::RetainedApplicationLockLease>,
+    ) -> Self {
+        Self {
+            directory,
+            application_lock: Arc::new(ApplicationKeepalive::Retained { selected, base }),
         }
     }
 }
@@ -496,7 +517,7 @@ trait Platform {
         &mut self,
         binding: ExperimentKeyBinding,
         budget: Duration,
-        keepalive: Arc<File>,
+        keepalive: Arc<ApplicationKeepalive>,
     ) -> std::result::Result<Self::Enrollment, ExperimentEffectFailure>;
     fn poll_key(&self, owner: &Self::Enrollment) -> ExperimentKeyStatus;
     fn abandon_key(&self, owner: &Self::Enrollment);
@@ -535,7 +556,7 @@ impl Platform for SystemPlatform {
         &mut self,
         binding: ExperimentKeyBinding,
         budget: Duration,
-        keepalive: Arc<File>,
+        keepalive: Arc<ApplicationKeepalive>,
     ) -> std::result::Result<Self::Enrollment, ExperimentEffectFailure> {
         ExperimentKeyEnrollment::begin_fresh(binding, budget, keepalive)
             .map_err(|_| ExperimentEffectFailure)
@@ -684,27 +705,36 @@ impl<P: Platform> NativeBackend<P> {
             .as_ref()
             .ok_or(ExperimentEffectFailure)?;
         verify_directory(&self.resources.directory, directory)?;
-        let path = self.resources.directory.join("application.lock");
-        let original = self
-            .resources
-            .application_lock
-            .metadata()
-            .map_err(|_| ExperimentEffectFailure)?;
-        let current = fs::symlink_metadata(path).map_err(|_| ExperimentEffectFailure)?;
-        if !current.is_file()
-            || current.file_type().is_symlink()
-            || current.nlink() != 1
-            || original.nlink() != 1
-            || current.uid() != unsafe { libc::geteuid() }
-            || current.mode() & 0o022 != 0
-            || (current.dev(), current.ino()) != (original.dev(), original.ino())
-            || current.dev()
-                != directory
-                    .metadata()
-                    .map_err(|_| ExperimentEffectFailure)?
-                    .dev()
-        {
-            return Err(ExperimentEffectFailure);
+        match &*self.resources.application_lock {
+            ApplicationKeepalive::Retained { base, selected } => {
+                base.verify_root(base.root_path())
+                    .map_err(|_| ExperimentEffectFailure)?;
+                selected
+                    .as_ref()
+                    .unwrap_or(base)
+                    .verify_root(&self.resources.directory)
+                    .map_err(|_| ExperimentEffectFailure)?;
+            }
+            ApplicationKeepalive::Legacy(file) => {
+                let path = self.resources.directory.join("application.lock");
+                let original = file.metadata().map_err(|_| ExperimentEffectFailure)?;
+                let current = fs::symlink_metadata(path).map_err(|_| ExperimentEffectFailure)?;
+                if !current.is_file()
+                    || current.file_type().is_symlink()
+                    || current.nlink() != 1
+                    || original.nlink() != 1
+                    || current.uid() != unsafe { libc::geteuid() }
+                    || current.mode() & 0o022 != 0
+                    || (current.dev(), current.ino()) != (original.dev(), original.ino())
+                    || current.dev()
+                        != directory
+                            .metadata()
+                            .map_err(|_| ExperimentEffectFailure)?
+                            .dev()
+                {
+                    return Err(ExperimentEffectFailure);
+                }
+            }
         }
         Ok(())
     }

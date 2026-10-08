@@ -7,9 +7,10 @@ use codeswitch_orchestrator::{
 use codeswitch_storage::BlobStore;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
+#[cfg(test)]
+use std::fs::File;
 use std::{
     collections::VecDeque,
-    fs::File,
     sync::{
         atomic::{AtomicBool, Ordering},
         Arc, Mutex,
@@ -146,7 +147,7 @@ struct Held {
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
     blobs: Arc<BlobStore>,
-    _app_lock: File,
+    _app_lock: crate::application_lock::ApplicationLockLease,
 }
 impl Held {
     fn matches(&self, t: &LearningReadToken) -> bool {

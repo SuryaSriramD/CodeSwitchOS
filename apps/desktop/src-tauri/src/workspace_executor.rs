@@ -1,6 +1,8 @@
 //! Scoped workspace ownership. Only display metadata and bounded controls cross threads.
 //! The background owner retains the application lock and all real workspace borrows.
 use crate::DesktopRuntime;
+#[cfg(test)]
+use std::fs::File;
 #[path = "workspace_dependencies.rs"]
 pub(crate) mod dependencies;
 use codeswitch_orchestrator::{
@@ -16,7 +18,6 @@ use codeswitch_workspace::{VolumeCancellation, VolumeOperationOptions};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
-    fs::File,
     panic::{catch_unwind, AssertUnwindSafe},
     path::PathBuf,
     sync::{
@@ -184,8 +185,8 @@ struct Inputs {
     session: Arc<CoreSession>,
     blobs: Arc<BlobStore>,
     root: PathBuf,
-    // A duplicate of the already-held file description, never an unlocked reopen.
-    _application_lock: File,
+    // Sealed leases retain both original base and selected-store ownership.
+    _application_lock: crate::application_lock::ApplicationLockLease,
 }
 impl Inputs {
     fn capture(runtime: &Arc<Mutex<DesktopRuntime>>) -> Result<Self, String> {

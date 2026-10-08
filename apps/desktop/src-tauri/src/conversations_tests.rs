@@ -30,7 +30,7 @@ fn fixture_job(dir: &tempfile::TempDir, active: &Arc<AtomicBool>) -> (Job, File)
         Job {
             service,
             session,
-            _application_lock: file,
+            _application_lock: file.into(),
             _permit: Permit::acquire(active).unwrap(),
         },
         probe,

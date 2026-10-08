@@ -9,9 +9,10 @@ use codeswitch_orchestrator::{
     service::CoordinatorService,
 };
 use serde::{Deserialize, Serialize};
+#[cfg(test)]
+use std::fs::File;
 use std::{
     collections::BTreeMap,
-    fs::File,
     path::PathBuf,
     sync::{
         atomic::{AtomicBool, AtomicUsize, Ordering},
@@ -246,7 +247,7 @@ struct Inner {
 struct Backend {
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
-    _application_lock: File,
+    _application_lock: crate::application_lock::ApplicationLockLease,
     workspace_root: PathBuf,
     blobs: Arc<codeswitch_storage::BlobStore>,
 }

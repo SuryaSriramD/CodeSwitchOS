@@ -15,7 +15,7 @@ use tauri::State;
 struct Backend {
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
-    _lock: std::fs::File,
+    _lock: crate::application_lock::ApplicationLockLease,
 }
 fn backend(runtime: &Arc<Mutex<DesktopRuntime>>) -> Result<Backend, String> {
     let runtime = runtime
@@ -261,7 +261,7 @@ mod tests {
             Backend {
                 service: Arc::clone(&service),
                 session: Arc::clone(&session),
-                _lock: lock,
+                _lock: lock.into(),
             },
             request.clone(),
             Arc::clone(&registry),

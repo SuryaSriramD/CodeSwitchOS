@@ -10,7 +10,6 @@ use codeswitch_providers::history::{self, DiscoveredHistoryPage, DiscoveredHisto
 use serde::{Deserialize, Serialize};
 use std::{
     collections::VecDeque,
-    fs::File,
     path::PathBuf,
     sync::{
         atomic::{AtomicBool, Ordering},
@@ -279,7 +278,7 @@ impl Drop for Permit {
 struct Held {
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
-    _app_lock: File,
+    _app_lock: crate::application_lock::ApplicationLockLease,
 }
 async fn run<T: Send + 'static>(
     state: State<'_, DesktopState>,

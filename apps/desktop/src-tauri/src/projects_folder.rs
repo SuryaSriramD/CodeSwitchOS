@@ -42,7 +42,7 @@ impl Drop for Permit<'_> {
 struct Owner {
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
-    _application_lock: std::fs::File,
+    _application_lock: crate::application_lock::ApplicationLockLease,
 }
 #[tauri::command]
 pub async fn choose_local_project_folder(

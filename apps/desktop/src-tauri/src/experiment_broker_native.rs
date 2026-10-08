@@ -104,10 +104,9 @@ pub(super) fn run(
     let original = inputs.service.experiment_workspaces().begin_native(
         &inputs.session,
         permit,
-        NativeExperimentResources::from_application_owner(
-            inputs.directory,
-            inputs.application_lock,
-        ),
+        inputs
+            .application_lock
+            .into_experiment_resources(inputs.directory),
     );
     let owner = NativeOwner {
         original,

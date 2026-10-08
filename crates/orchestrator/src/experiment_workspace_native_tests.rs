@@ -41,7 +41,7 @@ pub(super) struct FakePlatform {
 }
 pub(super) struct Enrollment {
     state: Arc<Mutex<ExperimentKeyStatus>>,
-    _keepalive: Arc<File>,
+    _keepalive: Arc<ApplicationKeepalive>,
     key: Option<Key>,
 }
 pub(super) struct Key {
@@ -80,7 +80,7 @@ impl Platform for FakePlatform {
         &mut self,
         binding: ExperimentKeyBinding,
         _budget: Duration,
-        keepalive: Arc<File>,
+        keepalive: Arc<ApplicationKeepalive>,
     ) -> std::result::Result<Enrollment, ExperimentEffectFailure> {
         self.control.counts.key.fetch_add(1, Ordering::SeqCst);
         self.hook(1);
@@ -538,7 +538,8 @@ fn preexisting_root_and_foreign_lock_fd_fail_before_key_enrollment() {
         if foreign {
             let path = f.dir.path().join("other.lock");
             fs::write(&path, b"").unwrap();
-            owner.backend.resources.application_lock = Arc::new(File::open(path).unwrap());
+            owner.backend.resources.application_lock =
+                Arc::new(ApplicationKeepalive::Legacy(File::open(path).unwrap()));
         } else {
             fs::create_dir(f.dir.path().join("qualification-experiment-volumes")).unwrap();
         }
@@ -747,4 +748,61 @@ pub(super) fn native_counts(platform: &FakePlatform) -> impl Fn() -> (usize, usi
             counts.dropped.load(Ordering::SeqCst),
         )
     }
+}
+
+#[test]
+fn retained_application_lease_validates_exact_root_and_keeps_ownership_without_raw_aliases() {
+    let f = Fixture::new();
+    fs::set_permissions(f.dir.path(), fs::Permissions::from_mode(0o700)).unwrap();
+    let root = f.dir.path().canonicalize().unwrap();
+    let custody = codeswitch_storage::RetainedApplicationLock::acquire(&root).unwrap();
+    let resources = NativeExperimentResources::from_retained_application_owner(
+        root.clone(),
+        custody.lease().unwrap(),
+        None,
+    );
+    let permit = f.permit();
+    let mut backend = NativeBackend::new(
+        identity(permit.workspace_reservation()),
+        resources,
+        FakePlatform {
+            control: Control::default(),
+        },
+    );
+    backend.application_directory = Some(open_directory_descriptor(&root).unwrap());
+    backend.verify_application().unwrap();
+    drop(custody);
+    assert!(matches!(
+        codeswitch_storage::RetainedApplicationLock::acquire(&root),
+        Err(codeswitch_storage::BackupError::Busy)
+    ));
+    backend.verify_application().unwrap();
+    drop(backend);
+    let _new_original = codeswitch_storage::RetainedApplicationLock::acquire(&root).unwrap();
+}
+
+#[test]
+fn retained_application_lease_from_another_root_fails_before_native_effects() {
+    let f = Fixture::new();
+    let foreign = tempfile::tempdir().unwrap();
+    fs::set_permissions(f.dir.path(), fs::Permissions::from_mode(0o700)).unwrap();
+    fs::set_permissions(foreign.path(), fs::Permissions::from_mode(0o700)).unwrap();
+    let custody = codeswitch_storage::RetainedApplicationLock::acquire(foreign.path()).unwrap();
+    let root = f.dir.path().canonicalize().unwrap();
+    let resources = NativeExperimentResources::from_retained_application_owner(
+        root.clone(),
+        custody.lease().unwrap(),
+        None,
+    );
+    let permit = f.permit();
+    let control = Control::default();
+    let counts = control.counts.clone();
+    let mut backend = NativeBackend::new(
+        identity(permit.workspace_reservation()),
+        resources,
+        FakePlatform { control },
+    );
+    backend.application_directory = Some(open_directory_descriptor(&root).unwrap());
+    assert!(backend.verify_application().is_err());
+    assert_eq!(counts.key.load(Ordering::SeqCst), 0);
 }

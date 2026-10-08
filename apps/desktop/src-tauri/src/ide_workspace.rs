@@ -136,7 +136,7 @@ pub struct SearchView {
 struct Backend {
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
-    _lock: File,
+    _lock: crate::application_lock::ApplicationLockLease,
 }
 impl Backend {
     fn open(runtime: &Arc<Mutex<DesktopRuntime>>) -> Result<Self, String> {
