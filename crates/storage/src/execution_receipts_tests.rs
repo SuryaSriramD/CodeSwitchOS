@@ -910,3 +910,214 @@ fn occupied_q_and_legacy_orphan_commitments_survive_loss_of_original_locators() 
         .is_err());
     assert_eq!(count(&migrated, "commands"), 1);
 }
+
+fn retry_changed(store: &Store, command: &str, revision: u64) -> Result<CommitResult> {
+    store.commit(
+        EXECUTION,
+        revision,
+        command,
+        &json!({"generation":revision+1,"privateRoot":"/private/native/worktree"}),
+        &[NewEvent::new(
+            PROJECT,
+            "executionChanged",
+            json!({"revision":revision+1}),
+        )],
+    )
+}
+#[test]
+fn original_duplicate_refuses_missing_or_corrupt_q_without_any_writes() {
+    for remove_all in [false, true] {
+        let (_dir, store) = fixture();
+        changed(&store, "original", 0);
+        let command = receipt_command("original");
+        {
+            let c = store.lock().unwrap();
+            c.pragma_update(None, "foreign_keys", "OFF").unwrap();
+            if remove_all {
+                forget_command(&c, &command);
+            } else {
+                c.execute(
+                    "UPDATE commands SET projection_json='{}' WHERE command_id=?1",
+                    [&command],
+                )
+                .unwrap();
+            }
+        }
+        let before = (
+            count(&store, "commands"),
+            count(&store, "events"),
+            count(&store, "projections"),
+        );
+        assert!(retry_changed(&store, "original", 0).is_err());
+        assert_eq!(
+            before,
+            (
+                count(&store, "commands"),
+                count(&store, "events"),
+                count(&store, "projections")
+            )
+        );
+    }
+}
+#[test]
+fn original_duplicate_authenticates_private_source_and_unchanged_absence() {
+    for missing in [false, true] {
+        let (_dir, store) = fixture();
+        changed(&store, "original", 0);
+        {
+            let c = store.lock().unwrap();
+            if missing {
+                forget_command(&c, &content_command("original"));
+            } else {
+                c.execute(
+                    "UPDATE projections SET value_json='{}' WHERE projection_key=?1",
+                    [content_key("original")],
+                )
+                .unwrap();
+            }
+        }
+        let before = count(&store, "commands");
+        assert!(retry_changed(&store, "original", 0).is_err());
+        assert_eq!(count(&store, "commands"), before);
+    }
+    let (_dir, store) = fixture();
+    store
+        .commit("notes", 0, "unchanged", &json!({"n":1}), &[])
+        .unwrap();
+    let c = store.lock().unwrap();
+    c.execute(
+        "INSERT INTO projections(projection_key,revision,value_json) VALUES(?1,1,'{}')",
+        [content_key("unchanged")],
+    )
+    .unwrap();
+    drop(c);
+    assert!(store
+        .commit("notes", 0, "unchanged", &json!({"n":1}), &[])
+        .is_err());
+}
+#[test]
+fn original_duplicate_remains_historical_after_later_execution_transition() {
+    let (_dir, store) = fixture();
+    let first = changed(&store, "first", 0);
+    changed(&store, "later", 1);
+    let current = store.load_projection(EXECUTION).unwrap();
+    let before = count(&store, "commands");
+    let receipt = retry_changed(&store, "first", 0).unwrap();
+    assert!(receipt.duplicate);
+    assert_eq!(receipt.revision, first.revision);
+    assert_eq!(store.load_projection(EXECUTION).unwrap(), current);
+    assert_eq!(count(&store, "commands"), before);
+}
+#[test]
+fn legacy_duplicate_requires_exact_paged_baseline_membership_and_content() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("legacy.db");
+    let mut c = raw_legacy(&path, 8);
+    legacy_commit(&mut c, "notes", "before", &json!({"n":1}));
+    drop(c);
+    let store = Store::open(&path, &KEY).unwrap();
+    let before = count(&store, "commands");
+    assert!(
+        store
+            .commit("notes", 0, "before", &json!({"n":1}), &[])
+            .unwrap()
+            .duplicate
+    );
+    assert_eq!(count(&store, "commands"), before);
+    // A new post-anchor original cannot masquerade as historical by losing Q.
+    store
+        .commit("notes", 1, "after", &json!({"n":2}), &[])
+        .unwrap();
+    forget_command(&store.lock().unwrap(), &receipt_command("after"));
+    assert!(store
+        .commit("notes", 1, "after", &json!({"n":2}), &[])
+        .is_err());
+    // Original result changes are rejected even with the same input fingerprint.
+    store
+        .lock()
+        .unwrap()
+        .execute(
+            "UPDATE commands SET recorded_at='changed' WHERE command_id='before'",
+            [],
+        )
+        .unwrap();
+    assert!(store
+        .commit("notes", 0, "before", &json!({"n":1}), &[])
+        .is_err());
+}
+#[test]
+fn baseline_missing_page_or_replaced_anchor_never_means_absent() {
+    for erase_page in [false, true] {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("legacy.db");
+        let mut c = raw_legacy(&path, 8);
+        legacy_commit(&mut c, "notes", "before", &json!({"n":1}));
+        drop(c);
+        let store = Store::open(&path, &KEY).unwrap();
+        let c = store.lock().unwrap();
+        if erase_page {
+            let page:String=c.query_row("SELECT command_id FROM commands WHERE command_id LIKE 'execution-continuity:baseline:v1:%'",[],|r|r.get(0)).unwrap();
+            forget_command(&c, &page);
+        } else {
+            c.execute(
+                "UPDATE projections SET value_json='{}' WHERE projection_key=?1",
+                [ANCHOR],
+            )
+            .unwrap();
+        }
+        drop(c);
+        let before = count(&store, "commands");
+        assert!(store
+            .commit("notes", 0, "before", &json!({"n":1}), &[])
+            .is_err());
+        assert!(store.commit("new", 0, "new", &json!({}), &[]).is_err());
+        assert_eq!(count(&store, "commands"), before);
+    }
+}
+#[test]
+fn legacy_baseline_pages_preserve_more_than_4096_originals_without_lifetime_migration_cap() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("legacy.db");
+    let mut c = raw_legacy(&path, 8);
+    let tx = c.transaction().unwrap();
+    for i in 0..4097 {
+        let name = format!("note-{i:05}");
+        let value = json!({"n":i});
+        let write =
+            PreparedCommit::new_internal(&name, 0, &name, &value, &[], &[], &[], None, 0, false)
+                .unwrap();
+        write.apply(&tx, &KEY, &mut |_| Ok(())).unwrap();
+    }
+    tx.commit().unwrap();
+    drop(c);
+    let store = Store::open(&path, &KEY).unwrap();
+    for i in [0, 63, 64, 4095, 4096] {
+        let name = format!("note-{i:05}");
+        assert!(
+            store
+                .commit(&name, 0, &name, &json!({"n":i}), &[])
+                .unwrap()
+                .duplicate
+        );
+    }
+    let manifest = anchor(&store.lock().unwrap(), &KEY).unwrap().0;
+    assert_eq!(manifest.kind, ExecutionContinuityAnchorKind::LegacyUnproven);
+    assert!(manifest
+        .legacy_membership
+        .lookup(&store.lock().unwrap(), "never-used")
+        .unwrap()
+        .is_none());
+}
+#[test]
+fn baseline_bodyless_membership_remains_occupied_after_locator_loss() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("legacy.db");
+    let c = raw_legacy(&path, 8);
+    c.execute("INSERT INTO data_inventory_records(record_kind,record_id,origin_command_id,content_hash,ownership_json) VALUES('command','bodyless','bodyless',?1,'{}')",["a".repeat(64)]).unwrap();
+    drop(c);
+    let store = Store::open(&path, &KEY).unwrap();
+    store.lock().unwrap().execute("DELETE FROM data_inventory_records WHERE record_kind='command' AND record_id='bodyless'",[]).unwrap();
+    let before = count(&store, "commands");
+    assert!(store.commit("new", 0, "bodyless", &json!({}), &[]).is_err());
+    assert_eq!(count(&store, "commands"), before);
+}
