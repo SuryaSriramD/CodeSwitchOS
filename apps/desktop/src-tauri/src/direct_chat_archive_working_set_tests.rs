@@ -465,3 +465,51 @@ fn unavailable_components_cannot_hide_epoch_conflict_between_later_partial_reads
         WorkingLookup::NeedsExactRead
     ));
 }
+
+#[test]
+fn same_last_ordinal_cannot_change_original_identity_even_after_content_loss() {
+    let c = Case::new();
+    let mut first = c.identity.clone();
+    first.turn_id = Uuid::new_v4();
+    first.request_id = Uuid::new_v4();
+    let changed = Case {
+        identity: RequestIdentity {
+            turn_id: Uuid::new_v4(),
+            request_id: Uuid::new_v4(),
+            ..c.identity.clone()
+        },
+        epoch: c.epoch,
+    };
+    let at_second = |case: &Case, revision| {
+        let mut observed = case.observed();
+        let (header, latest) = observed.content.as_mut().unwrap();
+        header.record.first_turn = Some(first.clone());
+        header.record.last_turn_ordinal = 2;
+        header.record.closed_through_ordinal = 2;
+        header.revision = revision;
+        latest.conversation_revision = revision;
+        latest.turn.as_mut().unwrap().record.ordinal = 2;
+        observed.active.as_mut().unwrap().record.identity = None;
+        observed.active_request = None;
+        WorkingEntry::from_observation(observed).unwrap()
+    };
+    for unavailable in [false, true] {
+        let mut set = BoundedWorkingSet::new(1, 1024 * 1024).unwrap();
+        set.insert(at_second(&c, 3)).unwrap();
+        if unavailable {
+            set.insert(
+                WorkingEntry::from_observation(WorkingObservation {
+                    scope: c.scope(),
+                    content: None,
+                    active: None,
+                    active_request: None,
+                })
+                .unwrap(),
+            )
+            .unwrap();
+        }
+        let retained_bytes = set.canonical_bytes();
+        assert!(set.insert(at_second(&changed, 4)).is_err());
+        assert_eq!(set.canonical_bytes(), retained_bytes);
+    }
+}
