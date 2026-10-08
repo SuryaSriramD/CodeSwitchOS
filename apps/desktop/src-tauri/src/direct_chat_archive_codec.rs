@@ -30,6 +30,8 @@ mod tests;
 pub(super) mod update;
 #[path = "direct_chat_archive_wire.rs"]
 pub(super) mod wire;
+#[path = "direct_chat_archive_working_set.rs"]
+pub(super) mod working_set;
 
 const MAX_BODY_BYTES: usize = 16 * 1024 * 1024;
 const INVALID: &str = "Historical conversation content requires reconciliation";
