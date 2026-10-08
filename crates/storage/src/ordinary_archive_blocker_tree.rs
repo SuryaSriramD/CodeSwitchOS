@@ -313,7 +313,7 @@ impl<'a> Pages<'a> {
         };
         Ok(vec![self.stage(tree, body)?])
     }
-    pub(super) fn prepared(&self) -> Result<Vec<commit_engine::PreparedCommit>> {
+    pub(super) fn records(&self) -> Result<Vec<publication::historical::HistoricalMetadata>> {
         let owner = application();
         let inventory = CommitInventory {
             primary: owner.clone(),
@@ -324,17 +324,12 @@ impl<'a> Pages<'a> {
         self.staged
             .iter()
             .map(|(digest, page)| {
-                commit_engine::PreparedCommit::new(
-                    &page_key(digest),
-                    0,
-                    &page_command(digest),
-                    &serde_json::to_value(page)?,
-                    &[],
-                    &[],
-                    &[],
-                    Some(&inventory),
-                    0,
-                )
+                Ok(publication::historical::HistoricalMetadata {
+                    key: page_key(digest),
+                    command: page_command(digest),
+                    value: serde_json::to_value(page)?,
+                    inventory: inventory.clone(),
+                })
             })
             .collect()
     }

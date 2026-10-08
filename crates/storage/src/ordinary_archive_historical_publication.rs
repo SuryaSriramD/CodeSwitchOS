@@ -5,7 +5,30 @@ use crate::ordinary_archive::migration::{bodies, identities};
 use crate::request_claims::PreparedHistoricalClaim;
 pub(in crate::ordinary_archive) struct HistoricalBatch {
     records: Option<Batch>,
-    metadata: Vec<commit_engine::PreparedCommit>,
+    metadata: Vec<HistoricalMetadata>,
+}
+/// Own immutable page inputs; the shared commit engine borrows them only while
+/// the historical batch is applied. No receipt fingerprint format is changed.
+pub(in crate::ordinary_archive) struct HistoricalMetadata {
+    pub(in crate::ordinary_archive) key: String,
+    pub(in crate::ordinary_archive) command: String,
+    pub(in crate::ordinary_archive) value: Value,
+    pub(in crate::ordinary_archive) inventory: CommitInventory,
+}
+impl HistoricalMetadata {
+    fn prepared(&self) -> Result<commit_engine::PreparedCommit<'_>> {
+        commit_engine::PreparedCommit::new(
+            &self.key,
+            0,
+            &self.command,
+            &self.value,
+            &[],
+            &[],
+            &[],
+            Some(&self.inventory),
+            0,
+        )
+    }
 }
 impl HistoricalBatch {
     pub(in crate::ordinary_archive) fn empty() -> Self {
@@ -48,7 +71,7 @@ impl HistoricalBatch {
     /// commit byte budget. They carry no archive body or execution authority.
     pub(in crate::ordinary_archive) fn with_metadata(
         mut self,
-        records: Vec<commit_engine::PreparedCommit>,
+        records: Vec<HistoricalMetadata>,
     ) -> Result<Self> {
         if records.len() > 96 {
             return Err(Error::InvalidInput);
@@ -128,7 +151,12 @@ impl HistoricalBatch {
             Some(batch) => batch.prepared()?,
             None => vec![],
         };
-        let metadata_bytes = self.metadata.iter().try_fold(0usize, |total, record| {
+        let metadata = self
+            .metadata
+            .iter()
+            .map(HistoricalMetadata::prepared)
+            .collect::<Result<Vec<_>>>()?;
+        let metadata_bytes = metadata.iter().try_fold(0usize, |total, record| {
             total
                 .checked_add(record.commit_bytes)
                 .ok_or(Error::InvalidInput)
@@ -160,7 +188,7 @@ impl HistoricalBatch {
         if let Some(batch) = &self.records {
             index::publish(tx, changes, &batch.binding)?;
         }
-        for metadata in &self.metadata {
+        for metadata in &metadata {
             metadata.apply(tx, key, observer)?;
         }
         claim.publish(tx, &receipt)?;
