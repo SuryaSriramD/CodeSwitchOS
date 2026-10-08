@@ -56,7 +56,7 @@ impl Fixture {
                         kind,
                         id,
                         body: codeswitch_storage::BlobRef {
-                            hash: hex::encode(Sha256::digest(&body)),
+                            hash: format!("{:x}", Sha256::digest(&body)),
                             size: body.len() as u64,
                         },
                         legacy_source: None,
@@ -144,7 +144,7 @@ fn proposal_preserves_full_opaque_suffix_and_original_bytes() {
         kind,
         id: legacy_proposal_domain_id(f.identity.project_id, &key).unwrap(),
         body: codeswitch_storage::BlobRef {
-            hash: hex::encode(Sha256::digest(&body)),
+            hash: format!("{:x}", Sha256::digest(&body)),
             size: body.len() as u64,
         },
         legacy_source: None,

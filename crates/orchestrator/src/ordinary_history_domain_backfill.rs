@@ -164,3 +164,7 @@ impl CoordinatorService {
 #[cfg(test)]
 #[path = "ordinary_history_domain_backfill_tests.rs"]
 mod tests;
+
+#[path = "ordinary_history_domain_backfill_driver.rs"]
+mod driver;
+pub use driver::OrdinaryHistoryDomainBackfillRun;

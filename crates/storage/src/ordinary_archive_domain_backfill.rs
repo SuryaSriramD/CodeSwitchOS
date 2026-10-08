@@ -383,3 +383,10 @@ impl Store {
 #[cfg(test)]
 #[path = "ordinary_archive_domain_backfill_tests.rs"]
 mod tests;
+
+#[path = "ordinary_archive_domain_backfill_driver.rs"]
+mod driver;
+pub use driver::{
+    ArchiveDomainBackfillPhase, ArchiveDomainBackfillProgress, ArchiveDomainBackfillRun,
+    ArchiveDomainBackfillStep,
+};

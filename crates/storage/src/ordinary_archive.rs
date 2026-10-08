@@ -9,7 +9,8 @@ pub use records::*;
 mod publication;
 pub use publication::{
     ArchiveDomainAccountingBlocker, ArchiveDomainAccountingRecord, ArchiveDomainAccountingVersion,
-    ArchiveDomainCreateIntent, ArchiveDomainOriginBackfillIntent,
+    ArchiveDomainBackfillPhase, ArchiveDomainBackfillProgress, ArchiveDomainBackfillRun,
+    ArchiveDomainBackfillStep, ArchiveDomainCreateIntent, ArchiveDomainOriginBackfillIntent,
     ArchiveDomainOriginBackfillReceipt, ArchiveDomainOriginCensus, ArchiveDomainOriginScope,
     ArchivePublicationReceipt, ArchiveRequestDomain, ArchiveWriterSettlementIntent,
 };

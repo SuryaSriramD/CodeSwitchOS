@@ -16,7 +16,8 @@ pub(super) use authority::bound_head_in;
 mod domain_origins;
 pub use domain_origins::{
     ArchiveDomainAccountingBlocker, ArchiveDomainAccountingRecord, ArchiveDomainAccountingVersion,
-    ArchiveDomainCreateIntent, ArchiveDomainOriginBackfillIntent,
+    ArchiveDomainBackfillPhase, ArchiveDomainBackfillProgress, ArchiveDomainBackfillRun,
+    ArchiveDomainBackfillStep, ArchiveDomainCreateIntent, ArchiveDomainOriginBackfillIntent,
     ArchiveDomainOriginBackfillReceipt, ArchiveDomainOriginCensus, ArchiveDomainOriginScope,
     ArchiveRequestDomain,
 };

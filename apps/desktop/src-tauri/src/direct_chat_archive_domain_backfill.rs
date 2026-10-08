@@ -194,3 +194,6 @@ fn proposal_transition(previous: &Value, current: &Value) -> Result<()> {
 #[cfg(test)]
 #[path = "direct_chat_archive_domain_backfill_tests.rs"]
 mod tests;
+
+#[path = "direct_chat_archive_domain_backfill_driver.rs"]
+pub(super) mod driver;

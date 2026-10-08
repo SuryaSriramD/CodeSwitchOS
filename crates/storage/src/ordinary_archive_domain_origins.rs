@@ -868,4 +868,8 @@ mod tests;
 
 #[path = "ordinary_archive_domain_backfill.rs"]
 mod backfill;
-pub use backfill::{ArchiveDomainOriginBackfillIntent, ArchiveDomainOriginBackfillReceipt};
+pub use backfill::{
+    ArchiveDomainBackfillPhase, ArchiveDomainBackfillProgress, ArchiveDomainBackfillRun,
+    ArchiveDomainBackfillStep, ArchiveDomainOriginBackfillIntent,
+    ArchiveDomainOriginBackfillReceipt,
+};

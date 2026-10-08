@@ -1,10 +1,12 @@
 # CodeSwitchOS — product decisions and delivery tracker
 
-Updated: 8 October 2026
+Updated: 9 October 2026
 
 **This is the central record of scope, decisions, implementation progress, open questions and verification.** Update this file when work starts, scope changes or evidence arrives. The [implementation plan](IMPLEMENTATION_PLAN.md) describes the design; dated records retain detailed test evidence. Source specifications are preserved. This tracker records decisions and outcomes, not private credentials or raw model reasoning.
 
 ## Current completion baseline
+
+Native attempt 47 on exact source `2db001b` passed formatting and stopped in strict Clippy because two desktop backfill fixtures referenced an undeclared hashing crate. The fixtures now use the desktop's existing digest-formatting idiom; no assertions or deadlines changed. Every runtime scope was not run, with stable source snapshots and the original failure retained. [Exact failed batch](docs/verification/product-completion-20261008/integrated-native-attempt47/result.json). The reviewed historical backfill driver is integrated separately: it retains its authenticated frozen census and native resources, processes one selected domain per step, rejects unrelated database writes, and resumes through original protected receipts. Historical completion never grants archive activation. Its new runtime fixtures await assembled qualification.
 
 The versioned native-evidence export interface passed TypeScript and **28** focused UI/contract tests on exact source `a79b9b5`, with stable source snapshots. [Frontend attempt 4](docs/verification/product-completion-20261008/evidence-controls-frontend-attempt4/result.json). Native attempt 46 passed formatting but stopped before runtime suites on a stale test-only import and a worker activity error-conversion mismatch. Both are corrected in subsequent source; every runtime scope remains explicitly not run for attempt 46. [Retained compile failure](docs/verification/product-completion-20261008/integrated-native-attempt46/result.json).
 
