@@ -21,6 +21,8 @@ use std::collections::BTreeSet;
 mod domains;
 #[path = "direct_chat_archive_mutation.rs"]
 pub(super) mod mutation;
+#[path = "direct_chat_archive_replay.rs"]
+pub(super) mod replay;
 #[cfg(test)]
 #[path = "direct_chat_archive_codec_tests.rs"]
 mod tests;
