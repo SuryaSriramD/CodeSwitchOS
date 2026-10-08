@@ -433,7 +433,23 @@ impl CoordinatorService {
                 invalid("Original Fresh claim is unavailable; no new admission is possible.")
             })?
             .into_identity();
-        ensure(identity == owner.original.identity)?;
+        let submitted = owner.append.submitted.as_ref().ok_or_else(|| {
+            invalid("The original request-root publication binding is unavailable.")
+        })?;
+        // Fresh names the global request-claim root, not the archive record's
+        // publication revision. The exact native spec was frozen before its
+        // consumed intent; the atomic claim advances that original root once.
+        ensure(
+            submitted.request_id == owner.original.identity.request_id
+                && submitted.project_id == owner.original.identity.project_id
+                && submitted.conversation_id == owner.original.identity.conversation_id
+                && submitted.turn_id == owner.original.identity.turn_id
+                && submitted.descriptor_digest == owner.original.identity.descriptor_digest
+                && submitted.epoch == owner.original.epoch
+                && identity.0 == submitted.request_id
+                && identity.1 == submitted.epoch
+                && submitted.expected_root_revision.checked_add(1) == Some(identity.2),
+        )?;
         owner.disposition = OrdinarySendDisposition::InferenceHeld;
         let frame = startup
             .initial_frame
