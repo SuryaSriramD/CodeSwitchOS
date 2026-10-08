@@ -2,9 +2,10 @@
 use super::*;
 use codeswitch_storage::{CommitInventory, InventoryAttribution, InventoryOwnership, NewEvent};
 const KEY: &str = "application.release-install-exclusion.v1";
-fn command(request: Uuid) -> String {
-    format!("release-install-exclusion:{request}")
-}
+// There is no settled successor in this version. One fixed immutable original
+// makes surviving command-inventory/commit anchors discoverable even when all
+// mutable head and primary command bodies are lost, regardless of a new UUID.
+const COMMAND: &str = "release-install-exclusion-original.v1";
 fn owner() -> InventoryOwnership {
     InventoryOwnership {
         application: true,
@@ -116,35 +117,39 @@ fn structural_latest(store: &Store) -> Result<Option<Record>> {
         .map_err(persist)?
         .map(|proof| {
             let record = decode(proof.projection, proof.result.revision, proof.ownership)?;
-            if proof.command_id != command(record.owner.request_id) {
+            if proof.command_id != COMMAND {
                 return Err(invalid());
             }
             Ok(record)
         })
         .transpose()
 }
-fn structural_original(store: &Store, request: Uuid) -> Result<Option<Record>> {
+fn structural_original(store: &Store) -> Result<Option<Record>> {
     store
-        .authenticated_command_projection(KEY, &command(request))
+        .authenticated_command_projection(KEY, COMMAND)
         .map_err(persist)?
-        .map(|proof| {
-            let record = decode(proof.projection, proof.result.revision, proof.ownership)?;
-            if record.owner.request_id != request {
-                return Err(invalid());
-            }
-            Ok(record)
-        })
+        .map(|proof| decode(proof.projection, proof.result.revision, proof.ownership))
         .transpose()
+}
+pub(super) fn pair(current: Option<Record>, original: Option<Record>) -> Result<Option<Record>> {
+    if current != original {
+        return Err(invalid());
+    }
+    Ok(current)
+}
+fn structural_pair(store: &Store) -> Result<Option<Record>> {
+    // Do not skip the fixed-original reader when the latest head is absent.
+    // Its absent-command branch also rejects retained inventory/commit-only
+    // anchors; None is accepted only after both authenticated reads succeeded.
+    let original = structural_original(store)?;
+    pair(structural_latest(store)?, original)
 }
 pub(super) fn latest(
     store: &Store,
     trust: crate::release_update::NativeReleaseTrust,
 ) -> Result<Option<Record>> {
-    let value = structural_latest(store)?;
+    let value = structural_pair(store)?;
     if let Some(r) = &value {
-        if structural_original(store, r.owner.request_id)?.as_ref() != Some(r) {
-            return Err(invalid());
-        }
         anchors(store, trust, r)?;
     }
     Ok(value)
@@ -154,33 +159,10 @@ pub(super) fn original(
     trust: crate::release_update::NativeReleaseTrust,
     request: Uuid,
 ) -> Result<Option<Record>> {
-    let value = structural_original(store, request)?;
-    let current = structural_latest(store)?;
-    if let Some(r) = &value {
-        if current.as_ref() != Some(r) {
-            return Err(invalid());
-        }
-        anchors(store, trust, r)?;
-    } else if current
-        .as_ref()
-        .is_some_and(|r| r.owner.request_id == request)
-    {
-        return Err(invalid());
-    }
-    Ok(value)
+    Ok(latest(store, trust)?.filter(|record| record.owner.request_id == request))
 }
-pub(super) fn inspect(store: &Store, request: Uuid) -> Result<Option<Record>> {
-    let original = structural_original(store, request)?;
-    let current = structural_latest(store)?;
-    if let Some(current) = &current {
-        if structural_original(store, current.owner.request_id)?.as_ref() != Some(current) {
-            return Err(invalid());
-        }
-    }
-    if original.is_some() && original != current {
-        return Err(invalid());
-    }
-    Ok(current)
+pub(super) fn inspect(store: &Store) -> Result<Option<Record>> {
+    structural_pair(store)
 }
 pub(super) fn commit(store: &Store, dispatch: &DispatchGuard<'_>, record: &Record) -> Result<()> {
     validate_shape(record)?;
@@ -199,7 +181,7 @@ pub(super) fn commit(store: &Store, dispatch: &DispatchGuard<'_>, record: &Recor
             dispatch,
             KEY,
             0,
-            &command(record.owner.request_id),
+            COMMAND,
             &serde_json::to_value(record).map_err(persist)?,
             &[NewEvent::new(
                 "application",

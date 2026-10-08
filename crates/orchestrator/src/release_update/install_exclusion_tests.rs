@@ -106,3 +106,25 @@ fn serialization_never_constructs_a_lease_and_rejects_extra_authority_fields() {
     r.intent_digest = journal::digest(&r).unwrap();
     assert!(journal::validate_shape(&r).is_err());
 }
+#[test]
+fn fixed_original_pair_refuses_one_sided_history_before_request_filtering() {
+    let original = record();
+    assert!(journal::pair(None, Some(original.clone())).is_err());
+    assert!(journal::pair(Some(original.clone()), None).is_err());
+    assert!(journal::pair(Some(record()), Some(original)).is_err());
+    // This is only the pure pairing decision. Production can reach None only
+    // after the fixed command reader rejects retained orphan inventory/commits.
+    assert!(journal::pair(None, None).unwrap().is_none());
+}
+#[test]
+fn matching_singleton_pair_retains_original_uuid_operation_and_payload() {
+    let original = record();
+    let paired = journal::pair(Some(original.clone()), Some(original.clone()))
+        .unwrap()
+        .unwrap();
+    assert_eq!(paired.receipt(), original.receipt());
+    let mut changed = original.clone();
+    changed.operation = Uuid::new_v4();
+    changed.intent_digest = journal::digest(&changed).unwrap();
+    assert!(journal::pair(Some(changed), Some(original)).is_err());
+}
