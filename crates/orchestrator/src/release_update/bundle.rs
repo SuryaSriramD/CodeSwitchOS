@@ -17,9 +17,15 @@ use uuid::Uuid;
 
 #[path = "install.rs"]
 mod install;
+#[path = "preservation.rs"]
+pub(super) mod preservation;
 pub use install::{
     InertInstallIntent, InstallIntentAcknowledgment, InstallIntentBlocker, InstallIntentPreview,
     InstallIntentReceipt, InstallIntentState, InstallLaunchHealth, InstallReplacementState,
+};
+pub use preservation::{
+    PreservedPreviousBundle, PreviousBundlePreservation, PreviousBundleReceipt,
+    PreviousBundleStatus,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -78,6 +84,14 @@ pub struct BundlePreparation<'a> {
     completed: u8,
     pending: Option<journal::Record>,
 }
+/// A native owner rechecks its original durable claim before each file effect.
+/// This crate-private generic boundary has no serialized or IPC constructor.
+pub(super) trait EffectGate {
+    fn run<T>(&self, effect: impl FnOnce() -> Result<T>) -> Result<T>;
+    fn check(&self) -> Result<()> {
+        self.run(|| Ok(()))
+    }
+}
 pub(super) struct Gate<'a, 's> {
     pub service: &'a ReleaseUpdateService<'s>,
     pub claim: &'a journal::Record,
@@ -113,6 +127,11 @@ impl Gate<'_, '_> {
         }
         storage::current_for_staging(self.service, &self.claim.intent.manifest)?;
         effect()
+    }
+}
+impl EffectGate for Gate<'_, '_> {
+    fn run<T>(&self, effect: impl FnOnce() -> Result<T>) -> Result<T> {
+        Gate::run(self, effect)
     }
 }
 impl ArtifactStage<'_> {

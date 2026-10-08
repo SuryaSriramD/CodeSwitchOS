@@ -6,6 +6,7 @@ use codeswitch_providers::connection::inspection::MeasuredExecutable;
 use codeswitch_runner::{
     ClientPoll, RunnerBinding, RunnerClient, RunnerCommand, RunnerIoMode, RunnerLaunch,
     RunnerPolicy, RunnerScope, StopReason, RELEASE_PREPARATION_PROTOCOL_VERSION,
+    RELEASE_PRESERVATION_PROTOCOL_VERSION,
 };
 use std::{
     collections::BTreeMap,
@@ -66,6 +67,14 @@ pub(super) fn configuration(
     root: &Path,
     step: u8,
 ) -> Result<(usize, Vec<String>, Vec<u8>)> {
+    configuration_for(&record.intent.version, &record.intent.publisher, root, step)
+}
+fn configuration_for(
+    version: &super::ReleaseVersion,
+    publisher: &super::BundlePublisherObservation,
+    root: &Path,
+    step: u8,
+) -> Result<(usize, Vec<String>, Vec<u8>)> {
     if !root.is_absolute() || root.as_os_str().len() > 4096 || step >= CHECKS {
         return Err(refusal("original signature step is invalid"));
     }
@@ -88,12 +97,11 @@ pub(super) fn configuration(
         }
         args.extend([
             "-R".into(),
-            record.intent.publisher.requirement(step == 1),
+            publisher.requirement(step == 1),
             text(if step == 0 { app } else { helper })?,
         ]);
         return Ok((0, args, vec![]));
     }
-    let version = &record.intent.version;
     let (key, value) = match step {
         2 => ("CFBundleIdentifier", policy::APP_ID.to_owned()),
         3 => ("CFBundleExecutable", "codeswitch-desktop".into()),
@@ -174,12 +182,25 @@ impl Check {
                 io_mode: RunnerIoMode::TerminalCapture,
             },
         };
+        Self::from_launch(
+            &record.intent.helper,
+            &record.intent.tools[tool],
+            launch,
+            expected,
+        )
+    }
+    fn from_launch(
+        helper: &MeasuredExecutable,
+        tool: &MeasuredExecutable,
+        launch: RunnerLaunch,
+        expected: Vec<u8>,
+    ) -> Result<Self> {
         launch
             .validate()
             .map_err(|_| refusal("fixed verification launch is invalid"))?;
         Ok(Self {
-            helper: record.intent.helper.clone(),
-            tool: record.intent.tools[tool].clone(),
+            helper: helper.clone(),
+            tool: tool.clone(),
             launch: Some(launch),
             directory: File::open("/")
                 .map_err(|_| refusal("native verification directory is unavailable"))?,
@@ -189,6 +210,76 @@ impl Check {
             terminal: false,
             expected,
         })
+    }
+    pub fn prepare_preservation(
+        record: &super::bundle::preservation::log::Record,
+        root: &Path,
+        directory: File,
+        step: u8,
+    ) -> Result<Self> {
+        let i = &record.intent;
+        validate_measurements(&i.helper, &i.tools)?;
+        if step >= CHECKS * 2 {
+            return Err(refusal("invalid original preservation check"));
+        }
+        let (tool, mut args, expected) =
+            configuration_for(&i.version, &i.publisher, root, step % CHECKS)?;
+        // The child changes directory through the retained original FD. Fixed
+        // relative app paths do not resolve mutable ancestors above that FD.
+        let target = args
+            .last_mut()
+            .ok_or_else(|| refusal("fixed preservation path absent"))?;
+        let relative = Path::new(target.as_str())
+            .strip_prefix(root)
+            .map_err(|_| refusal("fixed preservation path escaped"))?
+            .to_str()
+            .ok_or_else(|| refusal("fixed preservation path unsupported"))?;
+        *target = format!("./{relative}");
+        let digest = |s: &str| -> Result<[u8; 32]> {
+            if s.len() != 64 || !s.is_ascii() {
+                return Err(refusal("invalid original preservation digest"));
+            }
+            let mut result = [0; 32];
+            for (n, byte) in result.iter_mut().enumerate() {
+                *byte = u8::from_str_radix(&s[n * 2..n * 2 + 2], 16)
+                    .map_err(|_| refusal("invalid original preservation digest"))?;
+            }
+            Ok(result)
+        };
+        let launch = RunnerLaunch {
+            protocol_version: RELEASE_PRESERVATION_PROTOCOL_VERSION,
+            binding: RunnerBinding {
+                core_instance: i.core_instance,
+                core_generation: i.core_generation,
+                run_id: Uuid::nil(),
+                action_id: Uuid::nil(),
+                dispatch_id: Uuid::nil(),
+                runner_instance: Uuid::new_v4(),
+                scope: RunnerScope::ReleasePreservation {
+                    request_id: i.request_id,
+                    manifest_digest: digest(&i.manifest.digest)?,
+                    source_digest: digest(&i.source.inventory_sha256)?,
+                    step,
+                },
+                authority_digest: record.receipt.intent_digest.clone(),
+            },
+            command: RunnerCommand {
+                program: i.tools[tool].path.clone(),
+                arguments: args,
+                working_directory: root.to_path_buf(),
+                environment: BTreeMap::new(),
+            },
+            policy: RunnerPolicy {
+                heartbeat_timeout_ms: 500,
+                max_runtime_ms: 30_000,
+                stop_grace_ms: 0,
+                max_output_bytes: 4096,
+                io_mode: RunnerIoMode::TerminalCapture,
+            },
+        };
+        let mut value = Self::from_launch(&i.helper, &i.tools[tool], launch, expected)?;
+        value.directory = directory;
+        Ok(value)
     }
     fn identities(&self) -> Result<()> {
         for m in [&self.helper, &self.tool] {
