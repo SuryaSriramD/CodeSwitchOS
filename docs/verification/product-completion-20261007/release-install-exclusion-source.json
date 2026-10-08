@@ -1,0 +1,27 @@
+{
+  "date": "2026-10-08",
+  "status": "source-only; native compilation and tests unrun",
+  "scope": "global pre-snapshot original install claim and borrowed journal-reservation lease",
+  "dependencies": ["c9e26c2", "84be377", "3b095c0", "d9990ee"],
+  "selectors": [
+    "release_update::bundle::preservation::external::exclusion::tests",
+    "release_update::bundle::preservation::external::tests"
+  ],
+  "newPureFixturesAuthored": 7,
+  "maximumClaimBytes": 65536,
+  "maximumClaimRevision": 1,
+  "firstCommitRetry": false,
+  "restartAdoption": false,
+  "replacementAvailable": false,
+  "durableSettlementAvailable": false,
+  "postSnapshotStoreWrites": false,
+  "nativeJobsOrBackupCopyInstallLaunchSigningPerformed": false,
+  "limitations": [
+    "peer review requested; pending at checkpoint",
+    "same-owner Store failure/lost-reply and live lease integration remain unqualified",
+    "never-persisted pre-effect attempts have only the retained native service fence",
+    "parent owns single service retention, fresh-start no-live-job checks and all-writer quiescence",
+    "no durable settlement, replacement acknowledgment or effect/health/rollback contract exists",
+    "previously rejected joined backup-producing fixtures remain omitted"
+  ]
+}

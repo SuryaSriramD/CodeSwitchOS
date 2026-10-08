@@ -41,6 +41,15 @@ pub struct ArtifactStagingDirectory {
     observation: StagingDirectoryObservation,
 }
 impl ArtifactStagingDirectory {
+    pub(super) fn retained_clone(&self) -> Result<Self> {
+        self.verify()?;
+        let copy = Self {
+            directory: self.directory.try_clone().map_err(persist)?,
+            observation: self.observation.clone(),
+        };
+        copy.verify()?;
+        Ok(copy)
+    }
     pub(super) fn descriptor(&self) -> std::os::fd::BorrowedFd<'_> {
         use std::os::fd::AsFd;
         self.directory.as_fd()

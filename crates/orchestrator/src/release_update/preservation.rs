@@ -8,9 +8,12 @@ use crate::release_update::{
 mod external;
 #[path = "install_inputs.rs"]
 mod inputs;
+pub(crate) use external::InstallCoordinatorSlot;
 pub use external::{
-    ExternalInstallJournal, FrozenInstallPublicationInput, InstallJournalInspection,
-    InstallJournalObservedState, InstallJournalReceipt, OriginalInstallIntent,
+    ExternalInstallJournal, FrozenInstallPublicationInput, InstallExclusionInspection,
+    InstallExclusionLease, InstallExclusionReceipt, InstallExclusionState,
+    InstallJournalInspection, InstallJournalObservedState, InstallJournalReceipt,
+    OriginalInstallIntent, PreparedInstallExclusion,
 };
 #[path = "preservation_journal.rs"]
 pub(in crate::release_update) mod log;

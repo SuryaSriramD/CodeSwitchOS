@@ -73,6 +73,11 @@ pub(super) fn validate_input(value: &FrozenInstallPublicationInput) -> Result<()
         || value.owner.preparation_nonce.is_nil()
         || value.owner.preservation_nonce.is_nil()
         || value.journal.nonce.is_nil()
+        || value.journal.exclusion.request_id != id
+        || value.journal.exclusion.operation_id.is_nil()
+        || value.journal.exclusion.revision != 1
+        || !is_hash(&value.journal.exclusion.intent_digest)
+        || value.journal.exclusion.replacement_available
         || value.journal.inode == 0
         || value.journal.directory.inode == 0
         || !value.journal.directory.path.is_absolute()
