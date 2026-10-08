@@ -1,0 +1,141 @@
+//! Bounded bookkeeping from the exact retained native callback handle. This is
+//! not inference authority and has no constructor from IDs, DTOs or receipts.
+use super::*;
+use crate::project_activity::ActivityUpdate;
+
+pub enum OrdinarySendBookkeeping {
+    None,
+    Delivery { manifest: Uuid, acknowledged: bool },
+    Activity(ActivityUpdate),
+}
+#[derive(PartialEq, Eq)]
+enum Attempt {
+    Ready,
+    Attempted,
+    Complete,
+}
+/// A single original callback observation, retained by the existing Send child.
+/// Unknown activity/delivery ACKs cannot mint another native mutation command.
+pub struct NativeOrdinarySendObservation {
+    original: RequestIdentity,
+    control: NativeOrdinarySendControl,
+    core: (Uuid, u64),
+    action: OrdinarySendBookkeeping,
+    attempt: Attempt,
+    bytes: usize,
+}
+impl NativeOrdinarySendObservation {
+    pub fn retained_bytes(&self) -> usize {
+        self.bytes
+    }
+}
+impl CoordinatorService {
+    pub fn prepare_ordinary_history_send_observation(
+        &self,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+        run: &ProjectRunHandle,
+        action: OrdinarySendBookkeeping,
+    ) -> Result<NativeOrdinarySendObservation> {
+        // run_id is publicly mutable: matching IDs cannot substitute an actual
+        // callback's original live native handle. No accessor is exposed here.
+        ensure(
+            owner
+                .run
+                .as_ref()
+                .is_some_and(|original| std::ptr::eq(original, run)),
+        )?;
+        self.validate_observation_owner(session, owner)?;
+        let value = match &action {
+            OrdinarySendBookkeeping::None => serde_json::Value::Null,
+            OrdinarySendBookkeeping::Delivery {
+                manifest,
+                acknowledged,
+            } => {
+                ensure(!manifest.is_nil())?;
+                serde_json::json!({"manifest":manifest,"acknowledged":acknowledged})
+            }
+            OrdinarySendBookkeeping::Activity(value) => {
+                serde_json::json!({"kind":value.kind,"text":value.text,"paths":value.affected_paths,"evidence":value.evidence_refs})
+            }
+        };
+        let bytes = serde_json::to_vec(&value)
+            .map_err(persist)?
+            .len()
+            .checked_add(serde_json::to_vec(owner.identity()).map_err(persist)?.len())
+            .ok_or_else(|| invalid("Original observation exceeds its byte budget."))?;
+        ensure(bytes <= 1024 * 1024)?;
+        Ok(NativeOrdinarySendObservation {
+            original: owner.identity().clone(),
+            control: owner.control.clone(),
+            core: (session.instance(), session.generation()),
+            action,
+            attempt: Attempt::Ready,
+            bytes,
+        })
+    }
+    fn validate_observation_owner(
+        &self,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+    ) -> Result<()> {
+        ensure(matches!(
+            owner.disposition,
+            OrdinarySendDisposition::FreshRetained | OrdinarySendDisposition::HistoricalOnly
+        ))?;
+        ensure(owner.writer.is_some() && owner.run.is_some())?;
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.validate_send_owner(&gate, session, owner)?;
+        self.authenticate_send_journal(owner)
+    }
+    pub fn publish_ordinary_history_send_observation(
+        &self,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+        observation: &mut NativeOrdinarySendObservation,
+    ) -> Result<()> {
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        ensure(matches!(
+            owner.disposition,
+            OrdinarySendDisposition::FreshRetained | OrdinarySendDisposition::HistoricalOnly
+        ))?;
+        ensure(owner.writer.is_some() && owner.run.is_some())?;
+        self.validate_send_owner(&gate, session, owner)?;
+        self.authenticate_send_journal(owner)?;
+        ensure(
+            observation.original == *owner.identity()
+                && observation.core == (session.instance(), session.generation())
+                && observation.control.is_same_original(&owner.control),
+        )?;
+        if observation.attempt == Attempt::Complete {
+            return Ok(());
+        }
+        if observation.attempt != Attempt::Ready {
+            return Err(invalid(
+                "Original bookkeeping ACK is uncertain; no native mutation was repeated.",
+            ));
+        }
+        let lifecycle = crate::project_lifecycle::active_project_fence(
+            &self.store,
+            owner.identity().project_id,
+        )?;
+        ensure(lifecycle.projection_guard.expected_revision == owner.original.lifecycle_revision)?;
+        // Keep the original gate through current Core, project lifecycle and
+        // native activity publication. No check/call gap or recursive guard.
+        observation.attempt = Attempt::Attempted;
+        let run = owner
+            .run
+            .as_ref()
+            .ok_or_else(|| invalid("Original native run is unavailable."))?;
+        crate::project_activity::ordinary_observation::apply(
+            self,
+            session,
+            &gate,
+            run,
+            &observation.action,
+            lifecycle.projection_guard,
+        )?;
+        observation.attempt = Attempt::Complete;
+        Ok(())
+    }
+}

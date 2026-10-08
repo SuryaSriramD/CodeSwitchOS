@@ -246,15 +246,45 @@ impl PendingPublications {
             return Err("The original live Send is unavailable.".into());
         };
         let child = owner.prepare_update(&self.backend, baseline, header, turn, evidence)?;
+        self.install_send_child(key, child)
+    }
+    pub(super) fn send_evidence_identity(
+        &mut self,
+        key: PendingKey,
+    ) -> Result<Option<codeswitch_orchestrator::chat_evidence::ChatEvidenceIdentity>> {
+        Ok(self.send_owner(key)?.evidence_identity().cloned())
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn retain_send_effect(
+        &mut self,
+        key: PendingKey,
+        baseline: &update::RecordBinding,
+        header: &Conversation,
+        turn: &Turn,
+        run: &ProjectRunHandle,
+        effect: effects::PreparedEffect,
+    ) -> Result<Uuid> {
+        let Some(Publication::Send(owner)) = self
+            .originals
+            .entries
+            .get_mut(&key.scope())
+            .filter(|owner| owner.key() == key)
+        else {
+            return Err("The original live Send is unavailable.".into());
+        };
+        let child =
+            owner.prepare_effect_update(&self.backend, baseline, header, turn, run, effect)?;
+        self.install_send_child(key, child)
+    }
+    fn install_send_child(&mut self, key: PendingKey, child: send::UpdateChild) -> Result<Uuid> {
         let next = self
             .originals
             .retained_bytes
             .checked_add(child.bytes())
             .filter(|bytes| *bytes <= MAX_BODY_BYTES)
             .ok_or("The original pending saves reached their shared byte budget.")?;
-        // Read-only preparation/capacity checks precede child installation and
-        // every evidence/publication effect; no second conversation slot exists.
-        let id = owner.retain_update(child)?;
+        // Every child effect remains after original custody and shared capacity.
+        let id = self.send_owner(key)?.retain_update(child)?;
         self.originals.retained_bytes = next;
         Ok(id)
     }

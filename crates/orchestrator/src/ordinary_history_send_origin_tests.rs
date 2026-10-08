@@ -433,3 +433,120 @@ fn cancelled_published_owner_keeps_original_fresh_and_allows_history_only_observ
     assert!(owner.fresh.is_some() && owner.writer.is_some() && owner.run.is_some());
     assert!(control.requested());
 }
+
+#[test]
+fn original_callback_observation_is_bookkeeping_only_and_survives_requested_stop() {
+    let f = Fixture::new();
+    let mut owner = f.prepare();
+    f.through_run(&mut owner);
+    f.service
+        .advance_ordinary_history_send(&f.session, &mut owner)
+        .unwrap();
+    let receipt = owner.publication_receipt().unwrap().clone();
+    let mut observed = f
+        .service
+        .prepare_ordinary_history_send_observation(
+            &f.session,
+            &owner,
+            owner.run.as_ref().unwrap(),
+            OrdinarySendBookkeeping::None,
+        )
+        .unwrap();
+    owner.control.request_stop();
+    for _ in 0..2 {
+        f.service
+            .publish_ordinary_history_send_observation(&f.session, &owner, &mut observed)
+            .unwrap();
+    }
+    assert_eq!(owner.publication_receipt(), Some(&receipt));
+    assert!(owner.fresh.is_some() && owner.writer.is_some() && owner.run.is_some());
+    assert!(owner.control.requested());
+}
+#[test]
+fn detached_actual_handle_cannot_substitute_for_exact_retained_callback_owner() {
+    let f = Fixture::new();
+    let mut owner = f.prepare();
+    f.through_run(&mut owner);
+    f.service
+        .advance_ordinary_history_send(&f.session, &mut owner)
+        .unwrap();
+    let original_run = owner.run.take().unwrap();
+    // Even the actual handle with identical IDs fails while it is not the
+    // precise live handle retained inside this original Send.
+    assert!(f
+        .service
+        .prepare_ordinary_history_send_observation(
+            &f.session,
+            &owner,
+            &original_run,
+            OrdinarySendBookkeeping::None
+        )
+        .is_err());
+    owner.run = Some(original_run);
+    assert!(f
+        .service
+        .prepare_ordinary_history_send_observation(
+            &f.session,
+            &owner,
+            owner.run.as_ref().unwrap(),
+            OrdinarySendBookkeeping::None
+        )
+        .is_ok());
+}
+#[test]
+fn uncertain_native_bookkeeping_never_repeats_on_child_receipt_retry() {
+    let f = Fixture::new();
+    let mut owner = f.prepare();
+    f.through_run(&mut owner);
+    f.service
+        .advance_ordinary_history_send(&f.session, &mut owner)
+        .unwrap();
+    let mut observed = f
+        .service
+        .prepare_ordinary_history_send_observation(
+            &f.session,
+            &owner,
+            owner.run.as_ref().unwrap(),
+            OrdinarySendBookkeeping::Delivery {
+                manifest: Uuid::new_v4(),
+                acknowledged: true,
+            },
+        )
+        .unwrap();
+    assert!(f
+        .service
+        .publish_ordinary_history_send_observation(&f.session, &owner, &mut observed)
+        .is_err());
+    let error = f
+        .service
+        .publish_ordinary_history_send_observation(&f.session, &owner, &mut observed)
+        .unwrap_err();
+    assert!(error
+        .to_string()
+        .contains("no native mutation was repeated"));
+    assert!(owner.fresh.is_some() && owner.writer.is_some() && owner.run.is_some());
+}
+#[test]
+fn revoked_core_cannot_publish_retained_original_observation() {
+    let f = Fixture::new();
+    let mut owner = f.prepare();
+    f.through_run(&mut owner);
+    f.service
+        .advance_ordinary_history_send(&f.session, &mut owner)
+        .unwrap();
+    let mut observed = f
+        .service
+        .prepare_ordinary_history_send_observation(
+            &f.session,
+            &owner,
+            owner.run.as_ref().unwrap(),
+            OrdinarySendBookkeeping::None,
+        )
+        .unwrap();
+    f.service.begin_execution_lifecycle().unwrap();
+    assert!(f
+        .service
+        .publish_ordinary_history_send_observation(&f.session, &owner, &mut observed)
+        .is_err());
+    assert!(owner.fresh.is_some() && owner.writer.is_some());
+}
