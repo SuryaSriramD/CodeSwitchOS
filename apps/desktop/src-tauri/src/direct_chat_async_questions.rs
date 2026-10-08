@@ -8,6 +8,9 @@ use codeswitch_orchestrator::{
 };
 use sha2::{Digest, Sha256};
 
+#[path = "direct_chat_archive_questions.rs"]
+mod archived;
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct QuestionReference {
@@ -88,8 +91,15 @@ pub struct QuestionPage {
     pub coverage: &'static str,
     pub execution_available: bool,
 }
+#[derive(Clone, Copy)]
+enum QuestionOwnerSource {
+    Legacy,
+    Archive { originating_request: Uuid },
+}
 #[derive(Serialize)]
 struct QuestionOwner {
+    #[serde(skip)]
+    source: QuestionOwnerSource,
     project_id: String,
     conversation_id: String,
     turn_id: String,
@@ -187,6 +197,7 @@ impl ChatService {
             })
             .collect();
         Ok(QuestionOwner {
+            source: QuestionOwnerSource::Legacy,
             project_id: project.into(),
             conversation_id: conversation.into(),
             turn_id: turn.into(),
@@ -197,11 +208,20 @@ impl ChatService {
         })
     }
     fn verify_question_owner(&self, owner: &QuestionOwner, item_id: &str) -> Result<()> {
-        if owner.target_digest(item_id)?
-            != self
-                .question_owner(&owner.project_id, &owner.conversation_id, &owner.turn_id)?
-                .target_digest(item_id)?
-        {
+        let current = match owner.source {
+            QuestionOwnerSource::Legacy => {
+                self.question_owner(&owner.project_id, &owner.conversation_id, &owner.turn_id)?
+            }
+            QuestionOwnerSource::Archive {
+                originating_request,
+            } => self.archive_question_owner(
+                uuid(&owner.project_id)?,
+                uuid(&owner.conversation_id)?,
+                uuid(&owner.turn_id)?,
+                originating_request,
+            )?,
+        };
+        if owner.target_digest(item_id)? != current.target_digest(item_id)? {
             return Err("The original message changed. Refresh its question evidence.".into());
         }
         let root = self
