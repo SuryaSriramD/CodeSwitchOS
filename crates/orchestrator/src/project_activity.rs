@@ -100,7 +100,7 @@ pub struct ActivityUpdate {
     pub evidence_refs: Vec<String>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ProjectActivityEvent {
     pub id: Uuid,
@@ -114,7 +114,7 @@ pub struct ProjectActivityEvent {
     pub recorded_at: String,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ContextDeliveryManifest {
     #[serde(default)]
@@ -132,7 +132,7 @@ pub struct ContextDeliveryManifest {
     #[serde(default)]
     pub content_digest: String,
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ProjectRun {
     pub run_id: Uuid,
@@ -157,7 +157,7 @@ pub struct ProjectRun {
     core_instance: Uuid,
     core_generation: u64,
 }
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ProjectContextCheckpoint {
     pub through_sequence: u64,
@@ -166,7 +166,7 @@ pub struct ProjectContextCheckpoint {
     pub decisions_and_blockers: Vec<ProjectActivityEvent>,
     pub archived_event_count: u64,
 }
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 struct ProjectState {
     sequence: u64,
     events: Vec<ProjectActivityEvent>,
@@ -269,6 +269,7 @@ impl CoordinatorService {
         input: ProjectRunInput,
     ) -> Result<ProjectRunHandle> {
         let project_id = self.project_activity_writer(session, writer)?;
+        crate::project_lifecycle::active_project_fence(&self.store, project_id)?;
         let working_copy =
             self.resolve_working_copy(session, project_id, &writer.working_copy.working_copy_id)?;
         if working_copy.root != writer.root_path || working_copy.binding != writer.working_copy {
@@ -290,7 +291,7 @@ impl CoordinatorService {
             core_instance: session.instance(),
             core_generation: session.generation(),
         };
-        mutate(self, session, |state| {
+        mutate_project(self, session, project_id, |state| {
             association::require_unused(&self.store, writer.run_id)?;
             if state.runs.len() >= MAX_RUNS || state.runs.contains_key(&writer.run_id) {
                 return Err(invalid(
@@ -368,6 +369,9 @@ impl CoordinatorService {
         session: &CoreSession,
         handle: &ProjectRunHandle,
     ) -> Result<bool> {
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        let lifecycle =
+            crate::project_lifecycle::active_project_fence(&self.store, handle.project_id)?;
         working_copy::check_session(self, session)?;
         let state = load(self)?;
         check_handle(session, &state, handle)?;
@@ -387,26 +391,32 @@ impl CoordinatorService {
         if next_ready(&state) != Some(handle.run_id) {
             return Ok(false);
         }
-        mutate(self, session, |state| {
-            check_handle(session, state, handle)?;
-            if next_ready(state) != Some(handle.run_id) {
-                return Ok(false);
-            }
-            state.runs.get_mut(&handle.run_id).unwrap().phase = RunPhase::Running;
-            state.last_project = Some(handle.project_id);
-            append(
-                state,
-                handle.project_id,
-                Some(handle.run_id),
-                ActivityUpdate {
-                    kind: ActivityKind::Started,
-                    text: "Provider process admitted.".into(),
-                    affected_paths: vec![],
-                    evidence_refs: vec![],
-                },
-            )?;
-            Ok(true)
-        })
+        mutate_with_dispatch(
+            self,
+            session,
+            &gate,
+            &[lifecycle.projection_guard],
+            |state| {
+                check_handle(session, state, handle)?;
+                if next_ready(state) != Some(handle.run_id) {
+                    return Ok(false);
+                }
+                state.runs.get_mut(&handle.run_id).unwrap().phase = RunPhase::Running;
+                state.last_project = Some(handle.project_id);
+                append(
+                    state,
+                    handle.project_id,
+                    Some(handle.run_id),
+                    ActivityUpdate {
+                        kind: ActivityKind::Started,
+                        text: "Provider process admitted.".into(),
+                        affected_paths: vec![],
+                        evidence_refs: vec![],
+                    },
+                )?;
+                Ok(true)
+            },
+        )
     }
 
     pub fn prepare_project_brief(
@@ -419,7 +429,7 @@ impl CoordinatorService {
             return Err(invalid("Invalid provider turn identity."));
         }
         let frozen_evaluation = self.evaluation_run_context(session, handle.run_id)?;
-        mutate(self, session, |state| {
+        mutate_project(self, session, handle.project_id, |state| {
             check_handle(session, state, handle)?;
             let run = &state.runs[&handle.run_id];
             if run.phase != RunPhase::Running {
@@ -557,7 +567,7 @@ impl CoordinatorService {
         manifest_id: Uuid,
         provider_acknowledged: bool,
     ) -> Result<()> {
-        mutate(self, session, |state| {
+        mutate_project(self, session, handle.project_id, |state| {
             check_handle(session, state, handle)?;
             let run = state.runs.get_mut(&handle.run_id).unwrap();
             if run.phase != RunPhase::Running {
@@ -596,7 +606,7 @@ impl CoordinatorService {
         handle: &ProjectRunHandle,
         update: ActivityUpdate,
     ) -> Result<u64> {
-        mutate(self, session, |state| {
+        mutate_project(self, session, handle.project_id, |state| {
             check_handle(session, state, handle)?;
             if state.runs[&handle.run_id].phase != RunPhase::Running {
                 return Err(invalid(
@@ -619,7 +629,7 @@ impl CoordinatorService {
         outcome: RunOutcome,
         summary: &str,
     ) -> Result<()> {
-        mutate(self, session, |state| {
+        mutate_project(self, session, handle.project_id, |state| {
             check_handle(session, state, handle)?;
             let run = state.runs.get_mut(&handle.run_id).unwrap();
             let phase = match outcome {
@@ -703,7 +713,7 @@ impl CoordinatorService {
         note: &str,
     ) -> Result<u64> {
         self.project_activity(session, project_id)?;
-        mutate(self, session, |state| {
+        mutate_project(self, session, project_id, |state| {
             append(
                 state,
                 project_id,
@@ -734,7 +744,7 @@ impl CoordinatorService {
         bytes.copy_from_slice(&hash[..16]);
         let id = Uuid::from_bytes(bytes);
         let evidence = format!("user-command:{:x}", Sha256::digest(note.as_bytes()));
-        mutate(self, session, |state| {
+        mutate_project(self, session, project_id, |state| {
             if let Some(project) = state.projects.get(&project_id) {
                 if let Some(old) = project
                     .events
@@ -852,6 +862,47 @@ fn load_store(store: &codeswitch_storage::Store) -> Result<Registry> {
         }
     }
 }
+fn mutate_project<T>(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    project: Uuid,
+    change: impl FnOnce(&mut Registry) -> Result<T>,
+) -> Result<T> {
+    let gate = service.store.dispatch_guard().map_err(persist)?;
+    let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;
+    mutate_with_dispatch(
+        service,
+        session,
+        &gate,
+        &[lifecycle.projection_guard],
+        change,
+    )
+}
+
+/// Compare the complete before/after project-owned data, including old owners
+/// when an entry is removed or changes scope. A shared registry write must not
+/// silently mutate a second project's data behind only the caller's fence.
+fn changed_projects(before: &Registry, after: &Registry) -> BTreeSet<Uuid> {
+    let mut projects = BTreeSet::new();
+    for id in before.runs.keys().chain(after.runs.keys()) {
+        if before.runs.get(id) != after.runs.get(id) {
+            for run in [before.runs.get(id), after.runs.get(id)]
+                .into_iter()
+                .flatten()
+            {
+                projects.insert(run.project_id);
+            }
+        }
+    }
+    for id in before.projects.keys().chain(after.projects.keys()) {
+        if before.projects.get(id) != after.projects.get(id) {
+            projects.insert(*id);
+        }
+    }
+    projects.extend(after.pending_events.iter().map(|event| event.project_id));
+    projects
+}
+
 fn mutate<T>(
     service: &CoordinatorService,
     session: &CoreSession,
@@ -870,9 +921,40 @@ fn mutate_with_dispatch<T>(
     let core_revision = working_copy::check_session(service, session)?;
     let mut state = load(service)?;
     let previous = state.revision;
+    let before = state.clone();
     let original_runs: BTreeSet<_> = state.runs.keys().copied().collect();
     fence(&mut state, session);
     let result = change(&mut state)?;
+    let mut lifecycle_guards = BTreeMap::new();
+    for guard in extra_guards {
+        if lifecycle_guards
+            .insert(guard.key.clone(), guard.expected_revision)
+            .is_some_and(|previous| previous != guard.expected_revision)
+        {
+            return Err(invalid(
+                "Project lifecycle changed before activity publication.",
+            ));
+        }
+    }
+    for project in changed_projects(&before, &state) {
+        let guard = crate::project_lifecycle::active_project_fence(&service.store, project)?
+            .projection_guard;
+        if lifecycle_guards
+            .insert(guard.key, guard.expected_revision)
+            .is_some_and(|previous| previous != guard.expected_revision)
+        {
+            return Err(invalid(
+                "Project lifecycle changed before activity publication.",
+            ));
+        }
+    }
+    let lifecycle_guards: Vec<_> = lifecycle_guards
+        .into_iter()
+        .map(|(key, expected_revision)| ProjectionGuard {
+            key,
+            expected_revision,
+        })
+        .collect();
     state.revision = previous
         .checked_add(1)
         .ok_or_else(|| invalid("Project registry revision exhausted."))?;
@@ -903,7 +985,7 @@ fn mutate_with_dispatch<T>(
         core_revision,
         &state,
         &events,
-        extra_guards,
+        &lifecycle_guards,
     )?;
     Ok(result)
 }

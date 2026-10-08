@@ -1,0 +1,87 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.55s
+Private runner staged: ad8e33415e3b5a6b5ee28e41b7a85f68ebf2de54f41c1ba7febc176a858e96f4
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0061]: this function takes 7 arguments but 6 arguments were supplied
+   --> crates/orchestrator/src/project_activity_tests.rs:642:13
+    |
+642 |       assert!(persist_activity(
+    |  _____________^^^^^^^^^^^^^^^^-
+643 | |         &f.service.store,
+644 | |         &gate,
+645 | |         previous,
+...   |
+648 | |         &events
+649 | |     )
+    | |_____- argument #7 of type `&[codeswitch_storage::ProjectionGuard]` is missing
+    |
+note: function defined here
+   --> crates/orchestrator/src/project_activity.rs:911:4
+    |
+911 | fn persist_activity(
+    |    ^^^^^^^^^^^^^^^^
+...
+918 |     extra_guards: &[ProjectionGuard],
+    |     --------------------------------
+help: provide the argument
+    |
+642 |     assert!(persist_activity(
+...
+647 |         &prepared,
+648 ~         &events,
+649 +         /* &[codeswitch_storage::ProjectionGuard] */,
+    |
+
+error[E0061]: this function takes 7 arguments but 6 arguments were supplied
+   --> crates/orchestrator/src/project_activity_tests.rs:676:13
+    |
+676 |       assert!(persist_activity(
+    |  _____________^^^^^^^^^^^^^^^^-
+677 | |         &f.service.store,
+678 | |         &gate,
+679 | |         previous,
+...   |
+682 | |         &events
+683 | |     )
+    | |_____- argument #7 of type `&[codeswitch_storage::ProjectionGuard]` is missing
+    |
+note: function defined here
+   --> crates/orchestrator/src/project_activity.rs:911:4
+    |
+911 | fn persist_activity(
+    |    ^^^^^^^^^^^^^^^^
+...
+918 |     extra_guards: &[ProjectionGuard],
+    |     --------------------------------
+help: provide the argument
+    |
+676 |     assert!(persist_activity(
+...
+681 |         &prepared,
+682 ~         &events,
+683 +         /* &[codeswitch_storage::ProjectionGuard] */,
+    |
+
+For more information about this error, try `rustc --explain E0061`.
+error: could not compile `codeswitch-orchestrator` (lib test) due to 2 previous errors

@@ -645,7 +645,8 @@ fn stale_registry_rejects_receipt_events_outbox_and_companion_atomically() {
         previous,
         core_revision,
         &prepared,
-        &events
+        &events,
+        &[],
     )
     .is_err());
     drop(gate);
@@ -679,7 +680,8 @@ fn stale_execution_rejects_receipt_events_outbox_and_companion_atomically() {
         previous,
         core_revision,
         &prepared,
-        &events
+        &events,
+        &[],
     )
     .is_err());
     drop(gate);
@@ -688,3 +690,6 @@ fn stale_execution_rejects_receipt_events_outbox_and_companion_atomically() {
 
 #[path = "project_activity_inventory_tests.rs"]
 mod inventory_tests;
+
+#[path = "project_activity_lifecycle_tests.rs"]
+mod lifecycle_tests;

@@ -478,6 +478,9 @@ fn store_baseline(
         "project.agent-baseline.v1.{project_id}.{}",
         baseline.snapshot().id()
     );
+    let initial_gate = service.store.dispatch_guard().map_err(persist)?;
+    check_session(service, session)?;
+    let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project_id)?;
     if service
         .store
         .load_projection(&key)
@@ -486,6 +489,7 @@ fn store_baseline(
     {
         return Ok(());
     }
+    drop(initial_gate);
     let bytes = serde_json::to_vec(baseline).map_err(persist)?;
     let mut chunks = Vec::new();
     for (index, chunk) in bytes.chunks(2 * 1024 * 1024).enumerate() {
@@ -493,6 +497,7 @@ fn store_baseline(
         let chunk_key = format!("{key}.chunk.{index}.{digest}");
         let gate = service.store.dispatch_guard().map_err(persist)?;
         let revision = check_session(service, session)?;
+        require_baseline_lifecycle(service, project_id, &lifecycle)?;
         if service
             .store
             .load_projection(&chunk_key)
@@ -508,10 +513,13 @@ fn store_baseline(
                     &Uuid::new_v4().to_string(),
                     &serde_json::json!({"data":STANDARD.encode(chunk)}),
                     &[],
-                    &[ProjectionGuard {
-                        key: crate::execution::KEY.into(),
-                        expected_revision: revision,
-                    }],
+                    &[
+                        ProjectionGuard {
+                            key: crate::execution::KEY.into(),
+                            expected_revision: revision,
+                        },
+                        lifecycle.projection_guard.clone(),
+                    ],
                 )
                 .map_err(persist)?;
         }
@@ -521,16 +529,33 @@ fn store_baseline(
     // manifest and cannot be mistaken for a complete runnable baseline.
     let gate = service.store.dispatch_guard().map_err(persist)?;
     let revision = check_session(service, session)?;
+    require_baseline_lifecycle(service, project_id, &lifecycle)?;
     if service
         .store
         .load_projection(&key)
         .map_err(persist)?
         .is_none()
     {
-        service.store.commit_guarded_with_dispatch(&gate,&key,0,&Uuid::new_v4().to_string(),&serde_json::json!({"schema":1,"byteLength":bytes.len(),"sha256":format!("{:x}",Sha256::digest(&bytes)),"chunks":chunks}),&[],&[ProjectionGuard{key:crate::execution::KEY.into(),expected_revision:revision}]).map_err(persist)?;
+        service.store.commit_guarded_with_dispatch(&gate,&key,0,&Uuid::new_v4().to_string(),&serde_json::json!({"schema":1,"byteLength":bytes.len(),"sha256":format!("{:x}",Sha256::digest(&bytes)),"chunks":chunks}),&[],&[ProjectionGuard{key:crate::execution::KEY.into(),expected_revision:revision}, lifecycle.projection_guard.clone()]).map_err(persist)?;
     }
     Ok(())
 }
+fn require_baseline_lifecycle(
+    service: &CoordinatorService,
+    project_id: Uuid,
+    original: &crate::project_lifecycle::ActiveProjectFence,
+) -> Result<()> {
+    let current = crate::project_lifecycle::active_project_fence(&service.store, project_id)?;
+    if current.generation != original.generation
+        || current.projection_guard.expected_revision != original.projection_guard.expected_revision
+    {
+        return Err(Error::Permission(
+            "Project lifecycle changed during baseline retention.".into(),
+        ));
+    }
+    Ok(())
+}
+
 fn read_baseline(
     service: &CoordinatorService,
     key: &str,
@@ -664,3 +689,7 @@ pub(crate) fn generation(project: Uuid, id: &str, original: &Path, root: &Path) 
 fn persist(error: impl std::fmt::Display) -> Error {
     Error::Persistence(error.to_string())
 }
+
+#[cfg(test)]
+#[path = "working_copy_lifecycle_tests.rs"]
+mod lifecycle_tests;
