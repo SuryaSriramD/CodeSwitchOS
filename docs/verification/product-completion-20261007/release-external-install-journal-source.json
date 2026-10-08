@@ -14,10 +14,10 @@
   "postSnapshotStoreWrites": false,
   "nativeJobsOrBackupCopyInstallLaunchSigningPerformed": false,
   "limitations": [
-    "independent journal peer review is pending",
+    "independent source review of c9e26c2 found no blocking issue; later exclusion join reviewed separately",
     "same-owner FD append fault behavior has source review only",
     "prior rejected joined backup-producing fixtures remain omitted",
     "all-writer quiescence and native destination caller belong to parent",
-    "global unresolved-install exclusion and versioned replacement/health/rollback contract are future gates"
+    "versioned replacement/health/rollback and global exclusion settlement remain future gates"
   ]
 }

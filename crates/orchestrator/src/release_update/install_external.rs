@@ -7,6 +7,13 @@ use std::path::Path;
 
 #[path = "install_external_codec.rs"]
 mod codec;
+#[path = "install_exclusion.rs"]
+mod exclusion;
+pub(crate) use exclusion::InstallCoordinatorSlot;
+pub use exclusion::{
+    InstallExclusionInspection, InstallExclusionLease, InstallExclusionReceipt,
+    InstallExclusionState, PreparedInstallExclusion,
+};
 #[path = "install_external_fs.rs"]
 mod fs;
 
@@ -46,6 +53,7 @@ pub(super) fn binding(previous: &PreservedPreviousBundle<'_, '_, '_>) -> OwnerBi
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct JournalBinding {
+    exclusion: InstallExclusionReceipt,
     directory: StagingDirectoryObservation,
     device: u64,
     inode: u64,
@@ -128,9 +136,10 @@ impl PreservedPreviousBundle<'_, '_, '_> {
         &'a self,
         source: &UpgradeBackupSource<'_>,
         dispatch: &'a DispatchGuard<'_>,
-        directory: ArtifactStagingDirectory,
+        exclusion: &'a InstallExclusionLease<'_, '_>,
     ) -> Result<ExternalInstallJournal<'a>> {
         self.revalidate_with_dispatch(dispatch)?;
+        let directory = exclusion.directory_for(self, dispatch)?;
         let store = self.owner.preparation.service.store;
         if source.request_id() != self.owner.request_id() {
             return Err(refusal(
@@ -153,13 +162,16 @@ impl PreservedPreviousBundle<'_, '_, '_> {
             .validate_external_journal_reservation(store, dispatch, file.directory_path())
             .map_err(persist)?;
         self.revalidate_with_dispatch(dispatch)?;
-        let binding = file.binding();
+        let binding = file.binding(exclusion.receipt());
         Ok(ExternalInstallJournal {
             file,
             owner,
             binding,
             bound: false,
-            validate: Box::new(move || self.revalidate_with_dispatch(dispatch)),
+            validate: Box::new(move || {
+                exclusion.revalidate()?;
+                self.revalidate_with_dispatch(dispatch)
+            }),
         })
     }
 }

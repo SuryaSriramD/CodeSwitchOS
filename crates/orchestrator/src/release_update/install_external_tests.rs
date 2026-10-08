@@ -2,7 +2,7 @@
 //! journal owner, or publication/replacement capability is constructed here.
 use super::*;
 use codeswitch_storage::BackupSummary;
-fn input() -> FrozenInstallPublicationInput {
+pub(super) fn input() -> FrozenInstallPublicationInput {
     let id = Uuid::new_v4();
     let tree = PreparedTreeObservation {
         device: 1,
@@ -97,6 +97,13 @@ fn input() -> FrozenInstallPublicationInput {
             artifact_sha256: "c".repeat(64),
         },
         journal: JournalBinding {
+            exclusion: InstallExclusionReceipt {
+                request_id: id,
+                operation_id: Uuid::new_v4(),
+                intent_digest: "e".repeat(64),
+                revision: 1,
+                replacement_available: false,
+            },
             directory: StagingDirectoryObservation {
                 path: "/fixture/journal".into(),
                 device: 1,
@@ -191,6 +198,31 @@ fn stale_or_foreign_uuid_input_cannot_be_encoded_even_with_new_outer_hash() {
         changed.publication_digest = codec::publication_digest(&changed).unwrap();
         assert!(codec::encode_first(&changed).is_err());
     }
+}
+#[test]
+fn exclusion_identity_is_bound_but_its_serialized_receipt_grants_no_lease() {
+    let original = input();
+    for change in 0..5 {
+        let mut value = original.clone();
+        match change {
+            0 => value.journal.exclusion.request_id = Uuid::new_v4(),
+            1 => value.journal.exclusion.operation_id = Uuid::nil(),
+            2 => value.journal.exclusion.revision += 1,
+            3 => value.journal.exclusion.intent_digest = "invalid".into(),
+            _ => value.journal.exclusion.replacement_available = true,
+        }
+        value.publication_digest = codec::publication_digest(&value).unwrap();
+        assert!(codec::encode_first(&value).is_err());
+    }
+    let mut changed = original.clone();
+    changed.journal.exclusion.operation_id = Uuid::new_v4();
+    assert!(codec::encode_first(&changed).is_err());
+    assert_ne!(
+        codec::publication_digest(&changed).unwrap(),
+        original.publication_digest
+    );
+    let bytes = codec::encode_first(&original).unwrap().bytes;
+    assert_historical(&codec::inspect(Some(&bytes), original.request_id()));
 }
 #[test]
 fn every_truncated_prefix_stays_uncertain_and_cannot_be_reconciled_by_padding() {

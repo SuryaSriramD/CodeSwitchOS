@@ -24,10 +24,13 @@ pub use install::{
     InertInstallIntent, InstallIntentAcknowledgment, InstallIntentBlocker, InstallIntentPreview,
     InstallIntentReceipt, InstallIntentState, InstallLaunchHealth, InstallReplacementState,
 };
+pub(crate) use preservation::InstallCoordinatorSlot;
 pub use preservation::{
-    ExternalInstallJournal, FrozenInstallPublicationInput, InstallInputCompatibilityBlocker,
-    InstallInputObservation, InstallJournalInspection, InstallJournalObservedState,
-    InstallJournalReceipt, OriginalInstallIntent, PreparedInstallInputs, PreservedPreviousBundle,
+    ExternalInstallJournal, FrozenInstallPublicationInput, InstallExclusionInspection,
+    InstallExclusionLease, InstallExclusionReceipt, InstallExclusionState,
+    InstallInputCompatibilityBlocker, InstallInputObservation, InstallJournalInspection,
+    InstallJournalObservedState, InstallJournalReceipt, OriginalInstallIntent,
+    PreparedInstallExclusion, PreparedInstallInputs, PreservedPreviousBundle,
     PreviousBundlePreservation, PreviousBundleReceipt, PreviousBundleStatus,
 };
 

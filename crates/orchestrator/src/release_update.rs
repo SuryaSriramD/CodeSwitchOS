@@ -21,15 +21,17 @@ mod staging_fs;
 mod staging_journal;
 mod storage;
 
+pub(crate) use bundle::InstallCoordinatorSlot;
 pub use bundle::{
     BundlePreparation, BundlePreparationFailure, BundlePreparationReceipt, BundlePreparationStatus,
     ExternalInstallJournal, FrozenInstallPublicationInput, InertInstallIntent,
-    InstallInputCompatibilityBlocker, InstallInputObservation, InstallIntentAcknowledgment,
-    InstallIntentBlocker, InstallIntentPreview, InstallIntentReceipt, InstallIntentState,
-    InstallJournalInspection, InstallJournalObservedState, InstallJournalReceipt,
-    InstallLaunchHealth, InstallReplacementState, OriginalInstallIntent, PreparedInstallInputs,
-    PreservedPreviousBundle, PreviousBundlePreservation, PreviousBundleReceipt,
-    PreviousBundleStatus,
+    InstallExclusionInspection, InstallExclusionLease, InstallExclusionReceipt,
+    InstallExclusionState, InstallInputCompatibilityBlocker, InstallInputObservation,
+    InstallIntentAcknowledgment, InstallIntentBlocker, InstallIntentPreview, InstallIntentReceipt,
+    InstallIntentState, InstallJournalInspection, InstallJournalObservedState,
+    InstallJournalReceipt, InstallLaunchHealth, InstallReplacementState, OriginalInstallIntent,
+    PreparedInstallExclusion, PreparedInstallInputs, PreservedPreviousBundle,
+    PreviousBundlePreservation, PreviousBundleReceipt, PreviousBundleStatus,
 };
 pub use bundle_fs::PreparedTreeObservation;
 pub use bundle_policy::{BundlePublisherObservation, NativeBundlePublisher, NativeBundleTrust};

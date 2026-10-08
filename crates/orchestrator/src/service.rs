@@ -20,6 +20,7 @@ pub struct CoordinatorService {
     pub(crate) store: Store,
     pub(crate) runtime_policy_trust: crate::runtime_policy::NativePolicyTrust,
     pub(crate) managed_workspace_root: Option<std::path::PathBuf>,
+    pub(crate) install_exclusion: crate::release_update::InstallCoordinatorSlot,
 }
 
 impl CoordinatorService {
@@ -28,6 +29,7 @@ impl CoordinatorService {
             store,
             runtime_policy_trust: crate::runtime_policy::PRODUCTION_TRUST,
             managed_workspace_root: None,
+            install_exclusion: Default::default(),
         }
     }
 
@@ -42,6 +44,7 @@ impl CoordinatorService {
             store,
             runtime_policy_trust: trust,
             managed_workspace_root: None,
+            install_exclusion: Default::default(),
         }
     }
 
@@ -67,6 +70,7 @@ impl CoordinatorService {
             store,
             runtime_policy_trust: crate::runtime_policy::PRODUCTION_TRUST,
             managed_workspace_root: Some(root),
+            install_exclusion: Default::default(),
         })
     }
     pub(crate) fn verify_managed_root(&self, root: &std::path::Path) -> Result<()> {

@@ -138,8 +138,9 @@ impl OriginalFile {
     pub(super) fn directory_path(&self) -> &Path {
         &self.directory.observation().path
     }
-    pub(super) fn binding(&self) -> JournalBinding {
+    pub(super) fn binding(&self, exclusion: InstallExclusionReceipt) -> JournalBinding {
         JournalBinding {
+            exclusion,
             directory: self.directory.observation().clone(),
             device: self.device,
             inode: self.inode,
