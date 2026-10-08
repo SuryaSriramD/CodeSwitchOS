@@ -2,6 +2,7 @@
 mod catalog;
 mod completion;
 mod reconciliation;
+pub(crate) mod reservations;
 #[cfg(test)]
 mod tests;
 mod types;
@@ -16,6 +17,7 @@ use codeswitch_storage::{
 };
 use codeswitch_workspace::source_control::{GitEngine, GitRepository};
 pub use completion::SourceControlCompletion;
+pub use reservations::{ScmReservationObservation, ScmReservationState};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 pub use types::*;

@@ -26,6 +26,8 @@ pub(crate) mod application;
 pub mod direct_chat;
 #[path = "source_control/ownership.rs"]
 pub(crate) mod scm;
+#[path = "execution_reservations.rs"]
+pub mod reservations;
 
 pub(crate) const KEY: &str = "execution.authority.v1";
 const EVENTS: &str = "application:execution";
@@ -666,6 +668,7 @@ impl<'a> ExecutionAuthority<'a> {
             let empty = ExecutionSnapshot::default();
             checks::authenticate_reservations(self.store, &empty)?;
             application::authenticate_reservations(self.store, &empty)?;
+            scm::authenticate_reservations(self.store, &empty)?;
             direct_chat::authenticate_reservations(self.store, &empty)?;
             return Ok(empty);
         };
