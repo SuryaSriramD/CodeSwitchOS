@@ -6,8 +6,13 @@ use super::*;
 use crate::project_activity::historical::{self, CurrentRunAssociations, OriginalRunAssociation};
 use codeswitch_storage::{DirectChatWriterKeyObservation, NativeCommandEvidence};
 
+#[path = "direct_chat_history_activation.rs"]
+mod activation;
 #[path = "direct_chat_history_classification.rs"]
 mod classification;
+#[path = "direct_chat_history_native_snapshot.rs"]
+mod native_snapshot;
+pub use activation::{archive_activation_owner_queries, validate_archive_activation_owners};
 #[path = "direct_chat_history_resolution.rs"]
 mod resolution;
 pub use resolution::HistoricalOwnershipResolution;
