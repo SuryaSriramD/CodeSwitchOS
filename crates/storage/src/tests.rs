@@ -415,15 +415,15 @@ fn future_schema_is_rejected_without_migration() {
     store
         .lock()
         .unwrap()
-        .pragma_update(None, "user_version", 9)
+        .pragma_update(None, "user_version", SCHEMA_VERSION + 1)
         .unwrap();
     drop(store);
     assert!(matches!(
         Store::open(&path, &KEY),
         Err(Error::UnsupportedSchema {
-            found: 9,
+            found,
             supported: SCHEMA_VERSION
-        })
+        }) if found == SCHEMA_VERSION + 1
     ));
 }
 
@@ -953,6 +953,12 @@ fn companion_keys_revisions_counts_and_total_request_bytes_are_bounded() {
             update("execution", 1, json!({})),
         ],
         vec![update("policy", 0, json!({}))],
+        (0..62)
+            .map(|i| update(&format!("part-{i}"), 0, json!({})))
+            .collect(),
+        (0..63)
+            .map(|i| update(&format!("part-{i}"), 0, json!({})))
+            .collect(),
         (0..64)
             .map(|i| update(&format!("part-{i}"), 0, json!({})))
             .collect(),
@@ -1001,9 +1007,11 @@ fn companion_keys_revisions_counts_and_total_request_bytes_are_bounded() {
         ),
         Err(Error::InvalidInput)
     ));
-    let updates: Vec<_> = (0..63)
+    // 61 companions + one guard + protected Q head + private footprint = 64.
+    let updates: Vec<_> = (0..61)
         .map(|i| update(&format!("part-{i}"), 0, json!({})))
         .collect();
+    assert_eq!(updates.len() + 1 + 2, MAX_DEPENDENT_PROJECTIONS);
     store
         .commit_with_updates("admission", 0, "admit", &json!({}), &[], &updates, &[guard])
         .unwrap();

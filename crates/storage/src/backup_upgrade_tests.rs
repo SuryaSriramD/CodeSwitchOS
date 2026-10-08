@@ -8,27 +8,23 @@ fn fixture() -> (tempfile::TempDir, PathBuf, File, PathBuf) {
     let parent = tempfile::tempdir().unwrap();
     let root = parent.path().join("application");
     fs::DirBuilder::new().mode(0o700).create(&root).unwrap();
-    let store = Store::open(root.join("projects.db"), &KEY).unwrap();
-    store
-        .commit(
-            "chat",
-            0,
-            "original-input",
-            &json!({"text":"keep original"}),
-            &[],
-        )
-        .unwrap();
+    let fixture = crate::commit_engine::legacy_fixture::LegacyFixture::new(
+        &root.join("projects.db"),
+        &KEY,
+        3,
+    );
+    fixture.commit(
+        "chat",
+        0,
+        "original-input",
+        &json!({"text":"keep original"}),
+        &[],
+    );
     crate::BlobStore::open(root.join("blobs"), &KEY)
         .unwrap()
         .put(b"saved checkpoint")
         .unwrap();
-    crate::request_claims::remove_dormant_schema_for_legacy_fixture(&store.lock().unwrap());
-    store
-        .lock()
-        .unwrap()
-        .execute_batch("DROP TABLE storage_format_versions; PRAGMA user_version=3;")
-        .unwrap();
-    drop(store);
+    drop(fixture.finish());
     let dir = Directory::open(&root).unwrap();
     let (lock, _) =
         acquire_application_lock(&dir, &Budget::new(BackupOptions::default()).unwrap()).unwrap();

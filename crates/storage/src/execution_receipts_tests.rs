@@ -916,7 +916,15 @@ fn occupied_q_and_legacy_orphan_commitments_survive_loss_of_original_locators() 
     assert!(migrated
         .commit("note", 0, "old-orphan", &json!({}), &[])
         .is_err());
-    assert_eq!(count(&migrated, "commands"), 1);
+    // One protected baseline leaf plus its independently authenticated anchor.
+    assert_eq!(count(&migrated, "commands"), 2);
+    let c = migrated.lock().unwrap();
+    let baseline = anchor(&c, &KEY).unwrap().0;
+    assert_eq!(
+        baseline.legacy_membership.lookup(&c, "old-orphan").unwrap(),
+        Some(None)
+    );
+    assert!(fixed(&c, ANCHOR, ANCHOR_COMMAND).unwrap().is_some());
 }
 
 fn retry_changed(store: &Store, command: &str, revision: u64) -> Result<CommitResult> {
@@ -1121,6 +1129,8 @@ fn baseline_bodyless_membership_remains_occupied_after_locator_loss() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("legacy.db");
     let c = raw_legacy(&path, 8);
+    // Deliberately manufacture an orphan; normal FK-enforced writes prohibit it.
+    c.pragma_update(None, "foreign_keys", "OFF").unwrap();
     c.execute("INSERT INTO data_inventory_records(record_kind,record_id,origin_command_id,content_hash,ownership_json) VALUES('command','bodyless','bodyless',?1,'{}')",["a".repeat(64)]).unwrap();
     drop(c);
     let store = Store::open(&path, &KEY).unwrap();

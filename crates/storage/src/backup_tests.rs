@@ -28,6 +28,9 @@ fn private(path: &Path) {
 }
 impl Fixture {
     fn new() -> Self {
+        Self::at_schema(None)
+    }
+    fn at_schema(legacy: Option<i64>) -> Self {
         let temporary = tempfile::Builder::new()
             .permissions(fs::Permissions::from_mode(0o700))
             .tempdir()
@@ -35,23 +38,36 @@ impl Fixture {
         let base = temporary.path().canonicalize().unwrap();
         let app = base.join("application");
         private(&app);
-        let store = Store::open(app.join("projects.db"), &KEY).unwrap();
-        store
-            .commit_with_inventory(
-                "saved",
-                0,
-                "original",
-                &json!({"status":"unknown","stop":true}),
-                &[NewEvent::new(
-                    PROJECT,
-                    "checkpoint",
-                    json!({"text":"verified original evidence"}),
-                )],
-                &[],
-                &[],
-                &CommitInventory::project(PROJECT, 1),
-            )
-            .unwrap();
+        let value = json!({"status":"unknown","stop":true});
+        let events = [NewEvent::new(
+            PROJECT,
+            "checkpoint",
+            json!({"text":"verified original evidence"}),
+        )];
+        let store = if let Some(version) = legacy {
+            let fixture = crate::commit_engine::legacy_fixture::LegacyFixture::new(
+                &app.join("projects.db"),
+                &KEY,
+                version,
+            );
+            fixture.commit("saved", 0, "original", &value, &events);
+            fixture.finish()
+        } else {
+            let store = Store::open(app.join("projects.db"), &KEY).unwrap();
+            store
+                .commit_with_inventory(
+                    "saved",
+                    0,
+                    "original",
+                    &value,
+                    &events,
+                    &[],
+                    &[],
+                    &CommitInventory::project(PROJECT, 1),
+                )
+                .unwrap();
+            store
+        };
         let blobs = BlobStore::open(app.join("blobs"), &KEY).unwrap();
         blobs.put(b"actual original encrypted payload").unwrap();
         drop(store);
@@ -942,12 +958,7 @@ fn non_utf8_source_or_destination_ancestor_is_rejected_without_lossy_binding() {
 }
 #[test]
 fn legacy_schema_source_is_not_migrated_and_restored_store_migrates_only_on_later_open() {
-    let f = Fixture::new();
-    let connection = crate::open_keyed(&f.app.join("projects.db"), &KEY, false).unwrap();
-    crate::request_claims::remove_dormant_schema_for_legacy_fixture(&connection);
-    connection.execute_batch("DROP TABLE storage_format_versions; DROP TABLE data_inventory_references; DROP TABLE data_inventory_records; DROP TABLE data_inventory_commits;").unwrap();
-    connection.pragma_update(None, "user_version", 2).unwrap();
-    drop(connection);
+    let f = Fixture::at_schema(Some(2));
     let package = f.package();
     let original = crate::open_keyed(&f.app.join("projects.db"), &KEY, true).unwrap();
     assert_eq!(

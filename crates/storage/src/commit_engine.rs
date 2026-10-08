@@ -438,3 +438,7 @@ impl<'a> PreparedCommit<'a> {
         Ok(result)
     }
 }
+
+#[cfg(test)]
+#[path = "legacy_fixture.rs"]
+pub(crate) mod legacy_fixture;

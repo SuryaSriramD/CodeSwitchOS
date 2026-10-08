@@ -4,27 +4,19 @@ use serde_json::json;
 const KEY: [u8; 32] = [87; 32];
 
 fn legacy_store(path: &Path) -> Store {
-    let store = Store::open(path, &KEY).unwrap();
-    store
-        .commit(
-            "direct-chat",
-            0,
-            "saved-conversation",
-            &json!({"conversation":"retained", "nativeSessionId":"historical-only"}),
-            &[NewEvent::new(
-                "project",
-                "check",
-                json!({"output":"cobalt passed"}),
-            )],
-        )
-        .unwrap();
-    request_claims::remove_dormant_schema_for_legacy_fixture(&store.lock().unwrap());
-    store
-        .lock()
-        .unwrap()
-        .execute_batch("DROP TABLE storage_format_versions; PRAGMA user_version = 3;")
-        .unwrap();
-    store
+    let fixture = crate::commit_engine::legacy_fixture::LegacyFixture::new(path, &KEY, 3);
+    fixture.commit(
+        "direct-chat",
+        0,
+        "saved-conversation",
+        &json!({"conversation":"retained", "nativeSessionId":"historical-only"}),
+        &[NewEvent::new(
+            "project",
+            "check",
+            json!({"output":"cobalt passed"}),
+        )],
+    );
+    fixture.finish()
 }
 
 #[test]
@@ -193,12 +185,10 @@ fn failed_v4_migration_keeps_v3_header_and_conversation_receipts() {
 fn v5_fence_preserves_v4_evidence_and_rejects_damaged_new_markers() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("v4.db");
-    let old = Store::open(&path, &KEY).unwrap();
-    old.commit("legacy", 0, "immutable", &json!({"keep":true}), &[])
-        .unwrap();
+    let fixture = crate::commit_engine::legacy_fixture::LegacyFixture::new(&path, &KEY, 4);
+    fixture.commit("legacy", 0, "immutable", &json!({"keep":true}), &[]);
+    let old = fixture.finish();
     let receipt = old.load_command_evidence("legacy", "immutable").unwrap();
-    request_claims::remove_dormant_schema_for_legacy_fixture(&old.lock().unwrap());
-    old.lock().unwrap().execute_batch("DELETE FROM storage_format_versions WHERE format != 'direct_chat_journal'; PRAGMA user_version=4;").unwrap();
     drop(old);
     let migrated = Store::open(&path, &KEY).unwrap();
     assert_eq!(
@@ -235,38 +225,38 @@ fn v8_event_index_migrates_older_stores_without_changing_original_bytes() {
     for version in [1_i64, 3, 5, 6, 7] {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("old-schema.db");
-        let old = open_keyed(&path, &KEY, false).unwrap();
-        old.execute_batch(include_str!("schema.sql")).unwrap();
-        for (step, sql) in [
-            (2, include_str!("schema_v2.sql")),
-            (3, include_str!("schema_v3.sql")),
-            (4, include_str!("schema_v4.sql")),
-            (5, include_str!("schema_v5.sql")),
-            (6, include_str!("schema_v6.sql")),
-            (7, include_str!("schema_v7.sql")),
-        ] {
-            if version >= step {
-                old.execute_batch(sql).unwrap();
-            }
-        }
-        old.pragma_update(None, "user_version", version).unwrap();
-        old.execute_batch("INSERT INTO projections VALUES('legacy-original',1,'{\"retained\":true}'); INSERT INTO commands VALUES('legacy-original-command','legacy-original','unchanged-fingerprint','{\"revision\":1,\"first_sequence\":null,\"last_sequence\":null,\"duplicate\":false}','{\"retained\":true}','original-time'); INSERT INTO events VALUES(1,'original-event','project','sourceControlOperation','{\"historical\":true}','original-time',1);").unwrap();
+        let fixture =
+            crate::commit_engine::legacy_fixture::LegacyFixture::new(&path, &KEY, version);
+        fixture.commit(
+            "legacy-original",
+            0,
+            "legacy-original-command",
+            &json!({"retained":true}),
+            &[NewEvent::new(
+                "project",
+                "sourceControlOperation",
+                json!({"historical":true}),
+            )],
+        );
+        let old_store = fixture.finish();
+        let old = old_store.lock().unwrap();
         let before:(String,String,String) = old.query_row("SELECT request_hash,result_json,projection_json FROM commands WHERE command_id='legacy-original-command'",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap();
         verify_schema(&old, &KEY).unwrap(); // Read-only old backup compatibility.
         drop(old);
+        drop(old_store);
         let upgraded = Store::open(&path, &KEY).unwrap();
         let c = upgraded.lock().unwrap();
         assert_eq!(
             c.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
                 .unwrap(),
-            8
+            SCHEMA_VERSION
         );
         verify_event_kind_index(&c).unwrap();
         let after=c.query_row("SELECT request_hash,result_json,projection_json FROM commands WHERE command_id='legacy-original-command'",[],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?))).unwrap();
         assert_eq!(before, after);
         assert_eq!(
             c.query_row(
-                "SELECT payload_json FROM events WHERE event_id='original-event'",
+                "SELECT payload_json FROM events WHERE project_id='project' AND kind='sourceControlOperation'",
                 [],
                 |r| r.get::<_, String>(0)
             )
@@ -288,6 +278,6 @@ fn schema8_missing_or_substituted_kind_index_refuses_open_without_repair() {
         drop(store);
         assert!(matches!(Store::open(&path,&KEY),Err(Error::IntegrityFailed)));
         let c=open_keyed(&path,&KEY,true).unwrap();
-        assert_eq!(c.query_row("PRAGMA user_version",[],|r|r.get::<_,i64>(0)).unwrap(),8);
+        assert_eq!(c.query_row("PRAGMA user_version",[],|r|r.get::<_,i64>(0)).unwrap(),SCHEMA_VERSION);
     }
 }
