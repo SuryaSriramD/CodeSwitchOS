@@ -17,6 +17,9 @@ pub use bodies::*;
 pub(super) mod source_owner;
 pub use source_owner::*;
 
+#[path = "ordinary_archive_domain_accounting_sources.rs"]
+pub(in crate::ordinary_archive) mod domain_accounting_sources;
+
 const STATE_KEY: &str = "ordinary.archive.v1.migration-current";
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

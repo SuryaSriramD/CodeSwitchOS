@@ -7,9 +7,14 @@ pub use chat_census::{
     DirectChatReservationKind, DirectChatReservationObservation, DirectChatReservationState,
 };
 use codeswitch_storage::{
-    DirectChatWriterKeyObservation, DispatchGuard, NativeReservationKeyObservation,
-    ScmOperationKeyObservation,
+    DirectChatWriterKeyObservation, DispatchGuard, ExecutionContinuityObservation,
+    InferenceHeadObservation, NativeReservationKeyObservation, ScmOperationKeyObservation,
 };
+pub use continuity::inference::{
+    InferenceReservationCensus, InferenceReservationKind, InferenceReservationObservation,
+    InferenceReservationState,
+};
+pub use continuity::{SharedExecutionContinuityObservation, SharedExecutionContinuityState};
 use direct_chat::history_ownership::reservation_census as chat_census;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,12 +48,29 @@ const INCOMPLETE: &[IncompleteReservationDomain] = &[
     IncompleteReservationDomain::LiveNativeProducers,
 ];
 
+const INCOMPLETE_WITH_CONTINUITY: &[IncompleteReservationDomain] = &[
+    IncompleteReservationDomain::WorkerAndSupervisor,
+    IncompleteReservationDomain::OtherWorkspaceAndVolumeProducers,
+    IncompleteReservationDomain::PendingPublicationAndAdmission,
+    IncompleteReservationDomain::LiveNativeProducers,
+];
+
+const INCOMPLETE_WITH_INFERENCE: &[IncompleteReservationDomain] = &[
+    IncompleteReservationDomain::OtherWorkspaceAndVolumeProducers,
+    IncompleteReservationDomain::PendingPublicationAndAdmission,
+    IncompleteReservationDomain::LiveNativeProducers,
+];
+
 /// Holds the original dispatch borrow, Store and current native Core. No Clone,
 /// Serde, path constructor, execution effect, writer release or backup adapter.
 pub struct ExecutionReservationObservation<'guard, 'store> {
     store: &'store Store,
     gate: &'guard DispatchGuard<'store>,
     session: &'guard CoreSession,
+    continuity_capture: ExecutionContinuityObservation,
+    continuity: SharedExecutionContinuityObservation,
+    inference_heads: InferenceHeadObservation,
+    inference: InferenceReservationCensus,
     scm_capture: ScmOperationKeyObservation,
     scm: Vec<ScmReservationObservation>,
     check_capture: NativeReservationKeyObservation,
@@ -66,8 +88,31 @@ impl ExecutionReservationObservation<'_, '_> {
         &self.scm
     }
 
+    pub fn shared_execution_continuity(&self) -> &SharedExecutionContinuityObservation {
+        &self.continuity
+    }
+
+    pub fn inference_reservations(&self) -> &InferenceReservationCensus {
+        &self.inference
+    }
+
+    pub fn inference_has_unresolved_writers(&self) -> bool {
+        self.inference.continuity() != SharedExecutionContinuityState::Complete
+            || self
+                .inference
+                .reservations()
+                .iter()
+                .any(|r| r.state != InferenceReservationState::Released)
+    }
+
     pub fn incomplete_domains(&self) -> &'static [IncompleteReservationDomain] {
-        INCOMPLETE
+        if self.inference.continuity() == SharedExecutionContinuityState::Complete {
+            INCOMPLETE_WITH_INFERENCE
+        } else if self.continuity.state() == SharedExecutionContinuityState::Complete {
+            INCOMPLETE_WITH_CONTINUITY
+        } else {
+            INCOMPLETE
+        }
     }
 
     pub fn check_reservations(&self) -> &[HeldReservationObservation] {
@@ -93,6 +138,12 @@ impl ExecutionReservationObservation<'_, '_> {
             .validate_dispatch_guard(self.gate)
             .map_err(persistence)?;
         self.store
+            .validate_execution_continuity(self.gate, &self.continuity_capture)
+            .map_err(persistence)?;
+        self.store
+            .validate_inference_heads(self.gate, &self.inference_heads)
+            .map_err(persistence)?;
+        self.store
             .validate_scm_operation_keys(self.gate, &self.scm_capture)
             .map_err(persistence)?;
         self.store
@@ -116,10 +167,18 @@ impl ExecutionReservationObservation<'_, '_> {
         )?;
         let applications = application::census::authenticate(&self.application_capture, &snapshot)?;
         let chat = chat_census::authenticate(&self.chat_capture, &snapshot, self.session)?;
+        let continuity = continuity::authenticate(&self.continuity_capture, self.session)?;
+        let inference = continuity::inference::authenticate(
+            &self.continuity_capture,
+            &self.inference_heads,
+            self.session,
+        )?;
         if current != self.scm
             || checks != self.checks
             || applications != self.applications
             || chat != self.chat
+            || continuity != self.continuity
+            || inference != self.inference
         {
             return Err(Error::Permission(
                 "The original reservation observation changed; recovery is required.".into(),
@@ -140,6 +199,14 @@ impl<'store> ExecutionAuthority<'store> {
         self.store
             .validate_dispatch_guard(gate)
             .map_err(persistence)?;
+        let continuity_capture = self
+            .store
+            .observe_execution_continuity(gate)
+            .map_err(persistence)?;
+        let inference_heads = self
+            .store
+            .observe_inference_heads(gate)
+            .map_err(persistence)?;
         let captured = self
             .store
             .observe_scm_operation_keys(gate)
@@ -156,7 +223,9 @@ impl<'store> ExecutionAuthority<'store> {
             .store
             .observe_direct_chat_writer_keys(gate)
             .map_err(persistence)?;
-        if captured.execution_projection() != chat_capture.execution_projection()
+        if captured.execution_projection() != inference_heads.execution_projection()
+            || captured.execution_projection() != continuity_capture.execution_projection()
+            || captured.execution_projection() != chat_capture.execution_projection()
             || captured.execution_projection() != check_capture.execution_projection()
             || captured.execution_projection() != application_capture.execution_projection()
         {
@@ -171,10 +240,17 @@ impl<'store> ExecutionAuthority<'store> {
             crate::integration_checks::census::authenticate(self.store, &check_capture, &snapshot)?;
         let applications = application::census::authenticate(&application_capture, &snapshot)?;
         let chat = chat_census::authenticate(&chat_capture, &snapshot, session)?;
+        let continuity = continuity::authenticate(&continuity_capture, session)?;
+        let inference =
+            continuity::inference::authenticate(&continuity_capture, &inference_heads, session)?;
         let observation = ExecutionReservationObservation {
             store: self.store,
             gate,
             session,
+            continuity_capture,
+            continuity,
+            inference_heads,
+            inference,
             scm_capture: captured,
             scm,
             check_capture,

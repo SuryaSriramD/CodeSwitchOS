@@ -22,6 +22,9 @@ pub use control::NativeOrdinarySendControl;
 const PREFIX: &str = "ordinary.chat.send-start.v1.";
 const COMMAND: &str = "ordinary-chat-send-start:v1:";
 const MAX_ORIGIN_BYTES: usize = 32 * 1024;
+#[path = "ordinary_history_send_census.rs"]
+mod census;
+pub use census::{NativeOrdinarySendStarts, OrdinarySendStartEntry, OrdinarySendStartStage};
 
 /// Inert native observations. None of these variants is a dispatch permit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

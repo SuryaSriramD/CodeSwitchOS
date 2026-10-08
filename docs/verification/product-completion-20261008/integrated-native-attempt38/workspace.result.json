@@ -1,0 +1,25 @@
+{
+  "name": "workspace",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "--workspace",
+    "--no-fail-fast",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T15:33:29.958Z",
+  "finishedAt": "2026-10-08T16:42:42.268Z",
+  "durationMs": 4152298,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "3b83985c360baff23d6917d55ef8c25e28590c9d6acd9fff8de4edb1c45c0b0e",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

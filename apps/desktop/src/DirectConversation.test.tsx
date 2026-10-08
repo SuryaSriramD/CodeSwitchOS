@@ -653,6 +653,29 @@ describe("explicit account reconnection", () => {
 });
 
 describe("current operation outside a history window", () => {
+  it.each([false,true])("only offers retained native Stop for disconnected stopping phase (control=%s)", async retained => {
+    const projectId="10000000-0000-4000-8000-000000000001",conversationId="20000000-0000-4000-8000-000000000002";
+    const current=turn({id:"30000000-0000-4000-8000-000000000003",commandId:"40000000-0000-4000-8000-000000000004",phase:"stopping",events:[]});
+    const value=status({runtimeAvailable:false,signedIn:false,provider:"codex",conversation:{...conversation([]),id:conversationId,projectId,provider:"codex"},
+      viewState:{version:2,projectId,conversationId,provider:"codex",active:{state:"held",request:{state:"available",commandId:current.commandId,turnId:current.id,turn:current}},
+        ...(retained ? {originalControl:{commandId:current.commandId,turnId:current.id,stopRequested:false,canRequestStop:true,canReply:false}} : {}),
+        latest:{state:"available",turn:current},requested:null,history:{state:"available",throughOrdinal:0,nextCursor:null}}});
+    const api=apiFor(value);
+    api.stop.mockImplementation(async () => value.viewState?.version === 2 && value.viewState.originalControl
+      ? {...value,viewState:{...value.viewState,originalControl:{...value.viewState.originalControl,stopRequested:true}}} : value);
+    render(<DirectConversation {...propsFor(api)} project={{...project,id:projectId}} conversationId={conversationId} />);
+    await screen.findByRole("region",{name:"Current response"});
+    if(retained) {
+      const stop=screen.getByRole("button",{name:"Stop Codex"});expect(stop).toBeEnabled();await userEvent.click(stop);
+      await screen.findByText("Stop requested. The original operation remains held until native settlement is confirmed.");
+      expect(stop).toBeDisabled();expect(api.stop).toHaveBeenCalledExactlyOnceWith({projectId,conversationId,turnId:current.id});
+    } else {
+      expect(screen.queryByRole("button",{name:/Stop/})).not.toBeInTheDocument();expect(screen.getByRole("button",{name:"Send message"})).toBeDisabled();
+      expect(api.stop).not.toHaveBeenCalled();
+    }
+    expect(api.send).not.toHaveBeenCalled();expect(api.prepare).not.toHaveBeenCalled();
+  });
+
   it.each(["terminal", "missing-history", "running"])("makes request controls match original operation eligibility for %s", async kind => {
     const projectId = "10000000-0000-4000-8000-000000000001", conversationId = "20000000-0000-4000-8000-000000000002";
     const current = turn({id:"30000000-0000-4000-8000-000000000003",commandId:"40000000-0000-4000-8000-000000000004",
@@ -666,14 +689,8 @@ describe("current operation outside a history window", () => {
     const api = {...apiFor(value), reply:vi.fn<NonNullable<DirectChatApi["reply"]>>().mockResolvedValue(value)};
     render(<DirectConversation {...propsFor(api)} project={{...project,id:projectId}} conversationId={conversationId} />);
     const approval = await screen.findByRole("button",{name:"Allow once"});
-    if(kind === "running") {
-      expect(approval).toBeEnabled(); await userEvent.click(approval);
-      expect(api.reply).toHaveBeenCalledExactlyOnceWith({projectId,conversationId,turnId:current.id,requestId:"permission",
-        commandId:expect.any(String),response:{kind:"approval",decision:"approveOnce"}});
-    } else {
-      expect(approval).toBeDisabled(); expect(screen.getByRole("button",{name:"Decline"})).toBeDisabled();
-      await userEvent.click(approval); expect(api.reply).not.toHaveBeenCalled();
-    }
+    expect(approval).toBeDisabled(); expect(screen.getByRole("button",{name:"Decline"})).toBeDisabled();
+    await userEvent.click(approval); expect(api.reply).not.toHaveBeenCalled();
   });
 
   it("shows a latest settled response outside the page without inferring active ownership", async () => {
@@ -693,8 +710,11 @@ describe("current operation outside a history window", () => {
     const turnId = "30000000-0000-4000-8000-000000000003", commandId = "40000000-0000-4000-8000-000000000004";
     const value = status({provider:"codex",viewState:{version:2,projectId,conversationId,provider:null,
       active: state === "held" ? {state,request:{state:"recoveryRequired",commandId,turnId,reason:"unavailable"}}
-        : {state,reason:"unavailable"}, requested:null, latest:{state:"recoveryRequired",reason:"unavailable"}, history:{state:"recoveryRequired",reason:"unavailable"}}});
-    const api = apiFor(value); api.stop.mockResolvedValue(value);
+        : {state,reason:"unavailable"},
+      ...(state === "held" ? {originalControl:{commandId,turnId,stopRequested:false,canRequestStop:true,canReply:false}} : {}),
+      requested:null, latest:{state:"recoveryRequired",reason:"unavailable"}, history:{state:"recoveryRequired",reason:"unavailable"}}});
+    const api = apiFor(value); api.stop.mockImplementation(async () => value.viewState?.version === 2 && value.viewState.originalControl
+      ? {...value,viewState:{...value.viewState,originalControl:{...value.viewState.originalControl,stopRequested:true}}} : value);
     render(<DirectConversation {...propsFor(api)} project={{...project,id:projectId}} conversationId={conversationId} />);
     await screen.findByText("The original operation requires recovery. New messages remain blocked while its status is checked.");
     expect(screen.queryByRole("heading", {name:/What should we work on/})).not.toBeInTheDocument();
@@ -737,9 +757,11 @@ describe("paged archived transcript", () => {
     const identity = {epoch:"70000000-0000-4000-8000-000000000007",lifecycleRevision:0,redactionGeneration:1};
     const value = status({provider:"codex",conversation:{...conversation([]),id:conversationId,projectId,provider:"codex"},
       viewState:{version:2,projectId,conversationId,provider:"codex",active:{state:"held",request:{state:"available",commandId:current.commandId,turnId:current.id,turn:current}},
+        originalControl:{commandId:current.commandId,turnId:current.id,stopRequested:false,canRequestStop:true,canReply:false},
         latest:{state:"available",turn:current},requested:null,history:{state:"available",throughOrdinal:100,nextCursor:"older-cursor",identity,pageSize:32}}});
     const api = {...apiFor(value),historyPage:vi.fn<NonNullable<DirectChatApi["historyPage"]>>().mockResolvedValue({projectId,conversationId,provider:"codex",identity,throughOrdinal:100,nextCursor:null,turns:[old]})};
-    api.stop.mockResolvedValue(value);
+    api.stop.mockImplementation(async () => value.viewState?.version === 2 && value.viewState.originalControl
+      ? {...value,viewState:{...value.viewState,originalControl:{...value.viewState.originalControl,stopRequested:true}}} : value);
     render(<DirectConversation {...propsFor(api)} project={{...project,id:projectId}} conversationId={conversationId} />);
     await userEvent.click(await screen.findByRole("button",{name:"Older messages"}));
     await screen.findByText("Older closed request");

@@ -82,7 +82,7 @@ impl Store {
             let rows =
                 statement.query_map(params![key, after_revision, upper, limit + 1], |row| {
                     Ok((
-                        row.get::<_, String>(0)?,
+                        evidence_read_budget::text(row, 0)?,
                         row.get::<_, Option<i64>>(1)?,
                         row.get::<_, Option<String>>(2)?,
                     ))
@@ -131,7 +131,9 @@ impl Store {
             "SELECT command_id FROM commands WHERE command_id >= ?1 AND command_id < ?2 ORDER BY command_id LIMIT ?3",
         )?;
         let ids = statement
-            .query_map(params![prefix, end, limit], |row| row.get(0))?
+            .query_map(params![prefix, end, limit], |row| {
+                evidence_read_budget::text(row, 0)
+            })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
         Ok(ids)
     }

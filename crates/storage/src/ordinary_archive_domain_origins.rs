@@ -756,6 +756,12 @@ pub(super) fn validate_update_format_in(
     Ok(())
 }
 
+#[path = "ordinary_archive_domain_accounting.rs"]
+mod accounting;
+pub use accounting::{
+    ArchiveDomainAccountingBlocker, ArchiveDomainAccountingRecord, ArchiveDomainOriginCensus,
+};
+
 #[path = "ordinary_archive_domain_publication.rs"]
 mod publication;
 pub use publication::{ArchiveDomainCreateIntent, ArchiveDomainOriginScope};

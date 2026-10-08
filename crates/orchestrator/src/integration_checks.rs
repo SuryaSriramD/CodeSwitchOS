@@ -58,6 +58,53 @@ pub(crate) fn authenticated_observation(
     ledger::observation(store, batch, index)
 }
 
+/// Only an actual nonnegative exit status establishes an exit outcome. Missing
+/// or negative status is uncertain even when the transport reports ProcessExited.
+fn observed_outcome(
+    reason: StopReason,
+    exit_code: Option<i32>,
+    signal: Option<i32>,
+) -> CheckCommandOutcome {
+    if reason != StopReason::ProcessExited || signal.is_some() {
+        return CheckCommandOutcome::Interrupted;
+    }
+    match exit_code {
+        Some(0) => CheckCommandOutcome::ExitZero,
+        Some(code) if code > 0 => CheckCommandOutcome::ExitNonzero,
+        _ => CheckCommandOutcome::Unknown,
+    }
+}
+
+#[cfg(test)]
+mod outcome_tests {
+    use super::*;
+    #[test]
+    fn missing_or_negative_exit_status_never_becomes_a_confirmed_check_failure() {
+        for code in [None, Some(-1), Some(i32::MIN)] {
+            assert_eq!(
+                observed_outcome(StopReason::ProcessExited, code, None),
+                CheckCommandOutcome::Unknown
+            );
+        }
+        assert_eq!(
+            observed_outcome(StopReason::ProcessExited, Some(0), None),
+            CheckCommandOutcome::ExitZero
+        );
+        assert_eq!(
+            observed_outcome(StopReason::ProcessExited, Some(7), None),
+            CheckCommandOutcome::ExitNonzero
+        );
+        assert_eq!(
+            observed_outcome(StopReason::ProcessExited, None, Some(9)),
+            CheckCommandOutcome::Interrupted
+        );
+        assert_eq!(
+            observed_outcome(StopReason::StopRequested, Some(0), None),
+            CheckCommandOutcome::Interrupted
+        );
+    }
+}
+
 struct Pending {
     record: IntegrationCheckRecord,
     execution: Option<ProjectionUpdate>,
@@ -780,15 +827,7 @@ impl<M: HeldWorkspaceMount> IntegrationCheckOwner<'_, '_, '_, M> {
             result.signal = t.signal;
             result.output_complete = t.output.capture_complete;
             result.discarded_bytes = t.output.discarded_bytes;
-            result.outcome = if t.reason == StopReason::ProcessExited && t.signal.is_none() {
-                if t.exit_code == Some(0) {
-                    CheckCommandOutcome::ExitZero
-                } else {
-                    CheckCommandOutcome::ExitNonzero
-                }
-            } else {
-                CheckCommandOutcome::Interrupted
-            };
+            result.outcome = observed_outcome(t.reason, t.exit_code, t.signal);
             let out = STANDARD
                 .decode(&t.output.stdout_base64)
                 .map_err(|_| invalid())?;

@@ -3,6 +3,8 @@
 use super::*;
 #[path = "integration_checks_census_tests.rs"]
 mod census_tests;
+#[path = "integration_check_evidence_tests.rs"]
+mod evidence_tests;
 use crate::{
     integration_checks::*,
     project_checks::{artifact_requests::ApprovedCheckPin, *},

@@ -288,6 +288,6 @@ fn schema8_missing_or_substituted_kind_index_refuses_open_without_repair() {
         drop(store);
         assert!(matches!(Store::open(&path,&KEY),Err(Error::IntegrityFailed)));
         let c=open_keyed(&path,&KEY,true).unwrap();
-        assert_eq!(c.query_row("PRAGMA user_version",[],|r|r.get::<_,i64>(0)).unwrap(),8);
+        assert_eq!(c.query_row("PRAGMA user_version",[],|r|r.get::<_,i64>(0)).unwrap(),SCHEMA_VERSION);
     }
 }

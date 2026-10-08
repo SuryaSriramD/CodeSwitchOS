@@ -70,8 +70,36 @@ fn observation(
     ChatObservationInput { event_id, source_event_id, data, normalized_pre_redacted: false,
         raw: RawChatEvidenceInput::Unavailable { reason: "This is a normalized native observation; its original provider JSON is not captured by this event.".into() } }
 }
+/// Freeze the original status evidence identity before a retained child save.
+/// This is bookkeeping only; account/runtime/admission remain separately proven.
+pub(super) fn turn_status_request(
+    c: &Conversation,
+    t: &Turn,
+    inherited: Option<&ChatEvidenceIdentity>,
+) -> Result<AppendChatEvidence> {
+    Ok(AppendChatEvidence {
+        command_id: Uuid::new_v4(),
+        expected_revision: 0,
+        identity: identity(c, t, inherited)?,
+        observations: vec![observation(
+            Uuid::new_v4(),
+            ChatEvidenceData::TurnStatus {
+                phase: serde_json::to_value(&t.phase)
+                    .map_err(|error| error.to_string())?
+                    .as_str()
+                    .ok_or("Invalid turn phase")?
+                    .into(),
+                detail: t.error.clone(),
+            },
+            None,
+        )],
+    })
+}
 impl ChatService {
-    fn retain_chat_evidence(&self, request: &AppendChatEvidence) -> Result<ChatEvidenceDelivery> {
+    pub(super) fn retain_chat_evidence(
+        &self,
+        request: &AppendChatEvidence,
+    ) -> Result<ChatEvidenceDelivery> {
         #[cfg(test)]
         if self.fail_evidence_retention.load(Ordering::Acquire) {
             return Err("Injected evidence staging failure".into());
@@ -497,23 +525,7 @@ impl ChatService {
         t: &Turn,
         inherited: Option<&ChatEvidenceIdentity>,
     ) -> Result<()> {
-        self.retain_chat_evidence(&AppendChatEvidence {
-            command_id: Uuid::new_v4(),
-            expected_revision: 0,
-            identity: identity(c, t, inherited)?,
-            observations: vec![observation(
-                Uuid::new_v4(),
-                ChatEvidenceData::TurnStatus {
-                    phase: serde_json::to_value(&t.phase)
-                        .map_err(|error| error.to_string())?
-                        .as_str()
-                        .ok_or("Invalid turn phase")?
-                        .into(),
-                    detail: t.error.clone(),
-                },
-                None,
-            )],
-        })?;
+        self.retain_chat_evidence(&turn_status_request(c, t, inherited)?)?;
         Ok(())
     }
 }

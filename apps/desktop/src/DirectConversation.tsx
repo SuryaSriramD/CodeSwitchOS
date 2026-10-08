@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, useState, type FormEvent } from "react";
 import { ArrowUp, ChevronDown, FileCode2, Folder, Laptop, MessageSquare, MoreHorizontal, RefreshCw, Square, Terminal } from "lucide-react";
 import type { ChatModelCatalog, ChatProvider, DirectChatApi, DirectChatPhase, DirectChatSummary, DirectChatTurn, DirectRequest, DirectRequestReply } from "./direct-chat-api";
-import { directChatOwner, directChatActiveTurn, directChatLatestTurn, directChatCanReply, directChatConversationId, directChatOperationBlocked, directChatStopTarget, directChatPromptTooLong, directChatTurnRunning, sameChatSettings } from "./direct-chat-owner";
+import { directChatOwner, directChatActiveTurn, directChatLatestTurn, directChatCanReply, directChatConversationId, directChatOperationBlocked, directChatStopTarget, directChatStopRequested, directChatPromptTooLong, directChatTurnRunning, sameChatSettings } from "./direct-chat-owner";
 import "./DirectConversation.css";
 import { ConversationMarkdown } from "./ConversationMarkdown";
 import { useDirectHistory } from "./direct-chat-history";
@@ -112,7 +112,7 @@ export function DirectConversation({ api, project, conversationId, active = true
   const currentOwner = useRef({ owner, active, preferredWorkingCopyId });
   currentOwner.current = { owner, active, preferredWorkingCopyId };
   const [checkingFiles, setCheckingFiles] = useState(false);
-  const { historyObservation, value, draft, busy, error, uncertain, pending, provider, parallelEnabled, selectedSkill, settings } = useSyncExternalStore(owner.subscribe, owner.snapshot, owner.snapshot);
+  const { historyObservation, value, draft, busy, stopPending, error, uncertain, pending, provider, parallelEnabled, selectedSkill, settings } = useSyncExternalStore(owner.subscribe, owner.snapshot, owner.snapshot);
   const providerLabel = provider === "claude" ? "Claude Code" : "Codex";
   const authBlocked = useClaudeAuthenticationBlocked(provider === "claude" && value?.runtimeAvailable ? api.claudeLogin : undefined);
   const conversation = value?.conversation;
@@ -121,6 +121,7 @@ export function DirectConversation({ api, project, conversationId, active = true
   const runningTurn = directChatActiveTurn(value);
   const operationBlocked = directChatOperationBlocked(value);
   const stopTarget = directChatStopTarget(value);
+  const stopRequested = directChatStopRequested(value);
   const recoveryRequired = operationBlocked && (!directChatTurnRunning(runningTurn)
     || (value?.viewState?.version === 2 && (value.viewState.history.state === "recoveryRequired" || value.viewState.latest.state === "recoveryRequired")));
   const latestTurn = directChatLatestTurn(value);
@@ -356,7 +357,7 @@ export function DirectConversation({ api, project, conversationId, active = true
               onProviderChange={owner.setProvider} onSettingsChange={owner.setSettings}
               onRefresh={api.models ? () => setModelRefresh(n => n + 1) : undefined} />
           </div>
-          {stopTarget ? <button type="button" className="dc-send" aria-label={recoveryRequired ? "Stop original operation" : `Stop ${providerLabel}`} title={recoveryRequired ? "Stop original operation" : `Stop ${providerLabel}`} disabled={busy || runningTurn?.phase === "stopping"} onClick={() => void owner.stop()}><Square size={15} fill="currentColor" aria-hidden /></button>
+          {stopTarget ? <button type="button" className="dc-send" aria-label={recoveryRequired ? "Stop original operation" : `Stop ${providerLabel}`} title={recoveryRequired ? "Stop original operation" : `Stop ${providerLabel}`} disabled={value?.viewState?.version === 2 ? stopPending || stopRequested : busy || runningTurn?.phase === "stopping"} onClick={() => void owner.stop()}><Square size={15} fill="currentColor" aria-hidden /></button>
             : <button type="submit" className="dc-send" aria-label="Send message" title="Send message" disabled={!canSend}><ArrowUp size={19} aria-hidden /></button>}
           </div>
         </div>
@@ -366,7 +367,7 @@ export function DirectConversation({ api, project, conversationId, active = true
         <button type="button" className="dc-copy-choice" aria-label="Choose working copy" title={conversation?.workingCopyRoot??(workingCopyId==="original"?project?.rootPath:workingCopyId)} disabled={!project || !onChooseWorkingCopy} onClick={onChooseWorkingCopy}><Laptop size={14} aria-hidden /><span>{workingCopyLabel}</span><ChevronDown size={12} aria-hidden /></button>
       </div>
       </div>
-      <p className="dc-composer-hint">{uncertain ? "Checking your original message. It will not be sent again." : busy ? pending ? "Sending your message…" : "Updating conversation…" : recoveryRequired ? "Checking the original operation. Refresh does not send new work." : runningTurn ? runningTurn.phase === "queued" ? "Waiting for an agent slot. You can cancel this task." : `${providerLabel} is working in your project. You can stop it at any time.` : value?.signedIn ? "Enter to send · Shift + Enter for a new line" : connection}</p>
+      <p className="dc-composer-hint">{stopRequested ? "Stop requested. The original operation remains held until native settlement is confirmed." : stopPending ? "Requesting Stop for the original operation…" : uncertain ? "Checking your original message. It will not be sent again." : busy ? pending ? "Sending your message…" : "Updating conversation…" : recoveryRequired ? "Checking the original operation. Refresh does not send new work." : runningTurn ? runningTurn.phase === "queued" ? "Waiting for an agent slot. You can cancel this task." : `${providerLabel} is working in your project. You can stop it at any time.` : value?.signedIn ? "Enter to send · Shift + Enter for a new line" : connection}</p>
     </div></div>
   </section>;
 }

@@ -274,6 +274,7 @@ impl Fixture {
         let chat = ChatService {
             backend,
             pending_publications: Mutex::new(pending_publications),
+            archive_runtime: Mutex::new(None),
             tools: Tools {
                 codex: None,
                 git: None,

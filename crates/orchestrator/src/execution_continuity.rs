@@ -6,6 +6,8 @@ use codeswitch_storage::{
     ExecutionContinuityObservation,
 };
 
+#[path = "execution_inference_census.rs"]
+pub mod inference;
 #[path = "execution_continuity_native.rs"]
 mod native;
 

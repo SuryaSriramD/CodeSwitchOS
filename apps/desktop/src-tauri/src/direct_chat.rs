@@ -270,12 +270,14 @@ impl Backend {
 }
 #[derive(Default)]
 struct Lifecycle {
+    archive_controls: archive_codec::controls::ArchiveControls,
     closing: AtomicBool,
     runs: Mutex<BTreeMap<String, Arc<AtomicBool>>>,
     active: AtomicUsize,
 }
 impl Lifecycle {
     fn shutdown(&self) {
+        self.archive_controls.shutdown();
         self.closing.store(true, Ordering::SeqCst);
         if let Ok(runs) = self.runs.lock() {
             for stop in runs.values() {
@@ -296,6 +298,7 @@ struct ChatService {
     // Activated writer routing is enabled only with the complete cutover.
     #[allow(dead_code)]
     pending_publications: Mutex<archive_codec::pending::PendingPublications>,
+    archive_runtime: Mutex<Option<archive_codec::runtime::ArchiveRuntime>>,
     inspection: Mutex<()>,
     model_cache: Mutex<models::ModelCache>,
     lifecycle: Arc<Lifecycle>,
@@ -453,6 +456,7 @@ impl ChatService {
         let service = Self {
             backend,
             pending_publications: Mutex::new(pending_publications),
+            archive_runtime: Mutex::new(None),
             tools,
             inner: Mutex::new(Inner {
                 revision,
@@ -1261,6 +1265,22 @@ impl ChatService {
         turn_id: &str,
         update: impl FnOnce(&mut Turn),
     ) -> Result<()> {
+        match self
+            .backend
+            .service
+            .ordinary_history_mode(&self.backend.session)
+            .map_err(|error| error.to_string())?
+        {
+            codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode::Legacy => {}
+            codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode::Frozen { .. } => {
+                return Err("Original conversation storage requires upgrade recovery.".into());
+            }
+            codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode::Activated {
+                ..
+            } => {
+                return self.update_archive(conversation_id, turn_id, update);
+            }
+        }
         let mut inner = self
             .inner
             .lock()
@@ -1810,6 +1830,7 @@ impl ChatService {
         conversation_id: &str,
         turn_id: &str,
     ) -> Result<Vec<(String, RequestReply)>> {
+        archive_codec::controls::require_legacy_reply(&self.backend)?;
         let mut inner = self
             .inner
             .lock()
@@ -1876,6 +1897,7 @@ impl ChatService {
         Ok(replies)
     }
     fn reply(&self, request: ReplyRequest) -> Result<Status> {
+        archive_codec::controls::require_legacy_reply(&self.backend)?;
         uuid(&request.project_id)?;
         uuid(&request.conversation_id)?;
         uuid(&request.turn_id)?;
@@ -2272,7 +2294,11 @@ pub async fn get_direct_chat_status(
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(broker.inner());
     tauri::async_runtime::spawn_blocking(move || {
-        if let Some(status) = archive_codec::status::route(&runtime, &request)? {
+        if let Some(mut status) = archive_codec::status::route(&runtime, &request)? {
+            archive_codec::wire::annotate_controls(
+                &mut status,
+                &broker.lifecycle.archive_controls,
+            )?;
             return Ok(status);
         }
         broker.open(&runtime)?.status(request)
@@ -2347,11 +2373,22 @@ pub async fn stop_direct_chat_turn(
     broker: State<'_, Arc<DirectChatBroker>>,
     request: StopRequest,
 ) -> Result<Status> {
-    let runtime = state.startup.runtime()?;
+    // The native registry is consulted synchronously before Startup/runtime.
+    let runtime = match archive_codec::controls::stop_before_runtime(
+        &broker.lifecycle.archive_controls,
+        &request,
+        || state.startup.runtime(),
+    )? {
+        archive_codec::controls::StopRoute::Original(status) => return Ok(*status),
+        archive_codec::controls::StopRoute::Legacy(runtime) => runtime,
+    };
     let broker = Arc::clone(broker.inner());
-    tauri::async_runtime::spawn_blocking(move || broker.open(&runtime)?.stop(request))
-        .await
-        .map_err(|_| "The Stop reply was interrupted. Refresh the original response.")?
+    tauri::async_runtime::spawn_blocking(move || {
+        archive_codec::controls::require_legacy_stop(&Backend::from_runtime(&runtime)?)?;
+        broker.open(&runtime)?.stop(request)
+    })
+    .await
+    .map_err(|_| "The Stop reply was interrupted. Refresh the original response.")?
 }
 #[path = "direct_chat_parallel.rs"]
 mod parallel;

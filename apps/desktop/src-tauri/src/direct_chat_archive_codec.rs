@@ -31,6 +31,8 @@ mod store_fixture;
 pub(super) mod append;
 #[path = "direct_chat_archive_catalogue.rs"]
 pub(super) mod catalogue;
+#[path = "direct_chat_archive_controls.rs"]
+pub(super) mod controls;
 #[path = "direct_chat_archive_domains.rs"]
 mod domains;
 #[path = "direct_chat_archive_evaluation.rs"]
@@ -43,6 +45,8 @@ pub(super) mod pending;
 pub(super) mod projection;
 #[path = "direct_chat_archive_replay.rs"]
 pub(super) mod replay;
+#[path = "direct_chat_archive_runtime.rs"]
+pub(super) mod runtime;
 #[path = "direct_chat_archive_send.rs"]
 pub(super) mod send;
 #[path = "direct_chat_archive_status.rs"]

@@ -1,0 +1,15 @@
+# Native check evidence
+
+The Context view has a separate, explicit search for retained native integration-check observations. It does not interpret provider chat claims as check results, launch a check, or grant a writer.
+
+Search narrows the original event kind, supported event schema, original batch stream, selected project, observed phase and exclusive project inventory attribution before ranking. Batch and outcome filters also apply before ranking. It returns at most20 results plus a truthful refinement indicator. The current check owner produces only result index0; unobserved checks and legacy records without authenticated project ownership are explicit omissions.
+
+Every selected candidate is joined to the first immutable Observed revision through the existing check ledger validator, which authenticates the original preparation, definitions, reservation and result history. A Finished copy is not substituted. Original command and event ownership must agree. Exact reads bind format, project, batch, original command/event, event sequence, revision and the digest of the original event. Missing, corrupted or changed evidence fails without selecting another result.
+
+Both operations check the current native Core, saved project membership and active project lifecycle under the storage dispatch guard, before access and before returning. Input, result count and allocations are bounded. A scoped read budget interrupts SQLite VM work at its deadline, caps each encoded row at1MiB and charges native reads against a32MiB aggregate before allocation. These limits do not establish the required10,000-event latency qualification.
+
+The renderer validates the result schema, scope, provenance, exact selected identity and lifecycle generation. Changing the project, native API, query, outcome filter, snapshot revision or mounted view retires pending results. Reads occur only after an explicit action. Errors clear prior results without exposing raw error content. Browser preview cannot perform native reads.
+
+The view exposes the frozen check definition, recorded exit outcome and original result flags. Synthetic runtime evidence is labeled. Exit code zero is not candidate approval, descendant settlement, or permission to execute. The selected record retains output references, but this view omits output bodies and does not recreate missing transcripts. Full command output can only be read through a separately authenticated supported output path. This increment does not complete command/file/checkpoint adapters or portable exports.
+
+Source tests cover pre-ranking scope, literal queries, malformed schema and bounded payloads; actual disposable native-check fixtures cover original Observed selection after Finished/reopen, wrong references, Core/lifecycle changes, output omission and corrupt current-ledger refusal. Frontend tests cover exact reads, malformed responses, retired asynchronous results, explicit actions and Context integration. Test execution and candidate qualification are recorded separately in the verification ledger.

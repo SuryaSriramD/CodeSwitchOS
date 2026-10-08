@@ -4,6 +4,7 @@ use super::*;
 pub use direct_chat_keys::{
     CapturedReservationCommand, NativeReservationFamily, NativeReservationKeyObservation,
 };
+pub use direct_chat_keys::{OrdinarySendStartFamily, OrdinarySendStartObservation};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Write};
 use std::time::Instant;
@@ -333,12 +334,24 @@ pub(super) fn authenticated_latest_projection_in(
     tx: &Connection,
     key: &str,
 ) -> Result<Option<AuthenticatedLatestProjection>> {
+    authenticated_latest_projection_bounded_in(tx, key, METADATA_BYTES)
+}
+
+/// Internal private-content reader; public metadata readers keep their original1MiB cap.
+pub(super) fn authenticated_latest_projection_bounded_in(
+    tx: &Connection,
+    key: &str,
+    body_limit: usize,
+) -> Result<Option<AuthenticatedLatestProjection>> {
+    if !(METADATA_BYTES..=MAX_COMMIT_BYTES).contains(&body_limit) {
+        return Err(Error::InvalidInput);
+    }
     let id = crate::latest_command::latest_command_id_in(tx, key)?;
     let current = tx
         .query_row(
             "SELECT revision,value_json FROM projections WHERE projection_key=?1",
             [key],
-            |r| Ok((r.get::<_, u64>(0)?, bounded_text(r, 1, METADATA_BYTES)?)),
+            |r| Ok((r.get::<_, u64>(0)?, bounded_text(r, 1, body_limit)?)),
         )
         .optional()?;
     let value = match (id, current) {
@@ -347,8 +360,9 @@ pub(super) fn authenticated_latest_projection_in(
             None
         }
         (Some(command_id), Some((revision, json))) => {
-            let proof = authenticated_command_projection_in(tx, key, &command_id)?
-                .ok_or(Error::IntegrityFailed)?;
+            let proof =
+                authenticated_command_projection_bounded_in(tx, key, &command_id, body_limit)?
+                    .ok_or(Error::IntegrityFailed)?;
             let value: Value = serde_json::from_str(&json)?;
             if proof.result.revision != revision
                 || proof.projection != value
@@ -437,6 +451,19 @@ pub(super) fn authenticated_command_projection_in(
     key: &str,
     command_id: &str,
 ) -> Result<Option<AuthenticatedCommandProjection>> {
+    authenticated_command_projection_bounded_in(tx, key, command_id, METADATA_BYTES)
+}
+
+/// Same proofs/aggregate budget as metadata reads, with a bounded private-body allowance.
+pub(super) fn authenticated_command_projection_bounded_in(
+    tx: &Connection,
+    key: &str,
+    command_id: &str,
+    body_limit: usize,
+) -> Result<Option<AuthenticatedCommandProjection>> {
+    if !(METADATA_BYTES..=MAX_COMMIT_BYTES).contains(&body_limit) {
+        return Err(Error::InvalidInput);
+    }
     let mut budget = ReadBudget::new();
     let Some(hash) = record_hash(tx, InventoryRecordKind::Command, command_id, &mut budget)? else {
         // Retained original ownership/binding cannot be interpreted as an
@@ -472,7 +499,7 @@ pub(super) fn authenticated_command_projection_in(
         |row| {
             Ok((
                 bounded_text(row, 0, 256)?,
-                bounded_text(row, 1, METADATA_BYTES)?,
+                bounded_text(row, 1, body_limit)?,
                 bounded_text(row, 2, 1024)?,
             ))
         },
@@ -889,6 +916,7 @@ fn bounded_text(row: &rusqlite::Row<'_>, index: usize, limit: usize) -> rusqlite
     if text.len() > limit {
         return Err(rusqlite::Error::InvalidQuery);
     }
+    crate::evidence_read_budget::charge(text.len())?;
     Ok(text.into())
 }
 fn record_hash(

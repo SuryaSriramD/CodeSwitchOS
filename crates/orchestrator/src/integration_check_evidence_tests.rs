@@ -1,0 +1,298 @@
+//! Real native check ledger and fixed local child; synthetic runtime/mount only.
+use super::*;
+use crate::integration_check_evidence::*;
+use codeswitch_storage::CommitInventory;
+use serde_json::json;
+
+fn with_observation(test: impl FnOnce(&Fixture, &BeginIntegrationChecks, &IntegrationCheckRecord)) {
+    let f = Fixture::new();
+    let c = command(&input(&f));
+    let (v, _) = destination(&f);
+    let program = script(&f, "printf 'actual check evidence output'");
+    let pin = approve(&f, &program, 10000, vec![], vec![]);
+    let runtime = QualifiedCheckRuntime::fixture(&helper(), &[&program], BTreeMap::new());
+    let mut prepared = owner(&f, &c, &v, VolumeOperationOptions::default());
+    let r = finish_integration(&mut prepared);
+    let request = check_request(&r, vec![pin]);
+    let mut checks = prepared.begin_checks_user(&request, &runtime).unwrap();
+    let final_record = drive(&mut checks);
+    assert_eq!(
+        final_record.results[0].outcome,
+        CheckCommandOutcome::ExitZero
+    );
+    test(&f, &request, &final_record);
+}
+fn query(f: &Fixture) -> NativeCheckEvidenceSearchRequest {
+    NativeCheckEvidenceSearchRequest {
+        project_id: f.requests[0].selection.expected_project_id,
+        query: "merged".into(),
+        batch_id: None,
+        outcome: None,
+        limit: 20,
+    }
+}
+fn search(f: &Fixture) -> NativeCheckEvidenceSearchResult {
+    f.service
+        .search_native_check_evidence(&f.session, &query(f))
+        .unwrap()
+}
+fn selected(f: &Fixture) -> NativeCheckEvidenceReadRequest {
+    let found = search(f);
+    assert_eq!(found.matches.len(), 1);
+    assert!(!found.has_more);
+    NativeCheckEvidenceReadRequest {
+        reference: found.matches[0].reference.clone(),
+    }
+}
+
+#[test]
+fn observed_original_survives_finished_head_and_reopen_without_another_effect() {
+    with_observation(|f, request, finished| {
+        let selected = selected(f);
+        assert_eq!(selected.reference.revision, 3);
+        assert_eq!(finished.revision, 4);
+        assert_eq!(selected.reference.batch_id, request.command_id);
+        let before = f
+            .service
+            .store
+            .project_deletion_inventory(&query(f).project_id.to_string())
+            .unwrap();
+        let exact = f
+            .service
+            .read_native_check_evidence(&f.session, &selected)
+            .unwrap();
+        assert_eq!(exact.result.exit_code, Some(0));
+        assert_eq!(exact.result.action_id, finished.results[0].action_id);
+        assert!(exact.synthetic_runtime);
+        assert!(!exact.execution_available && !exact.result.candidate_validated);
+        assert!(!exact.result.workspace_reconciled && !exact.result.descendant_quiescence_verified);
+        assert_eq!(exact.reference, selected.reference);
+        let reopened =
+            crate::service::CoordinatorService::new(Store::open(&f.database, &KEY).unwrap());
+        let again = reopened
+            .read_native_check_evidence(&f.session, &selected)
+            .unwrap();
+        assert_eq!(again.reference, exact.reference);
+        assert_eq!(
+            before,
+            f.service
+                .store
+                .project_deletion_inventory(&query(f).project_id.to_string())
+                .unwrap()
+        );
+        assert_eq!(stored(f, request).revision, 4);
+    });
+}
+
+#[test]
+fn exact_reference_drift_wrong_project_and_changed_core_refuse_without_latest_fallback() {
+    with_observation(|f, _, _| {
+        let original = selected(f);
+        for index in 0..8 {
+            let mut reference = original.reference.clone();
+            match index {
+                0 => reference.project_id = Uuid::new_v4(),
+                1 => reference.batch_id = Uuid::new_v4(),
+                2 => reference.event_id = Uuid::new_v4(),
+                3 => reference.event_sequence += 1,
+                4 => reference.revision += 1,
+                5 => reference.command_id.push('x'),
+                6 => reference.source_digest = "a".repeat(64),
+                _ => reference.format += 1,
+            }
+            assert!(f
+                .service
+                .read_native_check_evidence(
+                    &f.session,
+                    &NativeCheckEvidenceReadRequest { reference }
+                )
+                .is_err());
+        }
+        let mut scoped = query(f);
+        scoped.outcome = Some(CheckCommandOutcome::ExitNonzero);
+        assert!(f
+            .service
+            .search_native_check_evidence(&f.session, &scoped)
+            .unwrap()
+            .matches
+            .is_empty());
+        scoped.outcome = None;
+        scoped.batch_id = Some(Uuid::new_v4());
+        assert!(f
+            .service
+            .search_native_check_evidence(&f.session, &scoped)
+            .unwrap()
+            .matches
+            .is_empty());
+        let current = f.service.begin_execution_lifecycle().unwrap();
+        assert!(f
+            .service
+            .read_native_check_evidence(&f.session, &original)
+            .is_err());
+        assert!(f
+            .service
+            .search_native_check_evidence(&f.session, &query(f))
+            .is_err());
+        assert_eq!(
+            f.service
+                .read_native_check_evidence(&current, &original)
+                .unwrap()
+                .reference,
+            original.reference
+        );
+    });
+}
+
+#[test]
+fn missing_output_remains_explicitly_omitted_and_deletion_blocks_both_reads() {
+    with_observation(|f, _, finished| {
+        let selected = selected(f);
+        let output = finished.results[0].output.as_ref().unwrap();
+        let path = f
+            ._temp
+            .path()
+            .join("blobs")
+            .join(format!("{}.blob", output.hash));
+        fs::remove_file(&path).unwrap();
+        let read = f
+            .service
+            .read_native_check_evidence(&f.session, &selected)
+            .unwrap();
+        assert_eq!(read.result.output.as_ref(), Some(output));
+        assert_eq!(read.omissions.len(), 1);
+        assert!(read.omissions[0].contains("not output bodies"));
+        assert!(!path.exists());
+        let project = query(f).project_id;
+        f.service
+            .store
+            .commit_with_inventory(
+                &crate::project_lifecycle::project_lifecycle_key(project),
+                0,
+                "query-deletion-fence",
+                &json!({"schema_version":1,"project_id":project,"generation":1,"state":"deleting"}),
+                &[],
+                &[],
+                &[],
+                &CommitInventory::project(&project.to_string(), 0),
+            )
+            .unwrap();
+        assert!(f
+            .service
+            .read_native_check_evidence(&f.session, &selected)
+            .is_err());
+        assert!(f
+            .service
+            .search_native_check_evidence(&f.session, &query(f))
+            .is_err());
+    });
+}
+
+#[test]
+fn changed_ledger_head_cannot_be_replaced_with_an_intact_search_event() {
+    with_observation(|f, request, _| {
+        let selected = selected(f);
+        let key = format!("integration.check.batch.v1.{}", request.command_id);
+        f.service
+            .store
+            .commit(
+                &key,
+                4,
+                "query-corrupt-check-head",
+                &json!({"unproven":true}),
+                &[],
+            )
+            .unwrap();
+        assert!(f
+            .service
+            .read_native_check_evidence(&f.session, &selected)
+            .is_err());
+        assert!(f
+            .service
+            .search_native_check_evidence(&f.session, &query(f))
+            .is_err());
+    });
+}
+
+#[test]
+fn oversized_nonselected_head_original_or_event_cannot_escape_the_read_budget() {
+    for part in ["head", "original", "event"] {
+        with_observation(|f, request, _| {
+            let selected = selected(f);
+            let db = rusqlite::Connection::open(&f.database).unwrap();
+            db.pragma_update(
+                None,
+                "key",
+                format!(
+                    "x'{}'",
+                    KEY.iter()
+                        .map(|byte| format!("{byte:02x}"))
+                        .collect::<String>()
+                ),
+            )
+            .unwrap();
+            let oversized = json!({"padding":"x".repeat(2 * 1024 * 1024)}).to_string();
+            match part {
+                "head" => {
+                    db.execute(
+                        "UPDATE projections SET value_json=?1 WHERE projection_key=?2",
+                        rusqlite::params![
+                            oversized,
+                            format!("integration.check.batch.v1.{}", request.command_id)
+                        ],
+                    )
+                    .unwrap();
+                }
+                "original" => {
+                    db.execute(
+                        "UPDATE commands SET projection_json=?1 WHERE command_id=?2",
+                        rusqlite::params![
+                            oversized,
+                            format!("integration-check:{}:001", request.command_id)
+                        ],
+                    )
+                    .unwrap();
+                }
+                _ => {
+                    let original = f
+                        .service
+                        .store
+                        .load_command_evidence(
+                            &format!("integration.check.batch.v1.{}", request.command_id),
+                            &format!("integration-check:{}:001", request.command_id),
+                        )
+                        .unwrap()
+                        .unwrap();
+                    db.execute(
+                        "UPDATE events SET payload_json=?1 WHERE sequence=?2",
+                        rusqlite::params![oversized, original.events[0].sequence],
+                    )
+                    .unwrap();
+                }
+            }
+            drop(db);
+            assert!(
+                f.service
+                    .read_native_check_evidence(&f.session, &selected)
+                    .is_err(),
+                "oversized {part}"
+            );
+            assert!(
+                f.service
+                    .search_native_check_evidence(&f.session, &query(f))
+                    .is_err(),
+                "oversized {part}"
+            );
+            // Refusal is caused by the corrupted required ledger material;
+            // the selected immutable observation remains present and authentic.
+            assert!(f
+                .service
+                .store
+                .authenticated_command_projection(
+                    &format!("integration.check.batch.v1.{}", request.command_id),
+                    &selected.reference.command_id,
+                )
+                .unwrap()
+                .is_some());
+        });
+    }
+}

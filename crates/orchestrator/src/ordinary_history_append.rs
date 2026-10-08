@@ -12,7 +12,10 @@ use codeswitch_storage::{
     },
     BlobRef, ProjectionGuard, RequestClaimCommit, RequestClaimSpec,
 };
-pub use send_origin::{NativeOrdinarySend, OrdinarySendDisposition};
+pub use send_origin::{
+    NativeOrdinarySend, NativeOrdinarySendControl, NativeOrdinarySendStarts,
+    OrdinarySendDisposition, OrdinarySendStartEntry, OrdinarySendStartStage,
+};
 use sha2::{Digest, Sha256};
 use std::sync::Arc;
 

@@ -7,6 +7,13 @@ export type ExactOperationTurn = { commandId: string; turnId: string | null } & 
   | { state: "redacted" }
   | { state: "recoveryRequired"; reason: ArchiveRecovery }
 );
+export interface ArchivedOriginalControl {
+  commandId: string;
+  turnId: string;
+  stopRequested: boolean;
+  canRequestStop: true;
+  canReply: false;
+}
 export interface ArchivedOperationView {
   version: 2;
   projectId: string;
@@ -17,6 +24,7 @@ export interface ArchivedOperationView {
   latest: { state: "available"; turn: DirectChatTurn | null }
     | { state: "recoveryRequired"; reason: ArchiveRecovery };
   requested: ExactOperationTurn | null;
+  originalControl?: ArchivedOriginalControl;
   history: { state: "available"; throughOrdinal: number; nextCursor: string | null; identity?: HistoryIdentity; pageSize?: number }
     | { state: "recoveryRequired"; reason: ArchiveRecovery };
 }
@@ -58,6 +66,14 @@ export function validateArchivedOperationView(value: DirectChatStatus, view: Arc
     || (view.history.state === "available" && (!conversation || view.provider === null))
     || (view.history.state === "recoveryRequired" && conversation !== null)) {
     throw Error("The archived conversation operation observation is incomplete or belongs to another scope.");
+  }
+  const control = view.originalControl;
+  if (control !== undefined && (!record(control)
+    || Object.keys(control).sort().join(",") !== "canReply,canRequestStop,commandId,stopRequested,turnId"
+    || !uuid(control.commandId) || !uuid(control.turnId) || typeof control.stopRequested !== "boolean"
+    || control.canRequestStop !== true || control.canReply !== false || view.active.state !== "held"
+    || control.commandId !== view.active.request.commandId || control.turnId !== view.active.request.turnId)) {
+    throw Error("The original Stop control does not match the retained native operation.");
   }
   const observed = [view.active.state === "held" ? view.active.request : null, view.requested,
     view.latest.state === "available" && view.latest.turn ? { commandId: view.latest.turn.commandId, turnId: view.latest.turn.id } : null];

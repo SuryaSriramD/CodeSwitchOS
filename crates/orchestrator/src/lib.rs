@@ -31,6 +31,7 @@ pub mod working_copy;
 pub use managed_workspace::integration::checks as integration_checks;
 mod native_check_runtime;
 pub use native_check_runtime::QualifiedCheckRuntime;
+pub mod integration_check_evidence;
 pub mod learning;
 pub mod learning_evaluation;
 pub mod managed_runtime_probe;

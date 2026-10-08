@@ -5,7 +5,7 @@ import { validateArchivedOperationView } from "./direct-chat-operation-view";
 
 type PendingMessage = { commandId: string; intentId: string; prompt: string; provider: ChatProvider; parallelEnabled: boolean; settings: ChatExecutionSettings; workingCopyId?:string; selectedSkill?:SkillVersionRef };
 export type DirectHistoryObservation = { valid: boolean; generation: number };
-type State = { historyObservation: DirectHistoryObservation; value: DirectChatStatus | null; draft: string; busy: boolean; error: string | null; uncertain: boolean; pending: PendingMessage | null; provider: ChatProvider; parallelEnabled: boolean; selectedSkill:SkillVersionRef|null; settings: ChatExecutionSettings };
+type State = { historyObservation: DirectHistoryObservation; value: DirectChatStatus | null; draft: string; busy: boolean; stopPending: boolean; error: string | null; uncertain: boolean; pending: PendingMessage | null; provider: ChatProvider; parallelEnabled: boolean; selectedSkill:SkillVersionRef|null; settings: ChatExecutionSettings };
 const owners = new WeakMap<DirectChatApi, Map<string, DirectChatOwner>>();
 const key = (scope: DirectChatScope) => JSON.stringify([scope.projectId, scope.conversationId]);
 const defaultSettings = (): ChatExecutionSettings => ({ model: null, effort: null });
@@ -52,11 +52,15 @@ export const directChatOperationBlocked = (value: DirectChatStatus | null | unde
 export const directChatConversationId = (value: DirectChatStatus | null | undefined) => value?.viewState?.conversationId ?? value?.conversation?.id;
 export const directChatStopTarget = (value: DirectChatStatus | null | undefined) => {
   const view = value?.viewState;
-  if (view?.version === 2) return view.active.state === "held" && view.active.request.turnId
-    ? { conversationId: view.conversationId, turnId: view.active.request.turnId } : undefined;
+  if (view?.version === 2) return view.active.state === "held" && view.originalControl?.canRequestStop === true
+    && view.originalControl.canReply === false && view.originalControl.commandId === view.active.request.commandId
+    && view.originalControl.turnId === view.active.request.turnId
+    ? { conversationId: view.conversationId, turnId: view.originalControl.turnId } : undefined;
   const turn = directChatActiveTurn(value), conversation = value?.conversation;
   return conversation && turn ? { conversationId: conversation.id, turnId: turn.id } : undefined;
 };
+export const directChatStopRequested = (value: DirectChatStatus | null | undefined) =>
+  value?.viewState?.version === 2 && !!directChatStopTarget(value) && value.viewState.originalControl?.stopRequested === true;
 const directChatRequestedTurn = (value: DirectChatStatus, commandId: string) => {
   const view = value.viewState;
   if (view?.version === 2) return view.requested?.state === "available" && view.requested.commandId === commandId ? view.requested.turn : undefined;
@@ -64,8 +68,11 @@ const directChatRequestedTurn = (value: DirectChatStatus, commandId: string) => 
     : value.conversation?.turns.find(turn => turn.commandId === commandId);
 };
 const directChatReplyTurn = (value: DirectChatStatus | null, turnId: string) => {
+  // Archived observations carry only the original negative control. A readable
+  // provider request never supplies a qualified positive reply capability.
+  if (value?.viewState?.version === 2) return undefined;
   const turn = value?.viewState ? directChatActiveTurn(value) : value?.conversation?.turns.find(turn => turn.id === turnId);
-  return turn?.id === turnId && (value?.viewState?.version !== 2 || (directChatTurnRunning(turn) && turn.phase !== "stopping")) ? turn : undefined;
+  return turn?.id === turnId ? turn : undefined;
 };
 export const directChatCanReply = (value: DirectChatStatus | null | undefined, turnId: string) =>
   !!value?.conversation && !!directChatReplyTurn(value, turnId);
@@ -135,6 +142,7 @@ class DirectChatOwner {
   viewState = { scrollTop: 0, followBottom: true };
   private listeners = new Set<() => void>();
   private reading = false;
+  private acknowledgedStop: { commandId: string; turnId: string } | null = null;
   private generation = 0;
   private connectionReadGeneration = 0;
   private connectionRefreshRequest: { pending: boolean; promise: Promise<void>; resolve: () => void } | null = null;
@@ -143,7 +151,7 @@ class DirectChatOwner {
   private questionStage: { group: DirectQuestionEvidenceGroup; context: string; invalidated: boolean } | null = null;
   private replies = new Map<string, { commandId: string; response: DirectRequestReply }>();
   constructor(private readonly api: DirectChatApi, private readonly scope: DirectChatScope, private readonly registry: Map<string, DirectChatOwner>) {
-    this.state = { historyObservation: { valid: false, generation: 0 }, value: null, draft: "", busy: false, error: null, uncertain: false, pending: null, provider: "codex", parallelEnabled: false, selectedSkill: null,
+    this.state = { historyObservation: { valid: false, generation: 0 }, value: null, draft: "", busy: false, stopPending: false, error: null, uncertain: false, pending: null, provider: "codex", parallelEnabled: false, selectedSkill: null,
       settings: loadSettings(scope, "codex") ?? defaultSettings() };
   }
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
@@ -256,6 +264,14 @@ class DirectChatOwner {
       || !sameSelectedSkill(receipt.selectedSkill, pending!.selectedSkill)
       || ((value.viewState?.provider ?? conversation?.provider) && (value.viewState?.provider ?? conversation?.provider) !== pending!.provider))) {
       throw new Error("The message receipt does not match its original execution settings.");
+    }
+    const control = value.viewState?.version === 2 ? value.viewState.originalControl : undefined;
+    if (control?.stopRequested) this.acknowledgedStop = { commandId: control.commandId, turnId: control.turnId };
+    else if (control && this.acknowledgedStop?.commandId === control.commandId && this.acknowledgedStop.turnId === control.turnId
+      && value.viewState?.version === 2) {
+      // A status/send response captured before the Stop acknowledgement cannot
+      // clear the same original's one-way negative signal. Retain only one key.
+      value = { ...value, viewState: { ...value.viewState, originalControl: { ...control, stopRequested: true } } };
     }
     const accepted = !!receipt;
     const provider = value.viewState?.version === 2 && value.viewState.provider === null
@@ -385,6 +401,28 @@ class DirectChatOwner {
   async stop() {
     const target = directChatStopTarget(this.state.value);
     const turn = directChatActiveTurn(this.state.value);
+    const view = this.state.value?.viewState;
+    if (view?.version === 2) {
+      const control = view.originalControl;
+      if (!target || !control || this.state.stopPending || control.stopRequested) return;
+      ++this.generation;
+      // Cancellation has its own bounded in-flight slot. A lost positive reply,
+      // disconnected account or protocol phase cannot disable the retained token.
+      this.update({ stopPending: true, error: null });
+      try {
+        const reply = await this.api.stop({ projectId: this.scope.projectId, ...target });
+        validateViewState(reply);
+        const acknowledgement = reply.viewState?.version === 2 ? reply.viewState.originalControl : undefined;
+        if (reply.viewState?.projectId !== this.scope.projectId || reply.viewState.conversationId !== target.conversationId
+          || acknowledgement?.commandId !== control.commandId || acknowledgement.turnId !== control.turnId
+          || !acknowledgement.stopRequested) throw Error("The original Stop acknowledgement could not be verified.");
+        const current = this.state.value?.viewState;
+        if (current?.version === 2 && current.active.state === "held"
+          && current.active.request.commandId === control.commandId && current.active.request.turnId === control.turnId) this.accept(reply);
+      } catch { this.update({ error: "The Stop reply was interrupted. Retry Stop or refresh the original operation; its ownership remains held." }); }
+      finally { this.update({ stopPending: false }); }
+      return;
+    }
     if (!target || this.state.busy || turn?.phase === "stopping") return;
     ++this.generation;
     this.update({ busy: true, error: null });

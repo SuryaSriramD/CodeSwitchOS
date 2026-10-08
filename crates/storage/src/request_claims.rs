@@ -2,6 +2,8 @@
 //! module activates legacy migration or grants provider/writer authority.
 use super::*;
 use hmac::{Hmac, Mac};
+#[path = "request_claim_domain_census.rs"]
+pub(crate) mod domain_census;
 
 const ROOT_EVENT: &str = "native.request_claim.root.v1";
 const ROOT_PROJECT: &str = "codeswitch-request-claims";

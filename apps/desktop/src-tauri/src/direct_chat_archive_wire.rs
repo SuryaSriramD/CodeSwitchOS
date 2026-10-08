@@ -13,9 +13,33 @@ pub struct ArchivedOperationView {
     conversation_id: String,
     provider: Option<ChatProvider>,
     active: ActiveView,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    original_control: Option<OriginalControlView>,
     latest: LatestView,
     requested: Option<ExactView>,
     history: HistoryView,
+}
+/// Literal negative-only capability observation. These IDs never reconstruct
+/// the native control, and provider reply permission remains unavailable.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct OriginalControlView {
+    command_id: String,
+    turn_id: String,
+    stop_requested: bool,
+    can_request_stop: bool,
+    can_reply: bool,
+}
+impl OriginalControlView {
+    fn observed(original: &controls::ControlObservation) -> Self {
+        Self {
+            command_id: original.identity.request_id.to_string(),
+            turn_id: original.identity.turn_id.to_string(),
+            stop_requested: original.requested,
+            can_request_stop: true,
+            can_reply: false,
+        }
+    }
 }
 #[derive(Clone, Copy, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -170,10 +194,84 @@ pub(super) fn into_status(
             conversation_id: projection.conversation_id.to_string(),
             provider,
             active: active(projection.active),
+            original_control: None,
             latest,
             requested: projection.requested.map(exact),
             history,
         },
     )));
     Ok(status)
+}
+
+/// Add controls only after an independently authorized status read, with exact
+/// enclosing scope and held request identity. Historical views default absent.
+pub(in crate::direct_chat) fn annotate_controls(
+    status: &mut Status,
+    registry: &controls::ArchiveControls,
+) -> Result<()> {
+    let Some(ConversationViewState::Archived(view)) = &mut status.view_state else {
+        return Ok(());
+    };
+    view.original_control = None;
+    let ActiveView::Held { request } = &view.active else {
+        return Ok(());
+    };
+    let Some(turn) = &request.turn_id else {
+        return Ok(());
+    };
+    if let Some(original) = registry.observe(
+        uuid(&view.project_id)?,
+        uuid(&view.conversation_id)?,
+        uuid(turn)?,
+        uuid(&request.command_id)?,
+    )? {
+        checked(
+            view.provider
+                .is_none_or(|provider| provider == original.provider),
+        )?;
+        view.provider = Some(original.provider);
+        status.provider = original.provider;
+        view.original_control = Some(OriginalControlView::observed(&original));
+    }
+    Ok(())
+}
+/// Requested-only ACK built from the retained native negative control. It makes
+/// no Store/body/status call and never reports settlement or a stopped phase.
+pub(in crate::direct_chat) fn stop_requested(
+    original: controls::ControlObservation,
+) -> Result<Status> {
+    original.identity.validate().map_err(|e| e.to_string())?;
+    checked(original.requested)?;
+    let request = ExactView {
+        command_id: original.identity.request_id.to_string(),
+        turn_id: Some(original.identity.turn_id.to_string()),
+        content: ExactContent::RecoveryRequired {
+            reason: Recovery::Unavailable,
+        },
+    };
+    Ok(Status {
+        provider: original.provider,
+        error: Some(
+            "Stop requested. Original ownership remains held until native settlement is confirmed."
+                .into(),
+        ),
+        view_state: Some(ConversationViewState::Archived(Box::new(
+            ArchivedOperationView {
+                version: 2,
+                project_id: original.identity.project_id.to_string(),
+                conversation_id: original.identity.conversation_id.to_string(),
+                provider: Some(original.provider),
+                active: ActiveView::Held { request },
+                original_control: Some(OriginalControlView::observed(&original)),
+                latest: LatestView::RecoveryRequired {
+                    reason: Recovery::Unavailable,
+                },
+                requested: None,
+                history: HistoryView::RecoveryRequired {
+                    reason: Recovery::Unavailable,
+                },
+            },
+        ))),
+        ..Status::default()
+    })
 }

@@ -22,6 +22,8 @@ pub(crate) mod checks;
 pub use checks::CheckExecutionRun;
 #[path = "execution_application.rs"]
 pub(crate) mod application;
+#[path = "execution_continuity.rs"]
+pub mod continuity;
 #[path = "direct_chat.rs"]
 pub mod direct_chat;
 #[path = "execution_reservations.rs"]

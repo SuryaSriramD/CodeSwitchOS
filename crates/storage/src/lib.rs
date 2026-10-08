@@ -8,10 +8,13 @@ mod commit_engine;
 mod dispatch_gate;
 mod event_pages;
 mod event_scope_search;
+mod evidence_read_budget;
+mod execution_inference_heads;
 pub mod experiment_key;
 mod inventory;
 mod keychain;
 mod latest_command;
+mod native_check_search;
 mod native_process_search;
 pub mod ordinary_archive;
 mod projection_keys;
@@ -32,9 +35,16 @@ pub use backup::{
 };
 pub use blobs::{BlobRef, BlobStore};
 pub use command_ids::{CommandIdEntry, CommandIdPage};
+pub use commit_engine::execution_receipts::{
+    ExecutionContinuityAnchorKind, ExecutionContinuityClassification,
+    ExecutionContinuityObservation, ExecutionContinuityOriginal, ExecutionContinuityTransition,
+    EXECUTION_CONTINUITY_FORMAT,
+};
 pub use dispatch_gate::{DispatchGuard, WorkspaceLifecycleGuard};
 pub use event_pages::ProjectEventPage;
 pub use event_scope_search::EventSearchScope;
+pub use evidence_read_budget::EvidenceReadBudget;
+pub use execution_inference_heads::{InferenceHeadEvidence, InferenceHeadObservation};
 pub use inventory::{
     AuthenticatedAnchoredProjection, AuthenticatedCommandProjection, AuthenticatedLatestProjection,
     CapturedNativeCommand, CapturedNativeEvent, CommitInventory, DirectChatWriterEvidence,
@@ -47,7 +57,9 @@ pub use inventory::{
 pub use inventory::{
     CapturedReservationCommand, NativeReservationFamily, NativeReservationKeyObservation,
 };
+pub use inventory::{OrdinarySendStartFamily, OrdinarySendStartObservation};
 pub use keychain::{app_key, install_recovered_app_key};
+pub use native_check_search::{NativeCheckSearchOutcome, NativeCheckSearchScope};
 pub use native_process_search::{NativeProcessEventRole, NativeProcessEventSearchScope};
 pub use projection_keys::ProjectionKeyPage;
 pub use redaction::{redact_text, redact_value, screen_bytes};
@@ -87,7 +99,7 @@ use uuid::Uuid;
 use zeroize::Zeroizing;
 
 pub type Result<T> = std::result::Result<T, Error>;
-const SCHEMA_VERSION: i64 = 8;
+const SCHEMA_VERSION: i64 = 9;
 /// Schema understood by this binary; this does not inspect any open store.
 pub const fn supported_schema_version() -> i64 {
     SCHEMA_VERSION
@@ -296,7 +308,7 @@ impl Store {
     }
 
     fn lock(&self) -> Result<MutexGuard<'_, Connection>> {
-        self.connection.lock().map_err(|_| Error::LockPoisoned)
+        evidence_read_budget::lock(self)
     }
 
     pub fn load_projection(&self, key: &str) -> Result<Option<Projection>> {
@@ -306,7 +318,7 @@ impl Store {
             .query_row(
                 "SELECT revision, value_json FROM projections WHERE projection_key = ?1",
                 [key],
-                |r| Ok((r.get(0)?, r.get(1)?)),
+                |r| Ok((r.get(0)?, evidence_read_budget::text(r, 1)?)),
             )
             .optional()?;
         row.map(|(revision, json)| {
@@ -328,7 +340,12 @@ impl Store {
             .query_row(
                 "SELECT projection_key, projection_json FROM commands WHERE command_id = ?1",
                 [command_id],
-                |r| Ok((r.get(0)?, r.get(1)?)),
+                |r| {
+                    Ok((
+                        evidence_read_budget::text(r, 0)?,
+                        evidence_read_budget::text(r, 1)?,
+                    ))
+                },
             )
             .optional()?;
         match row {
@@ -354,7 +371,7 @@ impl Store {
             .query_row(
                 "SELECT projection_key, projection_json, result_json FROM commands WHERE command_id = ?1",
                 [command_id],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                |r| Ok((evidence_read_budget::text(r, 0)?, evidence_read_budget::text(r, 1)?, evidence_read_budget::text(r, 2)?)),
             )
             .optional()?;
         let Some((stored_key, projection, result)) = row else {
@@ -852,17 +869,17 @@ impl Store {
 }
 
 fn event_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<EventRecord> {
-    let json: String = row.get(4)?;
+    let json = evidence_read_budget::text(row, 4)?;
     let payload = serde_json::from_str(&json).map_err(|err| {
         rusqlite::Error::FromSqlConversionFailure(4, rusqlite::types::Type::Text, Box::new(err))
     })?;
     Ok(EventRecord {
         sequence: row.get(0)?,
-        id: row.get(1)?,
-        project_id: row.get(2)?,
-        kind: row.get(3)?,
+        id: evidence_read_budget::text(row, 1)?,
+        project_id: evidence_read_budget::text(row, 2)?,
+        kind: evidence_read_budget::text(row, 3)?,
         payload,
-        recorded_at: row.get(5)?,
+        recorded_at: evidence_read_budget::text(row, 5)?,
     })
 }
 
@@ -966,6 +983,9 @@ fn migrate(connection: &mut Connection, key: &[u8; 32]) -> Result<()> {
     if locked_version < 8 {
         transaction.execute_batch(include_str!("schema_v8.sql"))?;
     }
+    if locked_version < 9 {
+        commit_engine::execution_receipts::bootstrap(&transaction, key, locked_version == 0)?;
+    }
     transaction.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     verify_schema(&transaction, key)?;
     transaction.commit()?;
@@ -1043,6 +1063,9 @@ fn verify_schema(connection: &Connection, key: &[u8; 32]) -> Result<()> {
     }
     if found >= 8 {
         verify_event_kind_index(connection)?;
+    }
+    if found >= 9 {
+        commit_engine::execution_receipts::verify_schema(connection, key)?;
     }
     Ok(())
 }

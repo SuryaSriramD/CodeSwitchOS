@@ -15,7 +15,8 @@ pub(super) use authority::bound_head_in;
 #[path = "ordinary_archive_domain_origins.rs"]
 mod domain_origins;
 pub use domain_origins::{
-    ArchiveDomainCreateIntent, ArchiveDomainOriginScope, ArchiveRequestDomain,
+    ArchiveDomainAccountingBlocker, ArchiveDomainAccountingRecord, ArchiveDomainCreateIntent,
+    ArchiveDomainOriginCensus, ArchiveDomainOriginScope, ArchiveRequestDomain,
 };
 #[path = "ordinary_archive_settlement.rs"]
 mod settlement;

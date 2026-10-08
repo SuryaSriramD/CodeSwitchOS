@@ -5,6 +5,9 @@ use hmac::{Hmac, Mac};
 const PREFIX: &str = "direct.chat.writer.v1.";
 const END: &str = "direct.chat.writer.v1/";
 const MAX_WRITERS: usize = 4096;
+#[path = "inventory_ordinary_send_starts.rs"]
+mod ordinary_send_starts;
+pub use ordinary_send_starts::{OrdinarySendStartFamily, OrdinarySendStartObservation};
 #[path = "inventory_native_reservations.rs"]
 mod native_reservations;
 pub use native_reservations::{

@@ -8,7 +8,8 @@ pub use records::*;
 #[path = "ordinary_archive_publication.rs"]
 mod publication;
 pub use publication::{
-    ArchiveDomainCreateIntent, ArchiveDomainOriginScope, ArchivePublicationReceipt,
+    ArchiveDomainAccountingBlocker, ArchiveDomainAccountingRecord, ArchiveDomainCreateIntent,
+    ArchiveDomainOriginCensus, ArchiveDomainOriginScope, ArchivePublicationReceipt,
     ArchiveRequestDomain, ArchiveWriterSettlementIntent,
 };
 #[path = "ordinary_archive_reads.rs"]
