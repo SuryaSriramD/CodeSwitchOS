@@ -3,8 +3,12 @@ use crate::{AuthenticatedAnchoredProjection, DirectChatWriterKeyObservation};
 const ACTIVITY: &str = "project.activity.commit-head.v1";
 const REGISTRY: &str = "project.activity.registry.v1";
 fn activity(store: &Store, revision: u64) {
+    let gate = store.dispatch_guard().unwrap();
+    activity_with_dispatch(store, &gate, revision);
+}
+fn activity_with_dispatch(store: &Store, gate: &DispatchGuard<'_>, revision: u64) {
     let owner = application();
-    store.commit_with_inventory(ACTIVITY,revision,&format!("fixture-activity:{}",revision+1),&json!({"registryRevision":revision+1}),&[],&[ProjectionUpdate {key:REGISTRY.into(),expected_revision:revision,value:json!({"nativePrivatePath":"private native owner path","generation":revision+1})}],&[],&CommitInventory {primary:owner.clone(),command:owner.clone(),companions:[(REGISTRY.into(),owner)].into(),events:vec![]}).unwrap();
+    store.commit_with_inventory_with_dispatch(gate,ACTIVITY,revision,&format!("fixture-activity:{}",revision+1),&json!({"registryRevision":revision+1}),&[],&[ProjectionUpdate {key:REGISTRY.into(),expected_revision:revision,value:json!({"nativePrivatePath":"private native owner path","generation":revision+1})}],&[],&CommitInventory {primary:owner.clone(),command:owner.clone(),companions:[(REGISTRY.into(),owner)].into(),events:vec![]}).unwrap();
 }
 fn quarantine(f: &Fixture) -> Uuid {
     let c = f.store.lock().unwrap();
@@ -382,7 +386,7 @@ fn changed_native_bytes_and_project_deletion_refuse_before_callback_or_pointer_c
             .prepare_archive_ownership_resolution(&gate, &coverage, &writers, Some(&anchor))
             .unwrap();
         if deleting {
-            f.store.commit_with_inventory(&format!("project.lifecycle.v1.{}",coverage.project_id()),0,"delete-before-resolution",&json!({"schema_version":1,"project_id":coverage.project_id(),"generation":1,"state":"deleting"}),&[],&[],&[],&CommitInventory::project(&coverage.project_id().to_string(),0)).unwrap();
+            f.store.commit_with_inventory_with_dispatch(&gate,&format!("project.lifecycle.v1.{}",coverage.project_id()),0,"delete-before-resolution",&json!({"schema_version":1,"project_id":coverage.project_id(),"generation":1,"state":"deleting"}),&[],&[],&[],&CommitInventory::project(&coverage.project_id().to_string(),0)).unwrap();
         } else {
             f.store
                 .lock()
@@ -483,7 +487,7 @@ fn new_native_audit_can_widen_resolved_quarantine_without_replaying_old_result()
             |_, _, _| Ok(ArchiveOwnershipDecision::Settled),
         )
         .unwrap();
-    activity(&f.store, 1);
+    activity_with_dispatch(&f.store, &gate, 1);
     let (next, next_writers, next_anchor) = captures(&f, &gate);
     let next_intent = f
         .store
