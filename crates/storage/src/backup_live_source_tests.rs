@@ -588,7 +588,7 @@ fn external_intent_file_preserves_source_snapshot_but_package_digest_never_masks
         .create_dir("external-journal")
         .unwrap();
     source
-        .validate_external_journal_root(&f.store, &gate, &external.path)
+        .validate_external_journal_reservation(&f.store, &gate, &external.path)
         .unwrap();
     external
         .create("original-intent")
@@ -596,6 +596,10 @@ fn external_intent_file_preserves_source_snapshot_but_package_digest_never_masks
         .write_all(b"external original intent")
         .unwrap();
     let verified = source.create_verified().unwrap();
+    assert!(verified
+        .owner
+        .validate_external_journal_reservation(&f.store, &gate, &external.path)
+        .is_err());
     let digest = verified.package_binding_digest().unwrap();
     assert_eq!(digest.len(), 64);
     assert_eq!(verified.package_binding_digest().unwrap(), digest);
