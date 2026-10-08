@@ -81,12 +81,14 @@ impl CoordinatorService {
     ) -> Result<()> {
         ensure(matches!(
             owner.disposition,
-            OrdinarySendDisposition::FreshRetained | OrdinarySendDisposition::HistoricalOnly
+            OrdinarySendDisposition::FreshRetained
+                | OrdinarySendDisposition::InferenceHeld
+                | OrdinarySendDisposition::HistoricalOnly
         ))?;
         ensure(owner.writer.is_some() && owner.run.is_some())?;
         let gate = self.store.dispatch_guard().map_err(persist)?;
         self.validate_send_owner(&gate, session, owner)?;
-        self.authenticate_send_journal(owner)
+        self.authenticate_send_journal(&gate, owner)
     }
     pub fn publish_ordinary_history_send_observation(
         &self,
@@ -97,11 +99,13 @@ impl CoordinatorService {
         let gate = self.store.dispatch_guard().map_err(persist)?;
         ensure(matches!(
             owner.disposition,
-            OrdinarySendDisposition::FreshRetained | OrdinarySendDisposition::HistoricalOnly
+            OrdinarySendDisposition::FreshRetained
+                | OrdinarySendDisposition::InferenceHeld
+                | OrdinarySendDisposition::HistoricalOnly
         ))?;
         ensure(owner.writer.is_some() && owner.run.is_some())?;
         self.validate_send_owner(&gate, session, owner)?;
-        self.authenticate_send_journal(owner)?;
+        self.authenticate_send_journal(&gate, owner)?;
         ensure(
             observation.original == *owner.identity()
                 && observation.core == (session.instance(), session.generation())

@@ -11,6 +11,9 @@ use codeswitch_storage::{
     RequestClaimCommit,
 };
 
+#[path = "direct_chat_archive_execution.rs"]
+mod execution;
+
 const MAX_PENDING: usize = 16;
 const MAX_BODY_BYTES: usize = 64 * 1024 * 1024;
 

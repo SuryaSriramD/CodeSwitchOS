@@ -10,6 +10,7 @@ pub enum OrdinarySendStartStage {
     WriterAttempted,
     RegistrationAttempted,
     PublicationAttempted,
+    StartupAttempted,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OrdinarySendStartEntry {
@@ -66,6 +67,39 @@ fn valid_original(value: &Original) -> Result<()> {
     )?;
     ensure(serde_json::to_vec(value).map_err(persist)?.len() <= MAX_ORIGIN_BYTES)
 }
+fn valid_startup(record: &Record) -> Result<()> {
+    match (&record.startup, record.stage) {
+        (None, Stage::ProviderStartupClaimed)
+        | (
+            Some(_),
+            Stage::OriginRetained
+            | Stage::WriterReservationClaimed
+            | Stage::RunRegistrationClaimed
+            | Stage::ArchivePublicationClaimed,
+        ) => ensure(false),
+        (None, _) => Ok(()),
+        (Some(value), Stage::ProviderStartupClaimed) => {
+            let p = &value.profile;
+            ensure(
+                value.format == 1
+                    && !value.startup_id.is_nil()
+                    && !p.profile_id.is_nil()
+                    && !p.template_id.is_nil()
+                    && !p.qualification_receipt.is_nil()
+                    && !p.credential_precedence_receipt.is_nil()
+                    && p.runtime.path.is_absolute()
+                    && p.runtime.size_bytes > 0
+                    && valid_hash(&p.runtime.sha256)
+                    && valid_hash(&p.launch_digest)
+                    && p.project_policy_revision > 0
+                    && p.signed_policy.generation > 0
+                    && valid_hash(&p.signed_policy.digest)
+                    && p.expires_at_ms > 0
+                    && serde_json::to_vec(value).map_err(persist)?.len() <= MAX_ORIGIN_BYTES,
+            )
+        }
+    }
+}
 fn parsed(
     family: &OrdinarySendStartFamily,
 ) -> Result<(Original, Stage, BTreeMap<u64, serde_json::Value>)> {
@@ -75,6 +109,7 @@ fn parsed(
         .ok_or_else(|| invalid("Original native send head is unproven."))?;
     let last: Record = serde_json::from_value(latest.projection.clone()).map_err(persist)?;
     valid_original(&last.original)?;
+    valid_startup(&last)?;
     let original = &last.original;
     ensure(
         family.key() == key(original.identity.request_id)
@@ -88,6 +123,7 @@ fn parsed(
     for (index, captured) in family.commands().iter().enumerate() {
         let proof = captured.proof();
         let value: Record = serde_json::from_value(proof.projection.clone()).map_err(persist)?;
+        valid_startup(&value)?;
         let revision = index as u64 + 1;
         let expected_owner = ownership(original.identity.project_id);
         ensure(
@@ -156,6 +192,9 @@ fn classify(captured: &OrdinarySendStartObservation) -> Result<Vec<OrdinarySendS
                             }
                             Stage::ArchivePublicationClaimed => {
                                 OrdinarySendStartStage::PublicationAttempted
+                            }
+                            Stage::ProviderStartupClaimed => {
+                                OrdinarySendStartStage::StartupAttempted
                             }
                         },
                     });
@@ -228,7 +267,8 @@ impl CoordinatorService {
             .validate_ordinary_send_starts(&gate, &observation.captured)
             .map_err(persist)?;
         ensure(classify(&observation.captured)? == observation.entries)?;
-        crate::working_copy::check_session(self, session)
+        crate::working_copy::check_session(self, session)?;
+        Ok(())
     }
 }
 #[cfg(test)]

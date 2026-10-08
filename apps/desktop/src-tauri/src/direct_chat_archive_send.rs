@@ -37,6 +37,7 @@ pub(super) struct Send {
     // Prepared before append from complete history or saved native-session
     // observation. Neither is actual account/session or inference authority.
     prompt: replay::PreparedPrompt,
+    launch_settings: ModelSettings,
     retained_bytes: usize,
     fenced: bool,
     update: Option<Box<UpdateChild>>,
@@ -79,7 +80,9 @@ impl Send {
         self.same_backend(current)?;
         checked(matches!(
             self.native.disposition(),
-            OrdinarySendDisposition::FreshRetained | OrdinarySendDisposition::HistoricalOnly
+            OrdinarySendDisposition::FreshRetained
+                | OrdinarySendDisposition::InferenceHeld
+                | OrdinarySendDisposition::HistoricalOnly
         ))?;
         let prior = self.native.disposition();
         let checked = self
@@ -287,6 +290,104 @@ impl Send {
             self.evidence_identity_bytes = next_bytes;
         }
         Ok(removed)
+    }
+
+    pub(super) fn prepare_startup(
+        &self,
+        current: &Backend,
+        profile: codeswitch_orchestrator::admission::conversation::RetainedConversationProfile,
+        spec: codeswitch_providers::runner::CommandSpec,
+        codex_home: PathBuf,
+    ) -> Result<codeswitch_orchestrator::ordinary_history::PreparedOrdinaryStartup> {
+        self.check(current)?;
+        checked(
+            !self.fenced
+                && self.original.provider == ChatProvider::Codex
+                && self.prompt.native_session.is_none()
+                && !self.original.parallel_enabled
+                && self.original.selected_skill.is_none(),
+        )?;
+        let mut tools = provider::ExecutionProfile::default().dynamic_tools();
+        if let Some(tools) = tools.as_array_mut() {
+            tools.retain(|v| v["name"] != "propose_parallel_tasks");
+        }
+        self.backend
+            .service
+            .prepare_ordinary_history_startup(
+                &self.backend.session,
+                &self.native,
+                profile,
+                spec,
+                codex_home,
+                codeswitch_providers::ordinary_runtime_owner::CodexTurnInput {
+                    prompt: self.prompt.context.clone(),
+                    model: self.launch_settings.model.clone(),
+                    effort: self.launch_settings.effort.clone(),
+                    coordinator_tools: tools,
+                },
+            )
+            .map_err(|e| e.to_string())
+    }
+    pub(super) fn retain_startup(
+        &mut self,
+        prepared: codeswitch_orchestrator::ordinary_history::PreparedOrdinaryStartup,
+    ) -> Result<()> {
+        let next = self
+            .retained_bytes
+            .checked_add(prepared.retained_bytes())
+            .ok_or(INVALID)?;
+        self.backend
+            .service
+            .retain_ordinary_history_startup(&mut self.native, prepared)
+            .map_err(|e| e.to_string())?;
+        self.retained_bytes = next;
+        Ok(())
+    }
+    pub(super) fn advance_startup(
+        &mut self,
+        current: &Backend,
+    ) -> Result<codeswitch_orchestrator::ordinary_history::OrdinaryStartupProgress> {
+        self.check(current)?;
+        self.backend
+            .service
+            .advance_ordinary_history_startup(&self.backend.session, &mut self.native)
+            .map_err(|e| e.to_string())
+    }
+    pub(super) fn admit_startup(
+        &mut self,
+        current: &Backend,
+    ) -> Result<codeswitch_orchestrator::ordinary_history::OrdinaryStartupProgress> {
+        self.check(current)?;
+        self.backend
+            .service
+            .admit_ordinary_history_startup(&self.backend.session, &mut self.native)
+            .map_err(|e| e.to_string())
+    }
+    pub(super) fn write_startup(
+        &mut self,
+        current: &Backend,
+    ) -> Result<codeswitch_orchestrator::ordinary_history::OrdinaryStartupProgress> {
+        self.check(current)?;
+        self.backend
+            .service
+            .write_ordinary_history_startup(&self.backend.session, &mut self.native)
+            .map_err(|e| e.to_string())
+    }
+    pub(super) fn stop_startup(&mut self) -> Result<()> {
+        self.backend
+            .service
+            .stop_ordinary_history_startup(&mut self.native)
+            .map_err(|e| e.to_string())
+    }
+    pub(super) fn startup_output(
+        &mut self,
+        current: &Backend,
+    ) -> Result<codeswitch_orchestrator::ordinary_history::OrdinaryStartupOutput> {
+        self.check_bookkeeping(current)?;
+        self.backend
+            .service
+            .ordinary_history_startup_output(&self.backend.session, &mut self.native)
+            .map_err(|e| e.to_string())
     }
 
     fn check(&self, current: &Backend) -> Result<()> {
@@ -498,6 +599,7 @@ pub(super) fn prepare(current: &Backend, consumed: ConsumedArchivePreparation) -
         original,
         native,
         prompt,
+        launch_settings: turn.launch_settings.clone(),
         retained_bytes,
         fenced: false,
         update: None,
