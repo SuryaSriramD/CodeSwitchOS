@@ -60,7 +60,9 @@ impl Fixture {
         Backend {
             service: Arc::clone(&self.service),
             session: Arc::clone(&self.session),
-            _lock: std::fs::File::create(self.dir.path().join("application.lock")).unwrap(),
+            _lock: std::fs::File::create(self.dir.path().join("application.lock"))
+                .unwrap()
+                .into(),
         }
     }
     fn lookup(&self) -> ScmOperationLookup {
