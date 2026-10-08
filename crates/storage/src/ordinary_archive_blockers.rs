@@ -510,7 +510,7 @@ impl Store {
             revision.checked_add(1).ok_or(Error::InvalidInput)?,
         )?;
         HistoricalBatch::empty()
-            .with_metadata(pages.prepared()?)?
+            .with_metadata(pages.records()?)?
             .apply(
                 &tx,
                 &self.key,
