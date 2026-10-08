@@ -34,8 +34,8 @@ impl PendingKey {
     }
 }
 pub(super) enum Publication {
-    Append(PreparedOrdinaryHistoryAppend),
-    Update(PreparedOrdinaryHistoryUpdate),
+    Append(Box<PreparedOrdinaryHistoryAppend>),
+    Update(Box<PreparedOrdinaryHistoryUpdate>),
 }
 pub(super) enum Published {
     Append(RequestClaimCommit),
