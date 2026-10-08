@@ -865,3 +865,44 @@ fn activated_backup_reopens_only_with_original_activation_authority() {
     .unwrap();
     assert!(crate::verify_schema(&c, &APP_KEY).is_err());
 }
+
+#[test]
+fn downgraded_format_and_lost_activation_family_cannot_hide_retained_body_authority() {
+    let f = Fixture::new(0, false);
+    f.finish();
+    let session = activate(&f);
+    {
+        let c = f.store.lock().unwrap();
+        c.pragma_update(None, "foreign_keys", "OFF").unwrap();
+        let command = format!("archive-activation:{}", session.activation_id());
+        c.execute(
+            "DELETE FROM projections WHERE projection_key=?1",
+            [publication::ACTIVATION_KEY],
+        )
+        .unwrap();
+        c.execute("DELETE FROM commands WHERE command_id=?1", [&command])
+            .unwrap();
+        c.execute(
+            "DELETE FROM data_inventory_records WHERE record_id IN (?1,?2)",
+            params![publication::ACTIVATION_KEY, &command],
+        )
+        .unwrap();
+        c.execute(
+            "DELETE FROM data_inventory_commits WHERE command_id=?1",
+            [&command],
+        )
+        .unwrap();
+        c.execute(
+            "UPDATE storage_format_versions SET version=?1 WHERE format='direct_chat_journal'",
+            [DIRECT_CHAT_JOURNAL_DEFAULT_FORMAT],
+        )
+        .unwrap();
+        assert!(original(&c, &APP_KEY, session.activation_id())
+            .unwrap()
+            .is_some());
+        assert!(crate::verify_schema(&c, &APP_KEY).is_err());
+    }
+    let path = f.dir.path().join("blockers.db");
+    drop(f.store);
+    assert!(Store::open(&path, &APP_KEY).is_err());
+}

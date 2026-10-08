@@ -466,15 +466,14 @@ pub(crate) fn verify_activation_format(
 ) -> Result<()> {
     if activated {
         activation_observation(c, key)?.ok_or(Error::IntegrityFailed)?;
-    } else if let Some(proof) =
-        inventory::authenticated_latest_projection_in(c, publication::ACTIVATION_KEY)?
-    {
-        // Do not make unrelated dormant migration corruption an open-time
-        // failure; its readers still report recovery-required. A retained
-        // activation marker itself must not be downgraded to format 2.
-        let value: publication::Activation = serde_json::from_value(proof.projection)?;
-        if value.migration.is_some() {
-            return Err(Error::IntegrityFailed);
+    } else {
+        // Authenticate the independent retained body anchor too. Losing every
+        // activation locator plus downgrading this format row cannot make an
+        // activated migration root appear to be a legacy-only store.
+        match publication::activation(c) {
+            Err(Error::RequestClaimArchiveUnavailable) => {}
+            Ok(value) if value.migration.is_none() => {}
+            _ => return Err(Error::IntegrityFailed),
         }
     }
     Ok(())
