@@ -21,6 +21,11 @@ pub use control::NativeOrdinarySendControl;
 #[path = "ordinary_history_send_observation.rs"]
 mod observation;
 pub use observation::{NativeOrdinarySendObservation, OrdinarySendBookkeeping};
+#[path = "ordinary_history_send_startup.rs"]
+mod startup;
+pub use startup::{
+    OrdinaryStartupCleanup, OrdinaryStartupOutput, OrdinaryStartupProgress, PreparedOrdinaryStartup,
+};
 
 const PREFIX: &str = "ordinary.chat.send-start.v1.";
 const COMMAND: &str = "ordinary-chat-send-start:v1:";
@@ -37,6 +42,7 @@ pub enum OrdinarySendDisposition {
     WriterHeld,
     RunHeld,
     FreshRetained,
+    InferenceHeld,
     HistoricalOnly,
     RecoveryRequired,
 }
@@ -47,6 +53,7 @@ enum Stage {
     WriterReservationClaimed,
     RunRegistrationClaimed,
     ArchivePublicationClaimed,
+    ProviderStartupClaimed,
 }
 impl Stage {
     fn revision(self) -> u64 {
@@ -55,6 +62,7 @@ impl Stage {
             Self::WriterReservationClaimed => 2,
             Self::RunRegistrationClaimed => 3,
             Self::ArchivePublicationClaimed => 4,
+            Self::ProviderStartupClaimed => 5,
         }
     }
     fn event(self) -> &'static str {
@@ -63,6 +71,7 @@ impl Stage {
             Self::WriterReservationClaimed => "ordinarySendWriterReservationClaimedV1",
             Self::RunRegistrationClaimed => "ordinarySendRunRegistrationClaimedV1",
             Self::ArchivePublicationClaimed => "ordinarySendArchivePublicationClaimedV1",
+            Self::ProviderStartupClaimed => "ordinarySendProviderStartupClaimedV1",
         }
     }
 }
@@ -88,6 +97,16 @@ struct Record {
     revision: u64,
     original: Original,
     stage: Stage,
+    // Omitted exactly on historical v1 stages1–4; old fingerprints stay intact.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    startup: Option<StartupBindingV1>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct StartupBindingV1 {
+    format: u32,
+    startup_id: Uuid,
+    profile: crate::admission::conversation::ConversationStartupBinding,
 }
 
 /// Sole live owner of the native append, original writer/run, and one Fresh
@@ -105,6 +124,8 @@ pub struct NativeOrdinarySend {
     receipt: Option<CommitResult>,
     retained_bytes: usize,
     control: NativeOrdinarySendControl,
+    startup_binding: Option<StartupBindingV1>,
+    startup: Option<Box<startup::NativeOrdinaryStartup>>,
 }
 impl NativeOrdinarySend {
     pub fn identity(&self) -> &RequestIdentity {
@@ -143,7 +164,15 @@ fn record(original: &Original, stage: Stage) -> Record {
         revision: stage.revision(),
         original: original.clone(),
         stage,
+        startup: None,
     }
+}
+fn owner_record(owner: &NativeOrdinarySend, stage: Stage) -> Record {
+    let mut value = record(&owner.original, stage);
+    if stage == Stage::ProviderStartupClaimed {
+        value.startup = owner.startup_binding.clone();
+    }
+    value
 }
 fn stage(revision: u64) -> Result<Stage> {
     match revision {
@@ -151,6 +180,7 @@ fn stage(revision: u64) -> Result<Stage> {
         2 => Ok(Stage::WriterReservationClaimed),
         3 => Ok(Stage::RunRegistrationClaimed),
         4 => Ok(Stage::ArchivePublicationClaimed),
+        5 => Ok(Stage::ProviderStartupClaimed),
         _ => Err(invalid("The original native send stage is unavailable.")),
     }
 }
@@ -271,6 +301,8 @@ impl CoordinatorService {
             receipt: None,
             retained_bytes,
             control,
+            startup_binding: None,
+            startup: None,
         })
     }
 
@@ -323,13 +355,37 @@ impl CoordinatorService {
         Ok(())
     }
 
-    fn authenticate_send_journal(&self, owner: &NativeOrdinarySend) -> Result<()> {
+    fn authenticate_send_journal(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard,
+        owner: &NativeOrdinarySend,
+    ) -> Result<()> {
         let id = owner.identity().request_id;
         let name = key(id);
         let expected_owner = ownership(owner.identity().project_id);
+        if owner.journal_revision > 0 {
+            let captured = self
+                .store
+                .observe_ordinary_send_start(gate, id)
+                .map_err(persist)?;
+            ensure(
+                captured.retained_family_complete()
+                    && captured.commands().len() as u64 == owner.journal_revision,
+            )?;
+            for (index, command) in captured.commands().iter().enumerate() {
+                ensure(
+                    command.proof().projection
+                        == serde_json::to_value(owner_record(owner, stage(index as u64 + 1)?))
+                            .map_err(persist)?
+                        && command.events().len() == 1
+                        && command.events()[0].schema_version() == 1
+                        && command.events()[0].ownership() == Some(&expected_owner),
+                )?;
+            }
+        }
         let events = self
             .store
-            .replay(&format!("{COMMAND}{id}"), 0, 5)
+            .replay(&format!("{COMMAND}{id}"), 0, 6)
             .map_err(persist)?;
         ensure(events.len() as u64 == owner.journal_revision)?;
         let latest = self
@@ -338,7 +394,7 @@ impl CoordinatorService {
             .map_err(persist)?;
         if owner.journal_revision == 0 {
             ensure(latest.is_none())?;
-            for revision in 1..=4 {
+            for revision in 1..=5 {
                 ensure(
                     self.store
                         .authenticated_command_projection(&name, &command(id, revision))
@@ -349,16 +405,15 @@ impl CoordinatorService {
             return Ok(());
         }
         let latest = latest.ok_or_else(|| invalid("Original native send receipt is missing."))?;
-        let expected =
-            serde_json::to_value(record(&owner.original, stage(owner.journal_revision)?))
-                .map_err(persist)?;
+        let expected = serde_json::to_value(owner_record(owner, stage(owner.journal_revision)?))
+            .map_err(persist)?;
         ensure(
             latest.command_id == command(id, owner.journal_revision)
                 && latest.result.revision == owner.journal_revision
                 && latest.ownership == expected_owner
                 && latest.projection == expected,
         )?;
-        for revision in 1..=4 {
+        for revision in 1..=5 {
             let proof = self
                 .store
                 .authenticated_command_projection(&name, &command(id, revision))
@@ -370,8 +425,7 @@ impl CoordinatorService {
                     proof.ok_or_else(|| invalid("Native send receipt family is incomplete."))?;
                 let event = &events[revision as usize - 1];
                 let expected_record =
-                    serde_json::to_value(record(&owner.original, stage(revision)?))
-                        .map_err(persist)?;
+                    serde_json::to_value(owner_record(owner, stage(revision)?)).map_err(persist)?;
                 ensure(
                     proof.result.first_sequence == Some(event.sequence)
                         && proof.result.last_sequence == Some(event.sequence)
@@ -388,7 +442,7 @@ impl CoordinatorService {
                     proof.result.revision == revision
                         && proof.ownership == expected_owner
                         && proof.projection
-                            == serde_json::to_value(record(&owner.original, stage(revision)?))
+                            == serde_json::to_value(owner_record(owner, stage(revision)?))
                                 .map_err(persist)?,
                 )?;
             }
@@ -404,22 +458,34 @@ impl CoordinatorService {
     ) -> Result<()> {
         owner.control.require_not_cancelled()?;
         let gate = self.store.dispatch_guard().map_err(persist)?;
-        self.validate_send_owner(&gate, session, owner)?;
-        self.authenticate_send_journal(owner)?;
+        self.retain_send_stage_with_dispatch(&gate, session, owner, stage, &[])
+    }
+    fn retain_send_stage_with_dispatch(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard,
+        session: &CoreSession,
+        owner: &mut NativeOrdinarySend,
+        stage: Stage,
+        additional: &[codeswitch_storage::ProjectionGuard],
+    ) -> Result<()> {
+        self.validate_send_owner(gate, session, owner)?;
+        self.authenticate_send_journal(gate, owner)?;
         ensure(stage.revision() == owner.journal_revision + 1)?;
         let project = owner.identity().project_id;
         let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;
         ensure(lifecycle.projection_guard.expected_revision == owner.original.lifecycle_revision)?;
-        let value = serde_json::to_value(record(&owner.original, stage)).map_err(persist)?;
+        let value = serde_json::to_value(owner_record(owner, stage)).map_err(persist)?;
         let mut inventory = CommitInventory::project(&project.to_string(), 1);
         let attribution = ownership(project);
         inventory.primary.ownership = attribution.clone();
         inventory.command.ownership = attribution.clone();
         inventory.events[0].ownership = attribution;
         owner.control.require_not_cancelled()?;
+        let mut guards = additional.to_vec();
+        guards.push(lifecycle.projection_guard);
         self.store
             .commit_with_inventory_with_dispatch(
-                &gate,
+                gate,
                 &key(owner.identity().request_id),
                 owner.journal_revision,
                 &command(owner.identity().request_id, stage.revision()),
@@ -430,7 +496,7 @@ impl CoordinatorService {
                     value.clone(),
                 )],
                 &[],
-                &[lifecycle.projection_guard],
+                &guards,
                 &inventory,
             )
             .map_err(persist)?;
@@ -450,14 +516,15 @@ impl CoordinatorService {
         {
             let gate = self.store.dispatch_guard().map_err(persist)?;
             self.validate_send_owner(&gate, session, owner)?;
-            self.authenticate_send_journal(owner)?;
+            self.authenticate_send_journal(&gate, owner)?;
         }
         // Outward reply loss does not discard an already retained Fresh token.
         if matches!(
             prior,
-            OrdinarySendDisposition::FreshRetained | OrdinarySendDisposition::HistoricalOnly
+            OrdinarySendDisposition::FreshRetained
+                | OrdinarySendDisposition::InferenceHeld
+                | OrdinarySendDisposition::HistoricalOnly
         ) {
-            self.authenticate_send_journal(owner)?;
             return Ok(prior);
         }
         if prior == OrdinarySendDisposition::RecoveryRequired {
@@ -529,11 +596,13 @@ impl CoordinatorService {
         {
             let gate = self.store.dispatch_guard().map_err(persist)?;
             self.validate_send_owner(&gate, session, owner)?;
-            self.authenticate_send_journal(owner)?;
+            self.authenticate_send_journal(&gate, owner)?;
         }
         if matches!(
             owner.disposition,
-            OrdinarySendDisposition::FreshRetained | OrdinarySendDisposition::HistoricalOnly
+            OrdinarySendDisposition::FreshRetained
+                | OrdinarySendDisposition::InferenceHeld
+                | OrdinarySendDisposition::HistoricalOnly
         ) {
             return Ok(owner.disposition);
         }

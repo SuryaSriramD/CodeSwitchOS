@@ -1,0 +1,775 @@
+//! The existing Send retains the exact qualified recipe before launch, and the
+//! actual process/transmission afterward. No PID/profile-row adoption or second
+//! startup exists. Production has no accepting qualification producer yet.
+use super::*;
+use crate::admission::conversation::{
+    ConversationOwners, ConversationPurpose, ConversationSubmission, ConversationTransmission,
+    ConversationUsageApproval, RetainedConversationProfile,
+};
+use codeswitch_providers::{
+    ordinary_runtime_owner::{
+        BootstrapObservation, CodexTurnInput, NativeInitialFrame, OrdinaryRuntimeIdentity,
+        OrdinaryRuntimeOwner,
+    },
+    runner::{CommandSpec, OutputChunk, ProcessOutcome},
+    ProviderKind,
+};
+use std::collections::VecDeque;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OrdinaryStartupProgress {
+    Prepared,
+    Metadata,
+    NewSession,
+    ReadyForAdmission,
+    UsageApprovalRequired,
+    InputHeld,
+    InputSent,
+    RecoveryRequired,
+}
+/// Physical transport facts only, independent of provider terminal protocol
+/// evidence. None of these observations settles a writer or admission attempt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OrdinaryStartupCleanup {
+    Pending,
+    Drained {
+        stream_complete: bool,
+        capture_complete: bool,
+        cancelled: bool,
+        timed_out: bool,
+    },
+    Failed,
+}
+pub struct OrdinaryStartupOutput {
+    pub chunks: VecDeque<OutputChunk>,
+    pub exit_status: Option<std::process::ExitStatus>,
+    pub cleanup: OrdinaryStartupCleanup,
+}
+/// Opaque immutable recipe, retained in the same pending byte budget before
+/// startup effects. It has no serializer or constructor from a startup UUID.
+pub struct PreparedOrdinaryStartup {
+    service: Arc<CoordinatorService>,
+    core: (Uuid, u64),
+    original: RequestIdentity,
+    profile: RetainedConversationProfile,
+    spec: CommandSpec,
+    codex_home: PathBuf,
+    input: Option<CodexTurnInput>,
+    request: ConversationSubmission,
+    bytes: usize,
+}
+impl PreparedOrdinaryStartup {
+    pub fn retained_bytes(&self) -> usize {
+        self.bytes
+    }
+}
+pub(super) struct NativeOrdinaryStartup {
+    prepared: PreparedOrdinaryStartup,
+    progress: OrdinaryStartupProgress,
+    process: Option<OrdinaryRuntimeOwner>,
+    process_identity: Option<OrdinaryRuntimeIdentity>,
+    initial_frame: Option<NativeInitialFrame>,
+    transmission: Option<ConversationTransmission>,
+    usage: Option<ConversationUsageApproval>,
+    usage_prepared: bool,
+    shutdown_attempted: bool,
+    shutdown: Option<std::io::Result<ProcessOutcome>>,
+    shutdown_chunks: VecDeque<OutputChunk>,
+    terminal_status: Option<std::process::ExitStatus>,
+    output_uncertain: bool,
+}
+impl CoordinatorService {
+    /// Pure preparation from the genuine live qualification. It does not grant
+    /// project consent, loosen limits, run a probe or publish/claim anything.
+    pub fn prepare_ordinary_history_startup(
+        self: &Arc<Self>,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+        profile: RetainedConversationProfile,
+        spec: CommandSpec,
+        codex_home: PathBuf,
+        input: CodexTurnInput,
+    ) -> Result<PreparedOrdinaryStartup> {
+        ensure(
+            owner.startup.is_none()
+                && owner.startup_binding.is_none()
+                && owner.disposition == OrdinarySendDisposition::FreshRetained
+                && owner.fresh.is_some(),
+        )?;
+        // The initial implemented protocol has exact Codex same-process account
+        // correlation. Claude's initialize response does not expose orgId.
+        ensure(
+            profile.provider() == ProviderKind::Codex
+                && owner.original.provider == ArchiveProvider::Codex,
+        )?;
+        let bytes = input
+            .retained_bytes()
+            .map_err(persist)?
+            .checked_add(specification_bytes(&spec)?)
+            .and_then(|n| n.checked_add(codex_home.as_os_str().len()))
+            .and_then(|n| n.checked_add(2 * 1024 * 1024))
+            .ok_or_else(|| invalid("Original startup exceeds its pending budget."))?;
+        ensure(
+            input.prompt.len() <= 128 * 1024
+                && bytes <= 3 * 1024 * 1024
+                && codex_home.is_absolute()
+                && codex_home.as_os_str().len() <= 32 * 1024
+                && spec.max_output_bytes > 0
+                && spec.max_output_bytes <= 1024 * 1024,
+        )?;
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.validate_send_owner(&gate, session, owner)?;
+        self.authenticate_send_journal(&gate, owner)?;
+        let lifecycle = crate::project_lifecycle::active_project_fence(
+            &self.store,
+            owner.identity().project_id,
+        )?;
+        let request = ConversationSubmission {
+            command_id: format!("ordinary-send-inference:{}", owner.identity().request_id),
+            dispatch_id: Uuid::new_v4(),
+            profile_id: profile.profile_id(),
+            purpose: ConversationPurpose::DirectedTurn,
+            conversation_id: owner.identity().conversation_id,
+            lifecycle_generation: lifecycle.generation,
+            context_digest: body_ref(input.prompt.as_bytes()).hash,
+            settings_digest: body_ref(
+                &serde_json::to_vec(&serde_json::json!([
+                    input.model,
+                    input.effort,
+                    input.coordinator_tools
+                ]))
+                .map_err(persist)?,
+            )
+            .hash,
+            acknowledgment_id: None,
+        };
+        let owners = original_owners(owner)?;
+        self.validate_retained_conversation_startup(
+            &gate, session, &owners, &request, &profile, &spec,
+        )?;
+        owner.control.require_not_cancelled()?;
+        Ok(PreparedOrdinaryStartup {
+            service: Arc::clone(self),
+            core: (session.instance(), session.generation()),
+            original: owner.identity().clone(),
+            profile,
+            spec,
+            codex_home,
+            input: Some(input),
+            request,
+            bytes,
+        })
+    }
+    /// Caller first reserves this addition in the original pending ledger. No
+    /// effect runs until the retained recipe is subsequently advanced.
+    pub fn retain_ordinary_history_startup(
+        &self,
+        owner: &mut NativeOrdinarySend,
+        prepared: PreparedOrdinaryStartup,
+    ) -> Result<()> {
+        ensure(
+            owner.startup.is_none()
+                && owner.startup_binding.is_none()
+                && std::ptr::eq(self, prepared.service.as_ref())
+                && prepared.core == owner.append.core
+                && prepared.original == *owner.identity(),
+        )?;
+        owner.retained_bytes = owner
+            .retained_bytes
+            .checked_add(prepared.bytes)
+            .ok_or_else(|| invalid("Original startup exceeds its pending budget."))?;
+        owner.startup = Some(Box::new(NativeOrdinaryStartup {
+            prepared,
+            progress: OrdinaryStartupProgress::Prepared,
+            process: None,
+            process_identity: None,
+            initial_frame: None,
+            transmission: None,
+            usage: None,
+            usage_prepared: false,
+            shutdown_attempted: false,
+            shutdown: None,
+            shutdown_chunks: VecDeque::new(),
+            terminal_status: None,
+            output_uncertain: false,
+        }));
+        Ok(())
+    }
+    fn validate_startup(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+    ) -> Result<(
+        crate::admission::conversation::ConversationStartupBinding,
+        codeswitch_storage::ProjectionGuard,
+    )> {
+        self.validate_send_owner(gate, session, owner)?;
+        self.authenticate_send_journal(gate, owner)?;
+        owner.control.require_not_cancelled()?;
+        let startup = owner
+            .startup
+            .as_ref()
+            .ok_or_else(|| invalid("Original startup custody is unavailable."))?;
+        ensure(
+            startup.prepared.original == *owner.identity()
+                && startup.prepared.core == owner.append.core,
+        )?;
+        let result = self.validate_retained_conversation_startup(
+            gate,
+            session,
+            &original_owners(owner)?,
+            &startup.prepared.request,
+            &startup.prepared.profile,
+            &startup.prepared.spec,
+        )?;
+        if let Some(binding) = &owner.startup_binding {
+            ensure(binding.profile == result.0)?;
+        }
+        Ok(result)
+    }
+    /// One bounded native step. Claimed startup and ambiguous spawn/write stay
+    /// retained. Lost outward replies observe this same live progress only.
+    pub fn advance_ordinary_history_startup(
+        &self,
+        session: &CoreSession,
+        owner: &mut NativeOrdinarySend,
+    ) -> Result<OrdinaryStartupProgress> {
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        let (profile, policy_guard) = self.validate_startup(&gate, session, owner)?;
+        let prior = owner.startup.as_ref().expect("validated").progress;
+        if matches!(
+            prior,
+            OrdinaryStartupProgress::ReadyForAdmission
+                | OrdinaryStartupProgress::UsageApprovalRequired
+                | OrdinaryStartupProgress::InputHeld
+                | OrdinaryStartupProgress::InputSent
+        ) {
+            return Ok(prior);
+        }
+        if prior == OrdinaryStartupProgress::RecoveryRequired {
+            return Err(invalid(
+                "Original startup requires recovery; no process will be restarted.",
+            ));
+        }
+        owner.startup.as_mut().expect("validated").progress =
+            OrdinaryStartupProgress::RecoveryRequired;
+        if prior == OrdinaryStartupProgress::Prepared {
+            ensure(owner.journal_revision == 4 && owner.startup_binding.is_none())?;
+            let binding = StartupBindingV1 {
+                format: 1,
+                startup_id: owner
+                    .startup
+                    .as_ref()
+                    .expect("validated")
+                    .prepared
+                    .request
+                    .dispatch_id,
+                profile,
+            };
+            ensure(serde_json::to_vec(&binding).map_err(persist)?.len() <= MAX_ORIGIN_BYTES)?;
+            owner.startup_binding = Some(binding);
+            self.retain_send_stage_with_dispatch(
+                &gate,
+                session,
+                owner,
+                Stage::ProviderStartupClaimed,
+                &[policy_guard],
+            )?;
+            owner.control.require_not_cancelled()?;
+            // The original scheduler attempt is also covered by stage5. Its
+            // unknown ACK cannot be retried or used to justify another spawn.
+            drop(gate);
+            let run = owner
+                .run
+                .as_ref()
+                .ok_or_else(|| invalid("Original run was lost."))?;
+            ensure(self.try_start_project_run(session, run)?)?;
+            let gate = self.store.dispatch_guard().map_err(persist)?;
+            self.validate_startup(&gate, session, owner)?;
+            ensure(
+                self.inspect_project_run(session, run)?.phase
+                    == crate::project_activity::RunPhase::Running,
+            )?;
+            owner.control.require_not_cancelled()?;
+            let startup = owner.startup.as_mut().expect("validated");
+            let process = OrdinaryRuntimeOwner::spawn_measured(
+                &startup.prepared.spec,
+                startup.prepared.profile.runtime(),
+            )
+            .map_err(persist)?;
+            // Store physical custody before any further fallible operation.
+            startup.process_identity = Some(process.identity());
+            startup.process = Some(process);
+            owner.control.require_not_cancelled()?;
+            startup
+                .process
+                .as_mut()
+                .expect("retained")
+                .begin_metadata(
+                    startup.process_identity.as_ref().expect("retained"),
+                    ProviderKind::Codex,
+                    &startup.prepared.codex_home,
+                )
+                .map_err(persist)?;
+            startup.progress = OrdinaryStartupProgress::Metadata;
+            return Ok(startup.progress);
+        }
+        ensure(
+            self.inspect_project_run(
+                session,
+                owner
+                    .run
+                    .as_ref()
+                    .ok_or_else(|| invalid("Original run was lost."))?,
+            )?
+            .phase
+                == crate::project_activity::RunPhase::Running,
+        )?;
+        let startup = owner.startup.as_mut().expect("validated");
+        let identity = startup
+            .process_identity
+            .as_ref()
+            .ok_or_else(|| invalid("Original process identity was lost."))?;
+        let process = startup
+            .process
+            .as_mut()
+            .ok_or_else(|| invalid("Original process custody was lost."))?;
+        owner.control.require_not_cancelled()?;
+        process.write_metadata(identity).map_err(persist)?;
+        let complete = process.poll_metadata(identity).map_err(persist)?;
+        if !complete {
+            startup.progress = prior;
+            return Ok(prior);
+        }
+        if prior == OrdinaryStartupProgress::Metadata {
+            match process.bootstrap_observation() {
+                Some(BootstrapObservation::Codex { native_account, credential_digest })
+                    if native_account == startup.prepared.profile.account() && credential_digest == startup.prepared.profile.credentials() => {},
+                _ => return Err(invalid("The original process account/configuration cannot satisfy its retained qualification.")),
+            }
+            owner.control.require_not_cancelled()?;
+            let input = startup
+                .prepared
+                .input
+                .take()
+                .ok_or_else(|| invalid("Original native input was lost."))?;
+            process
+                .begin_codex_thread(identity, input)
+                .map_err(persist)?;
+            startup.progress = OrdinaryStartupProgress::NewSession;
+        } else {
+            ensure(prior == OrdinaryStartupProgress::NewSession)?;
+            startup.initial_frame = Some(process.take_initial_frame(identity).map_err(persist)?);
+            startup.progress = OrdinaryStartupProgress::ReadyForAdmission;
+        }
+        Ok(startup.progress)
+    }
+    /// Consumes Fresh once, admits the exact actual frame, and retains the live
+    /// claimed transmission before returning. Duplicate/history cannot recreate
+    /// it; lost admission/claim results leave the original owner held.
+    pub fn admit_ordinary_history_startup(
+        &self,
+        session: &CoreSession,
+        owner: &mut NativeOrdinarySend,
+    ) -> Result<OrdinaryStartupProgress> {
+        {
+            let gate = self.store.dispatch_guard().map_err(persist)?;
+            self.validate_startup(&gate, session, owner)?;
+        }
+        let startup = owner
+            .startup
+            .as_mut()
+            .ok_or_else(|| invalid("Original startup is unavailable."))?;
+        if matches!(
+            startup.progress,
+            OrdinaryStartupProgress::InputHeld | OrdinaryStartupProgress::InputSent
+        ) {
+            ensure(
+                startup.transmission.is_some()
+                    && startup.process.is_some()
+                    && owner.fresh.is_none(),
+            )?;
+            return Ok(startup.progress);
+        }
+        if startup.progress == OrdinaryStartupProgress::UsageApprovalRequired {
+            return Ok(startup.progress);
+        }
+        ensure(startup.progress == OrdinaryStartupProgress::ReadyForAdmission)?;
+        if !startup.usage_prepared {
+            let owners = ConversationOwners {
+                writer: owner
+                    .writer
+                    .as_ref()
+                    .ok_or_else(|| invalid("Original writer was lost."))?,
+                run: owner
+                    .run
+                    .as_ref()
+                    .ok_or_else(|| invalid("Original run was lost."))?,
+            };
+            let frame = startup
+                .initial_frame
+                .as_ref()
+                .ok_or_else(|| invalid("Original frame is unavailable."))?;
+            startup.usage = self.prepare_conversation_usage(
+                session,
+                &owners,
+                &startup.prepared.request,
+                startup.prepared.profile.account(),
+                frame.bytes(),
+            )?;
+            startup.usage_prepared = true;
+            if startup.usage.is_some() {
+                startup.progress = OrdinaryStartupProgress::UsageApprovalRequired;
+                return Ok(startup.progress);
+            }
+        }
+        startup.progress = OrdinaryStartupProgress::RecoveryRequired;
+        owner.control.require_not_cancelled()?;
+        let identity = owner
+            .fresh
+            .take()
+            .ok_or_else(|| {
+                invalid("Original Fresh claim is unavailable; no new admission is possible.")
+            })?
+            .into_identity();
+        ensure(identity == owner.original.identity)?;
+        owner.disposition = OrdinarySendDisposition::InferenceHeld;
+        let frame = startup
+            .initial_frame
+            .as_ref()
+            .ok_or_else(|| invalid("Original process frame was lost."))?;
+        let process_identity = startup
+            .process_identity
+            .as_ref()
+            .ok_or_else(|| invalid("Original process identity was lost."))?;
+        startup
+            .process
+            .as_mut()
+            .ok_or_else(|| invalid("Original process was lost."))?
+            .claim_initial_frame(process_identity, frame)
+            .map_err(persist)?;
+        let owners = ConversationOwners {
+            writer: owner
+                .writer
+                .as_ref()
+                .ok_or_else(|| invalid("Original writer was lost."))?,
+            run: owner
+                .run
+                .as_ref()
+                .ok_or_else(|| invalid("Original run was lost."))?,
+        };
+        owner.control.require_not_cancelled()?;
+        let receipt = self.admit_conversation(
+            session,
+            &owners,
+            &startup.prepared.request,
+            startup.prepared.profile.account(),
+            frame.bytes(),
+        )?;
+        let permit = receipt.permit.ok_or_else(|| {
+            invalid("Only the historical admission remains; no first write may be recreated.")
+        })?;
+        owner.control.require_not_cancelled()?;
+        startup.transmission = Some(self.claim_conversation(
+            session,
+            &owners,
+            &startup.prepared.request,
+            startup.prepared.profile.account(),
+            permit,
+            frame.bytes(),
+        )?);
+        startup.progress = OrdinaryStartupProgress::InputHeld;
+        Ok(startup.progress)
+    }
+    /// Original native challenge identity only; the renderer cannot recreate
+    /// the retained approval. No positive answer route is enabled by this API.
+    pub fn ordinary_history_startup_usage(&self, owner: &NativeOrdinarySend) -> Option<Uuid> {
+        owner
+            .startup
+            .as_ref()
+            .and_then(|v| v.usage.as_ref().map(ConversationUsageApproval::id))
+    }
+    pub fn approve_ordinary_history_startup_usage(
+        &self,
+        session: &CoreSession,
+        owner: &mut NativeOrdinarySend,
+        original_challenge: Uuid,
+    ) -> Result<()> {
+        {
+            let gate = self.store.dispatch_guard().map_err(persist)?;
+            self.validate_startup(&gate, session, owner)?;
+        }
+        let startup = owner
+            .startup
+            .as_mut()
+            .ok_or_else(|| invalid("Original startup is unavailable."))?;
+        let approval = startup
+            .usage
+            .as_ref()
+            .filter(|v| v.id() == original_challenge)
+            .ok_or_else(|| invalid("Original usage challenge is unavailable."))?;
+        if startup.prepared.request.acknowledgment_id == Some(original_challenge) {
+            return Ok(());
+        }
+        ensure(startup.progress == OrdinaryStartupProgress::UsageApprovalRequired)?;
+        let frame = startup
+            .initial_frame
+            .as_ref()
+            .ok_or_else(|| invalid("Original process frame was lost."))?;
+        let owners = ConversationOwners {
+            writer: owner
+                .writer
+                .as_ref()
+                .ok_or_else(|| invalid("Original writer was lost."))?,
+            run: owner
+                .run
+                .as_ref()
+                .ok_or_else(|| invalid("Original run was lost."))?,
+        };
+        owner.control.require_not_cancelled()?;
+        let id = self.approve_conversation_usage(
+            session,
+            &owners,
+            &startup.prepared.request,
+            startup.prepared.profile.account(),
+            frame.bytes(),
+            approval,
+        )?;
+        startup.prepared.request.acknowledgment_id = Some(id);
+        startup.progress = OrdinaryStartupProgress::ReadyForAdmission;
+        Ok(())
+    }
+    pub fn write_ordinary_history_startup(
+        &self,
+        session: &CoreSession,
+        owner: &mut NativeOrdinarySend,
+    ) -> Result<OrdinaryStartupProgress> {
+        owner.control.require_not_cancelled()?;
+        {
+            let gate = self.store.dispatch_guard().map_err(persist)?;
+            self.validate_startup(&gate, session, owner)?;
+        }
+        let startup = owner
+            .startup
+            .as_mut()
+            .ok_or_else(|| invalid("Original startup is unavailable."))?;
+        if startup.progress == OrdinaryStartupProgress::InputSent {
+            ensure(
+                startup
+                    .transmission
+                    .as_ref()
+                    .is_some_and(ConversationTransmission::complete)
+                    && startup
+                        .process
+                        .as_ref()
+                        .is_some_and(OrdinaryRuntimeOwner::first_input_complete)
+                    && owner.fresh.is_none(),
+            )?;
+            return Ok(startup.progress);
+        }
+        ensure(startup.progress == OrdinaryStartupProgress::InputHeld)?;
+        let owners = ConversationOwners {
+            writer: owner
+                .writer
+                .as_ref()
+                .ok_or_else(|| invalid("Original writer was lost."))?,
+            run: owner
+                .run
+                .as_ref()
+                .ok_or_else(|| invalid("Original run was lost."))?,
+        };
+        let transmission = startup
+            .transmission
+            .as_mut()
+            .ok_or_else(|| invalid("Original claimed transmission was lost."))?;
+        let process = startup
+            .process
+            .as_mut()
+            .ok_or_else(|| invalid("Original process was lost."))?;
+        let identity = startup
+            .process_identity
+            .as_ref()
+            .ok_or_else(|| invalid("Original process identity was lost."))?;
+        let outcome = self.write_conversation(
+            session,
+            &owners,
+            &startup.prepared.request,
+            startup.prepared.profile.account(),
+            transmission,
+            |bytes| {
+                if owner.control.requested() {
+                    process.fence_input();
+                    return Err(std::io::Error::other("Original Stop requested"));
+                }
+                process.write_first_slice(identity, bytes)
+            },
+        );
+        match outcome {
+            Ok(Ok(_)) => {}
+            Ok(Err(e)) if e.kind() == std::io::ErrorKind::WouldBlock => {}
+            _ => {
+                startup.progress = OrdinaryStartupProgress::RecoveryRequired;
+                process.fence_input();
+                return Err(invalid("Original outbound progress is uncertain or revoked; no new input will be created."));
+            }
+        }
+        if transmission.complete() {
+            if !process.first_input_complete() {
+                startup.progress = OrdinaryStartupProgress::RecoveryRequired;
+                process.fence_input();
+                return Err(invalid(
+                    "The original process and admission cursors disagree; no input may be retried.",
+                ));
+            }
+            startup.progress = OrdinaryStartupProgress::InputSent;
+        }
+        Ok(startup.progress)
+    }
+    /// Negative-only cleanup of this exact retained native process. A revoked
+    /// Core/account/deleted project cannot prevent Stop. The result stays inside
+    /// the original owner and never settles its writer or spending reservation.
+    pub fn stop_ordinary_history_startup(&self, owner: &mut NativeOrdinarySend) -> Result<()> {
+        ensure(std::ptr::eq(self, owner.append.service.as_ref()) && owner.control.requested())?;
+        let Some(startup) = owner.startup.as_mut() else {
+            return Ok(());
+        };
+        if startup.shutdown_attempted {
+            return Ok(());
+        }
+        startup.shutdown_attempted = true;
+        startup.progress = OrdinaryStartupProgress::RecoveryRequired;
+        let Some(mut process) = startup.process.take() else {
+            return Ok(());
+        };
+        process.close_stdin();
+        let mut bytes = 0usize;
+        let chunks = &mut startup.shutdown_chunks;
+        startup.shutdown = Some(process.stop_with_stream(
+            std::time::Duration::from_millis(100),
+            &mut |chunk| {
+                bytes = bytes.checked_add(chunk.bytes.len()).ok_or_else(|| {
+                    std::io::Error::other("Original shutdown stream exceeded its bound")
+                })?;
+                if bytes > 1024 * 1024 {
+                    return Err(std::io::Error::other(
+                        "Original shutdown stream exceeded its bound",
+                    ));
+                }
+                chunks.push_back(chunk);
+                Ok(())
+            },
+        ));
+        Ok(())
+    }
+    /// Original output observation only. No account reconnect/new outbound input
+    /// or live handle accessor; the caller retains the same Send pending owner.
+    pub fn ordinary_history_startup_output(
+        &self,
+        session: &CoreSession,
+        owner: &mut NativeOrdinarySend,
+    ) -> Result<OrdinaryStartupOutput> {
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.validate_send_owner(&gate, session, owner)?;
+        self.authenticate_send_journal(&gate, owner)?;
+        let startup = owner
+            .startup
+            .as_mut()
+            .ok_or_else(|| invalid("Original runtime is unavailable."))?;
+        ensure(matches!(
+            startup.progress,
+            OrdinaryStartupProgress::InputHeld
+                | OrdinaryStartupProgress::InputSent
+                | OrdinaryStartupProgress::RecoveryRequired
+        ))?;
+        if startup.shutdown_attempted {
+            // A drain result is retained, not converted to writer release. Its
+            // completeness/status require a separate original settlement path.
+            let (exit_status, cleanup) = match startup.shutdown.as_ref() {
+                Some(Ok(outcome)) => (
+                    Some(outcome.status),
+                    OrdinaryStartupCleanup::Drained {
+                        stream_complete: outcome.stream.as_ref().is_some_and(|v| v.complete),
+                        capture_complete: outcome.output.capture_complete,
+                        cancelled: outcome.cancelled,
+                        timed_out: outcome.timed_out,
+                    },
+                ),
+                Some(Err(_)) | None => (startup.terminal_status, OrdinaryStartupCleanup::Failed),
+            };
+            return Ok(OrdinaryStartupOutput {
+                chunks: std::mem::take(&mut startup.shutdown_chunks),
+                exit_status,
+                cleanup,
+            });
+        }
+        let process = startup
+            .process
+            .as_mut()
+            .ok_or_else(|| invalid("Original process is unavailable."))?;
+        if owner.control.requested() {
+            process.close_stdin();
+        }
+        ensure(!startup.output_uncertain)?;
+        match process.poll() {
+            Ok(Some(status)) => {
+                if startup.terminal_status.is_some_and(|old| old != status) {
+                    startup.output_uncertain = true;
+                    startup.progress = OrdinaryStartupProgress::RecoveryRequired;
+                    return Err(invalid("The original process exit observation changed."));
+                }
+                // Physical exit is retained independently of protocol facts and
+                // never interpreted here as writer or admission settlement.
+                startup.terminal_status = Some(status);
+            }
+            Ok(None) => {}
+            Err(error) => {
+                startup.output_uncertain = true;
+                startup.progress = OrdinaryStartupProgress::RecoveryRequired;
+                process.fence_input();
+                return Err(persist(error));
+            }
+        }
+        Ok(OrdinaryStartupOutput {
+            chunks: process.take_stream_chunks(),
+            exit_status: startup.terminal_status,
+            cleanup: OrdinaryStartupCleanup::Pending,
+        })
+    }
+}
+fn original_owners(owner: &NativeOrdinarySend) -> Result<ConversationOwners<'_>> {
+    Ok(ConversationOwners {
+        writer: owner
+            .writer
+            .as_ref()
+            .ok_or_else(|| invalid("Original writer is unavailable."))?,
+        run: owner
+            .run
+            .as_ref()
+            .ok_or_else(|| invalid("Original native run is unavailable."))?,
+    })
+}
+
+fn specification_bytes(spec: &CommandSpec) -> Result<usize> {
+    let mut n = spec
+        .program
+        .as_os_str()
+        .len()
+        .checked_add(spec.cwd.as_os_str().len())
+        .ok_or_else(|| invalid("Launch recipe is oversized."))?;
+    for length in spec.args.iter().map(|v| v.len()).chain(
+        spec.environment
+            .iter()
+            .flat_map(|(k, v)| [k.len(), v.len()]),
+    ) {
+        n = n
+            .checked_add(length)
+            .ok_or_else(|| invalid("Launch recipe is oversized."))?;
+        ensure(n <= 64 * 1024)?;
+    }
+    Ok(n)
+}
+
+#[cfg(test)]
+#[path = "ordinary_history_send_startup_tests.rs"]
+mod tests;

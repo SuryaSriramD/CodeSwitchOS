@@ -4,14 +4,15 @@
 use super::*;
 const SEND_PRIMARY: &str = "ordinary.chat.send-start.v1.";
 const SEND_COMMAND: &str = "ordinary-chat-send-start:v1:";
-const SEND_EVENTS: [&str; 4] = [
+const SEND_EVENTS: [&str; 5] = [
     "ordinarySendOriginRetainedV1",
     "ordinarySendWriterReservationClaimedV1",
     "ordinarySendRunRegistrationClaimedV1",
     "ordinarySendArchivePublicationClaimedV1",
+    "ordinarySendProviderStartupClaimedV1",
 ];
 const MAX_STARTS: usize = 4096;
-const MAX_STAGES: usize = 4;
+const MAX_STAGES: usize = 5;
 const MAX_ROWS: usize = MAX_STARTS * MAX_STAGES;
 const COMMAND_QUERIES: [&str; 3] = [
     "SELECT command_id FROM commands WHERE command_id>=?1 AND command_id<?2 AND command_id>?3 ORDER BY command_id LIMIT 1",
@@ -234,7 +235,7 @@ fn family(
         .query_map(params![&name,MAX_STAGES+1],|r|bounded_text(r,0,256))?
         .collect::<std::result::Result<Vec<_>,_>>()?;
     ids.extend(primary.iter().cloned());
-    // Native producer has exactly four possible original commands. Overflow
+    // Native producer has exactly five possible original commands. Overflow
     // refuses the whole read; no retained family is clipped into completeness.
     if ids.len() > MAX_STAGES || primary.len() > MAX_STAGES {
         return Err(Error::InvalidInput);
@@ -253,7 +254,7 @@ fn family(
                 let canonical = request
                     .is_some_and(|request| *id == format!("{SEND_COMMAND}{request}:{revision}"));
                 complete &= canonical
-                    && (1..=4).contains(&revision)
+                    && (1..=5).contains(&revision)
                     && revisions.insert(revision)
                     && latest.as_ref().is_some_and(|v| {
                         revision <= v.result.revision && v.ownership == command.proof().ownership
@@ -270,7 +271,7 @@ fn family(
     }
     complete &= commands.len() == primary.len();
     if let Some(last) = &latest {
-        complete &= (1..=4).contains(&last.result.revision)
+        complete &= (1..=5).contains(&last.result.revision)
             && revisions.len() as u64 == last.result.revision
             && revisions.iter().copied().eq(1..=last.result.revision);
         budget.add(
@@ -323,6 +324,36 @@ fn observe(c: &Connection, key: &[u8; 32], instance: Uuid) -> Result<OrdinarySen
     Ok(result)
 }
 impl Store {
+    /// Exact fixed-family capture for an already retained native owner. This
+    /// does not establish global absence or turn an empty family into freshness.
+    pub fn observe_ordinary_send_start(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        request: Uuid,
+    ) -> Result<OrdinarySendStartFamily> {
+        self.dispatch_gate.validate(dispatch)?;
+        if request.is_nil() {
+            return Err(Error::InvalidInput);
+        }
+        let mut c = self.lock()?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let mut budget = ReadBudget::new();
+        let prefix = format!("{SEND_COMMAND}{request}:");
+        let mut after = String::new();
+        let mut ids = BTreeSet::new();
+        while let Some(id) = next(&tx, &COMMAND_QUERIES, &prefix, &after)? {
+            budget.add(id.len())?;
+            after = id.clone();
+            ids.insert(id);
+            if ids.len() > MAX_STAGES {
+                return Err(Error::InvalidInput);
+            }
+        }
+        let result = family(&tx, format!("{SEND_PRIMARY}{request}"), ids, &mut budget)?;
+        budget.check()?;
+        tx.commit()?;
+        Ok(result)
+    }
     pub fn observe_ordinary_send_starts(
         &self,
         dispatch: &DispatchGuard<'_>,

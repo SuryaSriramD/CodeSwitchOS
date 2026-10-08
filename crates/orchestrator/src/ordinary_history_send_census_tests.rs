@@ -247,3 +247,136 @@ fn late_retained_original_invalidates_exact_snapshot_including_initial_empty_rea
         .revalidate_ordinary_history_send_starts(&f.session, &before)
         .is_err());
 }
+
+fn startup_record(f: &Fixture, original: &Original) -> Record {
+    let mut value = record(original, Stage::ProviderStartupClaimed);
+    value.startup = Some(StartupBindingV1 {
+        format: 1,
+        startup_id: Uuid::new_v4(),
+        profile: crate::admission::conversation::ConversationStartupBinding {
+            runtime: codeswitch_providers::connection::inspection::MeasuredExecutable {
+                path: f.dir.path().join("historical-measured-runtime"),
+                sha256: "1".repeat(64),
+                size_bytes: 1,
+                device: "1".into(),
+                inode: "1".into(),
+                file_mode: 0o100700,
+                modified_at_ns: "1:000000000".into(),
+                changed_at_ns: "1:000000000".into(),
+            },
+            launch_digest: "2".repeat(64),
+            profile_id: Uuid::new_v4(),
+            template_id: Uuid::new_v4(),
+            qualification_receipt: Uuid::new_v4(),
+            credential_precedence_receipt: Uuid::new_v4(),
+            project_policy_revision: 1,
+            signed_policy: crate::runtime_policy::PolicyBinding {
+                generation: 1,
+                digest: "3".repeat(64),
+            },
+            expires_at_ms: 1,
+        },
+    });
+    value
+}
+fn save_startup_record(f: &Fixture, record: Record) {
+    let body = serde_json::to_value(&record).unwrap();
+    let project = record.original.identity.project_id;
+    let request = record.original.identity.request_id;
+    let mut inventory = CommitInventory::project(&project.to_string(), 1);
+    inventory.primary.ownership = ownership(project);
+    inventory.command.ownership = ownership(project);
+    inventory.events[0].ownership = ownership(project);
+    f.service
+        .store
+        .commit_with_inventory(
+            &key(request),
+            record.revision - 1,
+            &command(request, record.revision),
+            &body,
+            &[NewEvent::new(
+                format!("{COMMAND}{request}"),
+                record.stage.event(),
+                body.clone(),
+            )],
+            &[],
+            &[],
+            &inventory,
+        )
+        .unwrap();
+}
+#[test]
+fn fifth_stage_is_retained_startup_observation_never_acceptance_or_settlement() {
+    let f = Fixture::new();
+    let original = original(&f);
+    for n in 1..=4 {
+        save(&f, &original, n);
+    }
+    save_startup_record(&f, startup_record(&f, &original));
+    let observed = observe(&f);
+    assert_eq!(
+        observed.entries(),
+        [OrdinarySendStartEntry::RetainedOriginal {
+            identity: original.identity.clone(),
+            original_core: (original.core_instance, original.core_generation),
+            stage: OrdinarySendStartStage::StartupAttempted,
+        }]
+    );
+    f.service
+        .revalidate_ordinary_history_send_starts(&f.session, &observed)
+        .unwrap();
+}
+#[test]
+fn historical_four_stage_serialization_keeps_exact_absent_field_bytes() {
+    let f = Fixture::new();
+    let original = original(&f);
+    #[derive(Serialize)]
+    struct Historical<'a> {
+        revision: u64,
+        original: &'a Original,
+        stage: Stage,
+    }
+    for n in 1..=4 {
+        let stage = stage(n).unwrap();
+        let value = record(&original, stage);
+        let prior = Historical {
+            revision: n,
+            original: &original,
+            stage,
+        };
+        assert_eq!(
+            serde_json::to_vec(&value).unwrap(),
+            serde_json::to_vec(&prior).unwrap()
+        );
+        assert!(serde_json::to_value(&value)
+            .unwrap()
+            .get("startup")
+            .is_none());
+        let decoded: Record = serde_json::from_slice(&serde_json::to_vec(&prior).unwrap()).unwrap();
+        assert!(decoded.startup.is_none());
+    }
+}
+#[test]
+fn startup_binding_is_required_only_at_five_and_malformed_binding_stays_recovery() {
+    for fault in 0..3 {
+        let f = Fixture::new();
+        let original = original(&f);
+        let last = if fault == 0 { 4 } else { 5 };
+        for n in 1..last {
+            save(&f, &original, n);
+        }
+        let mut value = startup_record(&f, &original);
+        if fault == 0 {
+            value.revision = 4;
+            value.stage = Stage::ArchivePublicationClaimed;
+        }
+        if fault == 1 {
+            value.startup = None;
+        }
+        if fault == 2 {
+            value.startup.as_mut().unwrap().format = 2;
+        }
+        save_startup_record(&f, value);
+        assert!(recovery(&observe(&f)));
+    }
+}

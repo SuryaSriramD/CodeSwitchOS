@@ -331,3 +331,40 @@ fn missing_or_partial_event_kind_index_cannot_produce_an_empty_capture() {
         assert!(f.store.observe_ordinary_send_starts(&gate).is_err());
     }
 }
+
+#[test]
+fn fifth_startup_original_has_schema1_and_exact_bounded_family_capture() {
+    let f = Fixture::new();
+    let id = Uuid::new_v4();
+    for revision in 1..=5 {
+        f.save(id, revision);
+    }
+    let gate = f.store.dispatch_guard().unwrap();
+    let family = f.store.observe_ordinary_send_start(&gate, id).unwrap();
+    assert!(family.retained_family_complete());
+    assert_eq!(family.commands().len(), 5);
+    let fifth = &family.commands()[4];
+    assert_eq!(fifth.events()[0].schema_version(), 1);
+    assert_eq!(
+        fifth.events()[0].event().kind,
+        "ordinarySendProviderStartupClaimedV1"
+    );
+    assert_eq!(fifth.proof().result.revision, 5);
+}
+#[test]
+fn bodyless_fifth_parent_is_incomplete_in_exact_and_global_captures() {
+    let f = Fixture::new();
+    let id = Uuid::new_v4();
+    for revision in 1..=5 {
+        f.save(id, revision);
+    }
+    f.corrupt(&format!(
+        "DELETE FROM commands WHERE command_id='{SEND_COMMAND}{id}:5';"
+    ));
+    let gate = f.store.dispatch_guard().unwrap();
+    let family = f.store.observe_ordinary_send_start(&gate, id).unwrap();
+    assert!(!family.retained_family_complete());
+    let global = f.store.observe_ordinary_send_starts(&gate).unwrap();
+    assert_eq!(global.families().len(), 1);
+    assert!(!global.families()[0].retained_family_complete());
+}
