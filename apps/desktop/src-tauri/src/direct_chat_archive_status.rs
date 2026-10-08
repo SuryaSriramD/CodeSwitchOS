@@ -3,7 +3,7 @@
 use super::*;
 use codeswitch_orchestrator::ordinary_history::{OrdinaryHistoryMode, OrdinaryHistoryRequest};
 use codeswitch_storage::ordinary_archive::{
-    ArchiveCatalogQuery, ArchiveProvider, ArchiveRecordRead, ExactRequestRead,
+    ArchiveCatalogQuery, ArchiveProvider, ArchiveRecordRead, RequestIdentity,
 };
 
 const FROZEN: &str = "Conversation storage needs upgrade recovery before sending. Its original records remain retained.";
@@ -22,64 +22,77 @@ fn chat_provider(value: ArchiveProvider) -> ChatProvider {
         ArchiveProvider::Claude => ChatProvider::Claude,
     }
 }
-fn original_conversation(
-    value: ExactRequestRead,
+fn original_identity(
+    value: ArchiveRecordRead<RequestIdentity>,
     project: Uuid,
     request: Uuid,
     selected: Option<Uuid>,
-) -> Result<Option<Uuid>> {
-    let original = match value {
-        ExactRequestRead::Present { request, .. } | ExactRequestRead::Redacted { request, .. } => {
-            request
-        }
-        ExactRequestRead::RecoveryRequired { .. } => return Ok(None),
+) -> Result<Option<RequestIdentity>> {
+    let ArchiveRecordRead::Present(identity) = value else {
+        return Ok(None);
     };
-    original.validate().map_err(|error| error.to_string())?;
+    identity.validate().map_err(|error| error.to_string())?;
     checked(
-        original.identity.project_id == project
-            && original.identity.request_id == request
-            && selected.is_none_or(|id| id == original.identity.conversation_id),
+        identity.project_id == project
+            && identity.request_id == request
+            && selected.is_none_or(|id| id == identity.conversation_id),
     )?;
-    Ok(Some(original.identity.conversation_id))
+    Ok(Some(identity))
+}
+fn selected_original(
+    backend: &Backend,
+    project: Uuid,
+    request: Uuid,
+    selected: Option<Uuid>,
+) -> Result<Option<RequestIdentity>> {
+    // This metadata read does not touch content blobs. Authentication/scope
+    // errors must refuse even an explicit selection; only its typed recovery
+    // result can leave the independent selected conversation observable.
+    let value = backend
+        .service
+        .ordinary_history_request_identity(&backend.session, project, request)
+        .map_err(|e| e.to_string())?;
+    original_identity(value, project, request, selected)
 }
 pub(in crate::direct_chat) fn route(
     runtime: &Arc<Mutex<DesktopRuntime>>,
     request: &StatusRequest,
 ) -> Result<Option<Status>> {
     let backend = Backend::from_runtime(runtime)?;
-    match backend
+    let mode = backend
         .service
         .ordinary_history_mode(&backend.session)
-        .map_err(|e| e.to_string())?
-    {
+        .map_err(|e| e.to_string())?;
+    match &mode {
         OrdinaryHistoryMode::Legacy => return Ok(None),
         OrdinaryHistoryMode::Frozen { .. } => return Err(FROZEN.into()),
         OrdinaryHistoryMode::Activated { .. } => {}
     }
-    read(&backend, request).map(Some)
+    let observed = read(&backend, request)?;
+    if backend
+        .service
+        .ordinary_history_mode(&backend.session)
+        .map_err(|e| e.to_string())?
+        != mode
+    {
+        return Err(
+            "Conversation history changed during inspection. Refresh the original operation."
+                .into(),
+        );
+    }
+    Ok(Some(observed))
 }
+
 pub(super) fn read(backend: &Backend, request: &StatusRequest) -> Result<Status> {
     let project = uuid(&request.project_id)?;
     let selected = request.conversation_id.as_deref().map(uuid).transpose()?;
     let original = request.command_id.as_deref().map(uuid).transpose()?;
     // Resolve an original identity exactly before any catalog/default selection.
     // A missing original must not silently become the latest conversation.
-    let exact = match original {
-        Some(id) => match backend.service.ordinary_history_request(
-            &backend.session,
-            &backend.blobs,
-            project,
-            id,
-        ) {
-            Ok(value) => original_conversation(value, project, id, selected)?,
-            // An explicitly selected conversation can still expose its own
-            // independently authenticated owner. Its requested message remains
-            // recovery-only in the composite view and never becomes latest.
-            Err(_) if selected.is_some() => None,
-            Err(error) => return Err(error.to_string()),
-        },
-        None => None,
-    };
+    let exact = original
+        .map(|id| selected_original(backend, project, id, selected))
+        .transpose()?
+        .flatten();
     if original.is_some() && exact.is_none() && selected.is_none() {
         return Err("The original message needs recovery. Select its original conversation to inspect independent ownership; it cannot be submitted again.".into());
     }
@@ -105,12 +118,16 @@ pub(super) fn read(backend: &Backend, request: &StatusRequest) -> Result<Status>
                     .into(),
             ),
         };
-    let conversation = exact.or(selected).or_else(|| {
-        entries
-            .iter()
-            .find(|entry| chat_provider(entry.record.catalog.provider) == request.provider)
-            .map(|entry| entry.record.conversation_id)
-    });
+    let conversation = exact
+        .as_ref()
+        .map(|identity| identity.conversation_id)
+        .or(selected)
+        .or_else(|| {
+            entries
+                .iter()
+                .find(|entry| chat_provider(entry.record.catalog.provider) == request.provider)
+                .map(|entry| entry.record.conversation_id)
+        });
     let summaries = entries
         .into_iter()
         .map(|entry| Summary {
@@ -140,7 +157,23 @@ pub(super) fn read(backend: &Backend, request: &StatusRequest) -> Result<Status>
         .service
         .ordinary_history_view(&backend.session, &backend.blobs, &query)
         .map_err(|e| e.to_string())?;
-    let projection = projection::project(&query, observed)?;
+    let mut projection = projection::project(&query, observed)?;
+    if let Some(identity) = &exact {
+        let requested = projection.requested.as_mut().ok_or(INVALID)?;
+        checked(
+            requested.request_id == identity.request_id
+                && requested
+                    .identity
+                    .as_ref()
+                    .is_none_or(|current| current == identity),
+        )?;
+        // This fills only the authenticated historical locator. Content and
+        // provenance remain recovery-only when the original body is unavailable.
+        requested.identity = Some(identity.clone());
+    }
+    if let Some(id) = original {
+        checked(selected_original(backend, project, id, selected)? == exact)?;
+    }
     if let projection::Observation::Available(window) = &projection.history {
         status.provider = window.header.provider;
     }
@@ -151,36 +184,15 @@ pub(super) fn read(backend: &Backend, request: &StatusRequest) -> Result<Status>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codeswitch_storage::ordinary_archive::{
-        ProtectedRequestRecord, RecoveryReason, RedactionReason, RedactionTombstone,
-        RequestIdentity, RequestProvenance,
-    };
+    use codeswitch_storage::ordinary_archive::RecoveryReason;
 
-    fn original() -> ProtectedRequestRecord {
-        ProtectedRequestRecord {
-            format: 1,
-            identity: RequestIdentity {
-                project_id: Uuid::new_v4(),
-                conversation_id: Uuid::new_v4(),
-                request_id: Uuid::new_v4(),
-                turn_id: Uuid::new_v4(),
-                descriptor_digest: "a".repeat(64),
-            },
-            provenance: RequestProvenance::Live,
-            publication_digest: None,
-        }
-    }
-    fn redacted(request: ProtectedRequestRecord) -> ExactRequestRead {
-        ExactRequestRead::Redacted {
-            tombstone: RedactionTombstone {
-                format: 1,
-                identity: request.identity.clone(),
-                lifecycle_generation: 1,
-                lifecycle_revision: 1,
-                lifecycle_command_id: Uuid::new_v4().to_string(),
-                reason: RedactionReason::ProjectDeletion,
-            },
-            request,
+    fn original() -> RequestIdentity {
+        RequestIdentity {
+            project_id: Uuid::new_v4(),
+            conversation_id: Uuid::new_v4(),
+            request_id: Uuid::new_v4(),
+            turn_id: Uuid::new_v4(),
+            descriptor_digest: "a".repeat(64),
         }
     }
     #[test]
@@ -202,19 +214,25 @@ mod tests {
         );
     }
     #[test]
-    fn redaction_keeps_the_original_conversation_selector() {
+    fn occupied_metadata_keeps_original_selector_without_any_body_or_provenance() {
         let value = original();
-        let id = value.identity.clone();
+        let id = value.clone();
         assert_eq!(
-            original_conversation(redacted(value), id.project_id, id.request_id, None).unwrap(),
-            Some(id.conversation_id)
+            original_identity(
+                ArchiveRecordRead::Present(value),
+                id.project_id,
+                id.request_id,
+                None
+            )
+            .unwrap(),
+            Some(id)
         );
     }
     #[test]
     fn known_originals_cannot_change_project_request_or_selected_conversation() {
         for mismatch in 0..3 {
             let value = original();
-            let id = &value.identity;
+            let id = &value;
             let project = if mismatch == 0 {
                 Uuid::new_v4()
             } else {
@@ -230,15 +248,21 @@ mod tests {
             } else {
                 id.conversation_id
             });
-            assert!(original_conversation(redacted(value), project, request, selected).is_err());
+            assert!(original_identity(
+                ArchiveRecordRead::Present(value),
+                project,
+                request,
+                selected
+            )
+            .is_err());
         }
     }
     #[test]
     fn missing_original_does_not_invent_a_conversation_selector() {
         for selected in [None, Some(Uuid::new_v4())] {
             assert_eq!(
-                original_conversation(
-                    ExactRequestRead::RecoveryRequired {
+                original_identity(
+                    ArchiveRecordRead::RecoveryRequired {
                         reason: RecoveryReason::AuthenticationUnavailable,
                     },
                     Uuid::new_v4(),
