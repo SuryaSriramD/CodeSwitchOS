@@ -1,0 +1,89 @@
+# Native admission and live-owner capture contract
+
+Source review, 2026-10-08. This is a proposed integration contract, not a quiescence capability or a claim that the current application can perform a live backup. No native jobs, user-store reads/writes, backup, install, launch or process effects were run for this review. The root owns implementation of shared desktop/service contracts and all native qualification.
+
+## What is now accounted for
+
+The durable resource observation covers retained SCM, check, application journal, direct-chat/human/native-file, worker/supervisor, and fixed workspace/volume originals. Schema 9 dense P/Q plus the mandatory private projection footprint closes the removed companion-record gap in that structural accounting. The paired footprint and native consumer corrections remain centrally unqualified. Older/partial/orphan history remains unproven. The existing 4096/32 MiB bounds refuse larger histories; they are not the later 10k-event acceptance case.
+
+Two independent domains remain explicit blockers: PendingPublicationAndAdmission and LiveNativeProducers. Neither may be removed by a fresh Core session, an empty execution map, a completed transcript, model availability, an empty broker page, reference counts, or a stop bit. Durable history proves original bookkeeping; it cannot prove that a same-process closure, PTY, child, pending publisher or helper has ended.
+
+## Concrete retained roots
+
+| Root | What must remain in the live collection | Admission / missing interface |
+| --- | --- | --- |
+| `DesktopState`, `DesktopRuntime`, `with_service`, asynchronous command adapters | Every native call after runtime handle extraction, including metadata writers, source/blob writes and spawned blocking closures | A ticket must precede extraction, not be acquired inside the later closure. The ticket transfers with the exact service/Core/blob resources and original paired lock lease. Runtime mutex alone does not cover copied handles. |
+| `DirectChatBroker` | Prepared message recipes and service-construction admission | Close new preparation/consumption/resumption and positive replies; retained prepared recipes cannot become new work while captured. Merely locking an empty service slot covers only this broker. |
+| `ChatService` | Legacy provider/continuation threads, retained writer/run handles, pending publication ledger, archive runtime attachments, original child evidence/bookkeeping, native controls | Archive lock order is runtime then pending. The pending ledger is the owner, not the working cache. Legacy detached threads need transferred tickets through their actual final receipt/child termination. Current archive accepting provider is not implemented, so it cannot be counted as a qualified producer. |
+| `Lifecycle.archive_controls` | Negative-only original Send controls | Stop must remain callable without archive runtime/pending locks. A Stop does not remove the Send or close its durable/native fence. |
+| `source_control_owner::LIVE` | Global Running entries and retained sealed Completion objects | This is a process-global OnceLock, outside DesktopRuntime ownership. `complete`/`inspect` hold its mutex while persisting to Store. A collection must not acquire this mutex while holding dispatch. Original Running owner Drop removes its live entry but does not prove process effects settled; durable SCM census must still block uncertainty. |
+| `WorkspaceExecutor` | Entries, original controls, queued closures/senders, dependency change and dependency lane | Close both start and queue submission before census; every queued closure inherits its actual owner's ticket. An empty queue/status phase alone cannot settle the owner thread or managed volume. |
+| `WorkerDispatch`, `WorkerTurnRegistry`, `ApprovalRegistry`, supervisor equivalents | Qualified registrations, queued requests, confirmations, tool/input decision queues and original native threads | The registries primarily contain views/control queues. Native process/approval owners remain on original threads. Positive confirmation/answer must enter admission; original Deny/Stop stays a typed control path. The actual worker/supervisor thread owns the completion ticket. |
+| `ProjectCaptureJob` and `CaptureState` | Running capture and pending original published capture/commit | `capture_busy=false` is not enough: the pending publication survives failed persistence. Capture job transfers its runtime/Store/blob custody and ticket, including exact retry. |
+| `IdeWorkspaceBroker` and terminal original starts | PTY/process, starts, retained failures, session/observed owners, pending evidence, input submission | Freeze starts and positive writes. Preserve original stop/reap/evidence owner until native completion is known. Terminal display/done flags and bounded shutdown are not settlement. |
+| `IdeServiceBroker` | Language/tool service children, pipes, pending requests, task delivery | Close service starts/task/debug/positive requests. Original pipe/child owner needs a returned completion acknowledgment, not a status snapshot. |
+| IDE file/editor saves, repository/package/settings/dependency mutations | Synchronous calls already admitted, file-operation owners, tools and detached follow-up | The actual native boundary must obtain a ticket before the first Store/filesystem/process effect. Durable native file owner is an independent uncertainty fence, not replacement for live admission. |
+| Candidate/review/check/peer-integration brokers | Candidate thread/control channel, inspectors, destination samples/controls, check selection, ReviewBroker and native check/review children | All start/read-with-effects/publish/retry lanes must be classified. An authenticated inspection still retains physical resources until its owning operation exits. |
+| Learning evaluation | Reused chat owners plus independent static CHECKS stop map and GATE; separate workspace/check publishers | Include both provider and check work. The global stop map is outside the runtime mutex; phase/catalog state cannot settle it. |
+| RecoveryJob | Original thread, Core binding, retained pending recovery command | Add a boundary pause acknowledgment between pages and a retained original completion owner. Current status and `Finished` do not by themselves prove thread return. |
+| InboxIngestion | Polling thread, original backend and scan, condition variable | Pause admission to the next poll and acknowledge completion of the current poll. Current Owner Drop/stop merely requests stop and does not join. The backend keeps the application lease until run returns. |
+| Claude/Codex login brokers | Auth subprocess, account probe, input/browser dispatch and provider-cache invalidation | Registered login starts currently do not call Startup::runtime. They can spawn while startup is unpublished. Include them in a setup-created application gate before any process/probe, or explicitly prove a narrower operation does not depend on these identities. |
+| Demo, experiment, managed probes, runtime inspection | Independent services, launch owners, retained completions and native resource control | Bind their original gate epoch before native creation; status/inspection may itself launch a probe. Do not infer inactivity from missing ordinary provider work. |
+| Offline maintenance and restore/selection | Original maintenance attempt and selected/base lock owners | Existing Startup maintenance only enters from Idle; Failed initialization is deliberately not cold. Live capture cannot overlap this owner. |
+| Export, history, skills, discovery and watchers | Classify actual effects rather than endpoint name | Pure reads need no source-write ticket, but metadata repair/cache publication/export writes and provider probes do. Watcher observation never proves external filesystem writers absent. |
+
+## Existing lock edges
+
+The new collector must avoid taking all existing mutexes together. Current paths include:
+
+- runtime mutex -> CoordinatorService/Store work (`with_service`);
+- archive runtime -> pending publications -> Store dispatch (original child update/persistence);
+- SCM live registry -> Store dispatch (`complete` and `inspect`);
+- worker request registry -> qualification/Store checks during preparation;
+- chat model cache -> inspection -> inner during provider invalidation;
+- workspace dependency lane and per-owner queues around original task handoff.
+
+Therefore dispatch -> any of these live-registry locks is an invalid collection order. Holding runtime while waiting for a child is also unsafe: the child or final evidence publisher may need it. A condition-variable wait must release the admission mutex and hold no runtime, broker, registry or dispatch guard.
+
+## Proposed implementation ownership
+
+The release specialist can own new desktop files `native_activity.rs`, `native_activity_tests.rs`, and `native_activity_census.rs`, plus a narrow registration patch. The root owns setup, `DesktopState`/`DesktopRuntime`, startup, shared Backend adapters, and final composition. The execution specialist owns chat pending/runtime/provider transfers. Domain owners integrate workspace, terminal, SCM and other producers in separate small checkpoints.
+
+`native_activity.rs` should initially provide only an application-instance-owned, bounded admission epoch and live ticket registry. It must not provide a public `is_quiescent`, backup callback or activation token. No global path map, serde constructor, renderer boolean, caller-provided family list or arbitrary “settled” callback is accepted. A ticket records fixed native family, original native request, exact epoch and original resource binding. Publicly observable status is inert.
+
+The gate is created once in app setup before any broker can launch. Binding to a selected runtime is one-shot and keeps the exact service/Core/blob/paired-lock identities; it cannot rebind stale tickets to a later startup attempt. A failed startup preserves its original attempts and blocks maintenance/rebinding until their actual owner is handled. The current unpublished wrapper remains a trusted native no-spawn callsite, not all-process exclusion.
+
+Family adapters use private, typed admission methods. Admission happens before runtime/Backend extraction, enqueueing, process launch, Store/blob writes or replay of a pending publisher. A fork/handoff transfers or atomically splits the original ticket before the original thread can return. A canceled IPC future never drops the queued ticket. The bound is explicit and refuses further admission; unresolved tickets are never evicted.
+
+RAII Drop alone cannot positively settle an external effect. Unexpected drop/panic after admission leaves a sticky unresolved entry. A pre-effect refusal can retire only from the native branch that has not attempted a persistence/effect. After an effect, the family-specific original receipt/process evidence supplies completion; a generic bool, observed file, terminal phase or serializable receipt cannot. Exact completed history does not mint a new live ticket on restart. These gate rules supplement the durable census rather than retroactively authenticating old activity.
+
+## Deadlock-safe collection protocol
+
+1. Acquire an original capture attempt from the app-owned gate. Atomically close new positive admissions and record the exact epoch. This does not yet prove anything about previously admitted work.
+2. Existing original jobs may finish or remain blockers. Request pause only through their native owner control. Do not automatically Stop, release, redo an operation or drop a pending recipe. Pause recovery/ingestion before their next iteration and wait for the original iteration acknowledgment.
+3. Wait or report blockers with no runtime/broker/dispatch lock held. Collection cannot treat timeout as success. An unknown owner remains a blocker. Internal exact-result cleanup belongs to an already retained original ticket.
+4. With admission still closed, collect each fixed family through a private read-only adapter. The adapter returns sealed original owner observations; missing adapter, unsupported owner, poisoned registry, overflow or epoch drift refuses completeness. Do not use display `views()` methods that can hide originals or call Store. Capture roots in a fixed order and release individual registry locks promptly.
+5. Verify all original live tickets are accounted for and no cleanup write is admitted. Acquire the exact Store dispatch guard only after the live phase has closed. Revalidate current Core and the complete durable P/Q/domain observation under that one guard. Retain the original gate attempt, sealed family observations and exact native resources through snapshot/activation.
+6. The backup callback uses only retained state/atomic invalidation and the original Store guard. It must not reacquire dispatch or a live registry that can wait for dispatch. Any control that requires a subsequent cleanup write first revokes the capture; the capability stops being usable. The cleanup ticket runs after dispatch is released. A pure negative stop signal remains available immediately and never creates inference authority.
+7. Reopen ordinary admissions only when the original capture scope ends, the original snapshot capability is gone and epoch/resource checks still match. Abandoned capture keeps a conservative fence until exact native reconciliation. There is no serialized restart adoption.
+
+This protocol can initially support only refusal/blocked status. A positive composition constructor must remain unavailable until every mandatory producer family is wired before effects and its retained owners can be collected. Empty newly added registry state is not evidence that older unwired producers are absent.
+
+## Smallest concrete integration sequence
+
+1. Add the gate/ticket state machine and deterministic pure tests, with no public ready token. Integrate app setup and startup attempt identity first, including login admissions that bypass runtime. This immediately removes the incorrect assumption that Starting excludes all native work.
+2. Convert foreground writer/Backend extraction plus recovery and ingestion. Preserve original tickets through spawn_blocking and detached completion. Add race/failure fixtures for between-admission-and-spawn, startup failure after recovery spawn, lost result and capture during ingestion.
+3. Convert actual pending publication owners and worker/supervisor queues, then workspace/SCM/terminal/candidate/evaluation/native probe owners. Each family has an explicit required adapter; maintain incomplete status until the last adapter is qualified.
+4. Join fixed live-family collection with durable original publication/admission completeness, mandatory P/Q write footprints, schema/restore quarantine, and exact source locks. Only this final internal composition can satisfy UpgradeBackupSource or archive activation. External filesystem drift still requires existing descriptor/stamp revalidation.
+
+Required tests include original child handoff versus closure return, positive control versus capture, negative Stop versus capture invalidation, missing/stale/foreign Core and BlobStore identity, poisoned registry and capacity exhaustion, every original retained child after lost ACK, and deadlock-order regression where a completion holds registry and waits for dispatch. Pure gate tests do not qualify real child settlement or universal producer integration.
+
+## Initial source checkpoint
+
+The initial implementation adds `native_activity.rs`, its fixed missing-coverage module, nine pure ledger fixtures and two synthetic initializer fixtures. The central patch registers these files, creates exactly one ledger in application setup, retains it in DesktopState and supplies that same instance to startup and both auth brokers. Production auth construction requires the shared instance; isolated default constructors exist only in tests. Two additional auth fixtures refuse startup at a closed epoch before creating an original or process. The existing recovery fixture receives the new DesktopState field.
+
+The ledger admits at most 4096 retained original identities across its three currently integrated families. Existing auth brokers retain at most 128 attempts each. Originals are native UUIDs scoped to a fixed family; duplicate admission cannot adopt a previous ticket. Every new spawn is preceded by a retained ticket and attempted marker. Spawn failure, panic/drop and lost outer replies cannot remove it. Scope return becomes ReturnedRecoveryRequired; it is intentionally not child/process settlement. No effectful ticket currently has a removal producer, so these records conservatively block any future positive census and consume the explicit lifetime bound.
+
+Collection closes new integrated admissions and captures exact instance/epoch/generation-bound inert observations. Already-admitted originals remain visible and can finish, invalidating older observations. No registry lock is acquired while the activity mutex is held. The original collection can explicitly reopen only this observation scope; dropping it leaves admission closed. There is no restart constructor or backup/activation consumer. The fixed missing-coverage list remains nonempty even when the ledger is empty and includes exact runtime/source binding, all unconverted families, pause acknowledgments and auth process settlement.
+
+This checkpoint does not implement generic “all writers paused” authority, hot backup, actual cancellation/drain, cross-Store/Core binding, capture revocation for cleanup, or a startup Store migration. Those remain the next concrete adapter/composition steps. All thirteen new fixtures are authored only; parent owns compilation and execution. Scoped formatting and patch application checks are the only checks run here.
