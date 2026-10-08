@@ -244,7 +244,7 @@ fn coherent_mutable_head_rollback_does_not_override_later_retained_original() {
     assert!(!f.capture().families()[0].retained_family_complete());
 }
 #[test]
-fn foreign_primary_command_and_fifth_stage_refuse_fixed_shape() {
+fn foreign_primary_command_and_sixth_stage_refuse_fixed_shape() {
     let f = Fixture::new();
     let id = Uuid::new_v4();
     f.save(id, 1);
@@ -263,15 +263,16 @@ fn foreign_primary_command_and_fifth_stage_refuse_fixed_shape() {
     assert!(!f.capture().families()[0].retained_family_complete());
     let f = Fixture::new();
     let id = Uuid::new_v4();
-    for revision in 1..=4 {
+    for revision in 1..=5 {
         f.save(id, revision);
     }
     let c = f.store.lock().unwrap();
     c.pragma_update(None, "foreign_keys", "OFF").unwrap();
-    c.execute("INSERT INTO data_inventory_records(record_kind,record_id,origin_command_id,content_hash,ownership_json)VALUES('command',?1,?1,?2,?3)",params![format!("{SEND_COMMAND}{id}:5"),"a".repeat(64),"{\"application\":true,\"projects\":[]}"]).unwrap();
+    c.execute("INSERT INTO data_inventory_records(record_kind,record_id,origin_command_id,content_hash,ownership_json)VALUES('command',?1,?1,?2,?3)",params![format!("{SEND_COMMAND}{id}:6"),"a".repeat(64),"{\"application\":true,\"projects\":[]}"]).unwrap();
     drop(c);
     let gate = f.store.dispatch_guard().unwrap();
     assert!(f.store.observe_ordinary_send_starts(&gate).is_err());
+    assert!(f.store.observe_ordinary_send_start(&gate, id).is_err());
 }
 #[test]
 fn candidate_limit_refuses_4097_without_clipping_and_seeks_use_indexes() {
