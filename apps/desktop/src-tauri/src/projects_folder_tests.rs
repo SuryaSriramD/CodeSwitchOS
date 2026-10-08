@@ -22,7 +22,7 @@ impl Fixture {
             owner: Owner {
                 service,
                 session,
-                _application_lock: lock,
+                _application_lock: lock.into(),
             },
         }
     }

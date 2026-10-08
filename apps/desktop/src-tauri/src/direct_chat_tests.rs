@@ -64,7 +64,7 @@ impl Fixture {
                 Backend {
                     service: coordinator,
                     session,
-                    _application_lock: lock,
+                    _application_lock: lock.into(),
                     workspace_root: temp.path().join("workspaces"),
                     blobs: Arc::new(
                         codeswitch_storage::BlobStore::open(temp.path().join("blobs"), &[71; 32])
@@ -577,7 +577,9 @@ fn legacy_journal_defaults_to_codex_and_recovery_does_not_replay() {
         Backend {
             service: Arc::clone(&f.service.backend.service),
             session: Arc::clone(&f.service.backend.session),
-            _application_lock: File::open(f._temp.path().join("application.lock")).unwrap(),
+            _application_lock: File::open(f._temp.path().join("application.lock"))
+                .unwrap()
+                .into(),
             workspace_root: f._temp.path().join("workspaces"),
             blobs: Arc::clone(&f.service.backend.blobs),
         },
@@ -1002,7 +1004,9 @@ fn installed_codex_edits_checks_resumes_after_reopen_and_stops() {
             Backend {
                 service: Arc::clone(&f.service.backend.service),
                 session: Arc::clone(&f.service.backend.session),
-                _application_lock: File::open(f._temp.path().join("application.lock")).unwrap(),
+                _application_lock: File::open(f._temp.path().join("application.lock"))
+                    .unwrap()
+                    .into(),
                 workspace_root: f._temp.path().join("workspaces"),
                 blobs: Arc::clone(&f.service.backend.blobs),
             },
@@ -2266,7 +2270,9 @@ fn installed_selected_model_edit_check_and_default_reset_after_reopen() {
             Backend {
                 service: Arc::clone(&f.service.backend.service),
                 session: Arc::clone(&f.service.backend.session),
-                _application_lock: File::open(f._temp.path().join("application.lock")).unwrap(),
+                _application_lock: File::open(f._temp.path().join("application.lock"))
+                    .unwrap()
+                    .into(),
                 workspace_root: f._temp.path().join("workspaces"),
                 blobs: Arc::clone(&f.service.backend.blobs),
             },

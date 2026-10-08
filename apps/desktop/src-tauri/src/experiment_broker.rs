@@ -8,8 +8,9 @@ use codeswitch_orchestrator::{
     service::CoordinatorService,
 };
 use codeswitch_workspace::VolumeCancellation;
+#[cfg(test)]
+use std::fs::File;
 use std::{
-    fs::File,
     panic::{catch_unwind, AssertUnwindSafe},
     path::PathBuf,
     sync::{
@@ -197,7 +198,7 @@ struct Inputs {
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
     directory: PathBuf,
-    application_lock: File,
+    application_lock: crate::application_lock::ApplicationLockLease,
 }
 impl Inputs {
     fn capture(runtime: &Arc<Mutex<DesktopRuntime>>) -> Result<Self, String> {

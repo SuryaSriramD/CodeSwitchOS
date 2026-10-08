@@ -1,3 +1,4 @@
+mod application_lock;
 use codeswitch_orchestrator::team_context_preview::{
     TeamContextPreview, TeamContextPreviewRequest, TeamEvidenceRead, TeamEvidenceReadRequest,
 };
@@ -35,7 +36,6 @@ use codeswitch_orchestrator::{
 };
 use codeswitch_providers::{ConnectionObservation, ProviderKind};
 use codeswitch_storage::BlobStore;
-use fs2::FileExt;
 use serde::Serialize;
 use std::sync::{atomic::AtomicBool, Arc, Mutex};
 use tauri::{Emitter, Manager, State};
@@ -221,8 +221,8 @@ struct DesktopRuntime {
     _inbox_owner: Option<InboxIngestionOwner>,
     application_directory: std::path::PathBuf,
     workspace_root: std::path::PathBuf,
-    _selected_store_lock: Option<std::fs::File>,
-    _application_lock: std::fs::File,
+    _application_ownership: Option<application_lock::ApplicationOwnership>,
+    _application_lock: crate::application_lock::ApplicationLockLease,
 }
 
 struct DesktopState {
@@ -430,7 +430,7 @@ async fn get_worker_input_requests(
 struct WorkerInputAnswerJob {
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
-    _application_lock: std::fs::File,
+    _application_lock: crate::application_lock::ApplicationLockLease,
 }
 
 #[tauri::command]
@@ -991,36 +991,29 @@ fn open_service(
             .map_err(|error| error.to_string())?;
     }
     // Acquire cross-process ownership before either creating the key or opening the database.
-    let application_lock = std::fs::OpenOptions::new()
-        .create(true)
-        .truncate(false)
-        .read(true)
-        .write(true)
-        .open(directory.join("application.lock"))
-        .map_err(|error| error.to_string())?;
-    application_lock.try_lock_exclusive().map_err(|_| {
-        "CodeSwitchOS is already using this application store. Close the other instance first."
-            .to_string()
-    })?;
+    let base_lock = codeswitch_storage::RetainedApplicationLock::acquire(&directory)
+        .map_err(|error| format!("Application ownership could not be acquired: {error}"))?;
     // Hold the base lock before resolving the authenticated active-store pointer.
     // All detached jobs clone this lock, so recovery cannot swap stores beneath them.
     let key = application_profile::key(app, may_create_application_key(&directory)?)
         .map_err(|error| format!("Encrypted storage could not unlock: {error}"))?;
     let directory = application_profile::resolve_directory(&ownership_directory, &key)?;
-    let selected_store_lock = if directory != ownership_directory {
-        let lock = std::fs::OpenOptions::new()
-            .create(true)
-            .truncate(false)
-            .read(true)
-            .write(true)
-            .open(directory.join("application.lock"))
-            .map_err(|e| e.to_string())?;
-        lock.try_lock_exclusive()
-            .map_err(|_| "The selected restored store is in use by another process.")?;
-        Some(lock)
+    let selected_lock = if directory != ownership_directory {
+        Some(
+            codeswitch_storage::RetainedApplicationLock::acquire(&directory).map_err(|error| {
+                format!("The selected restored store could not be retained: {error}")
+            })?,
+        )
     } else {
         None
     };
+    let application_ownership = application_lock::ApplicationOwnership {
+        selected: selected_lock,
+        base: base_lock,
+    };
+    let application_lock = application_ownership
+        .lease()
+        .map_err(|_| "Application ownership could not be retained")?;
     // Inspect the old schema read-only and authenticate a full recovery package
     // before Store::open can migrate. Keep backup generations outside both the
     // base store and any selected restored generation.
@@ -1033,11 +1026,10 @@ fn open_service(
         .parent()
         .ok_or("Application store parent is invalid")?
         .join(backup_name);
-    let (store, upgrade_backup) = codeswitch_storage::open_with_upgrade_backup_observed(
-        &directory,
+    let (store, upgrade_backup) = application_ownership.selected.as_ref()
+        .unwrap_or(&application_ownership.base).open_with_upgrade_backup_observed(
         &backup_parent,
         &key,
-        selected_store_lock.as_ref().unwrap_or(&application_lock),
         Uuid::new_v4(),
         codeswitch_storage::BackupOptions { stop: startup.stop_token(), ..Default::default() },
         |stage| {
@@ -1092,7 +1084,7 @@ fn open_service(
         _inbox_owner: Some(inbox_owner),
         application_directory: directory.clone(),
         workspace_root: directory.join("workspaces"),
-        _selected_store_lock: selected_store_lock,
+        _application_ownership: Some(application_ownership),
         _application_lock: application_lock,
     })
 }

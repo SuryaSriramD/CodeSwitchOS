@@ -9,12 +9,11 @@ use codeswitch_orchestrator::{
     service::CoordinatorService,
 };
 use serde::Serialize;
-use std::{
-    fs::File,
-    sync::{
-        atomic::{AtomicBool, Ordering},
-        Arc, Mutex, OnceLock,
-    },
+#[cfg(test)]
+use std::fs::File;
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc, Mutex, OnceLock,
 };
 use tauri::State;
 
@@ -48,7 +47,7 @@ impl Drop for Permit {
 struct Job {
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
-    _application_lock: File,
+    _application_lock: crate::application_lock::ApplicationLockLease,
     _permit: Permit,
 }
 impl Job {

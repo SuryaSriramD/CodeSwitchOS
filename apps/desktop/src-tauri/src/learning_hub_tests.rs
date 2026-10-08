@@ -118,7 +118,9 @@ impl Fixture {
             service: Arc::clone(&self.service),
             session: Arc::clone(&self.session),
             blobs: Arc::clone(&self.blobs),
-            _app_lock: File::create(self.dir.path().join("app.lock")).unwrap(),
+            _app_lock: File::create(self.dir.path().join("app.lock"))
+                .unwrap()
+                .into(),
         }
     }
     fn stamp(&self) -> (Uuid, u64) {
@@ -790,7 +792,7 @@ fn learning_desktop_original_blocking_worker_retains_lock_after_abandoned_await(
     let mut w = f.work(&b, &r);
     let original = File::create(f.dir.path().join("held.lock")).unwrap();
     original.try_lock_exclusive().unwrap();
-    w.held.as_mut().unwrap()._app_lock = original.try_clone().unwrap();
+    w.held.as_mut().unwrap()._app_lock = original.try_clone().unwrap().into();
     drop(original);
     let probe = File::open(f.dir.path().join("held.lock")).unwrap();
     let (start, started) = mpsc::sync_channel(1);

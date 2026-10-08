@@ -80,7 +80,7 @@ struct CoreBackend {
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
     // Duplicated already-held application-lock descriptor, retained through active IO.
-    _application_lock: std::fs::File,
+    _application_lock: crate::application_lock::ApplicationLockLease,
 }
 impl Backend for CoreBackend {
     fn poll(&self, scan: &mut TeamInboxScan) -> Result<TeamInboxPoll, TeamInboxPumpError> {
@@ -120,7 +120,7 @@ impl InboxIngestion {
         &self,
         service: Arc<CoordinatorService>,
         session: Arc<CoreSession>,
-        application_lock: std::fs::File,
+        application_lock: crate::application_lock::ApplicationLockLease,
     ) -> Result<InboxIngestionOwner, String> {
         self.start_backend(CoreBackend {
             service,

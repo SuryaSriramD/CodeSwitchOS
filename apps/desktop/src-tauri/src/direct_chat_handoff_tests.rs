@@ -195,7 +195,7 @@ impl HandoffFixture {
                 Backend {
                     service: coordinator,
                     session,
-                    _application_lock: lock,
+                    _application_lock: lock.into(),
                     workspace_root: temp.path().join("workspaces"),
                     blobs: Arc::new(
                         codeswitch_storage::BlobStore::open(temp.path().join("blobs"), &[91; 32])

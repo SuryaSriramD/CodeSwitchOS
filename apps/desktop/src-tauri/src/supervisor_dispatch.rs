@@ -57,7 +57,7 @@ pub(crate) struct SupervisorDispatch {
 struct Ticket {
     broker: Arc<SupervisorDispatch>,
     command: String,
-    _application_lock: std::fs::File,
+    _application_lock: crate::application_lock::ApplicationLockLease,
 }
 impl Drop for Ticket {
     fn drop(&mut self) {

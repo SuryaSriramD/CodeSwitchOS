@@ -396,8 +396,10 @@ fn runtime_fixture() -> (tempfile::TempDir, Arc<Mutex<DesktopRuntime>>) {
         _inbox_owner: None,
         application_directory: directory.path().to_owned(),
         workspace_root: directory.path().join("workspaces"),
-        _selected_store_lock: None,
-        _application_lock: fs::File::create(directory.path().join("lock")).unwrap(),
+        _application_ownership: None,
+        _application_lock: fs::File::create(directory.path().join("lock"))
+            .unwrap()
+            .into(),
     };
     (directory, Arc::new(Mutex::new(runtime)))
 }

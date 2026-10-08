@@ -43,7 +43,9 @@ impl Fixture {
             service,
             session,
             blobs,
-            _app_lock: fs::File::create(dir.path().join("fixture-lock")).unwrap(),
+            _app_lock: fs::File::create(dir.path().join("fixture-lock"))
+                .unwrap()
+                .into(),
         };
         tree(&dir.path().join("source"));
         Self {

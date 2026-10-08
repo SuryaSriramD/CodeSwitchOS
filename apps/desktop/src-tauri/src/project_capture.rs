@@ -305,8 +305,8 @@ mod tests {
             _inbox_owner: None,
             application_directory: directory.path().to_owned(),
             workspace_root: directory.path().join("workspaces"),
-            _selected_store_lock: None,
-            _application_lock: application_lock,
+            _application_ownership: None,
+            _application_lock: application_lock.into(),
         }));
         (directory, runtime, request)
     }
@@ -513,8 +513,8 @@ mod tests {
             _inbox_owner: None,
             application_directory: directory.to_owned(),
             workspace_root: directory.join("workspaces"),
-            _selected_store_lock: None,
-            _application_lock: application_lock,
+            _application_ownership: None,
+            _application_lock: application_lock.into(),
         }))
     }
 

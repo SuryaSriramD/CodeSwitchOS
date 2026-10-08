@@ -5,12 +5,9 @@ use codeswitch_orchestrator::{
     execution::CoreSession, project_history::*, service::CoordinatorService,
 };
 use codeswitch_storage::BlobStore;
-use std::{
-    fs::File,
-    sync::{
-        atomic::{AtomicBool, Ordering},
-        Arc, Mutex,
-    },
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc, Mutex,
 };
 use tauri::State;
 use uuid::Uuid;
@@ -139,7 +136,7 @@ struct Held {
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
     blobs: Arc<BlobStore>,
-    _app_lock: File,
+    _app_lock: crate::application_lock::ApplicationLockLease,
 }
 async fn run<T: Send + 'static>(
     state: State<'_, DesktopState>,

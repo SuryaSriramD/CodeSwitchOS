@@ -44,7 +44,7 @@ fn dropping_actual_ticket_retains_receipt_without_recreating_authority() {
     let ticket = Ticket {
         broker: broker.clone(),
         command: request.command_id.clone(),
-        _application_lock: lock,
+        _application_lock: lock.into(),
     };
     let callback = move || {
         let ticket = ticket;
@@ -103,8 +103,10 @@ fn runtime_fixture() -> (tempfile::TempDir, Arc<Mutex<DesktopRuntime>>) {
         _inbox_owner: None,
         application_directory: directory.path().to_owned(),
         workspace_root: directory.path().join("workspaces"),
-        _selected_store_lock: None,
-        _application_lock: std::fs::File::create(directory.path().join("lock")).unwrap(),
+        _application_ownership: None,
+        _application_lock: std::fs::File::create(directory.path().join("lock"))
+            .unwrap()
+            .into(),
     };
     (directory, Arc::new(Mutex::new(runtime)))
 }

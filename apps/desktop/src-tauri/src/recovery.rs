@@ -53,8 +53,8 @@ trait Backend: Send + 'static {
 struct CoreBackend {
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
-    // A duplicate of the already-locked descriptor, never a new lock/open.
-    _application_lock: std::fs::File,
+    // Sealed leases retain both original base and selected-store locks.
+    _application_lock: crate::application_lock::ApplicationLockLease,
 }
 
 impl Backend for CoreBackend {
@@ -101,7 +101,7 @@ impl RecoveryJob {
         self: &Arc<Self>,
         service: Arc<CoordinatorService>,
         session: Arc<CoreSession>,
-        application_lock: std::fs::File,
+        application_lock: crate::application_lock::ApplicationLockLease,
     ) -> Result<RecoveryStatus, String> {
         self.start_backend(CoreBackend {
             service,
@@ -442,8 +442,8 @@ mod tests {
             _inbox_owner: None,
             application_directory: directory.path().to_owned(),
             workspace_root: directory.path().join("workspaces"),
-            _selected_store_lock: None,
-            _application_lock: lock,
+            _application_ownership: None,
+            _application_lock: lock.into(),
         };
         startup.start(|| Ok(runtime)).unwrap();
         let deadline = Instant::now() + Duration::from_secs(2);

@@ -42,7 +42,7 @@ impl Fixture {
             backend: Backend {
                 service,
                 session,
-                _lock: lock,
+                _lock: lock.into(),
             },
             scope,
         }

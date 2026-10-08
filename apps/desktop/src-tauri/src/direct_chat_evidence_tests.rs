@@ -35,7 +35,7 @@ impl Fixture {
             Backend {
                 service: coordinator,
                 session,
-                _application_lock: File::create(temp.path().join("lock")).unwrap(),
+                _application_lock: File::create(temp.path().join("lock")).unwrap().into(),
                 workspace_root: temp.path().join("workspaces"),
                 blobs: Arc::new(
                     codeswitch_storage::BlobStore::open(temp.path().join("blobs"), &[71; 32])

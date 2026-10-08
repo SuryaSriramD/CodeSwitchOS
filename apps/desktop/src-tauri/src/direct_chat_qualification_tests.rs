@@ -43,7 +43,9 @@ fn reopen(f: &Fixture) -> Arc<ChatService> {
             Backend {
                 service: Arc::clone(&f.service.backend.service),
                 session: Arc::clone(&f.service.backend.session),
-                _application_lock: File::open(f._temp.path().join("application.lock")).unwrap(),
+                _application_lock: File::open(f._temp.path().join("application.lock"))
+                    .unwrap()
+                    .into(),
                 workspace_root: f._temp.path().join("workspaces"),
                 blobs: Arc::clone(&f.service.backend.blobs),
             },
