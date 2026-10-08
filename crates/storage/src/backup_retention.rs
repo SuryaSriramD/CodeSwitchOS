@@ -59,7 +59,7 @@ impl OfflineBackupAccess {
         let file = dir.read("projects.db")?;
         let before = stamp(&file)?;
         let connection = keyed(&dir.path.join("projects.db"), &self.key, true, &self.budget)?;
-        verify_database(&connection, &self.budget)?;
+        verify_database(&connection, &self.key, &self.budget)?;
         use rusqlite::OptionalExtension;
         let encoded: Option<String> = sql(&connection, &self.budget, || {
             Ok(connection

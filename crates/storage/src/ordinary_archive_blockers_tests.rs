@@ -432,3 +432,6 @@ fn scoped_observation_rejects_native_field_changes_and_other_store_state() {
 
 #[path = "ordinary_archive_owner_resolution_tests.rs"]
 mod owner_resolution_tests;
+
+#[path = "ordinary_archive_activation_tests.rs"]
+mod activation_tests;

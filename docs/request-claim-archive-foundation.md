@@ -83,3 +83,62 @@ missing closed content, conservative scope transitions, missing activity/unknown
 request rejection, six transaction fault stages and lost acknowledgement, changed
 native bytes and deletion, exact reopen/tamper handling, new-audit widening, and
 stale parallel intents. They await central native validation.
+
+### Native activation and fresh request sessions (source checkpoint)
+
+The storage cutover producer is now callable, but no production caller is enabled.
+A sealed sequential scan visits every original quarantine ledger entry in pages of
+eight, verifies original receipts and latest resolution bindings, and reports stale
+original quarantine UUIDs. Finish requires complete source/body/accounting coverage
+and a current rechecked native writer/activity capture. Any narrowed or resolved
+owner entry must match that capture; explicit protected unknowns remain blockers.
+No serialized ready flag or caller-provided source slice substitutes for the scan.
+
+`activate_ordinary_archive` rechecks readiness, native captures, frozen roots and
+exact ActiveTurn/scoped-blocker membership in one immediate transaction. Its pure
+native callback must independently validate the current CoreSession, account for
+all native owners, and consume the real borrowed startup producer-quiescence fence.
+The query list is selection metadata only. Missing activity is not an empty domain;
+unknown native owners require actual application-wide blockers. A held ordinary
+owner requires its exact original ActiveTurn or an applicable blocker, regardless
+of terminal transcript phase. Exact activation retry returns the original session
+without rerunning or reapplying the callback; native broker/core checks therefore
+also precede the Store call. No callback may call Store recursively.
+
+Activation atomically publishes the protected activation/body/identity/root receipt
+and advances `direct_chat_journal` format 2 to 3, retaining schema 7. Older schema-7
+binaries expect format 2 and refuse the activated store. Keyed open, backup inspection
+and restore authenticate the original activation for format 3. Recognized format
+constants do not claim that every application consumer is ready; the production
+binary capability stamp must still report activation unsupported until qualification.
+`read_archive_activation_with_dispatch` exposes only epoch, activation UUID and the
+frozen outbox-stage prefix revision. It is not execution or restore authority.
+
+`ArchiveNativeSession` is bound to the current Store instance and authenticated
+activation. It can mint a nonserializable, one-use `ArchiveNewRequestIntent` with
+a new native UUID; activated Fresh publishing requires that original intent.
+Historical or renderer-chosen UUIDs cannot enter the raw Fresh path. Reopen and
+restore reject old sessions/intents even when an older backup omits a later request.
+Restored roots still cannot prove historical non-use or settle external effects;
+new native sessions must pass the independent runtime/admission fences. Exact old
+receipts remain historical. Native helpers/evaluation must retain their logical
+attempt and original grant on lost replies rather than silently mint a new request.
+
+FrozenJournal originals can receive guarded updates after real activation without
+rewriting their first protected request receipt or pretending the migration
+identity descriptor was a live-input fingerprint. Existing non-domain records
+must already be present. Scoped blockers fence fresh/updated publication and
+new metadata/tombstone cleanup; native read/admission/physical-cleanup consumers
+still need their corresponding integration. The retained frozen root keeps these
+scope proofs readable after live requests advance the global used-request tree.
+
+The scanner has bounded metadata pages and unchanged commit budgets; final native
+capture retains its existing 32 MiB/five-second limit, and requested scope/active
+lookups separately cap 4096 selections, 32 MiB returned projections and five seconds.
+Workload timing remains unqualified. Fourteen authored tests cover scan gaps,
+current owner drift, explicit scope membership, native callback refusal, six fault
+stages/lost acknowledgement, prepared Fresh, advancing live roots, deletion,
+activation loss, format downgrade/forgery, evidence offsets, and backup/reopen
+freshness. No native tests ran in this worktree for this checkpoint. All ordinary,
+helper, evaluation, handoff/domain and outbox consumers must be converted together
+before enabling the caller or removing existing history caps.

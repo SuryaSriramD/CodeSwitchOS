@@ -511,6 +511,19 @@ impl Store {
                 ..receipt
             });
         }
+        {
+            let c = self.lock()?;
+            match publication::activation(&c) {
+                Ok(active)
+                    if active.migration.is_some()
+                        && self.archive_cleanup_blocked_in(&c, project)? =>
+                {
+                    return Err(Error::RequestClaimArchiveUnavailable)
+                }
+                Ok(_) | Err(Error::RequestClaimArchiveUnavailable) => {}
+                Err(error) => return Err(error),
+            }
+        }
         let life_key = format!("project.lifecycle.v1.{project}");
         let (receipt, state) = self
             .archive_head::<Lifecycle>(

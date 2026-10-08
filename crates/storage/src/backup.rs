@@ -456,9 +456,9 @@ fn keyed(
     })?;
     Ok(connection)
 }
-fn verify_database(connection: &Connection, budget: &Budget) -> BackupResult<u64> {
+fn verify_database(connection: &Connection, key: &[u8; 32], budget: &Budget) -> BackupResult<u64> {
     sql(connection, budget, || {
-        crate::verify_schema(connection)?;
+        crate::verify_schema(connection, key)?;
         crate::check_integrity(connection)?;
         Ok(connection.query_row("PRAGMA user_version", [], |row| row.get::<_, u64>(0))?)
     })
@@ -541,7 +541,7 @@ fn copy_database(
     if regular(&file)?.len() > budget.limits.max_database_bytes {
         return Err(BackupError::LimitExceeded);
     }
-    verify_database(&target, budget)?;
+    verify_database(&target, key, budget)?;
     target
         .close()
         .map_err(|(_, error)| Error::Database(error))?;
@@ -1261,7 +1261,7 @@ impl OfflineBackupSource {
         let blobs = root.child("blobs")?;
         source_sidecars(&root, &budget)?;
         let connection = keyed(&root.path.join("projects.db"), key, true, &budget)?;
-        let schema = verify_database(&connection, &budget)?;
+        let schema = verify_database(&connection, key, &budget)?;
         let value = Self {
             root,
             lock,
@@ -1788,7 +1788,7 @@ impl Package {
             return Err(BackupError::InvalidPackage);
         }
         let connection = keyed(&self.root.path.join("projects.db"), key, true, budget)?;
-        if verify_database(&connection, budget)? != self.manifest.schema_version {
+        if verify_database(&connection, key, budget)? != self.manifest.schema_version {
             return Err(BackupError::InvalidPackage);
         }
         drop(connection);

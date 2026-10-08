@@ -121,7 +121,7 @@ pub struct ArchiveOwnershipResolutionReceipt {
     pub original_quarantine: Uuid,
     pub outcome: ArchiveOwnershipOutcome,
 }
-fn native_digest(
+pub(super) fn native_digest(
     writers: &DirectChatWriterKeyObservation,
     activity: Option<&AuthenticatedAnchoredProjection>,
 ) -> Result<String> {
@@ -167,7 +167,7 @@ fn validate_inputs(
     }
     Ok(())
 }
-fn active_lifecycle(c: &Connection, project: Uuid) -> Result<()> {
+pub(super) fn active_lifecycle(c: &Connection, project: Uuid) -> Result<()> {
     let key = format!("project.lifecycle.v1.{project}");
     let revision =
         inventory::authenticated_latest_projection_in(c, &key)?.map_or(0, |p| p.result.revision);

@@ -19,7 +19,7 @@ pub(super) struct NodeRef {
     first: String,
     last: String,
     height: u8,
-    entries: u64,
+    pub(super) entries: u64,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(
@@ -251,6 +251,62 @@ impl<'a> Pages<'a> {
                 }
             }
         }
+    }
+    /// Authenticated ordered traversal. The caller binds the root and counts
+    /// every returned entry; missing subtrees never become an exhausted range.
+    pub(super) fn page(
+        &self,
+        root: &Option<NodeRef>,
+        tree: TreeKind,
+        after: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<(String, EntryValue)>> {
+        if limit == 0 || limit > 32 {
+            return Err(Error::InvalidInput);
+        }
+        let mut values = vec![];
+        if let Some(root) = root {
+            self.visit(root, tree, after, limit, &mut values)?;
+        }
+        Ok(values)
+    }
+    fn visit(
+        &self,
+        root: &NodeRef,
+        tree: TreeKind,
+        after: Option<&str>,
+        limit: usize,
+        values: &mut Vec<(String, EntryValue)>,
+    ) -> Result<()> {
+        // Even an out-of-range root is authenticated before range exclusion.
+        let page = self.read(root, tree)?;
+        if after.is_some_and(|after| root.last.as_str() <= after) {
+            return Ok(());
+        }
+        match page.body {
+            Body::Leaf(entries) => {
+                for (key, value) in entries {
+                    if after.is_none_or(|after| key.as_str() > after) {
+                        values.push((key, value));
+                        if values.len() == limit {
+                            break;
+                        }
+                    }
+                }
+            }
+            Body::Branch(children) => {
+                for child in children {
+                    if after.is_some_and(|after| child.last.as_str() <= after) {
+                        continue;
+                    }
+                    self.visit(&child, tree, after, limit, values)?;
+                    if values.len() == limit {
+                        break;
+                    }
+                }
+            }
+        }
+        Ok(())
     }
     pub(super) fn set(
         &mut self,

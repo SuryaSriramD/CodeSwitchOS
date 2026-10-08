@@ -7,6 +7,11 @@ use tree::{EntryValue, NodeRef, Pages, TreeKind};
 #[path = "ordinary_archive_owner_resolution.rs"]
 mod resolution;
 pub(super) use resolution::ResolutionRecord;
+#[path = "ordinary_archive_activation.rs"]
+mod activation;
+pub(in crate::ordinary_archive) use activation::migration_root_state;
+pub(crate) use activation::verify_activation_format;
+pub use activation::*;
 pub use resolution::*;
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(
@@ -268,7 +273,7 @@ struct AccountingHead {
     record: BodyCheckpoint,
 }
 fn head(c: &Connection, key: &[u8; 32]) -> Result<AccountingHead> {
-    let freeze = source_owner::guarded_metadata_freeze(c, key)?;
+    let freeze = source_owner::metadata_freeze(c, key)?;
     let (revision, body, identity_revision, identity) = current(c, key, &freeze)?;
     let validation = validation::read_validation(c, key, &freeze, revision, &body, &identity)?;
     if !validation.sources_complete {
@@ -375,6 +380,36 @@ fn observe(
     Ok(value)
 }
 impl Store {
+    pub(in crate::ordinary_archive) fn archive_cleanup_blocked_in(
+        &self,
+        c: &Connection,
+        project: Uuid,
+    ) -> Result<bool> {
+        Ok(observe(
+            c,
+            &self.key,
+            ArchiveBlockerQuery::ProjectCleanup {
+                project_id: project,
+            },
+        )?
+        .is_blocked())
+    }
+    pub(in crate::ordinary_archive) fn archive_scope_blocked_in(
+        &self,
+        c: &Connection,
+        project: Uuid,
+        conversation: Uuid,
+    ) -> Result<bool> {
+        Ok(observe(
+            c,
+            &self.key,
+            ArchiveBlockerQuery::Conversation {
+                project_id: project,
+                conversation_id: conversation,
+            },
+        )?
+        .is_blocked())
+    }
     /// Accounts one exact original body-publication receipt. There is no
     /// activation call: completed accounting can still contain blocked scopes.
     pub fn step_archive_blocker_accounting(

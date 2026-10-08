@@ -88,6 +88,13 @@ const SCHEMA_VERSION: i64 = 7;
 pub const fn supported_schema_version() -> i64 {
     SCHEMA_VERSION
 }
+/// Default journal writer before the coordinated archive cutover.
+pub const DIRECT_CHAT_JOURNAL_DEFAULT_FORMAT: i64 = 2;
+/// Set atomically with authenticated archive activation; older readers refuse it.
+pub const DIRECT_CHAT_JOURNAL_ACTIVATED_FORMAT: i64 = 3;
+/// Bit N means this binary recognizes format N. Recognition alone does not
+/// assert that native ordinary-chat consumers support production activation.
+pub const SUPPORTED_DIRECT_CHAT_JOURNAL_FORMATS: u64 = (1 << 2) | (1 << 3);
 const MAX_PAGE_SIZE: usize = 1_000;
 const MAX_COMMIT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_DEPENDENT_PROJECTIONS: usize = 64;
@@ -228,6 +235,7 @@ pub struct Store {
     connection: Mutex<Connection>,
     key: Zeroizing<[u8; 32]>,
     dispatch_gate: dispatch_gate::DispatchGate,
+    archive_instance: Uuid,
 }
 
 impl Store {
@@ -257,13 +265,14 @@ impl Store {
         if !journal_mode.eq_ignore_ascii_case("wal") {
             return Err(Error::EncryptionUnavailable);
         }
-        migrate(&mut connection)?;
+        migrate(&mut connection, key)?;
         dispatch_gate.validate(&guard)?;
         drop(guard);
         Ok(Self {
             connection: Mutex::new(connection),
             key: Zeroizing::new(*key),
             dispatch_gate,
+            archive_instance: Uuid::new_v4(),
         })
     }
 
@@ -825,7 +834,7 @@ impl Store {
         key: &[u8; 32],
     ) -> Result<Self> {
         let source = open_keyed(source.as_ref(), key, true)?;
-        verify_schema(&source)?;
+        verify_schema(&source, key)?;
         check_integrity(&source)?;
         backup_connection(&source, destination.as_ref(), key)?;
         Self::open(destination, key)
@@ -903,7 +912,7 @@ fn configure_keyed(connection: &Connection, key: &[u8; 32]) -> Result<()> {
     Ok(())
 }
 
-fn migrate(connection: &mut Connection) -> Result<()> {
+fn migrate(connection: &mut Connection, key: &[u8; 32]) -> Result<()> {
     let version: i64 = connection.query_row("PRAGMA user_version", [], |row| row.get(0))?;
     if !(0..=SCHEMA_VERSION).contains(&version) {
         return Err(Error::UnsupportedSchema {
@@ -912,7 +921,7 @@ fn migrate(connection: &mut Connection) -> Result<()> {
         });
     }
     if version == SCHEMA_VERSION {
-        return verify_schema(connection);
+        return verify_schema(connection, key);
     }
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     // Re-read inside the write transaction so concurrent first-open attempts cannot race migration.
@@ -945,12 +954,12 @@ fn migrate(connection: &mut Connection) -> Result<()> {
         transaction.execute_batch(include_str!("schema_v7.sql"))?;
     }
     transaction.pragma_update(None, "user_version", SCHEMA_VERSION)?;
-    verify_schema(&transaction)?;
+    verify_schema(&transaction, key)?;
     transaction.commit()?;
     Ok(())
 }
 
-fn verify_schema(connection: &Connection) -> Result<()> {
+fn verify_schema(connection: &Connection, key: &[u8; 32]) -> Result<()> {
     let found: i64 = connection.query_row("PRAGMA user_version", [], |row| row.get(0))?;
     if !(1..=SCHEMA_VERSION).contains(&found) {
         return Err(Error::UnsupportedSchema {
@@ -982,8 +991,16 @@ fn verify_schema(connection: &Connection) -> Result<()> {
                 |row| row.get(0),
             )
             .optional()?;
-        if journal_version != Some(2) {
-            return Err(Error::IntegrityFailed);
+        match journal_version {
+            Some(DIRECT_CHAT_JOURNAL_DEFAULT_FORMAT) => {
+                if found >= 7 {
+                    ordinary_archive::verify_activation_format(connection, key, false)?;
+                }
+            }
+            Some(DIRECT_CHAT_JOURNAL_ACTIVATED_FORMAT) if found >= 7 => {
+                ordinary_archive::verify_activation_format(connection, key, true)?;
+            }
+            _ => return Err(Error::IntegrityFailed),
         }
     }
     if found >= 5 {

@@ -876,6 +876,62 @@ fn current_root(c: &Connection, key: &[u8; 32]) -> Result<Option<AuthenticatedRo
     }))
 }
 
+/// Retained migration anchor after live requests advance the current root.
+/// Exact original event/receipt authentication is independent of mutable head
+/// locators; this does not prove freshness after an entire-store rollback.
+pub(super) fn authenticate_root_anchor(
+    c: &Connection,
+    key: &[u8; 32],
+    epoch: Uuid,
+    revision: u64,
+    command: Uuid,
+) -> Result<()> {
+    let current = current_root(c, key)?.ok_or(Error::IntegrityFailed)?;
+    if current.commit.body.epoch != epoch.to_string() || current.commit.body.revision < revision {
+        return Err(Error::IntegrityFailed);
+    }
+    let (stored_command,sequence,json)=c.query_row("SELECT command_id,event_sequence,commit_json FROM request_claim_roots WHERE revision=?1",[revision],|r|Ok((bounded_text(r,0,256)?,r.get::<_,u64>(1)?,bounded_text(r,2,ROOT_BYTES)?))).optional()?.ok_or(Error::IntegrityFailed)?;
+    let root: RootCommit = serde_json::from_str(&json)?;
+    authenticate_root(key, &root)?;
+    if root.body.epoch != epoch.to_string()
+        || root.body.revision != revision
+        || root.body.command_id != command.to_string()
+        || stored_command != command.to_string()
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let (project, kind, payload) = c
+        .query_row(
+            "SELECT project_id,kind,payload_json FROM events WHERE sequence=?1",
+            [sequence],
+            |r| {
+                Ok((
+                    bounded_text(r, 0, 256)?,
+                    bounded_text(r, 1, 256)?,
+                    bounded_text(r, 2, ROOT_BYTES)?,
+                ))
+            },
+        )
+        .optional()?
+        .ok_or(Error::IntegrityFailed)?;
+    if project != ROOT_PROJECT
+        || kind != ROOT_EVENT
+        || serde_json::from_str::<RootCommit>(&payload)? != root
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let original = inventory::authenticated_command_projection_in(
+        c,
+        "ordinary.archive.v1.migration-bodies",
+        &command.to_string(),
+    )?
+    .ok_or(Error::IntegrityFailed)?;
+    if original.result.last_sequence != Some(sequence) {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(())
+}
+
 /// Exact original metadata follows the authenticated leaf, never a mutable
 /// command locator. Historical seed receipts need not reuse a raw request UUID.
 pub(super) fn original_request_projection_in(

@@ -137,6 +137,19 @@ impl Store {
                 },
             });
         }
+        if activation(&tx)?.migration.is_some() {
+            for change in changes {
+                let blocked = match change {
+                    ArchiveRecordChange::Conversation { record, .. } => {
+                        self.archive_scope_blocked_in(&tx, project_id, record.conversation_id)?
+                    }
+                    _ => self.archive_cleanup_blocked_in(&tx, project_id)?,
+                };
+                if blocked {
+                    return Err(Error::RequestClaimArchiveUnavailable);
+                }
+            }
+        }
         let lifecycle_key = format!("project.lifecycle.v1.{project_id}");
         let lifecycle_revision =
             inventory::authenticated_latest_projection_in(&tx, &lifecycle_key)?

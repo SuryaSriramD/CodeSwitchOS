@@ -205,6 +205,15 @@ pub(super) fn guarded_metadata_freeze(
     c: &Connection,
     key: &[u8; 32],
 ) -> Result<ArchiveMigrationFreeze> {
+    let freeze = metadata_freeze(c, key)?;
+    match publication::activation(c) {
+        Err(Error::RequestClaimArchiveUnavailable) => {}
+        Err(error) => return Err(error),
+        Ok(_) => return Err(Error::InvalidInput),
+    }
+    Ok(freeze)
+}
+pub(super) fn metadata_freeze(c: &Connection, key: &[u8; 32]) -> Result<ArchiveMigrationFreeze> {
     let freeze = super::read(c, key)?.ok_or(Error::RequestClaimArchiveUnavailable)?;
     verify_head_metadata(
         c,
@@ -216,11 +225,6 @@ pub(super) fn guarded_metadata_freeze(
         freeze.outbox_original.as_ref(),
         SourceNamespace::OutboxStages,
     )?;
-    match publication::activation(c) {
-        Err(Error::RequestClaimArchiveUnavailable) => {}
-        Err(error) => return Err(error),
-        Ok(_) => return Err(Error::InvalidInput),
-    }
     Ok(freeze)
 }
 fn validate_metadata(

@@ -80,7 +80,7 @@ pub(super) fn read_checkpoint(
     freeze: &ArchiveMigrationFreeze,
 ) -> Result<(u64, ArchiveIdentityMigrationProgress)> {
     let (epoch, root_revision, root_command) =
-        request_claims::historical_root_state(c, key)?.ok_or(Error::IntegrityFailed)?;
+        bodies::migration_root_state(c, key)?.ok_or(Error::IntegrityFailed)?;
     if epoch != freeze.manifest.epoch {
         return Err(Error::IntegrityFailed);
     }

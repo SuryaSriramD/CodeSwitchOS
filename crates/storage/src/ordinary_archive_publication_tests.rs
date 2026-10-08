@@ -31,6 +31,7 @@ impl Fixture {
                     0,
                     "synthetic-activation",
                     &serde_json::to_value(Activation {
+                        migration: None,
                         format: INDEXED_RECORD_FORMAT,
                         epoch,
                         manifest_digest: "a".repeat(64),
@@ -1509,6 +1510,7 @@ fn record_and_discovery_reads_reject_activation_epoch_outside_authenticated_clai
             1,
             "inconsistent-activation-epoch",
             &serde_json::to_value(Activation {
+                migration: None,
                 format: INDEXED_RECORD_FORMAT,
                 epoch: Uuid::new_v4(),
                 manifest_digest: "a".repeat(64),
