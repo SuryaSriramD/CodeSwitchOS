@@ -145,7 +145,7 @@ pub struct ArchiveDomainOriginCensus {
     pub(super) digest: String,
     blockers: Vec<ArchiveDomainAccountingBlocker>,
     pub(super) records: Vec<ArchiveDomainAccountingRecord>,
-    seal: Vec<u8>,
+    pub(super) seal: Vec<u8>,
 }
 impl ArchiveDomainOriginCensus {
     pub fn epoch(&self) -> Uuid {
@@ -168,7 +168,7 @@ impl ArchiveDomainOriginCensus {
             .verify_slice(&self.seal)
             .map_err(|_| Error::IntegrityFailed)
     }
-    fn mac(&self, key: &[u8; 32]) -> Result<Hmac<Sha256>> {
+    pub(super) fn mac(&self, key: &[u8; 32]) -> Result<Hmac<Sha256>> {
         let mut mac =
             <Hmac<Sha256> as Mac>::new_from_slice(key).map_err(|_| Error::IntegrityFailed)?;
         mac.update(b"CodeSwitchOS/ordinary-archive/domain-origin-census/v1\0");
