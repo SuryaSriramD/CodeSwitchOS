@@ -12,6 +12,9 @@ pub(super) mod index;
 #[path = "ordinary_archive_project_metadata.rs"]
 mod project_metadata;
 pub(super) use authority::bound_head_in;
+#[path = "ordinary_archive_settlement.rs"]
+mod settlement;
+pub use settlement::ArchiveWriterSettlementIntent;
 
 const BINDING_EVENT: &str = "ordinary.archive.publication.v1";
 const METADATA_BYTES: usize = 1024 * 1024;
@@ -91,6 +94,8 @@ struct UpdateRecord {
     project_id: Uuid,
     binding_digest: String,
     inputs_digest: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    native_settlement: Option<settlement::NativeSettlementRecord>,
 }
 /// A persisted observation only. This type cannot authorize submission and
 /// is deliberately distinct from RequestClaimCommit/FreshRequestClaim.
@@ -565,6 +570,7 @@ impl Store {
             let prior: UpdateRecord = serde_json::from_value(proof.projection)?;
             if proof.ownership != protected(project_id).ownership
                 || prior.format != INDEXED_RECORD_FORMAT
+                || prior.native_settlement.is_some()
                 || prior.publication_id != publication_id
                 || prior.originating_request_id != originating_request_id
                 || prior.project_id != project_id
@@ -613,6 +619,7 @@ impl Store {
             project_id,
             binding_digest: batch.digest()?,
             inputs_digest,
+            native_settlement: None,
         };
         let events = [batch.event.clone()];
         let inventory = CommitInventory {
@@ -812,6 +819,13 @@ fn validate_update_changes(
                     &InventoryOwnership::project(record.project_id.to_string()),
                 )? {
                     let old: ActiveTurnRecord = serde_json::from_value(proof.projection)?;
+                    if old.identity.is_some()
+                        && record.identity.is_none()
+                        && activation(c)?.migration.is_some()
+                    {
+                        // Native authenticated settlement owns this transition.
+                        return Err(Error::RequestClaimArchiveUnavailable);
+                    }
                     if old
                         .identity
                         .as_ref()
