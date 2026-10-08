@@ -1,0 +1,499 @@
+//! Joined read tests use actual encrypted storage, activation and ordered
+//! evidence delivery. The activation callback is a fixture stub, not production
+//! owner/quiescence qualification. No provider or account operation is run.
+use super::*;
+use codeswitch_orchestrator::{
+    chat_evidence::{
+        AppendChatEvidence, ChatEvidenceData, ChatEvidenceIdentity, ChatObservationInput,
+        RawChatEvidenceInput,
+    },
+    chat_evidence_outbox::ChatEvidenceDeliveryState,
+    Actor, Command, Operation,
+};
+use codeswitch_storage::{
+    ordinary_archive::{
+        ActiveTurnRecord, ArchiveNativeSession, ArchivePhase, ArchiveProvider, ArchiveRecordChange,
+        CatalogMetadata, IndexedConversationRecord, IndexedTurnRecord, ProtectedRequestRecord,
+        RequestIdentity, RequestProvenance, INDEXED_RECORD_FORMAT,
+    },
+    BlobRef, CommitInventory, InventoryAttribution, InventoryOwnership, ProjectionGuard,
+    ProjectionUpdate, RequestClaimInspection, RequestClaimSpec,
+};
+use serde_json::json;
+
+const KEY: [u8; 32] = [71; 32];
+const ITEM: &str = "archived-original-question";
+const THREAD: &str = "fixture-native-thread";
+
+pub(super) struct Fixture {
+    pub(super) chat: ChatService,
+    pub(super) identity: RequestIdentity,
+    store: Store,
+    original: Conversation,
+    turn_blob: BlobRef,
+    temp: tempfile::TempDir,
+}
+impl Fixture {
+    pub(super) fn new() -> Self {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().join("project");
+        std::fs::create_dir(&root).unwrap();
+        let root = root.canonicalize().unwrap();
+        let database = temp.path().join("state.db");
+        let service = Arc::new(CoordinatorService::new(
+            Store::open(&database, &KEY).unwrap(),
+        ));
+        let session = Arc::new(service.begin_execution_lifecycle().unwrap());
+        let project: Uuid = service
+            .execute(Command {
+                command_id: Uuid::new_v4().to_string(),
+                expected_revision: 0,
+                actor: Actor::User,
+                operation: Operation::CreateProject {
+                    name: "Joined archive read fixture".into(),
+                    root_path: root.to_string_lossy().into(),
+                },
+            })
+            .unwrap()
+            .project
+            .unwrap()
+            .id
+            .parse()
+            .unwrap();
+        let copy = service
+            .resolve_working_copy(&session, project, "original")
+            .unwrap();
+        // A second Store handle is setup-only; no guard spans a service read.
+        let store = Store::open(&database, &KEY).unwrap();
+        let blobs =
+            Arc::new(codeswitch_storage::BlobStore::open(temp.path().join("blobs"), &KEY).unwrap());
+        let native = activate_empty(&store);
+        let gate = store.dispatch_guard().unwrap();
+        let intent = store
+            .mint_native_archive_conversation_request(&gate, &native, project, Uuid::new_v4())
+            .unwrap();
+        let identity = RequestIdentity {
+            request_id: intent.request_id(),
+            project_id: project,
+            conversation_id: intent.conversation_id(),
+            turn_id: intent.turn_id(),
+            descriptor_digest: "c".repeat(64),
+        };
+        let retained: Value = serde_json::from_str(include_str!(
+            "../../../../docs/fixtures/codex-async-question-frames-v1.json"
+        ))
+        .unwrap();
+        let mut raw = retained[1]["frame"].clone();
+        raw["params"]["threadId"] = json!(THREAD);
+        raw["params"]["turnId"] = json!("fixture-native-turn");
+        raw["params"]["item"]["id"] = json!(ITEM);
+        let text = raw["params"]["item"]["text"].as_str().unwrap().to_owned();
+        let turn = Turn {
+            id: identity.turn_id.to_string(),
+            command_id: identity.request_id.to_string(),
+            prompt: "Ask a question".into(),
+            phase: Phase::Completed,
+            events: vec![DemoEvent {
+                sequence: 1,
+                kind: DemoEventKind::Message,
+                text: text.clone(),
+            }],
+            usage: None,
+            error: None,
+            requests: vec![],
+            message_events: [(ITEM.into(), 1)].into(),
+            parallel_enabled: false,
+            working_copy_id: Some("original".into()),
+            selected_skill: None,
+            skill_delivery: None,
+            requested_settings: ModelSettings::default(),
+            launch_settings: ModelSettings::default(),
+            effective_model: None,
+            effective_effort: None,
+        };
+        let original = Conversation {
+            id: identity.conversation_id.to_string(),
+            project_id: project.to_string(),
+            title: "Archived question".into(),
+            updated_at: 1,
+            turns: vec![turn.clone()],
+            provider: ChatProvider::Codex,
+            native_session: Some(
+                NativeSession::new(
+                    THREAD.into(),
+                    ChatProvider::Codex,
+                    &root,
+                    "synthetic-account".into(),
+                )
+                .unwrap(),
+            ),
+            working_copy: Some(copy.binding),
+            working_copy_root: Some(root),
+            checkpoint: None,
+            legacy_history: None,
+            settings: ModelSettings::default(),
+        };
+        let mut header = serde_json::to_value(&original).unwrap();
+        header.as_object_mut().unwrap().remove("turns");
+        let header_blob = blobs.put(&bytes(&header).unwrap()).unwrap();
+        let turn_blob = blobs
+            .put(&bytes(&serde_json::to_value(&turn).unwrap()).unwrap())
+            .unwrap();
+        let RequestClaimInspection::UnusedAtRoot { revision, .. } = store
+            .inspect_request_claim(project, identity.request_id)
+            .unwrap()
+        else {
+            panic!("new fixture request is occupied")
+        };
+        let claim = RequestClaimSpec {
+            epoch: native.epoch(),
+            expected_root_revision: revision,
+            request_id: identity.request_id,
+            project_id: project,
+            conversation_id: identity.conversation_id,
+            turn_id: identity.turn_id,
+            descriptor_digest: identity.descriptor_digest.clone(),
+            lifecycle_guard: ProjectionGuard {
+                key: codeswitch_orchestrator::project_lifecycle::project_lifecycle_key(project),
+                expected_revision: 0,
+            },
+        };
+        let changes = [
+            ArchiveRecordChange::Conversation {
+                expected_revision: 0,
+                record: IndexedConversationRecord {
+                    format: INDEXED_RECORD_FORMAT,
+                    project_id: project,
+                    conversation_id: identity.conversation_id,
+                    body: header_blob,
+                    catalog: CatalogMetadata {
+                        title: original.title.clone(),
+                        provider: ArchiveProvider::Codex,
+                        updated_at: 1,
+                        phase: Some(ArchivePhase::Completed),
+                        needs_attention: false,
+                    },
+                    last_turn_ordinal: 1,
+                    first_turn: Some(identity.clone()),
+                    closed_through_ordinal: 1,
+                    redaction_generation: 1,
+                },
+            },
+            ArchiveRecordChange::Turn {
+                expected_revision: 0,
+                record: IndexedTurnRecord {
+                    format: INDEXED_RECORD_FORMAT,
+                    identity: identity.clone(),
+                    body: turn_blob.clone(),
+                    ordinal: 1,
+                    closed: true,
+                },
+            },
+            // Terminal display phase deliberately does not clear native ownership.
+            ArchiveRecordChange::ActiveTurn {
+                expected_revision: 0,
+                record: ActiveTurnRecord {
+                    format: INDEXED_RECORD_FORMAT,
+                    project_id: project,
+                    conversation_id: identity.conversation_id,
+                    identity: Some(identity.clone()),
+                },
+            },
+        ];
+        let protected = ProtectedRequestRecord {
+            format: 1,
+            identity: identity.clone(),
+            provenance: RequestProvenance::Live,
+            publication_digest: None,
+        };
+        store
+            .publish_prepared_archive_request(
+                &gate,
+                &blobs,
+                intent,
+                &claim,
+                &protected,
+                &changes,
+                &[],
+            )
+            .unwrap();
+        drop(gate);
+        let chat = ChatService {
+            backend: Backend {
+                service,
+                session,
+                _application_lock: File::create(temp.path().join("lock")).unwrap().into(),
+                workspace_root: temp.path().join("workspaces"),
+                blobs,
+            },
+            tools: Tools {
+                codex: None,
+                git: None,
+                home: temp.path().into(),
+                path: "/usr/bin:/bin".into(),
+                timeout: Duration::from_secs(1),
+            },
+            // Actual archived methods must work with an empty legacy cache.
+            inner: Mutex::new(Inner {
+                revision: 0,
+                journal: Journal::default(),
+                runtime: BTreeMap::new(),
+                inspected: BTreeMap::new(),
+                active: BTreeMap::new(),
+                storage_failed: false,
+                evidence_identities: BTreeMap::new(),
+            }),
+            inspection: Mutex::new(()),
+            model_cache: Mutex::new(models::ModelCache::default()),
+            lifecycle: Arc::default(),
+            fail_evidence_retention: AtomicBool::new(false),
+        };
+        let f = Self {
+            chat,
+            identity,
+            store,
+            original,
+            turn_blob,
+            temp,
+        };
+        f.deliver_question(raw, text);
+        f
+    }
+    fn deliver_question(&self, raw: Value, text: String) {
+        let native = ChatEvidenceIdentity {
+            project_id: self.identity.project_id,
+            conversation_id: self.identity.conversation_id,
+            turn_id: self.identity.turn_id,
+            originating_request_id: self.identity.request_id,
+            run_id: Some(Uuid::new_v4()),
+            provider: codeswitch_orchestrator::Provider::Codex,
+            native_session_id: Some(THREAD.into()),
+            account_binding: None,
+            runtime_version: None,
+            runtime_fingerprint: None,
+            requested_model: None,
+            effective_model: None,
+            requested_effort: None,
+            effective_effort: None,
+            admission_id: None,
+        };
+        let pair = [
+            (
+                ChatEvidenceData::ProviderObservation {
+                    name: "providerProtocol".into(),
+                    summary: "item/completed".into(),
+                },
+                RawChatEvidenceInput::Captured {
+                    value: raw,
+                    pre_redacted: false,
+                },
+            ),
+            (
+                ChatEvidenceData::AssistantMessage {
+                    text,
+                    complete: true,
+                },
+                RawChatEvidenceInput::Omitted {
+                    reason: "normalized assistant observation".into(),
+                },
+            ),
+        ];
+        for (revision, (data, raw)) in pair.into_iter().enumerate() {
+            let descriptor = AppendChatEvidence {
+                command_id: Uuid::new_v4(),
+                expected_revision: revision as u64,
+                identity: native.clone(),
+                observations: vec![ChatObservationInput {
+                    event_id: Uuid::new_v4(),
+                    source_event_id: Some(ITEM.into()),
+                    data,
+                    normalized_pre_redacted: false,
+                    raw,
+                }],
+            };
+            let b = &self.chat.backend;
+            b.service
+                .stage_chat_evidence(&b.session, &descriptor)
+                .unwrap();
+            assert_eq!(
+                b.service
+                    .flush_chat_evidence(&b.session, &b.blobs, descriptor.command_id)
+                    .unwrap()
+                    .state,
+                ChatEvidenceDeliveryState::Delivered
+            );
+        }
+    }
+    pub(super) fn page_request(&self) -> async_questions::QuestionPageRequest {
+        async_questions::QuestionPageRequest {
+            project_id: self.identity.project_id.to_string(),
+            conversation_id: self.identity.conversation_id.to_string(),
+            after_revision: None,
+            through_revision: None,
+            limit: 16,
+        }
+    }
+    pub(super) fn read_request(
+        &self,
+        group: &async_questions::QuestionGroup,
+    ) -> async_questions::QuestionReadRequest {
+        async_questions::QuestionReadRequest {
+            project_id: self.identity.project_id.to_string(),
+            conversation_id: self.identity.conversation_id.to_string(),
+            turn_id: self.identity.turn_id.to_string(),
+            raw_evidence: group.raw_evidence.clone(),
+            assistant_evidence: group.assistant_evidence.clone(),
+            expected_identity: Some(group.identity.clone()),
+        }
+    }
+    pub(super) fn status_request(&self, selected: bool) -> StatusRequest {
+        StatusRequest {
+            project_id: self.identity.project_id.to_string(),
+            conversation_id: selected.then(|| self.identity.conversation_id.to_string()),
+            command_id: Some(self.identity.request_id.to_string()),
+            provider: ChatProvider::Codex,
+        }
+    }
+    pub(super) fn remove_active_and_latest_discovery(&self) {
+        let connection = rusqlite::Connection::open(self.temp.path().join("state.db")).unwrap();
+        connection
+            .pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
+            .unwrap();
+        connection
+            .pragma_update(None, "foreign_keys", "OFF")
+            .unwrap();
+        connection
+            .execute(
+                "DELETE FROM projections WHERE projection_key=?1",
+                [format!(
+                    "ordinary.archive.v1.active.{}.{}",
+                    self.identity.project_id, self.identity.conversation_id
+                )],
+            )
+            .unwrap();
+        connection
+            .execute("DELETE FROM ordinary_archive_turns", [])
+            .unwrap();
+    }
+    pub(super) fn remove_original_body(&self) {
+        std::fs::remove_file(
+            self.temp
+                .path()
+                .join("blobs")
+                .join(format!("{}.blob", self.turn_blob.hash)),
+        )
+        .unwrap();
+    }
+    pub(super) fn retain_legacy_fallback(&self, corrupt: bool) {
+        let mut copy = self.original.clone();
+        if corrupt {
+            copy.turns[0].events[0].text = "Stale legacy message must not be selected".into();
+        }
+        self.chat.inner.lock().unwrap().journal.conversations = vec![copy];
+    }
+    pub(super) fn revoke_lifecycle(&self) {
+        self.store.commit_with_inventory(
+            &codeswitch_orchestrator::project_lifecycle::project_lifecycle_key(self.identity.project_id), 0, &Uuid::new_v4().to_string(),
+            &json!({"schema_version":1,"project_id":self.identity.project_id,"generation":1,"state":"deleting"}),
+            &[], &[], &[], &CommitInventory::project(&self.identity.project_id.to_string(), 0),
+        ).unwrap();
+    }
+}
+
+fn activate_empty(store: &Store) -> ArchiveNativeSession {
+    {
+        let gate = store.dispatch_guard().unwrap();
+        store
+            .begin_archive_migration(&gate, &"a".repeat(64), 0)
+            .unwrap();
+    }
+    let attribution = InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![],
+    };
+    let registry =
+        json!({"revision":1,"limit":3,"order":0,"last_project":null,"runs":{},"projects":{}});
+    let digest = format!(
+        "{:x}",
+        Sha256::digest(serde_json::to_vec(&registry).unwrap())
+    );
+    store
+        .commit_with_inventory(
+            "project.activity.commit-head.v1",
+            0,
+            "joined-read-fixture-activity",
+            &json!({"registryRevision":1,"registrySha256":digest,"eventCount":0}),
+            &[],
+            &[ProjectionUpdate {
+                key: "project.activity.registry.v1".into(),
+                expected_revision: 0,
+                value: registry,
+            }],
+            &[],
+            &CommitInventory {
+                primary: attribution.clone(),
+                command: attribution.clone(),
+                companions: [("project.activity.registry.v1".into(), attribution)].into(),
+                events: vec![],
+            },
+        )
+        .unwrap();
+    let gate = store.dispatch_guard().unwrap();
+    while !store
+        .archive_identity_migration_progress(&gate)
+        .unwrap()
+        .identity_scan_complete
+    {
+        store.step_archive_migration_identities(&gate).unwrap();
+    }
+    assert!(store
+        .prepare_next_archive_body_item(&gate)
+        .unwrap()
+        .is_none());
+    while !store
+        .archive_migration_source_validation_progress(&gate)
+        .unwrap()
+        .sources_complete
+    {
+        store
+            .step_archive_migration_source_validation(&gate)
+            .unwrap();
+    }
+    while !store
+        .step_archive_blocker_accounting(&gate)
+        .unwrap()
+        .complete
+    {}
+    let writers = store.observe_direct_chat_writer_keys(&gate).unwrap();
+    let activity = store
+        .authenticated_projection_from_latest_primary_with_dispatch(
+            &gate,
+            "project.activity.commit-head.v1",
+            "project.activity.registry.v1",
+        )
+        .unwrap();
+    let mut scan = store
+        .begin_archive_activation_scan(&gate, &writers, Some(&activity))
+        .unwrap();
+    while !store
+        .step_archive_activation_scan(&gate, &mut scan)
+        .unwrap()
+        .complete
+    {}
+    let ready = store
+        .finish_archive_activation_scan(&gate, scan, &writers, Some(&activity))
+        .unwrap();
+    store
+        .activate_ordinary_archive(
+            &gate,
+            &ready,
+            &writers,
+            Some(&activity),
+            &[],
+            |_, _, _, _| Ok(()),
+        )
+        .unwrap()
+}
