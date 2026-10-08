@@ -213,6 +213,11 @@ impl ChatService {
             .pending_publications
             .lock()
             .map_err(|_| "Original pending saves are unavailable")?;
+        // Register cancellation before any body/cache read. Even a failed attach
+        // leaves the exact native Stop available on the independent Lifecycle.
+        self.lifecycle
+            .archive_controls
+            .register(pending.send_control(key)?)?;
         if runtime.is_none() {
             *runtime = Some(ArchiveRuntime::new()?);
         }

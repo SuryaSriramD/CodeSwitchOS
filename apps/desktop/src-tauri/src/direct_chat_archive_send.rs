@@ -42,6 +42,11 @@ impl Send {
     pub(super) fn identity(&self) -> &RequestIdentity {
         self.native.identity()
     }
+    pub(super) fn cancellation_control(
+        &self,
+    ) -> codeswitch_orchestrator::ordinary_history::NativeOrdinarySendControl {
+        self.native.cancellation_control()
+    }
     pub(super) fn retained_bytes(&self) -> usize {
         self.retained_bytes + self.update.as_ref().map_or(0, |child| child.bytes())
     }
