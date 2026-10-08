@@ -252,6 +252,24 @@ impl<'owner> UpgradeBackupSource<'owner> {
     pub fn request_id(&self) -> Uuid {
         self.request
     }
+    /// A journal reservation must precede the first package attempt. This is
+    /// checked on both sides of the journal's original exclusive reservation;
+    /// it never renews a failed or completed backup source.
+    pub fn validate_external_journal_reservation(
+        &self,
+        store: &Store,
+        dispatch: &DispatchGuard<'_>,
+        root: &Path,
+    ) -> BackupResult<()> {
+        if self.source.attempted
+            || self.source.completed.is_some()
+            || self.inspected.is_some()
+            || self.compatibility.is_some()
+        {
+            return Err(BackupError::InvalidPackage);
+        }
+        self.validate_external_journal_root(store, dispatch, root)
+    }
     /// Read-only containment check before an external intent journal is reserved.
     /// The journal owner must separately retain/revalidate its own directory;
     /// this check neither reserves it nor creates an installation capability.
@@ -267,6 +285,9 @@ impl<'owner> UpgradeBackupSource<'owner> {
         self.verify_source()?;
         let external = Directory::open(root)?;
         external.verify()?;
+        if external.id == self.locks.base.custody.root.id || external.id == self.source.root.id {
+            return Err(BackupError::InvalidPackage);
+        }
         for reserved in [
             &self.locks.base.custody.root.path,
             &self.source.root.path,
