@@ -2,8 +2,27 @@
 //! No archived IPC/activation/legacy perform path is connected by this module.
 use super::*;
 use crate::direct_chat::preparation::archive::{ArchiveSendFence, ConsumedArchivePreparation};
+use codeswitch_orchestrator::chat_evidence::AppendChatEvidence;
 use codeswitch_orchestrator::ordinary_history::{NativeOrdinarySend, OrdinarySendDisposition};
-use codeswitch_storage::ordinary_archive::ArchiveRecordRead;
+use codeswitch_storage::ordinary_archive::{ArchivePublicationReceipt, ArchiveRecordRead};
+
+/// Exactly one content child may occupy a retained Send. Its evidence UUID,
+/// native recipe and expected records survive every failed reply/refresh.
+pub(super) struct UpdateChild {
+    bound: update::BoundUpdate,
+    evidence: Option<AppendChatEvidence>,
+    evidence_retained: bool,
+    receipt: Option<ArchivePublicationReceipt>,
+    bytes: usize,
+}
+impl UpdateChild {
+    pub(super) fn id(&self) -> Uuid {
+        self.bound.prepared.publication_id()
+    }
+    pub(super) fn bytes(&self) -> usize {
+        self.bytes
+    }
+}
 
 /// The pending ledger owns this value before `advance` can cause effects.
 /// Native Fresh, writer/run and append remain inside `native`, never a DTO.
@@ -17,13 +36,14 @@ pub(super) struct Send {
     prompt: replay::PreparedPrompt,
     retained_bytes: usize,
     fenced: bool,
+    update: Option<Box<UpdateChild>>,
 }
 impl Send {
     pub(super) fn identity(&self) -> &RequestIdentity {
         self.native.identity()
     }
     pub(super) fn retained_bytes(&self) -> usize {
-        self.retained_bytes
+        self.retained_bytes + self.update.as_ref().map_or(0, |child| child.bytes())
     }
     pub(super) fn disposition(&self) -> OrdinarySendDisposition {
         if self.fenced {
@@ -31,6 +51,163 @@ impl Send {
         } else {
             self.native.disposition()
         }
+    }
+    fn same_backend(&self, current: &Backend) -> Result<()> {
+        checked(
+            Arc::ptr_eq(&current.service, &self.backend.service)
+                && Arc::ptr_eq(&current.session, &self.backend.session)
+                && Arc::ptr_eq(&current.blobs, &self.backend.blobs)
+                && current.workspace_root == self.backend.workspace_root,
+        )
+    }
+    /// Negative connection/closing state cannot prevent original bookkeeping.
+    /// This only accepts an already-published live owner; the native no-effect
+    /// branch rechecks Core/lifecycle/copy/custody. It grants no outbound permit.
+    pub(super) fn check_bookkeeping(&mut self, current: &Backend) -> Result<()> {
+        self.same_backend(current)?;
+        checked(matches!(
+            self.native.disposition(),
+            OrdinarySendDisposition::FreshRetained | OrdinarySendDisposition::HistoricalOnly
+        ))?;
+        let prior = self.native.disposition();
+        let checked = self
+            .backend
+            .service
+            .advance_ordinary_history_send(&self.backend.session, &mut self.native)
+            .map_err(|e| e.to_string())?;
+        super::checked(checked == prior)
+    }
+    pub(super) fn update_id(&self) -> Option<Uuid> {
+        self.update.as_ref().map(|child| child.id())
+    }
+    pub(super) fn prepare_update(
+        &mut self,
+        current: &Backend,
+        baseline: &update::RecordBinding,
+        header: &Conversation,
+        turn: &Turn,
+        evidence: Option<AppendChatEvidence>,
+    ) -> Result<UpdateChild> {
+        self.check_bookkeeping(current)?;
+        checked(self.update.is_none())?;
+        let id = self.identity();
+        checked(
+            uuid(&header.project_id)? == id.project_id
+                && uuid(&header.id)? == id.conversation_id
+                && uuid(&turn.id)? == id.turn_id
+                && uuid(&turn.command_id)? == id.request_id,
+        )?;
+        if let Some(value) = &evidence {
+            checked(
+                value.identity.project_id == id.project_id
+                    && value.identity.conversation_id == id.conversation_id
+                    && value.identity.turn_id == id.turn_id
+                    && value.identity.originating_request_id == id.request_id,
+            )?;
+        }
+        let bound = update::prepare_with_binding(
+            &self.backend.service,
+            &self.backend.session,
+            &self.backend.blobs,
+            header,
+            id.request_id,
+            mutation::TurnUpdate::Replace(turn),
+            baseline,
+        )?;
+        let evidence_bytes = evidence
+            .as_ref()
+            .map(serde_json::to_vec)
+            .transpose()
+            .map_err(|e| e.to_string())?
+            .map_or(0, |bytes| bytes.len());
+        let bytes = bound
+            .prepared
+            .retained_body_bytes()
+            .checked_add(bound.metadata_bytes)
+            .and_then(|n| n.checked_add(evidence_bytes))
+            .ok_or(INVALID)?;
+        self.retained_bytes.checked_add(bytes).ok_or(INVALID)?;
+        Ok(UpdateChild {
+            bound,
+            evidence,
+            evidence_retained: false,
+            receipt: None,
+            bytes,
+        })
+    }
+    pub(super) fn retain_update(&mut self, child: UpdateChild) -> Result<Uuid> {
+        checked(self.update.is_none())?;
+        let id = child.id();
+        self.update = Some(Box::new(child));
+        Ok(id)
+    }
+    pub(super) fn publish_update(
+        &mut self,
+        current: &Backend,
+        chat: &ChatService,
+        child_id: Uuid,
+    ) -> Result<()> {
+        self.check_bookkeeping(current)?;
+        self.same_backend(&chat.backend)?;
+        let child = self
+            .update
+            .as_mut()
+            .filter(|child| child.id() == child_id)
+            .ok_or("Original child save is unavailable; it cannot be recreated from its ID.")?;
+        if !child.evidence_retained {
+            if let Some(evidence) = &child.evidence {
+                // Existing delivery recovery uses this exact retained UUID; no
+                // new observation is minted by a retry or after a lost ACK.
+                chat.retain_chat_evidence(evidence)?;
+            }
+            child.evidence_retained = true;
+        }
+        // The native publisher authenticates its original receipt before any
+        // baseline/body access. Evidence was durably retained before this first
+        // attempt; retries never create another evidence event.
+        let receipt = self
+            .backend
+            .service
+            .publish_ordinary_history_update(
+                &self.backend.session,
+                &self.backend.blobs,
+                &child.bound.prepared,
+            )
+            .map_err(|e| e.to_string())?;
+        checked(receipt.publication_id == child_id)?;
+        if let Some(old) = &child.receipt {
+            checked(
+                old.publication_id == receipt.publication_id
+                    && old.receipt.revision == receipt.receipt.revision
+                    && old.receipt.first_sequence == receipt.receipt.first_sequence
+                    && old.receipt.last_sequence == receipt.receipt.last_sequence,
+            )?;
+        }
+        child.receipt = Some(receipt);
+        Ok(())
+    }
+    pub(super) fn verify_update(
+        &self,
+        child_id: Uuid,
+        entry: &working_set::WorkingEntry,
+    ) -> Result<()> {
+        let child = self
+            .update
+            .as_ref()
+            .filter(|child| child.id() == child_id && child.receipt.is_some())
+            .ok_or("The original child save has no authenticated committed receipt.")?;
+        child.bound.expected.matches(entry)
+    }
+    pub(super) fn complete_update(
+        &mut self,
+        child_id: Uuid,
+        entry: &working_set::WorkingEntry,
+    ) -> Result<usize> {
+        self.verify_update(child_id, entry)?;
+        let child = self.update.take().ok_or(INVALID)?;
+        // Only the child is removed. Native Fresh/run/writer and the original
+        // Send survive terminal DTO phases and cache replacement.
+        Ok(child.bytes())
     }
     fn check(&self, current: &Backend) -> Result<()> {
         checked(
@@ -243,5 +420,6 @@ pub(super) fn prepare(current: &Backend, consumed: ConsumedArchivePreparation) -
         prompt,
         retained_bytes,
         fenced: false,
+        update: None,
     })
 }
