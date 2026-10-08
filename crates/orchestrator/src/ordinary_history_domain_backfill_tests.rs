@@ -220,3 +220,6 @@ fn current_core_revocation_refuses_historical_retry_before_storage() {
         .publish_ordinary_history_domain_backfill(&f.core, &f.blobs, &prepared)
         .is_err());
 }
+
+#[path = "ordinary_history_domain_backfill_driver_tests.rs"]
+mod driver_tests;

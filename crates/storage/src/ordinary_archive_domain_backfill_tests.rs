@@ -10,6 +10,10 @@ struct Fixture {
 }
 impl Fixture {
     fn new() -> Self {
+        Self::with_domains(1)
+    }
+    fn with_domains(count: usize) -> Self {
+        assert!((1..=3).contains(&count));
         let dir = tempfile::tempdir().unwrap();
         let store = Store::open(dir.path().join("backfill.db"), &KEY).unwrap();
         let blobs = BlobStore::open(dir.path().join("blobs"), &KEY).unwrap();
@@ -19,8 +23,24 @@ impl Fixture {
             Uuid::new_v4(),
             Uuid::new_v4(),
         );
+        let mut originals = vec![(turn, request)];
+        originals.extend((1..count).map(|_| (Uuid::new_v4(), Uuid::new_v4())));
         for revision in 0..2 {
-            let value = json!({"conversations":[{"id":conversation,"projectId":project,"title":"original source","updatedAt":revision+1,"turns":[{"id":turn,"commandId":request,"phase":"interrupted","prompt":"original prompt"}]}],"sourceSettlements":{turn.to_string():{"runId":turn,"workingCopy":{"projectId":project},"settled":revision==1}}});
+            let turns = originals.iter().map(|(turn, request)| json!({
+                "id":turn,"commandId":request,"phase":"interrupted","prompt":"original prompt"
+            })).collect::<Vec<_>>();
+            let settlements = originals
+                .iter()
+                .map(|(turn, _)| {
+                    (
+                        turn.to_string(),
+                        json!({
+                            "runId":turn,"workingCopy":{"projectId":project},"settled":revision==1
+                        }),
+                    )
+                })
+                .collect::<serde_json::Map<_, _>>();
+            let value = json!({"conversations":[{"id":conversation,"projectId":project,"title":"original source","updatedAt":revision+1,"turns":turns}],"sourceSettlements":settlements});
             store
                 .commit(
                     SourceNamespace::Journal.key(),
@@ -559,3 +579,6 @@ fn absent_backfill_fields_preserve_existing_private_and_protected_record_bytes()
         .get("firstParentIsRequest")
         .is_none());
 }
+
+#[path = "ordinary_archive_domain_backfill_driver_tests.rs"]
+mod driver_tests;
