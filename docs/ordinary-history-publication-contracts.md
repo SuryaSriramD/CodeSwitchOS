@@ -60,3 +60,40 @@ newer-pointer replay, competing stale intent, native/lifecycle drift, and
 reopen/missing-original behavior. Native original-owner proof tests are a separate
 orchestrator cohort. This checkpoint has source review and formatting only; parent
 qualification and actual consumer cutover remain required.
+
+## Native new-conversation append baseline (source checkpoint)
+
+`mint_native_archive_conversation_request` generates the conversation UUID
+internally and seals a new-conversation origin into the process-local one-use
+request intent. The existing `mint_native_archive_request` selects an existing
+conversation; a missing selected header never acquires new-conversation meaning.
+The origin has no public boolean/serialized constructor. No persistent receipt,
+record or schema bytes change.
+
+`read_archive_append_baseline` reads one bounded snapshot under the original
+dispatch guard. New requires that sealed native-created origin, authenticated
+current activation/lifecycle/scoped-blocker clearance, exact global request
+non-inclusion and no retained request/turn namespace or discovery collision.
+Existing requires authenticated matching header and active records, an empty
+active pointer, closed-through equal to last ordinal, and an exact authenticated
+closed latest turn (or a legitimate empty header). Header/latest bodies are
+authenticated, with at most those two bounded bodies hydrated. Missing or corrupt
+selected records return recovery-required, never New. First publication repeats
+the metadata/origin checks inside its transaction; a prior read is no grant.
+
+The protected request tree has no reverse conversation index. These exact checks
+do not prove arbitrary historical conversation-wide absence after every locator
+was removed while some different request survives. The native-generated new
+conversation identity is therefore essential. Closed-through is authenticated
+publication authority, not a claim that every older discovery row remains
+present; older paging still detects encountered gaps. Catalog nonexistence and
+range completeness never grant dispatch. Current core/access/selection, exact
+native prepared input, baseline/body guards and independent admission remain
+coordinator responsibilities. The claim-root revision is read again immediately
+before the first actual claim; uncertain replies retain only original recovery.
+
+Ten authored tests cover native-new/existing separation, first-publication
+recheck, every discovery surface, inventory-only original survival, legitimate
+empty history, missing heads and catalog tamper, held/unclosed tails, exact
+closed-tail content, turn collision/foreign guard and lifecycle changes. No
+native qualification or activation caller is introduced by this checkpoint.

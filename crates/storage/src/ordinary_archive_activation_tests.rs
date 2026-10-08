@@ -97,12 +97,12 @@ pub(super) fn request(
 ) {
     let blobs = BlobStore::open(f.dir.path().join("blobs"), &APP_KEY).unwrap();
     let project = Uuid::new_v4();
-    let conversation = Uuid::new_v4();
     let turn = Uuid::new_v4();
     let intent = f
         .store
-        .mint_native_archive_request(gate, native, project, conversation, turn)
+        .mint_native_archive_conversation_request(gate, native, project, turn)
         .unwrap();
+    let conversation = intent.conversation_id();
     let identity = RequestIdentity {
         request_id: intent.request_id(),
         project_id: project,

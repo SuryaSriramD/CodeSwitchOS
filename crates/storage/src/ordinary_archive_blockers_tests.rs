@@ -438,3 +438,6 @@ mod activation_tests;
 
 #[path = "ordinary_archive_settlement_tests.rs"]
 mod settlement_tests;
+
+#[path = "ordinary_archive_append_tests.rs"]
+mod append_tests;
