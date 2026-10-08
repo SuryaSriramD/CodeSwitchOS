@@ -1,11 +1,11 @@
 //! Conservative native observations for historical ActiveTurn reconciliation.
 //!
-//! These helpers do not produce an archive publication proof. The eventual
-//! audit must first consume Store-owned complete frozen-source coverage and the
-//! retained native-writer key union, then recheck all full observations in the
-//! publication transaction. A missing phase, body, activity row, or native owner
-//! is never a settled/no-submission result.
-#![allow(dead_code)] // Complete coverage and transactional publication are separate seams.
+//! Read observations remain distinct from the native-generated resolution
+//! intent. The audit consumes Store-owned complete frozen-source coverage and
+//! the retained native-writer union; a consuming resolution reruns classification
+//! after their atomic recheck. Missing phase, body, activity or native owner is
+//! never a settled/no-submission result. Resolution grants no execution lease.
+#![allow(dead_code)] // Migration driver wiring and activation remain separate gates.
 use super::*;
 use crate::{
     project_activity::association::OriginalAssociation, working_copy::WorkingCopyBinding, Provider,
@@ -23,8 +23,8 @@ mod audit;
 #[path = "direct_chat_history_sources.rs"]
 mod sources;
 pub use audit::{
-    GlobalOwnershipUnknown, HistoricalOwnershipAudit, NativeOwnerClassification,
-    NativeOwnerObservation,
+    GlobalOwnershipUnknown, HistoricalOwnershipAudit, HistoricalOwnershipResolution,
+    NativeOwnerClassification, NativeOwnerObservation,
 };
 
 /// Interpretation of two exact sealed source items; not execution evidence.

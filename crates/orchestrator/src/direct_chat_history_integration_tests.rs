@@ -6,7 +6,7 @@ use codeswitch_storage::{
     BlobStore,
 };
 
-fn register(
+pub(super) fn register(
     service: &CoordinatorService,
     session: &CoreSession,
     project: Uuid,
@@ -33,7 +33,7 @@ fn register(
         .unwrap();
     writer
 }
-fn freeze(
+pub(super) fn freeze(
     service: &CoordinatorService,
     root: &Path,
     project: Uuid,
