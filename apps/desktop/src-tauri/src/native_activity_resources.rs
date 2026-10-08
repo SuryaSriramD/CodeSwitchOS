@@ -19,6 +19,11 @@ pub(crate) enum Scope {
         team: Uuid,
         request_digest: String,
     },
+    Workbench {
+        family: Family,
+        project: Uuid,
+        request_digest: String,
+    },
 }
 impl Scope {
     pub(crate) fn worker(
@@ -56,6 +61,19 @@ impl Scope {
                 },
                 Family::Supervisor,
             ) => !project.is_nil() && !team.is_nil() && request_digest.len() == 64,
+            (
+                Self::Workbench {
+                    family: expected,
+                    project,
+                    request_digest,
+                },
+                family,
+            ) => {
+                family == *expected
+                    && super::workbench::family_supported(family)
+                    && !project.is_nil()
+                    && request_digest.len() == 64
+            }
             _ => false,
         }
     }
@@ -76,6 +94,18 @@ impl Resources {
     }
     pub(crate) fn session(&self) -> &Arc<CoreSession> {
         &self.session
+    }
+    pub(crate) fn application_lock(&self) -> &ApplicationLockLease {
+        &self._application_lock
+    }
+    pub(super) fn bind_ticket(&self, ticket: &mut Ticket, scope: Scope) -> Result<Arc<Self>> {
+        ticket.bind_original(
+            &self.service,
+            &self.session,
+            &self._blobs,
+            &self._application_lock,
+            scope,
+        )
     }
 }
 
