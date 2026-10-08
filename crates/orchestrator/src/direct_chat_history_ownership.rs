@@ -23,8 +23,9 @@ mod audit;
 #[path = "direct_chat_history_sources.rs"]
 mod sources;
 pub use audit::{
-    GlobalOwnershipUnknown, HistoricalOwnershipAudit, HistoricalOwnershipResolution,
-    NativeOwnerClassification, NativeOwnerObservation,
+    archive_activation_owner_queries, validate_archive_activation_owners, GlobalOwnershipUnknown,
+    HistoricalOwnershipAudit, HistoricalOwnershipResolution, NativeOwnerClassification,
+    NativeOwnerObservation,
 };
 
 /// Interpretation of two exact sealed source items; not execution evidence.
