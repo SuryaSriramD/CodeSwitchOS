@@ -18,6 +18,9 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Each UI file loads the complete editor service graph. Bound contention
+    // across workers while preserving each test's assertions and deadline.
+    maxWorkers: 2,
     // Node 25's experimental storage can shadow jsdom's browser Storage with
     // an unusable object when no --localstorage-file was supplied. Tests must
     // use jsdom's isolated storage, never a host-persisted browser substitute.

@@ -1,13 +1,14 @@
 //! Original live publication recipes remain owned across lost replies. This
-//! registry is held by ChatService alongside its application-lock custody; it
+//! registry is held by ChatService with its own exact application-lock custody; it
 //! starts empty after restart and cannot recover execution from serialized IDs.
 use super::*;
 use codeswitch_orchestrator::ordinary_history::{
-    PreparedOrdinaryHistoryAppend, PreparedOrdinaryHistoryUpdate,
+    PreparedOrdinaryHistoryAppend, PreparedOrdinaryHistoryDomainUpdate,
+    PreparedOrdinaryHistoryUpdate,
 };
 use codeswitch_storage::{
     ordinary_archive::{ArchivePublicationReceipt, RequestIdentity},
-    BlobStore, RequestClaimCommit,
+    RequestClaimCommit,
 };
 
 const MAX_PENDING: usize = 16;
@@ -36,10 +37,12 @@ impl PendingKey {
 pub(super) enum Publication {
     Append(Box<PreparedOrdinaryHistoryAppend>),
     Update(Box<PreparedOrdinaryHistoryUpdate>),
+    Domain(Box<PreparedOrdinaryHistoryDomainUpdate>),
 }
 pub(super) enum Published {
     Append(RequestClaimCommit),
     Update(ArchivePublicationReceipt),
+    Domain(ArchivePublicationReceipt),
 }
 trait Recipe {
     fn key(&self) -> PendingKey;
@@ -54,12 +57,16 @@ impl Recipe for Publication {
             Self::Update(value) => {
                 PendingKey::from_original(value.identity(), value.publication_id())
             }
+            Self::Domain(value) => {
+                PendingKey::from_original(value.original_identity(), value.publication_id())
+            }
         }
     }
     fn retained_bytes(&self) -> usize {
         match self {
             Self::Append(value) => value.retained_body_bytes(),
             Self::Update(value) => value.retained_body_bytes(),
+            Self::Domain(value) => value.retained_body_bytes(),
         }
     }
 }
@@ -110,21 +117,35 @@ impl<T: Recipe> Ledger<T> {
         Ok(result)
     }
 }
-#[derive(Default)]
 pub(super) struct PendingPublications {
     originals: Ledger<Publication>,
+    // Recipes retain native service/run owners; the registry also retains both
+    // original application locks. It cannot be rebound to a reopened Backend.
+    backend: Backend,
 }
 impl PendingPublications {
+    pub(super) fn new(backend: &Backend) -> Result<Self> {
+        Ok(Self {
+            originals: Ledger::default(),
+            backend: Backend {
+                service: Arc::clone(&backend.service),
+                session: Arc::clone(&backend.session),
+                blobs: Arc::clone(&backend.blobs),
+                workspace_root: backend.workspace_root.clone(),
+                _application_lock: backend
+                    ._application_lock
+                    .try_clone()
+                    .map_err(|_| "Original application ownership is unavailable")?,
+            },
+        })
+    }
     pub(super) fn retain(&mut self, publication: Publication) -> Result<PendingKey> {
         self.originals.retain(publication)
     }
-    pub(super) fn publish(
-        &mut self,
-        service: &CoordinatorService,
-        session: &CoreSession,
-        blobs: &BlobStore,
-        key: PendingKey,
-    ) -> Result<Published> {
+    pub(super) fn publish(&mut self, key: PendingKey) -> Result<Published> {
+        let service = &self.backend.service;
+        let session = &self.backend.session;
+        let blobs = &self.backend.blobs;
         self.originals.attempt(key, |original| match original {
             Publication::Append(value) => service
                 .publish_ordinary_history_append(session, value)
@@ -134,6 +155,10 @@ impl PendingPublications {
                 .publish_ordinary_history_update(session, blobs, value)
                 .map(Published::Update)
                 .map_err(|error| error.to_string()),
+            Publication::Domain(value) => service
+                .publish_ordinary_history_domain_update(session, blobs, value)
+                .map(Published::Domain)
+                .map_err(|error| error.to_string()),
         })
     }
 }
@@ -141,6 +166,135 @@ impl PendingPublications {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn update_recipe(f: &store_fixture::Fixture) -> PreparedOrdinaryHistoryUpdate {
+        let backend = &f.chat.backend;
+        let codeswitch_storage::ordinary_archive::ArchiveRecordRead::Present(original) = backend
+            .service
+            .ordinary_history_original_view(
+                &backend.session,
+                &backend.blobs,
+                f.identity.project_id,
+                f.identity.conversation_id,
+                f.identity.request_id,
+            )
+            .unwrap()
+        else {
+            panic!("fixture original must remain available")
+        };
+        let decoded = decode_conversation(&original.conversation).unwrap();
+        let mut header = decoded.decoded().conversation_without_turns().clone();
+        header.title = "Same original request, updated title".into();
+        header.updated_at += 1;
+        update::prepare(
+            &backend.service,
+            &backend.session,
+            &backend.blobs,
+            &header,
+            f.identity.request_id,
+            mutation::TurnUpdate::PreserveOriginal,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn actual_chat_registry_retains_committed_original_after_lost_ack_and_only_recovers_receipt() {
+        let f = store_fixture::Fixture::new();
+        let original = update_recipe(&f);
+        let publication_id = original.publication_id();
+        let mut pending = f.chat.pending_publications.lock().unwrap();
+        let key = pending
+            .retain(Publication::Update(Box::new(original)))
+            .unwrap();
+        let service = Arc::clone(&pending.backend.service);
+        let session = Arc::clone(&pending.backend.session);
+        let blobs = Arc::clone(&pending.backend.blobs);
+        let mut committed = None;
+        let lost: Result<()> = pending.originals.attempt(key, |recipe| {
+            let Publication::Update(original) = recipe else {
+                panic!("same original recipe")
+            };
+            committed = Some(
+                service
+                    .publish_ordinary_history_update(&session, &blobs, original)
+                    .unwrap(),
+            );
+            Err("The saved result was lost before acknowledgement".into())
+        });
+        assert!(lost.is_err());
+        let Publication::Update(retained) = &pending.originals.entries[&key.scope()] else {
+            panic!()
+        };
+        assert_eq!(retained.publication_id(), publication_id);
+        assert!(pending.originals.retained_bytes > 0);
+        let Published::Update(recovered) = pending.publish(key).unwrap() else {
+            panic!()
+        };
+        let mut expected = committed.unwrap();
+        assert!(!expected.receipt.duplicate);
+        expected.receipt.duplicate = true;
+        assert_eq!(recovered.publication_id, expected.publication_id);
+        assert_eq!(recovered.receipt, expected.receipt);
+        assert_eq!(pending.originals.retained_bytes, 0);
+        assert!(pending.originals.entries.is_empty());
+        assert!(pending.publish(key).is_err());
+    }
+
+    #[test]
+    fn pending_original_retains_both_application_locks_after_original_backend_is_dropped() {
+        use crate::application_lock::ApplicationOwnership;
+        use codeswitch_storage::{BackupError, RetainedApplicationLock};
+        use std::os::unix::fs::PermissionsExt;
+        let f = store_fixture::Fixture::new();
+        let recipe = update_recipe(&f);
+        let temporary = tempfile::tempdir().unwrap();
+        let directory = |name: &str| {
+            let path = temporary.path().join(name);
+            std::fs::create_dir(&path).unwrap();
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o700)).unwrap();
+            path.canonicalize().unwrap()
+        };
+        let base = directory("base");
+        let selected = directory("selected");
+        let owners = ApplicationOwnership {
+            base: RetainedApplicationLock::acquire(&base).unwrap(),
+            selected: Some(RetainedApplicationLock::acquire(&selected).unwrap()),
+        };
+        let backend = Backend {
+            service: Arc::clone(&f.chat.backend.service),
+            session: Arc::clone(&f.chat.backend.session),
+            blobs: Arc::clone(&f.chat.backend.blobs),
+            workspace_root: f.chat.backend.workspace_root.clone(),
+            _application_lock: owners.lease().unwrap(),
+        };
+        let mut pending = PendingPublications::new(&backend).unwrap();
+        let key = pending
+            .retain(Publication::Update(Box::new(recipe)))
+            .unwrap();
+        drop(backend);
+        drop(owners);
+        for path in [&base, &selected] {
+            assert!(matches!(
+                RetainedApplicationLock::acquire(path),
+                Err(BackupError::Busy)
+            ));
+        }
+        let failed: Result<()> = pending
+            .originals
+            .attempt(key, |_| Err("uncertain save".into()));
+        assert!(failed.is_err());
+        assert_eq!(pending.originals.entries.len(), 1);
+        for path in [&base, &selected] {
+            assert!(matches!(
+                RetainedApplicationLock::acquire(path),
+                Err(BackupError::Busy)
+            ));
+        }
+        drop(pending);
+        let _base = RetainedApplicationLock::acquire(&base).unwrap();
+        let _selected = RetainedApplicationLock::acquire(&selected).unwrap();
+    }
+
     struct ModelRecipe {
         key: PendingKey,
         bytes: usize,

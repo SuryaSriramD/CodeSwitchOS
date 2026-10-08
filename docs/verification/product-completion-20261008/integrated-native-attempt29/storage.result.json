@@ -1,0 +1,25 @@
+{
+  "name": "storage",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T13:49:20.858Z",
+  "finishedAt": "2026-10-08T13:52:20.252Z",
+  "durationMs": 179392,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "85f82ac37934b096f5dfe97707faf78881408d2bb35b839800ebebfe49f6fac7",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

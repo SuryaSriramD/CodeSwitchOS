@@ -1,6 +1,9 @@
 //! Advisory ownership indexed atomically with writes. A complete SQL inventory
 //! is not proof of stopped work, blob reachability or permission to erase data.
 use super::*;
+pub use direct_chat_keys::{
+    CapturedReservationCommand, NativeReservationFamily, NativeReservationKeyObservation,
+};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Write};
 use std::time::Instant;

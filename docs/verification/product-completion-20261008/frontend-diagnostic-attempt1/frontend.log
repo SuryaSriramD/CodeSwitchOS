@@ -1,0 +1,27 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/App.test.tsx",
+    "src/AppProjects.test.tsx",
+    "src/ConversationWorkspace.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  3 passed (3)
+      Tests  49 passed (49)
+   Start at  19:17:54
+   Duration  124.96s (transform 5.01s, setup 15.83s, import 27.03s, tests 39.59s, environment 37.67s)
+

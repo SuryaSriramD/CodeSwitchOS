@@ -1,0 +1,76 @@
+{
+  "schema": 2,
+  "started": "2026-10-08T13:39:21.298Z",
+  "engine": "chromium",
+  "runtime": {
+    "node": "v25.5.0",
+    "platform": "darwin",
+    "architecture": "arm64",
+    "playwright": {
+      "module": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+      "version": "1.62.1"
+    }
+  },
+  "console": [],
+  "pageErrors": [],
+  "requests": [],
+  "cancelledWorkerRequests": [],
+  "workers": [],
+  "phases": [],
+  "qualification": "Headless browser fixture with actual pinned archives and read-only fixture IPC. This does not qualify installed Tauri/Wry, native asset admission, Keychain, or provider accounts.",
+  "bootstrap": [
+    {
+      "stage": "source_capture_started",
+      "elapsedMs": 12
+    },
+    {
+      "stage": "source_capture_completed",
+      "elapsedMs": 2169
+    },
+    {
+      "stage": "fixture_extraction_started",
+      "elapsedMs": 2709
+    },
+    {
+      "stage": "fixture_extraction_completed",
+      "elapsedMs": 3055
+    },
+    {
+      "stage": "vite_listening",
+      "elapsedMs": 3450
+    }
+  ],
+  "source": {
+    "before": "source-before.json",
+    "sha256": "5f85e8ef7e3b32f35532b04ee561ac63a707decbd14463a493a386e62e851e06",
+    "identitySha256": "1b73ac086e9ad90e8cd9bd4294afe7fef4f83ef29c7faf800f34491873fb06a1",
+    "git": {
+      "commit": "e3a6dfc96b1ea63b4c80e9f02223667ee3c881ee",
+      "branch": "codex/core-beta",
+      "dirty": []
+    },
+    "unchanged": true,
+    "after": "source-after.json",
+    "afterSha256": "5f85e8ef7e3b32f35532b04ee561ac63a707decbd14463a493a386e62e851e06",
+    "afterIdentitySha256": "1b73ac086e9ad90e8cd9bd4294afe7fef4f83ef29c7faf800f34491873fb06a1"
+  },
+  "browserExecutable": "/Users/suryasriramduvvuri/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+  "fixtures": [
+    {
+      "path": "extension-fixtures/upstream/prettier-vscode-12.4.0.vsix",
+      "bytes": 3643663,
+      "sha256": "fb730ea4306d09cdc0a3aaa9e9baae28058cc97a4fbfce8b056b377a0639a9fe"
+    },
+    {
+      "path": "extension-fixtures/upstream/vscode-yaml-1.24.0-298.vsix",
+      "bytes": 1052814,
+      "sha256": "0668758312a7fa6beda259ca5a6849d90c5d519df6415edbe246c135e06d7168"
+    }
+  ],
+  "harnessError": "browserType.launch: Failed to launch chromium because executable doesn't exist at /Users/suryasriramduvvuri/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing\n    at /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs:73:35",
+  "pendingRequests": [],
+  "finished": "2026-10-08T13:39:27.484Z",
+  "passed": false,
+  "status": "failed",
+  "phaseErrors": []
+}

@@ -1,6 +1,8 @@
 //! Private shared-writer bookkeeping for a future authenticated Apply journal.
 //! None of these values grants filesystem authority or reconstructs an owner.
 use super::*;
+#[path = "execution_application_census.rs"]
+pub(crate) mod census;
 use codeswitch_storage::CommandEvidence;
 use serde_json::Value;
 const RESERVATIONS: &str = "application:application-reservations";

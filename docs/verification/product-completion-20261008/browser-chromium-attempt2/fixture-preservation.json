@@ -1,0 +1,12 @@
+[
+  {
+    "source": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-3vVFHd/report.json",
+    "retained": "fixture-report.json",
+    "sha256": "93d9ee0d1c0cfd5672ed2eed7588994ce8dd8cbb79211d2662541b11a6f431b3"
+  },
+  {
+    "source": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-3vVFHd/editor.png",
+    "retained": "fixture-editor.png",
+    "sha256": "ec6cef7951537e067b2c10213eaa4a8e4b75bc849e34335bc77d66aed9d9d137"
+  }
+]

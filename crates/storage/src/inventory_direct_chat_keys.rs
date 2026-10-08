@@ -5,6 +5,11 @@ use hmac::{Hmac, Mac};
 const PREFIX: &str = "direct.chat.writer.v1.";
 const END: &str = "direct.chat.writer.v1/";
 const MAX_WRITERS: usize = 4096;
+#[path = "inventory_native_reservations.rs"]
+mod native_reservations;
+pub use native_reservations::{
+    CapturedReservationCommand, NativeReservationFamily, NativeReservationKeyObservation,
+};
 // Reuse bounded native capture internals without exposing a caller-selected
 // namespace. SCM has its own fixed receipt family and independent seal domain.
 #[path = "inventory_scm_keys.rs"]

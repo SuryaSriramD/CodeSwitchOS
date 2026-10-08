@@ -1,6 +1,8 @@
 //! Original encrypted capture/artifact/merge/preparation followed by actual
 //! fixed child commands. Mount/qualification are explicitly synthetic.
 use super::*;
+#[path = "integration_checks_census_tests.rs"]
+mod census_tests;
 use crate::{
     integration_checks::*,
     project_checks::{artifact_requests::ApprovedCheckPin, *},

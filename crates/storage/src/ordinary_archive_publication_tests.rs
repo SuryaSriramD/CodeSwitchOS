@@ -457,7 +457,7 @@ fn stale_record_or_current_deleting_lifecycle_rolls_back_the_whole_fresh_batch()
 }
 
 #[test]
-fn schema_seven_is_dormant_and_preserves_schema_six_original_receipts_on_restore() {
+fn current_schema_is_dormant_and_preserves_schema_six_original_receipts_on_restore() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("old.db");
     let store = Store::open(&path, &KEY).unwrap();
@@ -485,7 +485,7 @@ fn schema_seven_is_dormant_and_preserves_schema_six_original_receipts_on_restore
             .unwrap()
             .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
             .unwrap(),
-        7
+        crate::SCHEMA_VERSION
     );
     assert_eq!(
         open_keyed(&backup, &KEY, true)

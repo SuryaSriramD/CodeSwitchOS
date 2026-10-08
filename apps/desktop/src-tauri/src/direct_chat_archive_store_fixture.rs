@@ -218,14 +218,17 @@ impl Fixture {
             )
             .unwrap();
         drop(gate);
+        let backend = Backend {
+            service,
+            session,
+            _application_lock: File::create(temp.path().join("lock")).unwrap().into(),
+            workspace_root: temp.path().join("workspaces"),
+            blobs,
+        };
+        let pending_publications = pending::PendingPublications::new(&backend).unwrap();
         let chat = ChatService {
-            backend: Backend {
-                service,
-                session,
-                _application_lock: File::create(temp.path().join("lock")).unwrap().into(),
-                workspace_root: temp.path().join("workspaces"),
-                blobs,
-            },
+            backend,
+            pending_publications: Mutex::new(pending_publications),
             tools: Tools {
                 codex: None,
                 git: None,

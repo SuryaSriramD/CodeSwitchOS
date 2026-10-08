@@ -292,6 +292,10 @@ struct ChatService {
     backend: Backend,
     tools: Tools,
     inner: Mutex<Inner>,
+    // Retains original native saves and application custody through lost replies.
+    // Activated writer routing is enabled only with the complete cutover.
+    #[allow(dead_code)]
+    pending_publications: Mutex<archive_codec::pending::PendingPublications>,
     inspection: Mutex<()>,
     model_cache: Mutex<models::ModelCache>,
     lifecycle: Arc<Lifecycle>,
@@ -445,8 +449,10 @@ impl ChatService {
                 }
             }
         }
+        let pending_publications = archive_codec::pending::PendingPublications::new(&backend)?;
         let service = Self {
             backend,
+            pending_publications: Mutex::new(pending_publications),
             tools,
             inner: Mutex::new(Inner {
                 revision,

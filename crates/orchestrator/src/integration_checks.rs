@@ -21,6 +21,8 @@ use std::{
 #[path = "integration_checks_types.rs"]
 mod types;
 pub use types::*;
+#[path = "integration_checks_census.rs"]
+pub(crate) mod census;
 #[path = "integration_check_inventory.rs"]
 mod inventory;
 #[path = "integration_checks_ledger.rs"]

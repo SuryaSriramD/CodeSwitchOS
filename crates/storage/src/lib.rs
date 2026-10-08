@@ -44,6 +44,9 @@ pub use inventory::{
     InventoryScanPhase, InventoryScanTotals, NativeCommandEvidence, NativeLatestEvidence,
     ProjectDeletionInventory, ScmOperationEvidence, ScmOperationKeyObservation,
 };
+pub use inventory::{
+    CapturedReservationCommand, NativeReservationFamily, NativeReservationKeyObservation,
+};
 pub use keychain::{app_key, install_recovered_app_key};
 pub use native_process_search::{NativeProcessEventRole, NativeProcessEventSearchScope};
 pub use projection_keys::ProjectionKeyPage;

@@ -12,6 +12,9 @@ pub(super) mod index;
 #[path = "ordinary_archive_project_metadata.rs"]
 mod project_metadata;
 pub(super) use authority::bound_head_in;
+#[cfg(test)]
+#[path = "ordinary_archive_domain_origins.rs"]
+mod domain_origins;
 #[path = "ordinary_archive_settlement.rs"]
 mod settlement;
 pub use settlement::ArchiveWriterSettlementIntent;

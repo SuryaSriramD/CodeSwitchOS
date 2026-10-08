@@ -30,6 +30,8 @@ pub(super) mod append;
 pub(super) mod catalogue;
 #[path = "direct_chat_archive_domains.rs"]
 mod domains;
+#[path = "direct_chat_archive_evaluation.rs"]
+pub(super) mod evaluation;
 #[path = "direct_chat_archive_mutation.rs"]
 pub(super) mod mutation;
 #[path = "direct_chat_archive_pending.rs"]
