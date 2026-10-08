@@ -1,6 +1,7 @@
 //! Private, one-action native-process watchdog. This crate grants no execution
 //! authority and does not qualify provider execution, billing or containment.
 //! The trusted coordinator must durably admit an action before using its helper.
+pub mod build_compatibility;
 #[cfg(unix)]
 mod client;
 #[cfg(unix)]

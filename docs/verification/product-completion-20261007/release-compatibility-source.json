@@ -1,0 +1,17 @@
+{
+  "date": "2026-10-08",
+  "scope": "passive compiled release compatibility resource and live preserved-bundle observation",
+  "nativeStatus": "source-only, uncompiled and unrun; parent owns central qualification",
+  "nativePrerequisite": "storage activation constants DIRECT_CHAT_JOURNAL_DEFAULT_FORMAT, DIRECT_CHAT_JOURNAL_ACTIVATED_FORMAT, SUPPORTED_DIRECT_CHAT_JOURNAL_FORMATS",
+  "nativeSelectors": ["release_update::compatibility::tests", "build_compatibility::tests", "release_update::bundle::preservation::tests"],
+  "newNativeTestsAuthored": 6,
+  "javascriptCommand": "node --test scripts/release-compatibility.test.mjs scripts/runner-packaging.test.mjs scripts/release-archive-preflight.test.mjs",
+  "firstJavascriptAttempt": {"passed":20,"failed":3,"cause":"fixed 16-byte magic constant mistakenly included a seventeenth NUL byte; corrected the constant in both native and packaging readers"},
+  "javascriptAfterCorrection": {"passed":23,"failed":0},
+  "formatting": "rustfmt source-only",
+  "ordinaryActivationSupported": false,
+  "actualInstallCaptureOrBackupPerformed": false,
+  "realBundleOrSigningQualification": false,
+  "productionTrustProvisioned": false,
+  "migrationAdded": false
+}

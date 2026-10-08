@@ -7,6 +7,7 @@ mod bundle_commands;
 mod bundle_fs;
 mod bundle_journal;
 mod bundle_policy;
+mod compatibility;
 mod download;
 mod download_binding;
 mod download_dns;
@@ -29,6 +30,10 @@ pub use bundle::{
 };
 pub use bundle_fs::PreparedTreeObservation;
 pub use bundle_policy::{BundlePublisherObservation, NativeBundlePublisher, NativeBundleTrust};
+pub use compatibility::{
+    compiled_application_capabilities, BinaryCompatibilityObservation,
+    BundleCompatibilityObservation,
+};
 pub use download::ReleaseDownload;
 pub use download_binding::ReleaseDownloadProvenance;
 pub use download_policy::GitHubReleaseAsset;

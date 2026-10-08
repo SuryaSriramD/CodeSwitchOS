@@ -7,6 +7,7 @@
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://127.0.0.1:1420",
     "beforeBuildCommand": "pnpm build",
+    "beforeBundleCommand": "node ../../scripts/release-compatibility.mjs",
     "frontendDist": "../dist"
   },
   "app": {
@@ -51,7 +52,8 @@
     "shortDescription": "A local workspace for coordinated coding agents",
     "category": "DeveloperTool",
     "resources": [
-      "resources/ide/"
+      "resources/ide/",
+      "resources/release-compatibility.json"
     ]
   }
 }

@@ -79,7 +79,7 @@ export function runnerBuildPlan({ command, args: rawArgs, host, root, cwd, envir
   for (const flag of ['--locked', '--offline', '--frozen']) if (args.includes(flag)) cargoArgs.push(flag);
   const profile = release ? 'release' : 'debug';
   const output = join(targetDirectory, target, profile);
-  return { target, profile, cargoArgs, artifact: join(output, 'codeswitch-runner'), staging: join(root, 'apps/desktop/src-tauri/binaries', `${alias}-${target}`) };
+  return { target, profile, cargoArgs, artifact: join(output, 'codeswitch-runner'), applicationArtifact: join(output, 'codeswitch-desktop'), staging: join(root, 'apps/desktop/src-tauri/binaries', `${alias}-${target}`) };
 }
 async function run(program, args, environment, cwd, capture = false) {
   return new Promise((accept, reject) => {
@@ -131,4 +131,5 @@ export async function prepareRunner({ command, args, root, cwd, environment }) {
     const staged = await stageExecutable(plan.artifact, plan.staging);
     process.stdout.write(`Private runner staged: ${staged.sha256}\n`);
   }
+  return plan;
 }

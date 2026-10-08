@@ -135,6 +135,9 @@ fn copy_and_lost_terminal_ack_preserve_original_owner_without_recopy_or_adoption
     assert_eq!(owner.recover_original_result().unwrap(), saved);
     assert_eq!(calls.get(), 1);
     assert!(owner.verified().unwrap().revalidate().is_ok());
+    // Legacy source bytes have no passive compatibility resource. A successful
+    // original preservation receipt cannot manufacture format support.
+    assert_eq!(owner.verified().unwrap().compatibility().unwrap(), None);
     assert!(owner.run().is_err());
     owner.preparation.source.stop.cancel();
     assert_eq!(owner.recover_original_result().unwrap(), saved);
