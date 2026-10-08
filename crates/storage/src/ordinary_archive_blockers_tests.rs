@@ -429,3 +429,6 @@ fn scoped_observation_rejects_native_field_changes_and_other_store_state() {
         .validate_archive_scoped_blockers(&gate, &value)
         .is_err());
 }
+
+#[path = "ordinary_archive_owner_resolution_tests.rs"]
+mod owner_resolution_tests;

@@ -27,6 +27,9 @@ pub struct DirectChatWriterKeyObservation {
     seal: Vec<u8>,
 }
 impl DirectChatWriterKeyObservation {
+    pub(crate) fn observation_seal(&self) -> &[u8] {
+        &self.seal
+    }
     pub fn keys(&self) -> &[String] {
         &self.keys
     }
@@ -197,7 +200,7 @@ fn observe(c: &Connection, key: &[u8; 32]) -> Result<DirectChatWriterKeyObservat
     result.seal = result.mac(key)?.finalize().into_bytes().to_vec();
     Ok(result)
 }
-pub(super) fn validate_direct_chat_writer_keys_in(
+pub(crate) fn validate_direct_chat_writer_keys_in(
     c: &Connection,
     key: &[u8; 32],
     observation: &DirectChatWriterKeyObservation,

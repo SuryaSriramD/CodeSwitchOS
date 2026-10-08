@@ -14,6 +14,9 @@ pub struct AuthenticatedAnchoredProjection {
     seal: Vec<u8>,
 }
 impl AuthenticatedAnchoredProjection {
+    pub(crate) fn observation_seal(&self) -> &[u8] {
+        &self.seal
+    }
     pub fn primary_key(&self) -> &str {
         &self.primary_key
     }
@@ -108,7 +111,7 @@ fn observe(
 }
 /// Used by later atomic native publication after its domain validator has
 /// interpreted the captured original/current values. It performs no mutation.
-pub(super) fn validate_anchored_projection_in(
+pub(crate) fn validate_anchored_projection_in(
     tx: &Connection,
     key: &[u8; 32],
     observation: &AuthenticatedAnchoredProjection,

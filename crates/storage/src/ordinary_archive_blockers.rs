@@ -4,6 +4,10 @@ use super::*;
 #[path = "ordinary_archive_blocker_tree.rs"]
 mod tree;
 use tree::{EntryValue, NodeRef, Pages, TreeKind};
+#[path = "ordinary_archive_owner_resolution.rs"]
+mod resolution;
+pub(super) use resolution::ResolutionRecord;
+pub use resolution::*;
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(
     tag = "scope",
@@ -76,6 +80,8 @@ pub struct ArchiveQuarantineAccountingRecord {
     pub item_digest: String,
     pub reason: ArchiveBodyQuarantine,
     pub scope: ArchiveBlockerScope,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub latest_resolution: Option<ArchiveQuarantineResolutionState>,
 }
 impl ArchiveQuarantineAccountingRecord {
     fn validate(&self) -> Result<()> {
@@ -85,6 +91,9 @@ impl ArchiveQuarantineAccountingRecord {
             || !hash(&self.item_digest)
         {
             return Err(Error::IntegrityFailed);
+        }
+        if let Some(resolution) = &self.latest_resolution {
+            resolution.validate()?;
         }
         self.scope.validate()
     }
@@ -442,6 +451,7 @@ impl Store {
                 item_digest: original.item_digest,
                 reason,
                 scope: scope(&item, reason),
+                latest_resolution: None,
             };
             let id = value.original_publication.to_string();
             if pages
@@ -598,6 +608,7 @@ impl Store {
                 {
                     return Err(Error::IntegrityFailed);
                 }
+                validate_ledger_resolution(&tx, &self.key, &value)?;
                 Some(value)
             }
             _ => return Err(Error::IntegrityFailed),
