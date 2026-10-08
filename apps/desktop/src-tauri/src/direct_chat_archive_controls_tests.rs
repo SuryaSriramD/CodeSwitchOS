@@ -239,3 +239,28 @@ fn shutdown_signals_all_originals_without_body_or_pending_access() {
     drop(_pending);
     assert!(f.chat.advance_archive_send(key).is_err());
 }
+
+#[test]
+fn original_stop_never_invokes_startup_and_absent_control_cannot_open_activated_legacy() {
+    let f = Fixture::new();
+    let (_, id) = retain(&f);
+    let route = stop_before_runtime(&f.chat.lifecycle.archive_controls, &request(&id), || {
+        panic!("Startup/runtime lookup must not precede original cancellation")
+    })
+    .unwrap();
+    let StopRoute::Original(ack) = route else {
+        panic!("Original control was lost")
+    };
+    let wire = serde_json::to_value(ack).unwrap();
+    assert_eq!(wire["viewState"]["originalControl"]["stopRequested"], true);
+    let mut called = false;
+    assert!(
+        stop_before_runtime(&ArchiveControls::default(), &request(&id), || {
+            called = true;
+            Err("Startup unavailable".into())
+        })
+        .is_err()
+    );
+    assert!(called);
+    assert!(require_legacy_stop(&f.chat.backend).is_err());
+}
