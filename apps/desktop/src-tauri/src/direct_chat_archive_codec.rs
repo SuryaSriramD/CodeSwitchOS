@@ -19,6 +19,8 @@ use std::collections::BTreeSet;
 
 #[path = "direct_chat_archive_domains.rs"]
 mod domains;
+#[path = "direct_chat_archive_mutation.rs"]
+pub(super) mod mutation;
 #[path = "direct_chat_archive_projection.rs"]
 pub(super) mod projection;
 #[cfg(test)]
