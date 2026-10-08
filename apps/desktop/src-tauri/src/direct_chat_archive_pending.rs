@@ -15,7 +15,7 @@ const MAX_PENDING: usize = 16;
 const MAX_BODY_BYTES: usize = 64 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) struct PendingKey {
+pub(in crate::direct_chat) struct PendingKey {
     project: Uuid,
     conversation: Uuid,
     request: Uuid,
@@ -35,6 +35,7 @@ impl PendingKey {
     }
 }
 pub(super) enum Publication {
+    Send(Box<send::Send>),
     Append(Box<PreparedOrdinaryHistoryAppend>),
     Update(Box<PreparedOrdinaryHistoryUpdate>),
     Domain(Box<PreparedOrdinaryHistoryDomainUpdate>),
@@ -51,6 +52,9 @@ trait Recipe {
 impl Recipe for Publication {
     fn key(&self) -> PendingKey {
         match self {
+            Self::Send(value) => {
+                PendingKey::from_original(value.identity(), value.identity().request_id)
+            }
             Self::Append(value) => {
                 PendingKey::from_original(value.identity(), value.identity().request_id)
             }
@@ -64,6 +68,7 @@ impl Recipe for Publication {
     }
     fn retained_bytes(&self) -> usize {
         match self {
+            Self::Send(value) => value.retained_bytes(),
             Self::Append(value) => value.retained_body_bytes(),
             Self::Update(value) => value.retained_body_bytes(),
             Self::Domain(value) => value.retained_body_bytes(),
@@ -142,11 +147,53 @@ impl PendingPublications {
     pub(super) fn retain(&mut self, publication: Publication) -> Result<PendingKey> {
         self.originals.retain(publication)
     }
+    /// Read-only preparation first; admission to this one shared ledger precedes
+    /// every durable native send effect. Capacity failure cannot drop a writer.
+    pub(in crate::direct_chat) fn retain_send(
+        &mut self,
+        consumed: crate::direct_chat::preparation::archive::ConsumedArchivePreparation,
+    ) -> Result<PendingKey> {
+        let owner = send::prepare(&self.backend, consumed)?;
+        self.retain(Publication::Send(Box::new(owner)))
+    }
+    pub(in crate::direct_chat) fn advance_send(
+        &mut self,
+        key: PendingKey,
+    ) -> Result<codeswitch_orchestrator::ordinary_history::OrdinarySendDisposition> {
+        let owner = self
+            .originals
+            .entries
+            .get_mut(&key.scope())
+            .filter(|owner| owner.key() == key)
+            .ok_or("The original live send is unavailable; saved IDs cannot recreate it")?;
+        let Publication::Send(owner) = owner else {
+            return Err("This original pending operation is not a native send".into());
+        };
+        // Never remove on success: Fresh and writer/run remain here before an
+        // outer caller can lose its ACK. Later advances observe this same owner.
+        owner.advance(&self.backend)
+    }
+    pub(in crate::direct_chat) fn recover_send_publication(
+        &mut self,
+        key: PendingKey,
+    ) -> Result<codeswitch_orchestrator::ordinary_history::OrdinarySendDisposition> {
+        let owner = self
+            .originals
+            .entries
+            .get_mut(&key.scope())
+            .filter(|owner| owner.key() == key)
+            .ok_or("The original live send is unavailable; inspect historical status")?;
+        let Publication::Send(owner) = owner else {
+            return Err("This original pending operation is not a native send".into());
+        };
+        owner.recover_publication(&self.backend)
+    }
     pub(super) fn publish(&mut self, key: PendingKey) -> Result<Published> {
         let service = &self.backend.service;
         let session = &self.backend.session;
         let blobs = &self.backend.blobs;
         self.originals.attempt(key, |original| match original {
+            Publication::Send(_) => Err("Native sends retain their original owner through publication; use the original send advancement.".into()),
             Publication::Append(value) => service
                 .publish_ordinary_history_append(session, value)
                 .map(Published::Append)
@@ -398,3 +445,7 @@ mod tests {
             .is_err());
     }
 }
+
+#[cfg(test)]
+#[path = "direct_chat_archive_send_tests.rs"]
+mod send_tests;
