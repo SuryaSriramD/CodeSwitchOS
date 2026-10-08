@@ -184,7 +184,13 @@ mod tests {
         {
             let path = dir.path().join(format!("source-{index}.db"));
             let target = dir.path().join(format!("target-{index}.db"));
-            let store = Store::open(&path, &key).unwrap();
+            let store = if broken {
+                // A malformed v1 source must not contain the current continuity
+                // anchor whose foreign keys correctly prevent table removal.
+                commit_engine::legacy_fixture::LegacyFixture::new(&path, &key, 1).finish()
+            } else {
+                Store::open(&path, &key).unwrap()
+            };
             {
                 let c = store.lock().unwrap();
                 if broken {
