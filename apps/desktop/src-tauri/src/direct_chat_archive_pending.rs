@@ -144,6 +144,14 @@ impl PendingPublications {
             },
         })
     }
+    pub(super) fn check_backend(&self, backend: &Backend) -> Result<()> {
+        checked(
+            Arc::ptr_eq(&self.backend.service, &backend.service)
+                && Arc::ptr_eq(&self.backend.session, &backend.session)
+                && Arc::ptr_eq(&self.backend.blobs, &backend.blobs)
+                && self.backend.workspace_root == backend.workspace_root,
+        )
+    }
     pub(super) fn retain(&mut self, publication: Publication) -> Result<PendingKey> {
         self.originals.retain(publication)
     }
@@ -187,6 +195,96 @@ impl PendingPublications {
             return Err("This original pending operation is not a native send".into());
         };
         owner.recover_publication(&self.backend)
+    }
+    fn send_owner(&mut self, key: PendingKey) -> Result<&mut send::Send> {
+        match self
+            .originals
+            .entries
+            .get_mut(&key.scope())
+            .filter(|owner| owner.key() == key)
+        {
+            Some(Publication::Send(owner)) => Ok(owner),
+            _ => Err("The original live Send is unavailable; history cannot recreate it.".into()),
+        }
+    }
+    pub(super) fn send_identity(&mut self, key: PendingKey) -> Result<RequestIdentity> {
+        let backend = &self.backend;
+        let Some(Publication::Send(owner)) = self
+            .originals
+            .entries
+            .get_mut(&key.scope())
+            .filter(|owner| owner.key() == key)
+        else {
+            return Err("The original live Send is unavailable.".into());
+        };
+        owner.check_bookkeeping(backend)?;
+        Ok(owner.identity().clone())
+    }
+    pub(super) fn send_update_id(&mut self, key: PendingKey) -> Result<Option<Uuid>> {
+        Ok(self.send_owner(key)?.update_id())
+    }
+    pub(super) fn retain_send_update(
+        &mut self,
+        key: PendingKey,
+        baseline: &update::RecordBinding,
+        header: &Conversation,
+        turn: &Turn,
+        evidence: Option<codeswitch_orchestrator::chat_evidence::AppendChatEvidence>,
+    ) -> Result<Uuid> {
+        let Some(Publication::Send(owner)) = self
+            .originals
+            .entries
+            .get_mut(&key.scope())
+            .filter(|owner| owner.key() == key)
+        else {
+            return Err("The original live Send is unavailable.".into());
+        };
+        let child = owner.prepare_update(&self.backend, baseline, header, turn, evidence)?;
+        let next = self
+            .originals
+            .retained_bytes
+            .checked_add(child.bytes())
+            .filter(|bytes| *bytes <= MAX_BODY_BYTES)
+            .ok_or("The original pending saves reached their shared byte budget.")?;
+        // Read-only preparation/capacity checks precede child installation and
+        // every evidence/publication effect; no second conversation slot exists.
+        let id = owner.retain_update(child)?;
+        self.originals.retained_bytes = next;
+        Ok(id)
+    }
+    pub(super) fn publish_send_update(
+        &mut self,
+        chat: &ChatService,
+        key: PendingKey,
+        child: Uuid,
+    ) -> Result<()> {
+        let Some(Publication::Send(owner)) = self
+            .originals
+            .entries
+            .get_mut(&key.scope())
+            .filter(|owner| owner.key() == key)
+        else {
+            return Err("The original live Send is unavailable.".into());
+        };
+        owner.publish_update(&self.backend, chat, child)
+    }
+    pub(super) fn verify_send_update(
+        &mut self,
+        key: PendingKey,
+        child: Uuid,
+        entry: &working_set::WorkingEntry,
+    ) -> Result<()> {
+        self.send_owner(key)?.verify_update(child, entry)
+    }
+    pub(super) fn complete_send_update(
+        &mut self,
+        key: PendingKey,
+        child: Uuid,
+        entry: &working_set::WorkingEntry,
+    ) -> Result<()> {
+        let bytes = self.send_owner(key)?.complete_update(child, entry)?;
+        self.originals.retained_bytes -= bytes;
+        Ok(())
     }
     pub(super) fn publish(&mut self, key: PendingKey) -> Result<Published> {
         let service = &self.backend.service;
