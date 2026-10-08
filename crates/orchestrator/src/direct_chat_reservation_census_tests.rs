@@ -165,10 +165,12 @@ fn forged_current_release_and_later_authentic_revision_cannot_clear_unknown() {
         .is_err());
     // The existing snapshot already refuses the forged head; the pure census
     // independently refuses it against a previously captured plausible map.
-    let mut baseline = ExecutionSnapshot::default();
-    baseline.core_generation = f.session.generation();
-    baseline.core_instance = Some(f.session.instance());
-    baseline.last_writer_generation = original.generation;
+    let mut baseline = ExecutionSnapshot {
+        core_generation: f.session.generation(),
+        core_instance: Some(f.session.instance()),
+        last_writer_generation: original.generation,
+        ..Default::default()
+    };
     baseline
         .direct_chat_runs
         .insert(original.run_id, record.run);
