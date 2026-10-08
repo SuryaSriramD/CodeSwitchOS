@@ -157,6 +157,7 @@ pub(crate) fn authenticate(
             }
         }
         let relevant = family(original.primary_key());
+        authenticate_writes(original)?;
         require(relevant || !original.events().iter().any(|e| family_event(&e.kind)))?;
         if relevant {
             // A locator is a companion of the original worker intent, never an
@@ -292,6 +293,57 @@ pub(crate) fn authenticate(
         continuity: SharedExecutionContinuityState::Complete,
         reservations,
     })
+}
+
+/// Exact storage-derived writes are mandatory even for a foreign primary. A
+/// removed hidden companion must not vanish from the native namespace union.
+fn authenticate_writes(original: &ExecutionContinuityOriginal) -> Result<()> {
+    let mut expected = BTreeMap::new();
+    if family(original.primary_key()) {
+        expected.insert(
+            original.primary_key().to_owned(),
+            Projection {
+                revision: original.result().revision,
+                value: original.projection().clone(),
+            },
+        );
+        if original.primary_key().starts_with("worker.request.v1.")
+            && original.result().revision == 1
+        {
+            let first: crate::worker_request::Record = canonical(original.projection())?;
+            let key = format!(
+                "worker.request.command.v1.{:x}",
+                Sha256::digest(first.command.command_id.as_bytes())
+            );
+            require(
+                expected
+                    .insert(
+                        key,
+                        Projection {
+                            revision: 1,
+                            value: serde_json::to_value(&first.command).map_err(persistence)?,
+                        },
+                    )
+                    .is_none(),
+            )?;
+        }
+    }
+    let writes: Vec<_> = original
+        .projection_writes()
+        .iter()
+        .filter(|w| family(w.key()))
+        .collect();
+    require(writes.len() == expected.len())?;
+    for write in writes {
+        let expected = expected.get(write.key()).ok_or_else(invalid)?;
+        require(
+            write.is_primary() == (write.key() == original.primary_key())
+                && write.before_revision().checked_add(1) == Some(expected.revision)
+                && write.after_revision() == expected.revision
+                && write.matches_after(expected).map_err(persistence)?,
+        )?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]

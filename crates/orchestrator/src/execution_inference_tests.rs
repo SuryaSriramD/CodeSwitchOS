@@ -2,6 +2,63 @@
 //! native evidence IDs are fixture inputs, never actual process/backup proof.
 use super::*;
 const DB_KEY: [u8; 32] = [92; 32];
+
+#[test]
+fn foreign_primary_removed_inference_companion_remains_a_recovery_blocker() {
+    let f = Fixture::new();
+    let key = format!("worker.request.v1.{}", Uuid::new_v4());
+    f.store
+        .commit_with_updates(
+            "fixture.foreign.inference",
+            0,
+            "foreign-inference-companion",
+            &json!({"original":true}),
+            &[],
+            &[codeswitch_storage::ProjectionUpdate {
+                key: key.clone(),
+                expected_revision: 0,
+                value: json!({"physicalOwnerMayExist":true}),
+            }],
+            &[],
+        )
+        .unwrap();
+    assert!(f.observe().is_err());
+    f.corrupt(&format!("DELETE FROM projections WHERE projection_key='{key}'; DELETE FROM data_inventory_records WHERE record_kind='projection' AND record_id='{key}';"));
+    assert!(
+        f.observe().is_err(),
+        "the retained complete write footprint survives head and locator loss"
+    );
+}
+
+#[test]
+fn admission_primary_cannot_hide_an_extra_request_companion() {
+    let f = Fixture::new();
+    let key = format!("supervisor.request.v1.{}", Uuid::new_v4());
+    let snapshot = AdmissionSnapshot {
+        revision: 1,
+        ..AdmissionSnapshot::default()
+    };
+    f.store
+        .commit_with_updates(
+            crate::admission::KEY,
+            0,
+            "admission-with-undeclared-companion",
+            &serde_json::to_value(snapshot).unwrap(),
+            &[],
+            &[codeswitch_storage::ProjectionUpdate {
+                key: key.clone(),
+                expected_revision: 0,
+                value: json!({"original":true}),
+            }],
+            &[],
+        )
+        .unwrap();
+    f.corrupt(&format!("DELETE FROM projections WHERE projection_key='{key}'; DELETE FROM data_inventory_records WHERE record_kind='projection' AND record_id='{key}';"));
+    assert!(
+        f.observe().is_err(),
+        "selected primary must account for every owned-family write, not only its primary"
+    );
+}
 struct Fixture {
     directory: tempfile::TempDir,
     store: Store,
