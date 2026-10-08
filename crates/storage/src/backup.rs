@@ -6,6 +6,11 @@ mod upgrade;
 pub use upgrade::{
     open_with_upgrade_backup, open_with_upgrade_backup_observed, UpgradeBackup, UpgradeStage,
 };
+#[path = "backup_live_source.rs"]
+mod live_source;
+pub use live_source::{
+    RetainedApplicationLock, UpgradeBackupLocks, UpgradeBackupSource, VerifiedUpgradeBackup,
+};
 #[path = "backup_retention.rs"]
 mod retention;
 pub use retention::{RestoredCopyLocation, RestoredGeneration};
@@ -1236,6 +1241,12 @@ pub struct OfflineBackupSource {
     schema: u64,
     attempted: bool,
     completed: Option<(Uuid, PathBuf, BackupSummary)>,
+    completed_source: Option<CompletedSource>,
+}
+struct CompletedSource {
+    data_version: u64,
+    blob_catalog: BTreeMap<String, Stamp>,
+    managed: managed::Captures,
 }
 impl OfflineBackupSource {
     pub fn open_existing(
@@ -1275,6 +1286,7 @@ impl OfflineBackupSource {
             schema,
             attempted: false,
             completed: None,
+            completed_source: None,
         };
         value.verify()?;
         Ok(value)
@@ -1475,6 +1487,11 @@ impl OfflineBackupSource {
             Ok(())
         })?;
         let summary = BackupSummary::from(&manifest);
+        self.completed_source = Some(CompletedSource {
+            data_version: before_version,
+            blob_catalog: catalog,
+            managed: workspace_capture,
+        });
         self.completed = Some((request_id, destination, summary.clone()));
         Ok(summary)
     }

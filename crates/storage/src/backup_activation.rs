@@ -26,7 +26,11 @@ pub(super) struct Selection {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(super) root_mappings: Vec<RestoredRootMapping>,
 }
-fn selected(base: &Directory, key: &[u8; 32], budget: &Budget) -> BackupResult<Option<Selection>> {
+pub(super) fn selected(
+    base: &Directory,
+    key: &[u8; 32],
+    budget: &Budget,
+) -> BackupResult<Option<Selection>> {
     match fs::symlink_metadata(base.path.join("active-store.enc")) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(e.into()),

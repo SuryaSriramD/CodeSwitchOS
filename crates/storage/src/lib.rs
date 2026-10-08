@@ -27,7 +27,8 @@ pub use backup::{
     BackupSummary, InspectedBackup, ManagedRootCoverage, ManagedRootKind, OfflineBackupAccess,
     OfflineBackupSource, RestoredArtifactLocation, RestoredBackup, RestoredCopyLocation,
     RestoredDirectoryCursor, RestoredDirectoryEntry, RestoredDirectoryPage, RestoredEntryKind,
-    RestoredGeneration, RestoredRootMapping, UpgradeBackup, UpgradeStage,
+    RestoredGeneration, RestoredRootMapping, RetainedApplicationLock, UpgradeBackup,
+    UpgradeBackupLocks, UpgradeBackupSource, UpgradeStage, VerifiedUpgradeBackup,
 };
 pub use blobs::{BlobRef, BlobStore};
 pub use command_ids::{CommandIdEntry, CommandIdPage};
