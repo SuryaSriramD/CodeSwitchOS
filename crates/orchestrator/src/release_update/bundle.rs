@@ -15,6 +15,13 @@ use serde::{Deserialize, Serialize};
 use std::time::{Duration, Instant};
 use uuid::Uuid;
 
+#[path = "install.rs"]
+mod install;
+pub use install::{
+    InertInstallIntent, InstallIntentAcknowledgment, InstallIntentBlocker, InstallIntentPreview,
+    InstallIntentReceipt, InstallIntentState, InstallLaunchHealth, InstallReplacementState,
+};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum BundlePreparationStatus {

@@ -1,0 +1,17 @@
+{
+  "checkpoint": "OPS-01 inert installation preflight and intent",
+  "recordedDate": "2026-10-08",
+  "dependsOn": "d9fae5d",
+  "nativeCompilation": "not run",
+  "sourceFormatting": "scoped rustfmt passed",
+  "nativeTests": { "authored": 6, "executed": 0 },
+  "newDependencies": 0,
+  "storeMigration": false,
+  "realApplicationMutation": false,
+  "realBackupOrRestore": false,
+  "realLaunchOrSigning": false,
+  "previousBundlePreservationProven": false,
+  "originalSourceBackupBindingProven": false,
+  "installationAuthorityAvailable": false,
+  "note": "Fixture code creates disposable synthetic recovery packages only when the central native tests are run."
+}

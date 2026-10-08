@@ -5,7 +5,7 @@ the retained artifact owner. It does not install, replace, launch or sign an
 application. Native compilation and the new native tests are pending central
 validation. Production bundle trust is deliberately unprovisioned.
 
-## Qualified archive contract
+## Supported archive contract
 
 The supported target is `aarch64-apple-darwin`. A single gzip member contains
 plain USTAR directories and regular files, beginning with `CodeSwitchOS.app`.

@@ -13,10 +13,10 @@ static PUBLISHER: super::super::NativeBundlePublisher = super::super::NativeBund
     team: "TEST000001",
     helper_identifier: "fixture-helper",
 };
-fn trust() -> NativeBundleTrust {
+pub(super) fn trust() -> NativeBundleTrust {
     NativeBundleTrust::pinned(&PUBLISHER)
 }
-fn archive(extra: impl FnOnce(&mut tar::Builder<Vec<u8>>)) -> Vec<u8> {
+pub(super) fn archive(extra: impl FnOnce(&mut tar::Builder<Vec<u8>>)) -> Vec<u8> {
     let mut tar = tar::Builder::new(Vec::new());
     for path in [
         policy::APP,
@@ -63,15 +63,15 @@ fn entry(
     h.set_cksum();
     tar.append(&h, body).unwrap();
 }
-struct Fixture {
-    _dir: tempfile::TempDir,
-    store: Store,
-    session: CoreSession,
+pub(super) struct Fixture {
+    pub(super) _dir: tempfile::TempDir,
+    pub(super) store: Store,
+    pub(super) session: CoreSession,
     path: PathBuf,
-    helper: MeasuredExecutable,
+    pub(super) helper: MeasuredExecutable,
 }
 impl Fixture {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let dir = tempfile::Builder::new()
             .permissions(fs::Permissions::from_mode(0o700))
             .tempdir()
@@ -100,14 +100,14 @@ impl Fixture {
             helper,
         }
     }
-    fn service(&self) -> ReleaseUpdateService<'_> {
+    pub(super) fn service(&self) -> ReleaseUpdateService<'_> {
         ReleaseUpdateService::with_native_trust(
             &self.store,
             super::super::tests::installation(),
             super::super::tests::trust(),
         )
     }
-    fn stage(&self, bytes: &[u8]) -> ArtifactStage<'_> {
+    pub(super) fn stage(&self, bytes: &[u8]) -> ArtifactStage<'_> {
         self.staged(bytes, true)
     }
     fn staged(&self, bytes: &[u8], complete: bool) -> ArtifactStage<'_> {
@@ -148,7 +148,7 @@ impl Fixture {
         stage
     }
 }
-fn extract(owner: &mut BundlePreparation<'_>) -> Result<PreparedTreeObservation> {
+pub(super) fn extract(owner: &mut BundlePreparation<'_>) -> Result<PreparedTreeObservation> {
     let stop = owner.source.stop.clone();
     let gate = Gate {
         service: &owner.service,

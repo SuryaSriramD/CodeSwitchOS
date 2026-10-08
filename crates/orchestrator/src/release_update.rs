@@ -21,6 +21,8 @@ mod storage;
 
 pub use bundle::{
     BundlePreparation, BundlePreparationFailure, BundlePreparationReceipt, BundlePreparationStatus,
+    InertInstallIntent, InstallIntentAcknowledgment, InstallIntentBlocker, InstallIntentPreview,
+    InstallIntentReceipt, InstallIntentState, InstallLaunchHealth, InstallReplacementState,
 };
 pub use bundle_fs::PreparedTreeObservation;
 pub use bundle_policy::{BundlePublisherObservation, NativeBundlePublisher, NativeBundleTrust};
