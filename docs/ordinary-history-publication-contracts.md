@@ -126,15 +126,16 @@ Bounds remain 4,096 candidate operations, 4,096 retained receipts per operation,
 
 ## Private domain-origin contract for reserved journal format 4
 
-The additive `ordinary_archive_domain_origins` module is test-registered only.
-It does not change the default journal format 2, current activated format 3,
-normal activation output, public Store methods, used-request claim rules, or
-any native producer. Format 4 remains reserved; production writers do not yet
-have its origin fence. Existing format-3 reads and writes retain their current
-behavior during this private implementation phase.
+The additive `ordinary_archive_domain_origins` module retains private authority
+constructors. The new public Store methods require an opaque process-local
+`ArchiveDomainOriginScope` with no production issuer. They do not change default
+journal format 2, current activated format 3, normal activation output,
+used-request claim rules, or any native producer. Format 4 remains reserved;
+existing format-3 reads and writes retain their current behavior during this
+implementation phase. Merely registering the APIs does not qualify activation.
 
-For SourceSettlement and ParallelProposal only, the future first publication
-will atomically write its ordinary update parent and domain child together with
+For SourceSettlement and ParallelProposal only, the gated first publication
+atomically writes its ordinary update parent and domain child together with
 fixed original `ordinary.archive.v1.domain-origin.<kind>.<project>.<domain>`
 and `ordinary.archive.v1.domain-source.<kind>.<project>.<domain>` primary records.
 Each original command ID equals its fixed primary key. The protected origin
@@ -181,3 +182,44 @@ unanchored existing-domain recovery, sealed legacy source/body/provenance and
 lifecycle revocation. These fixtures are authored, not locally executed; the
 integration parent owns native qualification. No real activation, provider,
 backup or installer effect is performed by this checkpoint.
+
+### Gated atomic first-domain publisher
+
+`prepare_archive_request_domain` derives the domain key from the exact occupied
+original and closed `ArchiveRequestDomain` parameter, freezes at most 1 MiB of
+body bytes, and mints one publication UUID. Preparation does not write blobs or
+Store records. Its nonserializable scope binds the Store instance, original
+request, epoch, exact activation/accounting witnesses and lifecycle capture.
+There is deliberately no production scope issuer: complete frozen/native origin
+accounting, real original native association, and pure desktop DTO validation
+remain required before that issuer can exist. The body-object check here is a
+storage bound, not native DTO or ownership validation.
+
+`publish_archive_request_domain` authenticates that same retained recipe and
+recovers both the protected fixed origin and original update parent before
+reading private sources or staging blobs. A missing protected original never
+becomes a retryable new domain. New work rechecks scope, occupied request,
+lifecycle, applicable blockers, exact domain vacancy and bodies, then commits
+parent, child, private source and protected origin in one transaction. Origin
+metadata joins the existing aggregate byte/dependency budget. There is no Fresh
+claim, provider call, writer reservation or native release. A precommit failure
+may leave an ordinary orphan blob; the same exact recipe can retry. Lost commit
+acknowledgment returns the original receipt without reapplying changes, including
+after intentional private source/content removal.
+
+The generic update integration checks format4 only after exact receipt recovery.
+It rejects raw first-domain changes and requires authenticated existing origin
+and source, exact original request/derived ID, epoch, and unchanged legacy
+locator. Fresh-request publication likewise cannot attach a raw format4 domain.
+Format2/3 behavior is retained. Handoff/policy creation and renderer command
+alias occupancy are not supplied by these request-bound APIs. Production
+format4 emission and read-only compatibility treatment of prior activated3
+stores remain disabled until the complete migration/consumer contract lands.
+
+Eleven additional authored Store tests cover preparation without writes, four
+atomic receipts, rollback at each boundary, same-intent lost-ACK recovery after
+private cleanup, protected proof loss, Store/guard/body binding, accounting or
+lifecycle changes, competing original intents and generic format4 bypass
+refusal. Tests use an explicit private synthetic accounting witness on an
+already-open Store; this fixture is not complete accounting or supported
+format4 activation. No native checks or real store effects were run locally.
