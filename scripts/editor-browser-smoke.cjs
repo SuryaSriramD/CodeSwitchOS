@@ -114,6 +114,7 @@ for name,profile,expected in [('prettier-vscode-12.4.0.vsix','prettier-web-12.4.
   bootstrap('navigation_completed');
   await page.waitForFunction(()=>window.smokeReady,null,{timeout:60000});bootstrap('module_ready');
   const initial=await page.evaluate(async()=>{try{await window.smoke.services.initializeEditorServices();return{ok:true}}catch(e){return{ok:false,error:String(e),stack:e.stack}}});report.phases.push({phase:'initial',...initial});console.log('INITIAL',JSON.stringify(initial));
+  bootstrap('json_binding_started');
   const bind=await page.evaluate(async()=>{try{
    const {services,api,monaco,createModelReference}=window.smoke;
    const {editorFileProvider}=await import('/src/features/ide/editor-filesystem.ts');window.smoke.fsCalls=[];const original=editorFileProvider.readFile;editorFileProvider.readFile=async function(uri){try{const bytes=await original.call(this,uri);window.smoke.fsCalls.push({uri:uri.toString(),bytes:bytes.length});return bytes;}catch(error){window.smoke.fsCalls.push({uri:uri.toString(),error:String(error)});throw error;}};
@@ -128,6 +129,22 @@ for name,profile,expected in [('prettier-vscode-12.4.0.vsix','prettier-web-12.4.
    const extensions=await api.getService(api.IExtensionService);await Promise.race([extensions.activateByEvent('onLanguage:json'),new Promise((_,reject)=>setTimeout(()=>reject(Error('JSON activation timeout')),20000))]);
    return{ok:true,content:model.getValue(),language:model.getLanguageId(),extensions:extensions.extensions.map(x=>x.identifier.value)};
   }catch(e){return{ok:false,error:String(e),stack:e.stack}}});report.phases.push({phase:'bind_json',...bind});console.log('BIND_JSON',JSON.stringify(bind));
+  bootstrap('json_binding_completed');
+  if(!bind.ok){
+    // Read-only bounded diagnostics after the unchanged activation deadline.
+    // These observations never convert a failed phase into a passing result.
+    report.jsonActivationDiagnostic={
+      workers:await Promise.all(page.workers().slice(0,8).map(async worker=>({url:worker.url(),state:await Promise.race([
+        worker.evaluate(()=>({name:self.name,workerAvailable:typeof self.Worker,messageHandler:String(self.onmessage).slice(0,1024)})).catch(error=>({error:errorText(error)})),
+        new Promise(resolve=>setTimeout(()=>resolve({unavailable:'Worker diagnostic deadline'}),2000)),
+      ])}))),
+      editor:await Promise.race([page.evaluate(async()=>({
+        extensions:(await window.smoke.api.getService(window.smoke.api.IExtensionService)).getExtensionsStatus(),
+        output:window.smoke.monaco.editor.getModels().filter(model=>/output|log/.test(model.uri.scheme)).slice(0,4).map(model=>({uri:model.uri.toString(),text:model.getValue().slice(-8192)})),
+      })).catch(error=>({error:errorText(error)})),new Promise(resolve=>setTimeout(()=>resolve({unavailable:'Editor diagnostic deadline'}),2000))]),
+    };
+    console.log('JSON_ACTIVATION_DIAGNOSTIC',JSON.stringify(report.jsonActivationDiagnostic));
+  }
   if(bind.ok){await page.waitForFunction(()=>window.smoke.monaco.editor.getModelMarkers({resource:window.smoke.model.uri}).length>0,null,{timeout:30000}).catch(e=>console.log('MARKERWAIT',String(e)));const markers=await page.evaluate(()=>window.smoke.monaco.editor.getModelMarkers({resource:window.smoke.model.uri}).map(x=>({message:x.message,line:x.startLineNumber})));report.phases.push({phase:'json_diagnostics',markers});console.log('DIAGNOSTICS',JSON.stringify(markers));}
   const register=await page.evaluate(async()=>{try{
     const {services}=window.smoke;const packages=await(await fetch('/__fixture/packages')).json();

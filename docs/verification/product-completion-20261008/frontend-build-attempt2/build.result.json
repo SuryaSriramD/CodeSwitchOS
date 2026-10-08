@@ -1,0 +1,46 @@
+{
+  "name": "build",
+  "command": [
+    "pnpm",
+    "build"
+  ],
+  "scope": "Desktop frontend production build; no signed application is produced",
+  "status": "passed",
+  "startedAt": "2026-10-08T14:13:27.971Z",
+  "finishedAt": "2026-10-08T14:16:31.107Z",
+  "recordedAt": "2026-10-08T14:16:31.107Z",
+  "durationMs": 183134,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      4.40087890625,
+      3.28857421875,
+      3.3525390625
+    ],
+    "freeMemoryBytes": 1208483840,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      2.919921875,
+      3.02978515625,
+      3.220703125
+    ],
+    "freeMemoryBytes": 2251128832,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/frontend-build-attempt2/build.log",
+      "sha256": "55f63384723a9f4ac7ed7cd9bc5bec75a63da9098976c510db04495fee6e9d46"
+    }
+  ]
+}

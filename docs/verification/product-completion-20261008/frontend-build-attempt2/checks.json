@@ -1,0 +1,249 @@
+[
+  {
+    "name": "packaging",
+    "command": [
+      "pnpm",
+      "test:packaging"
+    ],
+    "scope": "Packaging and release evidence unit tests",
+    "status": "passed",
+    "startedAt": "2026-10-08T14:08:23.670Z",
+    "finishedAt": "2026-10-08T14:08:37.385Z",
+    "recordedAt": "2026-10-08T14:08:37.385Z",
+    "durationMs": 13714,
+    "exitCode": 0,
+    "signal": null,
+    "interrupted": false,
+    "hostBefore": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        1.72607421875,
+        2.45458984375,
+        3.26904296875
+      ],
+      "freeMemoryBytes": 421134336,
+      "totalMemoryBytes": 25769803776
+    },
+    "hostAfter": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        1.767578125,
+        2.43896484375,
+        3.25341796875
+      ],
+      "freeMemoryBytes": 413941760,
+      "totalMemoryBytes": 25769803776
+    },
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261008/frontend-build-attempt2/packaging.log",
+        "sha256": "3acd7abef3ac2f02fe11afe176991029029eba82460d42ad233c2cd3471335b7"
+      }
+    ]
+  },
+  {
+    "name": "typecheck",
+    "command": [
+      "pnpm",
+      "typecheck"
+    ],
+    "scope": "Desktop TypeScript type checking",
+    "status": "passed",
+    "startedAt": "2026-10-08T14:08:37.874Z",
+    "finishedAt": "2026-10-08T14:09:35.197Z",
+    "recordedAt": "2026-10-08T14:09:35.197Z",
+    "durationMs": 57322,
+    "exitCode": 0,
+    "signal": null,
+    "interrupted": false,
+    "hostBefore": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        1.8662109375,
+        2.4482421875,
+        3.25146484375
+      ],
+      "freeMemoryBytes": 345751552,
+      "totalMemoryBytes": 25769803776
+    },
+    "hostAfter": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        2.2080078125,
+        2.43408203125,
+        3.19384765625
+      ],
+      "freeMemoryBytes": 1560920064,
+      "totalMemoryBytes": 25769803776
+    },
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261008/frontend-build-attempt2/typecheck.log",
+        "sha256": "c09e7739018600831d38422d003d533c5a2aee69902956cf3ba5722d88152ae3"
+      }
+    ]
+  },
+  {
+    "name": "frontend",
+    "command": [
+      "pnpm",
+      "test"
+    ],
+    "scope": "Desktop frontend tests; installed UI is not exercised",
+    "status": "passed",
+    "startedAt": "2026-10-08T14:09:52.044Z",
+    "finishedAt": "2026-10-08T14:13:11.075Z",
+    "recordedAt": "2026-10-08T14:13:11.075Z",
+    "durationMs": 199031,
+    "exitCode": 0,
+    "signal": null,
+    "interrupted": false,
+    "hostBefore": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        2.1796875,
+        2.4130859375,
+        3.171875
+      ],
+      "freeMemoryBytes": 930299904,
+      "totalMemoryBytes": 25769803776
+    },
+    "hostAfter": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        5.08544921875,
+        3.35595703125,
+        3.37744140625
+      ],
+      "freeMemoryBytes": 1351319552,
+      "totalMemoryBytes": 25769803776
+    },
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261008/frontend-build-attempt2/frontend.log",
+        "sha256": "71b39d67a7651d7642511f1a385b29c239c8dd7bb0ee25d79c8078b87748747d"
+      }
+    ]
+  },
+  {
+    "name": "ide-services",
+    "command": [
+      "pnpm",
+      "test:ide-services"
+    ],
+    "scope": "Packaged language, task and debugger service fixtures",
+    "status": "passed",
+    "startedAt": "2026-10-08T14:13:24.812Z",
+    "finishedAt": "2026-10-08T14:13:27.490Z",
+    "recordedAt": "2026-10-08T14:13:27.490Z",
+    "durationMs": 2677,
+    "exitCode": 0,
+    "signal": null,
+    "interrupted": false,
+    "hostBefore": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        4.40087890625,
+        3.28857421875,
+        3.3525390625
+      ],
+      "freeMemoryBytes": 1293991936,
+      "totalMemoryBytes": 25769803776
+    },
+    "hostAfter": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        4.40087890625,
+        3.28857421875,
+        3.3525390625
+      ],
+      "freeMemoryBytes": 1208565760,
+      "totalMemoryBytes": 25769803776
+    },
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261008/frontend-build-attempt2/ide-services.log",
+        "sha256": "408c1cd884550d1fc91a95dd21b97e98413ef99ed9f746b0fe40eb81eba9636c"
+      }
+    ]
+  },
+  {
+    "name": "build",
+    "command": [
+      "pnpm",
+      "build"
+    ],
+    "scope": "Desktop frontend production build; no signed application is produced",
+    "status": "passed",
+    "startedAt": "2026-10-08T14:13:27.971Z",
+    "finishedAt": "2026-10-08T14:16:31.107Z",
+    "recordedAt": "2026-10-08T14:16:31.107Z",
+    "durationMs": 183134,
+    "exitCode": 0,
+    "signal": null,
+    "interrupted": false,
+    "hostBefore": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        4.40087890625,
+        3.28857421875,
+        3.3525390625
+      ],
+      "freeMemoryBytes": 1208483840,
+      "totalMemoryBytes": 25769803776
+    },
+    "hostAfter": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        2.919921875,
+        3.02978515625,
+        3.220703125
+      ],
+      "freeMemoryBytes": 2251128832,
+      "totalMemoryBytes": 25769803776
+    },
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261008/frontend-build-attempt2/build.log",
+        "sha256": "55f63384723a9f4ac7ed7cd9bc5bec75a63da9098976c510db04495fee6e9d46"
+      }
+    ]
+  },
+  {
+    "name": "Source identity remained unchanged",
+    "scope": "Source files, Git identity, dependency locks and observed toolchain across this run",
+    "status": "passed",
+    "method": "Compare release-evidence schema-2 snapshots before, after each command and at completion",
+    "recordedAt": "2026-10-08T14:17:14.827Z",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261008/frontend-build-attempt2/source-before.json",
+        "sha256": "cb9bec93debc6f0b1136b05bd65305e9257a2c87a7ca6532699a449c935ac147"
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/frontend-build-attempt2/source-after.json",
+        "sha256": "01a1be6290831cd4c94763e3e5863ed9757b51dad03d6d7484475631733525bd"
+      }
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "finishedAt": "2026-10-08T14:17:14.873Z",
+  "status": "passed",
+  "sourceStable": true,
+  "interrupted": false,
+  "checksPath": "docs/verification/product-completion-20261008/frontend-build-attempt2/checks.json"
+}

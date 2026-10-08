@@ -4,6 +4,7 @@
 use super::super::store_fixture::Fixture;
 use super::*;
 use serde_json::json;
+use std::path::Path;
 
 fn operation(status: &Status) -> Value {
     serde_json::to_value(status).unwrap()["viewState"].clone()

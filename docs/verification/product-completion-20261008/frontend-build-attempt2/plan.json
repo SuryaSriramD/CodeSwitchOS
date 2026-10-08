@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "startedAt": "2026-10-08T14:08:23.668Z",
+  "sourceSha256": "1c33d1e988e21d68898bcf81193058381c42f99563089ef5267bb7a3ef787d4c",
+  "sourceIdentitySha256": "ce77064b7b7b616f27ac938c1f25f15c53313a95b6f28f904de631a155caa3ff",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      1.72607421875,
+      2.45458984375,
+      3.26904296875
+    ],
+    "freeMemoryBytes": 421101568,
+    "totalMemoryBytes": 25769803776
+  },
+  "suites": [
+    {
+      "name": "packaging",
+      "command": [
+        "pnpm",
+        "test:packaging"
+      ],
+      "scope": "Packaging and release evidence unit tests"
+    },
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "typecheck"
+      ],
+      "scope": "Desktop TypeScript type checking"
+    },
+    {
+      "name": "frontend",
+      "command": [
+        "pnpm",
+        "test"
+      ],
+      "scope": "Desktop frontend tests; installed UI is not exercised"
+    },
+    {
+      "name": "ide-services",
+      "command": [
+        "pnpm",
+        "test:ide-services"
+      ],
+      "scope": "Packaged language, task and debugger service fixtures"
+    },
+    {
+      "name": "build",
+      "command": [
+        "pnpm",
+        "build"
+      ],
+      "scope": "Desktop frontend production build; no signed application is produced"
+    }
+  ],
+  "qualification": "Only completed result files establish an outcome. An interrupted run never implies a pass. Installed, authenticated-provider and public-distribution acceptance are separate."
+}
