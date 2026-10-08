@@ -346,15 +346,29 @@ impl DirectChatBroker {
         Ok(())
     }
     fn open(&self, runtime: &Arc<Mutex<DesktopRuntime>>) -> Result<Arc<ChatService>> {
+        let backend = Backend::from_runtime(runtime)?;
+        // A previously opened legacy broker must not bypass a later freeze or
+        // cutover merely because its service is still retained in memory.
+        archive_codec::status::require_legacy_startup(
+            backend
+                .service
+                .ordinary_history_mode(&backend.session)
+                .map_err(|error| error.to_string())?,
+        )?;
         let mut slot = self
             .service
             .lock()
             .map_err(|_| "Conversation connection is unavailable")?;
         if let Some(service) = &*slot {
+            if !Arc::ptr_eq(&service.backend.service, &backend.service)
+                || !Arc::ptr_eq(&service.backend.session, &backend.session)
+            {
+                return Err("The original conversation connection needs recovery before it can be reopened.".into());
+            }
             return Ok(Arc::clone(service));
         }
         let service = Arc::new(ChatService::open(
-            Backend::from_runtime(runtime)?,
+            backend,
             Tools::discover(),
             Arc::clone(&self.lifecycle),
         )?);

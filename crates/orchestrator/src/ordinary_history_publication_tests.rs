@@ -145,6 +145,9 @@ fn native_append_retry_recovers_only_the_original_claim_and_keeps_ownership() {
         }
         RequestClaimCommit::Existing { .. } => panic!("first native intent must publish once"),
     };
+    assert!(!first.duplicate);
+    let mut recovered = first.clone();
+    recovered.duplicate = true;
     for _ in 0..3 {
         let retry = f
             .service
@@ -153,7 +156,7 @@ fn native_append_retry_recovers_only_the_original_claim_and_keeps_ownership() {
         let RequestClaimCommit::Existing { receipt } = retry else {
             panic!("retry created another Fresh claim")
         };
-        assert_eq!(receipt, first);
+        assert_eq!(receipt, recovered);
     }
     let view = f
         .service
@@ -190,12 +193,15 @@ fn original_update_retry_does_not_advance_records_or_clear_the_active_owner() {
         .service
         .publish_ordinary_history_update(&f.session, &f.blobs, &update)
         .unwrap();
+    assert!(!first.receipt.duplicate);
+    let mut recovered = first.clone();
+    recovered.receipt.duplicate = true;
     for _ in 0..3 {
         assert_eq!(
             f.service
                 .publish_ordinary_history_update(&f.session, &f.blobs, &update)
                 .unwrap(),
-            first
+            recovered
         );
     }
     let view = f
