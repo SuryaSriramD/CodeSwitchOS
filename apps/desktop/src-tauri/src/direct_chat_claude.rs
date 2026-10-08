@@ -549,8 +549,9 @@ pub(crate) fn run_claude_profile(
         args.extend(["--effort".into(), effort.into()]);
     }
     profile.claude_arguments(&mut args);
-    let mut runner = NativeRunner::spawn_duplex(&profile.command_spec(tools, program, root, args)?)
-        .map_err(|_| "Claude could not start")?;
+    let mut runner =
+        OrdinaryRuntimeOwner::spawn_legacy(&profile.command_spec(tools, program, root, args)?)
+            .map_err(|_| "Claude could not start")?;
     let mut queue = VecDeque::from([frame(
         json!({"type":"control_request","request_id":init_id,"request":{"subtype":"initialize","hooks":null}}),
         false,
@@ -647,7 +648,7 @@ pub(crate) fn run_claude_profile(
             if let Some(next) = queue.front_mut() {
                 let end = (next.offset + 16 * 1024).min(next.bytes.len());
                 match profile.write_input(next.cleanup, || {
-                    runner.try_write_stdin(&next.bytes[next.offset..end])
+                    runner.try_write_legacy(&next.bytes[next.offset..end])
                 })? {
                     Ok(0) => return Err("Claude input closed before delivery completed".into()),
                     Ok(count) => {

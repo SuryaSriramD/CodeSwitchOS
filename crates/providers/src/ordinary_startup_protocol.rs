@@ -359,6 +359,12 @@ fn validate_configuration(value: &Value) -> Result<String, MetadataError> {
     ))
 }
 
+pub(crate) fn parse_unambiguous(bytes: &[u8]) -> Result<Value, MetadataError> {
+    serde_json::from_slice::<StrictValue>(bytes)
+        .map(|value| value.0)
+        .map_err(|_| MetadataError::Invalid)
+}
+
 /// serde_json::Value normally accepts duplicate object keys. Every nesting level
 /// uses this visitor so ambiguous security fields fail before interpretation.
 struct StrictValue(Value);
