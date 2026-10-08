@@ -4,7 +4,7 @@ use super::*;
 use hmac::{Hmac, Mac};
 use std::time::Instant;
 const TRANSITIONS: usize = 4096;
-const ROWS: usize = TRANSITIONS * 3 + 1;
+const ROWS: usize = TRANSITIONS * 4 + 1;
 const READ_BYTES: usize = 32 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
@@ -13,6 +13,32 @@ pub enum ExecutionContinuityClassification {
     LegacyUnproven,
     Unproven,
 }
+/// Storage-attested private routing observation, not a deserializable proof.
+/// Exact keys may contain private names. Do not export or grant cleanup from it.
+pub struct ExecutionContinuityProjectionWrite {
+    write: footprint::Write,
+}
+impl ExecutionContinuityProjectionWrite {
+    pub fn is_primary(&self) -> bool {
+        self.write.primary
+    }
+    pub fn key(&self) -> &str {
+        &self.write.key
+    }
+    pub fn before_revision(&self) -> u64 {
+        self.write.before_revision
+    }
+    pub fn after_revision(&self) -> u64 {
+        self.write.after_revision
+    }
+    pub fn value_digest(&self) -> &str {
+        &self.write.value_digest
+    }
+    pub fn matches_after(&self, projection: &Projection) -> Result<bool> {
+        Ok(self.write.after_revision == projection.revision
+            && self.write.value_digest == footprint::value_digest(&projection.value)?)
+    }
+}
 /// Storage-attested original bytes, not retroactively invented original
 /// inventory ownership. Every returned event is authenticated as schema1.
 pub struct ExecutionContinuityOriginal {
@@ -20,8 +46,12 @@ pub struct ExecutionContinuityOriginal {
     result: CommitResult,
     projection: Value,
     events: Vec<EventRecord>,
+    writes: Vec<ExecutionContinuityProjectionWrite>,
 }
 impl ExecutionContinuityOriginal {
+    pub fn projection_writes(&self) -> &[ExecutionContinuityProjectionWrite] {
+        &self.writes
+    }
     pub fn primary_key(&self) -> &str {
         &self.row.key
     }
@@ -42,7 +72,13 @@ impl ExecutionContinuityOriginal {
         &self.events
     }
     fn binding(&self) -> Value {
-        serde_json::json!([self.row, self.result, self.projection, self.events])
+        serde_json::json!([
+            self.row,
+            self.result,
+            self.projection,
+            self.events,
+            self.writes.iter().map(|v| &v.write).collect::<Vec<_>>()
+        ])
     }
 }
 pub struct ExecutionContinuityTransition {
@@ -243,6 +279,12 @@ fn capture(
         )?;
         before = receipt.after.clone();
         through = receipt.through_event_sequence;
+        expected.insert(receipt.footprint.command.clone());
+        projection_state(c, &receipt.footprint.key, &mut budget)?;
+        let footprint = footprint::read(c, &receipt)?;
+        if let Some(footprint) = &footprint {
+            budget.add(footprint)?;
+        }
         let row = original(c, &receipt.original.command_id)?;
         let mut after = None;
         if let Some(reference) = &receipt.content {
@@ -269,6 +311,13 @@ fn capture(
                 None => complete = false,
             }
         }
+        let Some(footprint) = footprint else {
+            complete = false;
+            continue;
+        };
+        if let Some(after) = &after {
+            footprint::validate_execution(&footprint, after)?;
+        }
         let Some(row) = row else {
             complete = false;
             continue;
@@ -279,6 +328,7 @@ fn capture(
         {
             return Err(Error::IntegrityFailed);
         }
+        footprint::validate_original(&footprint, &row)?;
         let result: CommitResult = serde_json::from_str(&row.result_json)?;
         let projection: Value = serde_json::from_str(&row.projection_json)?;
         let events = row
@@ -299,6 +349,11 @@ fn capture(
                 result,
                 projection,
                 events,
+                writes: footprint
+                    .writes
+                    .into_iter()
+                    .map(|write| ExecutionContinuityProjectionWrite { write })
+                    .collect(),
             },
             after,
         });
