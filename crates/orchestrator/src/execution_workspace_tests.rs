@@ -391,7 +391,9 @@ fn skipped_capture_stage_and_unsupported_event_schema_are_refused() {
     let f = Fixture::new();
     f.volume();
     f.corrupt(
-        "UPDATE events SET schema_version=2 WHERE kind='workspace.storage.enrollmentIntent';",
+        "PRAGMA ignore_check_constraints=ON;
+         UPDATE events SET schema_version=2 WHERE kind='workspace.storage.enrollmentIntent';
+         PRAGMA ignore_check_constraints=OFF;",
     );
     f.blocked();
 }
