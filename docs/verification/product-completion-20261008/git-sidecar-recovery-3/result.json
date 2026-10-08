@@ -1,0 +1,9 @@
+{
+  "original": ".git/objects/pack/._pack-7aea57441bdc9c5c5bd7758d8c63434a32ef040b.idx",
+  "bytes": 4096,
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "identifiedAs": "AppleDouble sidecar, magic 00051607",
+  "realIndex": "pack-7aea57441bdc9c5c5bd7758d8c63434a32ef040b.idx",
+  "realPackVerification": "git verify-pack -s passed before sidecar removal",
+  "action": "Preserved exact sidecar; removed only same verified sidecar from Git pack discovery. Real pack/index unchanged."
+}

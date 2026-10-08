@@ -1,0 +1,55 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "chat_evidence_outbox::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-6cd97cf6659571bc)
+
+running 26 tests
+test chat_evidence_outbox::stage_index::tests::a_captured_prefix_excludes_new_arrivals_in_either_segment ... ok
+test chat_evidence_outbox::stage_index::tests::an_original_in_another_namespace_is_not_retried_as_fresh_staging ... ok
+test chat_evidence_outbox::stage_index::tests::combined_revision_overflow_is_rejected_without_wrapping ... ok
+test chat_evidence_outbox::stage_index::tests::global_order_pages_cross_the_original_prefix_without_relabeling_receipts ... ok
+test chat_evidence_outbox::stage_index::tests::live_receipts_without_native_activation_do_not_enable_a_new_segment ... ok
+test chat_evidence_outbox::stage_index::tests::missing_head_with_retained_original_is_not_an_empty_queue ... ok
+test chat_evidence_outbox::stage_index::tests::missing_live_original_is_recovery_required_and_never_an_unused_id ... ok
+test chat_evidence_outbox::stage_index::tests::missing_middle_receipt_cannot_be_skipped_at_the_segment_boundary ... ok
+test chat_evidence_outbox::tests::active_duplicate_acknowledgment_requires_current_exact_project_attribution ... ok
+test chat_evidence_outbox::tests::conflicting_original_canonical_receipt_is_never_rebased_or_reacknowledged ... ok
+test chat_evidence_outbox::tests::deleted_pending_content_is_omitted_without_deserialization_or_repeated_audits ... ok
+test chat_evidence_outbox::tests::deletion_between_preparation_and_append_never_replays_or_admits_provider_work ... ok
+test chat_evidence_outbox::tests::frozen_recovery_drains_delivered_pages_and_later_pending_evidence_without_chasing_arrivals ... ok
+test chat_evidence_outbox::tests::lost_canonical_ack_reconciles_before_rebase_and_preserves_the_staged_attempt ... ok
+test chat_evidence_outbox::tests::ordered_chat_observations_authenticate_original_order_across_restart ... ok
+test chat_evidence_outbox::tests::ordered_chat_observations_preserve_original_order_when_delivery_reverses_it ... ok
+test chat_evidence_outbox::tests::ordered_chat_observations_reject_canonical_adjacency_created_by_delayed_delivery ... ok
+test chat_evidence_outbox::tests::ordered_chat_observations_reject_pending_interleaved_and_changed_provenance ... ok
+test chat_evidence_outbox::tests::overlapping_recovery_pages_accept_advanced_cursor_without_rewind_or_skipping_pending_entries ... ok
+test chat_evidence_outbox::tests::pre_staging_redaction_is_retained_and_original_secret_changes_do_not_replay ... ok
+test chat_evidence_outbox::tests::recovery_does_not_advance_past_unreconciled_later_page ... ok
+test chat_evidence_outbox::tests::recovery_pages_advance_durably_and_new_staging_resumes_after_the_original_watermark ... ok
+test chat_evidence_outbox::tests::recovery_rejects_cursor_without_original_application_attribution ... ok
+test chat_evidence_outbox::tests::staged_content_reopens_and_receipts_never_copy_descriptor_plaintext ... ok
+test chat_evidence_outbox::tests::unclassified_retirement_receipt_cannot_hide_a_retained_descriptor ... ok
+test chat_evidence_outbox::tests::unknown_or_foreign_pending_ownership_blocks_deleted_recovery ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 1629 filtered out; finished in 7.64s
+

@@ -1,0 +1,17 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T12:05:17.041Z",
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

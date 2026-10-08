@@ -1,0 +1,81 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-08T11:25:20.723Z",
+      "finishedAt": "2026-10-08T11:25:25.089Z",
+      "durationMs": 4365,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-08T11:25:25.093Z",
+      "finishedAt": "2026-10-08T11:28:24.115Z",
+      "durationMs": 179022,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "857472217e00f8dbd10003ffaebce98ec43dee80954a779ff64697e8590b26b9",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "backup",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "backup::",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-08T11:28:24.154Z",
+      "finishedAt": "2026-10-08T11:29:20.639Z",
+      "durationMs": 56484,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "8fd681fcc6e5cf10cbc42638d02da48aeebfdfa643ac593928e29a67be5280fc",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": []
+}

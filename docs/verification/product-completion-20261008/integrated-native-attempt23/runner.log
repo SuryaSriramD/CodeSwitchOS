@@ -1,0 +1,64 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.60s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_runner-bdae7e5ccca74a4f)
+
+running 37 tests
+test build_compatibility::tests::passive_stamp_binds_actual_protocols_and_never_claims_ordinary_activation ... ok
+test client::tests::closed_control_during_start_is_a_fatal_launch_write_error ... ok
+test client::tests::legacy_launch_pipe_failure_keeps_original_error_and_drops_original_helper ... ok
+test client::tests::retained_launch_pipe_failures_return_original_child_and_directory_without_cleanup_proof ... ok
+test client::tests::retained_launch_pre_spawn_rejection_has_no_original_child ... ok
+test egress_canary::collector::tests::complete_exit_and_stream_are_required_and_overflow_is_sticky ... ok
+test egress_canary::collector::tests::exact_both_epoch_matrices_remain_observations_without_authority ... ok
+test egress_canary::collector::tests::missing_second_epoch_reordered_route_or_foreign_identity_fails ... ok
+test egress_canary::collector::tests::ordinary_network_failure_missing_route_and_allowed_alternate_are_never_denials ... ok
+test egress_canary::tests::malformed_egress_requests_do_not_probe_any_route ... ok
+test protocol::startup_stage_tests::new_startup_labels_preserve_old_labels_and_unknown_stages_fail ... ok
+test protocol::tests::framing_is_bounded_and_rejects_partial_unknown_or_multiple_values ... ok
+test protocol::tests::probe_v4_is_purpose_specific_and_legacy_scope_bytes_stay_v3 ... ok
+test protocol::tests::release_download_v6_cannot_be_labeled_as_an_action_or_older_protocol ... ok
+test protocol::tests::release_preparation_v7_is_separate_from_download_and_action_authority ... ok
+test protocol::tests::release_preservation_v8_requires_original_source_and_excludes_older_purposes ... ok
+test protocol::tests::result_wire_fields_are_camel_case_and_cannot_claim_reconciliation ... ok
+test qualification_canary::tests::after_read_checks_detect_file_and_intermediate_directory_substitution ... ok
+test qualification_canary::tests::bounded_wire_roundtrips_and_rejects_unknown_duplicate_or_malformed_fields ... ok
+test qualification_canary::tests::complete_fixed_observations_never_write_target_bytes_or_metadata ... ok
+test qualification_canary::tests::errno_classification_distinguishes_denial_stage_from_all_other_errors ... ok
+test qualification_canary::tests::intermediate_symlinks_cannot_reach_even_the_expected_original_inode ... ok
+test qualification_canary::tests::invalid_identity_data_is_rejected_before_examining_the_supplied_descriptor ... ok
+test qualification_canary::tests::leaf_symlinks_are_rejected_without_touching_original ... ok
+test qualification_canary::tests::metadata_length_and_hardlink_failures_are_not_permission_evidence ... ok
+test qualification_canary::tests::private_repository_and_intermediate_modes_are_required ... ok
+test qualification_canary::tests::replaced_same_byte_file_is_opened_but_not_authenticated ... ok
+test qualification_canary::tests::wrong_bytes_remain_a_read_error_even_when_write_open_succeeds ... ok
+test qualification_canary::tests::wrong_repository_and_missing_target_are_not_denials ... ok
+test release_dns::tests::release_dns_accepts_only_fixed_host_labels_without_resolving ... ok
+test release_dns::tests::release_dns_refuses_nonpublic_and_translated_addresses ... ok
+test startup_canary::collector::tests::direct_exec_requires_exact_attempt_and_stage_specific_terminal_transcript ... ok
+test startup_canary::collector::tests::missing_replayed_reordered_foreign_and_failed_observations_are_rejected ... ok
+test startup_canary::collector::tests::over_bound_output_is_sticky_and_positive_bytes_cannot_be_restricted_evidence ... ok
+test startup_canary::collector::tests::two_exact_epochs_produce_evidence_without_authority ... ok
+test startup_canary::tests::malformed_or_oversized_requests_stop_before_any_probe ... ok
+test startup_canary::tests::ordinary_io_failures_are_not_claimed_as_policy_denials ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+

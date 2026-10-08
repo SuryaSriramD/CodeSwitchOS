@@ -7,6 +7,7 @@ use codeswitch_storage::{
     BlobRef, DispatchGuard, ProjectionGuard,
 };
 use sha2::{Digest, Sha256};
+use std::sync::Arc;
 
 const MAX_UPDATE_BYTES: usize = 8 * 1024 * 1024;
 
@@ -27,16 +28,36 @@ pub struct OrdinaryHistoryUpdateContent {
 }
 /// No Clone/Serde, caller-selected publication identity, or dispatch permit.
 /// Retain this original object through an uncertain reply and retry it exactly.
-pub struct PreparedOrdinaryHistoryUpdate<'a> {
-    service: &'a CoordinatorService,
-    blobs: &'a BlobStore,
+pub struct PreparedOrdinaryHistoryUpdate {
+    service: Arc<CoordinatorService>,
+    blobs: Arc<BlobStore>,
     publication: Uuid,
     core: (Uuid, u64),
     source: OrdinaryHistoryUpdateSource,
     content: OrdinaryHistoryUpdateContent,
     guards: Vec<ProjectionGuard>,
 }
-impl PreparedOrdinaryHistoryUpdate<'_> {
+impl PreparedOrdinaryHistoryUpdate {
+    pub fn identity(&self) -> &codeswitch_storage::ordinary_archive::RequestIdentity {
+        &self.source.original.identity
+    }
+    /// Bounded source/content bytes retained by this native recipe. DTO/object
+    /// overhead is additionally bounded by the caller's finite operation count.
+    pub fn retained_body_bytes(&self) -> usize {
+        self.source
+            .conversation
+            .body
+            .len()
+            .saturating_add(
+                self.source
+                    .latest
+                    .turn
+                    .as_ref()
+                    .map_or(0, |turn| turn.body.len()),
+            )
+            .saturating_add(self.content.conversation_body.len())
+            .saturating_add(self.content.turn_body.as_ref().map_or(0, Vec::len))
+    }
     pub fn publication_id(&self) -> Uuid {
         self.publication
     }
@@ -284,22 +305,22 @@ impl CoordinatorService {
     /// The callback receives fresh native observations and must validate the
     /// desktop DTO's immutable input/copy/provider fields before returning bytes.
     /// Preparation has no blob writes and never calls a provider.
-    pub fn prepare_ordinary_history_update<'a>(
-        &'a self,
+    pub fn prepare_ordinary_history_update(
+        self: &Arc<Self>,
         session: &CoreSession,
-        blobs: &'a BlobStore,
+        blobs: &Arc<BlobStore>,
         project: Uuid,
         request: Uuid,
         build: impl FnOnce(&OrdinaryHistoryUpdateSource) -> Result<OrdinaryHistoryUpdateContent>,
-    ) -> Result<PreparedOrdinaryHistoryUpdate<'a>> {
+    ) -> Result<PreparedOrdinaryHistoryUpdate> {
         let gate = self.store.dispatch_guard().map_err(persist)?;
         self.ordinary_history_scope(session, &[project])?;
         let source = self.ordinary_update_source(&gate, blobs, project, request)?;
         let content = build(&source)?;
         validate_content(&source, &content)?;
         Ok(PreparedOrdinaryHistoryUpdate {
-            service: self,
-            blobs,
+            service: Arc::clone(self),
+            blobs: Arc::clone(blobs),
             publication: Uuid::new_v4(),
             core: (session.instance(), session.generation()),
             guards: guards(&source),
@@ -314,9 +335,12 @@ impl CoordinatorService {
         &self,
         session: &CoreSession,
         blobs: &BlobStore,
-        prepared: &PreparedOrdinaryHistoryUpdate<'_>,
+        prepared: &PreparedOrdinaryHistoryUpdate,
     ) -> Result<ArchivePublicationReceipt> {
-        ensure(std::ptr::eq(self, prepared.service) && std::ptr::eq(blobs, prepared.blobs))?;
+        ensure(
+            std::ptr::eq(self, prepared.service.as_ref())
+                && std::ptr::eq(blobs, prepared.blobs.as_ref()),
+        )?;
         let gate = self.store.dispatch_guard().map_err(persist)?;
         let id = &prepared.source.original.identity;
         self.ordinary_history_scope(session, &[id.project_id])?;

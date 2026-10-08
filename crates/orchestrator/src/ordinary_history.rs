@@ -12,6 +12,17 @@ use codeswitch_storage::{
 use std::collections::BTreeSet;
 use uuid::Uuid;
 
+#[path = "ordinary_history_append.rs"]
+mod append;
+pub use append::{NativeOrdinaryRequest, PreparedOrdinaryHistoryAppend};
+
+#[path = "ordinary_history_reads.rs"]
+mod reads;
+pub use reads::{
+    OrdinaryHistoryFoldRequest, OrdinaryHistoryMode, OrdinaryHistoryWorkingContent,
+    OrdinaryHistoryWorkingView,
+};
+
 #[path = "ordinary_history_mutation.rs"]
 mod mutation;
 pub use mutation::{

@@ -1,0 +1,43 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.45s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.46s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-6cd97cf6659571bc)
+
+running 14 tests
+test ordinary_history::mutation::tests::aggregate_body_budget_is_checked_before_hashing_or_blob_writes ... ok
+test ordinary_history::mutation::tests::closed_original_bytes_and_monotonic_watermark_cannot_be_rewritten ... ok
+test ordinary_history::mutation::tests::closing_content_preserves_held_owner_and_supports_turns_above_legacy_cap ... ok
+test ordinary_history::mutation::tests::content_cannot_clear_replace_or_invent_an_active_owner ... ok
+test ordinary_history::mutation::tests::duplicate_and_foreign_records_or_wrong_body_references_are_refused ... ok
+test ordinary_history::mutation::tests::header_only_update_retains_omitted_original_turn_and_active_guards ... ok
+test ordinary_history::mutation::tests::mixed_source_epochs_lifecycle_revisions_and_original_identity_are_refused ... ok
+test ordinary_history::mutation::tests::prepared_update_rejects_another_same_key_blob_store_before_any_effect ... ok
+test ordinary_history::mutation::tests::stale_omitted_active_or_original_turn_is_detected_by_full_baseline_comparison ... ok
+test ordinary_history::tests::arbitrary_project_scope_is_rejected_before_archive_unavailability ... ok
+test ordinary_history::tests::duplicate_projects_and_unbounded_pages_fail_before_reading ... ok
+test ordinary_history::tests::durable_deletion_fence_blocks_catalog_and_all_body_reads ... ok
+test ordinary_history::tests::old_core_cannot_read_after_restart_even_when_project_remains_saved ... ok
+test ordinary_history::tests::unactivated_history_and_exact_request_never_become_empty_or_fresh ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 1641 filtered out; finished in 0.49s
+

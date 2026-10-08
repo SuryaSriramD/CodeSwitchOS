@@ -20,14 +20,14 @@ fn body_reference(body: &[u8]) -> BlobRef {
 /// Neither a renderer-selected publication UUID nor a whole Journal is accepted.
 /// A historical conversation without an authenticated original working-copy
 /// binding remains inspectable, but cannot invent one through a content update.
-pub(super) fn prepare<'a>(
-    service: &'a CoordinatorService,
+pub(super) fn prepare(
+    service: &Arc<CoordinatorService>,
     session: &CoreSession,
-    blobs: &'a BlobStore,
+    blobs: &Arc<BlobStore>,
     header: &Conversation,
     original_request: Uuid,
     turn: mutation::TurnUpdate<'_>,
-) -> Result<PreparedOrdinaryHistoryUpdate<'a>> {
+) -> Result<PreparedOrdinaryHistoryUpdate> {
     let project = uuid(&header.project_id)?;
     service
         .prepare_ordinary_history_update(session, blobs, project, original_request, |source| {

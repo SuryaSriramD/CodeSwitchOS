@@ -1,0 +1,26 @@
+{
+  "name": "runner",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T12:05:17.041Z",
+  "finishedAt": "2026-10-08T12:05:21.586Z",
+  "durationMs": 4545,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "33b51b59099a6a26b52ca2aefcd5e04750b04803c6b4b82bfc6d68bb8b0523ba",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

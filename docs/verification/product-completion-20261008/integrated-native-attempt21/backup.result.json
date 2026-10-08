@@ -1,0 +1,27 @@
+{
+  "name": "backup",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "backup::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T11:28:24.154Z",
+  "finishedAt": "2026-10-08T11:29:20.639Z",
+  "durationMs": 56484,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "8fd681fcc6e5cf10cbc42638d02da48aeebfdfa643ac593928e29a67be5280fc",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

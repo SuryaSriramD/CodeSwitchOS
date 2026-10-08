@@ -17,10 +17,14 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 
+#[path = "direct_chat_archive_append.rs"]
+pub(super) mod append;
 #[path = "direct_chat_archive_domains.rs"]
 mod domains;
 #[path = "direct_chat_archive_mutation.rs"]
 pub(super) mod mutation;
+#[path = "direct_chat_archive_pending.rs"]
+pub(super) mod pending;
 #[path = "direct_chat_archive_projection.rs"]
 pub(super) mod projection;
 #[cfg(test)]

@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-08T12:13:35.685809+00:00",
+  "sidecar": ".git/objects/pack/._pack-3813697fd5e485ef2481fcde6c8b2c02b4262f4c.idx",
+  "size": 4096,
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "realIndex": ".git/objects/pack/pack-3813697fd5e485ef2481fcde6c8b2c02b4262f4c.idx",
+  "verification": {
+    "exitCode": 0,
+    "stdout": "non delta: 121 objects\nchain length = 1: 83 objects\nchain length = 2: 22 objects\nchain length = 3: 8 objects\nchain length = 4: 6 objects\nchain length = 5: 2 objects\n",
+    "stderr": ""
+  },
+  "action": "Preserved exact AppleDouble metadata then removed only recognized sidecar; real pack/index unchanged."
+}

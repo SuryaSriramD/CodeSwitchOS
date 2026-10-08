@@ -232,20 +232,20 @@ fn prepared_update_rejects_another_same_key_blob_store_before_any_effect() {
     // activate an archive; rejection must occur before any source/body lookup.
     let directory = tempfile::tempdir().unwrap();
     let key = [141; 32];
-    let service = CoordinatorService::new(
+    let service = Arc::new(CoordinatorService::new(
         codeswitch_storage::Store::open(directory.path().join("store.db"), &key).unwrap(),
-    );
+    ));
     let session = service.begin_execution_lifecycle().unwrap();
-    let blobs = BlobStore::open(directory.path().join("original"), &key).unwrap();
+    let blobs = Arc::new(BlobStore::open(directory.path().join("original"), &key).unwrap());
     let alternate = BlobStore::open(directory.path().join("alternate"), &key).unwrap();
-    for blob_store in [&blobs, &alternate] {
+    for blob_store in [blobs.as_ref(), &alternate] {
         blob_store.put(b"header").unwrap();
         blob_store.put(b"turn").unwrap();
     }
     let (source, content) = fixture();
     let prepared = PreparedOrdinaryHistoryUpdate {
-        service: &service,
-        blobs: &blobs,
+        service: Arc::clone(&service),
+        blobs: Arc::clone(&blobs),
         publication: Uuid::new_v4(),
         core: (session.instance(), session.generation()),
         guards: guards(&source),
