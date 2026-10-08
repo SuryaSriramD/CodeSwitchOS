@@ -67,6 +67,68 @@ fn captured(parent: &Path) -> InstalledSource {
     InstalledSource::capture_fixture(&parent.join(policy::MAIN), &ReadGate).unwrap()
 }
 #[test]
+fn retained_previous_capability_and_legacy_observation_reuse_one_original_guard() {
+    let f = Fixture::new();
+    let parent = fixture_source(&f);
+    let source = captured(&parent);
+    let destination = destination(&f);
+    let mut stage = f.stage(&archive(|_| {}));
+    let mut preparation = prepared(&mut stage, &f);
+    let mut owner = preparation
+        .prepare_previous_source(source, destination)
+        .unwrap();
+    owner.run_once(copy_fixture).unwrap();
+    let guard = f.store.dispatch_guard().unwrap();
+    {
+        let live = owner.verified_with_dispatch(&guard).unwrap();
+        live.revalidate_with_dispatch(&guard).unwrap();
+        assert_eq!(live.compatibility_with_dispatch(&guard).unwrap(), None);
+    }
+    drop(guard);
+    let other = Fixture::new();
+    let guard = other.store.dispatch_guard().unwrap();
+    assert!(owner.verified_with_dispatch(&guard).is_err());
+}
+#[test]
+fn guarded_preservation_cannot_hide_changed_candidate_or_cancelled_original() {
+    for stop in [false, true] {
+        let f = Fixture::new();
+        let parent = fixture_source(&f);
+        let source = captured(&parent);
+        let destination = destination(&f);
+        let mut stage = f.stage(&archive(|_| {}));
+        let mut preparation = prepared(&mut stage, &f);
+        let mut owner = preparation
+            .prepare_previous_source(source, destination)
+            .unwrap();
+        let receipt = owner.run_once(copy_fixture).unwrap();
+        if stop {
+            owner.preparation.source.stop.cancel();
+        } else {
+            fs::write(
+                owner
+                    .preparation
+                    .tree
+                    .as_ref()
+                    .unwrap()
+                    .path()
+                    .join(policy::INFO),
+                b"changed candidate",
+            )
+            .unwrap();
+        }
+        let guard = f.store.dispatch_guard().unwrap();
+        assert!(owner.verified_with_dispatch(&guard).is_err());
+        drop(guard);
+        assert_eq!(
+            f.service()
+                .inspect_previous_bundle(receipt.request_id)
+                .unwrap(),
+            Some(receipt)
+        );
+    }
+}
+#[test]
 fn original_capture_rejects_symlink_hardlink_special_and_writable_entries() {
     for mode in 0..4 {
         let f = Fixture::new();

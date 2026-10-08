@@ -11,6 +11,7 @@ use crate::{
     Result,
 };
 use codeswitch_providers::connection::inspection::MeasuredExecutable;
+use codeswitch_storage::DispatchGuard;
 use serde::{Deserialize, Serialize};
 use std::time::{Duration, Instant};
 use uuid::Uuid;
@@ -92,6 +93,24 @@ pub(super) trait EffectGate {
         self.run(|| Ok(()))
     }
 }
+/// Reuses only a Store-validated original guard. It neither acquires a second
+/// lock nor makes a quiescence/backup claim.
+pub(super) trait GuardedEffectGate {
+    fn run_with_dispatch<T>(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        effect: impl FnOnce() -> Result<T>,
+    ) -> Result<T>;
+}
+pub(super) struct WithDispatch<'a, 'd, G> {
+    pub gate: &'a G,
+    pub dispatch: &'a DispatchGuard<'d>,
+}
+impl<G: GuardedEffectGate> EffectGate for WithDispatch<'_, '_, G> {
+    fn run<T>(&self, effect: impl FnOnce() -> Result<T>) -> Result<T> {
+        self.gate.run_with_dispatch(self.dispatch, effect)
+    }
+}
 pub(super) struct Gate<'a, 's> {
     pub service: &'a ReleaseUpdateService<'s>,
     pub claim: &'a journal::Record,
@@ -103,7 +122,20 @@ impl Gate<'_, '_> {
         self.run(|| Ok(()))
     }
     pub fn run<T>(&self, effect: impl FnOnce() -> Result<T>) -> Result<T> {
-        let _gate = self.service.store.dispatch_guard().map_err(persist)?;
+        let dispatch = self.service.store.dispatch_guard().map_err(persist)?;
+        self.run_with_dispatch(&dispatch, effect)
+    }
+}
+impl GuardedEffectGate for Gate<'_, '_> {
+    fn run_with_dispatch<T>(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        effect: impl FnOnce() -> Result<T>,
+    ) -> Result<T> {
+        self.service
+            .store
+            .validate_dispatch_guard(dispatch)
+            .map_err(persist)?;
         if self.stop.is_cancelled()
             || Instant::now() >= self.deadline
             || journal::original(
@@ -126,7 +158,12 @@ impl Gate<'_, '_> {
             ));
         }
         storage::current_for_staging(self.service, &self.claim.intent.manifest)?;
-        effect()
+        let value = effect()?;
+        self.service
+            .store
+            .validate_dispatch_guard(dispatch)
+            .map_err(persist)?;
+        Ok(value)
     }
 }
 impl EffectGate for Gate<'_, '_> {

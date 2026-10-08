@@ -11,7 +11,7 @@ use std::{
     io::{Read, Seek, SeekFrom, Write},
     os::{
         fd::{AsRawFd, FromRawFd},
-        unix::fs::MetadataExt,
+        unix::fs::{FileExt, MetadataExt},
     },
     path::{Path, PathBuf},
     sync::atomic::{AtomicBool, Ordering},
@@ -149,6 +149,42 @@ pub(super) struct ArtifactFile {
     inode: u64,
 }
 impl ArtifactFile {
+    /// Read-only bounded rehash on the original FD. Positional reads preserve
+    /// the original transfer cursor; no synchronization/write or adoption occurs.
+    pub(super) fn revalidate(
+        &self,
+        directory: &ArtifactStagingDirectory,
+        expected: &StagedFileObservation,
+        digest: &str,
+        mut authorize: impl FnMut() -> Result<()>,
+    ) -> Result<()> {
+        authorize()?;
+        let before = self.verify(directory)?;
+        if expected.device != self.device
+            || expected.inode != self.inode
+            || expected.bytes != before.len()
+        {
+            return Err(refusal("original verified artifact identity differs"));
+        }
+        let mut hash = Sha256::new();
+        let mut offset = 0;
+        let mut chunk = [0; CHUNK_BYTES];
+        while offset < expected.bytes {
+            authorize()?;
+            let count = (expected.bytes - offset).min(CHUNK_BYTES as u64) as usize;
+            self.file
+                .read_exact_at(&mut chunk[..count], offset)
+                .map_err(persist)?;
+            hash.update(&chunk[..count]);
+            offset += count as u64;
+        }
+        self.unchanged(directory, &before)?;
+        authorize()?;
+        if format!("{:x}", hash.finalize()) != digest {
+            return Err(refusal("original verified artifact digest changed"));
+        }
+        Ok(())
+    }
     pub(super) fn verified_reader(
         &mut self,
         directory: &ArtifactStagingDirectory,
