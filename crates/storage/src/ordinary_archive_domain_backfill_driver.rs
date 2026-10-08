@@ -1,6 +1,7 @@
 //! Historical-only original driver. One complete source capture is retained;
 //! each step uses connection identity/change counters instead of reparsing it.
 use super::*;
+use hmac::Mac;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ArchiveDomainBackfillPhase {
