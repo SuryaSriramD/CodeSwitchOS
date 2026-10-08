@@ -1,0 +1,35 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.45s
+Private runner staged: 722ba9514abc383e30b53ff4ef47b5e8ae419c749076d96b2c3ab9d5728c75c4
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error: manual implementation of `.is_multiple_of()`
+   --> crates/orchestrator/src/release_update/bundle_archive.rs:159:25
+    |
+159 |     if padding < 512 || padding % 512 != 0 {
+    |                         ^^^^^^^^^^^^^^^^^^ help: replace with: `!padding.is_multiple_of(512)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#manual_is_multiple_of
+    = note: `-D clippy::manual-is-multiple-of` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_is_multiple_of)]`
+
+error: could not compile `codeswitch-orchestrator` (lib) due to 1 previous error

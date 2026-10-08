@@ -1,0 +1,85 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-6cd97cf6659571bc)
+
+running 56 tests
+test release_update::bundle::install::tests::backup_drift_after_preview_prevents_acknowledged_intent_commit ... ok
+test release_update::bundle::install::tests::changed_display_or_ack_from_replaced_preview_cannot_record ... ok
+test release_update::bundle::install::tests::exact_ack_records_only_inert_intent_and_lost_ack_recovers_without_new_work ... ok
+test release_update::bundle::install::tests::matching_schema_observation_never_closes_original_backup_or_binary_gates ... ok
+test release_update::bundle::install::tests::missing_intent_head_or_original_body_never_reconstructs_acknowledgment ... ok
+test release_update::bundle::install::tests::tree_drift_replaced_core_and_expiry_prevent_first_intent_commit ... ok
+test release_update::bundle::tests::extraction_failure_preserves_partial_tree_and_recovery_never_adopts_matching_bytes ... ok
+test release_update::bundle::tests::gzip_concatenation_checksum_damage_and_hidden_tar_tail_are_rejected ... ok
+test release_update::bundle::tests::links_devices_extensions_and_foreign_architectures_are_not_extracted_as_regular_files ... ok
+test release_update::bundle::tests::lost_claim_ack_resumes_only_same_live_owner_without_duplicate_extraction ... ok
+test release_update::bundle::tests::missing_preparation_head_or_original_body_cannot_resume_live_effects ... ok
+test release_update::bundle::tests::post_check_mutation_and_extra_file_do_not_become_verified_history ... ok
+test release_update::bundle::tests::production_trust_absence_and_unverified_original_stage_cannot_prepare ... ok
+test release_update::bundle::tests::signature_requirements_bind_developer_id_team_and_identifiers_not_display_output ... ok
+test release_update::bundle::tests::stop_and_replaced_core_prevent_first_exclusive_tree_creation ... ok
+test release_update::bundle::tests::strict_archive_preserves_original_tree_and_lost_terminal_ack_never_reextracts ... ok
+test release_update::bundle::tests::strict_size_mode_and_complete_padding_bounds_refuse_before_file_creation ... ok
+test release_update::bundle::tests::unsupported_paths_and_case_aliases_cannot_reach_an_outside_destination ... ok
+test release_update::bundle_commands::tests::exact_early_bytes_with_failed_exit_wrong_value_or_excess_output_never_verify ... ok
+test release_update::bundle_commands::tests::original_check_requires_exact_terminal_and_cannot_launch_or_complete_twice ... ok
+test release_update::bundle_commands::tests::original_stop_retains_child_cleanup_without_accepting_early_success_bytes ... ok
+test release_update::download::tests::current_manifest_and_core_are_rechecked_before_transport_effects ... ok
+test release_update::download::tests::interrupted_submission_keeps_matching_bytes_unknown_and_never_reconstructs_owner ... ok
+test release_update::download::tests::one_original_submission_and_lost_terminal_ack_never_resubmit_transport ... ok
+test release_update::download::tests::one_pending_future_is_cancelled_without_being_recreated_or_polled_again ... ok
+test release_update::download::tests::sticky_stop_prevents_first_dns_or_http_submission ... ok
+test release_update::download_dns::tests::cancelled_original_dns_child_retains_cleanup_without_authorizing_early_bytes ... ok
+test release_update::download_dns::tests::original_dns_bytes_with_bad_exit_wrong_challenge_or_truncation_never_pin ... ok
+test release_update::download_dns::tests::original_dns_watchdog_requires_terminal_and_cannot_launch_or_reply_twice ... ok
+test release_update::download_tests::client_uses_local_tls_configuration_and_refuses_unpinned_private_peer ... ok
+test release_update::download_tests::manifest_v1_bytes_stay_exact_while_v2_requires_its_signed_locator ... ok
+test release_update::download_tests::redirects_are_https_exact_cdn_hosts_and_capabilities_never_enter_errors ... ok
+test release_update::download_tests::resolver_receipt_requires_original_challenge_host_and_public_unique_addresses ... ok
+test release_update::download_tests::response_status_length_encoding_and_redirect_headers_are_bounded ... ok
+test release_update::download_tests::signed_locator_rejects_credentials_normalization_and_nonasset_paths ... ok
+test release_update::staging_tests::bounded_spent_identity_index_refuses_capacity_without_eviction_or_new_effect ... ok
+test release_update::staging_tests::chunk_bounds_are_checked_before_effect_and_bad_digest_cannot_verify ... ok
+test release_update::staging_tests::current_manifest_change_stops_new_chunks_but_original_stop_remains ... ok
+test release_update::staging_tests::exclusive_paths_reject_symlinks_hardlinks_and_replaced_parent ... ok
+test release_update::staging_tests::independent_stop_handle_fences_future_bytes_without_touching_the_file ... ok
+test release_update::staging_tests::lost_intent_and_terminal_ack_keep_original_owner_and_exact_receipts ... ok
+test release_update::staging_tests::lost_sync_outcome_is_not_settled_by_matching_artifact_content ... ok
+test release_update::staging_tests::missing_earlier_bodies_preserve_spent_identity_and_never_dispatch_again ... ok
+test release_update::staging_tests::missing_or_rolled_back_current_head_cannot_dispatch_the_live_owner ... ok
+test release_update::staging_tests::original_rollback_references_remain_inspectable_without_preservation_authority ... ok
+test release_update::staging_tests::partial_disk_failure_retains_original_unknown_file_without_retry ... ok
+test release_update::staging_tests::restart_and_matching_file_never_recreate_original_staging_owner ... ok
+test release_update::tests::compatible_authenticated_backup_is_not_an_original_upgrade_binding_or_restore_permit ... ok
+test release_update::tests::damaged_current_heads_never_look_like_unused_metadata ... ok
+test release_update::tests::lost_reply_original_receipt_survives_restart_newer_manifest_and_expiry ... ok
+test release_update::tests::malformed_unknown_duplicate_weak_and_oversized_documents_are_rejected ... ok
+test release_update::tests::platform_channel_os_schema_and_installed_downgrade_checks_precede_persistence ... ok
+test release_update::tests::rollout_is_deterministic_boundary_exact_and_never_an_install_permit ... ok
+test release_update::tests::same_schema_still_requires_record_compatibility_and_verified_backup ... ok
+test release_update::tests::signed_generation_must_advance_without_replacing_or_downgrading_a_build ... ok
+test release_update::tests::strict_distinct_signature_domain_and_production_key_gate ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 1521 filtered out; finished in 65.07s
+

@@ -1,0 +1,53 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "execution::direct_chat::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+   Compiling filetime v0.2.29
+   Compiling tar v0.4.46
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 47s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-6cd97cf6659571bc)
+
+running 19 tests
+test execution::direct_chat::tests::bound_human_copy_writes_keep_generation_and_agent_exclusion ... ok
+test execution::direct_chat::tests::competing_native_conversations_get_only_one_writer ... ok
+test execution::direct_chat::tests::human_terminals_share_editor_writes_but_exclude_agents_and_unknown_owners ... ok
+test execution::direct_chat::tests::inventory_tests::fresh_finish_preserves_legacy_receipt_without_authenticating_legacy_origin ... ok
+test execution::direct_chat::tests::inventory_tests::fresh_writer_inventory_authenticates_project_record_and_original_event ... ok
+test execution::direct_chat::tests::inventory_tests::inventoried_uncertain_writer_remains_held ... ok
+test execution::direct_chat::tests::linked_worktree_created_after_chat_reservation_cannot_gain_a_writer ... ok
+test execution::direct_chat::tests::old_snapshot_serialization_omits_empty_direct_chat_records ... ok
+test execution::direct_chat::tests::replaced_project_root_invalidates_original_token ... ok
+test execution::direct_chat::tests::reservation_paging_tests::reservation_limit_accepts_4096_and_refuses_4097_without_clipping ... ok
+test execution::direct_chat::tests::reservation_paging_tests::reservation_sequence_pages_preserve_all_1001_rows ... ok
+test execution::direct_chat::tests::reserved_git_blocks_chat_until_original_git_owner_finishes ... ok
+test execution::direct_chat::tests::restart_fences_chat_and_preserves_encrypted_journal ... ok
+test execution::direct_chat::tests::settled_chat_releases_git_but_active_chat_blocks_git_and_other_chats ... ok
+test execution::direct_chat::tests::snapshot_reconciles_atomic_admission_and_finish_between_observer_reads ... ok
+test execution::direct_chat::tests::snapshot_retries_are_bounded_when_execution_keeps_changing ... ok
+test execution::direct_chat::tests::stable_companion_tampering_is_still_rejected_without_retry ... ok
+test execution::direct_chat::tests::stale_project_and_stale_journal_writes_cannot_cross_scope ... ok
+test execution::direct_chat::tests::unknown_chat_never_releases_on_retry_or_reconstructs_owner ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 1558 filtered out; finished in 9.71s
+

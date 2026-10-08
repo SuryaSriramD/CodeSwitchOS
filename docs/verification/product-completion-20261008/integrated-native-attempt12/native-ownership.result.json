@@ -1,0 +1,27 @@
+{
+  "name": "native-ownership",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "execution::direct_chat::history_ownership",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T07:57:08.535Z",
+  "finishedAt": "2026-10-08T07:57:11.644Z",
+  "durationMs": 3109,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "b14c7d97e0269ec4b5faa18a9a74184cdfe825456a88c6b134f1418cdcf95676",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

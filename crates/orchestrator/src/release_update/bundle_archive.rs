@@ -156,7 +156,7 @@ pub(super) fn extract(
             ));
         }
     }
-    if padding < 512 || padding % 512 != 0 {
+    if padding < 512 || !padding.is_multiple_of(512) {
         return Err(refusal("release archive terminal padding is incomplete"));
     }
     let mut compressed = expanded.inner.into_inner();

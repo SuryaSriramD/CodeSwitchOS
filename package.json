@@ -8,7 +8,7 @@
     "dev": "pnpm --filter @codeswitchos/desktop dev",
     "build": "pnpm --filter @codeswitchos/desktop build",
     "test": "pnpm --filter @codeswitchos/desktop test",
-    "test:packaging": "node --test scripts/runner-packaging.test.mjs scripts/release-evidence.test.mjs scripts/qualification-run.test.mjs scripts/editor-host.test.mjs scripts/native-environment.test.mjs",
+    "test:packaging": "node --test scripts/runner-packaging.test.mjs scripts/release-evidence.test.mjs scripts/qualification-run.test.mjs scripts/editor-host.test.mjs scripts/native-environment.test.mjs scripts/release-archive-preflight.test.mjs",
     "qualify": "node scripts/qualification-run.mjs",
     "release:evidence": "node scripts/release-evidence.mjs",
     "test:ide-services": "pnpm --filter @codeswitchos/desktop test:ide-services",

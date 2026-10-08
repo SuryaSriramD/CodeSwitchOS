@@ -1,0 +1,80 @@
+{
+  "command": [
+    "pnpm",
+    "test:packaging"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ node --test scripts/runner-packaging.test.mjs scripts/release-evidence.test.mjs scripts/qualification-run.test.mjs scripts/editor-host.test.mjs scripts/native-environment.test.mjs scripts/release-archive-preflight.test.mjs
+✔ primary RPC retains the real port and relays unchanged buffers with transfer lists (4.107458ms)
+✔ opaque parent origins normalize outbound addressing without weakening admission (0.5685ms)
+✔ RPC permits a full 8 MiB frame, then fails closed on an oversized frame (0.390916ms)
+✔ RPC byte-rate is shared across directions and never drops or delays excess frames (0.258292ms)
+✔ RPC frame rate uses a rolling second and admits new frames only after expiry (18.021542ms)
+✔ unexpected structured RPC data or extra transferred ports closes the boundary (0.542709ms)
+✔ ordinary controls remain limited to 512 KiB independently of RPC (1.310542ms)
+✔ trusted initialization preserves the Map and its transferred ports (0.569667ms)
+✔ nested worker ports are preserved while duplicate IDs fail closed (0.418ms)
+✔ shutdown fences ports and handlers before ACK and ignores queued worker creation (0.485333ms)
+✔ shutdown before bootstrap is acknowledged and permanently prevents bootstrap revival (0.298667ms)
+✔ foreign windows cannot bootstrap or stop the host and pagehide stops everything (0.275ms)
+✔ additional primary ports cannot bypass the proxy or revive a stopped host (0.275209ms)
+✔ generated artifacts match pinned bootstrap and exact inline-script CSP hash (182.106458ms)
+✔ a trusted stop remains available when the control traffic budget is saturated (1.826708ms)
+✔ malformed bootstrap and queued nested ports are closed without worker revival (0.235334ms)
+✔ real MessageChannels transfer and detach binary RPC frames in both directions (47.318ms)
+✔ independent checkouts use separate stable caches, including nested invocation and path aliases (6.824541ms)
+✔ explicit target/toolchain environment is retained without changing the caller (0.210917ms)
+✔ non-macOS builds keep Cargo default target selection (0.096459ms)
+✔ only known, distinct suites are selected; serial native includes desktop and retains all failures (1.531417ms)
+✔ records all independent results, hashes logs, and refuses to overwrite a prior attempt (26.095ms)
+✔ source drift stops subsequent commands and prevents passing qualification (9.630458ms)
+✔ interruption cannot become success even if the child reports exit zero (8.641667ms)
+✔ signal before startup runs no command and records explicit not-run results (6.933708ms)
+✔ preserves in-progress evidence if recorder fails before a completed result (4.567583ms)
+✔ rejects source paths and parent symlink redirection before executing (2.780958ms)
+✔ actual child records stdout/stderr, nonzero exit and startup failure without a shell (154.247542ms)
+✔ plain bundle compatibility is read-only and never publication authority (12.680166ms)
+✔ links are rejected rather than silently copied or omitted (9.7195ms)
+✔ traversal, alternate roots, Unicode and unrepresentable USTAR names are rejected (0.482959ms)
+✔ evidence detects modified, deleted and untracked source while excluding generated and documentation changes (3681.428166ms)
+✔ source-scoped discovery retains every source category including untracked wire fixtures and lock files (1286.162584ms)
+✔ evidence records symbolic link identity without reading its target (1293.380292ms)
+✔ schema 2 captures exact checkout, lockfiles, and declared and observed tools without remote credentials (742.443084ms)
+✔ branch and commit changes invalidate captured identity even when source bytes are unchanged (2658.555208ms)
+✔ staged identity and renamed paths are captured without line-oriented Git parsing (1920.709708ms)
+✔ lockfile and Rust toolchain changes invalidate the source content digest (2119.654542ms)
+✔ shared wire fixtures invalidate evidence while prose and metadata sidecars do not (1878.291042ms)
+✔ both source captures and their provenance are validated before comparison (673.680875ms)
+✔ historical schema-1 snapshots retain source-only semantics but cannot issue new attestations (1404.799ms)
+✔ check validation requires real scope and evidence shape, without imposing suite counts (1.633417ms)
+✔ manifest verification rehashes receipts and optionally the exact application (694.233458ms)
+✔ missing, changed and uncaptured receipt files cannot substantiate manifest checks (676.494916ms)
+✔ receipt symlinks cannot escape the repository or substitute for a captured regular file (860.236875ms)
+✔ installed acceptance cannot be carried from a different candidate and signature evidence is mandatory (691.590833ms)
+✔ schema-1 manifests remain verifiable with explicit historical limitations (668.968333ms)
+✔ CLI attests an ad-hoc signed fixture and keeps unperformed installed acceptance explicit (3530.249375ms)
+✔ scoped native owner tests prepare their watchdog independently of desktop staging (2.554875ms)
+✔ only desktop compilation prepares the helper; test-program arguments have no authority (0.289291ms)
+✔ workspace, desktop package identities and globs cannot bypass staging (0.172292ms)
+✔ runner target is explicit and its output never aliases the staged executable (1.470416ms)
+✔ Cargo target-directory precedence remains relative to invocation directory (0.353042ms)
+✔ Tauri debug and release, Cargo shorthand and bench choose the matching profile (0.587709ms)
+✔ explicit target forms and toolchain select the helper without shell interpolation (0.422041ms)
+✔ unsupported target/profile and ambiguous Tauri pass-through fail before staging (0.494042ms)
+✔ atomic staging records the copied bytes and avoids replacing an identical helper (18.7485ms)
+✔ invalid source preserves the last staged helper and rejects a symlink source (5.500875ms)
+✔ destination symlink is replaced without changing its referent (4.717917ms)
+✔ unsafe staging directory and failed replacement leave no temporary files (5.475167ms)
+✔ interrupted preparation cannot continue after a child exits successfully (935.075583ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 61
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25003.788083

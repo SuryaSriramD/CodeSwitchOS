@@ -10,6 +10,9 @@ const JOURNAL: &str = "desktop.direct-chat-journal.v1";
 const MAX_RUNS: usize = 4096;
 const MAX_JOURNAL: usize = 16 * 1024 * 1024;
 
+#[path = "direct_chat_history_ownership.rs"]
+pub mod history_ownership;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct DirectChatExecutionRun {

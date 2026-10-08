@@ -32,6 +32,8 @@ const MAX_TEXT: usize = 4000;
 
 #[path = "project_activity_association.rs"]
 pub(crate) mod association;
+#[path = "project_activity_history.rs"]
+pub(crate) mod historical;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]

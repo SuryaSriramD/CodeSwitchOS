@@ -1,0 +1,92 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.77s
+Private runner staged: 722ba9514abc383e30b53ff4ef47b5e8ae419c749076d96b2c3ab9d5728c75c4
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error[E0106]: missing lifetime specifier
+ --> crates/storage/src/ordinary_archive_historical_publication.rs:8:34
+  |
+8 |     metadata: Vec<commit_engine::PreparedCommit>,
+  |                                  ^^^^^^^^^^^^^^ expected named lifetime parameter
+  |
+help: consider introducing a named lifetime parameter
+  |
+6 ~ pub(in crate::ordinary_archive) struct HistoricalBatch<'a> {
+7 |     records: Option<Batch>,
+8 ~     metadata: Vec<commit_engine::PreparedCommit<'a>>,
+  |
+
+error[E0515]: cannot return value referencing temporary value
+   --> crates/storage/src/ordinary_archive_blocker_tree.rs:327:17
+    |
+327 | /                 commit_engine::PreparedCommit::new(
+328 | |                     &page_key(digest),
+329 | |                     0,
+330 | |                     &page_command(digest),
+    | |                      -------------------- temporary value created here
+...   |
+336 | |                     0,
+337 | |                 )
+    | |_________________^ returns a value referencing data owned by the current function
+
+error[E0515]: cannot return value referencing temporary value
+   --> crates/storage/src/ordinary_archive_blocker_tree.rs:327:17
+    |
+327 | /                 commit_engine::PreparedCommit::new(
+328 | |                     &page_key(digest),
+    | |                      ---------------- temporary value created here
+329 | |                     0,
+330 | |                     &page_command(digest),
+...   |
+336 | |                     0,
+337 | |                 )
+    | |_________________^ returns a value referencing data owned by the current function
+
+error[E0373]: closure may outlive the current function, but it borrows `inventory`, which is owned by the current function
+   --> crates/storage/src/ordinary_archive_blocker_tree.rs:326:18
+    |
+326 |             .map(|(digest, page)| {
+    |                  ^^^^^^^^^^^^^^^^ may outlive borrowed value `inventory`
+...
+335 |                     Some(&inventory),
+    |                           --------- `inventory` is borrowed here
+    |
+note: closure is returned here
+   --> crates/storage/src/ordinary_archive_blocker_tree.rs:324:9
+    |
+324 | /         self.staged
+325 | |             .iter()
+326 | |             .map(|(digest, page)| {
+327 | |                 commit_engine::PreparedCommit::new(
+...   |
+338 | |             })
+339 | |             .collect()
+    | |______________________^
+help: to force the closure to take ownership of `inventory` (and any other referenced variables), use the `move` keyword
+    |
+326 |             .map(move |(digest, page)| {
+    |                  ++++
+
+Some errors have detailed explanations: E0106, E0373, E0515.
+For more information about an error, try `rustc --explain E0106`.
+error: could not compile `codeswitch-storage` (lib) due to 4 previous errors

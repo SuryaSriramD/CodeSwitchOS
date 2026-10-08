@@ -1,0 +1,87 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "frontend-operations",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@codeswitchos/desktop",
+        "exec",
+        "vitest",
+        "run",
+        "src/direct-chat-operation-view.test.ts",
+        "src/direct-chat-owner.test.ts",
+        "src/DirectConversation.test.tsx",
+        "--maxWorkers=1"
+      ],
+      "startedAt": "2026-10-08T07:39:59.672Z",
+      "finishedAt": "2026-10-08T07:41:00.297Z",
+      "durationMs": 60624,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "3687a1e54e10be3aeb498def64ec40bd9fca6b0e48d406367f63fa56d87dfcad",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-08T07:41:00.307Z",
+      "finishedAt": "2026-10-08T07:41:07.863Z",
+      "durationMs": 7555,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-08T07:41:07.866Z",
+      "finishedAt": "2026-10-08T07:41:34.153Z",
+      "durationMs": 26286,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "bd86a891a8773ae602673c6d85ebe09bae5c74176f1d0a6133e1919fadb0e5cb",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": [
+    "storage",
+    "writer",
+    "activity",
+    "native-ownership",
+    "release-update",
+    "release-protocol",
+    "packaging"
+  ]
+}
