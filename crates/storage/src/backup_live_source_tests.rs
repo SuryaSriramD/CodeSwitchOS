@@ -87,7 +87,10 @@ fn original_store_source_creates_and_revalidates_one_exact_borrowed_package() {
         verified.journal_format(),
         crate::DIRECT_CHAT_JOURNAL_DEFAULT_FORMAT
     );
-    assert_eq!(verified.indexed_record_format(), Some(1));
+    assert_eq!(
+        verified.indexed_record_format(),
+        Some(i64::from(crate::ordinary_archive::INDEXED_RECORD_FORMAT))
+    );
     assert!(!verified.archive_activation_authenticated());
     assert!(!verified.archive_migration_frozen());
     assert!(!verified.summary().execution_available);
