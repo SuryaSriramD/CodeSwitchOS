@@ -399,6 +399,74 @@ impl Fixture {
         }
         self.chat.inner.lock().unwrap().journal.conversations = vec![copy];
     }
+    /// Seed only a historical evaluation ledger, then use the real historical
+    /// getter. This is deliberately not a prepared/admissible learning candidate
+    /// and never constructs a grant capability from public UUID fields.
+    pub(super) fn historical_evaluation(
+        &self,
+        change: impl FnOnce(&mut Value),
+    ) -> (
+        codeswitch_orchestrator::learning_evaluation::EvaluationRunGrant,
+        codeswitch_orchestrator::learning_evaluation::LearningEvaluationView,
+    ) {
+        use codeswitch_orchestrator::learning_evaluation::{EvaluationArm, LearningEvaluationView};
+        let evaluation = Uuid::new_v4();
+        let mut view = json!({
+            "id":evaluation, "projectId":self.identity.project_id,
+            "candidate":{"projectId":self.identity.project_id,"proposalId":Uuid::new_v4(),"version":1,"candidateDigest":"d".repeat(64)},
+            "title":"Historical fixture only", "objective":self.original.turns[0].prompt,
+            "provider":"codex", "reviewDigest":"e".repeat(64), "baselineDigest":"f".repeat(64),
+            "frozenContextDigest":"b".repeat(64), "baselineContext":"", "candidateContext":"",
+            "checks":[], "arms":[
+                {"arm":"baseline","runId":self.identity.turn_id,"commandId":self.identity.request_id,
+                 "workingCopy":self.original.working_copy,"phase":"running","runtime":null,"model":null,"output":"","outputDigest":null,"checks":[]},
+                {"arm":"candidate","runId":Uuid::new_v4(),"commandId":Uuid::new_v4(),
+                 "workingCopy":self.original.working_copy,"phase":"prepared","runtime":null,"model":null,"output":"","outputDigest":null,"checks":[]}
+            ], "phase":"running", "message":"Original historical fixture"
+        });
+        change(&mut view);
+        let parsed: LearningEvaluationView = serde_json::from_value(view.clone()).unwrap();
+        let ledger = json!({"revision":1,"records":[{
+            "view":view,"active_before":null,"checks":[],"claimed":[true,false],
+            "core_instance":self.chat.backend.session.instance(),
+            "core_generation":self.chat.backend.session.generation(),
+            "original":self.original.working_copy,"outputs":[null,null]
+        }],"active":null,"previous":[]});
+        self.store
+            .commit(
+                &format!(
+                    "project.learning-evaluations.v1.{}",
+                    self.identity.project_id
+                ),
+                0,
+                &Uuid::new_v4().to_string(),
+                &ledger,
+                &[],
+            )
+            .unwrap();
+        let grant = self
+            .chat
+            .backend
+            .service
+            .evaluation_run_grant(
+                &self.chat.backend.session,
+                self.identity.project_id,
+                evaluation,
+                EvaluationArm::Baseline,
+            )
+            .unwrap();
+        (grant, parsed)
+    }
+    pub(super) fn evaluation_ledger(&self) -> Value {
+        self.store
+            .load_projection(&format!(
+                "project.learning-evaluations.v1.{}",
+                self.identity.project_id
+            ))
+            .unwrap()
+            .unwrap()
+            .value
+    }
     pub(super) fn revoke_lifecycle(&self) {
         self.store.commit_with_inventory(
             &codeswitch_orchestrator::project_lifecycle::project_lifecycle_key(self.identity.project_id), 0, &Uuid::new_v4().to_string(),
