@@ -24,6 +24,8 @@ pub(super) mod mutation;
 #[cfg(test)]
 #[path = "direct_chat_archive_codec_tests.rs"]
 mod tests;
+#[path = "direct_chat_archive_working_set.rs"]
+pub(super) mod working_set;
 
 const MAX_BODY_BYTES: usize = 16 * 1024 * 1024;
 const INVALID: &str = "Historical conversation content requires reconciliation";
