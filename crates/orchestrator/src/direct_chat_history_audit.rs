@@ -16,6 +16,9 @@ pub use activation::{archive_activation_owner_queries, validate_archive_activati
 #[path = "direct_chat_history_resolution.rs"]
 mod resolution;
 pub use resolution::HistoricalOwnershipResolution;
+#[path = "direct_chat_history_settlement.rs"]
+mod settlement;
+pub use settlement::NativeArchiveWriterSettlement;
 
 #[derive(Debug)]
 pub enum NativeOwnerClassification {
