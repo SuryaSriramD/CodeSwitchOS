@@ -7,7 +7,10 @@ mod records;
 pub use records::*;
 #[path = "ordinary_archive_publication.rs"]
 mod publication;
-pub use publication::{ArchivePublicationReceipt, ArchiveWriterSettlementIntent};
+pub use publication::{
+    ArchiveDomainCreateIntent, ArchiveDomainOriginScope, ArchivePublicationReceipt,
+    ArchiveRequestDomain, ArchiveWriterSettlementIntent,
+};
 #[path = "ordinary_archive_reads.rs"]
 mod reads;
 pub use reads::*;

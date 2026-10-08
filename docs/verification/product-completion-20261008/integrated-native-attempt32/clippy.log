@@ -1,0 +1,34 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.82s
+Private runner staged: ad8e33415e3b5a6b5ee28e41b7a85f68ebf2de54f41c1ba7febc176a858e96f4
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0433]: cannot find module or crate `hex` in this scope
+  --> crates/orchestrator/src/worker_artifact/../integration_checks_census_tests.rs:67:56
+   |
+67 |         db.pragma_update(None, "key", format!("x'{}'", hex::encode(KEY)))
+   |                                                        ^^^ use of unresolved module or unlinked crate `hex`
+   |
+   = help: if you wanted to use a crate named `hex`, use `cargo add hex` to add it to your `Cargo.toml`
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `codeswitch-orchestrator` (lib test) due to 1 previous error

@@ -1,4 +1,6 @@
 use super::*;
+#[path = "direct_chat_reservation_census_tests.rs"]
+mod reservation_census_tests;
 use crate::source_control::{ScmOperationRequest, ScmScope};
 use crate::{Actor, Command, Operation};
 use codeswitch_workspace::source_control::ScmAction;

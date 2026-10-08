@@ -1,0 +1,15 @@
+{
+  "sourceOnly": true,
+  "files": [
+    {
+      "file": "fixture-report.json",
+      "sha256": "8b1bf0c6354649b0b0edd92efc477591725b82de8d9f3875b1bf79b6f1246e03",
+      "original": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-kAWMYY/report.json"
+    },
+    {
+      "file": "editor.png",
+      "sha256": "6e73d9cce7159237a24c10009d211503ad01b981b66dd25671a8b882c2065df8",
+      "original": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-kAWMYY/editor.png"
+    }
+  ]
+}

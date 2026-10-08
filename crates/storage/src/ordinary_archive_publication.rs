@@ -12,9 +12,11 @@ pub(super) mod index;
 #[path = "ordinary_archive_project_metadata.rs"]
 mod project_metadata;
 pub(super) use authority::bound_head_in;
-#[cfg(test)]
 #[path = "ordinary_archive_domain_origins.rs"]
 mod domain_origins;
+pub use domain_origins::{
+    ArchiveDomainCreateIntent, ArchiveDomainOriginScope, ArchiveRequestDomain,
+};
 #[path = "ordinary_archive_settlement.rs"]
 mod settlement;
 pub use settlement::ArchiveWriterSettlementIntent;
@@ -443,6 +445,7 @@ impl Store {
         {
             return Err(Error::RequestClaimArchiveUnavailable);
         }
+        domain_origins::validate_fresh_format_in(&tx, changes)?;
         validate_fresh_changes(request, changes)?;
         let batch = Batch::new(
             &tx,
@@ -591,7 +594,6 @@ impl Store {
     ) -> Result<ArchivePublicationReceipt> {
         self.dispatch_gate.validate(dispatch)?;
         blobs.validate_application_key(&self.key)?;
-        validate_live_domain_sources(changes)?;
         let inputs_digest = inputs_digest(
             project_id,
             publication_id,
@@ -616,6 +618,7 @@ impl Store {
         )? {
             return Ok(receipt);
         }
+        domain_origins::validate_update_format_in(&tx, &self.key, &original, changes)?;
         if activation(&tx)?.migration.is_some()
             && self.archive_scope_blocked_in(&tx, project_id, original.identity.conversation_id)?
         {

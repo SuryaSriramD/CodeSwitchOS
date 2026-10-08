@@ -64,8 +64,17 @@ fn original_check_inventory_survives_missing_body_events_head_and_reopen() {
         let store = &f.service.store;
         let original = ExecutionAuthority::new(store).snapshot().unwrap();
         let db = rusqlite::Connection::open(&f.database).unwrap();
-        db.pragma_update(None, "key", format!("x'{}'", hex::encode(KEY)))
-            .unwrap();
+        db.pragma_update(
+            None,
+            "key",
+            format!(
+                "x'{}'",
+                KEY.iter()
+                    .map(|byte| format!("{byte:02x}"))
+                    .collect::<String>()
+            ),
+        )
+        .unwrap();
         db.pragma_update(None, "foreign_keys", "OFF").unwrap();
         db.execute_batch(&format!(
             "DELETE FROM events WHERE project_id='integration-check:{id}' OR kind='localCheckReserved';

@@ -21,6 +21,9 @@ use std::collections::BTreeSet;
 #[path = "direct_chat_archive_joined_tests.rs"]
 mod joined_tests;
 #[cfg(test)]
+#[path = "direct_chat_archive_preparation_tests.rs"]
+mod preparation_tests;
+#[cfg(test)]
 #[path = "direct_chat_archive_store_fixture.rs"]
 mod store_fixture;
 

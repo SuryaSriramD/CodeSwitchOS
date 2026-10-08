@@ -1,6 +1,8 @@
 //! Captured native facts for a pure domain validator. Authentication is not a
 //! settlement verdict, and unproven original history never becomes an empty run.
 use super::*;
+#[path = "inventory_direct_chat_census.rs"]
+mod census;
 const RESERVATIONS: &str = "application:direct-chat-reservations";
 const ACTIVITY_PRIMARY: &str = "project.activity.commit-head.v1";
 const EXECUTION: &str = "execution.authority.v1";

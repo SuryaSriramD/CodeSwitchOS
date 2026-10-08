@@ -20,6 +20,8 @@ use codeswitch_storage::{
 
 #[path = "direct_chat_history_audit.rs"]
 mod audit;
+#[path = "direct_chat_reservation_census.rs"]
+pub(crate) mod reservation_census;
 #[path = "direct_chat_history_sources.rs"]
 mod sources;
 pub use audit::{
