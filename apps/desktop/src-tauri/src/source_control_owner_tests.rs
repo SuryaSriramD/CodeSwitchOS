@@ -213,3 +213,6 @@ fn missing_native_token_keeps_matching_git_state_uncertain() {
         .work
         .is_none());
 }
+
+#[path = "source_control_activity_tests.rs"]
+mod activity_tests;

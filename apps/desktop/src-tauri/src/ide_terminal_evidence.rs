@@ -366,6 +366,7 @@ mod tests {
         drop(pair.slave);
         let view = evidence.view();
         Arc::new(Terminal {
+            activity: None,
             metadata_enqueued: AtomicUsize::new(1),
             metadata_retained: AtomicUsize::new(0),
             metadata_failed: AtomicBool::new(false),

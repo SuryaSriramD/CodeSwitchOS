@@ -1,5 +1,6 @@
 //! Native Git jobs retain application ownership independently of renderer futures.
 use super::{DesktopRuntime, DesktopState};
+use crate::native_activity::{workbench, Family};
 use codeswitch_orchestrator::{
     execution::CoreSession, service::CoordinatorService, source_control::*,
 };
@@ -16,6 +17,36 @@ struct Backend {
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
     _lock: crate::application_lock::ApplicationLockLease,
+}
+fn activity_backend(
+    resources: &crate::native_activity::resources::Resources,
+) -> Result<Backend, String> {
+    Ok(Backend {
+        service: Arc::clone(resources.service()),
+        session: Arc::clone(resources.session()),
+        _lock: resources
+            .application_lock()
+            .try_clone()
+            .map_err(|e| e.to_string())?,
+    })
+}
+fn prepare_activity(
+    state: &DesktopState,
+    family: Family,
+    project: Uuid,
+    request: &impl serde::Serialize,
+) -> Result<workbench::Original, String> {
+    let workbench::Admission::New(pending) = workbench::admit(
+        &state.native_activity,
+        family,
+        Uuid::new_v4(),
+        project,
+        request,
+    )?
+    else {
+        return Err("Original Git activity is already retained".into());
+    };
+    pending.bind_runtime(&state.startup.runtime()?)
 }
 fn backend(runtime: &Arc<Mutex<DesktopRuntime>>) -> Result<Backend, String> {
     let runtime = runtime
@@ -35,13 +66,22 @@ pub async fn get_source_control_status(
     state: State<'_, DesktopState>,
     request: ScmScope,
 ) -> Result<ScmStatus, String> {
-    let runtime = state.startup.runtime()?;
+    let activity = prepare_activity(
+        &state,
+        Family::ScmInspection,
+        request.expected_project_id,
+        &("status", &request),
+    )?;
     tauri::async_runtime::spawn_blocking(move || {
-        let owner = backend(&runtime)?;
-        owner
-            .service
-            .source_control_status(&owner.session, &request)
-            .map_err(|e| e.to_string())
+        let result = (|| {
+            let owner = activity_backend(activity.resources())?;
+            owner
+                .service
+                .source_control_status(&owner.session, &request)
+                .map_err(|e| e.to_string())
+        })();
+        activity.returned()?;
+        result
     })
     .await
     .map_err(|_| "Git inspection was interrupted".to_string())?
@@ -51,13 +91,22 @@ pub async fn get_source_control_diff(
     state: State<'_, DesktopState>,
     request: ScmDiffRequest,
 ) -> Result<ScmDiff, String> {
-    let runtime = state.startup.runtime()?;
+    let activity = prepare_activity(
+        &state,
+        Family::ScmInspection,
+        request.scope.expected_project_id,
+        &("diff", &request),
+    )?;
     tauri::async_runtime::spawn_blocking(move || {
-        let owner = backend(&runtime)?;
-        owner
-            .service
-            .source_control_diff(&owner.session, &request)
-            .map_err(|e| e.to_string())
+        let result = (|| {
+            let owner = activity_backend(activity.resources())?;
+            owner
+                .service
+                .source_control_diff(&owner.session, &request)
+                .map_err(|e| e.to_string())
+        })();
+        activity.returned()?;
+        result
     })
     .await
     .map_err(|_| "Git diff inspection was interrupted".to_string())?
@@ -67,22 +116,58 @@ pub async fn start_source_control_operation(
     state: State<'_, DesktopState>,
     request: ScmOperationRequest,
 ) -> Result<ScmOperation, String> {
+    let admission = workbench::admit(
+        &state.native_activity,
+        Family::Scm,
+        request.request_id,
+        request.scope.expected_project_id,
+        &request,
+    )?;
     let runtime = state.startup.runtime()?;
-    tauri::async_runtime::spawn_blocking(move || start_owned(backend(&runtime)?, request))
-        .await
-        .map_err(|_| {
-            "Git start reply was interrupted. Poll the original request ID; do not start it again."
-                .to_string()
-        })?
+    match admission {
+        workbench::Admission::Existing => tauri::async_runtime::spawn_blocking(move || {
+            let owner = backend(&runtime)?;
+            owner.service.source_control_existing_request(&owner.session, &request)
+                .map_err(|e|e.to_string())?.ok_or_else(|| "The original Git handoff is unresolved; this request will not be submitted again".into())
+        }).await.map_err(|_| "Original Git inspection was interrupted".to_string())?,
+        workbench::Admission::New(pending) => {
+            let activity = pending.bind_runtime(&runtime)?;
+            tauri::async_runtime::spawn_blocking(move || {
+                let owner = activity_backend(activity.resources())?;
+                start_with_activity(owner, request, owners::registry(), Some(activity))
+            }).await.map_err(|_| "Git start reply was interrupted. Poll the original request ID; do not start it again.".to_string())?
+        }
+    }
 }
-fn start_owned(owner: Backend, request: ScmOperationRequest) -> Result<ScmOperation, String> {
-    start_with_registry(owner, request, owners::registry())
-}
+#[cfg(test)]
 fn start_with_registry(
     owner: Backend,
     request: ScmOperationRequest,
     registry: owners::Registry,
 ) -> Result<ScmOperation, String> {
+    start_with_activity(owner, request, registry, None)
+}
+fn start_with_activity(
+    owner: Backend,
+    request: ScmOperationRequest,
+    registry: owners::Registry,
+    activity: Option<workbench::Original>,
+) -> Result<ScmOperation, String> {
+    if let Some(activity) = activity.as_ref() {
+        if activity.id() != request.request_id
+            || !activity.matches_request(
+                Family::Scm,
+                request.scope.expected_project_id,
+                &request,
+            )?
+            || !Arc::ptr_eq(activity.resources().service(), &owner.service)
+            || !Arc::ptr_eq(activity.resources().session(), &owner.session)
+        {
+            return Err(
+                "Original Git activity no longer matches its native resources/input".into(),
+            );
+        }
+    }
     let token = match owners::admit(&registry, request.request_id) {
         owners::Admission::New(token) => token,
         owners::Admission::Full => {
@@ -101,6 +186,9 @@ fn start_with_registry(
                 })
         }
     };
+    if let Some(activity) = activity {
+        token.attach_activity(activity)?;
+    }
     let prepared = owner
         .service
         .prepare_source_control_operation(&owner.session, &request)
@@ -138,14 +226,52 @@ pub async fn get_source_control_operation(
     state: State<'_, DesktopState>,
     request: ScmOperationLookup,
 ) -> Result<Option<ScmOperation>, String> {
-    let runtime = state.startup.runtime()?;
+    let registry = owners::registry();
+    if let Some(resources) = owners::resources(&registry, request.request_id) {
+        // Original evidence/cleanup stays available while new admission is closed.
+        // No process is launched and the original activity remains held.
+        return tauri::async_runtime::spawn_blocking(move || {
+            let owner = activity_backend(&resources)?;
+            owners::inspect(
+                &registry,
+                request.request_id,
+                |completion| {
+                    owner
+                        .service
+                        .reconcile_source_control_completion(&owner.session, &request, completion)
+                        .map_err(|e| e.to_string())
+                },
+                || Err("Original Git completion handoff changed; inspect again".into()),
+            )?;
+            owner
+                .service
+                .source_control_operation(&owner.session, &request)
+                .map_err(|e| e.to_string())
+        })
+        .await
+        .map_err(|_| "Original Git recovery was interrupted".to_string())?;
+    }
+    let activity = prepare_activity(
+        &state,
+        Family::ScmRecovery,
+        request.scope.expected_project_id,
+        &("recover", &request),
+    )?;
     tauri::async_runtime::spawn_blocking(move || {
-        let owner = backend(&runtime)?;
-        inspect_owned(&owner, &request, &owners::registry())
+        let result = (|| {
+            inspect_owned(
+                &activity_backend(activity.resources())?,
+                &request,
+                &registry,
+            )
+        })();
+        activity.returned()?;
+        result
     })
     .await
     .map_err(|_| "Git operation status could not be read".to_string())?
 }
+
 fn inspect_owned(
     owner: &Backend,
     request: &ScmOperationLookup,

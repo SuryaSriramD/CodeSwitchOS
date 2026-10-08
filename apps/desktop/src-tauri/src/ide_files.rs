@@ -249,45 +249,170 @@ pub async fn ide_change_entry(
     state: State<'_, DesktopState>,
     request: EntryChangeRequest,
 ) -> Result<EntryChangeResponse, String> {
+    let request = FileEntryRequest {
+        project_id: request.scope.expected_project_id,
+        original_project_revision: request.scope.expected_project_revision,
+        requested_binding: request.scope.working_copy,
+        command_id: request.command_id,
+        operation: request.operation,
+    };
+    let admission = workbench::admit(
+        &state.native_activity,
+        Family::FileEntry,
+        request.command_id,
+        request.project_id,
+        &request,
+    )?;
     let runtime = state.startup.runtime()?;
-    tauri::async_runtime::spawn_blocking(move || {
-        let backend = Backend::open(&runtime)?;
-        let original = FileEntryRequest {
-            project_id: request.scope.expected_project_id,
-            original_project_revision: request.scope.expected_project_revision,
-            requested_binding: request.scope.working_copy,
-            command_id: request.command_id,
-            operation: request.operation,
-        };
-        match backend
-            .service
-            .perform_file_entry_reply(&backend.session, &original, |root| {
-                change(
-                    root,
-                    original.project_id,
-                    original.command_id,
-                    &original.operation,
-                    trash_directory,
-                )
+    match admission {
+        workbench::Admission::Existing => {
+            // Existing means read-only, including lost handoffs before any receipt.
+            // Neither a missing original nor a changed payload can invoke `change`.
+            tauri::async_runtime::spawn_blocking(move || {
+                let backend = Backend::open(&runtime)?;
+                existing_entry(&backend, &request)
             })
-            .map_err(err)?
-        {
-            FileEntryReply::Observed(view) => completed(view).map(EntryChangeResponse::Completed),
-            FileEntryReply::NotAdmitted { request, detail } => {
-                Ok(EntryChangeResponse::NotAdmitted {
-                    status: NonAdmissionStatus::NotAdmitted,
-                    request,
-                    detail,
-                })
-            }
+            .await
+            .map_err(|_| "Original file inspection was interrupted".to_string())?
         }
-    })
-    .await
-    .map_err(|_| {
-        "The file reply was interrupted. Inspect the original request before another change."
-            .to_string()
-    })?
+        workbench::Admission::New(pending) => {
+            let activity = pending.bind_runtime(&runtime)?;
+            tauri::async_runtime::spawn_blocking(move || perform_entry(activity, request))
+                .await.map_err(|_| "The file reply was interrupted. Inspect the original request before another change.".to_string())?
+        }
+    }
 }
+fn existing_entry(
+    backend: &Backend,
+    request: &FileEntryRequest,
+) -> Result<EntryChangeResponse, String> {
+    let view = backend
+        .service
+        .inspect_file_entry(&backend.session, request.project_id, request.command_id)
+        .map_err(err)?
+        .ok_or("Original file outcome is unavailable; it will not be replayed")?;
+    if serde_json::to_value(&view.request).map_err(err)?
+        != serde_json::to_value(request).map_err(err)?
+    {
+        return Err("File request input differs from the retained original".into());
+    }
+    completed(view).map(EntryChangeResponse::Completed)
+}
+/// Issued only after this exact synchronous adapter returned Completed and its
+/// original durable result plus released writer were authenticated. No detached
+/// callback/worker exists in `change`; this does not settle editor/PTY/Git work.
+/// Private fields, no Clone/Serde or constructor outside this native module.
+pub(crate) struct NativeFileCompletion {
+    original: Uuid,
+    resources: Arc<crate::native_activity::resources::Resources>,
+}
+impl NativeFileCompletion {
+    pub(crate) fn matches(
+        &self,
+        original: Uuid,
+        resources: &Arc<crate::native_activity::resources::Resources>,
+    ) -> bool {
+        self.original == original && Arc::ptr_eq(&self.resources, resources)
+    }
+}
+fn perform_entry(
+    activity: workbench::Original,
+    request: FileEntryRequest,
+) -> Result<EntryChangeResponse, String> {
+    let result = observe_entry(&activity, &request);
+
+    match result {
+        Ok((response, Some(proof))) => {
+            activity.settle_file(proof)?;
+            Ok(response)
+        }
+        Ok((response, None)) => {
+            activity.returned()?;
+            Ok(response)
+        }
+        Err(error) => {
+            activity.returned()?;
+            Err(error)
+        }
+    }
+}
+
+fn observe_entry(
+    activity: &workbench::Original,
+    request: &FileEntryRequest,
+) -> Result<(EntryChangeResponse, Option<NativeFileCompletion>), String> {
+    if activity.id() != request.command_id
+        || !activity.matches_request(Family::FileEntry, request.project_id, request)?
+    {
+        return Err("Native file activity no longer matches its exact original input".into());
+    }
+    let backend = Backend::from_activity(activity.resources())?;
+    let mut native_result = None;
+    let reply = backend
+        .service
+        .perform_file_entry_reply(&backend.session, request, |root| {
+            let outcome = change(
+                root,
+                request.project_id,
+                request.command_id,
+                &request.operation,
+                trash_directory,
+            );
+            if let FileEntryOutcome::Completed(value) = &outcome {
+                native_result = Some(value.clone());
+            }
+            outcome
+        })
+        .map_err(err)?;
+    match reply {
+        FileEntryReply::Observed(view) => {
+            // Exact original immutable command/inventory and writer-release
+            // observation are reauthenticated after this adapter's callback.
+            let exact_saved = if native_result.is_some() && view.phase == FileEntryPhase::Completed
+            {
+                let saved = backend
+                    .service
+                    .inspect_file_entry(&backend.session, request.project_id, request.command_id)
+                    .map_err(err)?
+                    .ok_or("Original completed file receipt is unavailable")?;
+                serde_json::to_value(&saved).map_err(err)?
+                    == serde_json::to_value(&view).map_err(err)?
+            } else {
+                false
+            };
+            let proof = if exact_saved
+                && view.phase == FileEntryPhase::Completed
+                && !view.write_fence_retained
+                && view.original_core_matches
+                && native_result.is_some()
+                && view.result == native_result
+                && activity.id() == request.command_id
+                && serde_json::to_value(&view.request).map_err(err)?
+                    == serde_json::to_value(request).map_err(err)?
+            {
+                Some(NativeFileCompletion {
+                    original: request.command_id,
+                    resources: Arc::clone(activity.resources()),
+                })
+            } else {
+                None
+            };
+            completed(view).map(|result| (EntryChangeResponse::Completed(result), proof))
+        }
+        FileEntryReply::NotAdmitted { request, detail } => Ok((
+            EntryChangeResponse::NotAdmitted {
+                status: NonAdmissionStatus::NotAdmitted,
+                request,
+                detail,
+            },
+            None,
+        )),
+    }
+}
+#[cfg(test)]
+#[path = "ide_file_activity_tests.rs"]
+mod activity_tests;
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EntryInspectionRequest {

@@ -1,6 +1,7 @@
 //! In-process editor and PTY services. Paths are capabilities of the registered
 //! project; this module never opens another store or launches another app.
 use super::{DesktopRuntime, DesktopState};
+use crate::native_activity::{workbench, Family};
 use codeswitch_orchestrator::{
     execution::{direct_chat::DirectChatWriter, CoreSession},
     native_process_evidence::{NativeProcessData, NativeProcessKind, PrepareNativeProcess},
@@ -36,6 +37,7 @@ use uuid::Uuid;
 mod files;
 #[path = "ide_terminal_evidence.rs"]
 mod terminal_evidence;
+pub(crate) use files::NativeFileCompletion;
 pub use files::*;
 use terminal_evidence::{TerminalEvidence, TerminalEvidenceView};
 #[path = "ide_terminal_start.rs"]
@@ -139,6 +141,15 @@ struct Backend {
     _lock: crate::application_lock::ApplicationLockLease,
 }
 impl Backend {
+    fn from_activity(
+        resources: &crate::native_activity::resources::Resources,
+    ) -> Result<Self, String> {
+        Ok(Self {
+            service: Arc::clone(resources.service()),
+            session: Arc::clone(resources.session()),
+            _lock: resources.application_lock().try_clone().map_err(err)?,
+        })
+    }
     fn open(runtime: &Arc<Mutex<DesktopRuntime>>) -> Result<Self, String> {
         let r = runtime.lock().map_err(|_| "Workspace is unavailable")?;
         Ok(Self {
@@ -511,13 +522,36 @@ pub async fn ide_save_file(
     state: State<'_, DesktopState>,
     request: SaveRequest,
 ) -> Result<FileView, String> {
-    let runtime = state.startup.runtime()?;
+    if request.content.len() > FILE_LIMIT {
+        return Err("File exceeds the editor size limit".into());
+    }
+    let descriptor = (
+        &request.scope,
+        &request.path,
+        &request.expected_version,
+        version(&request.content),
+    );
+    let workbench::Admission::New(pending) = workbench::admit(
+        &state.native_activity,
+        Family::FileSave,
+        Uuid::new_v4(),
+        request.scope.expected_project_id,
+        &descriptor,
+    )?
+    else {
+        return Err("Original editor save is already retained".into());
+    };
+    let activity = pending.bind_runtime(&state.startup.runtime()?)?;
     tauri::async_runtime::spawn_blocking(move || {
-        let backend = Backend::open(&runtime)?;
-        let scope = request.scope.clone();
-        backend.write(&scope, |root| {
-            save_file(root, request).map_err(codeswitch_orchestrator::Error::InvalidState)
-        })
+        let result = (|| {
+            let backend = Backend::from_activity(activity.resources())?;
+            let scope = request.scope.clone();
+            backend.write(&scope, |root| {
+                save_file(root, request).map_err(codeswitch_orchestrator::Error::InvalidState)
+            })
+        })();
+        activity.returned()?;
+        result
     })
     .await
     .map_err(|_| "Save reply was interrupted. Reload the file before retrying.".to_string())?
@@ -688,10 +722,24 @@ pub async fn ide_git_history(
     state: State<'_, DesktopState>,
     request: GitHistoryRequest,
 ) -> Result<GitHistoryView, String> {
-    let runtime = state.startup.runtime()?;
+    let workbench::Admission::New(pending) = workbench::admit(
+        &state.native_activity,
+        Family::ScmInspection,
+        Uuid::new_v4(),
+        request.scope.expected_project_id,
+        &("history", &request.scope, &request.cursor),
+    )?
+    else {
+        return Err("Original Git inspection is already retained".into());
+    };
+    let activity = pending.bind_runtime(&state.startup.runtime()?)?;
     tauri::async_runtime::spawn_blocking(move || {
-        let backend = Backend::open(&runtime)?;
-        bound_history(&backend, &request)
+        let result = (|| {
+            let backend = Backend::from_activity(activity.resources())?;
+            bound_history(&backend, &request)
+        })();
+        activity.returned()?;
+        result
     })
     .await
     .map_err(err)?
@@ -701,10 +749,24 @@ pub async fn ide_worktrees(
     state: State<'_, DesktopState>,
     request: Scope,
 ) -> Result<WorktreesView, String> {
-    let runtime = state.startup.runtime()?;
+    let workbench::Admission::New(pending) = workbench::admit(
+        &state.native_activity,
+        Family::ScmInspection,
+        Uuid::new_v4(),
+        request.expected_project_id,
+        &("worktrees", &request),
+    )?
+    else {
+        return Err("Original Git inspection is already retained".into());
+    };
+    let activity = pending.bind_runtime(&state.startup.runtime()?)?;
     tauri::async_runtime::spawn_blocking(move || {
-        let backend = Backend::open(&runtime)?;
-        bound_worktrees(&backend, &request)
+        let result = (|| {
+            let backend = Backend::from_activity(activity.resources())?;
+            bound_worktrees(&backend, &request)
+        })();
+        activity.returned()?;
+        result
     })
     .await
     .map_err(err)?
@@ -733,7 +795,7 @@ fn bound_worktrees(backend: &Backend, request: &Scope) -> Result<WorktreesView, 
     })
 }
 
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TerminalStart {
     pub request_id: Uuid,
@@ -742,7 +804,7 @@ pub struct TerminalStart {
     pub rows: u16,
     pub cols: u16,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TerminalRequest {
     pub project_id: Uuid,
@@ -750,14 +812,14 @@ pub struct TerminalRequest {
     #[serde(default)]
     pub after_sequence: u64,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TerminalWrite {
     #[serde(flatten)]
     pub session: TerminalRequest,
     pub data: String,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TerminalResize {
     #[serde(flatten)]
@@ -872,6 +934,7 @@ impl TerminalOutput {
     }
 }
 struct Terminal {
+    activity: Option<Arc<workbench::Retained>>,
     metadata_enqueued: AtomicUsize,
     metadata_retained: AtomicUsize,
     metadata_failed: AtomicBool,
@@ -1025,14 +1088,59 @@ impl Terminal {
         !self.done.load(Ordering::SeqCst)
     }
 }
-#[derive(Default)]
 pub struct IdeWorkspaceBroker {
+    activity: Option<Arc<crate::native_activity::NativeActivity>>,
     sessions: Mutex<BTreeMap<Uuid, Arc<Terminal>>>,
     starts: Mutex<BTreeMap<(Uuid, Uuid), Arc<OriginalStart>>>,
     settled_failures: Mutex<BTreeMap<(Uuid, Uuid), SettledFailure>>,
     start_sequence: AtomicUsize,
     observed: Mutex<BTreeMap<(Uuid, Uuid), std::sync::Weak<Terminal>>>,
     closing: AtomicBool,
+}
+impl IdeWorkspaceBroker {
+    pub(crate) fn with_activity(activity: Arc<crate::native_activity::NativeActivity>) -> Self {
+        Self {
+            activity: Some(activity),
+            sessions: Mutex::new(BTreeMap::new()),
+            starts: Mutex::new(BTreeMap::new()),
+            settled_failures: Mutex::new(BTreeMap::new()),
+            start_sequence: AtomicUsize::new(0),
+            observed: Mutex::new(BTreeMap::new()),
+            closing: AtomicBool::new(false),
+        }
+    }
+    fn input_activity(
+        &self,
+        project: Uuid,
+        request: &impl Serialize,
+    ) -> Result<workbench::Pending, String> {
+        let ledger = self
+            .activity
+            .as_ref()
+            .ok_or("Original terminal activity is unavailable")?;
+        match workbench::admit(
+            ledger,
+            Family::TerminalInput,
+            Uuid::new_v4(),
+            project,
+            request,
+        )? {
+            workbench::Admission::New(pending) => Ok(pending),
+            workbench::Admission::Existing => {
+                Err("Original terminal input is already retained".into())
+            }
+        }
+    }
+}
+// Legacy PTY/process fixtures remain independent of desktop setup. Production
+// has only `with_activity`, supplied with the actual setup-owned ledger.
+#[cfg(test)]
+impl Default for IdeWorkspaceBroker {
+    fn default() -> Self {
+        let mut value = Self::with_activity(crate::native_activity::NativeActivity::new());
+        value.activity = None;
+        value
+    }
 }
 fn size(rows: u16, cols: u16) -> Result<PtySize, String> {
     if !(2..=300).contains(&rows) || !(10..=500).contains(&cols) {
@@ -1476,6 +1584,7 @@ impl IdeWorkspaceBroker {
             }
         };
         let terminal = Arc::new(Terminal {
+            activity: original.activity.clone(),
             metadata_enqueued: AtomicUsize::new(0), metadata_retained: AtomicUsize::new(0),
             metadata_failed: AtomicBool::new(false), pending_evidence: Mutex::new(None),
             settlement_confirmed: AtomicBool::new(false), original_scope: request.scope.clone(),
@@ -2084,9 +2193,26 @@ pub async fn ide_terminal_start(
             original.finished.store(true, Ordering::SeqCst);
         }
     })?;
+    let resources = if fresh {
+        original
+            .activity
+            .as_ref()
+            .map(|a| a.bind_runtime(&runtime))
+            .transpose()?
+    } else {
+        original
+            .activity
+            .as_ref()
+            .map(|a| a.resources())
+            .transpose()?
+    };
     let broker = Arc::clone(&broker);
     tauri::async_runtime::spawn_blocking(move || {
-        let backend = Backend::open(&runtime).inspect_err(|_| {
+        let backend = match resources.as_ref() {
+            Some(resources) => Backend::from_activity(resources),
+            None => Backend::open(&runtime),
+        }
+        .inspect_err(|_| {
             if fresh {
                 original.finished.store(true, Ordering::SeqCst);
             }
@@ -2103,9 +2229,22 @@ pub async fn ide_terminal_request_recover(
     request: TerminalStart,
 ) -> Result<TerminalRequestInspectResult, String> {
     let runtime = state.startup.runtime()?;
+    let retained =
+        broker.retained_activity(request.scope.expected_project_id, request.request_id)?;
+    let resources = retained.resources()?;
+    // Refuse a foreign/replaced runtime before the original metadata retry.
+    {
+        let current = runtime.lock().map_err(|_| "Workspace is unavailable")?;
+        if !Arc::ptr_eq(resources.service(), &current.service)
+            || !Arc::ptr_eq(resources.session(), &current.execution_session)
+        {
+            return Err("Original terminal Core changed; inspection is required".into());
+        }
+    }
     let broker = Arc::clone(&broker);
     tauri::async_runtime::spawn_blocking(move || {
-        broker.recover_request(&Backend::open(&runtime)?, request)
+        let _original_activity = retained;
+        broker.recover_request(&Backend::from_activity(&resources)?, request)
     })
     .await
     .map_err(err)?
@@ -2125,8 +2264,15 @@ pub async fn ide_terminal_write(
     if request.data.len() > 65536 {
         return Err("Terminal input exceeds 64 KiB".into());
     }
+    let pending = broker.input_activity(request.session.project_id, &("write", &request))?;
     let terminal = broker.session(&request.session)?;
+    let retained = terminal
+        .activity
+        .as_ref()
+        .ok_or("Original terminal activity is unavailable")?;
+    let activity = pending.bind_retained(&retained.resources()?)?;
     tauri::async_runtime::spawn_blocking(move || {
+        let result = (|| {
         if !terminal.active() || terminal.stop.load(Ordering::SeqCst) {
             return Err("Terminal has stopped".into());
         }
@@ -2149,6 +2295,9 @@ pub async fn ide_terminal_write(
             }
         }
         input.flush().map_err(err)
+        })();
+        activity.returned()?;
+        result
     })
     .await
     .map_err(err)?
@@ -2158,14 +2307,23 @@ pub fn ide_terminal_resize(
     broker: State<'_, Arc<IdeWorkspaceBroker>>,
     request: TerminalResize,
 ) -> Result<(), String> {
+    let pending = broker.input_activity(request.session.project_id, &("resize", &request))?;
     let terminal = broker.session(&request.session)?;
-    terminal
-        .pty
-        .lock()
-        .map_err(|_| "Terminal handle is unavailable")?
-        .resize(size(request.rows, request.cols)?)
-        .map_err(err)?;
-    Ok(())
+    let retained = terminal
+        .activity
+        .as_ref()
+        .ok_or("Original terminal activity is unavailable")?;
+    let activity = pending.bind_retained(&retained.resources()?)?;
+    let result = (|| {
+        terminal
+            .pty
+            .lock()
+            .map_err(|_| "Terminal handle is unavailable")?
+            .resize(size(request.rows, request.cols)?)
+            .map_err(err)
+    })();
+    activity.returned()?;
+    result
 }
 #[tauri::command]
 pub fn ide_terminal_stop(
@@ -2220,3 +2378,7 @@ pub async fn ide_resolve_working_copy(
     .await
     .map_err(err)?
 }
+
+#[cfg(test)]
+#[path = "ide_terminal_activity_tests.rs"]
+mod activity_tests;

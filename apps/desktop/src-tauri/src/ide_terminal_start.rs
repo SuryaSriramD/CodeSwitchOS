@@ -65,6 +65,7 @@ type SpawnBoundary = Mutex<
 >;
 
 pub(super) struct OriginalStart {
+    pub(super) activity: Option<Arc<workbench::Retained>>,
     request: TerminalStart,
     registration: usize,
     command: Option<Vec<String>>,
@@ -421,7 +422,27 @@ impl IdeWorkspaceBroker {
         if requests.len() >= START_OWNER_LIMIT {
             return Err("Original terminal requests still require settlement or recovery".into());
         }
+        let activity = if let Some(terminal) = &live {
+            terminal.activity.clone()
+        } else if let Some(ledger) = &self.activity {
+            match workbench::admit(
+                ledger,
+                Family::Terminal,
+                request.request_id,
+                request.scope.expected_project_id,
+                &(request, &command),
+            )? {
+                workbench::Admission::New(pending) => Some(pending.retain()),
+                workbench::Admission::Existing => return Err(
+                    "Original terminal handoff is retained; inspect it instead of starting again"
+                        .into(),
+                ),
+            }
+        } else {
+            None
+        }; // Only cfg(test) Default can create an untracked broker.
         let original = Arc::new(OriginalStart {
+            activity,
             request: request.clone(),
             registration: self
                 .start_sequence
@@ -461,6 +482,33 @@ impl IdeWorkspaceBroker {
         });
         requests.insert(key, Arc::clone(&original));
         Ok((original, live.is_none()))
+    }
+    pub(super) fn retained_activity(
+        &self,
+        project: Uuid,
+        request: Uuid,
+    ) -> Result<Arc<workbench::Retained>, String> {
+        if let Some(original) = self
+            .starts
+            .lock()
+            .map_err(|_| "Terminal startup registry is unavailable")?
+            .get(&(project, request))
+        {
+            return original
+                .activity
+                .as_ref()
+                .cloned()
+                .ok_or_else(|| "Original terminal activity is unavailable".into());
+        }
+        self.observed
+            .lock()
+            .map_err(|_| "Terminal observations are unavailable")?
+            .get(&(project, request))
+            .and_then(std::sync::Weak::upgrade)
+            .and_then(|terminal| terminal.activity.clone())
+            .ok_or_else(|| {
+                "Original terminal owner is absent; only history inspection is available".into()
+            })
     }
     pub(super) fn pending_start_in_copy(
         &self,
