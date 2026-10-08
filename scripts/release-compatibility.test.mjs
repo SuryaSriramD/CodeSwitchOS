@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, writeFile, rm, symlink, link } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { initializeCompatibilityResource, parseCapabilities, produceCompatibilityResource, readCapabilities } from './release-compatibility.mjs';
+
+function fixture(kind) {
+  const bytes = Buffer.alloc(512), put = (at, v) => bytes.writeUInt32LE(v, at), wide = (at, v) => bytes.writeBigUInt64LE(BigInt(v), at);
+  put(0, 0xfeedfacf); put(4, 0x0100000c); put(12, 2); put(16, 2); put(20, 176);
+  put(32, 0x1b); put(36, 24); bytes.fill(kind === 'application' ? 1 : 2, 40, 56);
+  put(56, 0x19); put(60, 152); bytes.write('__DATA_CONST', 64); wide(96, 256); wide(104, 256); put(120, 1);
+  bytes.write(kind === 'application' ? '__csapp' : '__csrun', 128); bytes.write('__DATA_CONST', 144); wide(168, 128); put(176, 256);
+  bytes.write('CSWBUILD-CAPS-V1', 256); bytes[272] = kind === 'application' ? 1 : 2; bytes[274] = 1;
+  if (kind === 'application') { put(276, 1); put(280, 7); put(284, 2); }
+  wide(288, 504); bytes[296] = 5; bytes.write('0.1.0', 297);
+  if (kind === 'application') { put(329, 2); put(333, 3); wide(337, 12); }
+  return bytes;
+}
+const parse = (bytes, kind = 'application') => parseCapabilities(bytes.length, kind, async (at, length) => { if (at + length > bytes.length) throw Error('bounded'); return bytes.subarray(at, at + length); });
+test('passive binary parser binds independent app/helper UUIDs and explicit unsupported activation', async () => {
+  const app = await parse(fixture('application')), helper = await parse(fixture('helper'), 'helper');
+  assert.equal(app.buildUuid, '01'.repeat(16)); assert.equal(helper.buildUuid, '02'.repeat(16));
+  assert.deepEqual(app.runnerProtocols, [3, 4, 5, 6, 7, 8]); assert.equal(app.schemaMax, 7); assert.equal(app.indexedRecordFormat, 2);
+  assert.equal(helper.schemaMax, 0); assert.equal(app.ordinaryActivationSupported, false); assert.equal(helper.ordinaryActivationSupported, false);
+  assert.equal(app.defaultJournalFormat, 2); assert.equal(app.activatedJournalFormat, 3); assert.deepEqual(app.recognizedJournalFormats, [2, 3]);
+  const retained = fixture('application'); retained.writeUInt32LE(0x10000000, 192); assert.deepEqual(await parse(retained), app);
+});
+test('architecture, load-command, range and section bounds fail closed before large allocations', async () => {
+  for (const [at, value] of [[0, 0xcafebabe], [4, 0x01000007], [12, 6], [16, 1025], [20, 1024 ** 2 + 1], [36, 16], [60, 144], [120, 2], [176, 32], [192, 1]]) {
+    const bytes = fixture('application'); bytes.writeUInt32LE(value, at); await assert.rejects(parse(bytes), undefined, `field ${at}`);
+  }
+  let calls = 0; await assert.rejects(parseCapabilities(1024 ** 3 + 1, 'application', async () => { calls++; })); assert.equal(calls, 0);
+});
+test('missing/duplicate identities and foreign capability sections are rejected', async () => {
+  let bytes = fixture('application'); bytes.fill(0, 40, 56); await assert.rejects(parse(bytes));
+  bytes = fixture('application'); bytes.fill(0, 128, 144); await assert.rejects(parse(bytes));
+  bytes = fixture('application'); bytes.writeUInt32LE(3, 16); bytes.writeUInt32LE(200, 20); bytes.writeUInt32LE(0x1b, 208); bytes.writeUInt32LE(24, 212); bytes.fill(3, 216, 232); await assert.rejects(parse(bytes));
+  await assert.rejects(parse(fixture('helper')));
+});
+test('unknown flags, reserved bytes, versions and active ordinary claims are not accepted', async () => {
+  for (const [at, value] of [[16, 2], [17, 1], [18, 2], [19, 1], [32, 0], [40, 33], [41, 118], [73, 1], [127, 1]]) {
+    const bytes = fixture('application'); bytes[256 + at] = value; await assert.rejects(parse(bytes), undefined, `stamp ${at}`);
+  }
+});
+async function files(t) {
+  const root = await mkdtemp(join(tmpdir(), 'codeswitch-compatibility-')); t.after(() => rm(root, { recursive: true, force: true }));
+  const application = join(root, 'app'), helper = join(root, 'helper');
+  await writeFile(application, fixture('application'), { mode: 0o755 }); await writeFile(helper, fixture('helper'), { mode: 0o755 });
+  return { root, application, helper, version: { major: 0, minor: 1, patch: 0 } };
+}
+test('exclusive resource generation matches actual artifacts and reset removes stale claims', async t => {
+  const f = await files(t), path = join(f.root, 'apps/desktop/src-tauri/resources/release-compatibility.json');
+  await initializeCompatibilityResource(f.root, true); assert.equal(JSON.parse(await readFile(path)).format, 0);
+  const value = await produceCompatibilityResource(f); assert.deepEqual(JSON.parse(await readFile(path)), value);
+  await initializeCompatibilityResource(f.root, true); assert.equal(JSON.parse(await readFile(path)).format, 0);
+  await assert.rejects(produceCompatibilityResource({ ...f, version: { major: 2, minor: 0, patch: 0 } }));
+  assert.equal(JSON.parse(await readFile(path)).format, 0);
+});
+test('symlink/hardlink artifacts never become packaging compatibility inputs', async t => {
+  for (const hard of [false, true]) {
+    const f = await files(t), alias = join(f.root, 'alias');
+    if (hard) await link(f.application, alias); else await symlink(f.application, alias);
+    await assert.rejects(readCapabilities(alias, 'application'));
+  }
+});
+test('missing binary never silently reuses a previously generated resource', async t => {
+  const f = await files(t); await produceCompatibilityResource(f); await initializeCompatibilityResource(f.root, true); await rm(f.helper);
+  await assert.rejects(produceCompatibilityResource(f));
+  assert.equal(JSON.parse(await readFile(join(f.root, 'apps/desktop/src-tauri/resources/release-compatibility.json'))).format, 0);
+});

@@ -54,6 +54,7 @@ test('workspace, desktop package identities and globs cannot bypass staging', ()
 test('runner target is explicit and its output never aliases the staged executable', () => {
   const result = plan({});
   assert.equal(result.artifact, `/repo/target/${triple}/debug/codeswitch-runner`);
+  assert.equal(result.applicationArtifact, `/repo/target/${triple}/debug/codeswitch-desktop`);
   assert.equal(result.staging, `/repo/apps/desktop/src-tauri/binaries/codeswitch-runner-sidecar-${triple}`);
   assert.deepEqual(result.cargoArgs.slice(-2), ['--target', triple]);
   assert.equal(result.cargoArgs.includes('codeswitch-desktop'), false);

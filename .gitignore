@@ -26,6 +26,7 @@ apps/desktop/src-tauri/gen/
 /apps/desktop/src-tauri/resources/ide/typescript/
 /apps/desktop/src-tauri/resources/ide/js-debug/
 /apps/desktop/src-tauri/resources/ide/.js-debug-download.tar.gz
+/apps/desktop/src-tauri/resources/release-compatibility.json
 
 # Local design reference research.
 .firecrawl/

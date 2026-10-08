@@ -79,6 +79,43 @@ impl PreservedPreviousBundle<'_, '_, '_> {
     pub fn revalidate(&self) -> Result<()> {
         self.owner.verify_preserved()
     }
+    /// Reads only original signed resources/binaries while the physical owner
+    /// remains live. Missing legacy metadata proves no compatibility. This
+    /// observation still does not bind a backup or grant replacement authority.
+    pub fn compatibility(
+        &self,
+    ) -> Result<Option<crate::release_update::BundleCompatibilityObservation>> {
+        use crate::release_update::compatibility;
+        use std::io::Read;
+        self.revalidate()?;
+        let source = &self.owner.source;
+        let value = if let Some(mut resource) =
+            source.compatibility_file(compatibility::RESOURCE, compatibility::MAX_RESOURCE)?
+        {
+            let mut bytes = Vec::new();
+            resource
+                .by_ref()
+                .take(compatibility::MAX_RESOURCE + 1)
+                .read_to_end(&mut bytes)
+                .map_err(persist)?;
+            let app = source
+                .compatibility_file(policy::MAIN, policy::MAX_FILE)?
+                .ok_or_else(|| refusal("original app absent"))?;
+            let helper = source
+                .compatibility_file(policy::HELPER, policy::MAX_FILE)?
+                .ok_or_else(|| refusal("original helper absent"))?;
+            Some(compatibility::match_resource(
+                &bytes,
+                &app,
+                &helper,
+                self.owner.claim.intent.version,
+            )?)
+        } else {
+            None
+        };
+        self.revalidate()?;
+        Ok(value)
+    }
 }
 struct PreservationGate<'a, 's> {
     service: &'a ReleaseUpdateService<'s>,

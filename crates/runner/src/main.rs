@@ -1,4 +1,5 @@
 fn main() -> std::process::ExitCode {
+    codeswitch_runner::build_compatibility::retain();
     let mut arguments = std::env::args_os();
     let _executable = arguments.next();
     if let Some(mode) = arguments.next() {

@@ -344,6 +344,18 @@ impl InstalledSource {
         }
         Ok(())
     }
+    pub(super) fn compatibility_file(&self, path: &str, max: u64) -> Result<Option<File>> {
+        self.verify_root()?;
+        let Some(item) = self.items.get(path) else {
+            return Ok(None);
+        };
+        if item.directory || item.stamp.bytes > max {
+            return Err(refusal(
+                "compatibility input is not a bounded original file",
+            ));
+        }
+        self.open_original(path).map(Some)
+    }
     fn open_original(&self, path: &str) -> Result<File> {
         self.verify_root()?;
         let mut file = self.root.try_clone().map_err(persist)?;

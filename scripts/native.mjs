@@ -1,8 +1,9 @@
 import { spawn } from 'node:child_process';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { prepareRunner } from './runner-packaging.mjs';
+import { needsRunner, prepareRunner } from './runner-packaging.mjs';
 import { nativeEnvironment } from './native-environment.mjs';
+import { initializeCompatibilityResource } from './release-compatibility.mjs';
 
 const [command, ...args] = process.argv.slice(2);
 if (!['cargo', 'tauri'].includes(command)) {
@@ -17,7 +18,18 @@ try {
   if (command === 'tauri' && ['dev', 'build'].some(action => args.includes(action))) {
     await import('./prepare-ide-services.mjs');
   }
-  await prepareRunner({ command, args, root, cwd: process.cwd(), environment });
+  const plan = await prepareRunner({ command, args, root, cwd: process.cwd(), environment });
+  if (plan && needsRunner(command, args)) {
+    const bundle = command === 'tauri' && args.includes('build');
+    await initializeCompatibilityResource(root, bundle);
+    if (bundle) {
+      // Match the actual app/helper output directories, even with implicit Cargo
+      // configuration. The bundling hook never searches alternate/stale paths.
+      environment.CARGO_BUILD_TARGET = plan.target;
+      environment.CODESWITCH_RELEASE_APPLICATION_ARTIFACT = plan.applicationArtifact;
+      environment.CODESWITCH_RELEASE_HELPER_ARTIFACT = plan.staging;
+    }
+  }
 } catch (error) {
   process.stderr.write(`Private runner preparation failed: ${error.message}\n`);
   process.exit(1);
