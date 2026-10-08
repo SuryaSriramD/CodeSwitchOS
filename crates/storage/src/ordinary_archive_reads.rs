@@ -7,6 +7,9 @@ use serde::de::DeserializeOwned;
 #[path = "ordinary_archive_pages.rs"]
 mod pages;
 pub use pages::*;
+#[path = "ordinary_archive_append.rs"]
+pub(super) mod append;
+pub use append::ArchiveAppendBaseline;
 
 #[derive(Debug)]
 pub enum ArchiveRecordRead<T> {

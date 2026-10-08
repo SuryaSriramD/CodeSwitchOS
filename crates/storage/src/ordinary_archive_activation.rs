@@ -833,7 +833,13 @@ fn owner_coverage(
 
 /// One native-minted logical request. Consume once; after an uncertain reply,
 /// recover by its original UUID instead of minting another attempt.
+#[derive(Clone, Copy, Serialize)]
+enum ArchiveRequestOrigin {
+    ExistingConversation,
+    NewConversation,
+}
 pub struct ArchiveNewRequestIntent {
+    origin: ArchiveRequestOrigin,
     instance: Uuid,
     activation: Uuid,
     epoch: Uuid,
@@ -850,11 +856,24 @@ impl ArchiveNewRequestIntent {
     pub fn epoch(&self) -> Uuid {
         self.epoch
     }
+    pub fn project_id(&self) -> Uuid {
+        self.project
+    }
+    pub fn conversation_id(&self) -> Uuid {
+        self.conversation
+    }
+    pub fn turn_id(&self) -> Uuid {
+        self.turn
+    }
+    pub(in crate::ordinary_archive) fn is_native_new_conversation(&self) -> bool {
+        matches!(self.origin, ArchiveRequestOrigin::NewConversation)
+    }
     fn mac(&self, key: &[u8; 32]) -> Result<Hmac<Sha256>> {
         sealed(
             key,
             b"new-native-request",
             &(
+                self.origin,
                 self.instance,
                 self.activation,
                 self.epoch,
@@ -874,6 +893,42 @@ impl Store {
         project: Uuid,
         conversation: Uuid,
         turn: Uuid,
+    ) -> Result<ArchiveNewRequestIntent> {
+        self.mint_archive_request(
+            dispatch,
+            native,
+            project,
+            conversation,
+            turn,
+            ArchiveRequestOrigin::ExistingConversation,
+        )
+    }
+    /// Only this native factory creates a new conversation origin. A selected
+    /// or renderer-supplied missing conversation never acquires this meaning.
+    pub fn mint_native_archive_conversation_request(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        native: &ArchiveNativeSession,
+        project: Uuid,
+        turn: Uuid,
+    ) -> Result<ArchiveNewRequestIntent> {
+        self.mint_archive_request(
+            dispatch,
+            native,
+            project,
+            Uuid::new_v4(),
+            turn,
+            ArchiveRequestOrigin::NewConversation,
+        )
+    }
+    fn mint_archive_request(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        native: &ArchiveNativeSession,
+        project: Uuid,
+        conversation: Uuid,
+        turn: Uuid,
+        origin: ArchiveRequestOrigin,
     ) -> Result<ArchiveNewRequestIntent> {
         self.dispatch_gate.validate(dispatch)?;
         native
@@ -896,6 +951,7 @@ impl Store {
             return Err(Error::RequestClaimArchiveUnavailable);
         }
         let mut intent = ArchiveNewRequestIntent {
+            origin,
             instance: self.archive_instance,
             activation: current.activation,
             epoch: current.epoch,
@@ -909,11 +965,10 @@ impl Store {
         tx.commit()?;
         Ok(intent)
     }
-    pub(in crate::ordinary_archive) fn validate_archive_new_intent_in(
+    pub(in crate::ordinary_archive) fn validate_archive_intent_in(
         &self,
         c: &Connection,
         intent: &ArchiveNewRequestIntent,
-        spec: &RequestClaimSpec,
     ) -> Result<()> {
         intent
             .mac(&self.key)?
@@ -923,21 +978,40 @@ impl Store {
         if intent.instance != self.archive_instance
             || intent.activation != current.activation
             || intent.epoch != current.epoch
-            || (
-                intent.epoch,
-                intent.request,
-                intent.project,
-                intent.conversation,
-                intent.turn,
-            ) != (
-                spec.epoch,
-                spec.request_id,
-                spec.project_id,
-                spec.conversation_id,
-                spec.turn_id,
-            )
         {
             return Err(Error::IntegrityFailed);
+        }
+        Ok(())
+    }
+    pub(in crate::ordinary_archive) fn validate_archive_new_intent_in(
+        &self,
+        c: &Connection,
+        intent: &ArchiveNewRequestIntent,
+        spec: &RequestClaimSpec,
+    ) -> Result<()> {
+        self.validate_archive_intent_in(c, intent)?;
+        if (
+            intent.epoch,
+            intent.request,
+            intent.project,
+            intent.conversation,
+            intent.turn,
+        ) != (
+            spec.epoch,
+            spec.request_id,
+            spec.project_id,
+            spec.conversation_id,
+            spec.turn_id,
+        ) {
+            return Err(Error::IntegrityFailed);
+        }
+        // Occupied originals retain the existing immutable-only retry path.
+        // First publication must independently recheck origin and absence.
+        if !matches!(
+            request_claims::inspect_request_claim_in(c, &self.key, intent.project, intent.request)?,
+            RequestClaimInspection::Occupied { .. }
+        ) {
+            reads::append::validate_append_origin_in(self, c, intent)?;
         }
         Ok(())
     }
