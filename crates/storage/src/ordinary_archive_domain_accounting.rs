@@ -7,6 +7,11 @@ const ROWS: usize = 4096;
 const BYTES: usize = 32 * 1024 * 1024;
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 pub enum ArchiveDomainAccountingBlocker {
+    OriginalDomainAssociationUnavailable {
+        project_id: Uuid,
+        kind: ArchiveDomainKind,
+        domain_id: Uuid,
+    },
     ExistingDomainNeedsOrigin {
         project_id: Uuid,
         kind: ArchiveDomainKind,
@@ -35,21 +40,61 @@ pub enum ArchiveDomainAccountingBlocker {
         command_digest: String,
     },
 }
-/// Private content returned only to a native original-owner/DTO validator.
-/// There is no deserializer, constructor or inference/cleanup capability.
-pub struct ArchiveDomainAccountingRecord {
+/// One authenticated original domain version; native DTO validation must cover
+/// the complete ordered slice, not only its final body.
+pub struct ArchiveDomainAccountingVersion {
     record: ArchiveDomainRecord,
     body: Vec<u8>,
-    original: Option<ProtectedRequestRecord>,
-    first_command: String,
-    origin_present: bool,
+    originating_request_id: Option<Uuid>,
 }
-impl ArchiveDomainAccountingRecord {
+impl ArchiveDomainAccountingVersion {
     pub fn record(&self) -> &ArchiveDomainRecord {
         &self.record
     }
     pub fn canonical_body(&self) -> &[u8] {
         &self.body
+    }
+    pub fn originating_request_id(&self) -> Option<Uuid> {
+        self.originating_request_id
+    }
+}
+/// Private content returned only to a native original-owner/DTO validator.
+/// There is no deserializer, constructor or inference/cleanup capability.
+pub struct ArchiveDomainAccountingRecord {
+    pub(super) record: ArchiveDomainRecord,
+    pub(super) body: Vec<u8>,
+    pub(super) original: Option<ProtectedRequestRecord>,
+    pub(super) first_command: String,
+    pub(super) origin_present: bool,
+    pub(super) first_record: ArchiveDomainRecord,
+    pub(super) first_body: Vec<u8>,
+    pub(super) first_publication: Uuid,
+    pub(super) first_parent_is_request: bool,
+    pub(super) first_publication_digest: String,
+    pub(super) first_domain_digest: String,
+    pub(super) current_command: String,
+    pub(super) current_revision: u64,
+    pub(super) current_publication: Uuid,
+    pub(super) current_parent_is_request: bool,
+    pub(super) current_publication_digest: String,
+    pub(super) current_domain_digest: String,
+    versions: Vec<ArchiveDomainAccountingVersion>,
+}
+impl ArchiveDomainAccountingRecord {
+    pub fn versions(&self) -> &[ArchiveDomainAccountingVersion] {
+        &self.versions
+    }
+    pub fn record(&self) -> &ArchiveDomainRecord {
+        &self.record
+    }
+    pub fn canonical_body(&self) -> &[u8] {
+        &self.body
+    }
+    pub fn first_record(&self) -> &ArchiveDomainRecord {
+        &self.first_record
+    }
+    pub fn canonical_first_body(&self) -> &[u8] {
+        &self.first_body
     }
     pub fn original(&self) -> Option<&ProtectedRequestRecord> {
         self.original.as_ref()
@@ -66,7 +111,27 @@ impl ArchiveDomainAccountingRecord {
             hex::encode(Sha256::digest(&self.body)),
             self.original,
             self.first_command,
-            self.origin_present
+            self.origin_present,
+            self.first_record,
+            hex::encode(Sha256::digest(&self.first_body)),
+            self.first_publication,
+            self.first_parent_is_request,
+            self.first_publication_digest,
+            self.first_domain_digest,
+            self.current_command,
+            self.current_revision,
+            self.current_publication,
+            self.current_parent_is_request,
+            self.current_publication_digest,
+            self.current_domain_digest,
+            self.versions
+                .iter()
+                .map(|version| serde_json::json!([
+                    version.record,
+                    hex::encode(Sha256::digest(&version.body)),
+                    version.originating_request_id
+                ]))
+                .collect::<Vec<_>>()
         ])
     }
 }
@@ -74,12 +139,12 @@ impl ArchiveDomainAccountingRecord {
 /// accounting only; every native association still requires the actual Core,
 /// retained run/copy owners and lifecycle guard in the consuming coordinator.
 pub struct ArchiveDomainOriginCensus {
-    instance: Uuid,
-    epoch: Uuid,
-    manifest_digest: String,
-    digest: String,
+    pub(super) instance: Uuid,
+    pub(super) epoch: Uuid,
+    pub(super) manifest_digest: String,
+    pub(super) digest: String,
     blockers: Vec<ArchiveDomainAccountingBlocker>,
-    records: Vec<ArchiveDomainAccountingRecord>,
+    pub(super) records: Vec<ArchiveDomainAccountingRecord>,
     seal: Vec<u8>,
 }
 impl ArchiveDomainOriginCensus {
@@ -94,6 +159,14 @@ impl ArchiveDomainOriginCensus {
     }
     pub fn records(&self) -> &[ArchiveDomainAccountingRecord] {
         &self.records
+    }
+    pub(super) fn authenticate(&self, store: &Store) -> Result<()> {
+        if self.instance != store.archive_instance {
+            return Err(Error::IntegrityFailed);
+        }
+        self.mac(&store.key)?
+            .verify_slice(&self.seal)
+            .map_err(|_| Error::IntegrityFailed)
     }
     fn mac(&self, key: &[u8; 32]) -> Result<Hmac<Sha256>> {
         let mut mac =
@@ -302,7 +375,7 @@ fn domain(record: &BoundRecord) -> Result<Option<ArchiveDomainRecord>> {
     }
     Ok(Some(domain))
 }
-fn capture(
+pub(super) fn capture(
     c: &Connection,
     key: &[u8; 32],
     instance: Uuid,
@@ -381,10 +454,10 @@ fn capture(
             }
             request_commands.insert(record.identity.request_id);
         }
-        if let Some((id, parent)) = parent(c, key, &name, &command, &proof)? {
-            if parents.insert(id, parent).is_some() {
-                return Err(Error::IntegrityFailed);
-            }
+        if parent(c, key, &name, &command, &proof)?
+            .is_some_and(|(id, parent)| parents.insert(id, parent).is_some())
+        {
+            return Err(Error::IntegrityFailed);
         }
         if command.starts_with("ordinary-record:")
             && children
@@ -407,6 +480,7 @@ fn capture(
     let mut expected_events = BTreeSet::new();
     let mut by_key = RecordHistories::new();
     let mut historical_domains = vec![];
+    let mut child_parents = BTreeMap::new();
     for (id, parent) in parents {
         let first = parent
             .proof
@@ -492,6 +566,14 @@ fn capture(
             if let Some(domain) = domain(&record)? {
                 historical_domains.push(domain);
             }
+            child_parents.insert(
+                record.command_id.clone(),
+                (
+                    id,
+                    parent.digest.clone(),
+                    parent.key.starts_with(&format!("{NAMESPACE}request.")),
+                ),
+            );
             if by_key
                 .entry(record.key.clone())
                 .or_default()
@@ -523,7 +605,7 @@ fn capture(
         if versions.keys().copied().ne(1..=versions.len() as u64) {
             return Err(Error::IntegrityFailed);
         }
-        let (_, (last, request)) = versions.last_key_value().ok_or(Error::IntegrityFailed)?;
+        let (_, (last, _)) = versions.last_key_value().ok_or(Error::IntegrityFailed)?;
         let owner = &last.attribution.ownership;
         let head = bound_head_in(c, key, name, owner)?.ok_or(Error::IntegrityFailed)?;
         if head.command_id != last.command_id
@@ -544,13 +626,59 @@ fn capture(
         };
         let body = blobs.get(&domain.body)?;
         budget.charge(body.len())?;
-        let original = request.and_then(|id| originals.get(&id)).cloned();
-        let first = &versions
-            .first_key_value()
-            .ok_or(Error::IntegrityFailed)?
-            .1
-             .0
-            .command_id;
+        let (first_bound, first_request) =
+            &versions.first_key_value().ok_or(Error::IntegrityFailed)?.1;
+        let first = &first_bound.command_id;
+        let first_record = self::domain(first_bound)?.ok_or(Error::IntegrityFailed)?;
+        budget.charge(usize::try_from(first_record.body.size).map_err(|_| Error::InvalidInput)?)?;
+        let first_body = blobs.get(&first_record.body)?;
+        // First publication, never the latest updater, supplies the original.
+        // A historical domain parent has no request: resolve only a unique
+        // occupied identity matching its exact authenticated frozen item.
+        let original = if let Some(request) = first_request {
+            originals.get(request).cloned()
+        } else if let Some(source) = &first_record.legacy_source {
+            let item = frozen
+                .domains
+                .iter()
+                .find(|item| &item.locator == source && item.body == first_record.body);
+            match item.map(|item| &item.kind) {
+                Some(ArchiveMigrationItemKind::Domain {
+                    project_id: Some(project),
+                    parent_turn_id: Some(turn),
+                    ..
+                }) => {
+                    let mut matching = originals.values().filter(|value| {
+                        value.identity.project_id == *project && value.identity.turn_id == *turn
+                    });
+                    let first = matching.next().cloned();
+                    if matching.next().is_some() {
+                        None
+                    } else {
+                        first
+                    }
+                }
+                _ => None,
+            }
+        } else {
+            None
+        };
+        if original.is_none()
+            && matches!(
+                domain.kind,
+                ArchiveDomainKind::SourceSettlement | ArchiveDomainKind::ParallelProposal
+            )
+        {
+            blockers.push(
+                ArchiveDomainAccountingBlocker::OriginalDomainAssociationUnavailable {
+                    project_id: domain.project_id,
+                    kind: domain.kind,
+                    domain_id: domain.id,
+                },
+            );
+        }
+        let (first_publication, first_publication_digest, first_parent_is_request) =
+            child_parents.get(first).ok_or(Error::IntegrityFailed)?;
         let mut origin_present = false;
         if matches!(
             domain.kind,
@@ -608,12 +736,40 @@ fn capture(
                 },
             );
         }
+        let (current_publication, current_publication_digest, current_parent_is_request) =
+            child_parents
+                .get(&last.command_id)
+                .ok_or(Error::IntegrityFailed)?;
+        let mut domain_versions = vec![];
+        for (bound, request) in versions.values() {
+            let record = self::domain(bound)?.ok_or(Error::IntegrityFailed)?;
+            budget.charge(usize::try_from(record.body.size).map_err(|_| Error::InvalidInput)?)?;
+            let body = blobs.get(&record.body)?;
+            domain_versions.push(ArchiveDomainAccountingVersion {
+                record,
+                body,
+                originating_request_id: *request,
+            });
+        }
         records.push(ArchiveDomainAccountingRecord {
             record: domain,
             body,
             original,
             first_command: first.clone(),
             origin_present,
+            first_record,
+            first_body,
+            first_publication: *first_publication,
+            first_parent_is_request: *first_parent_is_request,
+            first_publication_digest: first_publication_digest.clone(),
+            first_domain_digest: domain_digest(&first_bound.projection)?,
+            current_command: last.command_id.clone(),
+            current_revision: versions.len() as u64,
+            current_publication: *current_publication,
+            current_parent_is_request: *current_parent_is_request,
+            current_publication_digest: current_publication_digest.clone(),
+            current_domain_digest: domain_digest(&last.projection)?,
+            versions: domain_versions,
         });
     }
     if fixed_keys != accounted_fixed {

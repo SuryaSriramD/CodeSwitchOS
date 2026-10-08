@@ -4,6 +4,9 @@
 use super::*;
 
 const ORIGIN_FORMAT: u32 = 1;
+fn is_false(value: &bool) -> bool {
+    !value
+}
 
 /// The caller supplies native parameters; actual original native association and
 /// DTO validation remain the coordinator's obligation. IDs are always derived.
@@ -42,6 +45,29 @@ struct DomainOriginSource {
     original_key: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     legacy_source: Option<ArchiveLegacyDomainSource>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    backfill: Option<DomainBackfillBaseline>,
+}
+impl DomainOriginSource {
+    fn current_legacy_source(&self) -> &Option<ArchiveLegacyDomainSource> {
+        self.backfill
+            .as_ref()
+            .map_or(&self.legacy_source, |baseline| &baseline.legacy_source)
+    }
+}
+
+/// The exact already-existing historical child at backfill. Private source
+/// ownership permits later redaction; protected origin retains only its digest.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct DomainBackfillBaseline {
+    command_id: String,
+    parent_is_request: bool,
+    revision: u64,
+    publication_id: Uuid,
+    publication_digest: String,
+    domain_digest: String,
+    legacy_source: Option<ArchiveLegacyDomainSource>,
 }
 /// Protected, metadata-only occupancy. No body, BlobRef, native suffix or raw
 /// legacy source is retained here. It is not an execution or writer capability.
@@ -54,6 +80,8 @@ pub(super) struct DomainOriginRecord {
     kind: ArchiveDomainKind,
     domain_id: Uuid,
     first_publication: Uuid,
+    #[serde(default, skip_serializing_if = "is_false")]
+    first_parent_is_request: bool,
     first_domain_command: String,
     publication_digest: String,
     first_domain_digest: String,
@@ -66,6 +94,7 @@ impl DomainOriginRecord {
             || self.epoch.is_nil()
             || self.domain_id.is_nil()
             || self.first_publication.is_nil()
+            || (self.first_parent_is_request && self.first_publication != self.identity.request_id)
             || !matches!(
                 self.kind,
                 ArchiveDomainKind::SourceSettlement | ArchiveDomainKind::ParallelProposal
@@ -176,7 +205,22 @@ fn validate_parent(
     origin: &DomainOriginRecord,
     legacy: bool,
 ) -> Result<()> {
-    let digest = if legacy {
+    let digest = if origin.first_parent_is_request {
+        let original = metadata_in(
+            c,
+            key,
+            origin.identity.project_id,
+            origin.identity.request_id,
+        )?
+        .ok_or(Error::IntegrityFailed)?;
+        if legacy
+            || original.identity != origin.identity
+            || !matches!(original.provenance, RequestProvenance::Live)
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        original.publication_digest.ok_or(Error::IntegrityFailed)?
+    } else if legacy {
         let (proof, request, digest) = migration::bodies::original_binding(
             c,
             key,
@@ -294,13 +338,21 @@ pub(super) fn read_in(
     if domain.project_id != identity.project_id
         || domain.kind != kind
         || domain.id != id
-        || domain.legacy_source != source.legacy_source
+        || source.current_legacy_source() != &domain.legacy_source
     {
         return Err(Error::IntegrityFailed);
     }
     validate_parent(c, key, &origin, source.legacy_source.is_some())?;
+    let baseline_command = if let Some(baseline) = &source.backfill {
+        validate_backfill_baseline(c, key, &origin, baseline)?;
+        Some(baseline.command_id.as_str())
+    } else {
+        None
+    };
     // Later native updates must still belong to this exact original request.
-    if head.command_id != origin.first_domain_command {
+    if head.command_id != origin.first_domain_command
+        && baseline_command != Some(head.command_id.as_str())
+    {
         let publication = head
             .command_id
             .split(':')
@@ -334,6 +386,47 @@ pub(super) fn read_in(
         origin: Box::new(origin),
         source: serde_json::to_value(source)?,
     })
+}
+
+fn validate_backfill_baseline(
+    c: &Connection,
+    key: &[u8; 32],
+    origin: &DomainOriginRecord,
+    baseline: &DomainBackfillBaseline,
+) -> Result<()> {
+    if baseline.revision == 0
+        || baseline.revision > i64::MAX as u64
+        || baseline.publication_id.is_nil()
+        || !hash(&baseline.publication_digest)
+        || !hash(&baseline.domain_digest)
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let mut current_origin = origin.clone();
+    current_origin.first_publication = baseline.publication_id;
+    current_origin.first_parent_is_request = baseline.parent_is_request;
+    current_origin.first_domain_command = baseline.command_id.clone();
+    current_origin.publication_digest = baseline.publication_digest.clone();
+    current_origin.first_domain_digest = baseline.domain_digest.clone();
+    current_origin.validate()?;
+    validate_parent(c, key, &current_origin, baseline.legacy_source.is_some())?;
+    let proof = inventory::authenticated_command_projection_in(
+        c,
+        &origin.domain_key(),
+        &baseline.command_id,
+    )?
+    .ok_or(Error::IntegrityFailed)?;
+    let record: ArchiveDomainRecord = serde_json::from_value(proof.projection.clone())?;
+    record.validate()?;
+    if proof.result.revision != baseline.revision
+        || proof.ownership != InventoryOwnership::project(origin.identity.project_id.to_string())
+        || record.key() != origin.domain_key()
+        || record.legacy_source != baseline.legacy_source
+        || domain_digest(&proof.projection)? != baseline.domain_digest
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(())
 }
 
 struct OwnedOriginWrite {
@@ -607,6 +700,7 @@ fn prepare(
         domain_id: id,
         original_key: full,
         legacy_source: domain.legacy_source.clone(),
+        backfill: None,
     };
     let origin = DomainOriginRecord {
         format: ORIGIN_FORMAT,
@@ -615,6 +709,7 @@ fn prepare(
         kind,
         domain_id: id,
         first_publication: batch.binding.publication_id,
+        first_parent_is_request: false,
         first_domain_command: first.command_id.clone(),
         publication_digest: batch.digest()?,
         first_domain_digest: domain_digest(&first.projection)?,
@@ -739,7 +834,7 @@ pub(super) fn validate_update_format_in(
                 if origin.domain_id != record.id
                     || origin.kind != record.kind
                     || origin.epoch != activation(c)?.epoch
-                    || source.legacy_source != record.legacy_source
+                    || source.current_legacy_source() != &record.legacy_source
                 {
                     return Err(Error::IntegrityFailed);
                 }
