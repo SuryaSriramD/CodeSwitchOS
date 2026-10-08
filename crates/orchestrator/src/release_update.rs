@@ -13,6 +13,7 @@ mod download_dns;
 mod download_http;
 mod download_policy;
 mod planning;
+mod preservation_source;
 mod signature;
 mod staging;
 mod staging_fs;
@@ -23,6 +24,8 @@ pub use bundle::{
     BundlePreparation, BundlePreparationFailure, BundlePreparationReceipt, BundlePreparationStatus,
     InertInstallIntent, InstallIntentAcknowledgment, InstallIntentBlocker, InstallIntentPreview,
     InstallIntentReceipt, InstallIntentState, InstallLaunchHealth, InstallReplacementState,
+    PreservedPreviousBundle, PreviousBundlePreservation, PreviousBundleReceipt,
+    PreviousBundleStatus,
 };
 pub use bundle_fs::PreparedTreeObservation;
 pub use bundle_policy::{BundlePublisherObservation, NativeBundlePublisher, NativeBundleTrust};
@@ -33,6 +36,7 @@ pub use planning::{
     inspect_rollback_backup, AuthenticatedBackupObservation, BackupObservation, Eligibility,
     NativeInstallation, RollbackRequirement, UpdatePlan,
 };
+pub use preservation_source::InstalledBundleObservation;
 pub use signature::{
     ArtifactFormat, NativeReleaseKey, NativeReleaseTrust, ReleaseArtifact, ReleaseChannel,
     ReleaseManifest, ReleasePlatform, ReleaseVersion, SchemaCompatibility, SignedReleaseManifest,

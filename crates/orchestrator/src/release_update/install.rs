@@ -204,7 +204,7 @@ impl<'s> BundlePreparation<'s> {
             persistence_attempted: false,
         })
     }
-    fn verified_install_input(&self) -> Result<journal::Record> {
+    pub(super) fn verified_install_input(&self) -> Result<journal::Record> {
         let record = self
             .pending
             .as_ref()

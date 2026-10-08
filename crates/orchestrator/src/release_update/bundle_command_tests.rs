@@ -115,3 +115,48 @@ fn original_stop_retains_child_cleanup_without_accepting_early_success_bytes() {
     }
     assert!(check.poll().is_err());
 }
+
+#[test]
+fn preservation_check_uses_the_separate_original_v8_owner() {
+    let mut check = fixture("print('dev.codeswitchos.desktop')");
+    let launch = check.launch.as_mut().unwrap();
+    launch.protocol_version = RELEASE_PRESERVATION_PROTOCOL_VERSION;
+    launch.binding.scope = RunnerScope::ReleasePreservation {
+        request_id: Uuid::new_v4(),
+        manifest_digest: [17; 32],
+        source_digest: [18; 32],
+        step: 8,
+    };
+    launch.validate().unwrap();
+    check.launch().unwrap();
+    finish(&mut check).unwrap();
+    assert!(check.launch().is_err());
+    assert!(check.poll().is_err());
+}
+#[test]
+fn fixed_configuration_checks_previous_version_and_exact_designated_identities() {
+    let publisher = super::super::BundlePublisherObservation {
+        team: "TEST000001".into(),
+        helper_identifier: "fixture-helper".into(),
+    };
+    let version = super::super::ReleaseVersion {
+        major: 1,
+        minor: 2,
+        patch: 3,
+    };
+    let (tool, args, expected) =
+        configuration_for(&version, &publisher, Path::new("/original-installed"), 5).unwrap();
+    assert_eq!(tool, 1);
+    assert_eq!(expected, b"1.2.3\n");
+    assert!(args.iter().any(|a| a == "CFBundleShortVersionString"));
+    let (_, args, _) =
+        configuration_for(&version, &publisher, Path::new("/original-installed"), 0).unwrap();
+    assert!(args.iter().any(|a| a == "--deep"));
+    assert!(args.iter().any(|a| a.contains("subject.OU")
+        && a.contains("TEST000001")
+        && a.contains("dev.codeswitchos.desktop")));
+    let (_, args, _) =
+        configuration_for(&version, &publisher, Path::new("/original-installed"), 1).unwrap();
+    assert!(args.iter().any(|a| a.contains("fixture-helper")));
+    assert!(!args.iter().any(|a| a == "--sign"));
+}

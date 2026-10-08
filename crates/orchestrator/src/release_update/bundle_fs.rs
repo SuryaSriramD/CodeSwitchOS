@@ -1,5 +1,7 @@
 //! Exclusive original tree; no pathname adoption or archive-library unpack.
-use super::{bundle::Gate, bundle_policy as policy, persist, refusal, ArtifactStagingDirectory};
+use super::{
+    bundle::EffectGate, bundle_policy as policy, persist, refusal, ArtifactStagingDirectory,
+};
 use crate::Result;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -146,6 +148,9 @@ impl PreparedTree {
     pub fn path(&self) -> &std::path::Path {
         &self.path
     }
+    pub fn verification_directory(&self) -> Result<File> {
+        self.root.try_clone().map_err(persist)
+    }
     pub fn verify_root(&self, parent: &ArtifactStagingDirectory) -> Result<()> {
         parent.verify()?;
         let held = self.root.metadata().map_err(persist)?;
@@ -202,7 +207,7 @@ impl PreparedTree {
         executable: bool,
         size: u64,
         input: &mut impl Read,
-        gate: &Gate<'_, '_>,
+        gate: &impl EffectGate,
     ) -> Result<()> {
         gate.check()?;
         if self.root_stamp.is_some()
@@ -370,7 +375,7 @@ impl PreparedTree {
     pub fn seal(
         &mut self,
         parent: &ArtifactStagingDirectory,
-        gate: &Gate<'_, '_>,
+        gate: &impl EffectGate,
     ) -> Result<PreparedTreeObservation> {
         if self.root_stamp.is_some() {
             return Err(refusal("original release tree was already sealed"));
@@ -402,7 +407,7 @@ impl PreparedTree {
     pub fn verify(
         &self,
         parent: &ArtifactStagingDirectory,
-        gate: &Gate<'_, '_>,
+        gate: &impl EffectGate,
     ) -> Result<PreparedTreeObservation> {
         gate.check()?;
         self.verify_root(parent)?;
@@ -485,7 +490,7 @@ impl PreparedTree {
         })
     }
 }
-fn children(directory: &File) -> Result<BTreeSet<String>> {
+pub(super) fn children(directory: &File) -> Result<BTreeSet<String>> {
     let fd = unsafe { libc::fcntl(directory.as_raw_fd(), libc::F_DUPFD_CLOEXEC, 0) };
     if fd < 0 {
         return Err(refusal("release directory could not be enumerated"));

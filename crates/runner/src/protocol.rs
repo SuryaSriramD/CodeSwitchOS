@@ -15,6 +15,8 @@ pub const QUALIFICATION_EXPERIMENT_PROTOCOL_VERSION: u32 = 5;
 pub const RELEASE_DOWNLOAD_PROTOCOL_VERSION: u32 = 6;
 /// Fixed release signature/metadata checks; never candidate execution.
 pub const RELEASE_PREPARATION_PROTOCOL_VERSION: u32 = 7;
+/// Fixed verification of a captured previous bundle; never installation.
+pub const RELEASE_PRESERVATION_PROTOCOL_VERSION: u32 = 8;
 pub const MAX_CONTROL_FRAME_BYTES: usize = 64 * 1024;
 pub const MAX_RESULT_FRAME_BYTES: usize = 128 * 1024;
 pub const MAX_CAPTURE_BYTES: usize = 64 * 1024;
@@ -29,6 +31,15 @@ pub const MAX_PENDING_RESULT_FRAMES: usize = 256;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 pub enum RunnerScope {
+    ReleasePreservation {
+        #[serde(rename = "requestId")]
+        request_id: Uuid,
+        #[serde(rename = "manifestDigest")]
+        manifest_digest: [u8; 32],
+        #[serde(rename = "sourceDigest")]
+        source_digest: [u8; 32],
+        step: u8,
+    },
     ReleasePreparation {
         #[serde(rename = "requestId")]
         request_id: Uuid,
@@ -327,6 +338,7 @@ impl RunnerLaunch {
     pub fn validate(&self) -> Result<(), ProtocolError> {
         self.binding.validate()?;
         let supported = match self.binding.scope {
+            RunnerScope::ReleasePreservation { .. } => RELEASE_PRESERVATION_PROTOCOL_VERSION,
             RunnerScope::ReleasePreparation { .. } => RELEASE_PREPARATION_PROTOCOL_VERSION,
             RunnerScope::ReleaseDownload { .. } => RELEASE_DOWNLOAD_PROTOCOL_VERSION,
             RunnerScope::RuntimeProbe { .. } => RUNTIME_PROBE_PROTOCOL_VERSION,
@@ -373,6 +385,20 @@ impl RunnerCommand {
 impl RunnerBinding {
     fn validate(&self) -> Result<(), ProtocolError> {
         let invalid_identity = match self.scope {
+            RunnerScope::ReleasePreservation {
+                request_id,
+                manifest_digest,
+                source_digest,
+                step,
+            } => {
+                request_id.is_nil()
+                    || manifest_digest == [0; 32]
+                    || source_digest == [0; 32]
+                    || step >= 12
+                    || !self.run_id.is_nil()
+                    || !self.action_id.is_nil()
+                    || !self.dispatch_id.is_nil()
+            }
             RunnerScope::ReleasePreparation {
                 request_id,
                 manifest_digest,
@@ -491,6 +517,93 @@ impl FrameDecoder {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn release_preservation_v8_requires_original_source_and_excludes_older_purposes() {
+        let mut launch = RunnerLaunch {
+            protocol_version: RELEASE_PRESERVATION_PROTOCOL_VERSION,
+            binding: RunnerBinding {
+                core_instance: Uuid::new_v4(),
+                core_generation: 1,
+                run_id: Uuid::nil(),
+                action_id: Uuid::nil(),
+                dispatch_id: Uuid::nil(),
+                runner_instance: Uuid::new_v4(),
+                scope: RunnerScope::ReleasePreservation {
+                    request_id: Uuid::new_v4(),
+                    manifest_digest: [7; 32],
+                    source_digest: [8; 32],
+                    step: 11,
+                },
+                authority_digest: "a".repeat(64),
+            },
+            command: RunnerCommand {
+                program: "/usr/bin/codesign".into(),
+                arguments: vec![],
+                working_directory: "/".into(),
+                environment: BTreeMap::new(),
+            },
+            policy: RunnerPolicy {
+                heartbeat_timeout_ms: 500,
+                max_runtime_ms: 30_000,
+                stop_grace_ms: 0,
+                max_output_bytes: 4096,
+                io_mode: RunnerIoMode::TerminalCapture,
+            },
+        };
+        launch.validate().unwrap();
+        for version in 3..=7 {
+            launch.protocol_version = version;
+            assert!(launch.validate().is_err());
+        }
+        launch.protocol_version = RELEASE_PRESERVATION_PROTOCOL_VERSION;
+        for scope in [
+            RunnerScope::ReleasePreservation {
+                request_id: Uuid::nil(),
+                manifest_digest: [7; 32],
+                source_digest: [8; 32],
+                step: 0,
+            },
+            RunnerScope::ReleasePreservation {
+                request_id: Uuid::new_v4(),
+                manifest_digest: [0; 32],
+                source_digest: [8; 32],
+                step: 0,
+            },
+            RunnerScope::ReleasePreservation {
+                request_id: Uuid::new_v4(),
+                manifest_digest: [7; 32],
+                source_digest: [0; 32],
+                step: 0,
+            },
+            RunnerScope::ReleasePreservation {
+                request_id: Uuid::new_v4(),
+                manifest_digest: [7; 32],
+                source_digest: [8; 32],
+                step: 12,
+            },
+            RunnerScope::ReleasePreparation {
+                request_id: Uuid::new_v4(),
+                manifest_digest: [7; 32],
+                step: 0,
+            },
+            RunnerScope::ProjectWriter { generation: 1 },
+        ] {
+            launch.binding.scope = scope;
+            assert!(launch.validate().is_err());
+        }
+        launch.binding.scope = RunnerScope::ReleasePreservation {
+            request_id: Uuid::new_v4(),
+            manifest_digest: [7; 32],
+            source_digest: [8; 32],
+            step: 0,
+        };
+        launch.binding.core_instance = Uuid::nil();
+        assert!(launch.validate().is_err());
+        launch.binding.core_instance = Uuid::new_v4();
+        launch.binding.action_id = Uuid::new_v4();
+        assert!(launch.validate().is_err());
+    }
 
     #[test]
     fn release_preparation_v7_is_separate_from_download_and_action_authority() {
