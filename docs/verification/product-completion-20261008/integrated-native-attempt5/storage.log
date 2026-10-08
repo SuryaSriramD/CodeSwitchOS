@@ -1,0 +1,57 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error[E0308]: mismatched types
+   --> crates/storage/src/ordinary_archive_migration_source_owner_tests.rs:199:9
+    |
+199 |     let (locators, owners) = index(&value).unwrap();
+    |         ^^^^^^^^^^^^^^^^^^   ---------------------- this expression has type `SourceItemIndex`
+    |         |
+    |         expected `SourceItemIndex`, found `(_, _)`
+    |
+    = note: expected struct `SourceItemIndex`
+                found tuple `(_, _)`
+
+error[E0308]: mismatched types
+   --> crates/storage/src/ordinary_archive_migration_source_owner_tests.rs:234:9
+    |
+234 |     let (locators, owners) = index(&ambiguous).unwrap();
+    |         ^^^^^^^^^^^^^^^^^^   -------------------------- this expression has type `SourceItemIndex`
+    |         |
+    |         expected `SourceItemIndex`, found `(_, _)`
+    |
+    = note: expected struct `SourceItemIndex`
+                found tuple `(_, _)`
+
+error[E0277]: can't compare `std::string::String` with `&std::string::String`
+   --> crates/storage/src/ordinary_archive_migration_source_owner_tests.rs:236:122
+    |
+236 | ...Domain{map_key,..} if map_key==&proposal)).unwrap().clone();
+    |                                 ^^ no implementation for `std::string::String == &std::string::String`
+    |
+    = help: the trait `PartialEq<&std::string::String>` is not implemented for `std::string::String`
+help: consider removing the borrow
+    |
+236 -     let locator=locators.iter().find(|locator|matches!(locator,ArchiveMigrationItemLocator::Domain{map_key,..} if map_key==&proposal)).unwrap().clone();
+236 +     let locator=locators.iter().find(|locator|matches!(locator,ArchiveMigrationItemLocator::Domain{map_key,..} if map_key==proposal)).unwrap().clone();
+    |
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `codeswitch-storage` (lib test) due to 3 previous errors

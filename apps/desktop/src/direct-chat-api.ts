@@ -1,6 +1,7 @@
 import type { SkillVersionRef } from "@codeswitchos/shared";
 import { invoke } from "@tauri-apps/api/core";
 import type { DirectQuestionEvidenceGroup, DirectQuestionPage, DirectQuestionPageRequest, DirectQuestionReadRequest } from "./direct-async-question-api";
+import type { ArchivedOperationView } from "./direct-chat-operation-view";
 
 export type ChatProvider = "codex" | "claude";
 export interface ChatExecutionSettings { model: string | null; effort: string | null; }
@@ -75,7 +76,7 @@ export interface DirectChatConversation extends DirectChatSummary {
 export interface DirectChatStatus {
   /** Native operation observations remain independent of loaded transcript pages. */
   viewState?: { version: 1; projectId: string; conversationId: string; provider: ChatProvider;
-    activeTurn: DirectChatTurn | null; latestTurn: DirectChatTurn | null; requestedTurn: DirectChatTurn | null };
+    activeTurn: DirectChatTurn | null; latestTurn: DirectChatTurn | null; requestedTurn: DirectChatTurn | null } | ArchivedOperationView;
   submissionRefusal?: { projectId: string; commandId: string; intentId: string };
   failoverPolicy?: FailoverPolicy;
   runtimeAvailable: boolean;

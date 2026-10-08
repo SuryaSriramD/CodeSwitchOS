@@ -1,0 +1,173 @@
+//! Renderer observations from an already authorized native archive projection.
+//! None of these serializable values is a dispatch or writer-release capability.
+use super::{projection::*, *};
+#[cfg(test)]
+#[path = "direct_chat_archive_wire_tests.rs"]
+mod tests;
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ArchivedOperationView {
+    version: u8,
+    project_id: String,
+    conversation_id: String,
+    provider: Option<ChatProvider>,
+    active: ActiveView,
+    latest: LatestView,
+    requested: Option<ExactView>,
+    history: HistoryView,
+}
+#[derive(Clone, Copy, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+enum Recovery {
+    Unavailable,
+    InvalidContent,
+    InconsistentObservation,
+    ResponseBudgetExceeded,
+}
+impl From<ProjectionRecovery> for Recovery {
+    fn from(value: ProjectionRecovery) -> Self {
+        match value {
+            ProjectionRecovery::Archive(_) | ProjectionRecovery::ReadUnavailable => {
+                Self::Unavailable
+            }
+            ProjectionRecovery::InvalidContent => Self::InvalidContent,
+            ProjectionRecovery::InconsistentObservation => Self::InconsistentObservation,
+            ProjectionRecovery::ResponseBudgetExceeded => Self::ResponseBudgetExceeded,
+        }
+    }
+}
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ExactView {
+    command_id: String,
+    turn_id: Option<String>,
+    #[serde(flatten)]
+    content: ExactContent,
+}
+#[derive(Clone, Debug, Serialize)]
+#[serde(tag = "state", rename_all = "camelCase")]
+enum ExactContent {
+    Available { turn: Box<Turn> },
+    Redacted,
+    RecoveryRequired { reason: Recovery },
+}
+#[derive(Clone, Debug, Serialize)]
+#[serde(tag = "state", rename_all = "camelCase")]
+enum ActiveView {
+    Empty,
+    Held { request: ExactView },
+    RecoveryRequired { reason: Recovery },
+}
+#[derive(Clone, Debug, Serialize)]
+#[serde(tag = "state", rename_all = "camelCase")]
+enum LatestView {
+    Available { turn: Option<Box<Turn>> },
+    RecoveryRequired { reason: Recovery },
+}
+#[derive(Clone, Debug, Serialize)]
+#[serde(
+    tag = "state",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+enum HistoryView {
+    Available {
+        through_ordinal: u64,
+        next_cursor: Option<String>,
+    },
+    RecoveryRequired {
+        reason: Recovery,
+    },
+}
+fn exact(value: RequestObservation) -> ExactView {
+    ExactView {
+        command_id: value.request_id.to_string(),
+        turn_id: value.identity.map(|identity| identity.turn_id.to_string()),
+        content: match value.content {
+            Observation::Available(RequestContent::Turn(turn)) => ExactContent::Available { turn },
+            Observation::Available(RequestContent::Redacted) => ExactContent::Redacted,
+            Observation::RecoveryRequired(reason) => ExactContent::RecoveryRequired {
+                reason: reason.into(),
+            },
+        },
+    }
+}
+fn active(value: Observation<ActiveObservation>) -> ActiveView {
+    match value {
+        Observation::RecoveryRequired(reason) => ActiveView::RecoveryRequired {
+            reason: reason.into(),
+        },
+        Observation::Available(value) => match value.identity {
+            None => ActiveView::Empty,
+            Some(identity) => ActiveView::Held {
+                request: value.request.map(exact).unwrap_or_else(|| ExactView {
+                    command_id: identity.request_id.to_string(),
+                    turn_id: Some(identity.turn_id.to_string()),
+                    content: ExactContent::RecoveryRequired {
+                        reason: Recovery::InconsistentObservation,
+                    },
+                }),
+            },
+        },
+    }
+}
+
+/// Caller supplies runtime inspection for the actual observed provider, never
+/// a different renderer-selected provider. Returned transcript is one page only.
+pub(super) fn into_status(
+    mut status: Status,
+    projection: NativeArchiveProjection,
+) -> Result<Status> {
+    checked(!projection.project_id.is_nil() && !projection.conversation_id.is_nil())?;
+    let (conversation, provider, latest, history) = match projection.history {
+        Observation::Available(window) => {
+            checked(window.header.provider == status.provider)?;
+            checked(
+                window.header.project_id == projection.project_id.to_string()
+                    && window.header.id == projection.conversation_id.to_string(),
+            )?;
+            let provider = window.header.provider;
+            let mut conversation = window.header;
+            checked(conversation.turns.is_empty())?;
+            conversation.turns = window.closed_turns.into_iter().rev().collect();
+            (
+                Some(conversation),
+                Some(provider),
+                LatestView::Available {
+                    turn: window.latest_turn.map(Box::new),
+                },
+                HistoryView::Available {
+                    through_ordinal: window.through_ordinal,
+                    next_cursor: window.next_cursor,
+                },
+            )
+        }
+        Observation::RecoveryRequired(reason) => {
+            let reason = Recovery::from(reason);
+            status.runtime_available = false;
+            status.signed_in = false;
+            status.error = Some("Conversation history requires recovery. Refresh to inspect the original operation.".into());
+            (
+                None,
+                None,
+                LatestView::RecoveryRequired { reason },
+                HistoryView::RecoveryRequired { reason },
+            )
+        }
+    };
+    status.conversation = conversation;
+    status.view_state = Some(super::super::ConversationViewState::Archived(Box::new(
+        ArchivedOperationView {
+            version: 2,
+            project_id: projection.project_id.to_string(),
+            conversation_id: projection.conversation_id.to_string(),
+            provider,
+            active: active(projection.active),
+            latest,
+            requested: projection.requested.map(exact),
+            history,
+        },
+    )));
+    Ok(status)
+}

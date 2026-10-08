@@ -361,7 +361,7 @@ fn conflicts_remain_observable_but_cannot_be_sealed_as_worker_output() {
         bytes[start + 40..start + 60].copy_from_slice(oid.as_bytes());
         bytes[start + 60..start + 62].copy_from_slice(&((stage << 12) | 8).to_be_bytes());
         bytes.extend(b"kept.txt\0");
-        while (bytes.len() - start) % 8 != 0 {
+        while !(bytes.len() - start).is_multiple_of(8) {
             bytes.push(0);
         }
     }

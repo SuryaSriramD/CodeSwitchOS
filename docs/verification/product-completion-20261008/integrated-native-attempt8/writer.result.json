@@ -1,0 +1,27 @@
+{
+  "name": "writer",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "execution::direct_chat::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T20:02:17.243Z",
+  "finishedAt": "2026-10-07T20:04:31.464Z",
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "01e429ed5283f57ec438342f930ce8deaf1a8091a735451d836293ac9f8ab8c7",
+  "selectionError": "No passing tests selected; not acceptance",
+  "sourceVerification": "Frozen batch: source snapshots before first command and after last command; no source edits or Git mutations during execution."
+}

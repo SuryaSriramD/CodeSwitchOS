@@ -1,0 +1,36 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "storage",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1"
+      ],
+      "startedAt": "2026-10-07T19:32:44.227Z",
+      "finishedAt": "2026-10-07T19:32:52.061Z",
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "c77d8e5a0b8a1728491e870a7e476c737f5314f743326eb2d700cdf1558b3615",
+      "selectionError": "No passing tests selected; not acceptance",
+      "sourceVerification": "Frozen batch: source snapshots before first command and after last command; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": [
+    "desktop-chat",
+    "writer",
+    "activity",
+    "clippy"
+  ]
+}

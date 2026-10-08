@@ -1,0 +1,76 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/direct-chat-operation-view.test.ts",
+    "src/direct-chat-owner.test.ts",
+    "src/DirectConversation.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 3 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Failed to start forks worker for test files /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src/DirectConversation.test.tsx.
+ ❯ ../../node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3532:94
+ ❯ runNextTicks node:internal/process/task_queues:65:5
+ ❯ processTimers node:internal/timers:538:9
+ ❯ Pool.schedule ../../node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3532:5
+
+Caused by: Error: [vitest-pool-runner]: Timeout waiting for worker to respond
+ ❯ Timeout.<anonymous> ../../node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3108:58
+ ❯ listOnTimeout node:internal/timers:605:17
+ ❯ processTimers node:internal/timers:541:7
+
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Failed to start forks worker for test files /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src/direct-chat-owner.test.ts.
+ ❯ ../../node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3532:94
+ ❯ runNextTicks node:internal/process/task_queues:65:5
+ ❯ processTimers node:internal/timers:538:9
+ ❯ Pool.schedule ../../node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3532:5
+
+Caused by: Error: [vitest-pool-runner]: Timeout waiting for worker to respond
+ ❯ Timeout.<anonymous> ../../node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3108:58
+ ❯ listOnTimeout node:internal/timers:605:17
+ ❯ processTimers node:internal/timers:541:7
+
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Failed to start forks worker for test files /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src/direct-chat-operation-view.test.ts.
+ ❯ ../../node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3532:94
+ ❯ runNextTicks node:internal/process/task_queues:65:5
+ ❯ processTimers node:internal/timers:538:9
+ ❯ Pool.schedule ../../node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3532:5
+
+Caused by: Error: [vitest-pool-runner]: Timeout waiting for worker to respond
+ ❯ Timeout.<anonymous> ../../node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3108:58
+ ❯ listOnTimeout node:internal/timers:605:17
+ ❯ processTimers node:internal/timers:541:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  no tests
+      Tests  no tests
+     Errors  3 errors
+   Start at  01:54:31
+   Duration  3910.43s (transform 0ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+
+undefined
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL] Command failed with exit code 1: vitest run src/direct-chat-operation-view.test.ts src/direct-chat-owner.test.ts src/DirectConversation.test.tsx '--maxWorkers=1'

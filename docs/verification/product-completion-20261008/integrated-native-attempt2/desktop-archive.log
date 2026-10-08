@@ -1,0 +1,76 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.64s
+Private runner staged: c1e94f10355393a03768d33221e23defb32c5b3f0f8594050b6cd7a67ac7d64b
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 27s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-979d1ee4b3f77005)
+
+running 28 tests
+test direct_chat::archive_codec::projection::tests::bad_active_body_preserves_authenticated_active_and_request_identity ... ok
+test direct_chat::archive_codec::projection::tests::closed_page_rejects_duplicates_active_rows_and_out_of_bound_counts ... ok
+test direct_chat::archive_codec::projection::tests::content_snapshot_mismatch_does_not_discard_independent_active_observation ... ok
+test direct_chat::archive_codec::projection::tests::exact_and_page_budget_failures_retain_original_operation_identity ... ok
+test direct_chat::archive_codec::projection::tests::exact_nonoccupancy_and_retained_input_stay_recovery_only ... ok
+test direct_chat::archive_codec::projection::tests::foreign_exact_identity_is_not_adopted_as_the_original_active_owner ... ok
+test direct_chat::archive_codec::projection::tests::operation_identities_and_exact_bodies_survive_page_read_failure ... ok
+test direct_chat::archive_codec::projection::tests::redaction_keeps_original_identity_without_reconstructing_a_turn ... ok
+test direct_chat::archive_codec::projection::tests::scope_and_exact_query_shape_must_match_before_projection ... ok
+test direct_chat::archive_codec::projection::tests::terminal_phase_never_erases_an_independently_held_active_identity ... ok
+test direct_chat::archive_codec::projection::tests::unavailable_active_observation_is_distinct_from_authenticated_empty_pointer ... ok
+test direct_chat::archive_codec::projection::tests::visible_page_never_repairs_a_failed_exact_request_dto ... ok
+test direct_chat::archive_codec::tests::absent_legacy_defaults_are_interpreted_without_rewriting_original_bytes ... ok
+test direct_chat::archive_codec::tests::actual_pending_request_and_model_dtos_are_preserved_without_reopening_requests ... ok
+test direct_chat::archive_codec::tests::archived_read_codec_checks_blob_reference_and_index_identity ... ok
+test direct_chat::archive_codec::tests::checkpoint_and_skill_dtos_keep_defaults_and_exact_scope_without_new_permissions ... ok
+test direct_chat::archive_codec::tests::empty_header_is_only_content_and_active_item_still_requires_owner_evidence ... ok
+test direct_chat::archive_codec::tests::finite_policy_and_exact_receipt_revision_are_required_without_enabling_failover ... ok
+test direct_chat::archive_codec::tests::first_last_closed_and_phase_bounds_are_checked_without_owner_inference ... ok
+test direct_chat::archive_codec::tests::handoff_uses_actual_legacy_defaults_and_rejects_nested_cross_project_binding ... ok
+test direct_chat::archive_codec::tests::header_rejects_embedded_turns_unknown_fields_wrong_scope_and_metadata ... ok
+test direct_chat::archive_codec::tests::latest_turn_requires_exact_snapshot_correlation_and_never_infers_empty_from_missing ... ok
+test direct_chat::archive_codec::tests::proposal_full_opaque_key_is_preserved_and_native_parent_evidence_remains_required ... ok
+test direct_chat::archive_codec::tests::proposal_legacy_snake_case_does_not_silently_drop_unknown_or_cyclic_children ... ok
+test direct_chat::archive_codec::tests::retained_item_cannot_be_mapped_after_original_frozen_source_changes ... FAILED
+test direct_chat::archive_codec::tests::sealed_items_revalidate_and_only_same_source_header_turn_can_pair ... ok
+test direct_chat::archive_codec::tests::settlement_is_typed_history_and_exact_parent_project_are_required ... ok
+test direct_chat::archive_codec::tests::turn_rejects_cross_request_scope_closed_mismatch_and_noncanonical_body ... ok
+
+failures:
+
+---- direct_chat::archive_codec::tests::retained_item_cannot_be_mapped_after_original_frozen_source_changes stdout ----
+
+thread 'direct_chat::archive_codec::tests::retained_item_cannot_be_mapped_after_original_frozen_source_changes' (5259896) panicked at apps/desktop/src-tauri/src/direct_chat_archive_codec_tests.rs:544:10:
+called `Result::unwrap()` on an `Err` value: LegacyArchiveSourceFrozen
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    direct_chat::archive_codec::tests::retained_item_cannot_be_mapped_after_original_frozen_source_changes
+
+test result: FAILED. 27 passed; 1 failed; 0 ignored; 0 measured; 622 filtered out; finished in 0.32s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

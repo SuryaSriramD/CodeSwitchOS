@@ -124,7 +124,7 @@ fn index_bytes(entries: &[(&str, u8, git2::Oid)], extension: Option<([u8; 4], &[
         bytes[start + 60..start + 62].copy_from_slice(&flags.to_be_bytes());
         bytes.extend(path.as_bytes());
         bytes.push(0);
-        while (bytes.len() - start) % 8 != 0 {
+        while !(bytes.len() - start).is_multiple_of(8) {
             bytes.push(0);
         }
     }

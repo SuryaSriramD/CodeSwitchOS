@@ -532,16 +532,34 @@ fn retained_item_cannot_be_mapped_after_original_frozen_source_changes() {
             .open_archive_migration_item(&gate, 1, 0)
             .unwrap()
     };
-    fixture
-        .store
-        .commit(
+    assert!(matches!(
+        fixture.store.commit(
             SourceNamespace::Journal.key(),
             1,
             "codec-changed",
             &fixture.case.source(),
             &[],
-        )
+        ),
+        Err(codeswitch_storage::Error::LegacyArchiveSourceFrozen)
+    ));
+    // The production writer now prevents this change. Corrupt only this
+    // isolated test database to retain the independent exact-source check.
+    let tamper = rusqlite::Connection::open(fixture._dir.path().join("codec.db")).unwrap();
+    tamper
+        .pragma_update(None, "key", format!("x'{}'", "d9".repeat(32)))
         .unwrap();
+    assert_eq!(
+        tamper
+            .execute(
+                "UPDATE projections SET value_json=?1 WHERE projection_key=?2",
+                rusqlite::params![
+                    serde_json::to_string(&json!({"conversations":[]})).unwrap(),
+                    SourceNamespace::Journal.key()
+                ],
+            )
+            .unwrap(),
+        1
+    );
     let gate = fixture.store.dispatch_guard().unwrap();
     assert!(map_observed_item(&fixture.store, &gate, &item).is_err());
 }

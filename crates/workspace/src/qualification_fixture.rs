@@ -408,7 +408,7 @@ fn fixed_index(blob: git2::Oid, size: usize) -> Vec<u8> {
     index.extend(blob.as_bytes());
     index.extend(11u16.to_be_bytes());
     index.extend(b"allowed.txt\0");
-    while (index.len() - start) % 8 != 0 {
+    while !(index.len() - start).is_multiple_of(8) {
         index.push(0);
     }
     let digest = Sha1::digest(&index);

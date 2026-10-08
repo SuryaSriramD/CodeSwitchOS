@@ -1,0 +1,27 @@
+{
+  "name": "desktop-archive",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T18:46:30.303Z",
+  "finishedAt": "2026-10-07T18:48:02.274Z",
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "14d69f89e26055762ac5d61bf4b745c858d77e8c71b105ad90c0664ca0aec2d0",
+  "selectionError": "No passing tests selected; not acceptance",
+  "sourceVerification": "Frozen batch: source snapshots before first command and after last command; no source edits or Git mutations during execution."
+}

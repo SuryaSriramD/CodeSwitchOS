@@ -2410,7 +2410,13 @@ fn operation_observations_preserve_original_request_and_active_turn_outside_tran
     .unwrap();
     // A bounded transcript projection must not discard operation identity.
     result.conversation.as_mut().unwrap().turns.clear();
-    let view = result.view_state.unwrap();
+    let wire = serde_json::to_value(&result).unwrap();
+    assert_eq!(wire["viewState"]["version"], 1);
+    assert_eq!(wire["viewState"]["activeTurn"]["id"], active_turn);
+    assert!(wire["viewState"].get("Legacy").is_none());
+    let ConversationViewState::Legacy(view) = result.view_state.unwrap() else {
+        panic!("legacy snapshot must retain its original wire contract");
+    };
     assert_eq!(view.version, 1);
     assert_eq!(view.project_id, project);
     assert_eq!(view.conversation_id, conversation_id);

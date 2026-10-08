@@ -1,0 +1,23 @@
+{
+  "observations": [
+    {
+      "name": "wildcard-secondary-ipv4",
+      "destination": "127.0.0.2",
+      "scope": "Disposable host setup observation only; no confinement or provider qualification.",
+      "setupError": "timeout",
+      "errno": null,
+      "elapsedSeconds": 1.001
+    },
+    {
+      "name": "ipv6-loopback",
+      "destination": "::1",
+      "scope": "Disposable host setup observation only; no confinement or provider qualification.",
+      "acceptedLocalAddress": "::1",
+      "acceptedPeerAddress": "::1",
+      "clientPeerAddress": "::1",
+      "port": 63917,
+      "exactEcho": true,
+      "elapsedSeconds": 0.001
+    }
+  ]
+}

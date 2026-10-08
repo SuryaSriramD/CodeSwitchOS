@@ -1,0 +1,24 @@
+{
+  "kind": "source-repair",
+  "exitCode": 0,
+  "qualification": false,
+  "reason": "Cargo Clippy fix intentionally changes source; acceptance requires a separate frozen read-only run.",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--fix",
+    "--allow-dirty",
+    "--allow-staged",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "logSha256": "8df21f9f4659a8787f35ce21425d8533996983e1c4327217b644bf64e2e63384",
+  "scope": "Compiler-suggested fixed-size array chunks and unsigned divisibility expressions; assertions, deadlines and bounds unchanged. Two preceding workspace expressions were repaired manually from identical diagnostics."
+}

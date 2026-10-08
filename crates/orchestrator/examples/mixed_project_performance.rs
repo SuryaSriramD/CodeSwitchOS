@@ -357,7 +357,7 @@ fn seed(
                 "activity sequence skipped or duplicated",
             )?;
             run.seeded = expected.len();
-            if run.seeded % 100 == 0 {
+            if run.seeded.is_multiple_of(100) {
                 run.space()?;
             }
         }

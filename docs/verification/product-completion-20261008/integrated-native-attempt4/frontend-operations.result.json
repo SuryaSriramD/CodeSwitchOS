@@ -1,0 +1,24 @@
+{
+  "name": "frontend-operations",
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/direct-chat-operation-view.test.ts",
+    "src/direct-chat-owner.test.ts",
+    "src/DirectConversation.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "startedAt": "2026-10-07T19:27:10.000Z",
+  "finishedAt": "2026-10-07T19:30:38.859Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "fef8313e3d429498b5e90289f8cc1c6fe3a634a650dcde95a7120b552a0af183",
+  "sourceVerification": "Frozen batch: source snapshots before first command and after last command; no source edits or Git mutations during execution."
+}

@@ -515,7 +515,7 @@ describe("native preparation and original submission", () => {
 });
 
 describe("operation observations independent of visible history", () => {
-  const projected = (fields: Partial<DirectChatStatus["viewState"]> = {}): DirectChatStatus => ready({
+  const projected = (fields: Partial<Extract<NonNullable<DirectChatStatus["viewState"]>, { version: 1 }>> = {}): DirectChatStatus => ready({
     provider: "codex", conversation: { id: "accepted", projectId: scope.projectId, title: "History page", updatedAt: 1, provider: "codex", turns: [] },
     viewState: { version: 1, projectId: scope.projectId, conversationId: "accepted", provider: "codex", activeTurn: null, latestTurn: null, requestedTurn: null, ...fields },
   });

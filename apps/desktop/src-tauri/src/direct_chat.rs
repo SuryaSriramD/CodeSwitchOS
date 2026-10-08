@@ -152,7 +152,7 @@ pub struct Summary {
 /// historical/status data, never permission to submit or release a writer.
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ConversationViewState {
+pub struct LegacyConversationViewState {
     pub version: u32,
     pub project_id: String,
     pub conversation_id: String,
@@ -160,6 +160,12 @@ pub struct ConversationViewState {
     pub active_turn: Option<Turn>,
     pub latest_turn: Option<Turn>,
     pub requested_turn: Option<Turn>,
+}
+#[derive(Clone, Debug, Serialize)]
+#[serde(untagged)]
+pub enum ConversationViewState {
+    Legacy(Box<LegacyConversationViewState>),
+    Archived(Box<archive_codec::wire::ArchivedOperationView>),
 }
 #[derive(Clone, Default, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -2036,10 +2042,8 @@ fn snapshot(inner: &Inner, request: &StatusRequest) -> Result<Status> {
     } else {
         None
     };
-    status.view_state = status
-        .conversation
-        .as_ref()
-        .map(|conversation| ConversationViewState {
+    status.view_state = status.conversation.as_ref().map(|conversation| {
+        ConversationViewState::Legacy(Box::new(LegacyConversationViewState {
             version: 1,
             project_id: conversation.project_id.clone(),
             conversation_id: conversation.id.clone(),
@@ -2057,7 +2061,8 @@ fn snapshot(inner: &Inner, request: &StatusRequest) -> Result<Status> {
                     .find(|turn| turn.command_id == *id)
                     .cloned()
             }),
-        });
+        }))
+    });
     if inner.storage_failed {
         status.error =
             Some("Conversation history could not be saved. The response has been stopped.".into());

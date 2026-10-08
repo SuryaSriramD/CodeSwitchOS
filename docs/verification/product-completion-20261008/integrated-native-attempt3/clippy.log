@@ -1,0 +1,77 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+Private runner staged: c1e94f10355393a03768d33221e23defb32c5b3f0f8594050b6cd7a67ac7d64b
+    Checking smallvec v1.16.1
+    Checking codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Checking icu_normalizer v2.3.0
+    Checking idna_adapter v1.2.2
+    Checking idna v1.1.0
+    Checking url v2.5.8
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking futures-core v0.3.34
+    Checking mio v1.2.3
+    Checking socket2 v0.6.5
+    Checking tokio v1.53.1
+    Checking rustls-pki-types v1.15.1
+    Checking untrusted v0.9.0
+    Checking ring v0.17.14
+    Checking http-body v1.1.0
+    Checking slab v0.4.12
+    Checking futures-task v0.3.34
+    Checking futures-util v0.3.34
+    Checking rustls-webpki v0.103.15
+    Checking tower-service v0.3.3
+    Checking try-lock v0.2.5
+    Checking want v0.3.1
+    Checking rustls v0.23.45
+    Checking httparse v1.10.1
+    Checking futures-channel v0.3.34
+    Checking tracing-core v0.1.36
+    Checking atomic-waker v1.1.2
+    Checking rusqlite v0.37.0
+    Checking hyper v1.11.1
+    Checking tracing v0.1.44
+    Checking sync_wrapper v1.0.2
+    Checking tower-layer v0.3.3
+    Checking ipnet v2.12.2
+    Checking hyper-util v0.1.20
+    Checking tower v0.5.3
+    Checking git2 v0.20.4
+    Checking tokio-rustls v0.26.6
+    Checking hyper-rustls v0.27.10
+    Checking tower-http v0.6.11
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error: very complex type used. Consider factoring parts into `type` definitions
+  --> crates/storage/src/ordinary_archive_migration_source_owner.rs:80:6
+   |
+80 |   ) -> Result<(
+   |  ______^
+81 | |     Vec<ArchiveMigrationItemLocator>,
+82 | |     BTreeMap<Uuid, Option<Uuid>>,
+83 | | )> {
+   | |__^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#type_complexity
+   = note: `-D clippy::type-complexity` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: could not compile `codeswitch-storage` (lib) due to 1 previous error

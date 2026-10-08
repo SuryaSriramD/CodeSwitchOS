@@ -653,6 +653,65 @@ describe("explicit account reconnection", () => {
 });
 
 describe("current operation outside a history window", () => {
+  it.each(["terminal", "missing-history", "running"])("makes request controls match original operation eligibility for %s", async kind => {
+    const projectId = "10000000-0000-4000-8000-000000000001", conversationId = "20000000-0000-4000-8000-000000000002";
+    const current = turn({id:"30000000-0000-4000-8000-000000000003",commandId:"40000000-0000-4000-8000-000000000004",
+      phase:kind === "terminal" ? "completed" : "running", requests:[{id:"permission",kind:"command",text:"Run check?",questions:[],state:"awaiting",response:null,commandId:null}]});
+    const value = status({provider:"codex",conversation:kind === "missing-history" ? null
+      : {...conversation([]),id:conversationId,projectId,provider:"codex"},
+      viewState:{version:2,projectId,conversationId,provider:kind === "missing-history" ? null : "codex",
+        active:{state:"held",request:{state:"available",turn:current,commandId:current.commandId,turnId:current.id}},
+        latest:{state:"available",turn:current},requested:null,history:kind === "missing-history"
+          ? {state:"recoveryRequired",reason:"unavailable"} : {state:"available",throughOrdinal:0,nextCursor:null}}});
+    const api = {...apiFor(value), reply:vi.fn<NonNullable<DirectChatApi["reply"]>>().mockResolvedValue(value)};
+    render(<DirectConversation {...propsFor(api)} project={{...project,id:projectId}} conversationId={conversationId} />);
+    const approval = await screen.findByRole("button",{name:"Allow once"});
+    if(kind === "running") {
+      expect(approval).toBeEnabled(); await userEvent.click(approval);
+      expect(api.reply).toHaveBeenCalledExactlyOnceWith({projectId,conversationId,turnId:current.id,requestId:"permission",
+        commandId:expect.any(String),response:{kind:"approval",decision:"approveOnce"}});
+    } else {
+      expect(approval).toBeDisabled(); expect(screen.getByRole("button",{name:"Decline"})).toBeDisabled();
+      await userEvent.click(approval); expect(api.reply).not.toHaveBeenCalled();
+    }
+  });
+
+  it("shows a latest settled response outside the page without inferring active ownership", async () => {
+    const latest = turn({prompt:"Latest task outside this page"}), value = withConversation({...conversation([]),provider:"codex"});
+    value.provider = "codex";
+    value.viewState = {version:1,projectId:project.id,conversationId:"conversation-a",provider:"codex",activeTurn:null,latestTurn:latest,requestedTurn:null};
+    const api = apiFor(value);
+    render(<DirectConversation {...propsFor(api)} conversationId="conversation-a" />);
+    await screen.findByRole("region",{name:"Latest response"});
+    expect(screen.getByText("Latest task outside this page")).toBeInTheDocument();
+    expect(screen.queryByRole("button",{name:/Stop/})).not.toBeInTheDocument();
+    await userEvent.type(input(),"Follow-up"); expect(screen.getByRole("button",{name:"Send message"})).toBeEnabled();
+  });
+
+  it.each(["held", "recoveryRequired"] as const)("keeps %s ownership blocked when the history body cannot be read", async state => {
+    const projectId = "10000000-0000-4000-8000-000000000001", conversationId = "20000000-0000-4000-8000-000000000002";
+    const turnId = "30000000-0000-4000-8000-000000000003", commandId = "40000000-0000-4000-8000-000000000004";
+    const value = status({provider:"codex",viewState:{version:2,projectId,conversationId,provider:null,
+      active: state === "held" ? {state,request:{state:"recoveryRequired",commandId,turnId,reason:"unavailable"}}
+        : {state,reason:"unavailable"}, requested:null, latest:{state:"recoveryRequired",reason:"unavailable"}, history:{state:"recoveryRequired",reason:"unavailable"}}});
+    const api = apiFor(value); api.stop.mockResolvedValue(value);
+    render(<DirectConversation {...propsFor(api)} project={{...project,id:projectId}} conversationId={conversationId} />);
+    await screen.findByText("The original operation requires recovery. New messages remain blocked while its status is checked.");
+    expect(screen.queryByRole("heading", {name:/What should we work on/})).not.toBeInTheDocument();
+    expect(screen.queryByText(/is working in your project/)).not.toBeInTheDocument();
+    await userEvent.type(input(), "Do not send{Enter}");
+    expect(api.prepare).not.toHaveBeenCalled(); expect(api.send).not.toHaveBeenCalled();
+    expect(modelTrigger()).toBeDisabled();
+    if(state === "held") {
+      await userEvent.click(screen.getByRole("button", {name:"Stop original operation"}));
+      expect(api.stop).toHaveBeenCalledExactlyOnceWith({projectId,conversationId,turnId});
+    } else {
+      expect(screen.queryByRole("button", {name:/Stop/})).not.toBeInTheDocument();
+      expect(screen.getByRole("button", {name:"Send message"})).toBeDisabled();
+      expect(api.stop).not.toHaveBeenCalled();
+    }
+  });
+
   it("renders the current response and Stop while the transcript is empty", async () => {
     const active = turn({ phase: "running", events: [], prompt: "Current task outside this page" });
     const value = withConversation({ ...conversation([]), provider: "codex" });

@@ -1,0 +1,64 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "execution::direct_chat::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.89s
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 59s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-da17d077b79fa9cc)
+
+running 19 tests
+test execution::direct_chat::tests::bound_human_copy_writes_keep_generation_and_agent_exclusion ... ok
+test execution::direct_chat::tests::competing_native_conversations_get_only_one_writer ... ok
+test execution::direct_chat::tests::human_terminals_share_editor_writes_but_exclude_agents_and_unknown_owners ... ok
+test execution::direct_chat::tests::inventory_tests::fresh_finish_preserves_legacy_receipt_without_authenticating_legacy_origin ... FAILED
+test execution::direct_chat::tests::inventory_tests::fresh_writer_inventory_authenticates_project_record_and_original_event ... ok
+test execution::direct_chat::tests::inventory_tests::inventoried_uncertain_writer_remains_held ... ok
+test execution::direct_chat::tests::linked_worktree_created_after_chat_reservation_cannot_gain_a_writer ... ok
+test execution::direct_chat::tests::old_snapshot_serialization_omits_empty_direct_chat_records ... ok
+test execution::direct_chat::tests::replaced_project_root_invalidates_original_token ... ok
+test execution::direct_chat::tests::reservation_paging_tests::reservation_limit_accepts_4096_and_refuses_4097_without_clipping ... ok
+test execution::direct_chat::tests::reservation_paging_tests::reservation_sequence_pages_preserve_all_1001_rows ... ok
+test execution::direct_chat::tests::reserved_git_blocks_chat_until_original_git_owner_finishes ... ok
+test execution::direct_chat::tests::restart_fences_chat_and_preserves_encrypted_journal ... ok
+test execution::direct_chat::tests::settled_chat_releases_git_but_active_chat_blocks_git_and_other_chats ... ok
+test execution::direct_chat::tests::snapshot_reconciles_atomic_admission_and_finish_between_observer_reads ... ok
+test execution::direct_chat::tests::snapshot_retries_are_bounded_when_execution_keeps_changing ... ok
+test execution::direct_chat::tests::stable_companion_tampering_is_still_rejected_without_retry ... ok
+test execution::direct_chat::tests::stale_project_and_stale_journal_writes_cannot_cross_scope ... ok
+test execution::direct_chat::tests::unknown_chat_never_releases_on_retry_or_reconstructs_owner ... ok
+
+failures:
+
+---- execution::direct_chat::tests::inventory_tests::fresh_finish_preserves_legacy_receipt_without_authenticating_legacy_origin stdout ----
+
+thread 'execution::direct_chat::tests::inventory_tests::fresh_finish_preserves_legacy_receipt_without_authenticating_legacy_origin' (8712368) panicked at crates/orchestrator/src/direct_chat_inventory_tests.rs:168:10:
+called `Result::unwrap()` on an `Err` value: Permission("This coding task still owns its project or requires recovery.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    execution::direct_chat::tests::inventory_tests::fresh_finish_preserves_legacy_receipt_without_authenticating_legacy_origin
+
+test result: FAILED. 18 passed; 1 failed; 0 ignored; 0 measured; 1513 filtered out; finished in 11.09s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

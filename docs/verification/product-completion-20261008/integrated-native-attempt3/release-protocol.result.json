@@ -1,0 +1,26 @@
+{
+  "name": "release-protocol",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--lib",
+    "protocol::tests::release_download",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T19:00:11.718Z",
+  "finishedAt": "2026-10-07T19:00:12.017Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "f27cfa72dc08f8a0a0546945c72a478796c94ba9d5d9de209ac5cd4f2d213001",
+  "sourceVerification": "Frozen batch: source snapshots before first command and after last command; no source edits or Git mutations during execution."
+}

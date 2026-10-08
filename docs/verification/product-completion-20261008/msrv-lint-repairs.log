@@ -1,0 +1,23 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.72s
+Private runner staged: c1e94f10355393a03768d33221e23defb32c5b3f0f8594050b6cd7a67ac7d64b
+    Checking codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Checking urlpattern v0.3.0
+    Checking tao v0.35.3
+    Checking wry v0.55.1
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Checking tauri-utils v2.9.3
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking tauri-runtime v2.11.3
+    Checking tauri-runtime-wry v2.11.4
+    Checking tauri v2.11.5
+       Fixed crates/workspace/src/worker_output_tests.rs (1 fix)
+       Fixed crates/workspace/src/candidate_destination_tests.rs (1 fix)
+       Fixed crates/workspace/src/edited_tree_tests.rs (1 fix)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+       Fixed crates/orchestrator/src/integration_application_review_codec.rs (1 fix)
+       Fixed crates/orchestrator/src/integration_application_review.rs (1 fix)
+       Fixed crates/orchestrator/examples/mixed_project_performance.rs (1 fix)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 17s

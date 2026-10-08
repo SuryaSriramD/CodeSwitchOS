@@ -128,7 +128,7 @@ impl GitEngine {
             return Err(ScmError::Protocol);
         }
         let mut commits = vec![];
-        for values in fields.chunks_exact(6) {
+        for values in fields.as_chunks::<6>().0 {
             let text = values
                 .iter()
                 .map(|v| {

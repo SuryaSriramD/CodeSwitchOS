@@ -30,6 +30,7 @@ chrono = "0.4"
 codeswitch-providers = { path = "../../../crates/providers", features = ["fixture-history"] }
 tempfile = "3"
 git2 = { version = "0.20", default-features = false, features = ["vendored-libgit2"] }
+rusqlite = { version = "0.37", features = ["bundled-sqlcipher-vendored-openssl"] }
 
 [lib]
 name = "codeswitch_desktop"

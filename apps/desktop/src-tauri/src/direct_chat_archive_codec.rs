@@ -19,9 +19,13 @@ use std::collections::BTreeSet;
 
 #[path = "direct_chat_archive_domains.rs"]
 mod domains;
+#[path = "direct_chat_archive_projection.rs"]
+pub(super) mod projection;
 #[cfg(test)]
 #[path = "direct_chat_archive_codec_tests.rs"]
 mod tests;
+#[path = "direct_chat_archive_wire.rs"]
+pub(super) mod wire;
 
 const MAX_BODY_BYTES: usize = 16 * 1024 * 1024;
 const INVALID: &str = "Historical conversation content requires reconciliation";
@@ -252,14 +256,15 @@ fn turn_body(
     ordinal: u64,
     closed: bool,
 ) -> Result<HistoricalBody<Turn>> {
-    identity.validate().map_err(|_| INVALID)?;
     checked((1..=i64::MAX as u64).contains(&ordinal))?;
+    let decoded = exact_turn_body(body, identity)?;
+    checked(decoded.decoded().phase.active() != closed)?;
+    Ok(decoded)
+}
+fn exact_turn_body(body: &[u8], identity: &RequestIdentity) -> Result<HistoricalBody<Turn>> {
+    identity.validate().map_err(|_| INVALID)?;
     let turn: Turn = decode(&source_value(body)?)?;
-    checked(
-        uuid(&turn.id)? == identity.turn_id
-            && uuid(&turn.command_id)? == identity.request_id
-            && turn.phase.active() != closed,
-    )?;
+    checked(uuid(&turn.id)? == identity.turn_id && uuid(&turn.command_id)? == identity.request_id)?;
     turn.requested_settings.validate_shape()?;
     turn.launch_settings.validate_shape()?;
     let mut requests = BTreeSet::new();

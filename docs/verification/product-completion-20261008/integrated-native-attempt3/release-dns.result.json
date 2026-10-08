@@ -1,0 +1,26 @@
+{
+  "name": "release-dns",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--lib",
+    "release_dns::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-07T19:00:08.799Z",
+  "finishedAt": "2026-10-07T19:00:11.712Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "03e7a3c69140e15877a1d8a3ba59195021106bb4dcc401eeef42cff095ff9b3f",
+  "sourceVerification": "Frozen batch: source snapshots before first command and after last command; no source edits or Git mutations during execution."
+}
