@@ -1,7 +1,7 @@
 //! Native history interpretation using the desktop's actual DTOs. Canonical
 //! source bytes remain separate from serde's legacy defaults. No decoded value
 //! is an admission, settlement, parent-run proof, or migration activation.
-// The body publisher and live read adapter are intentionally not wired yet.
+// Write adapters remain gated; the activated read-only status route is wired.
 #![allow(dead_code)]
 use super::*;
 use codeswitch_storage::{
@@ -19,6 +19,8 @@ use std::collections::BTreeSet;
 
 #[path = "direct_chat_archive_append.rs"]
 pub(super) mod append;
+#[path = "direct_chat_archive_catalogue.rs"]
+pub(super) mod catalogue;
 #[path = "direct_chat_archive_domains.rs"]
 mod domains;
 #[path = "direct_chat_archive_mutation.rs"]
@@ -29,6 +31,8 @@ pub(super) mod pending;
 pub(super) mod projection;
 #[path = "direct_chat_archive_replay.rs"]
 pub(super) mod replay;
+#[path = "direct_chat_archive_status.rs"]
+pub(super) mod status;
 #[cfg(test)]
 #[path = "direct_chat_archive_codec_tests.rs"]
 mod tests;
@@ -273,7 +277,10 @@ fn turn_body(
     checked(decoded.decoded().phase.active() != closed)?;
     Ok(decoded)
 }
-fn exact_turn_body(body: &[u8], identity: &RequestIdentity) -> Result<HistoricalBody<Turn>> {
+pub(super) fn exact_turn_body(
+    body: &[u8],
+    identity: &RequestIdentity,
+) -> Result<HistoricalBody<Turn>> {
     identity.validate().map_err(|_| INVALID)?;
     let turn: Turn = decode(&source_value(body)?)?;
     checked(uuid(&turn.id)? == identity.turn_id && uuid(&turn.command_id)? == identity.request_id)?;

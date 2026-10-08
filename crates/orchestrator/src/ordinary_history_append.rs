@@ -104,10 +104,9 @@ fn guards(baseline: &ArchiveAppendBaseline, id: &RequestIdentity) -> Vec<Project
     use codeswitch_storage::ordinary_archive::{
         conversation_key, ActiveTurnRecord, INDEXED_RECORD_FORMAT,
     };
-    let mut guards = vec![ProjectionGuard {
-        key: crate::project_lifecycle::project_lifecycle_key(id.project_id),
-        expected_revision: scope(baseline).1,
-    }];
+    // RequestClaimSpec carries the lifecycle guard, which Store adds exactly
+    // once. Keep only content guards here; same_baseline also fences lifecycle.
+    let mut guards = Vec::new();
     match baseline {
         ArchiveAppendBaseline::New { .. } => {
             guards.push(ProjectionGuard {

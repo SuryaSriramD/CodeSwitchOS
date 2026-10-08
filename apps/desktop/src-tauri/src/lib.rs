@@ -1,4 +1,5 @@
 mod application_lock;
+mod startup_resources;
 use codeswitch_orchestrator::team_context_preview::{
     TeamContextPreview, TeamContextPreviewRequest, TeamEvidenceRead, TeamEvidenceReadRequest,
 };
@@ -1060,9 +1061,23 @@ fn open_service(
     let execution_session = service
         .begin_execution_lifecycle()
         .map_err(|error| format!("Execution recovery could not initialize: {error}"))?;
-    let capture_state = CaptureState::restore(&service, &execution_session)?;
-    let service = Arc::new(service);
-    let execution_session = Arc::new(execution_session);
+    // Keep startup work on the original unpublished resources. This boundary
+    // alone does not certify settlement of retained work from an older process.
+    let mut unpublished = startup_resources::UnpublishedStartupResources::new(
+        service,
+        blobs,
+        execution_session,
+        application_ownership,
+    );
+    let capture_state = unpublished.with_unpublished(|resources| {
+        CaptureState::restore(resources.service(), resources.session())
+    })?;
+    let startup_resources::PublishedStartupResources {
+        service,
+        blobs,
+        session: execution_session,
+        ownership: application_ownership,
+    } = unpublished.publish();
     recovery.start(
         Arc::clone(&service),
         Arc::clone(&execution_session),
@@ -1080,7 +1095,7 @@ fn open_service(
     Ok(DesktopRuntime {
         service,
         execution_session,
-        blobs: Arc::new(blobs),
+        blobs,
         capture_busy: Arc::new(AtomicBool::new(false)),
         capture_state: Arc::new(Mutex::new(capture_state)),
         recovery,

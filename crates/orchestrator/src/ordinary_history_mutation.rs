@@ -229,13 +229,10 @@ fn guards(source: &OrdinaryHistoryUpdateSource) -> Vec<ProjectionGuard> {
             key: source.active.record.key(),
             expected_revision: source.active.revision,
         },
-        ProjectionGuard {
-            key: crate::project_lifecycle::project_lifecycle_key(
-                source.original.identity.project_id,
-            ),
-            expected_revision: source.conversation.lifecycle_revision,
-        },
     ];
+    // Store publication adds the authenticated lifecycle guard. Duplicating its
+    // key here would reject the complete transaction. The retained lifecycle
+    // revision is still compared by same_source under this dispatch gate.
     if let Some(last) = &source.latest.turn {
         guards.push(ProjectionGuard {
             key: last.record.key(),

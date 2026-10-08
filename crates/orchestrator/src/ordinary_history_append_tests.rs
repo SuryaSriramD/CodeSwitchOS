@@ -157,7 +157,7 @@ fn new_message_and_turn_beyond_former_lifetime_limit_have_exact_guards() {
         let (baseline, id, content) = fixture(existing);
         validate_content(&baseline, &id, &content).unwrap();
         let all = guards(&baseline, &id);
-        assert_eq!(all.len(), if existing { 5 } else { 4 });
+        assert_eq!(all.len(), if existing { 4 } else { 3 });
         assert!(all
             .iter()
             .any(|g| g.key == id.turn_key() && g.expected_revision == 0));

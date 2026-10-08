@@ -92,7 +92,7 @@ fn header_only_update_retains_omitted_original_turn_and_active_guards() {
     let (source, content) = fixture();
     validate_content(&source, &content).unwrap();
     let captured = guards(&source);
-    assert_eq!(captured.len(), 4);
+    assert_eq!(captured.len(), 3);
     assert!(captured
         .iter()
         .any(|g| g.key == source.active.record.key() && g.expected_revision == 22));

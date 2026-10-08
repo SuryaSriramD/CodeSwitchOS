@@ -12,6 +12,13 @@ use codeswitch_storage::{
 use std::collections::BTreeSet;
 use uuid::Uuid;
 
+#[path = "ordinary_history_domains.rs"]
+mod domains;
+pub use domains::{
+    OrdinaryHistoryDomainUpdateSource, OrdinaryHistoryRequestDomain,
+    PreparedOrdinaryHistoryDomainUpdate,
+};
+
 #[path = "ordinary_history_append.rs"]
 mod append;
 pub use append::{NativeOrdinaryRequest, PreparedOrdinaryHistoryAppend};
@@ -19,8 +26,8 @@ pub use append::{NativeOrdinaryRequest, PreparedOrdinaryHistoryAppend};
 #[path = "ordinary_history_reads.rs"]
 mod reads;
 pub use reads::{
-    OrdinaryHistoryFoldRequest, OrdinaryHistoryMode, OrdinaryHistoryWorkingContent,
-    OrdinaryHistoryWorkingView,
+    OrdinaryHistoryFoldRequest, OrdinaryHistoryMode, OrdinaryHistoryOriginalView,
+    OrdinaryHistoryWorkingContent, OrdinaryHistoryWorkingView,
 };
 
 #[path = "ordinary_history_mutation.rs"]
@@ -28,6 +35,10 @@ mod mutation;
 pub use mutation::{
     OrdinaryHistoryUpdateContent, OrdinaryHistoryUpdateSource, PreparedOrdinaryHistoryUpdate,
 };
+
+#[cfg(test)]
+#[path = "ordinary_history_publication_tests.rs"]
+mod publication_tests;
 
 /// Native-only request. The renderer cannot supply a catalog or an access grant.
 #[derive(Clone, Debug)]

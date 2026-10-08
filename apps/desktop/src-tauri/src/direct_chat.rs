@@ -393,6 +393,15 @@ fn event(turn: &mut Turn, kind: DemoEventKind, text: &str) {
 }
 impl ChatService {
     fn open(backend: Backend, tools: Tools, lifecycle: Arc<Lifecycle>) -> Result<Self> {
+        // Select the storage mode before any legacy import, startup recovery or
+        // provider discovery. An activated store is served by exact reads; a
+        // frozen migration must retain its original source without rewrites.
+        archive_codec::status::require_legacy_startup(
+            backend
+                .service
+                .ordinary_history_mode(&backend.session)
+                .map_err(|error| error.to_string())?,
+        )?;
         let saved = backend
             .service
             .read_direct_chat_journal(&backend.session)
@@ -2242,9 +2251,14 @@ pub async fn get_direct_chat_status(
 ) -> Result<Status> {
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(broker.inner());
-    tauri::async_runtime::spawn_blocking(move || broker.open(&runtime)?.status(request))
-        .await
-        .map_err(|_| "Conversation status could not be refreshed")?
+    tauri::async_runtime::spawn_blocking(move || {
+        if let Some(status) = archive_codec::status::route(&runtime, &request)? {
+            return Ok(status);
+        }
+        broker.open(&runtime)?.status(request)
+    })
+    .await
+    .map_err(|_| "Conversation status could not be refreshed")?
 }
 #[tauri::command]
 pub async fn get_direct_chat_models(
@@ -2266,9 +2280,14 @@ pub async fn get_direct_chat_catalogue(
 ) -> Result<models::Catalogue> {
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(broker.inner());
-    tauri::async_runtime::spawn_blocking(move || broker.open(&runtime)?.catalogue(request))
-        .await
-        .map_err(|_| "Conversation catalogue could not be read")?
+    tauri::async_runtime::spawn_blocking(move || {
+        if let Some(catalogue) = archive_codec::catalogue::route(&runtime, &request)? {
+            return Ok(catalogue);
+        }
+        broker.open(&runtime)?.catalogue(request)
+    })
+    .await
+    .map_err(|_| "Conversation catalogue could not be read")?
 }
 #[tauri::command]
 pub async fn prepare_direct_chat_message(
