@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-08",
+  "status": "source-only; native compilation and tests unrun",
+  "scope": "external original preparation/status journal; no replacement or launch authority",
+  "dependencies": ["b9075d3", "84be377", "3b095c0", "d9990ee"],
+  "selectors": ["release_update::bundle::preservation::external::tests", "release_update::bundle::preservation::inputs::tests"],
+  "pureFixturesAuthored": 9,
+  "maximumRecords": 2,
+  "maximumRecordBytes": 524288,
+  "maximumJournalBytes": 1048584,
+  "approvalAvailable": false,
+  "replacementAvailable": false,
+  "restartAdoption": false,
+  "postSnapshotStoreWrites": false,
+  "nativeJobsOrBackupCopyInstallLaunchSigningPerformed": false,
+  "limitations": [
+    "independent journal peer review is pending",
+    "same-owner FD append fault behavior has source review only",
+    "prior rejected joined backup-producing fixtures remain omitted",
+    "all-writer quiescence and native destination caller belong to parent",
+    "global unresolved-install exclusion and versioned replacement/health/rollback contract are future gates"
+  ]
+}

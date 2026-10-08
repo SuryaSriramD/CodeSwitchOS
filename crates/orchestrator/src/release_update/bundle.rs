@@ -25,9 +25,10 @@ pub use install::{
     InstallIntentReceipt, InstallIntentState, InstallLaunchHealth, InstallReplacementState,
 };
 pub use preservation::{
-    InstallInputCompatibilityBlocker, InstallInputObservation, PreparedInstallInputs,
-    PreservedPreviousBundle, PreviousBundlePreservation, PreviousBundleReceipt,
-    PreviousBundleStatus,
+    ExternalInstallJournal, FrozenInstallPublicationInput, InstallInputCompatibilityBlocker,
+    InstallInputObservation, InstallJournalInspection, InstallJournalObservedState,
+    InstallJournalReceipt, OriginalInstallIntent, PreparedInstallInputs, PreservedPreviousBundle,
+    PreviousBundlePreservation, PreviousBundleReceipt, PreviousBundleStatus,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

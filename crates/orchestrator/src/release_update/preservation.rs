@@ -5,8 +5,14 @@ use crate::release_update::{
     InstalledBundleObservation,
 };
 
+#[path = "install_external.rs"]
+mod external;
 #[path = "install_inputs.rs"]
 mod inputs;
+pub use external::{
+    ExternalInstallJournal, FrozenInstallPublicationInput, InstallJournalInspection,
+    InstallJournalObservedState, InstallJournalReceipt, OriginalInstallIntent,
+};
 #[path = "preservation_journal.rs"]
 pub(in crate::release_update) mod log;
 pub use inputs::{
@@ -67,6 +73,7 @@ pub struct PreviousBundlePreservation<'p, 's> {
     command: Option<bundle_commands::Check>,
     completed: u8,
     pending: Option<log::Record>,
+    journal_reserved: std::cell::Cell<bool>,
 }
 /// Borrowed live capability. A copied receipt cannot construct or recover it.
 /// It proves retained installed bytes/identity, not data-format compatibility.
@@ -317,6 +324,7 @@ impl<'s> BundlePreparation<'s> {
             command: None,
             completed: 0,
             pending: None,
+            journal_reserved: std::cell::Cell::new(false),
         })
     }
 }
