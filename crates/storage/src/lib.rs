@@ -285,6 +285,12 @@ impl Store {
         self.dispatch_gate.acquire()
     }
 
+    /// Revalidate this exact Store's original guard and retained database/root
+    /// identities without acquiring another lock or mutating persisted state.
+    pub fn validate_dispatch_guard(&self, dispatch: &DispatchGuard<'_>) -> Result<()> {
+        self.dispatch_gate.validate(dispatch)
+    }
+
     fn lock(&self) -> Result<MutexGuard<'_, Connection>> {
         self.connection.lock().map_err(|_| Error::LockPoisoned)
     }
