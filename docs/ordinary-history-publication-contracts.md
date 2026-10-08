@@ -29,3 +29,34 @@ Discovery health means returned records were authenticated. Full adversarial fil
 ## Remaining activation gates
 
 No public initializer or real-store activation is added. Required next work is authenticated frozen source coverage for all journal/outbox versions, historical-only seeding including orphan retained inputs, resumable checkpoint proofs, explicit restore quarantine/current-process freshness, and conversion of every send/Stop/reply/status/helper/evaluation/handoff consumer. Live empty-conversation metadata publication needs its own authenticated project receipt or must be bundled with first-turn publication. Schema 7 is the compatibility fence: old schema 6 binaries must reject upgraded stores; rollback uses an authenticated pre-upgrade backup.
+
+## Native exact-owner settlement (source checkpoint)
+
+`prepare_archive_writer_settlement` captures an opaque native UUID, this Store
+instance, the exact occupied original request, authenticated ActiveTurn value and
+revision, current activation/lifecycle, and complete captured writer/activity
+evidence. The retained native caller keeps its original writer/CoreSession and
+reacquires a short dispatch guard for each publication; uncertain replies never
+retain the global dispatch lock.
+
+`publish_archive_writer_settlement` rechecks those captures in one write
+transaction and invokes the native pure original-owner validator before publishing
+only ActiveTurn=None plus its index and immutable metadata receipt. It does not
+read transcript content, derive release from a turn phase, release leases or
+return a Fresh capability. Ordinary activated update publication cannot clear a
+Some pointer. The native caller must validate its actual current CoreSession
+before every call, including a duplicate.
+
+An exact original duplicate returns the first authenticated settlement receipt
+without rechecking the newer active pointer or invoking the callback. It never
+reapplies the transition. Reopening permits exact historical receipt lookup but
+cannot revive an old instance-bound intent. Optional settlement metadata is absent
+from ordinary receipts, preserving their serialized bytes; ordinary update receipt
+lookup rejects settlement receipts.
+
+Eight authored storage tests cover missing content/nonterminal body, native refusal,
+ordinary-clear refusal, six transactional fault boundaries/lost acknowledgment,
+newer-pointer replay, competing stale intent, native/lifecycle drift, and
+reopen/missing-original behavior. Native original-owner proof tests are a separate
+orchestrator cohort. This checkpoint has source review and formatting only; parent
+qualification and actual consumer cutover remain required.

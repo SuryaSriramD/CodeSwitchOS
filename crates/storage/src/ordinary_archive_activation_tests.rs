@@ -2,7 +2,7 @@ use super::*;
 use crate::{AuthenticatedAnchoredProjection, DirectChatWriterKeyObservation};
 // Storage tests mock only the pure native classifier. Production requires the
 // independent native CoreSession/owner validator and borrowed broker fence.
-fn capture(
+pub(super) fn capture(
     f: &Fixture,
     gate: &DispatchGuard<'_>,
 ) -> (
@@ -68,7 +68,7 @@ fn ready(
         .finish_archive_activation_scan(gate, scan, writers, Some(activity))
         .unwrap()
 }
-fn activate(f: &Fixture) -> ArchiveNativeSession {
+pub(super) fn activate(f: &Fixture) -> ArchiveNativeSession {
     activity(f);
     let gate = f.store.dispatch_guard().unwrap();
     let (writers, activity) = capture(f, &gate);
@@ -84,7 +84,7 @@ fn activate(f: &Fixture) -> ArchiveNativeSession {
         )
         .unwrap()
 }
-fn request(
+pub(super) fn request(
     f: &Fixture,
     native: &ArchiveNativeSession,
     gate: &DispatchGuard<'_>,
