@@ -230,6 +230,20 @@ impl DispatchGate {
         self.verify()
     }
 
+    /// Original no-follow database identity, usable only beneath this exact
+    /// retained guard. The path is a locator; callers also compare its identity.
+    pub(crate) fn backup_database_identity(
+        &self,
+        guard: &DispatchGuard<'_>,
+    ) -> Result<(&Path, u64, u64)> {
+        self.validate(guard)?;
+        Ok((
+            &self.database_path,
+            self.database_identity.device,
+            self.database_identity.inode,
+        ))
+    }
+
     pub(crate) fn verify(&self) -> Result<()> {
         if fs::canonicalize(&self.database_path)? != self.database_path
             || Identity::of(&open_dir(

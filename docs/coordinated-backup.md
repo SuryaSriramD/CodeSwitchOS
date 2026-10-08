@@ -68,3 +68,46 @@ The final code has 174 distinct passing Rust cases: all 172 storage library case
 The first run exposed nonprivate fixture parents and an unsupported invalid-UTF-8 filesystem name. After correcting fixture setup, the next run exposed SQLCipher's text-valued page-size result; the production parser now validates its canonical numeric value and size domain before enforcing the original database cap. The final 38 backend cases passed. On this APFS host, invalid-UTF-8 name creation returned EILSEQ: direct rejection with a genuine private directory descriptor passed, while source/destination/restore operations using such names remain untested because the filesystem cannot create them.
 
 Two unchanged inventory cases initially returned InvalidInput and later passed both an isolated diagnostic retry and the complete final storage suite with failure-only diagnostics enabled. No diagnostic branch fired on either passing run, so the original cause remains unresolved; neither runtime limits nor assertions were changed. Two existing child-process test entrypoints remain intentionally ignored in the full suite and are exercised by their parent lock tests. These results establish the synthetic data workflow only, with the full coordinated-backup limitations above unchanged.
+
+### Borrowed live-store upgrade source (source-only checkpoint)
+
+Native startup may acquire an opaque `RetainedApplicationLock` and retain it for
+the Store's lifetime. There is no constructor from an arbitrary File; existing
+native jobs can duplicate its already-held description. The upgrade source borrows
+the actual base and optional selected-generation owners, the exact Store and its
+original DispatchGuard, and a callback borrowing the real native producer-quiescence
+owner. Original acquisition provides custody; an independent lock probe only detects
+drift and never reasserts or reacquires the original lock. Filesystem paths are
+locators validated against retained descriptors and authenticated selection data.
+
+`Store::prepare_upgrade_backup` fixes a native request UUID, retained destination,
+original deadline/cancellation, selected-root/database identities and source database
+version. Native install/backup intent bookkeeping must already be durable. It creates
+no package. `UpgradeBackupSource::create_verified` uses the existing exclusive
+attempt/package writer and independently opens/authenticates the exact result before
+returning a non-Clone, nonserializable `VerifiedUpgradeBackup` borrowing that same
+source. No constructor adopts an old package by path, content, summary or saved UUID.
+Same-owner lost-reply recovery can verify its original completed package; interrupted
+or restarted attempts remain historical and cannot become new live source owners.
+
+Every capability revalidation checks original locks, authenticated active selection,
+Store/dispatch/database identity, source database version, native quiescence, exact
+package authentication, the full source blob catalog and authenticated blob content,
+and retained managed-root observations. Any later Store write, including the updater's
+own result bookkeeping, invalidates the snapshot. No generic version rebinding or
+post-snapshot write exception exists. A later installer must consume this capability
+before its separately designed completion/launch transition. Guarded release validation
+must reuse the original dispatch guard, avoiding recursive lock acquisition.
+
+Read-only compatibility accessors report verified schema, journal format, indexed-record
+format, activated-archive authentication, and frozen legacy migration state. Format 2
+can already contain a durable Journal/Outbox freeze; binary parser support for format 2
+alone cannot authorize resuming legacy writes. These observations never replace the
+retained capability or establish that an installed binary supports ordinary activation.
+
+Eleven authored tests cover exact source capture, lock exclusion/unlock drift, foreign
+Store/lock refusal, writes before/after snapshot, cancellation/quiescence revocation,
+same-owner retry/no adoption, package/blob/managed-root tampering, namespace substitution,
+selected-generation custody and migration compatibility. Formatting/diff checks only;
+native qualification and the actual desktop startup/backup/installer caller remain
+separate. No schema or recovery-package format changes are introduced by this seam.
