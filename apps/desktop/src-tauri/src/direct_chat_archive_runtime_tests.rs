@@ -224,6 +224,39 @@ fn failed_evidence_keeps_exact_child_and_recovers_before_new_update() {
 #[test]
 fn disconnect_and_closing_allow_original_bookkeeping_but_never_reenable_send() {
     let f = Fixture::new();
+    // Enroll through the actual saved-connection command before preparation;
+    // disconnect must revoke the same retained observation, not an absent row.
+    let observation = codeswitch_providers::ConnectionObservation {
+        provider: ProviderKind::Codex,
+        installed: true,
+        version: Some("0.153.4".into()),
+        authentication: codeswitch_providers::AuthenticationState::Authenticated,
+        auth_mode: codeswitch_providers::ConnectionAuthMode::Subscription,
+        account_fingerprint: Some("a".repeat(64)),
+        account_label: None,
+        observed_at: chrono::Utc::now().to_rfc3339(),
+        billing_source: codeswitch_providers::BillingSource::Unknown,
+        credential_precedence_verified: false,
+        execution_eligible: false,
+        detail: "Local saved-connection fixture; no provider launch".into(),
+    };
+    f.chat
+        .backend
+        .service
+        .update_connection(
+            &ConnectionCommand {
+                command_id: Uuid::new_v4().to_string(),
+                expected_revision: f.chat.backend.service.connections().unwrap().revision,
+                actor: Actor::User,
+                operation: ConnectionOperation::Connect {
+                    provider: ProviderKind::Codex,
+                    expected_fingerprint: observation.account_fingerprint.clone().unwrap(),
+                    expected_runtime_version: observation.version.clone().unwrap(),
+                },
+            },
+            Some(&observation),
+        )
+        .unwrap();
     let mut pending = f.chat.pending_publications.lock().unwrap();
     let (mut runtime, key, id) = begin(&f, &mut pending);
     f.chat
