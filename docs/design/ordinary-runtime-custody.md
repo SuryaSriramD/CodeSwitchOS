@@ -1,0 +1,13 @@
+# Original ordinary runtime custody
+
+This component retains one actual duplex process from fixed metadata exchange through a single original input frame. Both existing desktop provider loops now use its explicitly legacy process mode, preserving separately authorized behavior. A legacy process cannot be promoted into measured startup or admitted input.
+
+The measured mode is a process primitive, not qualification. It binds file identity, exact launch digest, one allocation identity, fixed protocol messages, bounded original pipe reads, and a private write cursor. It cannot adopt a PID, deserialize a process owner, restart metadata, replace a lost frame token, or restart a claimed frame from offset zero. Metadata failure and Stop permanently fence further startup input. The raw first-input claim is private; the public token comes only from this same process's correlated new-thread response and immutable native input.
+
+Codex observes initialize, two matching account/read replies and effective config/read before new thread setup. Raw account/config responses remain transient. The first turn frame is generated from the exact new-thread reply, frozen prompt, model/effort and native coordinator declarations. Qualification must independently establish that thread/start cannot infer and that provider built-in effects remain confined; protocol settings and a filtered tool list are not that evidence.
+
+Claude initialize/get_settings observations remain explicitly unable to prove the exact saved organization ID: the reviewed 2.1.283 initializer reports an organization name. The module does not substitute that name or an independent auth subprocess for same-process identity. It therefore offers no accepting Claude first-frame token.
+
+Production remains refused without a genuine retained qualification producer, exact current account/configuration and credential confinement, signed runtime policy, approved finite project/account policy, exact unknown-charge acknowledgment when applicable, effective OS route confinement, and coordinator tool owners. Hostname/SNI proxy matching cannot prove HTTP endpoint, certificate validation, inference or charge boundaries. No archive activation or IPC send route is enabled by this component.
+
+Twelve authored provider tests use local Python protocol/echo processes only. They cover actual pipe correlation, replacement/drop, one original cursor, failed/partial/duplicate metadata, account/configuration drift, Claude PID/organization limits, Stop startup races, and one-shot new-thread frame loss. They are source-only at this checkpoint; central native execution is pending. These fixtures do not qualify a provider, account, OS profile or billing route.

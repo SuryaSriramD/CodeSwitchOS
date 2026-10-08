@@ -3,6 +3,7 @@
 use super::{safe, DemoEventKind, DemoUsage, Result, Tools, MAX_EVENT_TEXT};
 use codeswitch_providers::session::{validate_input_questions, InputQuestion};
 use codeswitch_providers::{
+    ordinary_runtime_owner::OrdinaryRuntimeOwner,
     runner::{CommandSpec, NativeRunner, ProcessStream},
     JsonLineDecoder,
 };
@@ -432,7 +433,8 @@ pub(super) fn run_codex_profile(
     .to_vec();
     profile.codex_arguments(&mut args);
     let spec = profile.command_spec(tools, program, root, args)?;
-    let mut runner = NativeRunner::spawn_duplex(&spec).map_err(|_| "Codex could not start")?;
+    let mut runner =
+        OrdinaryRuntimeOwner::spawn_legacy(&spec).map_err(|_| "Codex could not start")?;
     let mut stream = codex_stream::CodexStream::default();
     stream.queue.push_back(frame(
         json!({"id":1,"method":"initialize","params":{"clientInfo":{"name":"codeswitchos","version":"0.1.0"},"capabilities":{"experimentalApi":true}}}),
@@ -566,7 +568,7 @@ pub(super) fn run_codex_profile(
             if let Some(next) = stream.queue.front_mut() {
                 let end = (next.offset + 16 * 1024).min(next.bytes.len());
                 match profile.write_input(next.cleanup, || {
-                    runner.try_write_stdin(&next.bytes[next.offset..end])
+                    runner.try_write_legacy(&next.bytes[next.offset..end])
                 })? {
                     Ok(0) => return Err("Provider input closed before the request was sent".into()),
                     Ok(n) => {
