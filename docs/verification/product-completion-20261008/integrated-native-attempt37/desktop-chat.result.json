@@ -1,0 +1,27 @@
+{
+  "name": "desktop-chat",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T15:23:22.070Z",
+  "finishedAt": "2026-10-08T15:31:39.166Z",
+  "durationMs": 497094,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "0fa618263c3185cd37aea653fb766e11391f2b036b67699b1a69257d0bb5686a",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

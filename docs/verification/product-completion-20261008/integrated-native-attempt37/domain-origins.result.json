@@ -1,0 +1,27 @@
+{
+  "name": "domain-origins",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "ordinary_archive::publication::domain_origins::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T15:20:53.870Z",
+  "finishedAt": "2026-10-08T15:21:27.652Z",
+  "durationMs": 33781,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "d21bf4fbd8dc56d11d90e024dbfb93cd0f157d2de723fd6b057d2afa8471c32d",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

@@ -1,0 +1,49 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "ordinary_archive::publication::domain_origins::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.13s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-775c6e1db281a11d)
+
+running 21 tests
+test ordinary_archive::publication::domain_origins::publication::tests::changed_accounting_activation_or_lifecycle_refuses_first_effect ... ok
+test ordinary_archive::publication::domain_origins::publication::tests::either_missing_protected_original_refuses_recovery_or_second_publication ... ok
+test ordinary_archive::publication::domain_origins::publication::tests::existing_format_four_update_requires_origin_and_preserves_exact_source ... ok
+test ordinary_archive::publication::domain_origins::publication::tests::faults_roll_back_every_receipt_and_retry_the_same_prepared_intent ... ok
+test ordinary_archive::publication::domain_origins::publication::tests::first_publication_is_atomic_without_another_request_claim ... ok
+test ordinary_archive::publication::domain_origins::publication::tests::format_three_generic_update_behavior_is_not_silently_activated ... ok
+test ordinary_archive::publication::domain_origins::publication::tests::lost_ack_and_private_cleanup_recover_only_original_parent_and_origin ... ok
+test ordinary_archive::publication::domain_origins::publication::tests::ordinary_update_cannot_create_format_four_domains_or_reinterpret_origin_receipt ... ok
+test ordinary_archive::publication::domain_origins::publication::tests::prepared_scope_requires_format_four_without_upgrading_legacy_markers ... ok
+test ordinary_archive::publication::domain_origins::publication::tests::scope_intent_and_dispatch_are_bound_to_exact_store_and_body ... ok
+test ordinary_archive::publication::domain_origins::publication::tests::two_prepared_originals_cannot_rebase_the_same_domain ... ok
+test ordinary_archive::publication::domain_origins::tests::changed_lifecycle_after_preparation_blocks_every_new_origin_write ... ok
+test ordinary_archive::publication::domain_origins::tests::deleted_private_source_remains_occupied_and_original_receipt_readable ... ok
+test ordinary_archive::publication::domain_origins::tests::every_transaction_stage_rolls_back_both_origin_records_with_domain ... ok
+test ordinary_archive::publication::domain_origins::tests::first_origin_retains_full_private_suffix_and_fixed_protected_occupancy ... ok
+test ordinary_archive::publication::domain_origins::tests::lost_ack_recovers_only_the_original_without_replaying_domain_or_claim ... ok
+test ordinary_archive::publication::domain_origins::tests::origin_rejects_mismatched_first_parent_even_when_child_projection_matches ... ok
+test ordinary_archive::publication::domain_origins::tests::retained_fixed_command_inventory_or_commit_cannot_become_vacant ... ok
+test ordinary_archive::publication::domain_origins::tests::sealed_legacy_source_preserves_exact_locator_body_and_original_request ... ok
+test ordinary_archive::publication::domain_origins::tests::unanchored_existing_domain_is_recovery_never_first_create_vacancy ... ok
+test ordinary_archive::publication::domain_origins::tests::wrong_identity_kind_locator_and_first_body_cannot_publish_origin ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 504 filtered out; finished in 25.13s
+

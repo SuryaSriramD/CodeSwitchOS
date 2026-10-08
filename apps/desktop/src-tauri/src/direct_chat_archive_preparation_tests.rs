@@ -87,7 +87,7 @@ impl Case {
             auth_mode: ConnectionAuthMode::Subscription,
             account_fingerprint: Some(fingerprint.to_string().repeat(64)),
             account_label: None,
-            observed_at: "2026-10-08T00:00:00Z".into(),
+            observed_at: chrono::Utc::now().to_rfc3339(),
             billing_source: BillingSource::Unknown,
             credential_precedence_verified: false,
             execution_eligible: false,
