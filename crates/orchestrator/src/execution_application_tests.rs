@@ -765,12 +765,29 @@ fn existing_check_dispatch_blocks_application_dispatch_identity() {
     check_reservation(&f, id, &f.dir.path().join("b")).unwrap();
     let (_run, update, event) = checks::advance(&f.store, &f.session, id, 0, 0, true).unwrap();
     let gate = f.store.dispatch_guard().unwrap();
-    f.store
+    let before = f.state();
+    // Schema 9 refuses an execution companion under an unrelated primary.
+    // That refusal must preserve the original check reservation atomically.
+    assert!(f
+        .store
         .commit_with_updates_with_dispatch(
             &gate,
             "fixture.check-claim",
             0,
             "check-claim",
+            &serde_json::json!({"claim":0}),
+            std::slice::from_ref(&event),
+            std::slice::from_ref(&update),
+            &[],
+        )
+        .is_err());
+    assert_eq!(f.state(), before);
+    f.store
+        .commit_with_updates_with_dispatch(
+            &gate,
+            &format!("integration.check.batch.v1.{id}"),
+            1,
+            &format!("integration-check:{id}:002"),
             &serde_json::json!({"claim":0}),
             &[event],
             &[update],
@@ -778,6 +795,7 @@ fn existing_check_dispatch_blocks_application_dispatch_identity() {
         )
         .unwrap();
     drop(gate);
+    assert_eq!(f.state().check_runs[&id].claim_count, 1);
     let mut r = f.reservation("a");
     r.dispatch_id = checks::ids(id, 0).1;
     let j = step(r.id, 1);
@@ -972,6 +990,46 @@ fn assert_application_inventory_row(
     assert_eq!(row.disposition, disposition);
     assert_eq!(row.ownership.as_ref(), Some(&ownership));
 }
+fn assert_inventory_commit_partition(
+    inventory: &codeswitch_storage::ProjectDeletionInventory,
+    original_commands: &[&str],
+    continuity_commands: usize,
+) {
+    use codeswitch_storage::InventoryRecordKind::Command;
+    let generated: Vec<_> = inventory
+        .records
+        .iter()
+        .filter(|row| row.kind == Command && row.id.starts_with("execution-continuity:"))
+        .collect();
+    // Schema 9 contributes one protected anchor plus the Q, private snapshot
+    // and private footprint for each execution-changing original. Those rows
+    // must remain application-owned; they do not backfill original attribution.
+    assert_eq!(generated.len(), continuity_commands);
+    for row in &generated {
+        assert_application_inventory_row(inventory, Command, &row.id, None);
+    }
+    let mapped_originals: std::collections::BTreeSet<_> = inventory
+        .records
+        .iter()
+        .filter(|row| {
+            row.kind == Command
+                && row.ownership.is_some()
+                && !row.id.starts_with("execution-continuity:")
+        })
+        .map(|row| row.id.as_str())
+        .collect();
+    assert_eq!(
+        mapped_originals,
+        original_commands
+            .iter()
+            .copied()
+            .collect::<std::collections::BTreeSet<_>>()
+    );
+    assert_eq!(
+        inventory.inventory_commit_records,
+        original_commands.len() + generated.len()
+    );
+}
 fn inventoried_application_companion(c: Companion, project: Option<Uuid>) -> Companion {
     let attribution =
         project.map(|p| codeswitch_storage::InventoryAttribution::project(p.to_string()));
@@ -1073,7 +1131,11 @@ fn inventoried_journal_rows_are_project_owned_and_shared_writer_rows_are_applica
         &j2.source.command_id,
         Some(other_project),
     );
-    assert_eq!(inventory.inventory_commit_records, 2);
+    assert_inventory_commit_partition(
+        &inventory,
+        &[&j.source.command_id, &j2.source.command_id],
+        10,
+    );
     assert!(inventory.resources.is_empty());
     assert_eq!(f.state().unreleased_writer_leases().count(), 2);
 }
@@ -1260,7 +1322,7 @@ fn legacy_companion_seal_and_ack_keep_original_tuple_bytes_without_inventory_bac
         .unwrap()
         .unwrap();
     let before_inventory = application_inventory(&f.store, project);
-    assert_eq!(before_inventory.inventory_commit_records, 0);
+    assert_inventory_commit_partition(&before_inventory, &[], 7);
     let mut expected = original;
     expected.duplicate = true;
     assert_eq!(commit(&f.store, &c, &j).unwrap(), expected);
@@ -1382,7 +1444,11 @@ fn inventoried_fence_one_preserves_other_run_and_fence_all_keeps_first_fence_pro
             assert_application_inventory_row(&inventory, Event, &event.sequence.to_string(), None);
         }
     }
-    assert_eq!(inventory.inventory_commit_records, 2);
+    assert_inventory_commit_partition(
+        &inventory,
+        &[&stop.source.command_id, &stop_all.source.command_id],
+        16,
+    );
     assert!(inventory.resources.is_empty());
     assert!(!inventory.live_work_settled);
     assert!(!inventory.confirmation_available);
