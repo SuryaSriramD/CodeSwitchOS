@@ -66,7 +66,7 @@ boundaries. The failed same-family loopback controls stay unqualified. Productio
 signed-policy trust still supplies no accepting keys. Full archive consumer and
 all-writer startup gates are independent and remain closed.
 
-Ten authored joining fixtures use a real disposable encrypted Store, original
+Eleven authored joining fixtures use a real disposable encrypted Store, original
 writer/run/Fresh, scheduler, shared admission and a local Python protocol child.
 Their profile/qualification and policy signature prerequisites are explicitly
 synthetic cfg(test) facts. They test custody and refusal, not provider or OS

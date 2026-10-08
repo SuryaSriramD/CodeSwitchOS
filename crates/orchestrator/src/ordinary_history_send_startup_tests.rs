@@ -704,3 +704,40 @@ fn oversized_codex_home_is_rejected_by_pure_preparation_before_startup_effects()
     );
     f.assert_held();
 }
+
+#[test]
+fn fresh_claim_requires_exact_retained_original_request_root_revision() {
+    let mut f = Fixture::new(ChargeExposure::SubscriptionOnly, "none");
+    f.ready();
+    let original = f
+        .owner
+        .append
+        .submitted
+        .as_ref()
+        .unwrap()
+        .expected_root_revision;
+    f.owner
+        .append
+        .submitted
+        .as_mut()
+        .unwrap()
+        .expected_root_revision = original.checked_add(1).unwrap();
+    assert!(f.admit().is_err());
+    assert!(f.owner.fresh.is_none());
+    assert!(f.owner.startup.as_ref().unwrap().transmission.is_none());
+    assert!(!f
+        .owner
+        .startup
+        .as_ref()
+        .unwrap()
+        .process
+        .as_ref()
+        .unwrap()
+        .first_input_complete());
+    assert!(AdmissionService::new(&f.service.store)
+        .snapshot()
+        .unwrap()
+        .attempts
+        .is_empty());
+    f.assert_held();
+}
