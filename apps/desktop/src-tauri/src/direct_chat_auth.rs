@@ -95,12 +95,25 @@ struct Inner {
     attempts: BTreeMap<String, Attempt>,
     commands: BTreeMap<String, String>,
 }
-#[derive(Default)]
 pub struct ClaudeLoginBroker {
     inner: Mutex<Inner>,
     closing: AtomicBool,
+    activity: Arc<crate::native_activity::NativeActivity>,
+}
+#[cfg(test)]
+impl Default for ClaudeLoginBroker {
+    fn default() -> Self {
+        Self::with_activity(crate::native_activity::NativeActivity::new())
+    }
 }
 impl ClaudeLoginBroker {
+    pub(crate) fn with_activity(activity: Arc<crate::native_activity::NativeActivity>) -> Self {
+        Self {
+            inner: Mutex::new(Inner::default()),
+            closing: AtomicBool::new(false),
+            activity,
+        }
+    }
     pub fn shutdown(&self) {
         self.closing.store(true, Ordering::Release);
         if let Ok(inner) = self.inner.lock() {
@@ -179,7 +192,11 @@ impl ClaudeLoginBroker {
             }
         }
         let reauthenticate = request.reauthenticate;
-        let id = Uuid::new_v4().to_string();
+        let original = Uuid::new_v4();
+        let mut activity = self
+            .activity
+            .admit(crate::native_activity::Family::ClaudeLogin, original)?;
+        let id = original.to_string();
         let status = ClaudeLoginStatus {
             id: Some(id.clone()),
             phase: ClaudeLoginPhase::Starting,
@@ -201,9 +218,12 @@ impl ClaudeLoginBroker {
             },
         );
         drop(inner);
+        // Original admission precedes native spawn and survives outer reply loss.
+        activity.begin()?;
         let broker = Arc::clone(self);
         let thread_id = id.clone();
         if std::thread::Builder::new().name("claude-sign-in".into()).spawn(move || {
+            // Final consumption retains the complete original admission ticket.
             let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| broker.run(&thread_id, &tools, &stop, LOGIN_TIMEOUT, reauthenticate)));
             let mut result = outcome.unwrap_or_else(|_| Err("Claude sign-in was interrupted. Try signing in again.".into()));
             // A cancellation can race credential persistence, so invalidate even
@@ -218,6 +238,7 @@ impl ClaudeLoginBroker {
                 Err(_) if stop.load(Ordering::Acquire) => broker.finish(&thread_id, ClaudeLoginPhase::Cancelled, "Sign-in cancelled. You can try again when ready."),
                 Err(error) => broker.finish(&thread_id, ClaudeLoginPhase::Failed, &error),
             }
+            let _ = activity.scope_returned();
         }).is_err() {
             self.finish(&id, ClaudeLoginPhase::Failed, "Could not start Claude sign-in. Try again.");
             return self.status();
@@ -1390,5 +1411,37 @@ if [ "$1 $2 $3" != 'auth login --claudeai' ]; then exit 23; fi
             .message
             .contains(provider::ChatProvider::Claude.version()));
         assert!(!failed.can_open_browser);
+    }
+}
+
+#[cfg(test)]
+mod native_activity_boundary_tests {
+    use super::*;
+    #[test]
+    fn closed_app_epoch_refuses_sign_in_before_original_or_process_creation() {
+        let activity = crate::native_activity::NativeActivity::new();
+        let broker = Arc::new(ClaudeLoginBroker::with_activity(Arc::clone(&activity)));
+        let collection = activity.collect().unwrap();
+        let root = tempfile::tempdir().unwrap();
+        let tools = Tools {
+            codex: None,
+            git: None,
+            home: root.path().to_path_buf(),
+            path: std::ffi::OsString::new(),
+            timeout: Duration::from_millis(10),
+        };
+        assert!(broker
+            .start(
+                ClaudeLoginStartRequest {
+                    command_id: Uuid::new_v4().to_string(),
+                    reauthenticate: false
+                },
+                tools,
+                None
+            )
+            .is_err());
+        assert!(broker.inner.lock().unwrap().attempts.is_empty());
+        assert!(collection.observe().unwrap().entries().is_empty());
+        assert_eq!(std::fs::read_dir(root.path()).unwrap().count(), 0);
     }
 }

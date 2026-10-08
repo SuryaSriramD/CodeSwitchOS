@@ -1,3 +1,5 @@
+export * from "./file-evidence";
+import type { FileEvidenceApi } from "./file-evidence";
 export * from "./native-process-evidence";
 export * from "./native-check-evidence";
 import type { NativeCheckEvidenceApi } from "./native-check-evidence";
@@ -797,7 +799,7 @@ export interface ApprovalHistoryPage {
 }
 
 /** No execution fallback: a native command failure must remain visible. */
-export interface CoordinatorApi extends NativeCheckEvidenceApi, NativeProcessEvidenceApi, ChatExportApi, ChatArchiveApi, SourceControlApi, Partial<OfflineBackupApi>, WorkerInputApi, ProjectConversationsApi, SupervisorDispatchApi, IntegrationCandidatesApi, DependencyInputsApi, NativeExperimentApi, ProjectHistoryApi, ProjectHistorySaveApi, SkillsHubApi {
+export interface CoordinatorApi extends FileEvidenceApi, NativeCheckEvidenceApi, NativeProcessEvidenceApi, ChatExportApi, ChatArchiveApi, SourceControlApi, Partial<OfflineBackupApi>, WorkerInputApi, ProjectConversationsApi, SupervisorDispatchApi, IntegrationCandidatesApi, DependencyInputsApi, NativeExperimentApi, ProjectHistoryApi, ProjectHistorySaveApi, SkillsHubApi {
   getProjectCheckCatalog(request: ProjectCheckCatalogRequest): Promise<ProjectCheckCatalogView>;
   changeProjectCheckCatalog(request: ProjectCheckMutationRequest): Promise<ProjectCheckReceipt>;
   getProjectCheckReceipt(request: ProjectCheckReceiptRequest): Promise<ProjectCheckReceipt | null>;

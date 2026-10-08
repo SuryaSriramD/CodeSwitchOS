@@ -117,13 +117,26 @@ struct Inner {
     current: Option<String>,
     attempts: BTreeMap<String, Attempt>,
 }
-#[derive(Default)]
 pub struct CodexLoginBroker {
     inner: Mutex<Inner>,
     closing: AtomicBool,
+    activity: Arc<crate::native_activity::NativeActivity>,
+}
+#[cfg(test)]
+impl Default for CodexLoginBroker {
+    fn default() -> Self {
+        Self::with_activity(crate::native_activity::NativeActivity::new())
+    }
 }
 
 impl CodexLoginBroker {
+    pub(crate) fn with_activity(activity: Arc<crate::native_activity::NativeActivity>) -> Self {
+        Self {
+            inner: Mutex::new(Inner::default()),
+            closing: AtomicBool::new(false),
+            activity,
+        }
+    }
     pub fn shutdown(&self) {
         self.closing.store(true, Ordering::Release);
         if let Ok(inner) = self.inner.lock() {
@@ -187,6 +200,10 @@ impl CodexLoginBroker {
             return Err("This app session has reached its sign-in attempt limit.".into());
         }
         let id = request.command_id;
+        let mut activity = self.activity.admit(
+            crate::native_activity::Family::CodexLogin,
+            Uuid::parse_str(&id).map_err(|_| "Original sign-in identity is unavailable")?,
+        )?;
         let status = CodexLoginStatus {
             id: Some(id.clone()),
             flow: Some(request.flow),
@@ -206,10 +223,13 @@ impl CodexLoginBroker {
             },
         );
         drop(inner);
+        // Original admission precedes native spawn and survives outer reply loss.
+        activity.begin()?;
         let broker = Arc::clone(self);
         let thread_id = id.clone();
         let worker_chat = chat.clone();
         if std::thread::Builder::new().name("codex-sign-in".into()).spawn(move || {
+            // Final consumption retains the complete original admission ticket.
             let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(||
                 broker.run(&thread_id, request.flow, &tools, &stop, request.flow.timeout())));
             let mut result = outcome.unwrap_or_else(|_| End::unconfirmed("Codex sign-in was interrupted. Its original outcome is unconfirmed."));
@@ -221,6 +241,7 @@ impl CodexLoginBroker {
                 }
             }
             broker.finish(&thread_id, result);
+            let _ = activity.scope_returned();
         }).is_err() {
             let result = if chat.is_some_and(|chat| chat.invalidate_provider(provider::ChatProvider::Codex).is_err()) {
                 End::unconfirmed("Codex connection refresh is unconfirmed.")
@@ -998,3 +1019,35 @@ pub async fn open_codex_login_browser(
 #[cfg(test)]
 #[path = "direct_chat_codex_auth_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+mod native_activity_boundary_tests {
+    use super::*;
+    #[test]
+    fn closed_app_epoch_refuses_sign_in_before_original_or_process_creation() {
+        let activity = crate::native_activity::NativeActivity::new();
+        let broker = Arc::new(CodexLoginBroker::with_activity(Arc::clone(&activity)));
+        let collection = activity.collect().unwrap();
+        let root = tempfile::tempdir().unwrap();
+        let tools = Tools {
+            codex: None,
+            git: None,
+            home: root.path().to_path_buf(),
+            path: std::ffi::OsString::new(),
+            timeout: Duration::from_millis(10),
+        };
+        assert!(broker
+            .start(
+                CodexLoginStartRequest {
+                    command_id: Uuid::new_v4().to_string(),
+                    flow: CodexLoginFlow::Browser
+                },
+                tools,
+                None
+            )
+            .is_err());
+        assert!(broker.inner.lock().unwrap().attempts.is_empty());
+        assert!(collection.observe().unwrap().entries().is_empty());
+        assert_eq!(std::fs::read_dir(root.path()).unwrap().count(), 0);
+    }
+}

@@ -15,6 +15,9 @@ use sha2::{Digest, Sha256};
 use std::path::{Component, Path};
 use uuid::Uuid;
 
+#[path = "file_operation_evidence.rs"]
+pub mod evidence;
+
 const MAX_OBSERVATIONS: usize = 3;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]

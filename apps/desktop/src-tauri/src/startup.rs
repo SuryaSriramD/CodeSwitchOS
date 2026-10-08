@@ -318,11 +318,28 @@ impl<T: Send + 'static> Startup<T> {
         self.start_controlled(move |_| initialize())
     }
 
+    #[cfg(test)]
     pub fn start_controlled(
         self: &Arc<Self>,
         initialize: impl FnOnce(StartupControl) -> Result<T, String> + Send + 'static,
     ) -> Result<StartupStatus, String> {
-        let (attempt, control) = {
+        self.start_impl(None, initialize)
+    }
+
+    pub(crate) fn start_tracked(
+        self: &Arc<Self>,
+        activity: &Arc<crate::native_activity::NativeActivity>,
+        initialize: impl FnOnce(StartupControl) -> Result<T, String> + Send + 'static,
+    ) -> Result<StartupStatus, String> {
+        self.start_impl(Some(activity), initialize)
+    }
+
+    fn start_impl(
+        self: &Arc<Self>,
+        activity: Option<&Arc<crate::native_activity::NativeActivity>>,
+        initialize: impl FnOnce(StartupControl) -> Result<T, String> + Send + 'static,
+    ) -> Result<StartupStatus, String> {
+        let (attempt, control, activity) = {
             let mut inner = self.inner.lock().map_err(|_| STATE_UNAVAILABLE)?;
             if matches!(inner.phase, Phase::Maintenance { .. }) {
                 return Err("The app is in offline maintenance. Leave maintenance before opening the workspace.".into());
@@ -330,19 +347,36 @@ impl<T: Send + 'static> Startup<T> {
             if matches!(inner.phase, Phase::Starting | Phase::Ready(_)) {
                 return Ok(inner.status());
             }
-            inner.attempt = inner
+            let attempt = inner
                 .attempt
                 .checked_add(1)
                 .ok_or("Startup attempt limit reached; reopen the app")?;
-            inner.phase = Phase::Starting;
             let control = StartupControl::new();
+            let mut activity = activity
+                .map(|owner| {
+                    let id = control
+                        .progress
+                        .lock()
+                        .map_err(|_| STATE_UNAVAILABLE)?
+                        .attempt_id;
+                    owner.admit(crate::native_activity::Family::Startup, id)
+                })
+                .transpose()?;
+            // Spend the original admission before spawning. Failed spawn/drop
+            // remains visible; no missing Store record is treated as no effect.
+            if let Some(ticket) = activity.as_mut() {
+                ticket.begin()?;
+            }
+            inner.attempt = attempt;
+            inner.phase = Phase::Starting;
             inner.control = Some(control.clone());
-            (inner.attempt, control)
+            (attempt, control, activity)
         };
         let worker = Arc::clone(self);
         let launched = std::thread::Builder::new()
             .name("codeswitch-storage-startup".into())
             .spawn(move || {
+                // Consuming the ticket below captures its complete original owner.
                 let result =
                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| initialize(control)))
                         .unwrap_or_else(|_| {
@@ -352,6 +386,9 @@ impl<T: Send + 'static> Startup<T> {
                             )
                         });
                 worker.complete(attempt, result);
+                if let Some(ticket) = activity {
+                    let _ = ticket.scope_returned();
+                }
             });
         if launched.is_err() {
             self.complete(
@@ -847,3 +884,7 @@ mod tests {
         assert!(error.chars().count() <= 1024);
     }
 }
+
+#[cfg(test)]
+#[path = "native_activity_startup_tests.rs"]
+mod native_activity_tests;

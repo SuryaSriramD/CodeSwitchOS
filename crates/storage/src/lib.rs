@@ -16,6 +16,7 @@ mod inventory;
 mod keychain;
 mod latest_command;
 mod native_check_search;
+mod native_file_search;
 mod native_process_search;
 pub mod ordinary_archive;
 mod projection_keys;
@@ -62,6 +63,7 @@ pub use inventory::{
 pub use inventory::{OrdinarySendStartFamily, OrdinarySendStartObservation};
 pub use keychain::{app_key, install_recovered_app_key};
 pub use native_check_search::{NativeCheckSearchOutcome, NativeCheckSearchScope};
+pub use native_file_search::NativeFileEvidenceCandidate;
 pub use native_process_search::{NativeProcessEventRole, NativeProcessEventSearchScope};
 pub use projection_keys::ProjectionKeyPage;
 pub use redaction::{redact_text, redact_value, screen_bytes};

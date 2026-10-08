@@ -1,4 +1,5 @@
 mod application_lock;
+mod native_activity;
 mod startup_resources;
 use codeswitch_orchestrator::team_context_preview::{
     TeamContextPreview, TeamContextPreviewRequest, TeamEvidenceRead, TeamEvidenceReadRequest,
@@ -54,6 +55,7 @@ mod editor_recovery;
 mod experiment_broker;
 mod experiment_controls;
 mod extensions;
+mod file_evidence_query;
 mod git_workspaces;
 mod ide_workspace;
 mod integration_candidates;
@@ -231,6 +233,7 @@ struct DesktopRuntime {
 }
 
 struct DesktopState {
+    native_activity: Arc<native_activity::NativeActivity>,
     chat_exports: chat_export::ChatExportBroker,
     offline_backup: Arc<offline_backup::OfflineBackupBroker>,
     history: Arc<project_history::HistoryBroker>,
@@ -554,7 +557,9 @@ fn retry_startup(
     let ingestion = state.inbox_ingestion.clone();
     state
         .startup
-        .start_controlled(move |control| open_service(&app, recovery, ingestion, control))
+        .start_tracked(&state.native_activity, move |control| {
+            open_service(&app, recovery, ingestion, control)
+        })
 }
 
 #[tauri::command]
@@ -1164,16 +1169,18 @@ pub fn run() {
             let startup = application_profile::startup_for_launch(recovery_launch, &offline_backup)
                 .map_err(std::io::Error::other)?;
             let recovery = RecoveryJob::new();
+            let native_activity = native_activity::NativeActivity::new();
             let ingestion = InboxIngestion::new();
             app.manage(Arc::new(codex_demo::DemoBroker::default()));
             app.manage(Arc::new(direct_chat::DirectChatBroker::default()));
-            app.manage(Arc::new(direct_chat::ClaudeLoginBroker::default()));
-            app.manage(Arc::new(direct_chat::CodexLoginBroker::default()));
+            app.manage(Arc::new(direct_chat::ClaudeLoginBroker::with_activity(Arc::clone(&native_activity))));
+            app.manage(Arc::new(direct_chat::CodexLoginBroker::with_activity(Arc::clone(&native_activity))));
             app.manage(Arc::new(ide_workspace::IdeWorkspaceBroker::default()));
             app.manage(Arc::new(ide_workspace::IdeServiceBroker::default()));
             app.manage(editor_lifecycle::EditorLifecycle::default());
             app.manage(support_bundle::SupportBroker::default());
             app.manage(DesktopState {
+                native_activity,
                 chat_exports: chat_export::ChatExportBroker::default(),
                 offline_backup,
                 history: Arc::new(project_history::HistoryBroker::default()),
@@ -1396,6 +1403,8 @@ pub fn run() {
             direct_chat_archive::search_chat_evidence,
             native_check_evidence_query::search_native_check_evidence,
             native_check_evidence_query::read_native_check_evidence,
+            file_evidence_query::search_file_evidence,
+            file_evidence_query::read_file_evidence,
             native_process_evidence_query::search_native_process_evidence,
             native_process_evidence_query::read_native_process_evidence_batch,
             direct_chat_archive::read_chat_evidence_event,

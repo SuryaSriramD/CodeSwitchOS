@@ -1,0 +1,50 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "project_activity::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-54436c860f0ee142)
+
+running 21 tests
+test project_activity::tests::compacted_evidence_and_decision_receipts_remain_durable ... ok
+test project_activity::tests::concurrent_conversations_use_frozen_independent_repositories_and_share_briefs ... ok
+test project_activity::tests::delayed_reader_gets_checkpoint_and_recent_updates_beyond_512 ... ok
+test project_activity::tests::forged_reordered_and_duplicate_receipts_cannot_advance_another_recipient ... ok
+test project_activity::tests::independent_conversations_receive_peer_decisions_with_spawning_disabled ... ok
+test project_activity::tests::inventory_tests::fresh_registration_has_exact_original_association_and_project_events ... ok
+test project_activity::tests::inventory_tests::inventory_keeps_shared_registry_application_owned_without_a_64_project_cap ... ok
+test project_activity::tests::inventory_tests::later_inventoried_activity_does_not_backfill_legacy_registration ... ok
+test project_activity::tests::inventory_tests::retained_generic_or_rolled_back_registration_cannot_be_reused ... ok
+test project_activity::tests::inventory_tests::wrong_scope_or_multiple_registration_events_fail_before_commit ... ok
+test project_activity::tests::legacy_reopen_preserves_full_receipts_and_new_receipts_bind_large_registries ... ok
+test project_activity::tests::lifecycle_tests::deleting_and_deleted_projects_refuse_every_retained_activity_write ... ok
+test project_activity::tests::lifecycle_tests::moved_run_requires_both_original_and_destination_project_fences ... ok
+test project_activity::tests::lifecycle_tests::original_lifecycle_revision_is_checked_in_actual_activity_commit ... ok
+test project_activity::tests::lifecycle_tests::queued_run_cannot_be_started_after_its_project_fence ... ok
+test project_activity::tests::lifecycle_tests::restart_bookkeeping_cannot_rewrite_fenced_original_owners ... ok
+test project_activity::tests::lifecycle_tests::shared_registry_preserves_unchanged_fenced_project_and_blocks_cross_project_writes ... ok
+test project_activity::tests::restart_fences_original_handle_and_never_replays_uncertain_process ... ok
+test project_activity::tests::scheduler_is_fair_dependency_only_and_has_no_reserved_parent_slot ... ok
+test project_activity::tests::stale_execution_rejects_receipt_events_outbox_and_companion_atomically ... ok
+test project_activity::tests::stale_registry_rejects_receipt_events_outbox_and_companion_atomically ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 1808 filtered out; finished in 5.85s
+

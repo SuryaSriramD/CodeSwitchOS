@@ -1,3 +1,5 @@
+import { FileEvidence } from "./FileEvidence";
+import type { FileEvidenceApi } from "@codeswitchos/shared";
 import { ChatArchiveExport } from "./ChatArchiveExport";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AppSnapshot, ChatArchiveApi, ChatExportApi, HistoryContextView, HistoryPage, NativeProcessEvidenceApi, NativeCheckEvidenceApi, ProjectHistoryApi } from "@codeswitchos/shared";
@@ -7,9 +9,9 @@ import { NativeCheckEvidence } from "./NativeCheckEvidence";
 import { historyMessage, historyOwner } from "./project-history-owner";
 import { pinKey, validateHistoryContext, validateHistoryPage } from "./project-history-validation";
 
-type Api=Pick<ProjectHistoryApi,"getProjectHistory"|"previewProjectHistoryContext"> & Partial<ChatArchiveApi & ChatExportApi & NativeProcessEvidenceApi & NativeCheckEvidenceApi> & {transport:string};
+type Api=Pick<ProjectHistoryApi,"getProjectHistory"|"previewProjectHistoryContext"> & Partial<ChatArchiveApi & ChatExportApi & NativeProcessEvidenceApi & NativeCheckEvidenceApi & FileEvidenceApi> & {transport:string};
 export function ImportedHistoryContext(props:{api:Api;snapshot:AppSnapshot}) {
-  return <><ChatArchive {...props} /><NativeProcessEvidence {...props} /><NativeCheckEvidence {...props} /><ChatArchiveExport {...props} /><ImportedHistoryContextContent key={`${historyOwner(props.api).id}:${props.snapshot.project?.id}:${props.snapshot.revision}`} {...props}/></>;
+  return <><ChatArchive {...props} /><NativeProcessEvidence {...props} /><NativeCheckEvidence {...props} /><FileEvidence {...props} /><ChatArchiveExport {...props} /><ImportedHistoryContextContent key={`${historyOwner(props.api).id}:${props.snapshot.project?.id}:${props.snapshot.revision}`} {...props}/></>;
 }
 function ImportedHistoryContextContent({api,snapshot}:{api:Api;snapshot:AppSnapshot}) {
   const scope=useMemo(()=>({api,id:snapshot.project?.id,revision:snapshot.revision,active:true}),[api,snapshot.project?.id,snapshot.revision]);

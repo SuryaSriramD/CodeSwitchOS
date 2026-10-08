@@ -1,3 +1,4 @@
+import { createFileEvidenceApi } from "./file-evidence-api";
 import { createChatExportApi } from "./chat-export-api";
 import { createSourceControlApi } from "./source-control-api";
 import { createOfflineBackupApi } from "./offline-backup-api";
@@ -166,6 +167,7 @@ export function createDemoApi(): CoordinatorApi {
     ...createChatArchiveApi(null),
     ...createNativeProcessEvidenceApi(null),
     ...createNativeCheckEvidenceApi(null),
+    ...createFileEvidenceApi(null),
     ...createChatExportApi(null),
     ...createSkillsHubApi(null),
     ...createDependencyInputsApi(null),

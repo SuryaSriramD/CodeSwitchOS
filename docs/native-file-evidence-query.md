@@ -1,0 +1,9 @@
+# Original file-operation evidence
+
+The Context view searches native Explorer observations by literal text in recorded actions, source/destination paths and screened detail. Results are ordered newest first and can be filtered by recorded phase. Provider-reported edits, editor saves and file contents are outside this adapter; no current filesystem state is inferred.
+
+Storage scopes both event and original command attribution to the selected project before ordering and limiting candidates. Native reads authenticate the original immutable command, its exact single event, request/binding identities and retained observation. References bind the original command, event UUID/sequence, request/revision and digest of the complete original record plus event. Later observations and current heads never substitute for the selected original. This permits historical inspection after later file requests or restart without recreating execution authority.
+
+Search and exact reads require the current Core, a registered project and an active authenticated lifecycle fence. The existing evidence-read budget bounds SQL row size, cumulative materialized text and query execution. It does not establish the installed 10,000-event latency target or a hard deadline while waiting for dispatch/OS I/O. The UI invalidates pending results on project, application API, project revision, transport, query and filter changes; it checks complete response shapes, original identity and lifecycle before displaying them.
+
+Every result is read-only. A recorded completion is the original native adapter's observation; its original write-fence flag does not assert present ownership or current file contents. Missing, corrupt, foreign or changed evidence refuses exact reads. These results do not authorize file replay, writer release, automatic context inclusion or archive activation. Current qualification is tracked separately in PRODUCT_TRACKER.md.

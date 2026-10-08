@@ -1,0 +1,27 @@
+{
+  "name": "worker-confirmation",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "worker_request::tests::complete_job_producer_native_confirmation_path_writes_exactly_one_synthetic_turn",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T17:41:12.077Z",
+  "finishedAt": "2026-10-08T17:41:14.123Z",
+  "durationMs": 2046,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "af2a1ca068c381f3506487a05772f53a57f4552a603637863cd107544befbda6",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

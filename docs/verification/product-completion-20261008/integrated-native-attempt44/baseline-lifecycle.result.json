@@ -1,0 +1,27 @@
+{
+  "name": "baseline-lifecycle",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "working_copy::lifecycle_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T17:39:49.192Z",
+  "finishedAt": "2026-10-08T17:40:06.489Z",
+  "durationMs": 17297,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "f3b89dadaa0f9d41d908ab91eb8dcea839f892c673cc391735a240f7622506c3",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

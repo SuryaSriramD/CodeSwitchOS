@@ -1,0 +1,32 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "working_copy::lifecycle_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-54436c860f0ee142)
+
+running 3 tests
+test working_copy::lifecycle_tests::active_lifecycle_replacement_invalidates_original_baseline_write_guard ... ok
+test working_copy::lifecycle_tests::baseline_retention_refuses_fenced_projects_before_any_chunk_or_manifest_write ... ok
+test working_copy::lifecycle_tests::retained_baseline_is_readable_but_cannot_be_reaffirmed_after_deletion ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1826 filtered out; finished in 16.64s
+

@@ -781,3 +781,6 @@ fn global_request_identity_and_bounded_original_observations_fail_closed() {
         ))
         .is_err());
 }
+
+#[path = "file_operation_evidence_tests.rs"]
+mod evidence_tests;
