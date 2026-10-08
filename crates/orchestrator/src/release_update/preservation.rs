@@ -5,8 +5,13 @@ use crate::release_update::{
     InstalledBundleObservation,
 };
 
+#[path = "install_inputs.rs"]
+mod inputs;
 #[path = "preservation_journal.rs"]
 pub(in crate::release_update) mod log;
+pub use inputs::{
+    InstallInputCompatibilityBlocker, InstallInputObservation, PreparedInstallInputs,
+};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PreviousBundleStatus {

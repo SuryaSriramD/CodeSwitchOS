@@ -25,6 +25,7 @@ pub use install::{
     InstallIntentReceipt, InstallIntentState, InstallLaunchHealth, InstallReplacementState,
 };
 pub use preservation::{
+    InstallInputCompatibilityBlocker, InstallInputObservation, PreparedInstallInputs,
     PreservedPreviousBundle, PreviousBundlePreservation, PreviousBundleReceipt,
     PreviousBundleStatus,
 };

@@ -116,6 +116,46 @@ fn blockers(summary: &BackupSummary, schema: u64) -> Vec<InstallIntentBlocker> {
 }
 
 impl<'s> BundlePreparation<'s> {
+    /// A resource observation from the live original candidate. Missing legacy
+    /// metadata remains unproven; no binary is run to discover capabilities.
+    pub fn compatibility_with_dispatch(
+        &self,
+        dispatch: &codeswitch_storage::DispatchGuard<'_>,
+    ) -> Result<Option<crate::release_update::BundleCompatibilityObservation>> {
+        use crate::release_update::{bundle_policy as policy, compatibility};
+        use std::io::Read;
+        let original = self.verified_install_input_with_dispatch(dispatch)?;
+        let tree = self
+            .tree
+            .as_ref()
+            .ok_or_else(|| refusal("original candidate tree absent"))?;
+        let value = if let Some(mut resource) =
+            tree.compatibility_file(compatibility::RESOURCE, compatibility::MAX_RESOURCE)?
+        {
+            let mut bytes = Vec::new();
+            resource
+                .by_ref()
+                .take(compatibility::MAX_RESOURCE + 1)
+                .read_to_end(&mut bytes)
+                .map_err(persist)?;
+            let app = tree
+                .compatibility_file(policy::MAIN, policy::MAX_FILE)?
+                .ok_or_else(|| refusal("original candidate app absent"))?;
+            let helper = tree
+                .compatibility_file(policy::HELPER, policy::MAX_FILE)?
+                .ok_or_else(|| refusal("original candidate helper absent"))?;
+            Some(compatibility::match_resource(
+                &bytes,
+                &app,
+                &helper,
+                original.intent.version,
+            )?)
+        } else {
+            None
+        };
+        self.verified_install_input_with_dispatch(dispatch)?;
+        Ok(value)
+    }
     /// Additive native preflight. The caller supplies the original offline access
     /// owner and its sealed inspected package; no serialized summary is accepted.
     pub fn preview_install_intent<'p>(
