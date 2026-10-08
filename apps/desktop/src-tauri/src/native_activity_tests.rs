@@ -1,6 +1,41 @@
 use super::*;
 
 #[test]
+fn original_scope_cannot_begin_twice_or_erase_first_attempt() {
+    let owner = NativeActivity::new();
+    let mut ticket = owner.admit(Family::Startup, Uuid::new_v4()).unwrap();
+    ticket.begin().unwrap();
+    let collection = owner.collect().unwrap();
+    let original = collection.observe().unwrap();
+    assert!(ticket.begin().is_err());
+    collection.revalidate(&original).unwrap();
+    assert!(original.entries()[0].attempted);
+    drop(ticket);
+    assert_eq!(
+        collection.observe().unwrap().entries()[0].state,
+        State::LostRecoveryRequired
+    );
+}
+
+#[test]
+fn resource_families_cannot_begin_from_unbound_ids() {
+    for family in [
+        Family::Recovery,
+        Family::Inbox,
+        Family::Worker,
+        Family::Supervisor,
+    ] {
+        let owner = NativeActivity::new();
+        let mut ticket = owner.admit(family, Uuid::new_v4()).unwrap();
+        assert!(ticket.begin().is_err());
+        let collection = owner.collect().unwrap();
+        let original = collection.observe().unwrap();
+        assert_eq!(original.entries()[0].state, State::Held);
+        assert!(!original.entries()[0].attempted);
+    }
+}
+
+#[test]
 fn empty_ledger_never_reports_complete_live_or_resource_coverage() {
     let collection = NativeActivity::new().collect().unwrap();
     let observed = collection.observe().unwrap();

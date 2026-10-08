@@ -1,0 +1,145 @@
+//! Exact native resource custody for integrated live families. No path, stored
+//! receipt, digest or status can construct these owners or release their scopes.
+use super::*;
+use crate::application_lock::ApplicationLockLease;
+use codeswitch_orchestrator::{execution::CoreSession, service::CoordinatorService};
+use codeswitch_storage::BlobStore;
+use sha2::{Digest, Sha256};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum Scope {
+    Recovery,
+    Inbox,
+    Worker {
+        job: Uuid,
+        request_digest: String,
+    },
+    Supervisor {
+        project: Uuid,
+        team: Uuid,
+        request_digest: String,
+    },
+}
+impl Scope {
+    pub(crate) fn worker(
+        request: &codeswitch_orchestrator::worker_request::PrepareAssignmentWorkerRequest,
+    ) -> Result<Self> {
+        Ok(Self::Worker {
+            job: request.job_id,
+            request_digest: digest(request)?,
+        })
+    }
+    pub(crate) fn supervisor(
+        request: &codeswitch_orchestrator::supervisor_request::PrepareSupervisorRequest,
+    ) -> Result<Self> {
+        Ok(Self::Supervisor {
+            project: request.selection.expected_project_id,
+            team: request.selection.expected_team_id,
+            request_digest: digest(request)?,
+        })
+    }
+    fn matches(&self, family: Family) -> bool {
+        match (self, family) {
+            (Self::Recovery, Family::Recovery) | (Self::Inbox, Family::Inbox) => true,
+            (
+                Self::Worker {
+                    job,
+                    request_digest,
+                },
+                Family::Worker,
+            ) => !job.is_nil() && request_digest.len() == 64,
+            (
+                Self::Supervisor {
+                    project,
+                    team,
+                    request_digest,
+                },
+                Family::Supervisor,
+            ) => !project.is_nil() && !team.is_nil() && request_digest.len() == 64,
+            _ => false,
+        }
+    }
+}
+
+/// Strong original owners retained both by the actual producer and the ledger.
+/// There is no Clone/Serde/from-path constructor or public raw lock handle.
+pub(crate) struct Resources {
+    service: Arc<CoordinatorService>,
+    session: Arc<CoreSession>,
+    _blobs: Arc<BlobStore>,
+    _application_lock: ApplicationLockLease,
+    _scope: Scope,
+}
+impl Resources {
+    pub(crate) fn service(&self) -> &Arc<CoordinatorService> {
+        &self.service
+    }
+    pub(crate) fn session(&self) -> &Arc<CoreSession> {
+        &self.session
+    }
+}
+
+impl Ticket {
+    /// The ticket already exists before the runtime lock exposes any backend.
+    /// Only original private native DesktopRuntime resources are captured.
+    pub(crate) fn bind_runtime(
+        &mut self,
+        runtime: &Arc<Mutex<crate::DesktopRuntime>>,
+        scope: Scope,
+    ) -> Result<Arc<Resources>> {
+        let runtime = runtime.lock().map_err(|_| UNAVAILABLE)?;
+        self.bind_original(
+            &runtime.service,
+            &runtime.execution_session,
+            &runtime.blobs,
+            &runtime._application_lock,
+            scope,
+        )
+    }
+
+    /// Startup owns these exact values before DesktopRuntime exists. This method
+    /// accepts only native owners, never reopened paths or deserialized metadata.
+    pub(crate) fn bind_original(
+        &mut self,
+        service: &Arc<CoordinatorService>,
+        session: &Arc<CoreSession>,
+        blobs: &Arc<BlobStore>,
+        application_lock: &ApplicationLockLease,
+        scope: Scope,
+    ) -> Result<Arc<Resources>> {
+        let mut inner = self.owner.lock()?;
+        if self.exact(&mut inner)?.attempted || !scope.matches(self.family) {
+            return Err(UNAVAILABLE.into());
+        }
+        if inner.resources.contains_key(&(self.family, self.original)) {
+            return Err(UNAVAILABLE.into());
+        }
+        let resources = Arc::new(Resources {
+            service: Arc::clone(service),
+            session: Arc::clone(session),
+            _blobs: Arc::clone(blobs),
+            _application_lock: application_lock.try_clone().map_err(|_| UNAVAILABLE)?,
+            _scope: scope,
+        });
+        next(&mut inner)?;
+        inner
+            .resources
+            .insert((self.family, self.original), Arc::clone(&resources));
+        Ok(resources)
+    }
+}
+
+#[cfg(test)]
+#[path = "native_activity_resources_tests.rs"]
+pub(crate) mod tests;
+
+fn digest(value: &impl serde::Serialize) -> Result<String> {
+    let bytes = serde_json::to_vec(value).map_err(|_| UNAVAILABLE)?;
+    if bytes.len() > 16 * 1024 {
+        return Err(UNAVAILABLE.into());
+    }
+    let mut hash = Sha256::new();
+    hash.update(b"CodeSwitchOS/native-activity/request/v1\0");
+    hash.update(bytes);
+    Ok(format!("{:x}", hash.finalize()))
+}

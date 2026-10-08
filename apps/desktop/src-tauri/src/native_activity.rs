@@ -7,6 +7,8 @@ use uuid::Uuid;
 #[path = "native_activity_census.rs"]
 mod census;
 pub(crate) use census::MissingCoverage;
+#[path = "native_activity_resources.rs"]
+pub(crate) mod resources;
 
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
@@ -17,6 +19,10 @@ pub(crate) enum Family {
     Startup,
     ClaudeLogin,
     CodexLogin,
+    Recovery,
+    Inbox,
+    Worker,
+    Supervisor,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,6 +47,7 @@ struct Inner {
     generation: u64,
     capture: Option<Uuid>,
     entries: BTreeMap<(Family, Uuid), Entry>,
+    resources: BTreeMap<(Family, Uuid), Arc<resources::Resources>>,
 }
 
 /// Created once by native app setup, before startup and independent auth brokers.
@@ -71,6 +78,7 @@ pub(crate) struct Observation {
     capture: Uuid,
     generation: u64,
     entries: Vec<Entry>,
+    resources: BTreeMap<(Family, Uuid), Arc<resources::Resources>>,
 }
 
 impl NativeActivity {
@@ -80,6 +88,7 @@ impl NativeActivity {
                 generation: 0,
                 capture: None,
                 entries: BTreeMap::new(),
+                resources: BTreeMap::new(),
             }),
         })
     }
@@ -149,7 +158,14 @@ impl Ticket {
     /// its already-held original remains visible and cannot be declared absent.
     pub(crate) fn begin(&mut self) -> Result<()> {
         let mut inner = self.owner.lock()?;
-        self.exact(&mut inner)?;
+        if self.exact(&mut inner)?.attempted
+            || (matches!(
+                self.family,
+                Family::Recovery | Family::Inbox | Family::Worker | Family::Supervisor
+            ) && !inner.resources.contains_key(&(self.family, self.original)))
+        {
+            return Err(UNAVAILABLE.into());
+        }
         next(&mut inner)?;
         self.exact(&mut inner)?.attempted = true;
         Ok(())
@@ -166,6 +182,7 @@ impl Ticket {
             }
             next(&mut inner)?;
             inner.entries.remove(&(self.family, self.original));
+            inner.resources.remove(&(self.family, self.original));
         }
         self.returned = true;
         Ok(())
@@ -215,6 +232,7 @@ impl Collection {
             capture: self.id,
             generation: inner.generation,
             entries: inner.entries.values().cloned().collect(),
+            resources: inner.resources.clone(),
         })
     }
 
@@ -225,6 +243,13 @@ impl Collection {
             || observation.capture != self.id
             || observation.generation != inner.generation
             || !inner.entries.values().eq(observation.entries.iter())
+            || inner.resources.len() != observation.resources.len()
+            || inner.resources.iter().any(|(key, owner)| {
+                !observation
+                    .resources
+                    .get(key)
+                    .is_some_and(|old| Arc::ptr_eq(old, owner))
+            })
         {
             return Err(UNAVAILABLE.into());
         }
