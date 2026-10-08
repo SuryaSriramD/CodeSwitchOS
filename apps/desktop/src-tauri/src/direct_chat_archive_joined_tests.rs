@@ -248,9 +248,11 @@ fn selected_status_preserves_held_original_identity_after_body_loss() {
     assert_eq!(view["active"]["request"]["state"], "recoveryRequired");
     assert_eq!(view["requested"]["commandId"], json!(f.identity.request_id));
     assert_eq!(view["requested"]["state"], "recoveryRequired");
-    assert!(view["requested"]["turnId"].is_null());
+    assert_eq!(view["requested"]["turnId"], json!(f.identity.turn_id));
     assert_eq!(view["history"]["state"], "recoveryRequired");
-    assert!(status::read(backend, &f.status_request(false)).is_err());
+    let command_only = status::read(backend, &f.status_request(false)).unwrap();
+    let command_only = serde_json::to_value(command_only).unwrap();
+    assert_eq!(command_only["viewState"], observed["viewState"]);
 }
 
 #[test]
@@ -344,4 +346,83 @@ fn activated_cached_broker_refuses_legacy_open_without_replacing_original() {
         before
     );
     assert!(broker.lifecycle.runs.lock().unwrap().is_empty());
+}
+
+#[test]
+fn command_only_archived_status_uses_protected_identity_without_opening_chat_service() {
+    let f = Fixture::new();
+    let request = f.status_request(false);
+    let identity = f.identity.clone();
+    f.remove_original_body();
+    let (backend, files) = f.into_backend();
+    let runtime = async_questions::test_runtime(&backend, files.path());
+    let observed = status::route(&runtime, &request).unwrap().unwrap();
+    assert!(observed.conversation.is_none());
+    assert!(!observed.runtime_available && !observed.signed_in);
+    let observed = serde_json::to_value(observed).unwrap();
+    assert_eq!(
+        observed["viewState"]["conversationId"],
+        json!(identity.conversation_id)
+    );
+    assert_eq!(observed["viewState"]["active"]["state"], "held");
+    assert_eq!(
+        observed["viewState"]["requested"]["turnId"],
+        json!(identity.turn_id)
+    );
+    assert_eq!(
+        observed["viewState"]["requested"]["state"],
+        "recoveryRequired"
+    );
+}
+
+#[test]
+fn original_status_rejects_wrong_scope_and_unknown_command_never_selects_latest() {
+    let f = Fixture::new();
+    let mut request = f.status_request(true);
+    request.conversation_id = Some(Uuid::new_v4().to_string());
+    assert!(status::read(&f.chat.backend, &request).is_err());
+    request = f.status_request(false);
+    request.project_id = Uuid::new_v4().to_string();
+    assert!(status::read(&f.chat.backend, &request).is_err());
+    request = f.status_request(false);
+    request.command_id = Some(Uuid::new_v4().to_string());
+    assert!(status::read(&f.chat.backend, &request).is_err());
+    // Explicit original conversation selection is independent of an unknown
+    // requested command. Its real owner remains held; the command is not Fresh.
+    request.conversation_id = Some(f.identity.conversation_id.to_string());
+    let observed = serde_json::to_value(status::read(&f.chat.backend, &request).unwrap()).unwrap();
+    assert_eq!(observed["viewState"]["active"]["state"], "held");
+    assert_eq!(
+        observed["viewState"]["requested"]["state"],
+        "recoveryRequired"
+    );
+    assert!(observed["viewState"]["requested"]["turnId"].is_null());
+}
+
+#[test]
+fn missing_protected_original_proof_is_recovery_and_never_catalog_fallback() {
+    let f = Fixture::new();
+    let request = f.status_request(false);
+    let identity = f.identity.clone();
+    let (backend, files) = f.into_backend();
+    let db = rusqlite::Connection::open(files.path().join("state.db")).unwrap();
+    db.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
+        .unwrap();
+    db.pragma_update(None, "foreign_keys", "OFF").unwrap();
+    // Retain inventory/claim evidence while removing the exact original receipt.
+    // This is corruption, not legitimate erasure or a new unused request.
+    db.execute(
+        "DELETE FROM commands WHERE command_id=?1",
+        [identity.request_id.to_string()],
+    )
+    .unwrap();
+    assert!(status::read(&backend, &request).is_err());
+    assert!(backend
+        .service
+        .ordinary_history_request_identity(
+            &backend.session,
+            identity.project_id,
+            identity.request_id
+        )
+        .is_err());
 }
