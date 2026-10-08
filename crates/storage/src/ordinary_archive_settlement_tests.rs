@@ -408,3 +408,70 @@ fn reopen_can_read_original_settlement_but_cannot_revive_intent() {
         .read_archive_writer_settlement(&gate, intent.publication_id())
         .is_err());
 }
+
+#[test]
+fn ordinary_content_update_cannot_revive_settled_original_active_owner() {
+    let live = Live::new();
+    let gate = live.f.store.dispatch_guard().unwrap();
+    let (writers, activity) = capture(&live.f, &gate);
+    let intent = live
+        .f
+        .store
+        .prepare_archive_writer_settlement(&gate, &live.identity, &writers, &activity)
+        .unwrap();
+    live.f
+        .store
+        .publish_archive_writer_settlement(&gate, &intent, &writers, &activity, |_, _, _, _| Ok(()))
+        .unwrap();
+    let active = live.active(&gate);
+    assert!(active.record.identity.is_none());
+    let ArchiveRecordRead::Present(latest) = live
+        .f
+        .store
+        .read_archive_latest_turn(
+            &gate,
+            &live.blobs,
+            live.identity.project_id,
+            live.identity.conversation_id,
+        )
+        .unwrap()
+    else {
+        panic!("latest missing")
+    };
+    let turn = latest.turn.unwrap();
+    let changes = [
+        ArchiveRecordChange::Turn {
+            expected_revision: turn.revision,
+            record: turn.record,
+        },
+        ArchiveRecordChange::ActiveTurn {
+            expected_revision: active.revision,
+            record: ActiveTurnRecord {
+                identity: Some(live.identity.clone()),
+                ..active.record
+            },
+        },
+    ];
+    let publication = Uuid::new_v4();
+    assert!(matches!(
+        live.f.store.publish_archive_update(
+            &gate,
+            &live.blobs,
+            publication,
+            live.identity.request_id,
+            live.identity.project_id,
+            &changes,
+            &[]
+        ),
+        Err(Error::RequestClaimArchiveUnavailable)
+    ));
+    let after = live.active(&gate);
+    assert!(after.record.identity.is_none());
+    assert_eq!(after.revision, active.revision);
+    assert!(live
+        .f
+        .store
+        .load_projection(&format!("ordinary.archive.v1.publication.{publication}"))
+        .unwrap()
+        .is_none());
+}
