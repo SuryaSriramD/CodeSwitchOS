@@ -6,6 +6,8 @@ use hmac::{Hmac, Mac};
 use std::collections::{BTreeMap, BTreeSet};
 #[path = "execution_receipts_baseline.rs"]
 mod baseline;
+#[path = "execution_receipts_footprint.rs"]
+mod footprint;
 
 pub const EXECUTION_CONTINUITY_FORMAT: u32 = 1;
 const FORMAT: u32 = EXECUTION_CONTINUITY_FORMAT;
@@ -71,6 +73,7 @@ struct Receipt {
     after: State,
     original: OriginalBinding,
     content: Option<ContentRef>,
+    footprint: ContentRef,
     seal: String,
 }
 /// This is private application-shared content, NOT protected metadata. Store
@@ -285,6 +288,7 @@ fn anchor(c: &Connection, key: &[u8; 32]) -> Result<(Anchor, String)> {
 }
 fn validate_receipt(value: &Receipt, command: &str, revision: u64, key: &[u8; 32]) -> Result<()> {
     value.authenticate(key)?;
+    footprint::validate_reference(value)?;
     if value.format != FORMAT
         || value.sequence != revision
         || revision == 0
@@ -443,7 +447,19 @@ fn mutation<'a>(
     }
 }
 pub(super) fn dependent_count(key: &str, value: &Value, updates: &[&ProjectionUpdate]) -> usize {
-    1 + usize::from(mutation(key, value, updates).is_some())
+    2 + usize::from(mutation(key, value, updates).is_some())
+}
+pub(super) fn add_projection_keys(prepared: &PreparedCommit<'_>, keys: &mut BTreeSet<String>) {
+    keys.insert(HEAD.into());
+    keys.insert(footprint::key(prepared.command_id));
+    if prepared.key == EXECUTION
+        || prepared
+            .updates
+            .iter()
+            .any(|update| update.key == EXECUTION)
+    {
+        keys.insert(content_key(prepared.command_id));
+    }
 }
 fn closed_primary(key: &str) -> bool {
     if matches!(
@@ -541,6 +557,7 @@ pub(super) fn budget(
     updates: &[&ProjectionUpdate],
 ) -> Result<usize> {
     let content = mutation(key, value, updates).map(|v| snapshot(command, i64::MAX as u64, v));
+    let (footprint, footprint_bytes) = footprint::quote(key, command, value, updates)?;
     let record = Receipt {
         format: FORMAT,
         sequence: i64::MAX as u64,
@@ -562,17 +579,20 @@ pub(super) fn budget(
             content_digest: "f".repeat(64),
         },
         seal: "f".repeat(64),
+        footprint,
         content: content
             .as_ref()
             .map(|v| content_ref(command, v))
             .transpose()?,
     };
-    let mut bytes = private_cost(
-        HEAD,
-        i64::MAX as u64 - 1,
-        &receipt_command(command),
-        &serde_json::to_value(record)?,
-    )?;
+    let mut bytes = footprint_bytes
+        .checked_add(private_cost(
+            HEAD,
+            i64::MAX as u64 - 1,
+            &receipt_command(command),
+            &serde_json::to_value(record)?,
+        )?)
+        .ok_or(Error::InvalidInput)?;
     if let Some(content) = content {
         bytes = bytes
             .checked_add(private_cost(
@@ -593,6 +613,7 @@ pub(super) struct Pending {
     before: State,
     after: State,
     content: Option<SnapshotContent>,
+    footprint: footprint::Content,
 }
 /// Missing original bodies can be intentional private redaction, but each
 /// retained orphan must still have its independent protected Q. Unknown or
@@ -717,6 +738,12 @@ pub(super) fn authenticate_duplicate(
         if retained
             || fixed(
                 c,
+                &footprint::key(prepared.command_id),
+                &footprint::command(prepared.command_id),
+            )?
+            .is_some()
+            || fixed(
+                c,
                 &content_key(prepared.command_id),
                 &content_command(prepared.command_id),
             )?
@@ -751,6 +778,11 @@ pub(super) fn authenticate_duplicate(
     {
         return Err(Error::IntegrityFailed);
     }
+    let footprint = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
+    if footprint != footprint::prepare(prepared)? {
+        return Err(Error::IntegrityFailed);
+    }
+    footprint::validate_original(&footprint, &original)?;
     if let Some(reference) = &receipt.content {
         let proof = fixed(c, &reference.key, &reference.command)?.ok_or(Error::IntegrityFailed)?;
         let value: SnapshotContent = serde_json::from_value(proof.projection)?;
@@ -802,6 +834,15 @@ pub(super) fn prepare(
     {
         return Err(Error::IntegrityFailed);
     }
+    if fixed(
+        c,
+        &footprint::key(prepared.command_id),
+        &footprint::command(prepared.command_id),
+    )?
+    .is_some()
+    {
+        return Err(Error::IntegrityFailed);
+    }
     if c.query_row("SELECT EXISTS(SELECT 1 FROM data_inventory_records WHERE record_kind='command' AND record_id=?1) OR EXISTS(SELECT 1 FROM data_inventory_commits WHERE command_id=?1)", [prepared.command_id], |r| r.get::<_,bool>(0))? {
         return Err(Error::IntegrityFailed);
     }
@@ -827,6 +868,7 @@ pub(super) fn prepare(
     if sequence >= i64::MAX as u64 || after.revision >= i64::MAX as u64 {
         return Err(Error::InvalidInput);
     }
+    let footprint = footprint::prepare(prepared)?;
     Ok(Pending {
         sequence,
         anchor_digest,
@@ -834,6 +876,7 @@ pub(super) fn prepare(
         before,
         after,
         content,
+        footprint,
     })
 }
 pub(super) fn publish(
@@ -851,6 +894,11 @@ pub(super) fn publish(
         || state(execution(tx)?.as_ref())? != pending.after
     {
         return Err(Error::IntegrityFailed);
+    }
+    footprint::validate_original(&pending.footprint, &row)?;
+    footprint::validate_applied(tx, &pending.footprint)?;
+    if let Some(content) = &pending.content {
+        footprint::validate_execution(&pending.footprint, &content.execution)?;
     }
     let body = pending
         .content
@@ -872,6 +920,7 @@ pub(super) fn publish(
             content_digest: original_digest(&row)?,
         },
         content: body.clone(),
+        footprint: footprint::reference(prepared.command_id, &pending.footprint)?,
         seal: String::new(),
     };
     receipt.seal = keyed_seal(
@@ -879,6 +928,7 @@ pub(super) fn publish(
         b"CodeSwitchOS/execution-continuity/receipt-seal/v1\0",
         &receipt.signing_value(),
     )?;
+    footprint::publish(tx, key, prepared.command_id, pending.footprint, observer)?;
     let inventory = inventory();
     if let (Some(content), Some(reference)) = (pending.content, body) {
         let value = serde_json::to_value(content)?;
@@ -1004,7 +1054,7 @@ pub(crate) fn verify_schema(c: &Connection, key: &[u8; 32]) -> Result<()> {
 mod capture;
 pub use capture::{
     ExecutionContinuityClassification, ExecutionContinuityObservation, ExecutionContinuityOriginal,
-    ExecutionContinuityTransition,
+    ExecutionContinuityProjectionWrite, ExecutionContinuityTransition,
 };
 
 #[cfg(test)]

@@ -1653,3 +1653,70 @@ fn read_only_update_receipt_refuses_missing_retained_original_after_reopen() {
         )
         .is_err());
 }
+
+#[test]
+fn archive_batch_budget_counts_every_child_footprint_at_dependency_boundary() {
+    let f = Fixture::new(false);
+    let project = f.spec.project_id;
+    let publication = Uuid::new_v4();
+    let body = f.blobs.put(b"{}").unwrap();
+    let changes = (0..8)
+        .map(|_| ArchiveRecordChange::Domain {
+            expected_revision: 0,
+            record: ArchiveDomainRecord {
+                format: INDEXED_RECORD_FORMAT,
+                project_id: project,
+                kind: ArchiveDomainKind::Handoff,
+                id: Uuid::new_v4(),
+                body: body.clone(),
+                legacy_source: None,
+            },
+        })
+        .collect::<Vec<_>>();
+    let c = f.store.lock().unwrap();
+    let batch = Batch::new(&c, &KEY, project, publication, None, &changes).unwrap();
+    let children = batch.prepared().unwrap();
+    assert_eq!(children.len(), 8);
+    let value = json!({});
+    let mut guards = (0..46)
+        .map(|i| ProjectionGuard {
+            key: format!("guard-{i:02}"),
+            expected_revision: 0,
+        })
+        .collect::<Vec<_>>();
+    let parent = commit_engine::PreparedCommit::new(
+        "budget-parent",
+        0,
+        "budget-parent",
+        &value,
+        &[],
+        &[],
+        &guards,
+        None,
+        0,
+    )
+    .unwrap();
+    // 46 guards + eight child primaries + nine private footprints + shared Q head.
+    batch.check_budget(&parent, &children, 0).unwrap();
+    drop(parent);
+    guards.push(ProjectionGuard {
+        key: "guard-overflow".into(),
+        expected_revision: 0,
+    });
+    let parent = commit_engine::PreparedCommit::new(
+        "budget-parent",
+        0,
+        "budget-parent",
+        &value,
+        &[],
+        &[],
+        &guards,
+        None,
+        0,
+    )
+    .unwrap();
+    assert!(matches!(
+        batch.check_budget(&parent, &children, 0),
+        Err(Error::InvalidInput)
+    ));
+}

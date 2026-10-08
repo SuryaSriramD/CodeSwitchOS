@@ -245,7 +245,7 @@ fn all_originals_get_dense_changed_or_unchanged_receipts_without_rewriting_p() {
     );
     assert_eq!(capture.transitions()[2].after_projection(), None);
     assert_eq!(count(&store, "events"), 2);
-    assert_eq!(count(&store, "commands"), 8);
+    assert_eq!(count(&store, "commands"), 11);
 }
 #[test]
 fn changed_snapshot_is_private_content_and_q_is_only_a_commitment() {
@@ -651,7 +651,7 @@ fn unchanged_and_changed_quotes_include_all_generated_bytes_and_dependencies() {
         PreparedCommit::new_internal(EXECUTION, 0, "core", &value, &[], &[], &[], None, 0, false)
             .unwrap();
     assert!(p.commit_bytes > old.commit_bytes);
-    assert_eq!(p.dependent_count(), 2);
+    assert_eq!(p.dependent_count(), 3);
     let updates = (0..MAX_DEPENDENT_PROJECTIONS - 1)
         .map(|i| ProjectionUpdate {
             key: format!("dep-{i}"),
@@ -848,7 +848,15 @@ fn private_quote_covers_actual_serialized_receipts_without_altering_original_has
         &serde_json::from_str(&source.projection_json).unwrap(),
     )
     .unwrap();
-    assert!(prepared.commit_bytes >= original_bytes + q_bytes + source_bytes);
+    let footprint = original(&c, &footprint::command("quote")).unwrap().unwrap();
+    let footprint_bytes = private_cost(
+        &footprint.key,
+        0,
+        &footprint.command,
+        &serde_json::from_str(&footprint.projection_json).unwrap(),
+    )
+    .unwrap();
+    assert!(prepared.commit_bytes >= original_bytes + q_bytes + source_bytes + footprint_bytes);
 }
 #[test]
 fn multi_original_transaction_cannot_publish_partial_continuity() {
@@ -1121,3 +1129,6 @@ fn baseline_bodyless_membership_remains_occupied_after_locator_loss() {
     assert!(store.commit("new", 0, "bodyless", &json!({}), &[]).is_err());
     assert_eq!(count(&store, "commands"), before);
 }
+
+#[path = "execution_receipts_footprint_tests.rs"]
+mod footprint_tests;

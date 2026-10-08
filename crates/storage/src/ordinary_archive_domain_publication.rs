@@ -327,10 +327,6 @@ impl Store {
         }
         let domain: ArchiveDomainRecord =
             serde_json::from_value(intent.batch.binding.records[0].projection.clone())?;
-        if blobs.put(&intent.body)? != domain.body {
-            return Err(Error::IntegrityFailed);
-        }
-        intent.batch.authenticate_bodies(blobs)?;
         intent.batch.validate_heads(&tx, &self.key)?;
         let key = publication_key(intent.publication_id());
         let value = serde_json::to_value(intent.parent())?;
@@ -354,12 +350,25 @@ impl Store {
             0,
         )?;
         let children = intent.batch.prepared()?;
-        if parent.dependent_count() + children.len() + 2 > MAX_DEPENDENT_PROJECTIONS {
-            return Err(Error::InvalidInput);
-        }
+        let origin_writes = intent
+            .origin
+            .writes
+            .iter()
+            .map(OwnedOriginWrite::prepared)
+            .collect::<Result<Vec<_>>>()?;
+        parent.check_batch_dependencies(
+            &children
+                .iter()
+                .chain(origin_writes.iter())
+                .collect::<Vec<_>>(),
+        )?;
         intent
             .batch
             .check_budget(&parent, &children, intent.origin.commit_bytes()?)?;
+        if blobs.put(&intent.body)? != domain.body {
+            return Err(Error::IntegrityFailed);
+        }
+        intent.batch.authenticate_bodies(blobs)?;
         let receipt = parent.apply(&tx, &self.key, &mut observer)?;
         if receipt.duplicate {
             return Err(Error::IntegrityFailed);

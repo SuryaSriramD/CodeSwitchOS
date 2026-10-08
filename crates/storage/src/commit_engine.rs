@@ -24,6 +24,25 @@ impl<'a> PreparedCommit<'a> {
     pub(super) fn dependent_count(&self) -> usize {
         self.updates.len() + self.guards.len() + self.continuity_projection_count
     }
+    /// Count every distinct touched/read projection in a multi-original
+    /// transaction, including storage-generated continuity records. The first
+    /// primary is the publication root; all other primary keys are dependents.
+    pub(super) fn check_batch_dependencies(&self, others: &[&PreparedCommit<'_>]) -> Result<()> {
+        let mut keys = std::collections::BTreeSet::new();
+        for prepared in std::iter::once(self).chain(others.iter().copied()) {
+            keys.insert(prepared.key.to_owned());
+            keys.extend(prepared.updates.iter().map(|v| v.key.clone()));
+            keys.extend(prepared.guards.iter().map(|v| v.key.clone()));
+            if prepared.continuity {
+                execution_receipts::add_projection_keys(prepared, &mut keys);
+            }
+        }
+        keys.remove(self.key);
+        if keys.len() > MAX_DEPENDENT_PROJECTIONS {
+            return Err(Error::InvalidInput);
+        }
+        Ok(())
+    }
     #[allow(clippy::too_many_arguments)]
     pub(super) fn new(
         key: &'a str,

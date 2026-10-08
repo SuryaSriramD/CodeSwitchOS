@@ -179,6 +179,13 @@ impl HistoricalBatch {
             .iter()
             .map(HistoricalMetadata::prepared)
             .collect::<Result<Vec<_>>>()?;
+        parent.check_batch_dependencies(
+            &children
+                .iter()
+                .chain(metadata.iter())
+                .chain(std::iter::once(&checkpoint))
+                .collect::<Vec<_>>(),
+        )?;
         let metadata_bytes = metadata.iter().try_fold(0usize, |total, record| {
             total
                 .checked_add(record.commit_bytes)
