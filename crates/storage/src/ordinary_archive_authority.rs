@@ -74,6 +74,9 @@ pub(in crate::ordinary_archive) fn bound_head_in(
             {
                 return Err(Error::IntegrityFailed);
             }
+            if let Some(native) = &update.native_settlement {
+                native.validate(&update)?;
+            }
             let original = metadata_in(c, key_material, project, update.originating_request_id)?
                 .ok_or(Error::IntegrityFailed)?;
             validate_update_origin(c, key_material, &original)?;

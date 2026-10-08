@@ -435,3 +435,6 @@ mod owner_resolution_tests;
 
 #[path = "ordinary_archive_activation_tests.rs"]
 mod activation_tests;
+
+#[path = "ordinary_archive_settlement_tests.rs"]
+mod settlement_tests;
