@@ -1198,4 +1198,5 @@ pub(crate) use direct_chat_keys::validate_direct_chat_writer_keys_in;
 pub use direct_chat_keys::{
     CapturedNativeCommand, CapturedNativeEvent, DirectChatWriterEvidence,
     DirectChatWriterKeyObservation, NativeCommandEvidence, NativeLatestEvidence,
+    ScmOperationEvidence, ScmOperationKeyObservation,
 };

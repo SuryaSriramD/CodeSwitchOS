@@ -229,3 +229,65 @@ fn v5_fence_preserves_v4_evidence_and_rejects_damaged_new_markers() {
         Err(Error::IntegrityFailed)
     ));
 }
+
+#[test]
+fn v8_event_index_migrates_older_stores_without_changing_original_bytes() {
+    for version in [1_i64, 3, 5, 6, 7] {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("old-schema.db");
+        let old = open_keyed(&path, &KEY, false).unwrap();
+        old.execute_batch(include_str!("schema.sql")).unwrap();
+        for (step, sql) in [
+            (2, include_str!("schema_v2.sql")),
+            (3, include_str!("schema_v3.sql")),
+            (4, include_str!("schema_v4.sql")),
+            (5, include_str!("schema_v5.sql")),
+            (6, include_str!("schema_v6.sql")),
+            (7, include_str!("schema_v7.sql")),
+        ] {
+            if version >= step {
+                old.execute_batch(sql).unwrap();
+            }
+        }
+        old.pragma_update(None, "user_version", version).unwrap();
+        old.execute_batch("INSERT INTO projections VALUES('legacy-original',1,'{\"retained\":true}'); INSERT INTO commands VALUES('legacy-original-command','legacy-original','unchanged-fingerprint','{\"revision\":1,\"first_sequence\":null,\"last_sequence\":null,\"duplicate\":false}','{\"retained\":true}','original-time'); INSERT INTO events VALUES(1,'original-event','project','sourceControlOperation','{\"historical\":true}','original-time',1);").unwrap();
+        let before:(String,String,String) = old.query_row("SELECT request_hash,result_json,projection_json FROM commands WHERE command_id='legacy-original-command'",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap();
+        verify_schema(&old, &KEY).unwrap(); // Read-only old backup compatibility.
+        drop(old);
+        let upgraded = Store::open(&path, &KEY).unwrap();
+        let c = upgraded.lock().unwrap();
+        assert_eq!(
+            c.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
+                .unwrap(),
+            8
+        );
+        verify_event_kind_index(&c).unwrap();
+        let after=c.query_row("SELECT request_hash,result_json,projection_json FROM commands WHERE command_id='legacy-original-command'",[],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?))).unwrap();
+        assert_eq!(before, after);
+        assert_eq!(
+            c.query_row(
+                "SELECT payload_json FROM events WHERE event_id='original-event'",
+                [],
+                |r| r.get::<_, String>(0)
+            )
+            .unwrap(),
+            "{\"historical\":true}"
+        );
+        drop(c);
+        drop(upgraded);
+        Store::open(&path, &KEY).unwrap();
+    }
+}
+
+#[test]
+fn schema8_missing_or_substituted_kind_index_refuses_open_without_repair() {
+    for replacement in ["", "CREATE INDEX events_kind_sequence ON events(sequence,kind)", "CREATE INDEX events_kind_sequence ON events(kind,sequence) WHERE kind='sourceControlOperation'"] {
+        let dir=tempfile::tempdir().unwrap();let path=dir.path().join("indexed.db");
+        let store=Store::open(&path,&KEY).unwrap();
+        store.lock().unwrap().execute_batch(&format!("DROP INDEX events_kind_sequence;{replacement}")).unwrap();
+        drop(store);
+        assert!(matches!(Store::open(&path,&KEY),Err(Error::IntegrityFailed)));
+        let c=open_keyed(&path,&KEY,true).unwrap();
+        assert_eq!(c.query_row("PRAGMA user_version",[],|r|r.get::<_,i64>(0)).unwrap(),8);
+    }
+}
