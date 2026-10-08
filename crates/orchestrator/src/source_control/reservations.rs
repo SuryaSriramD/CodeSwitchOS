@@ -56,7 +56,8 @@ fn captured_record(proof: &CapturedNativeCommand, id: Uuid) -> Result<Record> {
     let captured = &proof.events()[0];
     let event = captured.event();
     require(
-        captured.ownership() == Some(&ownership)
+        captured.schema_version() == 1
+            && captured.ownership() == Some(&ownership)
             && event.project_id == record.view.project_id.to_string()
             && event.payload == serde_json::to_value(&record.view).map_err(persist)?
             && if record.owner.is_none() {
@@ -281,7 +282,8 @@ pub(crate) fn authenticate(
     let mut captured_events = BTreeMap::new();
     for event in captured.events() {
         require(
-            event.ownership().is_some()
+            event.schema_version() == 1
+                && event.ownership().is_some()
                 && captured_events
                     .insert(
                         event.event().sequence,

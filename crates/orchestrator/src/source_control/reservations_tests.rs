@@ -384,3 +384,15 @@ fn original_observation_rejects_changed_same_guard_evidence_without_rebinding() 
     ));
     assert!(observation.revalidate().is_err());
 }
+
+#[test]
+fn changed_event_schema_is_not_reinterpreted_as_the_original_native_format() {
+    let f = Fixture::new();
+    f.original();
+    assert_eq!(f.states().unwrap()[0].state, ScmReservationState::Held);
+    // NewEvent always writes schema 1. This is a genuine retained-row corruption
+    // case, not a forged authenticated future-format producer or MAC bypass.
+    f.corrupt("UPDATE events SET schema_version=2 WHERE kind='sourceControlOperation'");
+    assert!(f.states().is_err());
+    assert!(f.reopen().states().is_err());
+}
