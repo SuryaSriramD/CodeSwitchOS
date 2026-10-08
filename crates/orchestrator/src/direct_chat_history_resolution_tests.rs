@@ -208,15 +208,18 @@ fn changed_exact_native_capture_refuses_publication_before_a_cached_settled_view
     let original = service.store.load_projection(KEY).unwrap().unwrap();
     let mut changed: StoredExecution = serde_json::from_value(original.value).unwrap();
     changed.snapshot.revision += 1;
-    // Fault injection bypasses the native mutation gate on purpose. A later
-    // generic/uninventoried aggregate must not match the captured exact bytes.
+    // Fault injection reuses the retained gate to avoid acquiring it twice.
+    // A later uninventoried aggregate must not match the captured exact bytes.
     service
         .store
-        .commit(
+        .commit_with_updates_with_dispatch(
+            &attempt.audit.gate,
             KEY,
             original.revision,
             "ownership-resolution-capture-fault",
             &serde_json::to_value(changed).unwrap(),
+            &[],
+            &[],
             &[],
         )
         .unwrap();
