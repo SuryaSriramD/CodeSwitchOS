@@ -105,7 +105,7 @@ impl DirectChatWriterEvidence {
         ])
     }
 }
-fn command_binding(value: &NativeCommandEvidence) -> Value {
+pub(super) fn command_binding(value: &NativeCommandEvidence) -> Value {
     match value {
         NativeCommandEvidence::Authenticated(v) => serde_json::json!([
             "authenticated",
@@ -128,7 +128,7 @@ fn unproven<T>(value: Result<T>) -> Result<Option<T>> {
         Err(error) => Err(error),
     }
 }
-fn event(
+pub(super) fn event(
     c: &Connection,
     sequence: u64,
     origin: Option<&str>,
@@ -181,7 +181,7 @@ fn event(
         state_digest: hex::encode(Sha256::digest(serde_json::to_vec(&(hash, saved, state))?)),
     }))
 }
-fn command(
+pub(super) fn command(
     c: &Connection,
     primary: &str,
     id: &str,
@@ -340,4 +340,31 @@ pub(super) fn associations(
         .into_iter()
         .map(|sequence| event(c, sequence, None, budget)?.ok_or(Error::IntegrityFailed))
         .collect()
+}
+
+impl Store {
+    /// Exact original native registration only. Missing/uninventoried evidence
+    /// stays Unproven; no run handle, admission or complete census is produced.
+    pub fn observe_project_run_registration(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        run: Uuid,
+    ) -> Result<NativeCommandEvidence> {
+        self.dispatch_gate.validate(dispatch)?;
+        if run.is_nil() {
+            return Err(Error::InvalidInput);
+        }
+        let mut c = self.lock()?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let mut budget = ReadBudget::new();
+        let value = command(
+            &tx,
+            ACTIVITY_PRIMARY,
+            &format!("project-run-registration:v1:{run}"),
+            &mut budget,
+        )?;
+        budget.check()?;
+        tx.commit()?;
+        Ok(value)
+    }
 }

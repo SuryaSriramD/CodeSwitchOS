@@ -8,7 +8,7 @@ use codeswitch_storage::{
         ArchiveRecordChange, ArchiveTurnView, IndexedTurnRecord, ProtectedRequestRecord,
         RequestIdentity, RequestProvenance,
     },
-    BlobRef, DispatchGuard, InventoryOwnership, ProjectionGuard,
+    BlobRef, DispatchGuard, InventoryOwnership, NativeCommandEvidence, ProjectionGuard,
 };
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -286,6 +286,25 @@ impl CoordinatorService {
         // complete current row against an authenticated primary/companion pair;
         // mutable registry bytes alone cannot supply its native association.
         ensure(*captured == serde_json::to_value(&native).map_err(persist)?)?;
+        let NativeCommandEvidence::Authenticated(captured) = self
+            .store
+            .observe_project_run_registration(gate, native.run_id)
+            .map_err(persist)?
+        else {
+            return Err(invalid("The immutable native registration needs recovery."));
+        };
+        let original = crate::project_activity::historical::original(&captured, native.run_id)?;
+        let value = original.value();
+        ensure(
+            value.run_id == native.run_id
+                && value.project_id == native.project_id
+                && value.conversation_id == native.conversation_id
+                && value.working_copy == native.working_copy
+                && value.provider == native.provider
+                && value.parent_run_id == native.parent_run_id
+                && value.core_instance == session.instance()
+                && value.core_generation == session.generation(),
+        )?;
         Ok(native)
     }
     fn ordinary_domain_source(
