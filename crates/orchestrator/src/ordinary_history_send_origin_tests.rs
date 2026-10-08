@@ -192,14 +192,22 @@ fn lost_inner_first_publication_reply_cannot_recreate_fresh_from_occupied_receip
     f.service
         .retain_send_stage(&f.session, &mut owner, Stage::ArchivePublicationClaimed)
         .unwrap();
-    let first = f
-        .service
-        .publish_ordinary_history_append(&f.session, &mut owner.append)
-        .unwrap();
-    let RequestClaimCommit::Fresh { receipt, claim } = first else {
-        panic!()
+    let receipt = {
+        let first = f
+            .service
+            .publish_ordinary_history_append(&f.session, &mut owner.append)
+            .unwrap();
+        let RequestClaimCommit::Fresh {
+            receipt,
+            claim: _original_claim,
+        } = first
+        else {
+            panic!()
+        };
+        // The actual first claim leaves scope with the lost result. Recovery
+        // below must not reconstruct that native capability from its receipt.
+        receipt
     };
-    drop(claim); // Actual lost original result, not an injected positive gate.
     assert!(owner.fresh.is_none());
     assert_eq!(
         f.service
