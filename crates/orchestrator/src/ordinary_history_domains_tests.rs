@@ -510,3 +510,37 @@ fn mutable_native_registry_tamper_cannot_supply_a_run_association() {
         .is_err());
     assert!(f.publish(&prepared).is_err());
 }
+
+#[test]
+fn later_authenticated_registry_cannot_rewrite_original_native_copy() {
+    let f = Fixture::new(true);
+    let mut registry = f
+        .service
+        .store
+        .load_projection("project.activity.registry.v1")
+        .unwrap()
+        .unwrap()
+        .value;
+    registry["runs"][f.identity.turn_id.to_string()]["workingCopy"]["rootGeneration"] =
+        json!("forged earlier generation");
+    let json = serde_json::to_string(&registry)
+        .unwrap()
+        .replace('\'', "''");
+    f.corrupt(&format!("UPDATE projections SET value_json='{json}' WHERE projection_key='project.activity.registry.v1'"));
+    // This native bookkeeping write incorporates a valid but corrupted mutable
+    // association. Its fresh authenticated aggregate is not original provenance.
+    f.service
+        .finish_project_run(
+            &f.session,
+            &f.run,
+            RunOutcome::Completed,
+            "Later observation",
+        )
+        .unwrap();
+    let gate = f.service.store.dispatch_guard().unwrap();
+    crate::project_activity::historical::current(&f.service.store, &gate).unwrap();
+    drop(gate);
+    assert!(f
+        .prepare(|_| panic!("later aggregate cannot replace original copy binding"))
+        .is_err());
+}
