@@ -64,11 +64,13 @@ fn exact_original(
     checked(
         request.identity == *identity
             && turn.identity == *identity
-            && turn.ordinal == 1
             && !matches!(request.provenance, RequestProvenance::RetainedInput { .. })
             && turn.body.size == body.len() as u64
             && turn.body.hash == format!("{:x}", Sha256::digest(body)),
     )?;
+    // The exact original reader returns a TurnRecord without index ordinals.
+    // The authenticated header's full first identity and last ordinal == 1
+    // above establish this is its sole turn; no cached-row count is consulted.
     let decoded = exact_turn_body(body, identity)?;
     let turn = decoded.decoded();
     checked(

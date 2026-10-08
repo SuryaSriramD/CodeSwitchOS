@@ -1,0 +1,12 @@
+[
+  {
+    "source": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-2bitTu/report.json",
+    "retained": "fixture-report.json",
+    "sha256": "e9981b94005bdff1eb2b60736d28496f16f6eb2655ef9fa2d0c55700f7e6013e"
+  },
+  {
+    "source": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-2bitTu/editor.png",
+    "retained": "fixture-editor.png",
+    "sha256": "6e73d9cce7159237a24c10009d211503ad01b981b66dd25671a8b882c2065df8"
+  }
+]

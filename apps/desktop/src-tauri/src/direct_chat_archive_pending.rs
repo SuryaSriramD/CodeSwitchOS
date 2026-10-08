@@ -117,14 +117,14 @@ impl<T: Recipe> Ledger<T> {
         Ok(result)
     }
 }
-pub(super) struct PendingPublications {
+pub(in crate::direct_chat) struct PendingPublications {
     originals: Ledger<Publication>,
     // Recipes retain native service/run owners; the registry also retains both
     // original application locks. It cannot be rebound to a reopened Backend.
     backend: Backend,
 }
 impl PendingPublications {
-    pub(super) fn new(backend: &Backend) -> Result<Self> {
+    pub(in crate::direct_chat) fn new(backend: &Backend) -> Result<Self> {
         Ok(Self {
             originals: Ledger::default(),
             backend: Backend {

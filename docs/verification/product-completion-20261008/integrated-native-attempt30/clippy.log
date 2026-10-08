@@ -1,0 +1,71 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s
+Private runner staged: ad8e33415e3b5a6b5ee28e41b7a85f68ebf2de54f41c1ba7febc176a858e96f4
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0603]: struct `PendingPublications` is private
+   --> apps/desktop/src-tauri/src/direct_chat.rs:298:57
+    |
+298 |     pending_publications: Mutex<archive_codec::pending::PendingPublications>,
+    |                                                         ^^^^^^^^^^^^^^^^^^^ private struct
+    |
+note: the struct `PendingPublications` is defined here
+   --> apps/desktop/src-tauri/src/direct_chat_archive_pending.rs:120:1
+    |
+120 | pub(super) struct PendingPublications {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0603]: struct `PendingPublications` is private
+   --> apps/desktop/src-tauri/src/direct_chat.rs:452:60
+    |
+452 |         let pending_publications = archive_codec::pending::PendingPublications::new(&backend)?;
+    |                                                            ^^^^^^^^^^^^^^^^^^^ private struct
+    |
+note: the struct `PendingPublications` is defined here
+   --> apps/desktop/src-tauri/src/direct_chat_archive_pending.rs:120:1
+    |
+120 | pub(super) struct PendingPublications {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0609]: no field `ordinal` on type `&codeswitch_storage::ordinary_archive::TurnRecord`
+  --> apps/desktop/src-tauri/src/direct_chat_archive_evaluation.rs:67:21
+   |
+67 |             && turn.ordinal == 1
+   |                     ^^^^^^^ unknown field
+   |
+   = note: available fields are: `format`, `identity`, `body`
+
+error[E0624]: associated function `new` is private
+   --> apps/desktop/src-tauri/src/direct_chat.rs:452:81
+    |
+452 |         let pending_publications = archive_codec::pending::PendingPublications::new(&backend)?;
+    |                                                                                 ^^^ private associated function
+    |
+   ::: apps/desktop/src-tauri/src/direct_chat_archive_pending.rs:127:5
+    |
+127 |     pub(super) fn new(backend: &Backend) -> Result<Self> {
+    |     ---------------------------------------------------- private associated function defined here
+
+Some errors have detailed explanations: E0603, E0609, E0624.
+For more information about an error, try `rustc --explain E0603`.
+error: could not compile `codeswitch-desktop` (lib) due to 4 previous errors

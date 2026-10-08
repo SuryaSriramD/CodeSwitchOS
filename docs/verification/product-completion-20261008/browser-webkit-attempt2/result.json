@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "finishedAt": "2026-10-08T14:04:04.500Z",
+  "status": "failed",
+  "sourceStable": true,
+  "interrupted": false,
+  "checksPath": "docs/verification/product-completion-20261008/browser-webkit-attempt2/checks.json"
+}
