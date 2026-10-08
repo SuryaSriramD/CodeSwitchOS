@@ -97,3 +97,11 @@ recheck, every discovery surface, inventory-only original survival, legitimate
 empty history, missing heads and catalog tamper, held/unclosed tails, exact
 closed-tail content, turn collision/foreign guard and lifecycle changes. No
 native qualification or activation caller is introduced by this checkpoint.
+
+### Authorized exact native history reads
+
+`ordinary_history_mode` checks the current core beneath the Store dispatch guard and authenticates activation first, then the frozen source manifest. `Legacy` requires both exact readers to establish absence; format markers or missing mutable heads alone never select it. This observation must precede legacy startup recovery writes and does not initialize migration or issue a native archive session.
+
+`ordinary_history_working_view` loads active identity, its exact original request, and header/latest content independently under the same authorized project scope. Content failure cannot erase authenticated active metadata. Its 16 MiB cumulative canonical record/body budget prioritizes active metadata and exact active content; this is not an exact heap allocation measurement. It reads no transcript page. `ordinary_history_domain` requires an exact saved project, closed domain kind and original domain UUID, preserves any authenticated legacy locator, and returns missing or damaged data as recovery-only.
+
+`ordinary_history_fold` is a complete descending native reduction for sessionless replay/handoff builders. Its header initializer and owned accumulator callbacks must be pure, with no Store recursion or outward effects. Success requires every ordinal from the exact latest through one, matching first identity, unique request/turn identities, frozen closed watermark and unchanged full header/epoch/lifecycle/redaction. Any missing body, gap, changed scope, invalid cursor, callback failure or budget failure discards the accumulator. Maximum budgets are 4,096 turns and 16 MiB of cumulative canonical record/body bytes; callers select tighter replay/context limits. Five-second elapsed checks surround authorization, each bounded storage read and each callback. They stop further work and deny success after expiry, but cannot preempt a single blocked I/O or native callback. No result settles an execution owner, and no all-Journal reconstruction or activation caller is introduced.
