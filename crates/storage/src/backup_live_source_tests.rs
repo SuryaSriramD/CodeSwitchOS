@@ -228,15 +228,13 @@ fn typed_startup_adapter_authenticates_legacy_backup_and_observer_cancellation()
         .create_dir("source")
         .unwrap();
     let owner = RetainedApplicationLock::acquire(&root.path).unwrap();
-    let store = Store::open(root.path.join("projects.db"), &KEY).unwrap();
+    let legacy = crate::commit_engine::legacy_fixture::LegacyFixture::new(
+        &root.path.join("projects.db"),
+        &KEY,
+        3,
+    );
     crate::BlobStore::open(root.path.join("blobs"), &KEY).unwrap();
-    crate::request_claims::remove_dormant_schema_for_legacy_fixture(&store.lock().unwrap());
-    store
-        .lock()
-        .unwrap()
-        .execute_batch("DROP TABLE storage_format_versions; PRAGMA user_version=3;")
-        .unwrap();
-    drop(store);
+    drop(legacy.finish());
     let mut stages = Vec::new();
     let (store, receipt) = owner
         .open_with_upgrade_backup_observed(

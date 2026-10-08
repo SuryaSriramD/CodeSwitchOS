@@ -87,11 +87,30 @@ fn command_inventory_or_commit_only_survivor_remains_unproven_after_reopen() {
         {
             let c = store.lock().unwrap();
             c.pragma_update(None, "foreign_keys", "OFF").unwrap();
-            c.execute_batch("DELETE FROM events; DELETE FROM outbox; DELETE FROM commands; DELETE FROM projections; DELETE FROM data_inventory_records WHERE record_kind!='command'").unwrap();
+            let id = command(run, 1);
+            c.execute("DELETE FROM event_search WHERE rowid IN (SELECT sequence FROM events WHERE project_id=?1 AND kind='sourceControlOperation')", [PROJECT]).unwrap();
+            c.execute("DELETE FROM outbox WHERE event_sequence IN (SELECT sequence FROM events WHERE project_id=?1 AND kind='sourceControlOperation')", [PROJECT]).unwrap();
+            c.execute("DELETE FROM data_inventory_records WHERE origin_command_id=?1 AND record_kind!='command'", [&id]).unwrap();
+            c.execute(
+                "DELETE FROM events WHERE project_id=?1 AND kind='sourceControlOperation'",
+                [PROJECT],
+            )
+            .unwrap();
+            c.execute("DELETE FROM commands WHERE command_id=?1", [&id])
+                .unwrap();
+            c.execute(
+                "DELETE FROM projections WHERE projection_key=?1",
+                [name(run)],
+            )
+            .unwrap();
             if commit_only {
-                c.execute("DELETE FROM data_inventory_records", []).unwrap();
+                c.execute("DELETE FROM data_inventory_records WHERE record_kind='command' AND record_id=?1", [&id]).unwrap();
             } else {
-                c.execute("DELETE FROM data_inventory_commits", []).unwrap();
+                c.execute(
+                    "DELETE FROM data_inventory_commits WHERE command_id=?1",
+                    [&id],
+                )
+                .unwrap();
             }
         }
         drop(store);

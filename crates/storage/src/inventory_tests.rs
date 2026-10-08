@@ -28,17 +28,76 @@ fn save(s: &Store, key: &str, id: &str, p: &str) -> CommitResult {
     .unwrap()
 }
 
+// Generated continuity receipts are application-owned routing/content evidence;
+// test their exact set separately from the original domain attribution.
+fn original_records<'a>(
+    view: &'a ProjectDeletionInventory,
+    commands: &[&str],
+) -> Vec<&'a InventoryRecordSummary> {
+    let mut expected = BTreeSet::from([
+        (
+            InventoryRecordKind::Projection,
+            "execution.continuity.anchor.v1".to_owned(),
+        ),
+        (
+            InventoryRecordKind::Command,
+            "execution-continuity:anchor:v1".to_owned(),
+        ),
+    ]);
+    if !commands.is_empty() {
+        expected.insert((
+            InventoryRecordKind::Projection,
+            "execution.continuity.head.v1".into(),
+        ));
+    }
+    for command in commands {
+        let hash = hex::encode(Sha256::digest(command.as_bytes()));
+        expected.insert((
+            InventoryRecordKind::Projection,
+            format!("execution.continuity.footprint.v1.{hash}"),
+        ));
+        expected.insert((
+            InventoryRecordKind::Command,
+            format!("execution-continuity:footprint:v1:{hash}"),
+        ));
+        expected.insert((
+            InventoryRecordKind::Command,
+            format!("execution-continuity:receipt:v1:{hash}"),
+        ));
+    }
+    let mut observed = BTreeSet::new();
+    let mut originals = Vec::new();
+    for record in &view.records {
+        if expected.contains(&(record.kind, record.id.clone())) {
+            assert_eq!(
+                record.ownership,
+                Some(InventoryOwnership {
+                    application: true,
+                    projects: vec![]
+                })
+            );
+            assert_eq!(record.disposition, InventoryDisposition::Application);
+            assert!(observed.insert((record.kind, record.id.clone())));
+        } else {
+            originals.push(record);
+        }
+    }
+    assert_eq!(observed, expected);
+    originals
+}
+
 #[test]
 fn owned_rows_and_derived_search_outbox_are_covered_but_never_deletion_authority() {
     let (_d, s) = fixture();
     save(&s, "first", "command", P);
     let p = s.project_deletion_inventory(P).unwrap();
-    assert_eq!(p.records.len(), 3);
+    let originals = original_records(&p, &["command"]);
+    assert_eq!(originals.len(), 3);
+    assert_eq!(p.records.len(), 9);
     assert_eq!(p.auxiliary_rows, 2);
     assert_eq!(p.unmapped_records, 0);
     assert!(p.sql_mapping_complete);
-    assert!(p
-        .records
+    assert!(originals
         .iter()
         .all(|r| r.disposition == InventoryDisposition::ProjectExclusive));
     assert!(
@@ -62,7 +121,9 @@ fn legacy_rows_stay_visible_and_unmapped_without_inferred_uuid_ownership() {
     let p = s.project_deletion_inventory(P).unwrap();
     assert_eq!(p.unmapped_records, 3);
     assert!(!p.sql_mapping_complete);
-    assert!(p.records.iter().all(|r| r.ownership.is_none()));
+    let originals = original_records(&p, &["old"]);
+    assert_eq!(originals.len(), 3);
+    assert!(originals.iter().all(|r| r.ownership.is_none()));
 }
 #[test]
 fn shared_blob_references_include_immutable_receipts_across_projects() {
@@ -100,7 +161,7 @@ fn unclassified_overwrite_invalidates_head_mapping_but_not_old_receipt() {
     assert_eq!(
         p.records
             .iter()
-            .find(|r| r.kind == InventoryRecordKind::Projection)
+            .find(|r| r.kind == InventoryRecordKind::Projection && r.id == "head")
             .unwrap()
             .disposition,
         InventoryDisposition::Unmapped
@@ -146,6 +207,8 @@ fn exact_retry_is_read_only_and_changed_ownership_or_resource_rejects() {
 #[test]
 fn wrong_companion_event_scope_and_noncanonical_owners_reject_before_writes() {
     let (_d, s) = fixture();
+    let before = s.project_deletion_inventory(P).unwrap();
+    assert!(original_records(&before, &[]).is_empty());
     let update = ProjectionUpdate {
         key: "other".into(),
         expected_revision: 0,
@@ -163,11 +226,13 @@ fn wrong_companion_event_scope_and_noncanonical_owners_reject_before_writes() {
     assert!(s
         .commit_with_inventory("head", 0, "one", &json!({}), &[], &[], &[], &i)
         .is_err());
-    assert!(s.project_deletion_inventory(P).unwrap().records.is_empty());
+    assert_eq!(s.project_deletion_inventory(P).unwrap(), before);
 }
 #[test]
 fn projection_command_event_and_inventory_rollback_atomically_before_commit() {
     let (_d, s) = fixture();
+    let before = s.project_deletion_inventory(P).unwrap();
+    assert!(original_records(&before, &[]).is_empty());
     let gate = s.dispatch_guard().unwrap();
     let i = CommitInventory::project(P, 1);
     let e = s.commit_observed_with_inventory(
@@ -191,8 +256,8 @@ fn projection_command_event_and_inventory_rollback_atomically_before_commit() {
     assert!(e.is_err());
     drop(gate);
     let p = s.project_deletion_inventory(P).unwrap();
-    assert!(p.records.is_empty());
-    assert_eq!(p.inventory_commit_records, 0);
+    assert_eq!(p, before);
+    assert_eq!(p.inventory_commit_records, 1);
     assert_eq!(p.auxiliary_rows, 0);
 }
 #[test]
@@ -293,18 +358,11 @@ fn migration_and_restore_preserve_legacy_receipts_without_inventing_inventory() 
     let path = d.path().join("old.db");
     let key = [47; 32];
     let proof = {
-        let old = Store::open(&path, &key).unwrap();
-        old.commit("old", 0, "legacy", &json!({"projectId":P}), &events())
-            .unwrap();
+        let fixture = crate::commit_engine::legacy_fixture::LegacyFixture::new(&path, &key, 2);
+        fixture.commit("old", 0, "legacy", &json!({"projectId":P}), &events());
+        let old = fixture.finish();
         let proof = old.load_command_evidence("old", "legacy").unwrap();
-        // The ordinary API still writes the original v2 row/fingerprint bytes.
-        // Drop later format/inventory additions to construct a populated old schema.
         drop(old);
-        let c = open_keyed(&path, &key, false).unwrap();
-        crate::request_claims::remove_dormant_schema_for_legacy_fixture(&c);
-        c.execute_batch("DROP TABLE storage_format_versions; DROP TABLE data_inventory_references; DROP TABLE data_inventory_records; DROP TABLE data_inventory_commits;")
-            .unwrap();
-        c.pragma_update(None, "user_version", 2).unwrap();
         proof
     };
     let s = Store::open(&path, &key).unwrap();
@@ -726,13 +784,15 @@ fn capture_resource_bound_is_complete_in_nonpaged_and_paged_inventory() {
 #[test]
 fn capture_resource_bound_rejects_517_before_commit_and_both_readers_reject_corrupt_overflow() {
     let (_d, s) = fixture();
+    let before = s.project_deletion_inventory(P).unwrap();
+    assert!(original_records(&before, &[]).is_empty());
     let mut i = CommitInventory::project(P, 0);
     i.primary.resources = capture_bound_resources(RECORD_RESOURCE_LIMIT + 1);
     assert!(matches!(
         s.commit_with_inventory("overflow", 0, "overflow", &json!({}), &[], &[], &[], &i),
         Err(Error::InvalidInput)
     ));
-    assert!(s.project_deletion_inventory(P).unwrap().records.is_empty());
+    assert_eq!(s.project_deletion_inventory(P).unwrap(), before);
     i.primary.resources.pop();
     s.commit_with_inventory("bound", 0, "bound", &json!({}), &[], &[], &[], &i)
         .unwrap();
@@ -755,6 +815,8 @@ fn capture_resource_bound_rejects_517_before_commit_and_both_readers_reject_corr
 #[test]
 fn full_capture_attribution_rolls_back_with_all_companions_before_commit() {
     let (_d, s) = fixture();
+    let before = s.project_deletion_inventory(P).unwrap();
+    assert!(original_records(&before, &[]).is_empty());
     let mut i = CommitInventory::project(P, 1);
     i.primary.resources = capture_bound_resources(RECORD_RESOURCE_LIMIT - 1);
     i.primary.resources.push(InventoryResource {
@@ -802,8 +864,8 @@ fn full_capture_attribution_rolls_back_with_all_companions_before_commit() {
         .is_err());
     drop(gate);
     let view = s.project_deletion_inventory(P).unwrap();
-    assert!(view.records.is_empty() && view.resources.is_empty());
-    assert_eq!(view.inventory_commit_records, 0);
+    assert_eq!(view, before);
+    assert_eq!(view.inventory_commit_records, 1);
     assert_eq!(view.auxiliary_rows, 0);
 }
 
@@ -852,7 +914,22 @@ fn proof_cache_is_not_reused_across_transactions_or_inventory_pages() {
     let (_d, s) = fixture();
     save(&s, "head", "one", P);
     let mut scan = s.begin_deletion_inventory(P).unwrap();
-    assert_eq!(scan.next_page(1).unwrap().records.len(), 1);
+    // Reach the exact original projection so the prior page actually cached
+    // its proof; generated application records may sort before it.
+    let mut reached_original = false;
+    for _ in 0..32 {
+        let page = scan.next_page(1).unwrap();
+        if page
+            .records
+            .iter()
+            .any(|r| r.kind == InventoryRecordKind::Projection && r.id == "head")
+        {
+            reached_original = true;
+            break;
+        }
+        assert!(!page.complete);
+    }
+    assert!(reached_original);
     {
         let mut c = s.lock().unwrap();
         let tx = c
@@ -872,8 +949,18 @@ fn proof_cache_is_not_reused_across_transactions_or_inventory_pages() {
     )
     .unwrap();
     drop(c);
-    assert!(scan.next_page(1).is_err());
-    assert!(s.begin_deletion_inventory(P).unwrap().next_page(1).is_err());
+    let rejects = |scan: &mut InventoryScan<'_>| {
+        for _ in 0..64 {
+            match scan.next_page(1) {
+                Err(_) => return true,
+                Ok(page) if page.complete => return false,
+                Ok(_) => {}
+            }
+        }
+        panic!("bounded fixture scan failed to reach the corrupted original");
+    };
+    assert!(rejects(&mut scan));
+    assert!(rejects(&mut s.begin_deletion_inventory(P).unwrap()));
     let mut c = s.lock().unwrap();
     let tx = c
         .transaction_with_behavior(TransactionBehavior::Deferred)

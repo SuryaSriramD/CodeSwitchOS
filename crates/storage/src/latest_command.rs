@@ -119,26 +119,19 @@ mod tests {
         let original = dir.path().join("original.db");
         let backup = dir.path().join("v1.backup");
         let target = dir.path().join("restored.db");
-        let store = Store::open(&original, &key).unwrap();
-        store
-            .commit(
-                "project-head",
-                0,
-                "old-command",
-                &serde_json::json!({"source":"v1"}),
-                &[NewEvent::new(
-                    "project",
-                    "history",
-                    serde_json::json!({"text":"archived cobalt"}),
-                )],
-            )
-            .unwrap();
-        {
-            let c = store.lock().unwrap();
-            crate::request_claims::remove_dormant_schema_for_legacy_fixture(&c);
-            c.execute_batch("DROP TABLE storage_format_versions; DROP TABLE data_inventory_references; DROP TABLE data_inventory_records; DROP TABLE data_inventory_commits; DROP INDEX commands_projection_revision; PRAGMA user_version=1;")
-                .unwrap();
-        }
+        let fixture = crate::commit_engine::legacy_fixture::LegacyFixture::new(&original, &key, 1);
+        fixture.commit(
+            "project-head",
+            0,
+            "old-command",
+            &serde_json::json!({"source":"v1"}),
+            &[NewEvent::new(
+                "project",
+                "history",
+                serde_json::json!({"text":"archived cobalt"}),
+            )],
+        );
+        let store = fixture.finish();
         store.backup_to(&backup).unwrap();
         drop(store);
         let before = Sha256::digest(fs::read(&backup).unwrap());
@@ -186,7 +179,9 @@ mod tests {
     fn restore_rejects_newer_zero_and_invalid_layout_sources_without_creating_target() {
         let dir = tempfile::tempdir().unwrap();
         let key = [96; 32];
-        for (index, version, broken) in [(0, 9, false), (1, 0, false), (2, 1, true)] {
+        for (index, version, broken) in
+            [(0, SCHEMA_VERSION + 1, false), (1, 0, false), (2, 1, true)]
+        {
             let path = dir.path().join(format!("source-{index}.db"));
             let target = dir.path().join(format!("target-{index}.db"));
             let store = Store::open(&path, &key).unwrap();

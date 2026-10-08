@@ -121,6 +121,18 @@ fn first_publication_is_atomic_without_another_request_claim() {
     ] {
         let f = fixture();
         let before = f.counts();
+        let command_ids = || {
+            let c = f.store.lock().unwrap();
+            let ids = c
+                .prepare("SELECT command_id FROM commands")
+                .unwrap()
+                .query_map([], |r| r.get::<_, String>(0))
+                .unwrap()
+                .collect::<std::result::Result<BTreeSet<_>, _>>()
+                .unwrap();
+            ids
+        };
+        let before_commands = command_ids();
         let intent = prepare(&f, target.clone());
         assert_eq!(f.counts(), before);
         assert_eq!(intent.original_identity(), &f.original.identity);
@@ -131,7 +143,25 @@ fn first_publication_is_atomic_without_another_request_claim() {
         let receipt = publish(&f, &intent).unwrap();
         assert!(!receipt.receipt.duplicate);
         let after = f.counts();
-        assert_eq!(after.0, before.0 + 4);
+        let originals = BTreeSet::from([
+            publication_key(intent.publication_id()),
+            format!("ordinary-record:{}:0", intent.publication_id()),
+            intent.origin.writes[0].key.clone(),
+            intent.origin.writes[1].key.clone(),
+        ]);
+        assert_eq!(originals.len(), 4);
+        let mut expected = originals.clone();
+        for command in &originals {
+            let hash = hex::encode(Sha256::digest(command.as_bytes()));
+            expected.insert(format!("execution-continuity:receipt:v1:{hash}"));
+            expected.insert(format!("execution-continuity:footprint:v1:{hash}"));
+        }
+        let observed = command_ids()
+            .difference(&before_commands)
+            .cloned()
+            .collect::<BTreeSet<_>>();
+        assert_eq!(observed, expected);
+        assert_eq!(after.0, before.0 + expected.len() as u64);
         assert_eq!(after.1, before.1 + 1);
         assert_eq!(after.2, before.2);
         let c = f.store.lock().unwrap();

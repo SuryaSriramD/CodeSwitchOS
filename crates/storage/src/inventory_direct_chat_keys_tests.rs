@@ -173,6 +173,16 @@ fn every_union_source_uses_bounded_index_seek_without_distinct_or_sort_scan() {
 #[test]
 fn empty_observation_is_exact_candidate_absence_and_read_only() {
     let (_dir, store) = fixture();
+    let before = store
+        .lock()
+        .unwrap()
+        .query_row(
+            "SELECT COUNT(*) FROM commands WHERE command_id='execution-continuity:anchor:v1'",
+            [],
+            |r| r.get::<_, u64>(0),
+        )
+        .unwrap();
+    assert_eq!(before, 1);
     let gate = store.dispatch_guard().unwrap();
     let observation = store.observe_direct_chat_writer_keys(&gate).unwrap();
     assert!(observation.keys().is_empty());
@@ -185,6 +195,6 @@ fn empty_observation_is_exact_candidate_absence_and_read_only() {
             .unwrap()
             .query_row("SELECT COUNT(*) FROM commands", [], |r| r.get::<_, u64>(0))
             .unwrap(),
-        0
+        before
     );
 }
