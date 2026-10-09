@@ -6,6 +6,8 @@ Updated: 9 October 2026
 
 ## Current completion baseline
 
+Native attempt 61 on exact source `ee6b03c` passed formatting and stopped during all-target compilation on a local-peer fixture argument that needed conversion to an OS string. The explicit conversion preserves the same argument bytes and test assertions. Source snapshots are unchanged; **all runtime suites remain not run**. [Retained compile result](docs/verification/product-completion-20261008/integrated-native-attempt61/result.json).
+
 Native attempt 60 on exact source `6431b42` passed formatting and stopped during all-target compilation on two new archive-exclusion fixture errors: the legacy fixture module path and a temporary connection-guard borrow. Both fixture references are corrected without changing production behavior or assertions. Source snapshots are unchanged; **all runtime suites remain not run**. [Retained compile result](docs/verification/product-completion-20261008/integrated-native-attempt60/result.json).
 
 Native attempt 59 on exact source `c1a2bd1` passed formatting and stopped during compilation on a wrong module path in the new archive exclusion call. The caller now uses the existing `commit_engine::execution_receipts` registration; the consequent unused-import error needs no suppression. Source snapshots are stable and **all runtime suites remain not run**. [Retained compile result](docs/verification/product-completion-20261008/integrated-native-attempt59/result.json).

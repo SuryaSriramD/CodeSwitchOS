@@ -41,7 +41,7 @@ while True:
 s.close()
 "#
                 .into(),
-                listener.local_addr().unwrap().port().to_string(),
+                listener.local_addr().unwrap().port().to_string().into(),
             ],
             cwd: root.path().canonicalize().unwrap(),
             environment: BTreeMap::new(),
