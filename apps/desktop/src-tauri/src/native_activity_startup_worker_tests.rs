@@ -344,3 +344,73 @@ fn missing_original_handle_is_unknown_even_after_successful_native_publication()
     assert_eq!(view.workers().next().unwrap().state, WorkerState::Unknown);
     assert!(!view.all_joined_and_published());
 }
+
+struct Teardown(Option<Box<dyn FnOnce()>>);
+impl Drop for Teardown {
+    fn drop(&mut self) {
+        if let Some(done) = self.0.take() {
+            done();
+        }
+    }
+}
+thread_local! { static TEARDOWN: std::cell::RefCell<Option<Teardown>> = const { std::cell::RefCell::new(None) }; }
+#[test]
+fn startup_thread_teardown_does_not_hold_task_or_ledger_mutex() {
+    let owner = NativeActivity::new();
+    let startup = Arc::new(Startup::<()>::new());
+    let (teardown, entered) = mpsc::sync_channel(1);
+    let (release, wait) = mpsc::sync_channel(1);
+    startup
+        .start_tracked(&owner, move |_| {
+            TEARDOWN.with(|slot| {
+                *slot.borrow_mut() = Some(Teardown(Some(Box::new(move || {
+                    teardown.send(()).unwrap();
+                    wait.recv_timeout(Duration::from_secs(3)).unwrap();
+                }))))
+            });
+            Ok(())
+        })
+        .unwrap();
+    entered.recv_timeout(Duration::from_secs(3)).unwrap();
+    let task = Arc::clone(
+        owner
+            .lock()
+            .unwrap()
+            .startup_workers
+            .values()
+            .next()
+            .unwrap(),
+    );
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while !task
+        .state
+        .lock()
+        .unwrap()
+        .handle
+        .as_ref()
+        .unwrap()
+        .is_finished()
+    {
+        assert!(Instant::now() < deadline);
+        std::thread::yield_now();
+    }
+    let collection = Arc::new(owner.collect().unwrap());
+    let observer = Arc::clone(&collection);
+    let joined = std::thread::spawn(move || observer.observe_startup_workers());
+    loop {
+        if task.state.try_lock().is_ok_and(|state| state.joining) {
+            break;
+        }
+        assert!(Instant::now() < deadline);
+        std::thread::yield_now();
+    }
+    assert!(owner.inner.try_lock().is_ok());
+    assert!(task.state.try_lock().is_ok());
+    release.send(()).unwrap();
+    let observed = joined.join().unwrap().unwrap();
+    assert_eq!(
+        observed.workers().next().unwrap().state,
+        WorkerState::JoinedRecoveryRequired
+    );
+    assert!(!collection.startup_workers_joined(&observed).unwrap());
+}
