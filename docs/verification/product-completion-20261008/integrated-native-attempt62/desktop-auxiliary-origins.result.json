@@ -1,0 +1,27 @@
+{
+  "name": "desktop-auxiliary-origins",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "archive_codec::auxiliary_origins::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T08:00:46.362Z",
+  "finishedAt": "2026-10-09T08:02:27.824Z",
+  "durationMs": 101461,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "9ec5c61284de8effc4e84e8cb415b042fa4f8a130f0bed7777670285af9ac780",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

@@ -1,0 +1,27 @@
+{
+  "name": "project-lifecycle",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "project_lifecycle::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T08:10:09.040Z",
+  "finishedAt": "2026-10-09T08:10:11.550Z",
+  "durationMs": 2509,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "ff3faac7f84c148a53c2c2666030a346ef9b1ea8bd6f5f27e4b5305ef9594b10",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

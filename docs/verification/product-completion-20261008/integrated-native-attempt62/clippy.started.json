@@ -1,0 +1,17 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "startedAt": "2026-10-09T08:00:36.672Z",
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

@@ -1,0 +1,27 @@
+{
+  "name": "validation-workspace",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "worker_artifact::tests::validation_workspace::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T08:12:52.143Z",
+  "finishedAt": "2026-10-09T08:13:34.149Z",
+  "durationMs": 42006,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "63b5cbb12a734423d1282a37825ed57444ad1c7119518cb2505a10b57ebbc59a",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

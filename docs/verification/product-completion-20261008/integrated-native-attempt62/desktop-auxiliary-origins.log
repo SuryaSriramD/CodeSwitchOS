@@ -1,0 +1,52 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "archive_codec::auxiliary_origins::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+Private runner staged: 54558b5ff43d47eb1db4dec1c2770a26d1449a063c5ee6adbb3efdd5d94d3ed9
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 37s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-98d2083582bc60be)
+
+running 16 tests
+test direct_chat::archive_codec::auxiliary_origins::tests::actual_auxiliary_driver_interrupts_on_unrelated_original_store_write ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::actual_auxiliary_driver_keeps_original_core_and_never_adopts_a_restart ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::actual_committed_backfill_lost_reply_keeps_activity_and_reads_only_original_receipt ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::actual_desktop_driver_witnesses_auxiliary_once_and_resumes_from_original_receipt ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::closed_app_collection_refuses_real_backfill_before_census_or_publication ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::core_replacement_refuses_even_original_receipt_retry_without_recreating_custody ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::distinct_blob_owner_cannot_substitute_same_directory_key_on_publish ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::exact_actual_policy_dto_and_complete_handoff_transition_remain_historical ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::failed_original_census_retains_activity_and_cannot_reopen_as_an_empty_pass ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::genuine_desktop_dto_native_custody_and_storage_publish_retry_remove_forced_blocker ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::genuine_handoff_preview_and_cancel_command_are_accounted_without_native_verification ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::handoff_body_digest_and_foreign_project_are_not_repaired_from_saved_success ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::interrupted_real_step_remains_held_and_invalidates_prior_activity_capture ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::later_handoff_cannot_change_original_private_source_binding ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::removed_or_reassigned_command_and_policy_receipt_refuse ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::unknown_fields_and_non_auxiliary_kind_are_never_backfilled ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 933 filtered out; finished in 2.46s
+

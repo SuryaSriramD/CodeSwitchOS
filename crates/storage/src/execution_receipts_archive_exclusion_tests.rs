@@ -203,7 +203,7 @@ fn failed_inventory_proof_is_not_masked_by_continuity() {
             &inventory(),
         )
         .unwrap();
-    f.corrupt("UPDATE data_inventory_records SET content_hash='broken' WHERE record_kind='command' AND record_id=?1","original");
+    f.corrupt("UPDATE data_inventory_records SET content_hash='0000000000000000000000000000000000000000000000000000000000000000' WHERE record_kind='command' AND record_id=?1","original");
     assert!(f.read().unwrap().is_none());
 }
 #[test]

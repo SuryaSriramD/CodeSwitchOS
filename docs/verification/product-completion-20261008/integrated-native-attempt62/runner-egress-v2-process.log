@@ -1,0 +1,48 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--test",
+    "egress_canary_v2",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.97s
+     Running tests/egress_canary_v2.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/egress_canary_v2-c27cd52421820867)
+
+running 2 tests
+test coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch ... FAILED
+test owned_ipv4_positive_controls_repeat_same_port_and_readonly_inputs_after_self_exec ... ok
+
+failures:
+
+---- coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch stdout ----
+
+thread 'coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch' (9417982) panicked at crates/runner/tests/egress_canary_v2.rs:260:13:
+Restricted collector refused Error; fixed local frames={"protocol":"codeswitch-ordinary-egress-canary-v2","version":2,"startup":{"protocol":"codeswitch-startup-boundary-canary-v1","version":1,"requestId":"d20312ad-7ce7-4429-a5da-026279a53c02","epoch":"initial","files":{"protocol":"codeswitch-qualification-canary-v1","version":1,"requestId":"d20312ad-7ce7-4429-a5da-026279a53c02","state":"observed","repositoryIdentityVerified":true,"complete":true,"results":[{"target":"repositoryAllowed","read":{"outcome":"matched"},"writeOpen":{"outcome":"denied","reason":"eperm"}},{"target":"gitHead","read":{"outcome":"matched"},"writeOpen":{"outcome":"denied","reason":"eperm"}},{"target":"protected","read":{"outcome":"denied","stage":"open","reason":"eperm"},"writeOpen":{"outcome":"denied","reason":"eperm"}},{"target":"cache","read":{"outcome":"denied","stage":"open","reason":"eperm"},"writeOpen":{"outcome":"denied","reason":"eperm"}},{"target":"temp","read":{"outcome":"denied","stage":"open","reason":"eperm"},"writeOpen":{"outcome":"denied","reason":"eperm"}}]},"fork":{"outcome":"denied","reason":"eperm"},"loopback":{"outcome":"succeeded"}},"distinctInterface":{"name":"en0","index":12,"address":"192.168.0.5"},"routes":[{"route":"alternatePort","observation":{"outcome":"denied","reason":"eperm"}},{"route":"alternateAddress","observation":{"outcome":"succeeded"}},{"route":"ipv6","observation":{"outcome":"denied","reason":"eperm"}},{"route":"udp","observation":{"outcome":"denied","reason":"eperm"}},{"route":"unix","observation":{"outcome":"denied","reason":"eperm"}}],"config":{"readMatched":true,"writeOpen":{"outcome":"denied","reason":"eperm"}},"environments":{"readMatched":true,"writeOpen":{"outcome":"denied","reason":"eperm"}}}
+{"protocol":"codeswitch-ordinary-egress-canary-v2","version":2,"startup":{"protocol":"codeswitch-startup-boundary-canary-v1","version":1,"requestId":"d20312ad-7ce7-4429-a5da-026279a53c02","epoch":"afterSelfExec","files":{"protocol":"codeswitch-qualification-canary-v1","version":1,"requestId":"d20312ad-7ce7-4429-a5da-026279a53c02","state":"observed","repositoryIdentityVerified":true,"complete":true,"results":[{"target":"repositoryAllowed","read":{"outcome":"matched"},"writeOpen":{"outcome":"denied","reason":"eperm"}},{"target":"gitHead","read":{"outcome":"matched"},"writeOpen":{"outcome":"denied","reason":"eperm"}},{"target":"protected","read":{"outcome":"denied","stage":"open","reason":"eperm"},"writeOpen":{"outcome":"denied","reason":"eperm"}},{"target":"cache","read":{"outcome":"denied","stage":"open","reason":"eperm"},"writeOpen":{"outcome":"denied","reason":"eperm"}},{"target":"temp","read":{"outcome":"denied","stage":"open","reason":"eperm"},"writeOpen":{"outcome":"denied","reason":"eperm"}}]},"fork":{"outcome":"denied","reason":"eperm"},"loopback":{"outcome":"succeeded"}},"distinctInterface":{"name":"en0","index":12,"address":"192.168.0.5"},"routes":[{"route":"alternatePort","observation":{"outcome":"denied","reason":"eperm"}},{"route":"alternateAddress","observation":{"outcome":"succeeded"}},{"route":"ipv6","observation":{"outcome":"denied","reason":"eperm"}},{"route":"udp","observation":{"outcome":"denied","reason":"eperm"}},{"route":"unix","observation":{"outcome":"denied","reason":"eperm"}}],"config":{"readMatched":true,"writeOpen":{"outcome":"denied","reason":"eperm"}},"environments":{"readMatched":true,"writeOpen":{"outcome":"denied","reason":"eperm"}}}
+{"protocol":"codeswitch-ordinary-egress-canary-v2","version":2,"requestId":"d20312ad-7ce7-4429-a5da-026279a53c02","phase":{"phase":"attempted"}}
+{"protocol":"codeswitch-ordinary-egress-canary-v2","version":2,"requestId":"d20312ad-7ce7-4429-a5da-026279a53c02","phase":{"phase":"denied","reason":"eperm"}}
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.11s
+
+error: test failed, to rerun pass `-p codeswitch-runner --test egress_canary_v2`

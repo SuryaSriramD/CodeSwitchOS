@@ -1,0 +1,53 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "worker_artifact::tests::validation_workspace::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-270f2ee95aad9159)
+
+running 24 tests
+test worker_artifact::tests::validation_workspace::destination_collision_retains_unknown_scope_fence_and_never_cleans_existing_tree ... ok
+test worker_artifact::tests::validation_workspace::exact_history_duplicate_and_competing_command_never_recreate_an_owner ... ok
+test worker_artifact::tests::validation_workspace::final_ack_recovers_original_completed_owner_but_a_fresh_owner_is_history_only ... ok
+test worker_artifact::tests::validation_workspace::materializes_exact_published_bytes_on_distinct_original_volume_without_allocation_or_execution ... ok
+test worker_artifact::tests::validation_workspace::missing_or_corrupt_original_check_request_is_rejected_by_saved_validation_history ... ok
+test worker_artifact::tests::validation_workspace::original_app_keepalive_and_mount_survive_owner_errors_until_their_own_lifetimes_end ... ok
+test worker_artifact::tests::validation_workspace::original_mount_directory_replacement_is_rejected_before_repository_mutation ... ok
+test worker_artifact::tests::validation_workspace::plan_stop_after_materialization_blocks_evidence_publication_and_leaves_original_fence ... ok
+test worker_artifact::tests::validation_workspace::plan_stop_or_check_revocation_before_effects_cannot_create_repository_but_history_stays_readable ... ok
+test worker_artifact::tests::validation_workspace::pre_effect_ack_losses_continue_exact_retained_transitions_without_duplicate_stage_or_decode ... ok
+test worker_artifact::tests::validation_workspace::precommit_failures_keep_exact_intent_or_final_settlement_without_repeating_effects ... ok
+test worker_artifact::tests::validation_workspace::prepared_evidence_ack_loss_retains_tree_and_global_started_fence_without_replay ... ok
+test worker_artifact::tests::validation_workspace::prepared_tree_tampering_cannot_return_a_borrowed_prepared_input ... ok
+test worker_artifact::tests::validation_workspace::project_lifecycle_tests::deletion_after_materialization_blocks_publication_but_keeps_tree_and_original_fence ... ok
+test worker_artifact::tests::validation_workspace::project_lifecycle_tests::lifecycle_change_after_intent_or_decode_preserves_original_history_without_later_effects ... ok
+test worker_artifact::tests::validation_workspace::project_lifecycle_tests::project_deletion_before_original_intent_writes_neither_reservation_nor_copy ... ok
+test worker_artifact::tests::validation_workspace::reserves_before_archive_read_and_never_requires_the_live_publication_source ... ok
+test worker_artifact::tests::validation_workspace::restart_preserves_history_without_resuming_held_or_completed_preparation ... ok
+test worker_artifact::tests::validation_workspace::rollback_or_missing_request_binding_never_hides_the_original_reservation ... ok
+test worker_artifact::tests::validation_workspace::stop_after_final_commit_can_recover_receipt_but_never_prepared_authority ... ok
+test worker_artifact::tests::validation_workspace::stop_during_materialization_keeps_output_and_unknown_scope_fence_without_sealed_output ... ok
+test worker_artifact::tests::validation_workspace::the_original_total_deadline_cancels_stop_without_renewal_or_effects ... ok
+test worker_artifact::tests::validation_workspace::unavailable_blob_preserves_reservation_and_cannot_redecode_after_failure ... ok
+test worker_artifact::tests::validation_workspace::unrelated_unreleased_writer_blocks_unknown_scope_before_any_repository_effect ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 1899 filtered out; finished in 40.68s
+

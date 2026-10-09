@@ -1,0 +1,203 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "execution::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.64s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-270f2ee95aad9159)
+
+running 174 tests
+test execution::application::census::tests::forged_released_current_owner_and_future_event_schema_are_refused ... ok
+test execution::application::census::tests::orphan_original_family_and_missing_middle_cannot_match_empty_or_newer_state ... ok
+test execution::application::census::tests::terminal_application_journal_never_means_writer_release ... ok
+test execution::application::census::tests::uncertain_result_and_original_stop_stay_recovery_required ... ok
+test execution::application::tests::application_and_check_reservations_share_scope_exclusion_in_both_orders ... ok
+test execution::application::tests::application_and_lifecycle_exclude_each_other_in_both_orders ... ok
+test execution::application::tests::application_dispatch_blocks_existing_check_claim_identity ... ok
+test execution::application::tests::application_then_worker_rejects_overlap_and_allows_disjoint_sibling ... ok
+test execution::application::tests::at_retained_capacity_stop_still_fences_every_run_without_eviction ... ok
+test execution::application::tests::changed_companion_payload_cannot_acknowledge_original_command ... ok
+test execution::application::tests::changed_inventory_cannot_acknowledge_the_original_sealed_companion ... ok
+test execution::application::tests::compact_maximum_sequence_is_metadata_only_and_bounds_are_explicit ... ok
+test execution::application::tests::companion_conflict_rolls_back_primary_events_and_writer_together ... ok
+test execution::application::tests::copied_index_without_its_original_immutable_command_is_rejected ... ok
+test execution::application::tests::current_source_guard_blocks_fresh_commit_but_not_exact_historical_ack ... ok
+test execution::application::tests::discarded_commit_reply_retries_exact_companion_without_new_generation ... ok
+test execution::application::tests::empty_application_map_preserves_legacy_serialized_snapshot_shape ... ok
+test execution::application::tests::exact_claim_observation_sequence_never_releases_even_when_counts_match ... ok
+test execution::application::tests::existing_check_dispatch_blocks_application_dispatch_identity ... ok
+test execution::application::tests::fabricated_index_event_without_original_receipt_is_rejected ... ok
+test execution::application::tests::inventoried_companion_conflict_rolls_back_journal_writer_events_and_inventory ... ok
+test execution::application::tests::inventoried_companion_lost_ack_reopens_with_exact_receipt_and_no_new_mapping ... ok
+test execution::application::tests::inventoried_fence_one_preserves_other_run_and_fence_all_keeps_first_fence_provenance ... ok
+test execution::application::tests::inventoried_journal_rows_are_project_owned_and_shared_writer_rows_are_application_owned ... ok
+test execution::application::tests::legacy_companion_seal_and_ack_keep_original_tuple_bytes_without_inventory_backfill ... ok
+test execution::application::tests::lifecycle_started_after_staging_prevents_atomic_reservation_commit ... ok
+test execution::application::tests::malformed_inventory_cannot_partially_commit_an_application_reservation ... ok
+test execution::application::tests::missing_or_tampered_shared_reservation_fails_closed_and_exact_contents_restore ... ok
+test execution::application::tests::replaced_journal_projection_is_not_an_authenticated_current_head ... ok
+test execution::application::tests::reservation_is_atomic_authenticated_and_reopens_without_an_owner ... ok
+test execution::application::tests::restart_after_staging_prevents_fresh_commit_without_reusing_old_core ... ok
+test execution::application::tests::restart_preserves_unknown_writer_and_exact_old_ack_without_fresh_claim_authority ... ok
+test execution::application::tests::rollback_of_progress_or_stop_fails_with_later_immutable_receipts_retained ... ok
+test execution::application::tests::root_replacement_between_staging_and_commit_is_rejected_before_primary_write ... ok
+test execution::application::tests::run_dispatch_identity_collides_with_actual_worker_dispatch_in_both_orders ... ok
+test execution::application::tests::run_identity_collisions_with_worker_and_check_are_bidirectional ... ok
+test execution::application::tests::saved_reservation_cannot_be_transplanted_into_another_encrypted_store ... ok
+test execution::application::tests::stop_fences_pending_claim_but_original_observation_and_ack_remain_historical ... ok
+test execution::application::tests::supervisor_and_application_run_identity_collisions_are_bidirectional ... ok
+test execution::application::tests::tampered_claim_evidence_or_released_lease_cannot_clear_original_reservation ... ok
+test execution::application::tests::two_encrypted_connections_cannot_commit_overlapping_staged_reservations ... ok
+test execution::application::tests::uncertain_observation_blocks_new_claim_and_retains_writer ... ok
+test execution::application::tests::worker_then_application_rejects_overlap_and_allows_disjoint_sibling ... ok
+test execution::continuity::inference::tests::admission_primary_cannot_hide_an_extra_request_companion ... ok
+test execution::continuity::inference::tests::changed_scope_generation_or_core_in_reconciliation_never_closes_history ... ok
+test execution::continuity::inference::tests::foreign_primary_removed_inference_companion_remains_a_recovery_blocker ... ok
+test execution::continuity::inference::tests::fresh_empty_fixed_domain_requires_actual_original_core_and_both_captures ... ok
+test execution::continuity::inference::tests::generic_authenticated_terminal_under_fence_event_is_not_native_release ... ok
+test execution::continuity::inference::tests::inventory_only_foreign_head_cannot_balance_a_missing_expected_head ... ok
+test execution::continuity::inference::tests::native_admission_claim_remains_a_blocker_after_recorded_runner_close_until_reconciled ... ok
+test execution::continuity::inference::tests::original_supervisor_stays_held_until_exact_native_reconciliation_record ... ok
+test execution::continuity::inference::tests::prepared_action_cannot_gain_success_or_change_runner_from_historical_result ... ok
+test execution::continuity::inference::tests::projection_only_preparation_survivor_cannot_disappear_into_empty_execution ... ok
+test execution::continuity::inference::tests::reopen_new_core_preserves_original_unsettled_owner_and_old_core_refuses ... ok
+test execution::continuity::inference::tests::unknown_or_prepared_action_prevents_even_exact_terminal_reconciliation ... ok
+test execution::continuity::inference::tests::worker_dispatch_cannot_skip_preparation_or_clear_original_unknown_action ... ok
+test execution::continuity::inference::tests::worker_release_is_exact_original_scope_and_evidence_not_terminal_display ... ok
+test execution::continuity::native::tests::admission_cannot_reserve_or_accept_future_operation_and_cannot_touch_other_run ... ok
+test execution::continuity::native::tests::application_stop_cannot_hide_a_worker_or_allocate_a_generation ... ok
+test execution::continuity::native::tests::check_reservation_requires_exact_original_event_stream_and_payload ... ok
+test execution::continuity::native::tests::core_restart_must_retain_unknown_owner_and_preserve_released_owner ... ok
+test execution::continuity::native::tests::core_start_cannot_reuse_instance_skip_generation_or_invent_event_schema ... ok
+test execution::continuity::native::tests::decode_refuses_future_fields_noncanonical_snapshot_and_wrong_revision ... ok
+test execution::continuity::native::tests::direct_chat_original_event_and_foreign_domain_change_are_checked ... ok
+test execution::continuity::native::tests::exact_first_core_and_noop_are_observations_only ... ok
+test execution::continuity::native::tests::inserted_owner_cannot_claim_another_generation_or_core ... ok
+test execution::continuity::native::tests::scm_reconciliation_finding_cannot_be_reinterpreted_as_execution_change ... ok
+test execution::continuity::native::tests::unknown_primary_and_noncanonical_run_namespace_cannot_claim_execution_change ... ok
+test execution::continuity::native::tests::worker_partition_does_not_allow_core_or_supervisor_counter_mutation ... ok
+test execution::continuity::tests::authenticated_generic_write_is_not_a_valid_native_core_restart ... ok
+test execution::continuity::tests::committed_lost_ack_duplicate_does_not_rewrite_chain_or_restore_a_stale_capture ... ok
+test execution::continuity::tests::fresh_native_core_and_metadata_noop_join_actual_sealed_store_capture ... ok
+test execution::continuity::tests::reopen_keeps_history_but_later_core_cannot_reactivate_original_core_receipt ... ok
+test execution::continuity::workspace::tests::actual_observation_only_lifecycle_intent_retains_original_anchor_and_guard ... ok
+test execution::continuity::workspace::tests::capture_stage_and_publication_replay_exact_three_companions_without_blob_io ... ok
+test execution::continuity::workspace::tests::empty_fresh_source_is_accounted_but_does_not_issue_quiescence ... ok
+test execution::continuity::workspace::tests::later_core_revokes_original_read_scope_without_ending_resources ... ok
+test execution::continuity::workspace::tests::missing_publication_companion_never_becomes_empty ... ok
+test execution::continuity::workspace::tests::original_volume_and_terminal_display_are_both_recovery_obligations ... ok
+test execution::continuity::workspace::tests::other_primary_missing_companion_remains_visible_in_original_write_footprint ... ok
+test execution::continuity::workspace::tests::publication_intent_and_interrupted_pending_removal_remain_accounted ... ok
+test execution::continuity::workspace::tests::removed_original_or_current_head_and_reopen_never_adopt_absence ... ok
+test execution::continuity::workspace::tests::skipped_capture_stage_and_unsupported_event_schema_are_refused ... ok
+test execution::continuity::workspace::tests::unexpected_inventory_only_head_cannot_balance_missing_expected_head ... ok
+test execution::continuity::workspace::tests::unknown_primary_and_fixed_event_under_foreign_primary_are_refused ... ok
+test execution::direct_chat::history_ownership::audit::activation::tests::actual_native_file_reservation_remains_held_in_its_separate_domain ... ok
+test execution::direct_chat::history_ownership::audit::activation::tests::authenticated_human_workspace_owner_remains_held_in_its_original_domain ... ok
+test execution::direct_chat::history_ownership::audit::activation::tests::exact_active_identity_covers_the_original_owner_without_releasing_it ... ok
+test execution::direct_chat::history_ownership::audit::activation::tests::missing_activity_is_not_an_authenticated_empty_domain ... ok
+test execution::direct_chat::history_ownership::audit::activation::tests::missing_empty_or_wrong_scope_active_record_cannot_cover_a_held_owner ... ok
+test execution::direct_chat::history_ownership::audit::activation::tests::multiple_held_originals_need_a_scoped_blocker_and_are_not_clipped_to_one_active_turn ... ok
+test execution::direct_chat::history_ownership::audit::activation::tests::original_core_cannot_validate_a_capture_from_a_new_native_lifecycle ... ok
+test execution::direct_chat::history_ownership::audit::activation::tests::original_owner_before_any_conversation_save_requires_explicit_coverage ... ok
+test execution::direct_chat::history_ownership::audit::activation::tests::original_released_native_writer_needs_no_active_pointer_without_source_phase_evidence ... ok
+test execution::direct_chat::history_ownership::audit::activation::tests::reservation_without_original_registration_requires_an_application_blocker ... ok
+test execution::direct_chat::history_ownership::audit::domain_backfill::tests::exact_original_registration_is_observed_for_held_and_released_writer_without_new_authority ... ok
+test execution::direct_chat::history_ownership::audit::domain_backfill::tests::missing_original_registration_stays_unproven_despite_other_valid_activity ... ok
+test execution::direct_chat::history_ownership::audit::domain_backfill::tests::original_registration_cannot_be_reassigned_to_other_project_conversation_or_turn ... ok
+test execution::direct_chat::history_ownership::audit::resolution::integration_tests::absent_native_original_remains_application_blocker_without_an_active_record ... ok
+test execution::direct_chat::history_ownership::audit::resolution::integration_tests::changed_exact_native_capture_refuses_publication_before_a_cached_settled_view_can_be_used ... ok
+test execution::direct_chat::history_ownership::audit::resolution::integration_tests::settled_native_resolution_publishes_once_and_exact_retry_returns_original_receipt ... ok
+test execution::direct_chat::history_ownership::audit::resolution::integration_tests::terminal_history_keeps_original_active_identity_and_receipt_never_releases_writer ... ok
+test execution::direct_chat::history_ownership::audit::resolution::tests::completed_native_facts_can_settle_without_using_the_display_observation ... ok
+test execution::direct_chat::history_ownership::audit::resolution::tests::missing_original_identity_or_conflicting_evidence_never_narrows_application_scope ... ok
+test execution::direct_chat::history_ownership::audit::resolution::tests::multiple_exact_held_owners_narrow_scope_without_publishing_an_active_pointer ... ok
+test execution::direct_chat::history_ownership::audit::resolution::tests::only_the_single_proven_held_original_can_supply_its_request_identity ... ok
+test execution::direct_chat::history_ownership::audit::resolution::tests::orphan_native_and_global_unknowns_override_even_all_settled_requests ... ok
+test execution::direct_chat::history_ownership::audit::settlement::tests::another_held_owner_in_same_conversation_prevents_an_empty_pointer ... ok
+test execution::direct_chat::history_ownership::audit::settlement::tests::authenticated_other_conversation_or_human_owner_remains_independently_held ... ok
+test execution::direct_chat::history_ownership::audit::settlement::tests::empty_foreign_or_stale_active_identity_is_never_a_settlement_target ... ok
+test execution::direct_chat::history_ownership::audit::settlement::tests::exact_released_original_validates_without_a_transcript_phase_or_release_effect ... ok
+test execution::direct_chat::history_ownership::audit::settlement::tests::held_or_uncertain_original_never_clears_and_uncertainty_cannot_be_retried_as_settled ... ok
+test execution::direct_chat::history_ownership::audit::settlement::tests::missing_or_unproven_original_and_orphan_candidates_cannot_be_filtered_to_empty ... ok
+test execution::direct_chat::history_ownership::audit::settlement::tests::original_token_copy_scope_and_core_must_match_captured_native_registration ... ok
+test execution::direct_chat::history_ownership::audit::settlement::tests::restart_cannot_reuse_an_earlier_native_writer_as_a_settlement_capability ... ok
+test execution::direct_chat::history_ownership::audit::tests::duplicate_orphan_association_event_cannot_be_ignored_when_original_is_valid ... ok
+test execution::direct_chat::history_ownership::audit::tests::original_other_conversation_classification_requires_matching_native_project_and_core ... ok
+test execution::direct_chat::history_ownership::integration_tests::complete_audit_preserves_original_held_owner_despite_terminal_phase_and_latest_absence ... ok
+test execution::direct_chat::history_ownership::integration_tests::complete_audit_retains_removed_request_and_only_original_released_owner_is_settled ... ok
+test execution::direct_chat::history_ownership::integration_tests::missing_native_original_is_unknown_even_with_complete_terminal_history ... ok
+test execution::direct_chat::history_ownership::integration_tests::native_file_owner_is_classified_explicitly_without_becoming_an_agent_settlement ... ok
+test execution::direct_chat::history_ownership::integration_tests::native_registration_without_frozen_request_prevents_false_empty_after_known_owner_finishes ... ok
+test execution::direct_chat::history_ownership::sources::tests::different_requests_for_one_native_run_are_all_retained_as_ambiguous ... ok
+test execution::direct_chat::history_ownership::sources::tests::metadata_overflow_refuses_the_audit_without_a_truncated_success ... ok
+test execution::direct_chat::history_ownership::tests::a_raw_uninventoried_latest_head_cannot_supply_captured_settlement ... ok
+test execution::direct_chat::history_ownership::tests::a_single_missing_owner_is_not_an_authenticated_active_identity ... ok
+test execution::direct_chat::history_ownership::tests::an_unmapped_native_run_blocks_known_empty_and_cannot_become_a_request_identity ... ok
+test execution::direct_chat::history_ownership::tests::captured_native_values_are_authenticated_and_later_release_invalidates_the_old_snapshot ... ok
+test execution::direct_chat::history_ownership::tests::exact_captured_registration_is_distinct_from_the_current_registry ... ok
+test execution::direct_chat::history_ownership::tests::exact_project_conversation_copy_and_core_generation_must_agree ... ok
+test execution::direct_chat::history_ownership::tests::held_unknown_or_partially_released_native_state_stays_unresolved ... ok
+test execution::direct_chat::history_ownership::tests::human_or_file_owner_is_not_an_agent_request_settlement ... ok
+test execution::direct_chat::history_ownership::tests::later_header_handoff_does_not_reassign_an_older_turn_but_turn_copy_changes_conflict ... ok
+test execution::direct_chat::history_ownership::tests::legacy_header_provider_default_does_not_rewrite_source_or_invent_a_turn_field ... ok
+test execution::direct_chat::history_ownership::tests::missing_owner_or_original_association_never_means_no_submission ... ok
+test execution::direct_chat::history_ownership::tests::multiple_unresolved_requests_are_never_clipped_to_one_active_identity ... ok
+test execution::direct_chat::history_ownership::tests::native_file_type_is_an_explicit_subset_of_the_human_workspace_domain ... ok
+test execution::direct_chat::history_ownership::tests::original_released_writer_and_exact_association_can_be_settled_without_touching_files ... ok
+test execution::direct_chat::history_ownership::tests::same_revision_changed_native_scope_or_generation_is_not_original_evidence ... ok
+test execution::direct_chat::history_ownership::tests::source_identity_and_nested_copy_scope_corruption_are_rejected ... ok
+test execution::direct_chat::history_ownership::tests::source_phase_and_legacy_absence_are_interpretation_not_owner_evidence ... ok
+test execution::direct_chat::tests::bound_human_copy_writes_keep_generation_and_agent_exclusion ... ok
+test execution::direct_chat::tests::competing_native_conversations_get_only_one_writer ... ok
+test execution::direct_chat::tests::human_group_tests::git_human_group_shares_control_and_editor_but_never_an_agent_or_unknown_owner ... ok
+test execution::direct_chat::tests::human_group_tests::human_group_view_cannot_substitute_another_snapshot_or_core ... ok
+test execution::direct_chat::tests::human_group_tests::linked_copy_added_after_original_human_admission_keeps_alias_fence ... ok
+test execution::direct_chat::tests::human_group_tests::native_file_can_enter_git_human_group_but_its_held_or_unknown_owner_blocks_fresh_controls ... ok
+test execution::direct_chat::tests::human_group_tests::same_git_root_foreign_project_cannot_join_an_original_human_group ... ok
+test execution::direct_chat::tests::human_terminals_share_editor_writes_but_exclude_agents_and_unknown_owners ... ok
+test execution::direct_chat::tests::inventory_tests::fresh_finish_preserves_legacy_receipt_without_authenticating_legacy_origin ... ok
+test execution::direct_chat::tests::inventory_tests::fresh_writer_inventory_authenticates_project_record_and_original_event ... ok
+test execution::direct_chat::tests::inventory_tests::inventoried_uncertain_writer_remains_held ... ok
+test execution::direct_chat::tests::linked_worktree_created_after_chat_reservation_cannot_gain_a_writer ... ok
+test execution::direct_chat::tests::old_snapshot_serialization_omits_empty_direct_chat_records ... ok
+test execution::direct_chat::tests::project_lifecycle_tests::deletion_blocks_every_new_agent_human_and_file_writer_identity ... ok
+test execution::direct_chat::tests::project_lifecycle_tests::deletion_keeps_original_uncertain_owner_and_its_negative_recovery_path ... ok
+test execution::direct_chat::tests::replaced_project_root_invalidates_original_token ... ok
+test execution::direct_chat::tests::reservation_census_tests::association_event_only_survivor_is_not_optional_command_absence ... ok
+test execution::direct_chat::tests::reservation_census_tests::exact_original_result_classifies_each_native_writer_kind_without_a_chat_phase ... ok
+test execution::direct_chat::tests::reservation_census_tests::forged_current_release_and_later_authentic_revision_cannot_clear_unknown ... ok
+test execution::direct_chat::tests::reservation_census_tests::lost_original_bodies_and_execution_map_do_not_erase_inventory_only_writer ... ok
+test execution::direct_chat::tests::reservation_census_tests::original_native_association_is_joined_without_requiring_current_chat_content ... ok
+test execution::direct_chat::tests::reservation_census_tests::retained_optional_registration_loss_is_not_equivalent_to_no_registration ... ok
+test execution::direct_chat::tests::reservation_census_tests::unknown_original_and_restart_remain_fenced_and_old_core_cannot_classify ... ok
+test execution::direct_chat::tests::reservation_paging_tests::reservation_limit_accepts_4096_and_refuses_4097_without_clipping ... ok
+test execution::direct_chat::tests::reservation_paging_tests::reservation_sequence_pages_preserve_all_1001_rows ... ok
+test execution::direct_chat::tests::reserved_git_blocks_chat_until_original_git_owner_finishes ... ok
+test execution::direct_chat::tests::restart_fences_chat_and_preserves_encrypted_journal ... ok
+test execution::direct_chat::tests::settled_chat_releases_git_but_active_chat_blocks_git_and_other_chats ... ok
+test execution::direct_chat::tests::snapshot_reconciles_atomic_admission_and_finish_between_observer_reads ... ok
+test execution::direct_chat::tests::snapshot_retries_are_bounded_when_execution_keeps_changing ... ok
+test execution::direct_chat::tests::stable_companion_tampering_is_still_rejected_without_retry ... ok
+test execution::direct_chat::tests::stale_project_and_stale_journal_writes_cannot_cross_scope ... ok
+test execution::direct_chat::tests::unknown_chat_never_releases_on_retry_or_reconstructs_owner ... ok
+
+test result: ok. 174 passed; 0 failed; 0 ignored; 0 measured; 1749 filtered out; finished in 35.02s
+

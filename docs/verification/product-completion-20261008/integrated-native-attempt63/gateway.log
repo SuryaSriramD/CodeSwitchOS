@@ -1,0 +1,43 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "admission::conversation::egress::responses::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-270f2ee95aad9159)
+
+running 14 tests
+test admission::conversation::egress::responses::tests::ambiguous_framing_header_forwarding_pipeline_and_bounds_refuse ... ok
+test admission::conversation::egress::responses::tests::complete_response_decodes_chunks_without_forwarding_extra_headers ... ok
+test admission::conversation::egress::responses::tests::duplicate_keys_native_tools_and_changed_model_are_refused_even_with_matching_digest ... ok
+test admission::conversation::egress::responses::tests::fragmented_exact_request_is_rebuilt_without_local_secret_or_metadata ... ok
+test admission::conversation::egress::responses::tests::original_local_listener_configuration_is_single_use_and_inert ... ok
+test admission::conversation::egress::responses::tests::redirect_unclean_close_truncated_or_ambiguous_response_never_returns_partial_success ... ok
+test admission::conversation::egress::responses::tests::wrong_client_credential_account_original_body_and_route_refuse ... ok
+test admission::conversation::egress::responses::tls::local_tests::authenticated_tls_close_does_not_hide_truncated_http_body ... ok
+test admission::conversation::egress::responses::tls::local_tests::changed_actual_socket_cannot_adopt_the_original_tls_connection ... ok
+test admission::conversation::egress::responses::tls::local_tests::complete_http_bytes_without_close_notify_are_not_success ... ok
+test admission::conversation::egress::responses::tls::local_tests::genuine_fragmented_tls_checks_certificate_name_and_clean_response ... ok
+test admission::conversation::egress::responses::tls::local_tests::wrong_name_and_unknown_ca_refuse_before_application_plaintext ... ok
+test admission::conversation::egress::responses::tls::tests::actual_local_socket_cannot_be_adopted_as_a_public_tls_peer ... ok
+test admission::conversation::egress::responses::tls::tests::one_tls_ciphertext_write_wrapper_enforces_the_slice_bound ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 1909 filtered out; finished in 0.24s
+

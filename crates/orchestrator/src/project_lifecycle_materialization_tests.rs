@@ -76,6 +76,7 @@ fn committed_deletion_stops_actual_copy_at_next_chunk_without_dropping_partial_o
     std::fs::create_dir(&parent).unwrap();
     use std::os::unix::fs::PermissionsExt;
     std::fs::set_permissions(&parent, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let parent = parent.canonicalize().unwrap();
     let id = Uuid::new_v4();
     let held = File::open(&parent).unwrap();
     let mut owner = RetainedSnapshotMaterializer::from_held_parent(

@@ -1,0 +1,27 @@
+{
+  "name": "gateway",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "admission::conversation::egress::responses::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T08:25:45.513Z",
+  "finishedAt": "2026-10-09T08:25:48.368Z",
+  "durationMs": 2855,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "bdb8860ba9012928464312bcd13bf41b7ae742b69c732d28a6ef7508945d9e5b",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}
