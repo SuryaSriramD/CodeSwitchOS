@@ -632,7 +632,7 @@ pub(crate) fn run_claude_profile(
             }
             if let Some(next) = queue.front_mut() {
                 let end = (next.offset + 16 * 1024).min(next.bytes.len());
-                match profile.write_input(next.cleanup, || {
+                match profile.write_input(next.cleanup, stop, || {
                     runner.try_write_legacy(&next.bytes[next.offset..end])
                 })? {
                     Ok(0) => return Err("Claude input closed before delivery completed".into()),
@@ -912,7 +912,16 @@ pub(crate) fn run_claude_profile(
                                     &value["request"],
                                     initialized && submitted && !stopped,
                                     &mcp_namespace,
-                                    &mut project_tool,
+                                    &mut |name, arguments| {
+                                        // Evidence retention in this poll can outlast
+                                        // the loop's Stop snapshot. Never dispatch a
+                                        // newly observed project effect after Stop.
+                                        if stop.load(Ordering::Acquire) {
+                                            Err("Original Stop requested before project tool dispatch".into())
+                                        } else {
+                                            project_tool(name, arguments)
+                                        }
+                                    },
                                 )?;
                                 queue.push_back(frame(
                                     permission_response(wire_id, json!({"mcp_response":response})),
@@ -1098,6 +1107,13 @@ pub(crate) fn run_claude_profile(
     }
     if submitted && !completed && !failed && !stopped {
         protocol_ok = false;
+    }
+    if submitted && stopped && !control_replies.interrupt_received {
+        protocol_ok = false;
+        error.get_or_insert_with(|| {
+            "Claude did not acknowledge the original interruption. Its outcome requires review."
+                .into()
+        });
     }
     for app_id in pending.keys() {
         let _ = effect(Effect::Resolved(app_id.clone()));
