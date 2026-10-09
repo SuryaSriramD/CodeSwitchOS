@@ -69,7 +69,7 @@ pub(super) fn configuration(
 ) -> Result<(usize, Vec<String>, Vec<u8>)> {
     configuration_for(&record.intent.version, &record.intent.publisher, root, step)
 }
-fn configuration_for(
+pub(super) fn configuration_for(
     version: &super::ReleaseVersion,
     publisher: &super::BundlePublisherObservation,
     root: &Path,
@@ -140,6 +140,80 @@ pub(super) struct Check {
     expected: Vec<u8>,
 }
 impl Check {
+    pub(super) fn prepare_installed_identity(
+        binding: &super::installed_identity::Binding,
+        root: &Path,
+        directory: File,
+        step: u8,
+    ) -> Result<Self> {
+        use codeswitch_runner::RELEASE_INSTALLED_IDENTITY_PROTOCOL_VERSION;
+        if !(2..CHECKS).contains(&step) {
+            return Err(refusal(
+                "installed helper cannot run before system signature bootstrap",
+            ));
+        }
+        validate_measurements(&binding.helper, &binding.tools)?;
+        let (tool, mut args, expected) =
+            configuration_for(&binding.version, &binding.publisher, root, step)?;
+        let target = args
+            .last_mut()
+            .ok_or_else(|| refusal("fixed identity target absent"))?;
+        let relative = Path::new(target.as_str())
+            .strip_prefix(root)
+            .map_err(|_| refusal("fixed identity target escaped"))?
+            .to_str()
+            .ok_or_else(|| refusal("fixed identity path unsupported"))?;
+        *target = format!("./{relative}");
+        let digest = |value: &str| -> Result<[u8; 32]> {
+            if value.len() != 64
+                || !value
+                    .bytes()
+                    .all(|v| v.is_ascii_digit() || (b'a'..=b'f').contains(&v))
+            {
+                return Err(refusal("original identity digest invalid"));
+            }
+            let mut out = [0; 32];
+            for (n, byte) in out.iter_mut().enumerate() {
+                *byte = u8::from_str_radix(&value[n * 2..n * 2 + 2], 16)
+                    .map_err(|_| refusal("original identity digest invalid"))?;
+            }
+            Ok(out)
+        };
+        let launch = RunnerLaunch {
+            protocol_version: RELEASE_INSTALLED_IDENTITY_PROTOCOL_VERSION,
+            binding: RunnerBinding {
+                core_instance: binding.core_instance,
+                core_generation: binding.core_generation,
+                run_id: Uuid::nil(),
+                action_id: Uuid::nil(),
+                dispatch_id: Uuid::nil(),
+                runner_instance: Uuid::new_v4(),
+                scope: RunnerScope::ReleaseInstalledIdentity {
+                    request_id: binding.request,
+                    source_digest: digest(&binding.source_sha256)?,
+                    identity_digest: digest(&binding.identity_sha256)?,
+                    step,
+                },
+                authority_digest: binding.authority_digest.clone(),
+            },
+            command: RunnerCommand {
+                program: binding.tools[tool].path.clone(),
+                arguments: args,
+                working_directory: root.into(),
+                environment: BTreeMap::new(),
+            },
+            policy: RunnerPolicy {
+                heartbeat_timeout_ms: 500,
+                max_runtime_ms: 30_000,
+                stop_grace_ms: 0,
+                max_output_bytes: 4096,
+                io_mode: RunnerIoMode::TerminalCapture,
+            },
+        };
+        let mut owner = Self::from_launch(&binding.helper, &binding.tools[tool], launch, expected)?;
+        owner.directory = directory;
+        Ok(owner)
+    }
     pub fn prepare(record: &Record, root: &Path, step: u8) -> Result<Self> {
         validate_measurements(&record.intent.helper, &record.intent.tools)?;
         let (tool, args, expected) = configuration(record, root, step)?;

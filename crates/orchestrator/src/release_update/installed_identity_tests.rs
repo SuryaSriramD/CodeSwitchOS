@@ -1,0 +1,109 @@
+//! Negative native Store/gate and fixed recipe fixtures only. No current app,
+//! codesign process, real signed bundle, backup or installation is exercised.
+use super::*;
+use std::{cell::Cell, os::unix::fs::PermissionsExt};
+fn store() -> (tempfile::TempDir, Store, CoreSession) {
+    let directory = tempfile::Builder::new()
+        .permissions(std::fs::Permissions::from_mode(0o700))
+        .tempdir()
+        .unwrap();
+    let store = Store::open(directory.path().join("identity.db"), &[93; 32]).unwrap();
+    let core = ExecutionAuthority::new(&store)
+        .begin_core("identity-core", 0)
+        .unwrap()
+        .session;
+    (directory, store, core)
+}
+#[test]
+fn production_unprovisioned_trust_refuses_before_current_app_or_process_work() {
+    let (_directory, store, core) = store();
+    let before = store.load_projection(crate::execution::KEY).unwrap();
+    let error = InstalledIdentityVerifier::prepare(&store, &core, Uuid::new_v4())
+        .err()
+        .expect("production trust stays absent");
+    assert!(error.to_string().contains("no native bundle publisher"));
+    assert_eq!(
+        store.load_projection(crate::execution::KEY).unwrap(),
+        before
+    );
+}
+#[test]
+fn original_core_stop_and_deadline_refuse_before_any_guarded_callback() {
+    let (_directory, store, core) = store();
+    let mut gate = IdentityGate {
+        store: &store,
+        instance: core.instance(),
+        generation: core.generation(),
+        stop: ArtifactStageStop::default(),
+        deadline: Instant::now() + Duration::from_secs(3),
+    };
+    let calls = Cell::new(0);
+    gate.run(|| {
+        calls.set(calls.get() + 1);
+        Ok(())
+    })
+    .unwrap();
+    gate.stop.cancel();
+    assert!(gate
+        .run(|| {
+            calls.set(calls.get() + 1);
+            Ok(())
+        })
+        .is_err());
+    gate.stop = ArtifactStageStop::default();
+    gate.deadline = Instant::now();
+    assert!(gate
+        .run(|| {
+            calls.set(calls.get() + 1);
+            Ok(())
+        })
+        .is_err());
+    gate.deadline = Instant::now() + Duration::from_secs(3);
+    let revision = ExecutionAuthority::new(&store).snapshot().unwrap().revision;
+    ExecutionAuthority::new(&store)
+        .begin_core("replacement-core", revision)
+        .unwrap();
+    assert!(gate
+        .run(|| {
+            calls.set(calls.get() + 1);
+            Ok(())
+        })
+        .is_err());
+    assert_eq!(calls.get(), 1);
+}
+#[test]
+fn fixed_requirement_configuration_uses_native_team_and_exact_app_helper_identity() {
+    static PUBLISHER: super::super::NativeBundlePublisher = super::super::NativeBundlePublisher {
+        team: "ABCDEFGHIJ",
+        helper_identifier: "dev.codeswitchos.runner",
+    };
+    let publisher = NativeBundleTrust::pinned(&PUBLISHER).observation().unwrap();
+    let version = ReleaseVersion {
+        major: 0,
+        minor: 1,
+        patch: 0,
+    };
+    for step in 0..2 {
+        let (tool, args, output) = bundle_commands::configuration_for(
+            &version,
+            &publisher,
+            std::path::Path::new("/disposable-fixture"),
+            step,
+        )
+        .unwrap();
+        assert_eq!(tool, 0);
+        assert!(output.is_empty());
+        let at = args.iter().position(|a| a == "-R").unwrap();
+        assert_eq!(args[at + 1], publisher.requirement(step == 1));
+        assert!(args[at + 1].contains("certificate leaf[subject.OU] = \"ABCDEFGHIJ\""));
+        assert_eq!(
+            args.last().unwrap(),
+            if step == 0 {
+                "/disposable-fixture/CodeSwitchOS.app"
+            } else {
+                "/disposable-fixture/CodeSwitchOS.app/Contents/MacOS/codeswitch-runner-sidecar"
+            }
+        );
+        assert!(!args.iter().any(|a| a == "--sign" || a == "--display"));
+    }
+}
