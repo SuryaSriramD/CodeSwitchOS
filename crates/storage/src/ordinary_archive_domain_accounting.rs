@@ -468,6 +468,23 @@ pub(super) fn capture(
             Ok(Some(proof)) => proof,
             Ok(None) => return Err(Error::IntegrityFailed),
             Err(_) => {
+                // A current key name is not source exclusion evidence. Only
+                // the exact storage-attested original and complete write set
+                // can exclude an otherwise uninventoried, unrelated commit.
+                match crate::execution_receipts::authenticated_archive_exclusion(
+                    c,
+                    key,
+                    &command,
+                    &mut |bytes| budget.charge(bytes),
+                ) {
+                    Ok(Some(binding)) => {
+                        budget.bind(&serde_json::json!([command, binding]))?;
+                        continue;
+                    }
+                    Err(Error::InvalidInput) => return Err(Error::InvalidInput),
+                    Ok(None) | Err(_) => {}
+                }
+                budget.charge(0)?;
                 blockers.push(ArchiveDomainAccountingBlocker::UnprovenOriginal {
                     command_digest: hex::encode(Sha256::digest(command.as_bytes())),
                 });

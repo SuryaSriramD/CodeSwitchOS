@@ -4,10 +4,13 @@
 use super::*;
 use hmac::{Hmac, Mac};
 use std::collections::{BTreeMap, BTreeSet};
+#[path = "execution_receipts_archive_exclusion.rs"]
+mod archive_exclusion;
 #[path = "execution_receipts_baseline.rs"]
 mod baseline;
 #[path = "execution_receipts_footprint.rs"]
 mod footprint;
+pub(crate) use archive_exclusion::authenticated_archive_exclusion;
 
 pub const EXECUTION_CONTINUITY_FORMAT: u32 = 1;
 const FORMAT: u32 = EXECUTION_CONTINUITY_FORMAT;
@@ -358,10 +361,25 @@ fn head(c: &Connection, anchor_digest: &str, key: &[u8; 32]) -> Result<Option<He
     }))
 }
 fn original(c: &Connection, command: &str) -> Result<Option<OriginalRow>> {
+    original_charged(c, command, &mut |_| Ok(()))
+}
+fn original_charged(
+    c: &Connection,
+    command: &str,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<Option<OriginalRow>> {
     let row = c.query_row("SELECT projection_key,request_hash,result_json,projection_json,recorded_at FROM commands WHERE command_id=?1", [command], |r| Ok((bounded(r,0,256)?,bounded(r,1,64)?,bounded(r,2,1024)?,bounded(r,3,MAX_COMMIT_BYTES)?,bounded(r,4,128)?))).optional()?;
     let Some((key, fingerprint, result_json, projection_json, recorded_at)) = row else {
         return Ok(None);
     };
+    charge(
+        key.len()
+            + command.len()
+            + fingerprint.len()
+            + result_json.len()
+            + projection_json.len()
+            + recorded_at.len(),
+    )?;
     let result: CommitResult = serde_json::from_str(&result_json)?;
     if result.duplicate || result.revision == 0 || !hash(&fingerprint) {
         return Err(Error::IntegrityFailed);
@@ -395,6 +413,7 @@ fn original(c: &Connection, command: &str) -> Result<Option<OriginalRow>> {
                 if bytes > 32 * 1024 * 1024 || started.elapsed() > Duration::from_secs(5) {
                     return Err(Error::InvalidInput);
                 }
+                charge(id.len() + project_id.len() + kind.len() + payload.len() + at.len())?;
                 // Check aggregate bytes before parsing or retaining this row.
                 rows.push((
                     EventRecord {

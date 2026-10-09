@@ -348,3 +348,72 @@ fn application_ownership_is_not_allowed_for_body_or_lookalike_index_children() {
         );
     }
 }
+
+#[test]
+fn exact_uninventoried_native_core_original_is_not_an_archive_source_blocker() {
+    let f = Fixture::new();
+    f.store
+        .commit(
+            "execution.authority.v1",
+            0,
+            "native-core-original",
+            &json!({"generation":1}),
+            &[NewEvent::new(
+                "application",
+                "coreStarted",
+                json!({"generation":1}),
+            )],
+        )
+        .unwrap();
+    f.freeze();
+    let before = f.count();
+    let view = f.observe().unwrap();
+    assert!(view.blockers().is_empty(), "{:?}", view.blockers());
+    let gate = f.store.dispatch_guard().unwrap();
+    f.store
+        .validate_archive_domain_origins(&gate, &f.blobs, &view)
+        .unwrap();
+    assert!(f
+        .store
+        .read_archive_activation_with_dispatch(&gate)
+        .unwrap()
+        .is_none());
+    assert_eq!(f.count(), before);
+}
+
+#[test]
+fn lost_uninventoried_core_q_keeps_archive_accounting_blocked() {
+    let f = Fixture::new();
+    f.store
+        .commit(
+            "execution.authority.v1",
+            0,
+            "native-core-original",
+            &json!({"generation":1}),
+            &[],
+        )
+        .unwrap();
+    f.freeze();
+    let command = format!(
+        "execution-continuity:receipt:v1:{}",
+        hex::encode(Sha256::digest(b"native-core-original"))
+    );
+    let c = rusqlite::Connection::open(f.dir.path().join("domain-census.db")).unwrap();
+    c.pragma_update(None, "key", format!("x'{}'", hex::encode(KEY)))
+        .unwrap();
+    c.pragma_update(None, "foreign_keys", false).unwrap();
+    assert_eq!(
+        c.execute(
+            "UPDATE commands SET projection_json='{}' WHERE command_id=?1",
+            [command]
+        )
+        .unwrap(),
+        1
+    );
+    drop(c);
+    let view = f.observe().unwrap();
+    assert!(view
+        .blockers()
+        .iter()
+        .any(|b| matches!(b, ArchiveDomainAccountingBlocker::UnprovenOriginal { .. })));
+}
