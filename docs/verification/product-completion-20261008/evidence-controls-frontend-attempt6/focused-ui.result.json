@@ -1,0 +1,28 @@
+{
+  "name": "focused-ui",
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/learning-native-evidence.test.tsx",
+    "src/learning-validation.test.ts",
+    "src/learning-wire.test.ts",
+    "src/LearningProposals.test.tsx",
+    "src/ChatArchive.test.tsx",
+    "src/FileEvidence.test.tsx",
+    "src/NativeCheckEvidence.test.tsx",
+    "src/NativeProcessEvidence.test.tsx",
+    "src/ImportedHistoryContext.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "startedAt": "2026-10-09T06:59:03.100Z",
+  "finishedAt": "2026-10-09T07:00:37.876Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "status": "passed",
+  "logSha256": "7df4a670cbc32015522dbe77951d2c269f906be5e811e91c66381d0d3fa52648"
+}

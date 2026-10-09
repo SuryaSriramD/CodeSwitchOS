@@ -1,0 +1,27 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "scripts/release-candidate.test.mjs"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+✔ actual candidate packs deterministic plain USTAR and exact unsigned handoff, never publication authority (85.324167ms)
+✔ USTAR long names use bounded prefix fields and unsupported names never truncate (0.331292ms)
+✔ file links and case aliases are refused without output reservation (14.439417ms)
+✔ changed original file content leaves a partial exclusive archive and cannot retry/adopt it (8.296333ms)
+✔ lost successful reply recovers only read-only unsigned status and never overwrites the original destination (34.694792ms)
+✔ stale passive resource, changed source and changed evidence references refuse before output effects (16.617ms)
+✔ exact schema2 byte order matches the shared native fixture and metadata cannot smuggle credentials or unsafe numbers (9.602708ms)
+✔ output inside the bundle is refused and incomplete or forged status never grants execution (5.074667ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 389.188917

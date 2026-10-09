@@ -1,0 +1,21 @@
+{
+  "startedAt": "2026-10-09T06:59:03.100Z",
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/learning-native-evidence.test.tsx",
+    "src/learning-validation.test.ts",
+    "src/learning-wire.test.ts",
+    "src/LearningProposals.test.tsx",
+    "src/ChatArchive.test.tsx",
+    "src/FileEvidence.test.tsx",
+    "src/NativeCheckEvidence.test.tsx",
+    "src/NativeProcessEvidence.test.tsx",
+    "src/ImportedHistoryContext.test.tsx",
+    "--maxWorkers=1"
+  ]
+}

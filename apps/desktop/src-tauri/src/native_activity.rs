@@ -7,6 +7,8 @@ use uuid::Uuid;
 #[path = "native_activity_census.rs"]
 mod census;
 pub(crate) use census::MissingCoverage;
+#[path = "native_activity_archive_backfill.rs"]
+pub(crate) mod archive_backfill;
 #[path = "native_activity_resources.rs"]
 pub(crate) mod resources;
 #[path = "native_activity_workbench.rs"]
@@ -32,6 +34,7 @@ pub(crate) enum Family {
     Scm,
     ScmInspection,
     ScmRecovery,
+    ArchiveBackfill,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -181,6 +184,7 @@ impl Ticket {
                     | Family::Scm
                     | Family::ScmInspection
                     | Family::ScmRecovery
+                    | Family::ArchiveBackfill
             ) && !inner.resources.contains_key(&(self.family, self.original)))
         {
             return Err(UNAVAILABLE.into());

@@ -220,6 +220,9 @@ for line in sys.stdin:
  elif method=='turn/start':
   pathlib.Path('turn-settings.json').write_text(json.dumps(p))
   pathlib.Path('received-prompt.txt').write_text(p['input'][0]['text']);pathlib.Path('calls').open('a').write('x');pathlib.Path('owned-pid').write_text(str(os.getpid()))
+  if MODE=='hold-before-turn-ack':
+   pathlib.Path('unacknowledged-turn').write_text('original frame read, no acknowledgment')
+   continue
   if MODE=='hold-tool-with-ack':
    ack=tail_frame({'id':mid,'result':{'turn':{'id':'fixture-turn'}}})
    request=tail_frame({'id':'stopped-tool','method':'item/tool/call','params':{'threadId':'fixture-session','turnId':'fixture-turn','tool':'propose_parallel_tasks','arguments':{'tasks':[]}}})

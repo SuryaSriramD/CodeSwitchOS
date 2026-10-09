@@ -19,6 +19,11 @@ pub(crate) enum Scope {
         team: Uuid,
         request_digest: String,
     },
+    ArchiveBackfill {
+        project: Uuid,
+        epoch: Uuid,
+        manifest_digest: String,
+    },
     Workbench {
         family: Family,
         project: Uuid,
@@ -46,6 +51,21 @@ impl Scope {
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
             (Self::Recovery, Family::Recovery) | (Self::Inbox, Family::Inbox) => true,
+            (
+                Self::ArchiveBackfill {
+                    project,
+                    epoch,
+                    manifest_digest,
+                },
+                Family::ArchiveBackfill,
+            ) => {
+                !project.is_nil()
+                    && !epoch.is_nil()
+                    && manifest_digest.len() == 64
+                    && manifest_digest
+                        .bytes()
+                        .all(|v| v.is_ascii_digit() || (b'a'..=b'f').contains(&v))
+            }
             (
                 Self::Worker {
                     job,

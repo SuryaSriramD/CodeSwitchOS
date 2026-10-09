@@ -1,0 +1,8 @@
+{
+  "startedAt": "2026-10-09T07:00:37.901Z",
+  "command": [
+    "node",
+    "--test",
+    "scripts/release-candidate.test.mjs"
+  ]
+}

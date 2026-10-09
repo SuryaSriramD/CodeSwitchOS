@@ -1,0 +1,33 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/learning-native-evidence.test.tsx",
+    "src/learning-validation.test.ts",
+    "src/learning-wire.test.ts",
+    "src/LearningProposals.test.tsx",
+    "src/ChatArchive.test.tsx",
+    "src/FileEvidence.test.tsx",
+    "src/NativeCheckEvidence.test.tsx",
+    "src/NativeProcessEvidence.test.tsx",
+    "src/ImportedHistoryContext.test.tsx",
+    "--maxWorkers=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  9 passed (9)
+      Tests  139 passed (139)
+   Start at  12:29:36
+   Duration  61.71s (transform 3.33s, setup 8.36s, import 3.39s, tests 8.77s, environment 26.99s)
+

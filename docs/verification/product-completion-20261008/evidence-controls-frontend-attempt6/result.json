@@ -1,0 +1,64 @@
+{
+  "status": "passed",
+  "sourceStable": true,
+  "outcomes": [
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "typecheck"
+      ],
+      "startedAt": "2026-10-09T06:56:45.246Z",
+      "finishedAt": "2026-10-09T06:59:02.339Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "c09e7739018600831d38422d003d533c5a2aee69902956cf3ba5722d88152ae3"
+    },
+    {
+      "name": "focused-ui",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@codeswitchos/desktop",
+        "exec",
+        "vitest",
+        "run",
+        "src/learning-native-evidence.test.tsx",
+        "src/learning-validation.test.ts",
+        "src/learning-wire.test.ts",
+        "src/LearningProposals.test.tsx",
+        "src/ChatArchive.test.tsx",
+        "src/FileEvidence.test.tsx",
+        "src/NativeCheckEvidence.test.tsx",
+        "src/NativeProcessEvidence.test.tsx",
+        "src/ImportedHistoryContext.test.tsx",
+        "--maxWorkers=1"
+      ],
+      "startedAt": "2026-10-09T06:59:03.100Z",
+      "finishedAt": "2026-10-09T07:00:37.876Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "7df4a670cbc32015522dbe77951d2c269f906be5e811e91c66381d0d3fa52648"
+    },
+    {
+      "name": "release-candidate",
+      "command": [
+        "node",
+        "--test",
+        "scripts/release-candidate.test.mjs"
+      ],
+      "startedAt": "2026-10-09T07:00:37.901Z",
+      "finishedAt": "2026-10-09T07:00:38.420Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "d5d168420859928b44b0a466a3a96fc27dec8f9260fd0e2dfbcc3bb17b054998"
+    }
+  ],
+  "notRun": []
+}

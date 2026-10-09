@@ -1,6 +1,9 @@
 use super::*;
 use crate::chat_evidence::*;
-use crate::file_operations::{evidence::*, *};
+use crate::file_operations::{
+    evidence::FileEvidenceSearchRequest, FileEntryChange, FileEntryOperation, FileEntryOutcome,
+    FileEntryPhase, FileEntryRequest,
+};
 use crate::native_process_evidence::*;
 use crate::native_process_evidence_query::*;
 

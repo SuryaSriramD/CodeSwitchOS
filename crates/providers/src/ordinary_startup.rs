@@ -9,3 +9,6 @@ pub mod recipe;
 
 #[path = "ordinary_coordinator_recipe.rs"]
 pub mod coordinator_recipe;
+
+#[path = "ordinary_responses_recipe.rs"]
+pub mod responses_recipe;

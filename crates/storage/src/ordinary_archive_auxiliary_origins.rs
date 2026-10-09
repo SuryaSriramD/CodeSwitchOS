@@ -514,7 +514,7 @@ fn owned_writes(
         ),
         write(
             origin.key(),
-            serde_json::to_value(&origin)?,
+            serde_json::to_value(origin)?,
             protected(origin.project),
         ),
     ];
