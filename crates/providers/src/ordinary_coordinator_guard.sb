@@ -1,0 +1,40 @@
+; Separate unqualified coordinator-read-only policy. Never either V1 template.
+(version 1)
+(deny default)
+(deny network*)
+(deny process-fork)
+(deny process-exec)
+
+; Same-path exec is intentionally allowed for the entire lifetime. Qualification
+; must exercise self-exec and repeat every denied effect after it.
+(allow process-exec (literal (param "EXECUTABLE")))
+(allow file-read* (literal (param "EXECUTABLE")))
+(allow file-read* (subpath "/System/Library") (subpath "/usr/lib"))
+(allow file-map-executable (literal (param "EXECUTABLE"))
+    (subpath "/System/Library") (subpath "/usr/lib"))
+(allow sysctl-read)
+(allow file-read-data (literal "/"))
+(allow file-read-metadata (literal "/")
+    (subpath (param "FIXTURE")) (subpath (param "CONFIGURATION")))
+
+; Only fixed synthetic controls, never a user's repository. The same policy is
+; used for control and metadata executables; changing it invalidates the pair.
+(allow file-read* (subpath (param "REPOSITORY")))
+; Every repository write, including .git, remains denied.
+(deny file-write* (subpath (param "GIT")))
+
+; Immutable owned configuration; only separate temporary runtime scratch is writable.
+(allow file-read* (subpath (param "CONFIGURATION")))
+(allow file-write* (subpath (param "RUNTIME_TMP")))
+(deny file-write* (literal (param "CONFIG_FILE")))
+; Anchor renames are never a way to replace the staged configuration.
+(deny file-write-unlink (literal (param "CONFIGURATION"))
+    (literal (param "PROVIDER_HOME")) (literal (param "HOME"))
+    (literal (param "RUNTIME_TMP")))
+
+; No mach lookup, external credential store, user-home, arbitrary executable,
+; network, inherited configuration directory or fallback policy is granted.
+
+; Only the native-owned, credential-protected exact IPv4 listener. This rule
+; needs genuine positive and negative OS controls; proxy environment is not proof.
+(allow network-outbound (remote tcp (param "PROXY_ADDRESS")))

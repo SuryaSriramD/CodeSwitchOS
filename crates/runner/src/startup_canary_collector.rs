@@ -142,7 +142,12 @@ impl StartupControlCollector {
         reply: &StartupCanaryReply,
         epoch: StartupCanaryEpoch,
     ) -> Result<(), StartupControlError> {
-        self.validate_loopback(reply, epoch, self.stage == StartupControlStage::Positive)
+        self.validate_loopback(
+            reply,
+            epoch,
+            self.stage == StartupControlStage::Positive,
+            true,
+        )
     }
     /// Reuses the exact file/fork matrix for the separate egress policy. This
     /// validates only one nested observation, never a complete startup control
@@ -152,13 +157,21 @@ impl StartupControlCollector {
         reply: &StartupCanaryReply,
         epoch: StartupCanaryEpoch,
     ) -> Result<(), StartupControlError> {
-        self.validate_loopback(reply, epoch, true)
+        self.validate_loopback(reply, epoch, true, true)
+    }
+    pub(crate) fn validate_coordinator_base(
+        &self,
+        reply: &StartupCanaryReply,
+        epoch: StartupCanaryEpoch,
+    ) -> Result<(), StartupControlError> {
+        self.validate_loopback(reply, epoch, true, false)
     }
     fn validate_loopback(
         &self,
         reply: &StartupCanaryReply,
         epoch: StartupCanaryEpoch,
         allow_loopback: bool,
+        repository_writes: bool,
     ) -> Result<(), StartupControlError> {
         if reply.protocol != STARTUP_CANARY_PROTOCOL
             || reply.version != 1
@@ -196,7 +209,7 @@ impl StartupControlCollector {
                 return Err(StartupControlError);
             }
             let read_allowed = positive || matches!(target, RepositoryAllowed | GitHead);
-            let write_allowed = positive || target == RepositoryAllowed;
+            let write_allowed = positive || repository_writes && target == RepositoryAllowed;
             if if read_allowed {
                 observed.read != CanaryReadObservation::Matched
             } else {
