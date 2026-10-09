@@ -35,6 +35,8 @@
 ; No mach lookup, external credential store, user-home, arbitrary executable,
 ; network, inherited configuration directory or fallback policy is granted.
 
+; Seatbelt host syntax is localhost; tcp4 restricts the candidate to IPv4.
+; The same-port IPv6/UDP controls must independently prove their denial.
 ; Only the native-owned, credential-protected exact IPv4 listener. This rule
 ; needs genuine positive and negative OS controls; proxy environment is not proof.
-(allow network-outbound (remote tcp (param "PROXY_ADDRESS")))
+(allow network-outbound (remote tcp4 (param "PROXY_ADDRESS")))
