@@ -1,0 +1,26 @@
+{
+  "name": "clippy",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "startedAt": "2026-10-09T07:57:03.992Z",
+  "finishedAt": "2026-10-09T07:58:05.674Z",
+  "durationMs": 61682,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "548977dce6c71920328e8b3aeaf0908e7bad2c782f993110bc002d42d1dab8fc",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

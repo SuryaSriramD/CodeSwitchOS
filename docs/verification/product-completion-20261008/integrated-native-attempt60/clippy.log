@@ -1,0 +1,59 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+Private runner staged: 54558b5ff43d47eb1db4dec1c2770a26d1449a063c5ee6adbb3efdd5d94d3ed9
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+error[E0433]: cannot find `legacy_fixture` in `crate`
+   --> crates/storage/src/execution_receipts_archive_exclusion_tests.rs:253:25
+    |
+253 |     let legacy = crate::legacy_fixture::LegacyFixture::new(&path, &KEY, 8);
+    |                         ^^^^^^^^^^^^^^ unresolved import
+    |
+help: a similar path exists
+    |
+253 |     let legacy = crate::commit_engine::legacy_fixture::LegacyFixture::new(&path, &KEY, 8);
+    |                         +++++++++++++++
+help: consider importing this struct
+    |
+  1 + use crate::commit_engine::legacy_fixture::LegacyFixture;
+    |
+help: if you import `LegacyFixture`, refer to it directly
+    |
+253 -     let legacy = crate::legacy_fixture::LegacyFixture::new(&path, &KEY, 8);
+253 +     let legacy = LegacyFixture::new(&path, &KEY, 8);
+    |
+
+error[E0308]: `?` operator has incompatible types
+  --> crates/storage/src/execution_receipts_archive_exclusion_tests.rs:34:42
+   |
+34 |         authenticated_archive_exclusion(&self.store.lock()?, &KEY, "original", &mut |_| Ok(()))
+   |                                          ^^^^^^^^^^^^^^^^^^ expected `Connection`, found `MutexGuard<'_, Connection>`
+   |
+   = note: `?` operator cannot convert from `std::sync::MutexGuard<'_, rusqlite::Connection>` to `rusqlite::Connection`
+   = note: expected struct `rusqlite::Connection`
+              found struct `std::sync::MutexGuard<'_, rusqlite::Connection>`
+
+Some errors have detailed explanations: E0308, E0433.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `codeswitch-storage` (lib test) due to 2 previous errors

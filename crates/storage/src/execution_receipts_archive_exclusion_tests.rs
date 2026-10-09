@@ -31,7 +31,8 @@ impl Fixture {
             .unwrap();
     }
     fn read(&self) -> Result<Option<String>> {
-        authenticated_archive_exclusion(&self.store.lock()?, &KEY, "original", &mut |_| Ok(()))
+        let connection = self.store.lock()?;
+        authenticated_archive_exclusion(&connection, &KEY, "original", &mut |_| Ok(()))
     }
     fn corrupt(&self, sql: &str, id: &str) {
         let c = rusqlite::Connection::open(self.dir.path().join("exclusion.db")).unwrap();
@@ -250,7 +251,7 @@ fn global_budget_refusal_precedes_large_source_interpretation() {
 fn genuine_pre_schema_nine_membership_does_not_attest_unrecorded_write_set() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("legacy.db");
-    let legacy = crate::legacy_fixture::LegacyFixture::new(&path, &KEY, 8);
+    let legacy = crate::commit_engine::legacy_fixture::LegacyFixture::new(&path, &KEY, 8);
     legacy.commit("unrelated.original.v1", 0, "original", &json!({}), &[]);
     drop(legacy.finish());
     let store = Store::open(&path, &KEY).unwrap();
