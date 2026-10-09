@@ -908,6 +908,13 @@ pub(crate) fn run_claude_profile(
                                     .as_str()
                                     .ok_or("Claude MCP request identity is missing")?;
                                 valid_id(wire_id)?;
+                                // Retain the original parsed provider request before
+                                // any native project dispatch. Retention failure or
+                                // a Stop observed by that callback must fence it.
+                                effect(Effect::ProtocolObservation {
+                                    source_event_id: Some(wire_id.to_owned()),
+                                    value: value.clone(),
+                                })?;
                                 let response = mcp.handle(
                                     &value["request"],
                                     initialized && submitted && !stopped,
