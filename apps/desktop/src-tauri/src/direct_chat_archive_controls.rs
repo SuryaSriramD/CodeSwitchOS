@@ -178,3 +178,6 @@ impl ChatService {
 #[cfg(test)]
 #[path = "direct_chat_archive_controls_tests.rs"]
 mod tests;
+
+#[path = "direct_chat_archive_evaluation_stop.rs"]
+pub(in crate::direct_chat) mod evaluation_stop;

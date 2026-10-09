@@ -1,0 +1,18 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "chat_export::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T06:06:54.101Z",
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

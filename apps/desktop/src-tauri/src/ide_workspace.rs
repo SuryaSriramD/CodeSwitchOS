@@ -38,7 +38,13 @@ mod files;
 #[path = "ide_terminal_evidence.rs"]
 mod terminal_evidence;
 pub(crate) use files::NativeFileCompletion;
+#[path = "ide_editor_completion.rs"]
+mod editor_completion;
+#[path = "ide_terminal_control_completion.rs"]
+mod terminal_control_completion;
+pub(crate) use editor_completion::NativeEditorCompletion;
 pub use files::*;
+pub(crate) use terminal_control_completion::NativeTerminalControlCompletion;
 use terminal_evidence::{TerminalEvidence, TerminalEvidenceView};
 #[path = "ide_terminal_start.rs"]
 mod terminal_start;
@@ -542,19 +548,9 @@ pub async fn ide_save_file(
         return Err("Original editor save is already retained".into());
     };
     let activity = pending.bind_runtime(&state.startup.runtime()?)?;
-    tauri::async_runtime::spawn_blocking(move || {
-        let result = (|| {
-            let backend = Backend::from_activity(activity.resources())?;
-            let scope = request.scope.clone();
-            backend.write(&scope, |root| {
-                save_file(root, request).map_err(codeswitch_orchestrator::Error::InvalidState)
-            })
-        })();
-        activity.returned()?;
-        result
-    })
-    .await
-    .map_err(|_| "Save reply was interrupted. Reload the file before retrying.".to_string())?
+    tauri::async_runtime::spawn_blocking(move || editor_completion::perform(activity, request))
+        .await
+        .map_err(|_| "Save reply was interrupted. Reload the file before retrying.".to_string())?
 }
 fn search(root: &Path, request: &SearchRequest) -> Result<SearchView, String> {
     if request.query.is_empty() || request.query.len() > 256 || request.query.contains('\n') {
@@ -2270,34 +2266,10 @@ pub async fn ide_terminal_write(
         .activity
         .as_ref()
         .ok_or("Original terminal activity is unavailable")?;
-    let activity = pending.bind_retained(retained.resources()?.as_ref())?;
+    let resources = retained.resources()?;
+    let activity = pending.bind_retained(&resources)?;
     tauri::async_runtime::spawn_blocking(move || {
-        let result = (|| {
-        if !terminal.active() || terminal.stop.load(Ordering::SeqCst) {
-            return Err("Terminal has stopped".into());
-        }
-        let mut input = terminal
-            .input
-            .lock()
-            .map_err(|_| "Terminal input is unavailable")?;
-        let bytes = request.data.as_bytes();
-        let mut written = 0;
-        let started = Instant::now();
-        while written < bytes.len() {
-            if started.elapsed() > Duration::from_secs(2) || terminal.stop.load(Ordering::SeqCst) {
-                return Err("Terminal input was interrupted and may be partially delivered. Inspect the terminal before sending it again.".into());
-            }
-            match input.write(&bytes[written..]) {
-                Ok(0) => return Err("Terminal input closed".into()),
-                Ok(n) => written += n,
-                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock || error.kind() == std::io::ErrorKind::Interrupted => std::thread::sleep(Duration::from_millis(10)),
-                Err(error) => return Err(err(error)),
-            }
-        }
-        input.flush().map_err(err)
-        })();
-        activity.returned()?;
-        result
+        terminal_control_completion::write(activity, terminal, request)
     })
     .await
     .map_err(err)?
@@ -2313,17 +2285,9 @@ pub fn ide_terminal_resize(
         .activity
         .as_ref()
         .ok_or("Original terminal activity is unavailable")?;
-    let activity = pending.bind_retained(retained.resources()?.as_ref())?;
-    let result = (|| {
-        terminal
-            .pty
-            .lock()
-            .map_err(|_| "Terminal handle is unavailable")?
-            .resize(size(request.rows, request.cols)?)
-            .map_err(err)
-    })();
-    activity.returned()?;
-    result
+    let resources = retained.resources()?;
+    let activity = pending.bind_retained(&resources)?;
+    terminal_control_completion::resize(activity, terminal, request)
 }
 #[tauri::command]
 pub fn ide_terminal_stop(

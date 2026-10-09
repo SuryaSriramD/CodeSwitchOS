@@ -26,6 +26,7 @@ pub(super) fn after_work(
     name: &str,
 ) -> Result<()> {
     point(name)?;
+    lifecycle::after_work(service, name)?;
     if name == "afterPut" {
         if let Some(barrier) = AFTER_PUT_BARRIER.with_borrow_mut(|value| value.take()) {
             barrier
@@ -1319,3 +1320,6 @@ fn learning_two_connections_publish_one_original_candidate_after_both_stage_blob
 
 #[path = "learning_export_tests.rs"]
 mod export_tests;
+
+#[path = "learning_lifecycle_tests.rs"]
+mod lifecycle;

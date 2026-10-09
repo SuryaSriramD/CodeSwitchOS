@@ -1,0 +1,27 @@
+{
+  "name": "git-launch-observation",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "--lib",
+    "source_control::launch_observation::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T06:08:20.876Z",
+  "finishedAt": "2026-10-09T06:08:38.068Z",
+  "durationMs": 17192,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "304c8ad34271b0197a4a88c2c8f2d1fece8aef44cf5276460aaa3829eefd5094",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

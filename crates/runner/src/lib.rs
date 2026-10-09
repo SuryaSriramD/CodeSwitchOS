@@ -25,3 +25,8 @@ pub use watchdog::serve_stdio;
 pub mod egress_canary;
 #[cfg(unix)]
 pub mod ordinary_dns;
+
+#[cfg(unix)]
+pub mod egress_canary_v2;
+#[cfg(unix)]
+pub mod egress_owned_ipv4;

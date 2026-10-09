@@ -264,3 +264,6 @@ fn original_stop_never_invokes_startup_and_absent_control_cannot_open_activated_
     assert!(called);
     assert!(require_legacy_stop(&f.chat.backend).is_err());
 }
+
+#[path = "direct_chat_archive_evaluation_stop_tests.rs"]
+mod evaluation_stop_tests;

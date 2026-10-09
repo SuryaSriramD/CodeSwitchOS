@@ -6,3 +6,6 @@ pub mod egress_recipe;
 pub mod protocol;
 #[path = "ordinary_startup_recipe.rs"]
 pub mod recipe;
+
+#[path = "ordinary_coordinator_recipe.rs"]
+pub mod coordinator_recipe;

@@ -683,3 +683,9 @@ fn activate_empty(store: &Store) -> ArchiveNativeSession {
         )
         .unwrap()
 }
+
+#[path = "direct_chat_archive_auxiliary_joined_tests.rs"]
+mod auxiliary_joined_tests;
+
+#[path = "direct_chat_evaluation_controls_joined_tests.rs"]
+mod evaluation_controls_joined_tests;

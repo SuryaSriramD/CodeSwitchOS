@@ -96,6 +96,11 @@ impl EvaluationRunGrant {
     pub fn objective(&self) -> &str {
         &self.objective
     }
+    /// Immutable review selector for retaining an actual native negative control.
+    /// This observation cannot construct a run or cancellation capability.
+    pub fn review_digest(&self) -> &str {
+        &self.review_digest
+    }
     pub fn candidate(&self) -> &LearningCandidateRef {
         &self.candidate
     }
@@ -231,13 +236,13 @@ fn save_with_output_fence(
         key: crate::execution::KEY.into(),
         expected_revision: core,
     }];
-    if let Some(generation) = output_generation {
-        let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;
-        if lifecycle.generation != generation {
-            return Err(invalid("Project lifecycle changed before the output was linked. Publication remains historical only."));
-        }
-        guards.push(lifecycle.projection_guard);
+    let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;
+    if output_generation.is_some_and(|generation| lifecycle.generation != generation) {
+        return Err(invalid("Project lifecycle changed before the output was linked. Publication remains historical only."));
     }
+    // Every legacy evaluation mutation is fenced, including preparation,
+    // claims, promotion and rollback; output publication also freezes generation.
+    guards.push(lifecycle.projection_guard);
     let expected = ledger.revision;
     ledger.revision += 1;
     let result = service

@@ -53,6 +53,9 @@ impl ChatService {
         parent: &ProjectRunHandle,
         arguments: &serde_json::Value,
     ) -> Result<serde_json::Value> {
+        if let Some(receipt) = archive::existing(self, parent, arguments)? {
+            return Ok(receipt);
+        }
         let original = self
             .backend
             .service
@@ -311,3 +314,6 @@ mod tests {
         }
     }
 }
+
+#[path = "direct_chat_archive_parallel.rs"]
+pub(super) mod archive;

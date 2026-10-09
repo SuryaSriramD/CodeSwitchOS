@@ -150,16 +150,26 @@ impl DirectChatBroker {
         runtime: &Arc<Mutex<DesktopRuntime>>,
         grant: &EvaluationRunGrant,
     ) -> Result<Status> {
-        let service = self.open(runtime)?;
-        let status = service.evaluation_status(grant)?;
-        let Some(conversation) = status.conversation else {
-            return Ok(status);
-        };
-        service.stop(StopRequest {
-            project_id: grant.project_id().to_string(),
-            conversation_id: conversation.id,
-            turn_id: grant.run_id().to_string(),
-        })
+        archive_codec::controls::evaluation_stop::before_history(
+            &self.lifecycle.archive_controls,
+            grant.project_id(),
+            grant.run_id(),
+            grant.command_id(),
+            || {
+                // No Store/Core/startup/body read precedes a retained negative hit.
+                archive_codec::controls::require_legacy_stop(&Backend::from_runtime(runtime)?)?;
+                let service = self.open(runtime)?;
+                let status = service.evaluation_status(grant)?;
+                let Some(conversation) = status.conversation else {
+                    return Ok(status);
+                };
+                service.stop(StopRequest {
+                    project_id: grant.project_id().to_string(),
+                    conversation_id: conversation.id,
+                    turn_id: grant.run_id().to_string(),
+                })
+            },
+        )
     }
 }
 

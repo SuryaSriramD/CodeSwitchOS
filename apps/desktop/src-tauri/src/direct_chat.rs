@@ -271,6 +271,7 @@ impl Backend {
 #[derive(Default)]
 struct Lifecycle {
     archive_controls: archive_codec::controls::ArchiveControls,
+    evaluation_controls: evaluation_controls::EvaluationControls,
     closing: AtomicBool,
     runs: Mutex<BTreeMap<String, Arc<AtomicBool>>>,
     active: AtomicUsize,
@@ -278,6 +279,7 @@ struct Lifecycle {
 impl Lifecycle {
     fn shutdown(&self) {
         self.archive_controls.shutdown();
+        self.evaluation_controls.shutdown();
         self.closing.store(true, Ordering::SeqCst);
         if let Ok(runs) = self.runs.lock() {
             for stop in runs.values() {
@@ -1034,11 +1036,17 @@ impl ChatService {
         };
         // Selection was checked above; all subsequent work stays attached to this
         // immutable native working-copy identity even after sidebar navigation.
+        let stop = Arc::new(AtomicBool::new(false));
         if let Some(grant) = &evaluation {
             self.backend
                 .service
                 .validate_evaluation_grant(&self.backend.session, grant)
                 .map_err(|e| e.to_string())?;
+            // Actual validated native registration, before its first durable claim.
+            // Retain the exact flag and sticky cross-arm Stop in process memory.
+            self.lifecycle
+                .evaluation_controls
+                .retain_arm(grant, uuid(&conversation_id)?, &stop)?;
             // Claim before any writer or provider effect. A crash after this point
             // is reconciled from the original receipt, never retried as a new run.
             self.backend
@@ -1095,7 +1103,6 @@ impl ChatService {
                 return Err(e.to_string());
             }
         };
-        let stop = Arc::new(AtomicBool::new(false));
         self.lifecycle.active.fetch_add(1, Ordering::SeqCst);
         self.lifecycle
             .runs
@@ -2540,3 +2547,6 @@ pub async fn set_direct_chat_failover_policy(
     .await
     .map_err(|_| "Policy reply was interrupted; retry the same command.")?
 }
+
+#[path = "direct_chat_evaluation_controls.rs"]
+mod evaluation_controls;

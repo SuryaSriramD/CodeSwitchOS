@@ -486,3 +486,6 @@ fn changed_candidate_and_unknown_admission_cannot_relaunch() {
 
 #[path = "learning_evaluation_publication_tests.rs"]
 mod output_publication;
+
+#[path = "learning_evaluation_lifecycle_tests.rs"]
+mod lifecycle;

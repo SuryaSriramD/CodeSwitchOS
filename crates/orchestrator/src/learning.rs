@@ -42,6 +42,7 @@ pub struct PreparedLearningProposal {
     bundle: Option<Vec<u8>>,
     evidence: Vec<evidence::Retained>,
     baseline: Option<evidence::Retained>,
+    lifecycle: crate::project_lifecycle::ActiveProjectFence,
 }
 impl PreparedLearningProposal {
     pub fn view(&self) -> LearningPreview {
@@ -57,9 +58,13 @@ impl LearningProposals<'_> {
         blobs: &BlobStore,
     ) -> Result<PreparedLearningProposal> {
         validate_draft(draft)?;
-        let (resolved, baseline, prior) = {
+        let (resolved, baseline, prior, lifecycle) = {
             let _gate = self.service.store.dispatch_guard().map_err(persist)?;
             selected(self.service, session, &draft.scope)?;
+            let lifecycle = crate::project_lifecycle::active_project_fence(
+                &self.service.store,
+                draft.scope.expected_project_id,
+            )?;
             let prior = ledger::read_head(
                 &self.service.store,
                 draft.scope.expected_project_id,
@@ -85,7 +90,7 @@ impl LearningProposals<'_> {
                 )?),
                 _ => None,
             };
-            (resolved, baseline, prior)
+            (resolved, baseline, prior, lifecycle)
         };
         for e in resolved.iter().chain(baseline.iter()) {
             e.authenticate_bytes(blobs)?;
@@ -155,11 +160,13 @@ impl LearningProposals<'_> {
             bundle,
             evidence: resolved,
             baseline,
+            lifecycle,
         };
         #[cfg(test)]
         tests::after_work(self.service, session, "afterPrepareBytes")?;
         let _gate = self.service.store.dispatch_guard().map_err(persist)?;
         selected(self.service, session, &draft.scope)?;
+        recheck_lifecycle(self.service, &prepared)?;
         let current = ledger::read_head(
             &self.service.store,
             draft.scope.expected_project_id,
@@ -232,13 +239,21 @@ impl LearningProposals<'_> {
         ledger::valid(&head)?;
         #[cfg(test)]
         tests::after_work(self.service, session, "beforePut")?;
-        if let Some(b) = &p.bundle {
-            if Some(blobs.put(b).map_err(persist)?) != head.proposed_bundle {
+        {
+            // Hold the same dispatch gate across the actual content writes. A
+            // prior active observation cannot authorize a later blob write.
+            let _gate = store.dispatch_guard().map_err(persist)?;
+            selected(self.service, session, &request.scope)?;
+            recheck_lifecycle(self.service, p)?;
+            recheck_sources(self.service, p)?;
+            if let Some(b) = &p.bundle {
+                if Some(blobs.put(b).map_err(persist)?) != head.proposed_bundle {
+                    return Err(invalid());
+                }
+            }
+            if blobs.put(&p.bytes).map_err(persist)? != head.metadata {
                 return Err(invalid());
             }
-        }
-        if blobs.put(&p.bytes).map_err(persist)? != head.metadata {
-            return Err(invalid());
         }
         #[cfg(test)]
         tests::after_work(self.service, session, "afterPut")?;
@@ -253,6 +268,7 @@ impl LearningProposals<'_> {
             return Ok(r);
         }
         let guards = selected(self.service, session, &request.scope)?;
+        recheck_lifecycle(self.service, p)?;
         if current.as_ref().map(|s| &s.source) != prior.as_ref().map(|s| &s.source) {
             return Err(invalid());
         }
@@ -577,7 +593,26 @@ fn selected(
         key: PROJECTION_KEY.into(),
         expected_revision: scope.expected_project_revision,
     });
+    guards.push(
+        crate::project_lifecycle::active_project_fence(&service.store, scope.expected_project_id)?
+            .projection_guard,
+    );
     Ok(guards)
+}
+fn recheck_lifecycle(service: &CoordinatorService, p: &PreparedLearningProposal) -> Result<()> {
+    let current = crate::project_lifecycle::active_project_fence(
+        &service.store,
+        p.scope.expected_project_id,
+    )?;
+    if current.generation != p.lifecycle.generation
+        || current.projection_guard.expected_revision
+            != p.lifecycle.projection_guard.expected_revision
+    {
+        return Err(Error::Permission(
+            "Project lifecycle changed after learning preview. Prepare a fresh proposal.".into(),
+        ));
+    }
+    Ok(())
 }
 fn recheck_sources(service: &CoordinatorService, p: &PreparedLearningProposal) -> Result<()> {
     for s in p.evidence.iter().chain(p.baseline.iter()) {

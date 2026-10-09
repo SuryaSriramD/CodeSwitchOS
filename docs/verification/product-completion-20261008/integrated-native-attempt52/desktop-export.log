@@ -1,0 +1,42 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "chat_export::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: 82a39e256b76aaa6f6554f83560547f45a3643722cf62c1b21899a61b831a461
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-19e4cf815ebcfe5c)
+
+running 12 tests
+test chat_export::tests::capacity_failure_and_lost_worker_remain_durable_and_do_not_replay ... ok
+test chat_export::tests::committed_intent_cannot_be_observed_before_its_worker_reservation ... ok
+test chat_export::tests::terminal_commit_cannot_reclassify_a_previous_active_snapshot_as_interrupted ... ok
+test chat_export::writer::tests::altered_prefix_cannot_be_sealed_and_changed_prepared_output_cannot_be_retried ... ok
+test chat_export::writer::tests::bounded_writes_stop_at_fence_and_keep_truthful_partial_archive_bytes ... ok
+test chat_export::writer::tests::canonical_tar_manifest_is_last_with_independent_member_and_archive_accounting ... ok
+test chat_export::writer::tests::exclusive_archive_refuses_existing_file_directory_and_symlink_without_overwrite ... ok
+test chat_export::writer::tests::member_streaming_has_no_aggregate_24mib_export_limit ... ok
+test chat_export::writer::tests::native_file_rows_write_versioned_objects_with_exact_original_identity ... ok
+test chat_export::writer::tests::path_replacement_between_bounded_writes_preserves_the_replacement ... ok
+test chat_export::writer::tests::replacement_after_exclusive_create_never_becomes_the_output_descriptor ... ok
+test chat_export::writer::tests::same_length_final_region_mutations_never_receive_a_saved_receipt ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 853 filtered out; finished in 3.03s
+

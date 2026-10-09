@@ -146,6 +146,7 @@ impl CoordinatorService {
         let root = self.verify_working_copy(session, binding)?;
         let scopes = scopes(&root)?;
         let _gate = self.store.dispatch_guard().map_err(persistence)?;
+        crate::project_lifecycle::active_project_fence(&self.store, binding.project_id)?;
         if let Some(revision) = selected_revision {
             self.direct_chat_project(binding.project_id, revision)?;
         }

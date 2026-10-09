@@ -1,0 +1,82 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "learning::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-54436c860f0ee142)
+
+running 40 tests
+test learning::tests::export_tests::learning_export_authenticates_original_command_even_with_later_intact_head ... ok
+test learning::tests::export_tests::learning_export_refuses_foreign_scope_and_changed_original_event ... ok
+test learning::tests::export_tests::missing_learning_candidate_is_explicit_omission_with_original_receipt ... ok
+test learning::tests::export_tests::original_learning_export_keeps_old_version_and_declared_provenance ... ok
+test learning::tests::export_tests::previewed_learning_versions_save_exactly_and_exclude_new_proposals ... FAILED
+test learning::tests::learning_bounds_unknown_fields_and_known_secrets_reject_before_persistence ... ok
+test learning::tests::learning_changed_command_replay_is_rejected ... ok
+test learning::tests::learning_changed_preview_and_declared_author_fields_cannot_create_saved_data ... ok
+test learning::tests::learning_changed_previous_digest_and_missing_previous_are_rejected ... ok
+test learning::tests::learning_corrupted_candidate_ciphertext_is_not_intact_data ... ok
+test learning::tests::learning_data_operations_leave_execution_and_active_context_unchanged ... ok
+test learning::tests::learning_discovery_reports_unverifiable_heads_without_hiding_them ... ok
+test learning::tests::learning_exact_imported_skill_evidence_is_available_without_context_enablement ... ok
+test learning::tests::learning_failed_commit_has_no_ownership_or_receipt_and_can_retry_original ... ok
+test learning::tests::learning_full_evidence_pin_and_proposal_digest_cannot_be_substituted ... ok
+test learning::tests::learning_full_sixteen_mib_skill_payload_remains_supported ... ok
+test learning::tests::learning_inventory_keeps_all_versions_original_evidence_and_exact_sizes ... ok
+test learning::tests::learning_memory_stages_exact_bytes_sources_and_user_authorship ... ok
+test learning::tests::learning_missing_candidate_blob_does_not_claim_intact_metadata ... ok
+test learning::tests::learning_missing_evidence_blob_does_not_relabel_intact_candidate ... ok
+test learning::tests::learning_missing_original_evidence_prevents_preparation ... ok
+test learning::tests::learning_missing_original_preparation_cannot_create_candidate ... ok
+test learning::tests::learning_missing_skill_blob_keeps_intact_candidate_metadata ... ok
+test learning::tests::learning_navigation_after_put_leaves_no_candidate_receipt ... ok
+test learning::tests::learning_navigation_blocks_fresh_stage_but_preserves_exact_ack ... ok
+test learning::tests::learning_navigation_during_prepare_returns_no_retained_preview ... ok
+test learning::tests::learning_new_core_rejects_old_preparation_and_old_session ... ok
+test learning::tests::learning_newer_staged_version_does_not_change_original_command_ack ... ok
+test learning::tests::learning_original_command_recovers_lost_ack_without_reimport ... ok
+test learning::tests::learning_paged_discovery_keeps_original_scope_and_does_not_truncate ... ok
+test learning::tests::learning_pre_put_failure_does_not_store_candidate_bytes ... ok
+test learning::tests::learning_removed_or_rolled_back_head_is_not_empty_history ... ok
+test learning::tests::learning_reopen_recovers_exact_original_receipt_and_bytes ... ok
+test learning::tests::learning_revisions_keep_original_candidate_and_exact_lineage ... ok
+test learning::tests::learning_skill_create_preserves_full_bundle_and_does_not_import_or_enable ... ok
+test learning::tests::learning_skill_patch_binds_original_import_and_preserves_baseline ... ok
+test learning::tests::learning_skill_requires_original_preview_and_exact_version ... ok
+test learning::tests::learning_source_change_after_put_cannot_publish_a_receipt ... ok
+test learning::tests::learning_source_head_tamper_blocks_fresh_stage_and_marks_history_unavailable ... ok
+test learning::tests::learning_two_connections_publish_one_original_candidate_after_both_stage_blobs ... ok
+
+failures:
+
+---- learning::tests::export_tests::previewed_learning_versions_save_exactly_and_exclude_new_proposals stdout ----
+
+thread 'learning::tests::export_tests::previewed_learning_versions_save_exactly_and_exclude_new_proposals' (5547086) panicked at crates/orchestrator/src/learning_tests.rs:205:14:
+called `Result::unwrap()` on an `Err` value: InvalidInput("History identity, scope, content or saved evidence is invalid; refresh before retrying")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    learning::tests::export_tests::previewed_learning_versions_save_exactly_and_exclude_new_proposals
+
+test result: FAILED. 39 passed; 1 failed; 0 ignored; 0 measured; 1826 filtered out; finished in 19.81s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

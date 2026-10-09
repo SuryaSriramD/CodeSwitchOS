@@ -1,0 +1,27 @@
+{
+  "name": "learning",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "learning::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T06:06:32.542Z",
+  "finishedAt": "2026-10-09T06:06:54.097Z",
+  "durationMs": 21554,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "44212abe4eab450296d3f5d640d6859d30df77ecd15f686557232dc5783c74da",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

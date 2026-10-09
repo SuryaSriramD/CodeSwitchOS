@@ -288,7 +288,15 @@ pub async fn stop_learning_evaluation(
     broker: State<'_, Arc<DirectChatBroker>>,
     request: EvaluationRequest,
 ) -> Result<(), String> {
-    let runtime = state.startup.runtime()?;
+    let Some(runtime) = broker.evaluation_stop_before_startup(
+        request.project_id,
+        request.id,
+        &request.expected_digest,
+        || state.startup.runtime(),
+    )?
+    else {
+        return Ok(());
+    };
     let broker = Arc::clone(broker.inner());
     tauri::async_runtime::spawn_blocking(move || {
         let h = handles(&runtime)?;
@@ -339,6 +347,7 @@ pub async fn run_learning_evaluation_checks(
             return Err("Both provider outputs must finish before running checks.".into());
         }
         let stop = Arc::new(AtomicBool::new(false));
+        broker.retain_evaluation_check_control(&view, &stop)?;
         {
             let mut checks = CHECKS
                 .lock()

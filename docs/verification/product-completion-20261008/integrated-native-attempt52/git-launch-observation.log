@@ -1,0 +1,33 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "--lib",
+    "source_control::launch_observation::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.02s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_workspace-230185ed4b7acd15)
+
+running 5 tests
+test source_control::launch_observation::tests::actual_fixed_launcher_marks_success_and_failed_spawn_attempts ... ok
+test source_control::launch_observation::tests::exhausted_counter_never_reacquires_absence ... ok
+test source_control::launch_observation::tests::nested_attempt_stays_visible_after_inner_finishes_or_is_dropped ... ok
+test source_control::launch_observation::tests::no_attempt_is_local_to_original_synchronous_interval ... ok
+test source_control::launch_observation::tests::panic_does_not_reset_the_original_attempt ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 329 filtered out; finished in 0.01s
+

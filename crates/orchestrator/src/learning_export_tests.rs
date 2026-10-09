@@ -143,7 +143,9 @@ fn previewed_learning_versions_save_exactly_and_exclude_new_proposals() {
     assert!(entries
         .iter()
         .all(|v| v["domain"] == "stagedLearningProposal"));
-    f.stage(&f.prepare(&f.draft()));
+    let mut later = draft.clone();
+    later.proposal_id = Uuid::new_v4();
+    f.stage(&f.prepare(&later));
     let save = f
         .service
         .prepare_chat_export_save(

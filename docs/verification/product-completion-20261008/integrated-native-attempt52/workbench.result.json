@@ -1,0 +1,27 @@
+{
+  "name": "workbench",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "ide_workspace::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T06:11:00.027Z",
+  "finishedAt": "2026-10-09T06:11:41.791Z",
+  "durationMs": 41765,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "020b353fde15133aa95fff873344708ca327743992e369fe9a93a9fe7f9cf6fe",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

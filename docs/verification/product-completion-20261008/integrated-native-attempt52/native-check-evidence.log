@@ -1,0 +1,35 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "integration_workspace::checks::evidence_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-54436c860f0ee142)
+
+running 6 tests
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::evidence_tests::changed_ledger_head_cannot_be_replaced_with_an_intact_search_event ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::evidence_tests::exact_reference_drift_wrong_project_and_changed_core_refuse_without_latest_fallback ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::evidence_tests::missing_output_remains_explicitly_omitted_and_deletion_blocks_both_reads ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::evidence_tests::native_check_export_retains_observation_provenance_and_explicit_output_omission ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::evidence_tests::observed_original_survives_finished_head_and_reopen_without_another_effect ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::evidence_tests::oversized_nonselected_head_original_or_event_cannot_escape_the_read_budget ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1860 filtered out; finished in 81.93s
+

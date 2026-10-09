@@ -1,0 +1,42 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "chat_export::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-54436c860f0ee142)
+
+running 13 tests
+test chat_export::tests::deletion_blocks_pending_reads_writes_and_final_manifest_but_allows_metadata_stop ... ok
+test chat_export::tests::domains::changed_original_native_command_refuses_preview_and_never_uses_latest_head ... ok
+test chat_export::tests::domains::legacy_format_owner_keeps_original_canonical_bytes_and_omits_new_native_domains ... ok
+test chat_export::tests::domains::missing_or_changed_export_control_progress_cannot_restart_the_original_request ... ok
+test chat_export::tests::domains::original_version_two_preview_never_selects_later_added_learning_family ... ok
+test chat_export::tests::domains::preview_and_save_include_exact_native_sources_and_exclude_later_effects ... ok
+test chat_export::tests::fixed_watermark_covers_more_than_one_page_and_excludes_later_conversations ... ok
+test chat_export::tests::incomplete_or_changed_preview_never_issues_output_owner ... ok
+test chat_export::tests::live_discovery_reopens_original_operations_without_restoring_workers ... ok
+test chat_export::tests::progress_does_not_starve_exact_cancel_and_dropped_chunk_cannot_advance ... ok
+test chat_export::tests::public_context_ready_saved_and_page_match_golden_wire_format ... ok
+test chat_export::tests::save_intent_precedes_output_and_lost_reply_never_reissues_owner_or_final_effect ... ok
+test chat_export::tests::settled_cancel_still_binds_its_exact_request_without_restarting_work ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 1853 filtered out; finished in 3.96s
+

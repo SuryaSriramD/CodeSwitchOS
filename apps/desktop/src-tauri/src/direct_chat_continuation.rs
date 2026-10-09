@@ -358,7 +358,7 @@ pub(super) fn recover_interrupted(journal: &mut Journal) -> bool {
     changed
 }
 
-fn reference(source: &Conversation, target: ChatProvider) -> Result<(String, usize)> {
+pub(super) fn reference(source: &Conversation, target: ChatProvider) -> Result<(String, usize)> {
     if source.provider == target {
         return Err("Continue in this provider's existing native session.".into());
     }
@@ -1272,3 +1272,37 @@ fn verification_admission() -> Result<()> {
 #[cfg(test)]
 #[path = "direct_chat_handoff_tests.rs"]
 mod tests;
+
+/// Exact archived DTO interpretation only; saved verifier/settlement flags never
+/// enter a new activation. Native callers require the authenticated domain read.
+pub(super) fn historical_archive_preview(
+    record: &HandoffRecord,
+    checkpoint: &ContinuationCheckpoint,
+) -> Result<Preview> {
+    if record.digest != checkpoint.digest
+        || record.source_id != checkpoint.source_conversation_id
+        || record.source_provider != checkpoint.source_provider
+        || record.target_provider != checkpoint.target_provider
+        || record.source_updated_at != checkpoint.source_updated_at
+        || record.content != checkpoint.content
+        || checkpoint.schema_version != 2
+        || record.omitted_turns != checkpoint.omitted_turns
+        || record.denials.commands != checkpoint.denials.commands
+        || record.denials.file_writes != checkpoint.denials.file_writes
+        || record
+            .commands
+            .get(&checkpoint.command_id)
+            .map(String::as_str)
+            != Some("create")
+        || record.activated_conversation.is_none()
+        || record.target_identity.as_ref().map(|v| &v.account)
+            != checkpoint.verified_account.as_ref()
+        || record.target_identity.as_ref().map(|v| &v.runtime_version)
+            != checkpoint.verified_runtime.as_ref()
+    {
+        return Err("The exact original handoff differs from the retained checkpoint.".into());
+    }
+    let mut observed = record.preview();
+    observed.blocked_reasons.push("This archived handoff is historical. Its original native verification and source settlement require reconciliation before another effect.".into());
+    Ok(observed)
+}

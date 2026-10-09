@@ -1,0 +1,37 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "source_control::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s
+Private runner staged: 82a39e256b76aaa6f6554f83560547f45a3643722cf62c1b21899a61b831a461
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.54s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-19e4cf815ebcfe5c)
+
+running 7 tests
+test source_control::owner_tests::activity_tests::actual_git_completion_retains_same_activity_across_lost_persistence_reply ... ok
+test source_control::owner_tests::activity_tests::lost_native_git_observation_never_loses_its_activity_resources_or_replays ... ok
+test source_control::owner_tests::full_registry_preserves_every_original_and_rejects_new_work_durably ... ok
+test source_control::owner_tests::missing_native_token_keeps_matching_git_state_uncertain ... ok
+test source_control::owner_tests::original_poll_recovers_retained_completion_after_failed_store_reply ... ok
+test source_control::owner_tests::registry_retains_lost_ack_and_removes_only_exact_saved_completion ... ok
+test source_control::tests::detached_git_owner_retains_application_lock_and_exact_request_after_reply ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 858 filtered out; finished in 15.90s
+

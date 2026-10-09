@@ -11,6 +11,9 @@ use uuid::Uuid;
 mod owner_tests;
 #[path = "source_control_owner.rs"]
 mod owners;
+#[path = "source_control_recovery_completion.rs"]
+mod recovery_completion;
+pub(crate) use recovery_completion::NativeScmRecoveryCompletion;
 use tauri::State;
 
 struct Backend {
@@ -258,15 +261,7 @@ pub async fn get_source_control_operation(
         &("recover", &request),
     )?;
     tauri::async_runtime::spawn_blocking(move || {
-        let result = (|| {
-            inspect_owned(
-                &activity_backend(activity.resources())?,
-                &request,
-                &registry,
-            )
-        })();
-        activity.returned()?;
-        result
+        recovery_completion::perform(activity, request, registry)
     })
     .await
     .map_err(|_| "Git operation status could not be read".to_string())?
