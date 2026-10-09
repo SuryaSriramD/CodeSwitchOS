@@ -8,6 +8,7 @@ fn row(index: u32) -> ArchiveExportCheckpointRow {
             conversation_id: Uuid::from_u128(2 + u128::from(index)),
             checkpoint_command_id: Uuid::from_u128(20 + u128::from(index)),
             expected_digest: "a".repeat(64),
+            expected_sources: None,
         },
         source_digest: "b".repeat(64),
         normalized: serde_json::to_vec(

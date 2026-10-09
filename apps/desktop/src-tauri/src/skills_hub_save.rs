@@ -1,26 +1,16 @@
-use super::{core, Held, Permit};
+#[path = "skills_hub_save_original.rs"]
+pub(super) mod original;
+#[cfg(test)]
+use super::{core, Held};
+#[cfg(test)]
 use codeswitch_orchestrator::skills::{
     PreparedSkillExport, SkillExport, SkillScope, SkillVersionRef,
 };
-use serde::Serialize;
+#[cfg(test)]
 use sha2::{Digest, Sha256};
+#[cfg(test)]
 use uuid::Uuid;
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SkillSaveView {
-    status: &'static str,
-    project_id: Uuid,
-    project_revision: u64,
-    registry_revision: u64,
-    reference: SkillVersionRef,
-    file_name: String,
-    content_hash: String,
-    file_count: usize,
-    raw_bytes: usize,
-    written_bytes: usize,
-    effective_enabled: bool,
-    execution_available: bool,
-}
+#[cfg(test)]
 fn validate(export: &SkillExport) -> Result<(), String> {
     if export.effective_enabled
         || export.execution_available
@@ -35,10 +25,12 @@ fn validate(export: &SkillExport) -> Result<(), String> {
     }
     Ok(())
 }
+#[cfg(test)]
 pub(super) struct RetainedSkillSave {
     held: Held,
     prepared: PreparedSkillExport,
 }
+#[cfg(test)]
 impl RetainedSkillSave {
     pub(super) fn prepare(
         held: &Held,
@@ -78,45 +70,6 @@ impl RetainedSkillSave {
         result
     }
 }
-pub(super) async fn save(
-    app: tauri::AppHandle,
-    scope: SkillScope,
-    revision: u64,
-    original: RetainedSkillSave,
-    permit: Permit,
-) -> Result<SkillSaveView, String> {
-    let export = original.prepared.view();
-    validate(export)?;
-    let reference = export.reference.clone();
-    let content_hash = export.content_hash.clone();
-    let file_count = export.file_count;
-    let raw_bytes = export.raw_bytes;
-    let default_name = "skill.codeswitchos.json".to_string();
-    let count = export.content.len();
-    let name = crate::native_export_save::save_with_writer(
-        app,
-        "Save complete skill bundle",
-        default_name.clone(),
-        permit,
-        move |path| original.write(path),
-    )
-    .await?;
-    Ok(SkillSaveView {
-        status: if name.is_some() { "saved" } else { "cancelled" },
-        project_id: scope.expected_project_id,
-        project_revision: scope.expected_project_revision,
-        registry_revision: revision,
-        reference,
-        file_name: name.clone().unwrap_or(default_name),
-        content_hash,
-        file_count,
-        raw_bytes,
-        written_bytes: if name.is_some() { count } else { 0 },
-        effective_enabled: false,
-        execution_available: false,
-    })
-}
-
 #[cfg(test)]
 #[path = "skills_hub_save_access_tests.rs"]
 mod access_tests;

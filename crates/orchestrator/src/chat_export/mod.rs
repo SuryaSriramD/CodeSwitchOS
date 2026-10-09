@@ -5,6 +5,8 @@ mod types;
 pub use state::{ArchiveExportEffectGuard, ArchiveExportPrepared, ArchiveExportWork};
 pub use types::*;
 
+mod checkpoint_sources;
+pub use checkpoint_sources::{ArchiveExportCheckpointSource, ArchiveExportCheckpointSources};
 mod checkpoints;
 pub use checkpoints::{
     ArchiveExportCheckpointProgress, ArchiveExportCheckpointRequest, ArchiveExportCheckpointRow,

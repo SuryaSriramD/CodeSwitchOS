@@ -359,26 +359,45 @@ export function SkillsHub({
     if (owner.catalog) owner.catalog.fresh = false;
     notifySkills(owner);
   }
+  function acceptSave(original: NonNullable<typeof owner.saving>, value: unknown) {
+    if (owner.saving !== original) return;
+    const view = validateSkillSave(value, original.request);
+    const prior = original.view?.receipt;
+    if (prior && (!view.receipt || view.receipt.receiptRevision < prior.receiptRevision)) return;
+    if (prior && view.receipt && (
+      view.receipt.contentHash !== prior.contentHash || view.receipt.fileCount !== prior.fileCount ||
+      view.receipt.rawBytes !== prior.rawBytes || view.receipt.contentBytes !== prior.contentBytes ||
+      (prior.fileName !== null && view.receipt.fileName !== prior.fileName) ||
+      (view.receipt.receiptRevision === prior.receiptRevision && !same(view.receipt, prior))
+    )) throw new Error("The original save receipt changed. No file write was repeated.");
+    original.view = view;
+    if (view.receipt?.stage === "saved" || view.receipt?.stage === "cancelled") {
+      owner.saved = { view, projectName: original.projectName };
+      owner.saving = null;
+    }
+  }
   async function save() {
     if (!freshAction || !scope || !item || !page || owner.saving) return;
-    const request = {
-      scope,
-      reference: item.reference,
-      expectedRegistryRevision: page.registryRevision,
+    const original = {
+      request: { saveRequestId: crypto.randomUUID(), scope, reference: item.reference, expectedRegistryRevision: page.registryRevision },
+      projectName, running: true, checking: false, view: null,
     };
-    const origin = projectName;
-    owner.saving = { projectId: scope.expectedProjectId, projectName: origin };
+    owner.saving = original;
     owner.error = null;
     notifySkills(owner);
-    try {
-      const v = validateSkillSave(await api.saveSkillBundle(request), request);
-      owner.saved = { view: v, projectName: origin };
-    } catch (e) {
-      owner.error = skillsMessage(e);
-    } finally {
-      owner.saving = null;
-      notifySkills(owner);
-    }
+    try { acceptSave(original, await api.saveSkillBundle(original.request)); }
+    catch (e) { if (owner.saving === original) owner.error = skillsMessage(e); }
+    finally { original.running = false; notifySkills(owner); }
+  }
+  async function recoverSave() {
+    const original = owner.saving;
+    if (!native || !original || original.checking) return;
+    original.checking = true;
+    owner.error = null;
+    notifySkills(owner);
+    try { acceptSave(original, await api.inspectSkillBundleSave(original.request)); }
+    catch (e) { if (owner.saving === original) owner.error = skillsMessage(e); }
+    finally { original.checking = false; notifySkills(owner); }
   }
   function chooseItem(i: SkillSummary) {
     live.current.serial++;
@@ -742,20 +761,24 @@ export function SkillsHub({
         </section>
       )}
       {owner.saving && (
-        <p role="status">
-          Native Save is open for {owner.saving.projectName}. Its original
-          screened bundle remains retained.
-        </p>
+        <section aria-label="Original Skills save">
+          <p role="status">
+            {owner.saving.running ? "Save is in progress" : "The original save needs a status check"} for {owner.saving.projectName}.
+            {owner.saving.view?.receipt?.stage === "recoveryRequired" && " A file may remain at the chosen destination. It will not be rewritten automatically."}
+            {owner.saving.view && !owner.saving.view.receipt && " No saved receipt is available. The original request will not reopen the chooser."}
+          </p>
+          <button disabled={!native || owner.saving.checking} onClick={() => void recoverSave()}>
+            {owner.saving.checking ? "Checking original save…" : "Check original save"}
+          </button>
+        </section>
       )}
-      {owner.saved && (
+      {owner.saved?.view.receipt && (
         <p role="status">
-          {owner.saved.view.status === "saved"
-            ? `Saved ${owner.saved.view.fileName} (${owner.saved.view.writtenBytes} bytes)`
+          {owner.saved.view.receipt.stage === "saved"
+            ? `Saved ${owner.saved.view.receipt.fileName} (${owner.saved.view.receipt.writtenBytes} bytes)`
             : "Save cancelled; no file created"}{" "}
-          for {owner.saved.projectName} ·{" "}
-          {owner.saved.view.reference.bundleHash} · portable SHA-256{" "}
-          {owner.saved.view.contentHash}. Export excludes approvals,
-          authentication and compatibility claims.
+          for {owner.saved.projectName} · {owner.saved.view.request.reference.bundleHash} · portable SHA-256{" "}
+          {owner.saved.view.receipt.contentHash}. Export excludes approvals, authentication and compatibility claims.
         </p>
       )}
       <LearningProposals api={api} projectId={projectId} projectRevision={projectRevision} projectName={projectName} />

@@ -163,31 +163,19 @@ describe("Skills strict responses", () => {
         ),
       ).rejects.toThrow();
   });
-  it("binds native save to originating scope/version and accepts chosen rename/cancel", () => {
-    const r = { scope, reference, expectedRegistryRevision: 1 };
-    const v = {
-      status: "saved",
-      projectId,
-      projectRevision: 7,
-      registryRevision: 1,
-      reference,
-      fileName: "my skill.json",
-      contentHash: "f".repeat(64),
-      fileCount: 1,
-      rawBytes: 5,
-      writtenBytes: 400,
-      ...flags,
-    };
-    expect(validateSkillSave(v, r).fileName).toBe("my skill.json");
-    expect(
-      validateSkillSave({ ...v, status: "cancelled", writtenBytes: 0 }, r)
-        .status,
-    ).toBe("cancelled");
+  it("binds original save receipts to request, scope, version and exact stage shape", () => {
+    const r = { saveRequestId: id(55), scope, reference, expectedRegistryRevision: 1 };
+    const receipt = { request: r, stage: "saved", fileName: "my skill.json", contentHash: "f".repeat(64), fileCount: 1, rawBytes: 5, contentBytes: 400, writtenBytes: 400, receiptRevision: 3, ...flags };
+    const v = { request: r, receipt, activity: "none" };
+    expect(validateSkillSave(v, r).receipt?.fileName).toBe("my skill.json");
+    const cancelled = { ...v, receipt: { ...receipt, stage: "cancelled", fileName: null, writtenBytes: 0, receiptRevision: 2 } };
+    expect(validateSkillSave(cancelled, r).receipt?.stage).toBe("cancelled");
     for (const bad of [
-      { ...v, fileName: "bad\\name.json" },
-      { ...v, projectId: id(9) },
-      { ...v, status: "cancelled" },
-    ])
-      expect(() => validateSkillSave(bad, r)).toThrow();
+      { ...v, request: { ...r, saveRequestId: id(56) } },
+      { ...v, receipt: { ...receipt, fileName: "bad\\name.json" } },
+      { ...v, receipt: { ...receipt, stage: "cancelled" } },
+      { ...v, receipt: { ...receipt, contentBytes: 401 } },
+      { ...v, receipt: { ...receipt, request: { ...r, expectedRegistryRevision: 2 } } },
+    ]) expect(() => validateSkillSave(bad, r)).toThrow();
   });
 });

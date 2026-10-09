@@ -703,3 +703,6 @@ fn attributed_observation_requires_original_event_and_allowed_native_source() {
         );
     }
 }
+
+#[path = "native_process_evidence_scope_tests.rs"]
+mod scope_tests;

@@ -1,3 +1,4 @@
+import type { SkillSaveRequest, SkillSaveView } from "@codeswitchos/shared";
 import { createLearningApi } from "./learning-api";
 import { createHash } from "node:crypto";
 import { vi } from "vitest";
@@ -191,21 +192,8 @@ export function apiFixture() {
         receipt({ kind: "scopeApproval", request: r }),
     ),
     getSkillReceipt: vi.fn().mockResolvedValue(null),
-    saveSkillBundle: vi
-      .fn()
-      .mockResolvedValue({
-        status: "saved",
-        projectId,
-        projectRevision,
-        registryRevision: 1,
-        reference,
-        fileName: "chosen-skill.json",
-        contentHash: "f".repeat(64),
-        fileCount: 1,
-        rawBytes: 5,
-        writtenBytes: 500,
-        ...flags,
-      }),
+    saveSkillBundle: vi.fn(async (request: SkillSaveRequest) => saveView(request)),
+    inspectSkillBundleSave: vi.fn(async (request: SkillSaveRequest): Promise<SkillSaveView> => ({ request, receipt: null, activity: "none" })),
   };
 }
 export function selectedFile(text = content): File {
@@ -246,4 +234,12 @@ export function directoryPreview(request: SkillDirectoryPreviewRequest): SkillPr
 }
 export function directoryApiFixture() {
   return { ...apiFixture(), chooseSkillDirectory: vi.fn().mockResolvedValue(directorySelection()), previewSkillDirectory: vi.fn(async (request: SkillDirectoryPreviewRequest) => directoryPreview(request)) };
+}
+
+export function saveView(request: SkillSaveRequest, stage: "saved" | "cancelled" = "saved", fileName = "chosen-skill.json"): SkillSaveView {
+  return { request, activity: "none", receipt: {
+    request, stage, contentHash: "f".repeat(64), fileCount: 1, rawBytes: 5,
+    contentBytes: 400, writtenBytes: stage === "saved" ? 400 : 0,
+    fileName: stage === "saved" ? fileName : null, receiptRevision: stage === "saved" ? 3 : 2, ...flags,
+  } };
 }

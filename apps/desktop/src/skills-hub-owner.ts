@@ -5,6 +5,7 @@ import type {
   SkillReceipt,
   SkillRegistryPage,
   SkillSaveView,
+  SkillSaveRequest,
 } from "@codeswitchos/shared";
 export type SkillsApi = SkillsHubApi & {
   transport: "native" | "browser-preview";
@@ -22,7 +23,10 @@ export interface SkillsOwner {
   catalog: { key: string; view: SkillRegistryPage; fresh: boolean } | null;
   last: { receipt: SkillReceipt; projectName: string } | null;
   retired: { projectName: string; commandId: string; projectId: string } | null;
-  saving: { projectId: string; projectName: string } | null;
+  saving: {
+    request: SkillSaveRequest; projectName: string; running: boolean; checking: boolean;
+    view: SkillSaveView | null;
+  } | null;
   saved: { view: SkillSaveView; projectName: string } | null;
   error: string | null;
   listeners: Set<() => void>;

@@ -8,6 +8,10 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    Experiment {
+        command: Uuid,
+        experiment: Uuid,
+    },
     RuntimeInspection {
         command: Uuid,
     },
@@ -69,6 +73,13 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (
+                Self::Experiment {
+                    command,
+                    experiment,
+                },
+                Family::Experiment,
+            ) => !command.is_nil() && !experiment.is_nil(),
             (Self::RuntimeInspection { command }, Family::RuntimeInspection) => !command.is_nil(),
             (
                 Self::WorkspacePreparation {
@@ -146,6 +157,13 @@ pub(crate) struct Resources {
         std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
 }
 impl Resources {
+    pub(super) fn experiment_matches(&self, command: Uuid, experiment: Uuid) -> bool {
+        self._scope
+            == Scope::Experiment {
+                command,
+                experiment,
+            }
+    }
     pub(super) fn inspection_request_matches(&self, command: Uuid) -> bool {
         self._scope == Scope::RuntimeInspection { command }
     }

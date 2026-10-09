@@ -1,4 +1,4 @@
-import type { ChatExportContext, ChatExportCoverage, ChatExportInspectRequest, ChatExportListRequest, ChatExportOperation, ChatExportPage, ChatExportPreviewSeal, ChatExportTotals } from "@codeswitchos/shared";
+import type { ChatExportCheckpointSelector, ChatExportContext, ChatExportCoverage, ChatExportInspectRequest, ChatExportListRequest, ChatExportOperation, ChatExportPage, ChatExportPreviewSeal, ChatExportTotals } from "@codeswitchos/shared";
 function requireValue(value: unknown): asserts value { if (!value) throw new Error("The export status is inconsistent or belongs to another project. Inspect the original operation again."); }
 function object(value: unknown): asserts value is Record<string, unknown> { requireValue(value && typeof value === "object" && !Array.isArray(value)); }
 const integer = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) >= 0;
@@ -10,13 +10,29 @@ const totalKeys = ["events", "normalizedBytes", "capturedRawReferences", "refere
 function strings(value: unknown) { requireValue(Array.isArray(value) && value.length <= 128 && value.every(item => text(item))); }
 function coverage(value: ChatExportCoverage[]) { requireValue(Array.isArray(value) && value.length <= 64); for (const item of value) { object(item); requireValue(text(item.domain, 256) && text(item.status, 128) && text(item.reason)); } }
 function totals(value: ChatExportTotals) { object(value); for (const key of totalKeys) requireValue(integer(value[key])); requireValue(value.recoveredHistoricalEvents <= value.events); }
+const u64 = (v: unknown): v is string => typeof v === "string" && /^(0|[1-9][0-9]{0,19})$/.test(v) && BigInt(v) <= 18446744073709551615n;
+function checkpointSource(value: unknown): asserts value is NonNullable<ChatExportCheckpointSelector["expectedSources"]>["header"] {
+  object(value); requireValue(uuid(value.epoch) && value.epoch !== "00000000-0000-0000-0000-000000000000"
+    && u64(value.revision) && value.revision !== "0" && u64(value.lifecycleRevision) && hash(value.canonicalBodySha256) && u64(value.canonicalBodyBytes));
+}
+function checkpointSelector(value: ChatExportCheckpointSelector) {
+  object(value); requireValue(uuid(value.conversationId) && uuid(value.checkpointCommandId) && hash(value.expectedDigest));
+  if (value.expectedSources !== undefined) {
+    object(value.expectedSources); checkpointSource(value.expectedSources.header);
+    if (value.expectedSources.handoff !== null) {
+      checkpointSource(value.expectedSources.handoff);
+      requireValue(value.expectedSources.header.epoch === value.expectedSources.handoff.epoch
+        && value.expectedSources.header.lifecycleRevision === value.expectedSources.handoff.lifecycleRevision);
+    }
+  }
+}
 function checkpoints(value: NonNullable<ChatExportOperation["checkpoints"]>) {
   object(value); requireValue(uuid(value.previewOperationId) && value.codec === "codeswitchos.continuation-checkpoint.evidence.v1"
     && integer(value.count) && value.count >= 1 && value.count <= 16 && value.maxSelected === 16 && value.maxNormalizedBytes === 1048576
     && integer(value.normalizedBytes) && value.normalizedBytes > 0 && value.normalizedBytes <= 1048576 && hash(value.digest)
     && Array.isArray(value.selectors) && value.selectors.length === value.count);
   const seen = new Set<string>();
-  for (const item of value.selectors) { object(item); requireValue(uuid(item.conversationId) && uuid(item.checkpointCommandId) && hash(item.expectedDigest) && !seen.has(item.conversationId)); seen.add(item.conversationId); }
+  for (const item of value.selectors) { checkpointSelector(item); requireValue(!seen.has(item.conversationId)); seen.add(item.conversationId); }
 }
 function preview(value: ChatExportPreviewSeal, operation: ChatExportOperation) {
   object(value); totals(value.totals); coverage(value.domainCoverage); strings(value.omissions);
@@ -98,3 +114,5 @@ export function acceptExportUpdate(previous: ChatExportOperation | null, next: C
 }
 
 export function sameCheckpointSelection(left: ChatExportOperation["checkpoints"], right: ChatExportOperation["checkpoints"]) { return canonical(left) === canonical(right); }
+
+export function sameCheckpointSelector(left: ChatExportCheckpointSelector, right: ChatExportCheckpointSelector) { return canonical(left) === canonical(right); }

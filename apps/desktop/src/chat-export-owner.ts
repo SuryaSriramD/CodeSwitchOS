@@ -1,10 +1,11 @@
-import type { ChatExportCancelRequest, ChatExportOperation, ChatExportPreviewSeal } from "@codeswitchos/shared";
+import type { ChatExportCancelRequest, ChatExportCheckpointSelector, ChatExportOperation, ChatExportPreviewSeal } from "@codeswitchos/shared";
 
 interface Cell<T> { current: T }
 interface ExportOwner {
   selected: Cell<string | null>;
   unresolved: Cell<string | null>;
   observed: Cell<Map<string, ChatExportOperation>>;
+  previewSelections: Cell<Map<string, ChatExportCheckpointSelector>>;
   approved: Cell<Map<string, ChatExportPreviewSeal>>;
   cancelAttempt: Cell<ChatExportCancelRequest | null>;
 }
@@ -18,6 +19,7 @@ export function chatExportOwner(api: object, projectId: string): ExportOwner {
   if (!owner) {
     owner = {
       selected: { current: null }, unresolved: { current: null },
+      previewSelections: { current: new Map() },
       observed: { current: new Map() }, approved: { current: new Map() },
       cancelAttempt: { current: null },
     };

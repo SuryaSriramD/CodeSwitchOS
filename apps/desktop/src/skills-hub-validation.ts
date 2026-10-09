@@ -634,39 +634,39 @@ export async function validateSkillInspection(
     ...flags,
   };
 }
-export function validateSkillSave(
-  v: unknown,
-  request: SkillSaveRequest,
-): SkillSaveView {
-  const o = obj(
-    v,
-    "status projectId projectRevision registryRevision reference fileName contentHash fileCount rawBytes writtenBytes effectiveEnabled executionAvailable",
-  );
-  const status = choose(o.status, ["saved", "cancelled"]),
-    reference = skillRef(o.reference),
-    fileName = str(o.fileName, 256),
-    writtenBytes = num(o.writtenBytes, 24 * 1024 * 1024);
-  if (
-    fileName.includes("/") ||
-    fileName.includes("\\") ||
-    o.projectId !== request.scope.expectedProjectId ||
-    o.projectRevision !== request.scope.expectedProjectRevision ||
-    o.registryRevision !== request.expectedRegistryRevision ||
-    !same(reference, request.reference) ||
-    (status === "cancelled" ? writtenBytes !== 0 : writtenBytes === 0)
-  )
-    fail();
+function saveRequest(v: unknown): SkillSaveRequest {
+  const o = obj(v, "saveRequestId scope reference expectedRegistryRevision");
+  const scope = obj(o.scope, "expectedProjectId expectedProjectRevision");
   return {
-    status,
-    projectId: uuid(o.projectId),
-    projectRevision: num(o.projectRevision),
-    registryRevision: num(o.registryRevision),
-    reference,
-    fileName,
-    contentHash: hash(o.contentHash),
-    fileCount: num(o.fileCount, 1024, 1),
-    rawBytes: num(o.rawBytes, 16 * 1024 * 1024),
-    writtenBytes,
-    ...inert(o),
+    saveRequestId: uuid(o.saveRequestId),
+    scope: { expectedProjectId: uuid(scope.expectedProjectId), expectedProjectRevision: num(scope.expectedProjectRevision, Number.MAX_SAFE_INTEGER, 1) },
+    reference: skillRef(o.reference),
+    expectedRegistryRevision: num(o.expectedRegistryRevision, Number.MAX_SAFE_INTEGER, 1),
   };
+}
+export function validateSkillSave(v: unknown, request: SkillSaveRequest): SkillSaveView {
+  const o = obj(v, "request receipt activity");
+  const original = saveRequest(o.request);
+  if (!same(original, request)) fail();
+  const activity = choose(o.activity, ["preparing", "chooser", "writing", "recoveryRequired", "none"]);
+  if (o.receipt === null) return { request: original, receipt: null, activity };
+  const r = obj(o.receipt, "request stage contentHash fileCount rawBytes contentBytes fileName writtenBytes receiptRevision effectiveEnabled executionAvailable");
+  const source = saveRequest(r.request);
+  if (!same(source, request)) fail();
+  const stage = choose(r.stage, ["prepared", "writeClaimed", "cancelled", "saved", "recoveryRequired"]);
+  const contentBytes = num(r.contentBytes, 24 * 1024 * 1024, 1);
+  const writtenBytes = num(r.writtenBytes, contentBytes);
+  const receiptRevision = num(r.receiptRevision, 3, 1);
+  const fileName = r.fileName === null ? null : str(r.fileName, 256);
+  if (fileName !== null && (fileName === "." || fileName === ".." || fileName.includes("/") || fileName.includes("\\"))) fail();
+  const valid = stage === "prepared" ? receiptRevision === 1 && fileName === null && writtenBytes === 0
+    : stage === "cancelled" ? receiptRevision === 2 && fileName === null && writtenBytes === 0
+    : stage === "writeClaimed" ? receiptRevision === 2 && fileName !== null && writtenBytes === 0
+    : stage === "saved" ? receiptRevision === 3 && fileName !== null && writtenBytes === contentBytes
+    : receiptRevision === 3 && fileName !== null;
+  if (!valid) fail();
+  return { request: original, activity, receipt: {
+    request: source, stage, contentHash: hash(r.contentHash), fileCount: num(r.fileCount, 1024, 1),
+    rawBytes: num(r.rawBytes, 16 * 1024 * 1024), contentBytes, fileName, writtenBytes, receiptRevision, ...inert(r),
+  } };
 }

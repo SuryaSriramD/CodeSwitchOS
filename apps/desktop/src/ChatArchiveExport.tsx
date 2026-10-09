@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AppSnapshot, ChatExportApi, ChatExportCheckpointSelector, ChatExportContext, ChatExportInspectRequest, ChatExportOperation, ChatExportPage } from "@codeswitchos/shared";
 import { chatExportOwner } from "./chat-export-owner";
 import { historyOwner } from "./project-history-owner";
-import { acceptExportUpdate, exportOperationSettled, sameCheckpointSelection, validateChatExportContext, validateChatExportOperation, validateChatExportPage } from "./chat-export-validation";
+import { acceptExportUpdate, exportOperationSettled, sameCheckpointSelection, sameCheckpointSelector, validateChatExportContext, validateChatExportOperation, validateChatExportPage } from "./chat-export-validation";
 
 type Api = Partial<ChatExportApi> & { transport: string };
 export function ChatArchiveExport({ api, snapshot }: { api: Api; snapshot: AppSnapshot }) {
@@ -17,7 +17,7 @@ export function CheckpointArchiveExport({ api, projectId, snapshotRevision, chec
 }
 function ExportContent({ api, projectId, snapshotRevision, selectedCheckpoint }: { api: Api; projectId: string; snapshotRevision: number;
   selectedCheckpoint?: { checkpoint: ChatExportCheckpointSelector | null; enabled: boolean; observationGeneration: number } }) {
-  const { selected, unresolved, observed, approved, cancelAttempt } = chatExportOwner(api, projectId);
+  const { selected, unresolved, observed, approved, cancelAttempt, previewSelections } = chatExportOwner(api, projectId);
   const [context, setContext] = useState<ChatExportContext | null>(null), [operation, setOperation] = useState<ChatExportOperation | null>(null);
   const [page, setPage] = useState<ChatExportPage | null>(null), [unknown, setUnknown] = useState<ChatExportInspectRequest | null>(() => selected.current ? { projectId, operationId: selected.current } : null);
   const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null), [cancelPending, setCancelPending] = useState(!!cancelAttempt.current && !!unresolved.current);
@@ -50,6 +50,9 @@ function ExportContent({ api, projectId, snapshotRevision, selectedCheckpoint }:
   }, [sourceKey]);
   const message = (cause: unknown) => cause instanceof Error ? cause.message : "The export could not be confirmed. Inspect the original operation.";
   function retained(next: ChatExportOperation) {
+    const requested = previewSelections.current.get(next.operationId);
+    if (requested && (next.operationKind !== "preview" || next.checkpoints?.count !== 1
+      || !sameCheckpointSelector(next.checkpoints.selectors[0], requested))) throw new Error("The export preview does not match the selected checkpoint.");
     const seal = approved.current.get(next.operationId);
     if (seal && (next.operationKind !== "save" || next.lifecycleGeneration !== seal.lifecycleGeneration || next.watermark !== seal.throughSequence || !sameCheckpointSelection(next.checkpoints, seal.checkpoints) || next.phase === "saved" && next.seal.previewDigest !== seal.previewDigest)) throw new Error("This export receipt does not match the preview you approved. Inspect the original operation.");
     if (!acceptExportUpdate(observed.current.get(next.operationId) ?? null, next)) return;
@@ -84,10 +87,13 @@ function ExportContent({ api, projectId, snapshotRevision, selectedCheckpoint }:
       if (!value.available) throw new Error("This project is not currently available for export.");
       const { requestId, identity } = begin();
       const request = { projectId, requestId, expectedRevision: 0 as const, expectedLifecycleGeneration: value.lifecycleGeneration };
-      const selected = selectedCheckpoint?.checkpoint;
+      const selected = selectedCheckpoint?.checkpoint ? structuredClone(selectedCheckpoint.checkpoint) : undefined;
+      // Retain an independent exact requested selection before IPC. A lost
+      // reply and remounted inspection must validate the same original source.
+      if (selected) previewSelections.current.set(requestId, structuredClone(selected));
       const next = validateChatExportOperation(await (selected
         ? api.previewCheckpointExport!({ ...request, checkpoints: [selected] }) : api.previewChatExport!(request)), identity);
-      if (selected && (next.checkpoints?.count !== 1 || next.checkpoints.selectors[0].conversationId !== selected.conversationId || next.checkpoints.selectors[0].checkpointCommandId !== selected.checkpointCommandId || next.checkpoints.selectors[0].expectedDigest !== selected.expectedDigest)) throw new Error("The export preview does not match the selected checkpoint.");
+      if (selected && (next.checkpoints?.count !== 1 || !sameCheckpointSelector(next.checkpoints.selectors[0], selected))) throw new Error("The export preview does not match the selected checkpoint.");
       if (live(requestId, access)) retained(next);
     });
   }

@@ -258,7 +258,10 @@ impl DownloadEffectBinding<'_> {
         if current != owner.plan || current.execution_available || owner.stop.is_cancelled() {
             return Err(unavailable());
         }
-        base.revalidate_with_dispatch(store, dispatch)
+        // The cohort owns this exact original base borrow after construction.
+        // Recheck that retained base and its immutable enrollment together.
+        cohort
+            .revalidate_with_dispatch(store, dispatch)
             .map_err(persist)?;
         verifier.gate.run_with_dispatch(dispatch, || Ok(()))
     }

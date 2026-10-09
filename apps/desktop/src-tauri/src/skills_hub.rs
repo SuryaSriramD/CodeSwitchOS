@@ -88,6 +88,7 @@ pub(crate) struct SkillsBroker {
     pub(crate) learning: Arc<crate::learning_hub::LearningBroker>,
     busy: Arc<AtomicBool>,
     save_busy: Arc<AtomicBool>,
+    saves: Arc<save::original::Registry>,
     cache: Mutex<Cache>,
     directory: Mutex<Option<directory::Selection>>,
 }
@@ -164,13 +165,6 @@ pub struct SkillReceiptRequest {
     project_id: Uuid,
     command_id: Uuid,
     mutation: SkillMutation,
-}
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct SkillSaveRequest {
-    scope: SkillScope,
-    reference: SkillVersionRef,
-    expected_registry_revision: u64,
 }
 // serde's typed IPC input already exists. Measure its serialized metadata with
 // no second payload buffer; stop immediately at the fixed escaped-byte bound.
@@ -343,20 +337,21 @@ pub async fn save_skill_bundle(
     app: tauri::AppHandle,
     state: State<'_, DesktopState>,
     request: SkillSaveRequest,
-) -> Result<save::SkillSaveView, String> {
-    bounded(&request.reference)?;
-    let permit = Permit::acquire(&state.skills.save_busy)?;
-    let (scope, revision, original) = run(state, move |h, _| {
-        let original = save::RetainedSkillSave::prepare(
-            h,
-            &request.scope,
-            request.expected_registry_revision,
-            &request.reference,
-        )?;
-        Ok((request.scope, request.expected_registry_revision, original))
-    })
-    .await?;
-    save::save(app, scope, revision, original, permit).await
+) -> Result<save::original::View, String> {
+    bounded(&request)?;
+    let begin = run(state, move |h, b| b.saves.begin(h, &request, &b.save_busy)).await?;
+    match begin {
+        save::original::Begin::Observe(view) => Ok(*view),
+        save::original::Begin::Original(original) => original.choose(app).await,
+    }
+}
+#[tauri::command]
+pub async fn inspect_skill_bundle_save(
+    state: State<'_, DesktopState>,
+    request: SkillSaveRequest,
+) -> Result<save::original::View, String> {
+    bounded(&request)?;
+    run(state, move |h, b| b.saves.inspect(h, &request)).await
 }
 #[cfg(test)]
 #[path = "skills_hub_tests.rs"]

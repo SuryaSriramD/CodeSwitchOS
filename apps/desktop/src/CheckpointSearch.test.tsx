@@ -55,7 +55,7 @@ describe("checkpoint title discovery", () => {
   });
   it("keeps native unavailable distinct from an empty search or visible text", async () => {
     const source = api(); source.searchCheckpointEvidence.mockResolvedValue({ state: "unavailable", reason: "Original migration remains frozen." });
-    render(<CheckpointSearch api={source} snapshot={snapshot} />); find(); expect(await screen.findByRole("status")).toHaveTextContent("Original migration remains frozen."); expect(source.readSearchedCheckpointEvidence).not.toHaveBeenCalled();
+    render(<CheckpointSearch api={source} snapshot={snapshot} />); find(); await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Original migration remains frozen.")); expect(source.readSearchedCheckpointEvidence).not.toHaveBeenCalled();
   });
   it.each(["project", "provider", "title", "capacity", "complete", "source", "duplicate", "cursor"])("refuses %s result mismatch", (kind) => {
     const value = result(); if (value.state !== "available") throw Error(); const p = value.page;

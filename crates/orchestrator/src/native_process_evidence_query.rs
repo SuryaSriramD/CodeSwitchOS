@@ -3,11 +3,11 @@
 use crate::{
     execution::CoreSession,
     native_process_evidence::{
-        authenticated_query_batch, NativeProcessBatch, NativeProcessKind, NativeProcessReceipt,
+        access, authenticated_query_batch, NativeProcessBatch, NativeProcessKind,
+        NativeProcessReceipt,
     },
-    project_lifecycle::active_project_fence,
     service::CoordinatorService,
-    working_copy, Error, Result,
+    Error, Result,
 };
 use codeswitch_storage::{NativeProcessEventRole, NativeProcessEventSearchScope};
 use serde::{Deserialize, Serialize};
@@ -97,9 +97,8 @@ impl CoordinatorService {
             ));
         }
         let _gate = self.store.dispatch_guard().map_err(persist)?;
-        working_copy::check_session(self, session)?;
-        let lifecycle = active_project_fence(&self.store, request.project_id)?;
-        let scope = NativeProcessEventSearchScope {
+        let scope = access::read(self, session, request.project_id)?;
+        let query_scope = NativeProcessEventSearchScope {
             process_run_id: request.process_run_id.map(|id| id.to_string()),
             role: request.role.map(|role| match role {
                 NativeProcessEvidenceRole::Intent => NativeProcessEventRole::Intent,
@@ -111,7 +110,7 @@ impl CoordinatorService {
             .search_native_process_events(
                 &request.project_id.to_string(),
                 &request.query,
-                &scope,
+                &query_scope,
                 request.limit + 1,
             )
             .map_err(persist)?;
@@ -154,9 +153,10 @@ impl CoordinatorService {
         }
         let has_more = matches.len() > request.limit;
         matches.truncate(request.limit);
+        access::revalidate(self, session, request.project_id, &scope)?;
         Ok(NativeProcessEvidenceSearchResult {
             project_id: request.project_id,
-            lifecycle_generation: lifecycle.generation,
+            lifecycle_generation: scope.generation(),
             matches,
             has_more,
             execution_available: false,
@@ -172,9 +172,10 @@ impl CoordinatorService {
         let reference = &request.reference;
         validate_reference(reference)?;
         let _gate = self.store.dispatch_guard().map_err(persist)?;
-        working_copy::check_session(self, session)?;
-        let lifecycle = active_project_fence(&self.store, reference.project_id)?;
-        exact_observation_under_dispatch(self, reference, lifecycle.generation)
+        let scope = access::read(self, session, reference.project_id)?;
+        let result = exact_observation_under_dispatch(self, reference, scope.generation())?;
+        access::revalidate(self, session, reference.project_id, &scope)?;
+        Ok(result)
     }
 }
 fn reference_of(receipt: &NativeProcessReceipt) -> NativeProcessEvidenceRef {

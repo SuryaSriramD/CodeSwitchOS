@@ -12,6 +12,7 @@ const methods = [
   ["changeSkillScope", "change_skill_scope"],
   ["getSkillReceipt", "get_skill_receipt"],
   ["saveSkillBundle", "save_skill_bundle"],
+  ["inspectSkillBundleSave", "inspect_skill_bundle_save"],
 ] as const;
 describe("Skills native API and exact file input", () => {
   it("maps every explicit request without navigation calls or export paths", async () => {

@@ -1,7 +1,14 @@
-//! One internal, original-owner experiment lane. No IPC/renderer entrypoint.
-//! Reads never advance work; only explicit trusted commands enter the mailbox.
-#![allow(dead_code)] // Deliberately internal until the owner contract is reviewed.
-use crate::DesktopRuntime;
+//! One original-owner experiment lane behind the existing explicit native IPC.
+//! Reads never advance work; only validated commands enter the original mailbox.
+#![allow(dead_code)] // Existing internal experiment types retain their compatibility surface.
+use crate::{
+    native_activity::{
+        experiment_task::{Run, Task},
+        resources::Scope,
+        Family, NativeActivity,
+    },
+    DesktopRuntime,
+};
 use codeswitch_orchestrator::{
     execution::CoreSession,
     experiment_workspace::{ExperimentPositiveControlRequest, ExperimentRestrictedCanaryRequest},
@@ -16,7 +23,7 @@ use std::{
     sync::{
         atomic::{AtomicBool, Ordering},
         mpsc::{self, Receiver, SyncSender},
-        Arc, Mutex,
+        Arc, Mutex, Weak,
     },
     thread,
     time::Duration,
@@ -146,13 +153,20 @@ pub(crate) struct ExperimentHistory {
 }
 
 #[derive(Default)]
-struct Controls {
+pub(crate) struct Controls {
     stop: VolumeCancellation,
     original: Mutex<Option<VolumeCancellation>>,
     shutdown: AtomicBool,
 }
 impl Controls {
-    fn cancel(&self) {
+    pub(crate) fn request_shutdown(&self) {
+        self.shutdown.store(true, Ordering::Release);
+        self.cancel();
+    }
+    pub(crate) fn shutdown_requested(&self) -> bool {
+        self.shutdown.load(Ordering::Acquire)
+    }
+    pub(crate) fn cancel(&self) {
         self.stop.cancel();
         if let Ok(original) = self.original.lock() {
             if let Some(token) = original.as_ref() {
@@ -160,7 +174,7 @@ impl Controls {
             }
         }
     }
-    fn cancelled(&self) -> bool {
+    pub(crate) fn cancelled(&self) -> bool {
         self.stop.is_cancelled()
             || self
                 .original
@@ -182,7 +196,15 @@ impl Controls {
 }
 type InstalledLane = (Receiver<Action>, Arc<Controls>);
 
+enum LaneCustody {
+    Awaiting,
+    Registered(Weak<Task>),
+    #[cfg(test)]
+    DecisionFixture,
+}
 struct Entry {
+    identities: Identities,
+    custody: LaneCustody,
     view: ExperimentView,
     controls: Arc<Controls>,
     sender: Option<SyncSender<Action>>,
@@ -201,23 +223,28 @@ struct Inputs {
     application_lock: crate::application_lock::ApplicationLockLease,
 }
 impl Inputs {
-    fn capture(runtime: &Arc<Mutex<DesktopRuntime>>) -> Result<Self, String> {
-        let r = runtime.lock().map_err(|_| UNAVAILABLE)?;
+    fn from_original(run: &Run) -> Result<Self, String> {
+        run.validate_current()?;
         Ok(Self {
-            service: r.service.clone(),
-            session: r.execution_session.clone(),
-            directory: r.application_directory.clone(),
-            application_lock: r._application_lock.try_clone().map_err(|_| UNAVAILABLE)?,
+            service: Arc::clone(run.resources.service()),
+            session: Arc::clone(run.resources.session()),
+            directory: run.directory.clone(),
+            application_lock: run
+                .resources
+                .application_lock()
+                .try_clone()
+                .map_err(|_| UNAVAILABLE)?,
         })
     }
 }
-#[derive(Clone)]
-struct Identities {
-    experiment: Uuid,
-    volume: Uuid,
-    workspace: Uuid,
-    intent: Uuid,
-    attempt: Uuid,
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Identities {
+    pub(crate) experiment: Uuid,
+    pub(crate) volume: Uuid,
+    pub(crate) workspace: Uuid,
+    pub(crate) intent: Uuid,
+    pub(crate) attempt: Uuid,
 }
 impl Identities {
     fn fresh() -> Self {
@@ -260,7 +287,8 @@ impl DesktopExperimentBroker {
     }
     pub(crate) fn prepare(
         self: &Arc<Self>,
-        runtime: &Arc<Mutex<DesktopRuntime>>,
+        activity: &Arc<NativeActivity>,
+        runtime: impl FnOnce() -> Result<Arc<Mutex<DesktopRuntime>>, String>,
         request: PrepareExperiment,
     ) -> Result<ExperimentView, String> {
         if request.command_id.is_nil() || request.expected_capacity_revision != 0 {
@@ -269,21 +297,43 @@ impl DesktopExperimentBroker {
         if self.status()?.is_some() {
             return self.enqueue(Action::Prepare(request));
         }
-        let inputs = Inputs::capture(runtime)?;
+        // Reserve once before extracting native owners. The immutable lane is
+        // installed even when later extraction/registration fails.
+        let mut ticket = activity.admit(Family::Experiment, request.command_id)?;
         let ids = Identities::fresh();
-        let (receiver, controls) = match self.install(request.clone(), &ids)? {
-            Some(v) => v,
-            None => return self.enqueue(Action::Prepare(request)),
+        let Some((receiver, controls)) =
+            self.install_owned(request.clone(), &ids, LaneCustody::Awaiting)?
+        else {
+            return self.enqueue(Action::Prepare(request));
         };
-        let broker = self.clone();
-        let worker_ids = ids.clone();
-        if thread::Builder::new()
-            .name("qualification-experiment-owner".into())
-            .spawn(move || {
-                native::run(inputs, &broker, worker_ids, controls, receiver, request);
+        let admitted = (|| {
+            let runtime = runtime()?;
+            let resources = ticket.bind_runtime(
+                &runtime,
+                Scope::Experiment {
+                    command: request.command_id,
+                    experiment: ids.experiment,
+                },
+            )?;
+            ticket.begin()?;
+            let admission =
+                ticket.experiment_task(&resources, &runtime, self, &ids, &request, &controls)?;
+            admission.bind_lane()?;
+            admission.spawn(move |run| {
+                let inputs = Inputs::from_original(run)?;
+                native::run(
+                    inputs,
+                    &run.broker,
+                    run.ids.clone(),
+                    Arc::clone(&run.controls),
+                    receiver,
+                    run.request.clone(),
+                );
+                Ok(())
             })
-            .is_err()
-        {
+        })();
+        if admitted.is_err() {
+            controls.cancel();
             self.fail_before_owner(
                 ids.experiment,
                 ExperimentPhase::PreflightUnavailable,
@@ -292,6 +342,19 @@ impl DesktopExperimentBroker {
             );
         }
         self.status()?.ok_or_else(|| UNAVAILABLE.into())
+    }
+    pub(crate) fn bind_native_task(&self, task: &Arc<Task>) -> Result<(), String> {
+        let mut entry = self.entry.lock().map_err(|_| UNAVAILABLE)?;
+        let entry = entry.as_mut().ok_or(UNAVAILABLE)?;
+        if !matches!(entry.custody, LaneCustody::Awaiting)
+            || entry.identities != task.ids
+            || entry.view.prepare != task.request
+            || !Arc::ptr_eq(&entry.controls, &task.controls)
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        entry.custody = LaneCustody::Registered(Arc::downgrade(task));
+        Ok(())
     }
     pub(crate) fn positive(
         &self,
@@ -319,10 +382,56 @@ impl DesktopExperimentBroker {
         }
         self.enqueue(Action::Restricted(request))
     }
+    #[cfg(test)]
     fn install(
         &self,
         request: PrepareExperiment,
         ids: &Identities,
+    ) -> Result<Option<InstalledLane>, String> {
+        self.install_owned(request, ids, LaneCustody::DecisionFixture)
+    }
+    #[cfg(test)]
+    pub(crate) fn activity_fixture(
+        &self,
+        request: &PrepareExperiment,
+        ids: &Identities,
+    ) -> (Arc<Controls>, impl Fn() -> Result<Uuid, String>) {
+        let (receiver, controls) = self
+            .install_owned(request.clone(), ids, LaneCustody::Awaiting)
+            .unwrap()
+            .unwrap();
+        (controls, move || {
+            receiver
+                .recv_timeout(Duration::from_secs(3))
+                .map(|action| action.id())
+                .map_err(|_| UNAVAILABLE.into())
+        })
+    }
+    #[cfg(test)]
+    pub(crate) fn fixture_prepared(&self, ids: &Identities, request: &PrepareExperiment) {
+        self.publish(
+            ids.experiment,
+            &Action::Prepare(request.clone()),
+            ExperimentEvidence {
+                intent: Some(StageEvidence {
+                    revision: 1,
+                    phase: EvidencePhase::Intent,
+                    command_id: "synthetic-only".into(),
+                    event_id: Uuid::new_v4().to_string(),
+                    event_sequence: 1,
+                    record_digest: "a".repeat(64),
+                }),
+                ..Default::default()
+            },
+            Step::Complete,
+        )
+        .unwrap();
+    }
+    fn install_owned(
+        &self,
+        request: PrepareExperiment,
+        ids: &Identities,
+        custody: LaneCustody,
     ) -> Result<Option<InstalledLane>, String> {
         let mut entry = self.entry.lock().map_err(|_| UNAVAILABLE)?;
         if entry.is_some() {
@@ -331,6 +440,8 @@ impl DesktopExperimentBroker {
         let controls = Arc::new(Controls::default());
         let (sender, receiver) = mpsc::sync_channel(1);
         *entry = Some(Entry {
+            identities: ids.clone(),
+            custody,
             view: ExperimentView {
                 revision: 1,
                 prepare: request.clone(),
@@ -357,6 +468,28 @@ impl DesktopExperimentBroker {
         Ok(Some((receiver, controls)))
     }
     fn enqueue(&self, action: Action) -> Result<ExperimentView, String> {
+        let task = {
+            let guard = self.entry.lock().map_err(|_| UNAVAILABLE)?;
+            let e = guard.as_ref().ok_or(UNAVAILABLE)?;
+            if let Some(prior) = e.commands.iter().find(|a| a.id() == action.id()) {
+                if prior != &action {
+                    return Err(STALE.into());
+                }
+                if e.suspended.as_ref() != Some(&action) || e.view.running {
+                    return Ok(e.view.clone());
+                }
+            }
+            match &e.custody {
+                LaneCustody::Registered(task) => Some(task.upgrade().ok_or(UNAVAILABLE)?),
+                LaneCustody::Awaiting => return Err(UNAVAILABLE.into()),
+                #[cfg(test)]
+                LaneCustody::DecisionFixture => None,
+            }
+        };
+        if let Some(task) = &task {
+            task.validate_current()?;
+        }
+
         let mut guard = self.entry.lock().map_err(|_| UNAVAILABLE)?;
         let e = guard.as_mut().ok_or(UNAVAILABLE)?;
         if let Some(prior) = e.commands.iter().find(|a| a.id() == action.id()) {
@@ -402,12 +535,23 @@ impl DesktopExperimentBroker {
                 return Err(STALE.into());
             }
         }
-        if e.sender
-            .as_ref()
-            .ok_or(UNAVAILABLE)?
-            .try_send(action.clone())
-            .is_err()
-        {
+        let send = || {
+            e.sender
+                .as_ref()
+                .ok_or_else(|| UNAVAILABLE.to_string())?
+                .try_send(action.clone())
+                .map_err(|_| UNAVAILABLE.to_string())
+        };
+        if let Some(task) = task {
+            if !matches!(&e.custody, LaneCustody::Registered(original) if original.ptr_eq(&Arc::downgrade(&task)))
+            {
+                return Err(UNAVAILABLE.into());
+            }
+            task.with_queue(send)?;
+        } else {
+            #[cfg(test)]
+            send()?;
+            #[cfg(not(test))]
             return Err(UNAVAILABLE.into());
         }
         if !e.commands.iter().any(|a| a.id() == action.id()) {

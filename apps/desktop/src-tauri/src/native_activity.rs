@@ -29,12 +29,16 @@ pub(crate) mod workspace_task;
 #[path = "native_activity_runtime_inspection.rs"]
 pub(crate) mod runtime_inspection;
 
+#[path = "native_activity_experiment_task.rs"]
+pub(crate) mod experiment_task;
+
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
 type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
+    Experiment,
     RuntimeInspection,
     ReleaseIdentity,
     ReleaseDownload,
@@ -76,6 +80,7 @@ pub(crate) struct Entry {
 }
 
 struct Inner {
+    experiment_tasks: BTreeMap<Uuid, Arc<experiment_task::Task>>,
     runtime_inspections: BTreeMap<Uuid, Arc<runtime_inspection::Task>>,
     workspace_tasks: BTreeMap<Uuid, Arc<workspace_task::Task>>,
     generation: u64,
@@ -122,6 +127,7 @@ impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
             inner: Mutex::new(Inner {
+                experiment_tasks: BTreeMap::new(),
                 runtime_inspections: BTreeMap::new(),
                 workspace_tasks: BTreeMap::new(),
                 generation: 0,
@@ -201,12 +207,13 @@ impl Ticket {
         let mut inner = self.owner.lock()?;
         if (matches!(
             self.family,
-            Family::WorkspacePreparation | Family::RuntimeInspection
+            Family::WorkspacePreparation | Family::RuntimeInspection | Family::Experiment
         ) && inner.capture.is_some())
             || self.exact(&mut inner)?.attempted
             || (matches!(
                 self.family,
-                Family::RuntimeInspection
+                Family::Experiment
+                    | Family::RuntimeInspection
                     | Family::ReleaseIdentity
                     | Family::ReleaseDownload
                     | Family::Recovery

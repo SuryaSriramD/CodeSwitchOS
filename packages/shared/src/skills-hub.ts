@@ -165,21 +165,26 @@ export interface SkillInspectionRequest {
   expectedRegistryRevision: number;
 }
 export interface SkillSaveRequest {
+  saveRequestId: string;
   scope: SkillScope;
   reference: SkillVersionRef;
   expectedRegistryRevision: number;
 }
-export interface SkillSaveView extends SkillInert {
-  status: "saved" | "cancelled";
-  projectId: string;
-  projectRevision: number;
-  registryRevision: number;
-  reference: SkillVersionRef;
-  fileName: string;
+export interface SkillSaveReceipt extends SkillInert {
+  request: SkillSaveRequest;
+  stage: "prepared" | "writeClaimed" | "cancelled" | "saved" | "recoveryRequired";
   contentHash: string;
   fileCount: number;
   rawBytes: number;
+  contentBytes: number;
+  fileName: string | null;
   writtenBytes: number;
+  receiptRevision: number;
+}
+export interface SkillSaveView {
+  request: SkillSaveRequest;
+  receipt: SkillSaveReceipt | null;
+  activity: "preparing" | "chooser" | "writing" | "recoveryRequired" | "none";
 }
 export interface SkillDirectoryClass { path: string; class: SkillFileClass }
 export interface SkillDirectorySelection extends SkillInert {
@@ -211,4 +216,5 @@ export interface SkillsHubApi extends LearningApi, Partial<SkillDirectoryApi> {
   changeSkillScope(request: SkillScopeRequest): Promise<SkillReceipt>;
   getSkillReceipt(request: SkillReceiptRequest): Promise<SkillReceipt | null>;
   saveSkillBundle(request: SkillSaveRequest): Promise<SkillSaveView>;
+  inspectSkillBundleSave(request: SkillSaveRequest): Promise<SkillSaveView>;
 }

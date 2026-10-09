@@ -30,6 +30,10 @@ pub struct ArchiveExportCheckpointSelector {
     pub conversation_id: Uuid,
     pub checkpoint_command_id: Uuid,
     pub expected_digest: String,
+    /// Optional observed source equality for a search/exact-read selection.
+    /// This is a freshness constraint, never authority; absent preserves old bytes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_sources: Option<super::checkpoint_sources::ArchiveExportCheckpointSources>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -237,6 +241,7 @@ pub(super) fn validate_selection(value: &ArchiveExportCheckpointSelection) -> Re
             s.conversation_id.is_nil()
                 || s.checkpoint_command_id.is_nil()
                 || !valid_hash(&s.expected_digest)
+                || s.expected_sources.as_ref().is_some_and(|v| !v.valid())
         })
         || value
             .selectors
@@ -311,6 +316,10 @@ impl CoordinatorService {
             if selected.conversation_id.is_nil()
                 || selected.checkpoint_command_id.is_nil()
                 || !valid_hash(&selected.expected_digest)
+                || selected
+                    .expected_sources
+                    .as_ref()
+                    .is_some_and(|v| !v.valid())
                 || !identities.insert(selected.conversation_id)
             {
                 return Err(invalid(
@@ -344,6 +353,9 @@ impl CoordinatorService {
                 selected.conversation_id,
                 |header| locate(selected, header),
                 |header, domain| {
+                    if let Some(expected) = &selected.expected_sources {
+                        expected.require_matches(header, domain)?;
+                    }
                     let bytes = project(selected, header, domain)?;
                     if bytes.is_empty() || bytes.len() > MAX_ENVELOPE {
                         return Err(invalid(

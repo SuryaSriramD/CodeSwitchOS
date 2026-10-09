@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import type { CheckpointSearchApi, CheckpointSearchHit, CheckpointSearchObservation, CheckpointSearchRequest, Provider } from "@codeswitchos/shared";
+import type { ChatExportApi, ChatExportCheckpointSelector, CheckpointSearchApi, CheckpointSearchHit, CheckpointSearchObservation, CheckpointSearchRequest, Provider } from "@codeswitchos/shared";
+import { CheckpointArchiveExport } from "./ChatArchiveExport";
 import type { CheckpointEvidenceObservation } from "./continuation-checkpoint-evidence";
 import { validCheckpointTitle, validateCheckpointSearch, validateSearchedCheckpoint } from "./checkpoint-search-validation";
-type Api = Partial<CheckpointSearchApi> & { transport: string };
+type Api = Partial<CheckpointSearchApi & ChatExportApi> & { transport: string };
 type Shown = { epoch: number; serial: number; busy?: boolean; result?: CheckpointSearchObservation; request?: CheckpointSearchRequest; exact?: CheckpointEvidenceObservation; error?: boolean };
-/** One bounded page, exact reread on selection. No exported body or Save owner. */
+/** One bounded page and exact reread; exports use the existing API/project owner. */
 export function CheckpointSearch({ api, snapshot }: { api: Api; snapshot: { revision: number; project: { id: string } | null } }) {
   const [query, setQuery] = useState(""), [provider, setProvider] = useState<Provider | "">("");
   const key = JSON.stringify([snapshot.project?.id, snapshot.revision, api.transport, query, provider]);
@@ -42,6 +43,11 @@ export function CheckpointSearch({ api, snapshot }: { api: Api; snapshot: { revi
       finish(serial, { ...retained, epoch, serial, exact, busy: false });
     } catch { finish(serial, { epoch, serial, error: true }); }
   }
+  const evidence = shown?.exact?.state === "available" ? shown.exact.evidence : null;
+  const selected: ChatExportCheckpointSelector | null = evidence ? {
+    conversationId: evidence.conversationId, checkpointCommandId: evidence.checkpointCommandId, expectedDigest: evidence.contentSha256,
+    expectedSources: { header: evidence.headerSource, handoff: evidence.handoffSource },
+  } : null;
   if (!projectId || !api.searchCheckpointEvidence || !api.readSearchedCheckpointEvidence) return null;
   return <section className="panel history-context" aria-label="Saved checkpoint search">
     <header className="panel-heading"><div><span className="mini-label">SAVED CONTEXT</span><h2>Find saved checkpoints</h2></div></header>
@@ -63,5 +69,8 @@ export function CheckpointSearch({ api, snapshot }: { api: Api; snapshot: { revi
     </>}
     {shown?.exact?.state === "unavailable" && <p role="status">{shown.exact.reason}</p>}
     {shown?.exact?.state === "available" && <section aria-label="Exact searched checkpoint"><h3>Saved checkpoint · read only</h3><pre>{shown.exact.evidence.content}</pre><ul>{[...shown.exact.evidence.recordedOmissions, ...shown.exact.evidence.omissions].map((note, i) => <li key={i}>{note}</li>)}</ul><p>Original create command <code>{shown.exact.evidence.checkpointCommandId}</code></p></section>}
+    {api.getChatExportContext && api.previewCheckpointExport && <CheckpointArchiveExport api={api} projectId={projectId}
+      snapshotRevision={snapshot.revision} checkpoint={selected} enabled={native && !!selected && !shown?.busy}
+      observationGeneration={current.current.serial} />}
   </section>;
 }

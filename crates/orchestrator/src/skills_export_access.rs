@@ -2,6 +2,12 @@
 //! This owner has no serialized constructor or inference/installation authority.
 use super::*;
 use std::sync::Arc;
+#[path = "skills_export_save.rs"]
+mod durable;
+pub use durable::{
+    OriginalSkillSave, SkillSaveFileResult, SkillSavePreparation, SkillSaveRequest, SkillSaveStage,
+    SkillSaveStatus,
+};
 
 pub struct PreparedSkillExport {
     service: Arc<CoordinatorService>,

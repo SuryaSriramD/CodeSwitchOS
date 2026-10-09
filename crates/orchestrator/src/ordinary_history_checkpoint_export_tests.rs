@@ -17,6 +17,7 @@ fn request(f: &Fixture, conversation: Uuid) -> ArchiveExportCheckpointRequest {
             conversation_id: conversation,
             checkpoint_command_id: Uuid::new_v4(),
             expected_digest: "a".repeat(64),
+            expected_sources: None,
         }],
     }
 }
@@ -339,3 +340,6 @@ fn original_source_loss_and_core_revoke_cannot_publish_partial_selection() {
         )
         .is_err());
 }
+
+#[path = "ordinary_history_checkpoint_export_selection_tests.rs"]
+mod selection_tests;

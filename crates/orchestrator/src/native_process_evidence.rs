@@ -14,6 +14,9 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
+#[path = "native_process_evidence_access.rs"]
+pub(crate) mod access;
+
 const FORMAT: u32 = 1;
 const EVENT_KIND: &str = "nativeProcessEvidence";
 pub const MAX_OBSERVATIONS: usize = 5;
@@ -457,9 +460,9 @@ impl CoordinatorService {
         run: Uuid,
     ) -> Result<NativeProcessHistory> {
         let _gate = self.store.dispatch_guard().map_err(persist)?;
-        working_copy::check_session(self, session)?;
-        crate::project_lifecycle::active_project_fence(&self.store, project)?;
+        let access = access::read(self, session, project)?;
         let head = load_run(&self.store, project, run)?;
+        access::revalidate(self, session, project, &access)?;
         Ok(history_from_head(session, head))
     }
     /// Observe an original request without reconstructing current launch input.
@@ -474,9 +477,9 @@ impl CoordinatorService {
             return Err(invalid("Original process request identity is required."));
         }
         let _gate = self.store.dispatch_guard().map_err(persist)?;
-        working_copy::check_session(self, session)?;
-        let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;
+        let access = access::read(self, session, project)?;
         let Some(original) = existing(&self.store, project, request)? else {
+            access::revalidate(self, session, project, &access)?;
             return Ok(None);
         };
         let intent = original
@@ -493,7 +496,8 @@ impl CoordinatorService {
         }
         let live_owner_matches = head.intent.core_instance == session.instance()
             && head.intent.core_generation == session.generation()
-            && head.intent.project_lifecycle_generation == lifecycle.generation;
+            && head.intent.project_lifecycle_generation == access.generation();
+        access::revalidate(self, session, project, &access)?;
         Ok(Some((history_from_head(session, head), live_owner_matches)))
     }
     pub fn native_process_evidence_page(
@@ -508,8 +512,7 @@ impl CoordinatorService {
             return Err(invalid("Choose one to 16 process evidence batches."));
         }
         let _gate = self.store.dispatch_guard().map_err(persist)?;
-        working_copy::check_session(self, session)?;
-        crate::project_lifecycle::active_project_fence(&self.store, project)?;
+        let access = access::read(self, session, project)?;
         index_revision(&self.store, project)?;
         let page = self
             .store
@@ -532,6 +535,7 @@ impl CoordinatorService {
             next_revision = Some(entry.revision);
             batches.push(batch);
         }
+        access::revalidate(self, session, project, &access)?;
         Ok(NativeProcessPage {
             batches,
             next_revision,

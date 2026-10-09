@@ -1,10 +1,15 @@
+import type { CheckpointSearchSource } from "./checkpoint-search";
 /** Portable exports retain evidence and never confer execution authority. */
 export interface ChatExportTotals {
   events: number; normalizedBytes: number; capturedRawReferences: number;
   referencedRawBytes: number; omittedRaw: number; unavailableRaw: number; recoveredHistoricalEvents: number;
 }
 export interface ChatExportCoverage { domain: string; status: string; reason: string }
-export interface ChatExportCheckpointSelector { conversationId: string; checkpointCommandId: string; expectedDigest: string }
+export interface ChatExportCheckpointSelector {
+  conversationId: string; checkpointCommandId: string; expectedDigest: string;
+  /** Exact search/read observation; absent retains the original selector format. */
+  expectedSources?: { header: CheckpointSearchSource; handoff: CheckpointSearchSource | null };
+}
 export interface ChatExportCheckpointSelection {
   previewOperationId: string; codec: "codeswitchos.continuation-checkpoint.evidence.v1";
   count: number; selectors: ChatExportCheckpointSelector[]; normalizedBytes: number; digest: string;

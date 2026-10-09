@@ -427,12 +427,14 @@ pub(crate) async fn prepare_native_experiment(
     request: PrepareRequest,
 ) -> Result<View, String> {
     let request = request.validated()?;
-    let runtime = state.startup.runtime().map_err(|_| RUNTIME)?;
-    let broker = Arc::clone(&state.experiment);
-    background(ACTION, move || {
-        view(broker.prepare(&runtime, request)?).map_err(|_| ACTION.into())
-    })
-    .await
+    // Admission and native owner capture occur before the actual retained
+    // experiment worker. There is no detached outer preparation task.
+    view(state.experiment.prepare(
+        &state.native_activity,
+        || state.startup.runtime().map_err(|_| RUNTIME.into()),
+        request,
+    )?)
+    .map_err(|_| ACTION.into())
 }
 #[tauri::command]
 pub(crate) async fn run_experiment_positive_control(

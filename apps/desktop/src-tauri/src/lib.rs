@@ -1348,6 +1348,7 @@ pub fn run() {
             skills_hub::change_skill_scope,
             skills_hub::get_skill_receipt,
             skills_hub::save_skill_bundle,
+            skills_hub::inspect_skill_bundle_save,
             provider_history::discover_provider_history,
             provider_history::preview_provider_history,
             project_history::preview_project_history,

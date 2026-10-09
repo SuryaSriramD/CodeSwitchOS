@@ -33,6 +33,7 @@ import {
   reference,
   selectedFile,
   summary,
+  saveView,
 } from "./skills-hub-test-fixtures";
 const props = { projectId, projectRevision, projectName: "First" };
 async function refresh() {
@@ -317,6 +318,7 @@ describe("Skills Hub persisted registry journey", () => {
       total: 2,
       items: [
         summary,
+  saveView,
         {
           ...summary,
           reference: newer,
@@ -391,19 +393,7 @@ describe("Skills Hub persisted registry journey", () => {
       />,
     );
     await act(async () =>
-      pending.resolve({
-        status: "saved",
-        projectId,
-        projectRevision,
-        registryRevision: 1,
-        reference,
-        fileName: "my-renamed-skill.json",
-        contentHash: "f".repeat(64),
-        fileCount: 1,
-        rawBytes: 5,
-        writtenBytes: 400,
-        ...flags,
-      }),
+      pending.resolve(saveView(original, "saved", "my-renamed-skill.json")),
     );
     expect(screen.getByText(/Saved my-renamed-skill.json/)).toHaveTextContent(
       "for First",

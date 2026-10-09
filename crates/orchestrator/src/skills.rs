@@ -27,7 +27,10 @@ pub use conversation::ConversationSkill;
 mod blob_intent;
 #[path = "skills_export_access.rs"]
 mod export_access;
-pub use export_access::PreparedSkillExport;
+pub use export_access::{
+    OriginalSkillSave, PreparedSkillExport, SkillSaveFileResult, SkillSavePreparation,
+    SkillSaveRequest, SkillSaveStage, SkillSaveStatus,
+};
 #[path = "skills_ledger.rs"]
 mod ledger;
 #[cfg(unix)]

@@ -860,3 +860,6 @@ fn failed_schema_six_creation_keeps_prior_header_and_receipts() {
     drop(c);
     assert!(Store::open(&path, &KEY).is_ok());
 }
+
+#[path = "request_claims_campaign_tests.rs"]
+mod campaign;
