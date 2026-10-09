@@ -83,7 +83,7 @@ fn actual_candidate_publication_sheds_only_joined_heavy_resources_not_original_i
     let (p, _shutdown) = parent();
     let activity = NativeActivity::new();
     custody::create(&activity, &p, r.clone(), || Ok(Arc::clone(&runtime))).unwrap();
-    let view = shed(&activity, &custody::Request::Candidate(r.clone()));
+    let view = shed(&activity, &custody::Request::Candidate(Box::new(r.clone())));
     assert!(view.returned && view.joined == Some(true));
     let receipt = f
         .service

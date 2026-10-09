@@ -1,0 +1,21 @@
+{
+  "failedSource": "ee77a50c97e1e2e734ba5440a46023db9175a500",
+  "patchSha256": "2912f676a9f6240cd6d9241022e2cb73594544b3be27a876bb36d18c6e4208d4",
+  "sourceReview": "Root and execution scoped source review clear; runtime rerun pending.",
+  "changes": [
+    "cfg(test) only helper has exclusively test callers",
+    "Move/discard actual historical Cached payload in fixed production arm; preserves existing clone/error and test helper semantics",
+    "Box largest internal Candidate payload and all3 constructors; underlying request JSON/digest/public request APIs unchanged; no test assertion/deadline edits",
+    "Equivalent divisibility arithmetic; no assertion or deadline changes."
+  ],
+  "sourceSha256": {
+    "apps/desktop/src-tauri/src/integration_candidate_custody.rs": "0d3e35241648446a3b5c9ca4ba19c42e0eb31fceb22aeccb910a9a0d56a97623",
+    "apps/desktop/src-tauri/src/integration_candidate_custody_joined_tests.rs": "2e57d132d1a1926afb9d1ec78ec016ae129a7163ca36c645b87660ae9158ee2d",
+    "apps/desktop/src-tauri/src/integration_candidate_reads.rs": "6c9e882dfc59615738bb81796ffcbee08de671700ffab71aa3a11d2c7b0dd5ec",
+    "apps/desktop/src-tauri/src/integration_candidates.rs": "8ca46534e391e7656d8ac4ed5d01f14d73d0ad976e7299255b867ebd63f2a6c8",
+    "apps/desktop/src-tauri/src/native_activity_candidate_read.rs": "da6ae3e529cc91c9b8443440e69e468cd2fdd179e004e9bb3ad3778d6b71cd73",
+    "apps/desktop/src-tauri/src/ide_service_owner.rs": "6223949fba43f9134fc4d7e9272a446201275a9539b42b4323f01e367a9309b4",
+    "PRODUCT_TRACKER.md": "ecdcd9cd7637c8411b335301ed423766d3f3dc3a7cdf8e0432bcf7a243ba8bb8"
+  },
+  "qualification": "Attempt84 formatting passed; strict compilation failed;27 remaining scopes not run; sourceStable true."
+}

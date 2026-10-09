@@ -181,7 +181,7 @@ fn execute(
     ) {
         Ok(BeginRead::Work(work)) => work,
         // A pre-existing cache is historical; it cannot create this marker.
-        Ok(BeginRead::Cached(_)) => return (Ok(()), None),
+        Ok(BeginRead::Cached(_historical_view)) => return (Ok(()), None),
         Err(error) => return (Err(error), None),
     };
     let before = receipt(resources, &request.original.request);

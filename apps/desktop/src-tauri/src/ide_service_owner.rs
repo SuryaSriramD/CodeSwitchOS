@@ -471,7 +471,8 @@ fn native_session_pids(session: i32) -> Result<Vec<i32>, String> {
     let mut pids = vec![0i32; 65536];
     let bytes = (pids.len() * std::mem::size_of::<i32>()) as i32;
     let count = unsafe { libc::proc_listpids(PROC_ALL_PIDS, 0, pids.as_mut_ptr().cast(), bytes) };
-    if count <= 0 || count >= bytes || count as usize % std::mem::size_of::<i32>() != 0 {
+    if count <= 0 || count >= bytes || !(count as usize).is_multiple_of(std::mem::size_of::<i32>())
+    {
         return Err("Original IDE session observation unavailable".into());
     }
     pids.truncate(count as usize / std::mem::size_of::<i32>());

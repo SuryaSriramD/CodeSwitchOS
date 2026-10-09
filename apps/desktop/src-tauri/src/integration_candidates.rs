@@ -750,7 +750,7 @@ pub(crate) fn stop_integration_candidate(
 ) -> Result<CreationView, String> {
     crate::native_activity::candidate_task::cancel(
         &state.native_activity,
-        &custody::Request::Candidate(request.clone()),
+        &custody::Request::Candidate(Box::new(request.clone())),
     )?;
     state.candidates.control(&request, true)
 }

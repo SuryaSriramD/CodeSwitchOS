@@ -1,0 +1,84 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.87s
+Private runner staged: ea2a452d8d29c8aa6e478814cb6c177f3edb1ef132af39c6e78082dd9970df05
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error: function `refresh` is never used
+   --> apps/desktop/src-tauri/src/native_activity_candidate_read.rs:671:15
+    |
+671 | pub(crate) fn refresh(
+    |               ^^^^^^^
+    |
+    = note: `-D dead-code` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: field `0` is never read
+   --> apps/desktop/src-tauri/src/integration_application_reviews.rs:914:12
+    |
+914 |     Cached(ReviewReadView),
+    |     ------ ^^^^^^^^^^^^^^
+    |     |
+    |     field in this variant
+    |
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+    |
+914 -     Cached(ReviewReadView),
+914 +     Cached(()),
+    |
+
+error: manual implementation of `.is_multiple_of()`
+   --> apps/desktop/src-tauri/src/ide_service_owner.rs:474:40
+    |
+474 |     if count <= 0 || count >= bytes || count as usize % std::mem::size_of::<i32>() != 0 {
+    |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `!(count as usize).is_multiple_of(std::mem::size_of::<i32>())`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#manual_is_multiple_of
+    = note: `-D clippy::manual-is-multiple-of` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_is_multiple_of)]`
+
+error: large size difference between variants
+  --> apps/desktop/src-tauri/src/integration_candidate_custody.rs:12:1
+   |
+12 | / pub(crate) enum Request {
+13 | |     Candidate(IntegrationCandidateRequest),
+   | |     -------------------------------------- the largest variant contains at least 392 bytes
+14 | |     Review(ApplicationReviewRequest),
+   | |     -------------------------------- the second-largest variant contains at least 80 bytes
+15 | | }
+   | |_^ the entire enum is at least 392 bytes
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#large_enum_variant
+   = note: `-D clippy::large-enum-variant` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::large_enum_variant)]`
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+   |
+13 -     Candidate(IntegrationCandidateRequest),
+13 +     Candidate(Box<IntegrationCandidateRequest>),
+   |
+
+error: could not compile `codeswitch-desktop` (lib) due to 4 previous errors

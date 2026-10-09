@@ -668,6 +668,7 @@ pub(crate) fn original(
     }
     Ok(task)
 }
+#[cfg(test)]
 pub(crate) fn refresh(
     activity: &Arc<NativeActivity>,
     request: &crate::integration_candidates::ReviewReadRequest,

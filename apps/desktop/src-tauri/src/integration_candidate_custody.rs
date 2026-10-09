@@ -10,7 +10,7 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone)]
 pub(crate) enum Request {
-    Candidate(IntegrationCandidateRequest),
+    Candidate(Box<IntegrationCandidateRequest>),
     Review(ApplicationReviewRequest),
 }
 /// Constructed only after the original fixed callback has returned successful
@@ -146,7 +146,7 @@ pub(super) fn create(
     runtime: impl FnOnce() -> Result<Arc<Mutex<DesktopRuntime>>, String>,
 ) -> Result<CreationView, String> {
     bounded(&request)?;
-    match candidate_task::admit(activity, Request::Candidate(request.clone()))? {
+    match candidate_task::admit(activity, Request::Candidate(Box::new(request.clone())))? {
         Admission::Existing(task) => {
             task.observe(true)?;
             task.validate_live_if_retained()?;
