@@ -54,7 +54,9 @@ impl AuxiliaryBackfill {
             .map_err(|e| e.to_string())
     }
 }
-fn validate_source(entry: &ArchiveDomainAccountingRecord) -> codeswitch_orchestrator::Result<()> {
+pub(super) fn validate_source(
+    entry: &ArchiveDomainAccountingRecord,
+) -> codeswitch_orchestrator::Result<()> {
     validate_versions(
         entry.record().project_id,
         entry.record().kind,

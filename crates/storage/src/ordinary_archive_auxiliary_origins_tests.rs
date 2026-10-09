@@ -483,3 +483,6 @@ fn full_handoff_command_history_accounts_while_first_observed_partial_set_refuse
         assert!(complete.records()[0].has_origin());
     }
 }
+
+#[path = "ordinary_archive_auxiliary_backfill_driver_tests.rs"]
+mod driver_tests;

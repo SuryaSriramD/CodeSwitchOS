@@ -492,6 +492,98 @@ pub(super) fn account(
     Ok(())
 }
 
+fn owned_writes(
+    origin: &AuxiliaryOrigin,
+    source: &AuxiliarySource,
+) -> Result<[OwnedOriginWrite; 2]> {
+    let write = |key, value, owner: InventoryAttribution| OwnedOriginWrite {
+        key,
+        value,
+        inventory: CommitInventory {
+            primary: owner.clone(),
+            command: owner,
+            companions: BTreeMap::new(),
+            events: vec![],
+        },
+    };
+    let owned = [
+        write(
+            origin.source_key(),
+            serde_json::to_value(source)?,
+            InventoryAttribution::project(origin.project.to_string()),
+        ),
+        write(
+            origin.key(),
+            serde_json::to_value(&origin)?,
+            protected(origin.project),
+        ),
+    ];
+    if owned
+        .iter()
+        .any(|w| serde_json::to_vec(&w.value).map_or(true, |b| b.len() > METADATA_BYTES))
+    {
+        return Err(Error::InvalidInput);
+    }
+    Ok(owned)
+}
+/// Private derivative of the original sealed cached census. Only its retained
+/// driver may call this after exact connection-stamp validation.
+pub(super) struct PreparedAuxiliaryOrigin {
+    origin: AuxiliaryOrigin,
+    pub(super) lifecycle: ProjectionGuard,
+    pub(super) writes: [OwnedOriginWrite; 2],
+}
+impl PreparedAuxiliaryOrigin {
+    pub(super) fn recover_original(
+        &self,
+        c: &Connection,
+        key: &[u8; 32],
+    ) -> Result<Option<ArchiveAuxiliaryOriginReceipt>> {
+        Ok(receipt(c, key, &self.origin)?.map(|value| result(&self.origin, value)))
+    }
+}
+pub(super) fn retained_receipt(
+    c: &Connection,
+    key: &[u8; 32],
+    census: &ArchiveDomainOriginCensus,
+    entry: &ArchiveDomainAccountingRecord,
+) -> Result<Option<ArchiveAuxiliaryOriginReceipt>> {
+    let (origin, _) = expected(entry, census.epoch(), census.manifest_digest())?;
+    Ok(receipt(c, key, &origin)?.map(|value| result(&origin, value)))
+}
+pub(super) fn prepare_retained(
+    c: &Connection,
+    key: &[u8; 32],
+    census: &ArchiveDomainOriginCensus,
+    entry: &ArchiveDomainAccountingRecord,
+) -> Result<PreparedAuxiliaryOrigin> {
+    let (origin, source) = expected(entry, census.epoch(), census.manifest_digest())?;
+    parents(c, key, &origin)?;
+    if receipt(c, key, &origin)?.is_some()
+        || fixed_current(
+            c,
+            &origin.source_key(),
+            &InventoryOwnership::project(origin.project.to_string()),
+        )?
+        .is_some()
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let name = format!("project.lifecycle.v1.{}", origin.project);
+    let lifecycle = ProjectionGuard {
+        expected_revision: inventory::authenticated_latest_projection_in(c, &name)?
+            .map_or(0, |p| p.result.revision),
+        key: name,
+    };
+    request_claims::active_lifecycle(c, &lifecycle)?;
+    let writes = owned_writes(&origin, &source)?;
+    Ok(PreparedAuxiliaryOrigin {
+        origin,
+        lifecycle,
+        writes,
+    })
+}
+
 pub struct ArchiveAuxiliaryOriginIntent {
     census: ArchiveDomainOriginCensus,
     index: usize,
@@ -630,34 +722,7 @@ impl Store {
         {
             return Err(Error::IntegrityFailed);
         }
-        let write = |key, value, owner: InventoryAttribution| OwnedOriginWrite {
-            key,
-            value,
-            inventory: CommitInventory {
-                primary: owner.clone(),
-                command: owner,
-                companions: BTreeMap::new(),
-                events: vec![],
-            },
-        };
-        let owned = [
-            write(
-                origin.source_key(),
-                serde_json::to_value(source)?,
-                InventoryAttribution::project(origin.project.to_string()),
-            ),
-            write(
-                origin.key(),
-                serde_json::to_value(&origin)?,
-                protected(origin.project),
-            ),
-        ];
-        if owned
-            .iter()
-            .any(|w| serde_json::to_vec(&w.value).map_or(true, |b| b.len() > METADATA_BYTES))
-        {
-            return Err(Error::InvalidInput);
-        }
+        let owned = owned_writes(&origin, &source)?;
         let writes = owned
             .iter()
             .map(OwnedOriginWrite::prepared)
