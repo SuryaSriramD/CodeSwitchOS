@@ -375,6 +375,40 @@ fn domain(record: &BoundRecord) -> Result<Option<ArchiveDomainRecord>> {
     }
     Ok(Some(domain))
 }
+/// Discovery heads are protected metadata; project bodies and active records
+/// remain project content. Derive the exception from the exact typed key and
+/// value, never from the attribution claimed by the binding itself.
+fn child_ownership(record: &BoundRecord, project: Uuid) -> Result<InventoryOwnership> {
+    let revision = record
+        .expected_revision
+        .checked_add(1)
+        .ok_or(Error::IntegrityFailed)?;
+    if record.key == index::catalog_key(project) {
+        let head: index::CatalogHead = serde_json::from_value(record.projection.clone())?;
+        if head.format != INDEXED_RECORD_FORMAT
+            || head.project_id != project
+            || head.generation != revision
+            || head.conversation_count > i64::MAX as u64
+            || record.attribution != protected(project)
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        return Ok(protected(project).ownership);
+    }
+    if record.key == index::active_key(project) {
+        let head: index::ActiveHead = serde_json::from_value(record.projection.clone())?;
+        if head.format != INDEXED_RECORD_FORMAT
+            || head.project_id != project
+            || head.generation != revision
+            || head.active_count > i64::MAX as u64
+            || record.attribution != protected(project)
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        return Ok(protected(project).ownership);
+    }
+    Ok(InventoryOwnership::project(project.to_string()))
+}
 pub(super) fn capture(
     c: &Connection,
     key: &[u8; 32],
@@ -547,8 +581,7 @@ pub(super) fn capture(
                         .ok_or(Error::IntegrityFailed)?
                 || proof.projection != record.projection
                 || proof.ownership != record.attribution.ownership
-                || record.attribution.ownership
-                    != InventoryOwnership::project(parent.project.to_string())
+                || record.attribution.ownership != child_ownership(&record, parent.project)?
                 || proof.result.first_sequence.is_some()
                 || proof.result.last_sequence.is_some()
                 || inventory::retained_attribution_in(

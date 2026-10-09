@@ -262,3 +262,89 @@ fn unknown_archive_namespace_remains_explicitly_unsupported() {
         ArchiveDomainAccountingBlocker::UnsupportedArchiveRecord { .. }
     )));
 }
+
+fn index_child(project: Uuid, active: bool) -> BoundRecord {
+    BoundRecord {
+        key: if active {
+            index::active_key(project)
+        } else {
+            index::catalog_key(project)
+        },
+        command_id: format!("ordinary-record:{}:1", Uuid::new_v4()),
+        expected_revision: 1,
+        projection: if active {
+            json!({"format":INDEXED_RECORD_FORMAT,"projectId":project,"generation":2,"activeCount":1})
+        } else {
+            json!({"format":INDEXED_RECORD_FORMAT,"projectId":project,"generation":2,"conversationCount":1})
+        },
+        attribution: protected(project),
+    }
+}
+#[test]
+fn genuine_catalog_and_active_index_children_require_exact_protected_attribution() {
+    let project = Uuid::new_v4();
+    for active in [false, true] {
+        let record = index_child(project, active);
+        assert_eq!(
+            child_ownership(&record, project).unwrap(),
+            protected(project).ownership
+        );
+        let mut wrong = record.clone();
+        wrong.attribution = InventoryAttribution::project(project.to_string());
+        assert!(child_ownership(&wrong, project).is_err());
+        let mut wrong = record;
+        wrong
+            .attribution
+            .resources
+            .push(InventoryResource::blob(&BlobRef {
+                hash: "a".repeat(64),
+                size: 1,
+            }));
+        assert!(child_ownership(&wrong, project).is_err());
+    }
+}
+#[test]
+fn protected_discovery_exception_binds_project_format_generation_and_count() {
+    let project = Uuid::new_v4();
+    for active in [false, true] {
+        for field in ["projectId", "format", "generation", "count"] {
+            let mut record = index_child(project, active);
+            match field {
+                "projectId" => record.projection[field] = json!(Uuid::new_v4()),
+                "format" => record.projection[field] = json!(INDEXED_RECORD_FORMAT + 1),
+                "generation" => record.projection[field] = json!(1),
+                _ => {
+                    record.projection[if active {
+                        "activeCount"
+                    } else {
+                        "conversationCount"
+                    }] = json!(u64::MAX)
+                }
+            }
+            assert!(
+                child_ownership(&record, project).is_err(),
+                "{active} {field}"
+            );
+        }
+    }
+}
+#[test]
+fn application_ownership_is_not_allowed_for_body_or_lookalike_index_children() {
+    let project = Uuid::new_v4();
+    for name in [
+        format!("{NAMESPACE}settlement.{project}.{}", Uuid::new_v4()),
+        format!("{}-lookalike", index::catalog_key(project)),
+        index::active_key(Uuid::new_v4()),
+    ] {
+        let mut record = index_child(project, false);
+        record.key = name;
+        assert_ne!(
+            child_ownership(&record, project).unwrap(),
+            record.attribution.ownership
+        );
+        assert_eq!(
+            child_ownership(&record, project).unwrap(),
+            InventoryOwnership::project(project.to_string())
+        );
+    }
+}
