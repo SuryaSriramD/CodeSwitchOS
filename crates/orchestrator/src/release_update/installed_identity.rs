@@ -1,7 +1,7 @@
 //! Original current-app verification. No restore/adopt/path constructor, helper
 //! execution before system signature bootstrap, rollout allocation or install.
 use super::{
-    bundle::EffectGate,
+    bundle::{EffectGate, GuardedEffectGate, WithDispatch},
     bundle_commands::{self, Check},
     bundle_policy as policy, compatibility, installed_identity_resource as resource,
     installed_image::LoadedImage,
@@ -17,7 +17,7 @@ use crate::{
     Result,
 };
 use codeswitch_providers::connection::inspection::MeasuredExecutable;
-use codeswitch_storage::Store;
+use codeswitch_storage::{DispatchGuard, Store};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::{
@@ -29,6 +29,8 @@ use uuid::Uuid;
 
 #[path = "installed_identity_commands.rs"]
 mod commands;
+#[path = "installed_identity_planning.rs"]
+mod planning;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -80,6 +82,17 @@ impl EffectGate for IdentityGate<'_> {
     fn run<T>(&self, effect: impl FnOnce() -> Result<T>) -> Result<T> {
         let store = self.store.get();
         let dispatch = store.dispatch_guard().map_err(persist)?;
+        self.run_with_dispatch(&dispatch, effect)
+    }
+}
+impl GuardedEffectGate for IdentityGate<'_> {
+    fn run_with_dispatch<T>(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        effect: impl FnOnce() -> Result<T>,
+    ) -> Result<T> {
+        let store = self.store.get();
+        store.validate_dispatch_guard(dispatch).map_err(persist)?;
         if self.stop.is_cancelled() || Instant::now() >= self.deadline {
             return Err(refusal(
                 "original installed identity check is stopped or expired",
@@ -94,7 +107,7 @@ impl EffectGate for IdentityGate<'_> {
             ));
         }
         let value = effect()?;
-        store.validate_dispatch_guard(&dispatch).map_err(persist)?;
+        store.validate_dispatch_guard(dispatch).map_err(persist)?;
         Ok(value)
     }
 }
@@ -281,10 +294,13 @@ impl<'s> InstalledIdentityVerifier<'s> {
         self.gate.stop.clone()
     }
     fn original(&self) -> Result<()> {
-        self.gate.check()?;
+        self.original_with_gate(&self.gate)
+    }
+    fn original_with_gate(&self, gate: &impl EffectGate) -> Result<()> {
+        gate.check()?;
         self.image.revalidate()?;
-        self.source.verify(&self.gate)?;
-        let (resource, compatibility, digest) = self.gate.run(|| passive(&self.source))?;
+        self.source.verify(gate)?;
+        let (resource, compatibility, digest) = gate.run(|| passive(&self.source))?;
         if resource != self.resource
             || compatibility != self.compatibility
             || digest != self.binding.identity_sha256
@@ -294,6 +310,7 @@ impl<'s> InstalledIdentityVerifier<'s> {
         }
         codeswitch_providers::qualification::verify_file_identity(&self.binding.helper)
             .map_err(|_| refusal("original helper identity changed"))?;
+        gate.check()?;
         Ok(())
     }
     /// One original launch/poll step. Errors permanently fence positive use;

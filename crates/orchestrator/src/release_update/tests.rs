@@ -283,6 +283,37 @@ fn same_schema_still_requires_record_compatibility_and_verified_backup() {
 }
 
 #[test]
+fn guarded_inert_plan_keeps_exact_store_and_signed_time_checks_without_nested_dispatch() {
+    let directory = tempfile::tempdir().unwrap();
+    let other_directory = tempfile::tempdir().unwrap();
+    let store = store(&directory);
+    let other = self::store(&other_directory);
+    let service = ReleaseUpdateService::with_native_trust(&store, installation(), trust());
+    let receipt = accept(&service, payload(1));
+    let expected = storage::plan_at(&service, NOW).unwrap();
+    let held = store.dispatch_guard().unwrap();
+    let foreign = other.dispatch_guard().unwrap();
+    assert!(service.plan_with_dispatch(&foreign, None, || NOW).is_err());
+    assert_eq!(
+        service.plan_with_dispatch(&held, None, || NOW).unwrap(),
+        expected
+    );
+    assert!(service
+        .plan_with_dispatch(&held, None, || NOW + 5000)
+        .is_err());
+    let original = store
+        .authenticated_command_projection(
+            "application.release-manifest.v1",
+            &format!("release-manifest:{}", receipt.request_id),
+        )
+        .unwrap()
+        .unwrap();
+    assert_eq!(original.result.revision, receipt.revision);
+    assert!(!expected.execution_available);
+    store.validate_dispatch_guard(&held).unwrap();
+}
+
+#[test]
 fn compatible_authenticated_backup_is_not_an_original_upgrade_binding_or_restore_permit() {
     let directory = tempfile::Builder::new()
         .permissions(std::fs::Permissions::from_mode(0o700))

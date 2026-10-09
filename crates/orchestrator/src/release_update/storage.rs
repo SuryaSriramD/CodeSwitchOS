@@ -5,7 +5,7 @@ use super::{
 };
 use crate::{Error, Result};
 use codeswitch_storage::{
-    CommitInventory, InventoryAttribution, InventoryOwnership, NewEvent, Store,
+    CommitInventory, DispatchGuard, InventoryAttribution, InventoryOwnership, NewEvent, Store,
 };
 use serde::{Deserialize, Serialize};
 use signature::VerifiedManifest;
@@ -282,7 +282,20 @@ impl<'a> ReleaseUpdateService<'a> {
         backup: Option<&AuthenticatedBackupObservation>,
         clock: impl Fn() -> u64,
     ) -> Result<UpdatePlan> {
-        let _gate = self.store.dispatch_guard().map_err(persist)?;
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.plan_with_dispatch(&gate, backup, clock)
+    }
+    /// Inert planning under an already held original guard. A production live
+    /// installed/enrollment join must revalidate its own owners around this read.
+    pub(super) fn plan_with_dispatch(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        backup: Option<&AuthenticatedBackupObservation>,
+        clock: impl Fn() -> u64,
+    ) -> Result<UpdatePlan> {
+        self.store
+            .validate_dispatch_guard(dispatch)
+            .map_err(persist)?;
         let (record, verified) = load(self.store, self.trust)?
             .ok_or_else(|| refusal("no authenticated release manifest has been accepted"))?;
         let plan = planning::plan(
@@ -292,6 +305,9 @@ impl<'a> ReleaseUpdateService<'a> {
             backup,
         )?;
         verified.current(clock())?;
+        self.store
+            .validate_dispatch_guard(dispatch)
+            .map_err(persist)?;
         Ok(plan)
     }
 }
