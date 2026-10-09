@@ -811,7 +811,7 @@ impl CoordinatorService {
                 .ok_or_else(|| invalid("Original transmission was lost."))?,
             startup
                 .process
-                .as_ref()
+                .as_mut()
                 .ok_or_else(|| invalid("Original process was lost."))?,
             gateway,
         );
