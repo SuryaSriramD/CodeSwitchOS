@@ -1,0 +1,75 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-09T11:13:30.237Z",
+      "finishedAt": "2026-10-09T11:13:58.939Z",
+      "durationMs": 28700,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-09T11:13:58.943Z",
+      "finishedAt": "2026-10-09T11:16:15.742Z",
+      "durationMs": 136798,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "4c596a9d12f56d107c193388a77c4b224cca6d44485ca7018b42e8ed09993fdf",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": [
+    "source-mutation-diagnostic",
+    "storage",
+    "skills",
+    "ordinary-history",
+    "learning-evaluation",
+    "working-copy",
+    "agent-copy",
+    "capture-library",
+    "capture-archive",
+    "check-inbox",
+    "candidate-inventory",
+    "integration-checks",
+    "release-native",
+    "release-desktop",
+    "release-startup",
+    "native-activity",
+    "skills-desktop",
+    "checkpoint-desktop",
+    "checkpoint-exports",
+    "fileport-diagnostic"
+  ]
+}

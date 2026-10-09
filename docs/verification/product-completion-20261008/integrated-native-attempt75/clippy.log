@@ -1,0 +1,68 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.22s
+Private runner staged: f7c1bc29c2378b0b5bb731c7fcf13f9c2f30f1417b6097a9f214cd8afc23da15
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0308]: mismatched types
+   --> crates/orchestrator/src/release_update/download_owned.rs:77:52
+    |
+ 77 |                 .current_release_cohort(&dispatch, &current_base)
+    |                  ----------------------            ^^^^^^^^^^^^^ expected `CurrentReleaseBase<'_, '_>`, found `&CurrentReleaseBase<'_, '_>`
+    |                  |
+    |                  arguments to this method are incorrect
+    |
+note: method defined here
+   --> crates/storage/src/release_cohort.rs:118:12
+    |
+118 |     pub fn current_release_cohort<'store, 'lease>(
+    |            ^^^^^^^^^^^^^^^^^^^^^^
+help: consider removing the borrow
+    |
+ 77 -                 .current_release_cohort(&dispatch, &current_base)
+ 77 +                 .current_release_cohort(&dispatch, current_base)
+    |
+
+error[E0308]: mismatched types
+   --> crates/orchestrator/src/release_update/download_owned.rs:194:47
+    |
+194 |             .current_release_cohort(dispatch, &base)
+    |              ----------------------           ^^^^^ expected `CurrentReleaseBase<'_, '_>`, found `&CurrentReleaseBase<'_, '_>`
+    |              |
+    |              arguments to this method are incorrect
+    |
+note: method defined here
+   --> crates/storage/src/release_cohort.rs:118:12
+    |
+118 |     pub fn current_release_cohort<'store, 'lease>(
+    |            ^^^^^^^^^^^^^^^^^^^^^^
+help: consider removing the borrow
+    |
+194 -             .current_release_cohort(dispatch, &base)
+194 +             .current_release_cohort(dispatch, base)
+    |
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `codeswitch-orchestrator` (lib) due to 2 previous errors

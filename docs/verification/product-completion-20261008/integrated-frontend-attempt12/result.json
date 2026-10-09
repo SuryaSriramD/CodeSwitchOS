@@ -1,0 +1,20 @@
+{
+  "status": "failed",
+  "sourceStable": true,
+  "outcomes": [
+    {
+      "name": "application",
+      "command": [
+        "pnpm",
+        "check"
+      ],
+      "startedAt": "2026-10-09T11:15:23.613Z",
+      "finishedAt": "2026-10-09T11:27:27.389Z",
+      "exitCode": 1,
+      "signal": null,
+      "interrupted": false,
+      "status": "failed",
+      "logSha256": "62e31eb12e1249b00011a240732c44c2571b01259f4b7f7801c906596a7edbb7"
+    }
+  ]
+}
