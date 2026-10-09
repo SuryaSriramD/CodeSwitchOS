@@ -1,0 +1,7 @@
+{
+  "command": [
+    "pnpm",
+    "test:ide-services"
+  ],
+  "startedAt": "2026-10-09T11:46:11.390Z"
+}

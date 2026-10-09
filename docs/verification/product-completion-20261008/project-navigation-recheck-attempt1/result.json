@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "sourceStable": true,
+  "outcomes": [
+    {
+      "name": "project-navigation",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@codeswitchos/desktop",
+        "exec",
+        "vitest",
+        "run",
+        "src/AppProjects.test.tsx"
+      ],
+      "startedAt": "2026-10-09T11:45:28.206Z",
+      "finishedAt": "2026-10-09T11:46:11.390Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "d9dbeddeb467e81ae8c6eacdf0aa6f9632a51499620335bd9586cc372efc2eda"
+    },
+    {
+      "name": "ide-services",
+      "command": [
+        "pnpm",
+        "test:ide-services"
+      ],
+      "startedAt": "2026-10-09T11:46:11.390Z",
+      "finishedAt": "2026-10-09T11:46:16.681Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "94924a0b5f3b8f8ae61f837e098b84e5e446f8826b924590c2cb08f9bd04c221"
+    },
+    {
+      "name": "production-build",
+      "command": [
+        "pnpm",
+        "build"
+      ],
+      "startedAt": "2026-10-09T11:46:16.681Z",
+      "finishedAt": "2026-10-09T11:48:42.746Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "48f40082f2c1bf334c9e1197db4afd788c424b61b24f340f599acab1d4284b3e"
+    }
+  ]
+}

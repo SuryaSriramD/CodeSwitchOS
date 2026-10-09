@@ -1,0 +1,78 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-09T11:35:14.445Z",
+      "finishedAt": "2026-10-09T11:35:36.377Z",
+      "durationMs": 21931,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-09T11:35:36.382Z",
+      "finishedAt": "2026-10-09T11:36:45.085Z",
+      "durationMs": 68703,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "0d30cf5f526ea8c89ffa468861b64308bace21e8f3e0eb9b6909db0bb69b7653",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": [
+    "source-mutation-diagnostic",
+    "storage",
+    "skills",
+    "ordinary-history",
+    "canonical-evidence",
+    "learning-evaluation",
+    "working-copy",
+    "agent-copy",
+    "capture-library",
+    "capture-archive",
+    "check-inbox",
+    "candidate-inventory",
+    "integration-checks",
+    "release-native",
+    "release-desktop",
+    "release-startup",
+    "native-activity",
+    "runtime-inspection",
+    "skills-desktop",
+    "checkpoint-desktop",
+    "checkpoint-search-joined",
+    "checkpoint-exports",
+    "fileport-diagnostic"
+  ]
+}

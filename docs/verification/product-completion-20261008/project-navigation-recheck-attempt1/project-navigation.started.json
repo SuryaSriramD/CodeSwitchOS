@@ -1,0 +1,12 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/AppProjects.test.tsx"
+  ],
+  "startedAt": "2026-10-09T11:45:28.206Z"
+}
