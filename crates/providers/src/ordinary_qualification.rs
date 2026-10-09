@@ -170,6 +170,26 @@ fn codex_credentials(
     {
         return Err(ConnectionError::InvalidResponse);
     }
+    let (observation, native_account) = observe_codex_account(account)?;
+    // Persist only the allowlisted effective route and hashed identity, never
+    // configuration bodies, tokens, API keys, headers or raw account details.
+    let credential_digest = digest(&(
+        CODEX_ORDINARY_TEMPLATE,
+        &observation.account_fingerprint,
+        &native_account,
+        "forced-chatgpt",
+        "built-in-openai",
+        "no-explicit-credential-environment",
+    ))?;
+    Ok((observation, native_account, credential_digest))
+}
+/// Account report interpretation only; never a bearer/organization proof or grant.
+pub(crate) fn observe_codex_account(
+    account: &Value,
+) -> Result<(ConnectionObservation, String), ConnectionError> {
+    if account["requiresOpenaiAuth"] != true {
+        return Err(ConnectionError::InvalidResponse);
+    }
     let mut observation = blank(
         ProviderKind::Codex,
         true,
@@ -185,17 +205,7 @@ fn codex_credentials(
     let native_account = digest(
         &serde_json::json!({"type":account["account"]["type"],"email":account["account"]["email"]}),
     )?;
-    // Persist only the allowlisted effective route and hashed identity, never
-    // configuration bodies, tokens, API keys, headers or raw account details.
-    let credential_digest = digest(&(
-        CODEX_ORDINARY_TEMPLATE,
-        &observation.account_fingerprint,
-        &native_account,
-        "forced-chatgpt",
-        "built-in-openai",
-        "no-explicit-credential-environment",
-    ))?;
-    Ok((observation, native_account, credential_digest))
+    Ok((observation, native_account))
 }
 /// Qualification is unavailable before any provider process starts. The exact
 /// upstream app-server has both startup and lazy extension surfaces. Metadata

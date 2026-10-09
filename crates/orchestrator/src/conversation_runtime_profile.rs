@@ -107,7 +107,10 @@ impl CoordinatorService {
             guarded.verify().map_err(persistence)?;
             if guarded.runtime() != &profile.runtime
                 || guarded.launch_digest() != profile.launch_digest
-                || guarded.launch_digest()
+                || codeswitch_providers::connection::ordinary::ordinary_launch_digest(
+                    guarded.specification(),
+                )
+                .map_err(persistence)?
                     != codeswitch_providers::connection::ordinary::ordinary_launch_digest(spec)
                         .map_err(persistence)?
             {
@@ -126,8 +129,13 @@ impl CoordinatorService {
             || profile.working_directory.canonical_path != spec.cwd
             || &profile.runtime.path != launch_runtime
             || profile.launch_digest
-                != codeswitch_providers::connection::ordinary::ordinary_launch_digest(spec)
-                    .map_err(persistence)?
+                != match guarded {
+                    Some(owner) => owner.launch_digest().to_owned(),
+                    None => {
+                        codeswitch_providers::connection::ordinary::ordinary_launch_digest(spec)
+                            .map_err(persistence)?
+                    }
+                }
         {
             return Err(denied(
                 "The exact qualified native launch or account changed",

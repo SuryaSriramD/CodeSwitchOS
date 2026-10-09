@@ -2,7 +2,7 @@
 //! actual process/transmission afterward. No PID/profile-row adoption or second
 //! startup exists. Production has no accepting qualification producer yet.
 use super::*;
-use crate::admission::conversation::egress::NativeGuardedLaunch;
+use crate::admission::conversation::egress::{responses::ResponsesActivation, NativeGuardedLaunch};
 use crate::admission::conversation::{
     ConversationOwners, ConversationPurpose, ConversationSubmission, ConversationTransmission,
     ConversationUsageApproval, RetainedConversationProfile,
@@ -140,6 +140,7 @@ impl CoordinatorService {
             profile.provider() == ProviderKind::Codex
                 && owner.original.provider == ArchiveProvider::Codex,
         )?;
+        let network_bytes = guarded.as_ref().map_or(0, |g| g.network_bytes());
         let bytes = input
             .retained_bytes()
             .map_err(persist)?
@@ -147,12 +148,13 @@ impl CoordinatorService {
             .and_then(|n| {
                 n.checked_add(guarded.as_ref().map_or(0, |g| g.factory().retained_bytes()))
             })
+            .and_then(|n| n.checked_add(network_bytes))
             .and_then(|n| n.checked_add(codex_home.as_os_str().len()))
             .and_then(|n| n.checked_add(2 * 1024 * 1024))
             .ok_or_else(|| invalid("Original startup exceeds its pending budget."))?;
         ensure(
             input.prompt.len() <= 128 * 1024
-                && bytes <= 3 * 1024 * 1024
+                && bytes <= (3 * 1024 * 1024usize).saturating_add(network_bytes)
                 && codex_home.is_absolute()
                 && codex_home.as_os_str().len() <= 32 * 1024
                 && spec.max_output_bytes > 0
@@ -698,6 +700,126 @@ impl CoordinatorService {
         }
         Ok(startup.progress)
     }
+    /// Only a genuine same-process qualifier can supply the non-reconstructible
+    /// activation. The existing Send keeps its original listener, transmission
+    /// and physical runtime; this API cannot create any of those owners.
+    pub fn activate_ordinary_history_responses(
+        &self,
+        session: &CoreSession,
+        owner: &mut NativeOrdinarySend,
+        activation: ResponsesActivation,
+    ) -> Result<()> {
+        owner.control.require_not_cancelled()?;
+        ensure(activation.matches_control(&owner.control))?;
+        {
+            let gate = self.store.dispatch_guard().map_err(persist)?;
+            self.validate_startup(&gate, session, owner)?;
+        }
+        let startup = owner
+            .startup
+            .as_mut()
+            .ok_or_else(|| invalid("Original startup unavailable."))?;
+        ensure(matches!(
+            startup.progress,
+            OrdinaryStartupProgress::InputHeld | OrdinaryStartupProgress::InputSent
+        ))?;
+        let owners = ConversationOwners {
+            writer: owner
+                .writer
+                .as_ref()
+                .ok_or_else(|| invalid("Original writer was lost."))?,
+            run: owner
+                .run
+                .as_ref()
+                .ok_or_else(|| invalid("Original run was lost."))?,
+        };
+        let transmission = startup
+            .transmission
+            .as_mut()
+            .ok_or_else(|| invalid("Original transmission was lost."))?;
+        let process = startup
+            .process
+            .as_ref()
+            .ok_or_else(|| invalid("Original process was lost."))?;
+        let gateway = startup
+            .prepared
+            .guarded
+            .as_mut()
+            .and_then(|g| g.responses_mut())
+            .ok_or_else(|| invalid("Original Responses listener was lost."))?;
+        self.activate_conversation_responses(
+            session,
+            &owners,
+            &startup.prepared.request,
+            startup.prepared.profile.account(),
+            transmission,
+            process,
+            gateway,
+            activation,
+        )
+    }
+    /// Runs inside the actual output loop before its read-only dispatch guard.
+    /// Network writes retain the same spending admission and per-chunk fences.
+    fn pump_original_responses(
+        &self,
+        session: &CoreSession,
+        owner: &mut NativeOrdinarySend,
+    ) -> Result<()> {
+        let Some(startup) = owner.startup.as_mut() else {
+            return Ok(());
+        };
+        let Some(gateway) = startup
+            .prepared
+            .guarded
+            .as_mut()
+            .and_then(|g| g.responses_mut())
+        else {
+            return Ok(());
+        };
+        if startup.shutdown_attempted || owner.control.requested() {
+            gateway.revoke();
+            return Ok(());
+        }
+        if startup.progress != OrdinaryStartupProgress::InputSent {
+            return Ok(());
+        }
+        if !gateway.armed() {
+            gateway.revoke();
+            startup.progress = OrdinaryStartupProgress::RecoveryRequired;
+            return Err(invalid(
+                "Original Responses qualification has not armed the retained listener.",
+            ));
+        }
+        let owners = ConversationOwners {
+            writer: owner
+                .writer
+                .as_ref()
+                .ok_or_else(|| invalid("Original writer was lost."))?,
+            run: owner
+                .run
+                .as_ref()
+                .ok_or_else(|| invalid("Original run was lost."))?,
+        };
+        let result = self.pump_conversation_responses(
+            session,
+            &owners,
+            &startup.prepared.request,
+            startup.prepared.profile.account(),
+            startup
+                .transmission
+                .as_mut()
+                .ok_or_else(|| invalid("Original transmission was lost."))?,
+            startup
+                .process
+                .as_ref()
+                .ok_or_else(|| invalid("Original process was lost."))?,
+            gateway,
+        );
+        if result.is_err() {
+            startup.progress = OrdinaryStartupProgress::RecoveryRequired;
+        }
+        result
+    }
     /// Negative-only cleanup of this exact retained native process. A revoked
     /// Core/account/deleted project cannot prevent Stop. The result stays inside
     /// the original owner and never settles its writer or spending reservation.
@@ -706,6 +828,12 @@ impl CoordinatorService {
         let Some(startup) = owner.startup.as_mut() else {
             return Ok(());
         };
+        if let Some(guarded) = startup.prepared.guarded.as_mut() {
+            guarded.revoke_network();
+            // Poll only the already-cancelled original DNS child, without a
+            // current positive Core/account check or replacement launch.
+            let _ = guarded.poll_network_cleanup();
+        }
         if startup.shutdown_attempted {
             return Ok(());
         }
@@ -741,6 +869,8 @@ impl CoordinatorService {
         session: &CoreSession,
         owner: &mut NativeOrdinarySend,
     ) -> Result<OrdinaryStartupOutput> {
+        ensure(std::ptr::eq(self, owner.append.service.as_ref()))?;
+        self.pump_original_responses(session, owner)?;
         let gate = self.store.dispatch_guard().map_err(persist)?;
         self.validate_send_owner(&gate, session, owner)?;
         self.authenticate_send_journal(&gate, owner)?;
@@ -757,7 +887,12 @@ impl CoordinatorService {
         if startup.shutdown_attempted {
             // A drain result is retained, not converted to writer release. Its
             // completeness/status require a separate original settlement path.
-            let (exit_status, cleanup) = match startup.shutdown.as_ref() {
+            let network = startup
+                .prepared
+                .guarded
+                .as_mut()
+                .map_or(Ok(true), |g| g.poll_network_cleanup());
+            let (exit_status, mut cleanup) = match startup.shutdown.as_ref() {
                 Some(Ok(outcome)) => (
                     Some(outcome.status),
                     OrdinaryStartupCleanup::Drained {
@@ -769,6 +904,11 @@ impl CoordinatorService {
                 ),
                 Some(Err(_)) | None => (startup.terminal_status, OrdinaryStartupCleanup::Failed),
             };
+            match network {
+                Ok(true) => {}
+                Ok(false) => cleanup = OrdinaryStartupCleanup::Pending,
+                Err(_) => cleanup = OrdinaryStartupCleanup::Failed,
+            }
             return Ok(OrdinaryStartupOutput {
                 chunks: std::mem::take(&mut startup.shutdown_chunks),
                 exit_status,
