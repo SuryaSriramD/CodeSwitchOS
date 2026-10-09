@@ -25,15 +25,24 @@ fn outer_evaluation_stop_skips_unavailable_startup_after_body_loss_and_core_revo
     connection
         .pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
         .unwrap();
+    // Deliberately corrupt only this disposable fixture's mutable head. Keep
+    // original commands and protected inventory/continuity evidence intact;
+    // production foreign-key checks correctly prevent this partial loss.
     connection
-        .execute(
-            "DELETE FROM projections WHERE projection_key=?1",
-            [format!(
-                "project.learning-evaluations.v1.{}",
-                f.identity.project_id
-            )],
-        )
+        .pragma_update(None, "foreign_keys", false)
         .unwrap();
+    assert_eq!(
+        connection
+            .execute(
+                "DELETE FROM projections WHERE projection_key=?1",
+                [format!(
+                    "project.learning-evaluations.v1.{}",
+                    f.identity.project_id
+                )],
+            )
+            .unwrap(),
+        1
+    );
     drop(connection);
     f.chat.backend.service.begin_execution_lifecycle().unwrap();
     let _service = broker.service.lock().unwrap();
