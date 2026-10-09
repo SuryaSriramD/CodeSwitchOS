@@ -73,3 +73,40 @@ synthetic cfg(test) facts. They test custody and refusal, not provider or OS
 qualification. Five additional Stage5 family/compatibility fixtures accompany
 them. No native tests or builds were run in the specialist checkout; validation
 belongs to the central assembled candidate.
+
+## Guarded recipe and distinct local route controls (source only)
+
+The existing Send can now retain a fixed native guarded recipe and its actual
+inert proxy gate. The provider factory opens and retains the exact measured
+runtime and fixed sandbox wrapper, canonical repository/configuration directory
+handles, private fixed config/environments files, original present or absent auth
+file state, and original loopback listener. Public mutable command specifications
+or saved transcripts cannot create these private resources. The factory preserves
+one spawn attempt and permanently fences observed resource drift. It does not
+issue a runtime qualification or activate networking. File measurement still does
+not prove the image the loader executed.
+
+The guarded variant follows the same durable stage5, original scheduler,
+account/config exchange and single-use shared admission/first-frame path. The
+process retains the same resource allocation through its lifetime. The pending
+ledger accounts its additional canonical recipe/path bytes; no extra Send owner
+or fresh request is created. Preparation still requires a genuine retained
+profile, current signed policy and approved finite project/account controls.
+
+A separately named v2 OS-control candidate makes repository and configuration
+writes unavailable, leaving only separate runtime scratch writable. Its IPv4
+negative control uses an address already assigned to an UP local interface at
+exactly the requested allowed loopback port. The native listener owner and helper
+both recheck the exact interface/address; every route must first echo the original
+challenge without restrictions, and the complete matrix repeats after self-exec.
+Missing interfaces/reachability fail the experiment. No host interface is changed,
+and the earlier v1 127.0.0.2 failures remain recorded under their original method.
+The configuration/environments file controls prove only those attempted opens,
+not that a provider's lazy initialization branches have been exercised.
+
+Six pure v2 parser/matrix tests, one interface-refusal test, two genuine local
+process control fixtures and four guarded native custody/process fixtures are
+authored but unrun here. They neither run a provider nor create accepting account,
+profile or inference evidence. All production qualification gates listed above
+remain open, including endpoint enforcement: a TLS host/SNI relay does not prove
+an HTTP path, certificate validation, account, inference or charging boundary.

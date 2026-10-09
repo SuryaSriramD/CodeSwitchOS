@@ -52,6 +52,26 @@ pub struct NativeEgressGate {
     total_bytes: usize,
     connections: Vec<Connection>,
 }
+/// Inert original guarded-launch resources, retained together by one Send.
+/// This cannot activate network, issue a qualified profile or admit inference.
+pub struct NativeGuardedLaunch {
+    factory: codeswitch_providers::ordinary_runtime_owner::GuardedOrdinaryLaunch,
+    _gate: NativeEgressGate,
+}
+impl NativeGuardedLaunch {
+    pub(crate) fn factory(
+        &self,
+    ) -> &codeswitch_providers::ordinary_runtime_owner::GuardedOrdinaryLaunch {
+        &self.factory
+    }
+    pub fn launch_digest(&self) -> &str {
+        self.factory.launch_digest()
+    }
+    pub fn runtime(&self) -> &MeasuredExecutable {
+        self.factory.runtime()
+    }
+}
+
 struct Connection {
     downstream: TcpStream,
     upstream: Option<TcpStream>,
@@ -147,6 +167,33 @@ impl NativeEgressGate {
             accepted: 0,
             total_bytes: 0,
             connections: vec![],
+        })
+    }
+    /// Consumes the actual native listener/credential into fixed guarded recipe
+    /// custody. Failed preparation does not recover the spent URL or adopt a
+    /// replacement gate. No socket is accepted and no runtime is launched.
+    pub fn prepare_guarded_codex_launch(
+        mut self,
+        runtime: &std::path::Path,
+        repository: &std::path::Path,
+        configuration: &std::path::Path,
+    ) -> Result<NativeGuardedLaunch> {
+        let url = self.take_launch_proxy_url()?;
+        let factory =
+            codeswitch_providers::ordinary_runtime_owner::GuardedOrdinaryLaunch::prepare_codex(
+                runtime,
+                repository,
+                configuration,
+                &self.listener,
+                &url,
+            )
+            .map_err(persistence)?;
+        if self.fenced || self.revoked.load(std::sync::atomic::Ordering::Acquire) {
+            return Err(denied("Original guarded launch was revoked"));
+        }
+        Ok(NativeGuardedLaunch {
+            factory,
+            _gate: self,
         })
     }
     pub fn port(&self) -> Result<u16> {

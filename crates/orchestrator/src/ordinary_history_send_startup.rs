@@ -2,6 +2,7 @@
 //! actual process/transmission afterward. No PID/profile-row adoption or second
 //! startup exists. Production has no accepting qualification producer yet.
 use super::*;
+use crate::admission::conversation::egress::NativeGuardedLaunch;
 use crate::admission::conversation::{
     ConversationOwners, ConversationPurpose, ConversationSubmission, ConversationTransmission,
     ConversationUsageApproval, RetainedConversationProfile,
@@ -53,6 +54,7 @@ pub struct PreparedOrdinaryStartup {
     original: RequestIdentity,
     profile: RetainedConversationProfile,
     spec: CommandSpec,
+    guarded: Option<Box<NativeGuardedLaunch>>,
     codex_home: PathBuf,
     input: Option<CodexTurnInput>,
     request: ConversationSubmission,
@@ -90,6 +92,42 @@ impl CoordinatorService {
         codex_home: PathBuf,
         input: CodexTurnInput,
     ) -> Result<PreparedOrdinaryStartup> {
+        self.prepare_startup_recipe(session, owner, profile, spec, codex_home, input, None)
+    }
+    /// The same original Send owns this native fixed recipe; no different run,
+    /// admission path, persisted-profile reconstruction or activation is added.
+    pub fn prepare_guarded_ordinary_history_startup(
+        self: &Arc<Self>,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+        profile: RetainedConversationProfile,
+        guarded: NativeGuardedLaunch,
+        input: CodexTurnInput,
+    ) -> Result<PreparedOrdinaryStartup> {
+        guarded.factory().verify().map_err(persist)?;
+        let spec = guarded.factory().specification().clone();
+        let home = guarded.factory().codex_home().to_path_buf();
+        self.prepare_startup_recipe(
+            session,
+            owner,
+            profile,
+            spec,
+            home,
+            input,
+            Some(Box::new(guarded)),
+        )
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn prepare_startup_recipe(
+        self: &Arc<Self>,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+        profile: RetainedConversationProfile,
+        spec: CommandSpec,
+        codex_home: PathBuf,
+        input: CodexTurnInput,
+        guarded: Option<Box<NativeGuardedLaunch>>,
+    ) -> Result<PreparedOrdinaryStartup> {
         ensure(
             owner.startup.is_none()
                 && owner.startup_binding.is_none()
@@ -106,6 +144,9 @@ impl CoordinatorService {
             .retained_bytes()
             .map_err(persist)?
             .checked_add(specification_bytes(&spec)?)
+            .and_then(|n| {
+                n.checked_add(guarded.as_ref().map_or(0, |g| g.factory().retained_bytes()))
+            })
             .and_then(|n| n.checked_add(codex_home.as_os_str().len()))
             .and_then(|n| n.checked_add(2 * 1024 * 1024))
             .ok_or_else(|| invalid("Original startup exceeds its pending budget."))?;
@@ -145,7 +186,13 @@ impl CoordinatorService {
         };
         let owners = original_owners(owner)?;
         self.validate_retained_conversation_startup(
-            &gate, session, &owners, &request, &profile, &spec,
+            &gate,
+            session,
+            &owners,
+            &request,
+            &profile,
+            &spec,
+            guarded.as_deref().map(NativeGuardedLaunch::factory),
         )?;
         owner.control.require_not_cancelled()?;
         Ok(PreparedOrdinaryStartup {
@@ -154,6 +201,7 @@ impl CoordinatorService {
             original: owner.identity().clone(),
             profile,
             spec,
+            guarded,
             codex_home,
             input: Some(input),
             request,
@@ -222,6 +270,11 @@ impl CoordinatorService {
             &startup.prepared.request,
             &startup.prepared.profile,
             &startup.prepared.spec,
+            startup
+                .prepared
+                .guarded
+                .as_deref()
+                .map(NativeGuardedLaunch::factory),
         )?;
         if let Some(binding) = &owner.startup_binding {
             ensure(binding.profile == result.0)?;
@@ -293,10 +346,13 @@ impl CoordinatorService {
             )?;
             owner.control.require_not_cancelled()?;
             let startup = owner.startup.as_mut().expect("validated");
-            let process = OrdinaryRuntimeOwner::spawn_measured(
-                &startup.prepared.spec,
-                startup.prepared.profile.runtime(),
-            )
+            let process = match startup.prepared.guarded.as_deref() {
+                Some(guarded) => OrdinaryRuntimeOwner::spawn_guarded(guarded.factory()),
+                None => OrdinaryRuntimeOwner::spawn_measured(
+                    &startup.prepared.spec,
+                    startup.prepared.profile.runtime(),
+                ),
+            }
             .map_err(persist)?;
             // Store physical custody before any further fallible operation.
             startup.process_identity = Some(process.identity());
