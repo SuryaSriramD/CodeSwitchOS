@@ -135,11 +135,27 @@ impl ExecutionProfile {
     pub fn write_input(
         &self,
         cleanup: bool,
+        stop: &AtomicBool,
         write: impl FnOnce() -> std::io::Result<usize>,
     ) -> Result<std::io::Result<usize>> {
         if cleanup {
             return Ok(write());
         }
+        // Reply/context retrieval and the dispatch-gate wait can outlast the
+        // loop's initial Stop observation. Recheck the original signal inside
+        // that gate immediately before this bounded positive write. Returning
+        // Interrupted reports zero bytes and lets the loop perform its existing
+        // negative interrupt / partial-frame uncertainty handling next.
+        let write = || {
+            if stop.load(Ordering::Acquire) {
+                Err(std::io::Error::new(
+                    std::io::ErrorKind::Interrupted,
+                    "Original Stop requested before provider write",
+                ))
+            } else {
+                write()
+            }
+        };
         match &self.connection_fence {
             Some(fence) => fence.write(write),
             None => Ok(write()),

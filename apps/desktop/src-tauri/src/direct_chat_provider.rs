@@ -563,7 +563,7 @@ pub(super) fn run_codex_profile(
             }
             if let Some(next) = stream.queue.front_mut() {
                 let end = (next.offset + 16 * 1024).min(next.bytes.len());
-                match profile.write_input(next.cleanup, || {
+                match profile.write_input(next.cleanup, stop, || {
                     runner.try_write_legacy(&next.bytes[next.offset..end])
                 })? {
                     Ok(0) => return Err("Provider input closed before the request was sent".into()),
