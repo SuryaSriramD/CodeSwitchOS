@@ -814,3 +814,6 @@ fn plan_stop_after_materialization_blocks_evidence_publication_and_leaves_origin
         .active
         .contains_key(&reserved.lifecycle_operation_id));
 }
+
+#[path = "validation_workspace_lifecycle_tests.rs"]
+mod project_lifecycle_tests;

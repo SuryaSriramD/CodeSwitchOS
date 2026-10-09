@@ -1,0 +1,27 @@
+{
+  "name": "native-check-evidence",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "integration_workspace::checks::evidence_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T07:16:42.754Z",
+  "finishedAt": "2026-10-09T07:18:09.901Z",
+  "durationMs": 87146,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "3909a1400d08de0e6ae38bdf8c1f4318668d8a18999184115b8ae1f481e5dee9",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

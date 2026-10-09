@@ -336,7 +336,10 @@ impl CoordinatorService {
             return Err(invalid());
         }
         let catalog = self.project_catalog(session)?;
+        let project_lifecycle =
+            crate::project_lifecycle::active_project_fence(&self.store, project_id)?;
         let mut guards = vec![
+            project_lifecycle.projection_guard,
             ProjectionGuard {
                 key: crate::service::PROJECTION_KEY.into(),
                 expected_revision: if binding.is_some() {

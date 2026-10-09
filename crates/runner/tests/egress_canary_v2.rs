@@ -252,7 +252,16 @@ fn run(f: &Fixture, request: &Request, stage: StartupControlStage) -> collector:
     assert!(output.stdout.len() <= 4 * MAX_BYTES);
     let mut collector = collector::Collector::new(request.clone(), stage).unwrap();
     collector.push(&output.stdout).unwrap();
-    collector.finish(output.status.code(), None, true).unwrap()
+    collector
+        .finish(output.status.code(), None, true)
+        .unwrap_or_else(|error| {
+            // Fixed local canary frames only, already bounded above. Preserve
+            // the exact failed route/epoch rather than discarding its evidence.
+            panic!(
+                "{stage:?} collector refused {error:?}; fixed local frames={}",
+                String::from_utf8_lossy(&output.stdout)
+            )
+        })
 }
 #[test]
 fn owned_ipv4_positive_controls_repeat_same_port_and_readonly_inputs_after_self_exec() {

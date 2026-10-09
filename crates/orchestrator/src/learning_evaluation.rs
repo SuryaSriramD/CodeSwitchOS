@@ -262,6 +262,33 @@ fn save_with_output_fence(
     }
     result.map(|_| ())
 }
+// Context intended for a fresh turn must cross two exact native lifecycle/Core
+// observations; retained inspection/Stop records remain independently readable.
+fn with_active_context<T>(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    project: Uuid,
+    read: impl FnOnce() -> Result<T>,
+) -> Result<T> {
+    let original = {
+        let _gate = service.store.dispatch_guard().map_err(fail)?;
+        working_copy::check_session(service, session)?;
+        crate::project_lifecycle::active_project_fence(&service.store, project)?
+    };
+    let result = read()?;
+    let _gate = service.store.dispatch_guard().map_err(fail)?;
+    working_copy::check_session(service, session)?;
+    let current = crate::project_lifecycle::active_project_fence(&service.store, project)?;
+    if original.generation != current.generation
+        || original.projection_guard.expected_revision != current.projection_guard.expected_revision
+    {
+        return Err(invalid(
+            "Project lifecycle changed while preparing learning context.",
+        ));
+    }
+    Ok(result)
+}
+
 fn record(ledger: &Ledger, id: Uuid) -> Result<&EvaluationRecord> {
     ledger
         .records
@@ -657,18 +684,20 @@ impl CoordinatorService {
         let Some(project) = self.project_for_run(session, run_id)? else {
             return Ok(None);
         };
-        let ledger = load(self, session, project)?;
-        for r in ledger.records {
-            if let Some(arm) = r.view.arms.iter().find(|a| a.run_id == run_id) {
-                let mut text = r.view.baseline_context;
-                if arm.arm == EvaluationArm::Candidate {
-                    text.push_str("\n\nExplicit candidate instructions under evaluation:\n");
-                    text.push_str(&r.view.candidate_context);
+        with_active_context(self, session, project, || {
+            let ledger = load(self, session, project)?;
+            for r in ledger.records {
+                if let Some(arm) = r.view.arms.iter().find(|a| a.run_id == run_id) {
+                    let mut text = r.view.baseline_context;
+                    if arm.arm == EvaluationArm::Candidate {
+                        text.push_str("\n\nExplicit candidate instructions under evaluation:\n");
+                        text.push_str(&r.view.candidate_context);
+                    }
+                    return Ok(Some(text));
                 }
-                return Ok(Some(text));
             }
-        }
-        Ok(None)
+            Ok(None)
+        })
     }
     pub fn record_evaluation_provider_evidence(
         &self,
@@ -794,9 +823,11 @@ impl CoordinatorService {
         })
     }
     pub fn active_learning_context(&self, session: &CoreSession, project: Uuid) -> Result<String> {
-        Ok(load(self, session, project)?
-            .active
-            .map_or_else(String::new, |a| a.context))
+        with_active_context(self, session, project, || {
+            Ok(load(self, session, project)?
+                .active
+                .map_or_else(String::new, |a| a.context))
+        })
     }
     pub fn promote_learning_evaluation(
         &self,

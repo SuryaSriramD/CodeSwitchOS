@@ -76,6 +76,22 @@ impl RetainedMergedSnapshotMaterializer {
         merge: &SnapshotMerge,
         options: &VolumeOperationOptions,
     ) -> Result<&MergedSnapshotMaterializationObservation> {
+        self.materialize_inner(merge, options, None)
+    }
+    pub fn materialize_with_gate(
+        &mut self,
+        merge: &SnapshotMerge,
+        options: &VolumeOperationOptions,
+        gate: &dyn SnapshotMutationGate,
+    ) -> Result<&MergedSnapshotMaterializationObservation> {
+        self.materialize_inner(merge, options, Some(gate))
+    }
+    fn materialize_inner(
+        &mut self,
+        merge: &SnapshotMerge,
+        options: &VolumeOperationOptions,
+        gate: Option<&dyn SnapshotMutationGate>,
+    ) -> Result<&MergedSnapshotMaterializationObservation> {
         if self.inner.attempted {
             return Err(Error::ReconciliationRequired);
         }
@@ -85,7 +101,7 @@ impl RetainedMergedSnapshotMaterializer {
         let _wake = DeadlineWake::start(&control)?;
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             self.inner
-                .run(MaterializationInput::Merged(merge), &control)
+                .run(MaterializationInput::Merged(merge), &control, gate)
         }))
         .unwrap_or(Err(Error::Integrity));
         if result.is_err() {

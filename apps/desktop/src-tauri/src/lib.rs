@@ -1154,7 +1154,7 @@ pub fn run() {
             let recovery = RecoveryJob::with_activity(Arc::clone(&native_activity));
             let ingestion = InboxIngestion::with_activity(Arc::clone(&native_activity));
             app.manage(Arc::new(codex_demo::DemoBroker::default()));
-            app.manage(Arc::new(direct_chat::DirectChatBroker::default()));
+            app.manage(Arc::new(direct_chat::DirectChatBroker::with_activity(Arc::clone(&native_activity))));
             app.manage(Arc::new(direct_chat::ClaudeLoginBroker::with_activity(Arc::clone(&native_activity))));
             app.manage(Arc::new(direct_chat::CodexLoginBroker::with_activity(Arc::clone(&native_activity))));
             app.manage(Arc::new(ide_workspace::IdeWorkspaceBroker::with_activity(Arc::clone(&native_activity))));

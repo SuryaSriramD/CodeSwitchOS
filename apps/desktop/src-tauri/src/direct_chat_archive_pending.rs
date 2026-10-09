@@ -11,8 +11,11 @@ use codeswitch_storage::{
     RequestClaimCommit,
 };
 
+#[path = "direct_chat_archive_activity.rs"]
+mod activity;
 #[path = "direct_chat_archive_execution.rs"]
 mod execution;
+pub(crate) use activity::PendingSnapshot;
 
 const MAX_PENDING: usize = 16;
 const MAX_BODY_BYTES: usize = 64 * 1024 * 1024;
@@ -125,15 +128,21 @@ impl<T: Recipe> Ledger<T> {
         Ok(result)
     }
 }
-pub(in crate::direct_chat) struct PendingPublications {
+pub(crate) struct PendingPublications {
+    activity: activity::Binding,
     originals: Ledger<Publication>,
     // Recipes retain native service/run owners; the registry also retains both
     // original application locks. It cannot be rebound to a reopened Backend.
     backend: Backend,
 }
 impl PendingPublications {
+    #[cfg(test)]
     pub(in crate::direct_chat) fn new(backend: &Backend) -> Result<Self> {
+        Self::new_bound(backend, activity::Binding::Fixture)
+    }
+    fn new_bound(backend: &Backend, activity: activity::Binding) -> Result<Self> {
         Ok(Self {
+            activity,
             originals: Ledger::default(),
             backend: Backend {
                 service: Arc::clone(&backend.service),
@@ -156,6 +165,7 @@ impl PendingPublications {
         )
     }
     pub(super) fn retain(&mut self, publication: Publication) -> Result<PendingKey> {
+        self.activity.before_new()?;
         self.originals.retain(publication)
     }
     /// Read-only preparation first; admission to this one shared ledger precedes
@@ -171,6 +181,7 @@ impl PendingPublications {
         &mut self,
         key: PendingKey,
     ) -> Result<codeswitch_orchestrator::ordinary_history::OrdinarySendDisposition> {
+        self.activity.before_existing()?;
         let owner = self
             .originals
             .entries
@@ -188,6 +199,7 @@ impl PendingPublications {
         &mut self,
         key: PendingKey,
     ) -> Result<codeswitch_orchestrator::ordinary_history::OrdinarySendDisposition> {
+        self.activity.before_existing()?;
         let owner = self
             .originals
             .entries
@@ -217,6 +229,7 @@ impl PendingPublications {
         Ok(self.send_owner(key)?.cancellation_control())
     }
     pub(super) fn send_identity(&mut self, key: PendingKey) -> Result<RequestIdentity> {
+        self.activity.before_existing()?;
         let backend = &self.backend;
         let Some(Publication::Send(owner)) = self
             .originals
@@ -240,6 +253,7 @@ impl PendingPublications {
         turn: &Turn,
         evidence: Option<codeswitch_orchestrator::chat_evidence::AppendChatEvidence>,
     ) -> Result<Uuid> {
+        self.activity.before_existing()?;
         let Some(Publication::Send(owner)) = self
             .originals
             .entries
@@ -267,6 +281,7 @@ impl PendingPublications {
         run: &ProjectRunHandle,
         effect: effects::PreparedEffect,
     ) -> Result<Uuid> {
+        self.activity.before_existing()?;
         let Some(Publication::Send(owner)) = self
             .originals
             .entries
@@ -280,6 +295,7 @@ impl PendingPublications {
         self.install_send_child(key, child)
     }
     fn install_send_child(&mut self, key: PendingKey, child: send::UpdateChild) -> Result<Uuid> {
+        self.activity.before_existing()?;
         let next = self
             .originals
             .retained_bytes
@@ -297,6 +313,7 @@ impl PendingPublications {
         key: PendingKey,
         child: Uuid,
     ) -> Result<()> {
+        self.activity.before_existing()?;
         let Some(Publication::Send(owner)) = self
             .originals
             .entries
@@ -321,11 +338,13 @@ impl PendingPublications {
         child: Uuid,
         entry: &working_set::WorkingEntry,
     ) -> Result<()> {
+        self.activity.before_existing()?;
         let bytes = self.send_owner(key)?.complete_update(child, entry)?;
         self.originals.retained_bytes -= bytes;
         Ok(())
     }
     pub(super) fn publish(&mut self, key: PendingKey) -> Result<Published> {
+        self.activity.before_existing()?;
         let service = &self.backend.service;
         let session = &self.backend.session;
         let blobs = &self.backend.blobs;
@@ -351,7 +370,7 @@ impl PendingPublications {
 mod tests {
     use super::*;
 
-    fn update_recipe(f: &store_fixture::Fixture) -> PreparedOrdinaryHistoryUpdate {
+    pub(super) fn update_recipe(f: &store_fixture::Fixture) -> PreparedOrdinaryHistoryUpdate {
         let backend = &f.chat.backend;
         let codeswitch_storage::ordinary_archive::ArchiveRecordRead::Present(original) = backend
             .service

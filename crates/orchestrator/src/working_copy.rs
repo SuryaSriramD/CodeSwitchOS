@@ -622,7 +622,26 @@ fn update_copies(
     let core = check_session(service, session)?;
     let mut catalog = load_copies(service)?;
     let expected = catalog.revision;
+    let before = copy_projects(&catalog)?;
     change(&mut catalog)?;
+    let after = copy_projects(&catalog)?;
+    let mut guards = vec![ProjectionGuard {
+        key: crate::execution::KEY.into(),
+        expected_revision: core,
+    }];
+    for project in before
+        .keys()
+        .chain(after.keys())
+        .copied()
+        .collect::<std::collections::BTreeSet<_>>()
+    {
+        if before.get(&project) != after.get(&project) {
+            guards.push(
+                crate::project_lifecycle::active_project_fence(&service.store, project)?
+                    .projection_guard,
+            );
+        }
+    }
     catalog.revision += 1;
     service
         .store
@@ -637,13 +656,26 @@ fn update_copies(
                 "copyLifecycle",
                 serde_json::json!({"revision":catalog.revision}),
             )],
-            &[ProjectionGuard {
-                key: crate::execution::KEY.into(),
-                expected_revision: core,
-            }],
+            &guards,
         )
         .map_err(persist)?;
     Ok(())
+}
+
+// Compare every affected project, including removals or ownership changes.
+// Unmodified records of another fenced project remain historical protection.
+fn copy_projects(
+    catalog: &CopyCatalog,
+) -> Result<std::collections::BTreeMap<Uuid, Vec<serde_json::Value>>> {
+    let mut result: std::collections::BTreeMap<Uuid, Vec<serde_json::Value>> =
+        std::collections::BTreeMap::new();
+    for record in &catalog.copies {
+        result
+            .entry(record.project_id)
+            .or_default()
+            .push(serde_json::to_value(record).map_err(persist)?);
+    }
+    Ok(result)
 }
 
 pub(crate) fn check_session(service: &CoordinatorService, session: &CoreSession) -> Result<u64> {

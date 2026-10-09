@@ -107,3 +107,50 @@ fn evaluation_output_generation_binding_still_refuses_changed_active_generation(
     save_with_output_fence(&f.service, &f.session, f.project, &mut ledger, Some(1)).unwrap();
     assert_eq!(ledger.revision, 1);
 }
+
+#[test]
+fn future_context_refuses_deletion_before_read_and_any_lifecycle_change_during_read() {
+    for state in [
+        ProjectLifecycleState::Active,
+        ProjectLifecycleState::Deleting,
+        ProjectLifecycleState::Deleted,
+    ] {
+        let f = Fixture::new();
+        assert!(with_active_context(&f.service, &f.session, f.project, || {
+            fence(&f, state);
+            Ok("must not be supplied")
+        })
+        .is_err());
+    }
+    for state in [
+        ProjectLifecycleState::Deleting,
+        ProjectLifecycleState::Deleted,
+    ] {
+        let f = Fixture::new();
+        fence(&f, state);
+        assert!(
+            with_active_context(&f.service, &f.session, f.project, || -> Result<()> {
+                panic!("fenced context read ran")
+            })
+            .is_err()
+        );
+        assert!(f
+            .service
+            .active_learning_context(&f.session, f.project)
+            .is_err());
+        assert!(f.service.active_learning(&f.session, f.project).is_ok());
+    }
+}
+#[test]
+fn future_context_refuses_core_replacement_but_an_unchanged_active_read_succeeds() {
+    let f = Fixture::new();
+    assert_eq!(
+        with_active_context(&f.service, &f.session, f.project, || Ok("original context")).unwrap(),
+        "original context"
+    );
+    assert!(with_active_context(&f.service, &f.session, f.project, || {
+        f.service.begin_execution_lifecycle()?;
+        Ok("old core context")
+    })
+    .is_err());
+}

@@ -16,6 +16,7 @@ impl PendingPublications {
         spec: CommandSpec,
         codex_home: PathBuf,
     ) -> Result<()> {
+        self.activity.before_existing()?;
         let Some(Publication::Send(owner)) = self
             .originals
             .entries
@@ -43,6 +44,7 @@ impl PendingPublications {
         profile: RetainedConversationProfile,
         launch: codeswitch_orchestrator::admission::conversation::egress::NativeGuardedLaunch,
     ) -> Result<()> {
+        self.activity.before_existing()?;
         let Some(Publication::Send(owner)) = self
             .originals
             .entries
@@ -62,6 +64,7 @@ impl PendingPublications {
         &mut self,
         key: PendingKey,
     ) -> Result<OrdinaryStartupProgress> {
+        self.activity.before_existing()?;
         let Some(Publication::Send(owner)) = self
             .originals
             .entries
@@ -76,6 +79,7 @@ impl PendingPublications {
         &mut self,
         key: PendingKey,
     ) -> Result<OrdinaryStartupProgress> {
+        self.activity.before_existing()?;
         let Some(Publication::Send(owner)) = self
             .originals
             .entries
@@ -90,6 +94,7 @@ impl PendingPublications {
         &mut self,
         key: PendingKey,
     ) -> Result<OrdinaryStartupProgress> {
+        self.activity.before_existing()?;
         let Some(Publication::Send(owner)) = self
             .originals
             .entries
@@ -103,12 +108,15 @@ impl PendingPublications {
     // The already-issued negative control must be signalled before this worker
     // cleanup attempt; no runtime/startup mutex or positive access is consulted.
     pub(in crate::direct_chat) fn stop_send_startup(&mut self, key: PendingKey) -> Result<()> {
+        // Negative cancellation must not depend on collection availability.
+        self.activity.note_negative();
         self.send_owner(key)?.stop_startup()
     }
     pub(in crate::direct_chat) fn send_startup_output(
         &mut self,
         key: PendingKey,
     ) -> Result<OrdinaryStartupOutput> {
+        self.activity.before_existing()?;
         let Some(Publication::Send(owner)) = self
             .originals
             .entries

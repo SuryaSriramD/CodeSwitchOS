@@ -493,6 +493,7 @@ dependencies = [
 name = "codeswitch-providers"
 version = "0.1.0"
 dependencies = [
+ "cc",
  "chrono",
  "libc",
  "serde",

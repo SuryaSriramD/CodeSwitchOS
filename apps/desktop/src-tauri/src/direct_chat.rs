@@ -31,6 +31,9 @@ const MAX_EVENT_TEXT: usize = 8192;
 
 #[path = "direct_chat_archive_codec.rs"]
 mod archive_codec;
+pub(crate) use archive_codec::pending::{
+    PendingPublications as ArchivePendingPublications, PendingSnapshot as ArchivePendingSnapshot,
+};
 #[path = "direct_chat_async_questions.rs"]
 pub(crate) mod async_questions;
 #[path = "direct_chat_auth.rs"]
@@ -299,7 +302,8 @@ struct ChatService {
     // Retains original native saves and application custody through lost replies.
     // Activated writer routing is enabled only with the complete cutover.
     #[allow(dead_code)]
-    pending_publications: Mutex<archive_codec::pending::PendingPublications>,
+    pending_publications: Arc<Mutex<archive_codec::pending::PendingPublications>>,
+    _publication_owner: crate::native_activity::archive_publications::Owner,
     archive_runtime: Mutex<Option<archive_codec::runtime::ArchiveRuntime>>,
     inspection: Mutex<()>,
     model_cache: Mutex<models::ModelCache>,
@@ -307,13 +311,29 @@ struct ChatService {
     #[cfg(test)]
     fail_evidence_retention: AtomicBool,
 }
-#[derive(Default)]
 pub struct DirectChatBroker {
+    activity: Arc<crate::native_activity::NativeActivity>,
+    publication_original: Uuid,
     service: Mutex<Option<Arc<ChatService>>>,
     lifecycle: Arc<Lifecycle>,
     prepared: Mutex<preparation::PreparedIntents>,
 }
+#[cfg(test)]
+impl Default for DirectChatBroker {
+    fn default() -> Self {
+        Self::with_activity(crate::native_activity::NativeActivity::new())
+    }
+}
 impl DirectChatBroker {
+    pub(crate) fn with_activity(activity: Arc<crate::native_activity::NativeActivity>) -> Self {
+        Self {
+            activity,
+            publication_original: Uuid::new_v4(),
+            service: Mutex::default(),
+            lifecycle: Arc::default(),
+            prepared: Mutex::default(),
+        }
+    }
     fn invalidate_provider(&self, provider: ChatProvider) -> Result<()> {
         self.invalidate_provider_observed(provider, || {})
     }
@@ -376,10 +396,12 @@ impl DirectChatBroker {
             }
             return Ok(Arc::clone(service));
         }
-        let service = Arc::new(ChatService::open(
+        let service = Arc::new(ChatService::open_tracked(
             backend,
             Tools::discover(),
             Arc::clone(&self.lifecycle),
+            &self.activity,
+            self.publication_original,
         )?);
         *slot = Some(Arc::clone(&service));
         Ok(service)
@@ -415,7 +437,23 @@ fn event(turn: &mut Turn, kind: DemoEventKind, text: &str) {
     });
 }
 impl ChatService {
+    #[cfg(test)]
     fn open(backend: Backend, tools: Tools, lifecycle: Arc<Lifecycle>) -> Result<Self> {
+        Self::open_tracked(
+            backend,
+            tools,
+            lifecycle,
+            &crate::native_activity::NativeActivity::new(),
+            Uuid::new_v4(),
+        )
+    }
+    fn open_tracked(
+        backend: Backend,
+        tools: Tools,
+        lifecycle: Arc<Lifecycle>,
+        activity: &Arc<crate::native_activity::NativeActivity>,
+        original: Uuid,
+    ) -> Result<Self> {
         // Select the storage mode before any legacy import, startup recovery or
         // provider discovery. An activated store is served by exact reads; a
         // frozen migration must retain its original source without rewrites.
@@ -425,6 +463,10 @@ impl ChatService {
                 .ordinary_history_mode(&backend.session)
                 .map_err(|error| error.to_string())?,
         )?;
+        // Retain the actual empty container before any startup recovery write.
+        // This broker reuses its original admission identity after failure.
+        let (pending_publications, publication_owner) =
+            archive_codec::pending::PendingPublications::tracked(&backend, activity, original)?;
         let saved = backend
             .service
             .read_direct_chat_journal(&backend.session)
@@ -454,10 +496,10 @@ impl ChatService {
                 }
             }
         }
-        let pending_publications = archive_codec::pending::PendingPublications::new(&backend)?;
         let service = Self {
             backend,
-            pending_publications: Mutex::new(pending_publications),
+            pending_publications,
+            _publication_owner: publication_owner,
             archive_runtime: Mutex::new(None),
             tools,
             inner: Mutex::new(Inner {
@@ -495,6 +537,7 @@ impl ChatService {
             .service
             .recover_chat_evidence_step(&service.backend.session, &service.backend.blobs, 16)
             .map_err(|error| error.to_string())?;
+        service._publication_owner.startup_complete()?;
         Ok(service)
     }
     fn save(&self, inner: &mut Inner) -> Result<()> {

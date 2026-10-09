@@ -16,7 +16,7 @@ fn backend(f: &Fixture) -> Backend {
         _application_lock: b._application_lock.try_clone().unwrap(),
     }
 }
-fn input(f: &Fixture) -> PrepareRequest {
+pub(super) fn input(f: &Fixture) -> PrepareRequest {
     PrepareRequest {
         project_id: f.identity.project_id.to_string(),
         conversation_id: None,
@@ -28,7 +28,7 @@ fn input(f: &Fixture) -> PrepareRequest {
         settings: None,
     }
 }
-fn consumed(
+pub(super) fn consumed(
     f: &Fixture,
     request: PrepareRequest,
 ) -> crate::direct_chat::preparation::archive::ConsumedArchivePreparation {
@@ -47,7 +47,7 @@ fn consumed(
         .unwrap()
         .unwrap()
 }
-fn count(f: &Fixture) -> u64 {
+pub(super) fn count(f: &Fixture) -> u64 {
     let b = &f.chat.backend;
     let db = b.workspace_root.parent().unwrap().join("state.db");
     let c = rusqlite::Connection::open(db).unwrap();
@@ -56,7 +56,7 @@ fn count(f: &Fixture) -> u64 {
     c.query_row("SELECT count(*) FROM commands", [], |row| row.get(0))
         .unwrap()
 }
-fn publish(pending: &mut PendingPublications, key: PendingKey) {
+pub(super) fn publish(pending: &mut PendingPublications, key: PendingKey) {
     for expected in [
         D::OriginRetained,
         D::WriterHeld,

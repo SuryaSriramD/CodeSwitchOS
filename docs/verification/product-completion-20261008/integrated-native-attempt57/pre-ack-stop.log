@@ -1,0 +1,31 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "codex_stop_before_original_turn_ack_keeps_uncertain_writer_and_never_replays",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.36s
+Private runner staged: 39fa58c1bf525ab02496658098d4855164bf1442dd1726c8b6056c11c75d2a94
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.54s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-19e4cf815ebcfe5c)
+
+running 1 test
+test direct_chat::tests::codex_stop_tests::codex_stop_before_original_turn_ack_keeps_uncertain_writer_and_never_replays ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 935 filtered out; finished in 1.77s
+

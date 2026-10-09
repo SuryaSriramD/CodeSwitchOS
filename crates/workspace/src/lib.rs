@@ -48,7 +48,8 @@ pub use snapshot::{
     SnapshotMaterializationIdentity, SnapshotMaterializationObservation,
     SnapshotMaterializationPolicy, SnapshotMaterializationRetention, SnapshotMerge,
     SnapshotMergeConflict, SnapshotMergeConflictKind, SnapshotMergeInput, SnapshotMergeLimits,
-    SnapshotMergeRecord, SNAPSHOT_ARCHIVE_MAX_METADATA_BYTES, SNAPSHOT_ARCHIVE_VERSION,
+    SnapshotMergeRecord, SnapshotMutationGate, SnapshotMutationGuard, SnapshotMutationKind,
+    SNAPSHOT_ARCHIVE_MAX_METADATA_BYTES, SNAPSHOT_ARCHIVE_VERSION,
 };
 pub use volume::{
     ExperimentRootObservation, ExperimentVolumeRoot, ExperimentVolumeRootFailure, MountedVolume,

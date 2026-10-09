@@ -8,6 +8,7 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    ArchivePublications,
     Recovery,
     Inbox,
     Worker {
@@ -50,6 +51,7 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (Self::ArchivePublications, Family::ArchivePublications) => true,
             (Self::Recovery, Family::Recovery) | (Self::Inbox, Family::Inbox) => true,
             (
                 Self::ArchiveBackfill {
@@ -107,6 +109,9 @@ pub(crate) struct Resources {
     _blobs: Arc<BlobStore>,
     _application_lock: ApplicationLockLease,
     _scope: Scope,
+    pub(super) archive_publications_ready: std::sync::atomic::AtomicBool,
+    pub(super) archive_publications:
+        std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
 }
 impl Resources {
     pub(crate) fn service(&self) -> &Arc<CoordinatorService> {
@@ -114,6 +119,9 @@ impl Resources {
     }
     pub(crate) fn session(&self) -> &Arc<CoreSession> {
         &self.session
+    }
+    pub(super) fn blobs(&self) -> &Arc<BlobStore> {
+        &self._blobs
     }
     pub(crate) fn application_lock(&self) -> &ApplicationLockLease {
         &self._application_lock
@@ -175,6 +183,8 @@ impl Ticket {
             _blobs: Arc::clone(blobs),
             _application_lock: application_lock.try_clone().map_err(|_| UNAVAILABLE)?,
             _scope: scope,
+            archive_publications: std::sync::OnceLock::new(),
+            archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
         });
         next(&mut inner)?;
         inner

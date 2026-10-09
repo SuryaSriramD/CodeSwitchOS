@@ -24,6 +24,10 @@ pub use merged::{
 mod dependency;
 pub use dependency::RetainedDependencySnapshotMaterializer;
 
+#[path = "snapshot_materialization_gate.rs"]
+mod mutation_gate;
+pub use mutation_gate::{SnapshotMutationGate, SnapshotMutationGuard, SnapshotMutationKind};
+
 const CHUNK: usize = 64 * 1024;
 const MAX_DIRECTORIES: usize = 50_000;
 const MAX_PATH_BYTES: u64 = 16 * 1024 * 1024;
@@ -271,6 +275,24 @@ impl RetainedSnapshotMaterializer {
         snapshot: &Snapshot,
         options: &VolumeOperationOptions,
     ) -> Result<&SnapshotMaterializationObservation> {
+        self.materialize_inner(snapshot, options, None)
+    }
+    /// Gate each bounded filesystem mutation with the caller's original native
+    /// exclusion. Refusal consumes this attempt and retains partial effects.
+    pub fn materialize_with_gate(
+        &mut self,
+        snapshot: &Snapshot,
+        options: &VolumeOperationOptions,
+        gate: &dyn SnapshotMutationGate,
+    ) -> Result<&SnapshotMaterializationObservation> {
+        self.materialize_inner(snapshot, options, Some(gate))
+    }
+    fn materialize_inner(
+        &mut self,
+        snapshot: &Snapshot,
+        options: &VolumeOperationOptions,
+        gate: Option<&dyn SnapshotMutationGate>,
+    ) -> Result<&SnapshotMaterializationObservation> {
         if self.attempted {
             return Err(Error::ReconciliationRequired);
         }
@@ -279,7 +301,7 @@ impl RetainedSnapshotMaterializer {
         self.control = Some(control.clone());
         let _wake = DeadlineWake::start(&control)?;
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            self.run(MaterializationInput::Captured(snapshot), &control)
+            self.run(MaterializationInput::Captured(snapshot), &control, gate)
         }))
         .unwrap_or(Err(Error::Integrity));
         if result.is_err() {
@@ -314,7 +336,12 @@ impl RetainedSnapshotMaterializer {
         }
         Ok(())
     }
-    fn run(&mut self, input: MaterializationInput<'_>, control: &Control) -> Result<()> {
+    fn run(
+        &mut self,
+        input: MaterializationInput<'_>,
+        control: &Control,
+        gate: Option<&dyn SnapshotMutationGate>,
+    ) -> Result<()> {
         control.check()?;
         input.validate(control)?;
         let snapshot = input.tree()?;
@@ -351,16 +378,20 @@ impl RetainedSnapshotMaterializer {
         self.children = plan.children.clone();
         self.charge_node(true)?;
         control.check()?;
-        self.mutation_attempted = true; // Even a failed mutation syscall is uncertain.
-        mkdir(&self.parent.directory, &self.child)?;
-        #[cfg(test)]
-        tests::effect("rootCreated")?;
-        let root = open_directory_raw(&self.parent, &self.child)?;
-        self.root = Some(root); // Retain before chmod/sync/verification can fail.
-        #[cfg(test)]
-        tests::effect("rootOpened")?;
-        chmod(&self.root.as_ref().unwrap().directory, 0o700)?;
-        self.parent.directory.sync_all()?;
+        {
+            let _guard = mutation_gate::enter(gate, SnapshotMutationKind::CreateDirectory)?;
+            control.check()?;
+            self.mutation_attempted = true; // Even a failed mutation syscall is uncertain.
+            mkdir(&self.parent.directory, &self.child)?;
+            #[cfg(test)]
+            tests::effect("rootCreated")?;
+            let root = open_directory_raw(&self.parent, &self.child)?;
+            self.root = Some(root); // Retain before chmod/sync/verification can fail.
+            #[cfg(test)]
+            tests::effect("rootOpened")?;
+            chmod(&self.root.as_ref().unwrap().directory, 0o700)?;
+            self.parent.directory.sync_all()?;
+        }
         self.verify_root()?;
         self.directories.insert(
             String::new(),
@@ -374,6 +405,8 @@ impl RetainedSnapshotMaterializer {
             let (parent, leaf) = split(path)?;
             let held = self.resolve(parent)?;
             self.charge_node(true)?;
+            let _guard = mutation_gate::enter(gate, SnapshotMutationKind::CreateDirectory)?;
+            control.check()?;
             mkdir(&held.directory, leaf)?;
             self.partial_directory = Some(open_directory_raw(&held, leaf)?);
             let child = self.partial_directory.as_ref().unwrap();
@@ -391,13 +424,14 @@ impl RetainedSnapshotMaterializer {
                 &entry.path,
                 if entry.executable { 0o700 } else { 0o600 },
                 control,
+                gate,
                 |out| out.bytes(&snapshot.entries[i].data),
             )?;
         }
         for object in plan.objects.values() {
             let path = format!(".git/objects/{}/{}", &object.id[..2], &object.id[2..]);
             let bytes = object.bytes(&snapshot);
-            self.write_file(&path, 0o600, control, |out| {
+            self.write_file(&path, 0o600, control, gate, |out| {
                 let mut encoder = ZlibEncoder::new(out, Compression::none());
                 write!(encoder, "{} {}\0", object.kind, bytes.len())?;
                 for chunk in bytes.chunks(CHUNK) {
@@ -408,14 +442,17 @@ impl RetainedSnapshotMaterializer {
             })?;
         }
         for (path, bytes) in &plan.metadata {
-            self.write_file(path, 0o600, control, |out| out.bytes(bytes))?;
+            self.write_file(path, 0o600, control, gate, |out| out.bytes(bytes))?;
         }
-        self.write_file(".git/index", 0o600, control, |out| {
+        self.write_file(".git/index", 0o600, control, gate, |out| {
             write_index(&snapshot, &plan.blobs, out)
         })?;
         for path in self.directories.keys() {
             control.check()?;
-            self.resolve(path)?.directory.sync_all()?;
+            let held = self.resolve(path)?;
+            let _guard = mutation_gate::enter(gate, SnapshotMutationKind::Synchronize)?;
+            control.check()?;
+            held.directory.sync_all()?;
         }
         self.verify_tree(control)?;
         let after = available(&self.parent.directory)?.bytes;
@@ -535,6 +572,7 @@ impl RetainedSnapshotMaterializer {
         path: &str,
         mode: u32,
         control: &Control,
+        gate: Option<&dyn SnapshotMutationGate>,
         write: impl FnOnce(&mut Output<'_>) -> io::Result<()>,
     ) -> Result<()> {
         control.check()?;
@@ -542,30 +580,36 @@ impl RetainedSnapshotMaterializer {
         let held = self.resolve(parent)?;
         self.charge_node(false)?;
         let name = component(leaf)?;
-        let fd = unsafe {
-            libc::openat(
-                held.directory.as_raw_fd(),
-                name.as_ptr(),
-                libc::O_WRONLY
-                    | libc::O_CREAT
-                    | libc::O_EXCL
-                    | libc::O_NOFOLLOW
-                    | libc::O_CLOEXEC
-                    | libc::O_NONBLOCK,
-                mode,
-            )
-        };
-        if fd < 0 {
-            return Err(io::Error::last_os_error().into());
+        {
+            let _guard = mutation_gate::enter(gate, SnapshotMutationKind::CreateFile)?;
+            control.check()?;
+            let fd = unsafe {
+                libc::openat(
+                    held.directory.as_raw_fd(),
+                    name.as_ptr(),
+                    libc::O_WRONLY
+                        | libc::O_CREAT
+                        | libc::O_EXCL
+                        | libc::O_NOFOLLOW
+                        | libc::O_CLOEXEC
+                        | libc::O_NONBLOCK,
+                    mode,
+                )
+            };
+            if fd < 0 {
+                return Err(io::Error::last_os_error().into());
+            }
+            self.partial_file = Some(unsafe { File::from_raw_fd(fd) });
+            #[cfg(test)]
+            tests::effect("fileOpened")?;
+            chmod(self.partial_file.as_ref().unwrap(), mode)?;
         }
-        self.partial_file = Some(unsafe { File::from_raw_fd(fd) });
-        #[cfg(test)]
-        tests::effect("fileOpened")?;
-        chmod(self.partial_file.as_ref().unwrap(), mode)?;
         let (length, digest) = {
             let mut out = Output {
                 file: self.partial_file.as_mut().unwrap(),
                 control,
+                gate,
+                failed: false,
                 account: &mut self.accounting,
                 policy: self.policy,
                 size: 0,
@@ -576,6 +620,8 @@ impl RetainedSnapshotMaterializer {
                 control.check()?;
                 return Err(error.into());
             }
+            control.check()?;
+            let _guard = mutation_gate::enter(gate, SnapshotMutationKind::Synchronize)?;
             control.check()?;
             out.file.sync_all()?;
             (out.size, out.digest.finalize().into())
@@ -606,7 +652,11 @@ impl RetainedSnapshotMaterializer {
                 digest,
             },
         );
-        held.directory.sync_all()?;
+        {
+            let _guard = mutation_gate::enter(gate, SnapshotMutationKind::Synchronize)?;
+            control.check()?;
+            held.directory.sync_all()?;
+        }
         control.check()?;
         self.verify_root()?;
         self.partial_file.take();
@@ -717,6 +767,8 @@ impl RetainedSnapshotMaterializer {
 struct Output<'a> {
     file: &'a mut File,
     control: &'a Control,
+    gate: Option<&'a dyn SnapshotMutationGate>,
+    failed: bool,
     account: &'a mut Accounting,
     policy: SnapshotMaterializationPolicy,
     size: u64,
@@ -730,8 +782,8 @@ impl Output<'_> {
         Ok(())
     }
 }
-impl Write for Output<'_> {
-    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+impl Output<'_> {
+    fn write_inner(&mut self, bytes: &[u8]) -> io::Result<usize> {
         let checked = || -> Result<(usize, u64, u64)> {
             self.control.check()?;
             let n = bytes.len().min(CHUNK);
@@ -749,6 +801,9 @@ impl Write for Output<'_> {
         let (n, _next, cost) = checked().map_err(io::Error::other)?;
         // Charge before an attempted write; a short/error write never refills it.
         self.account.charged = add(self.account.charged, cost).map_err(io::Error::other)?;
+        let _guard = mutation_gate::enter(self.gate, SnapshotMutationKind::WriteChunk)
+            .map_err(io::Error::other)?;
+        self.control.check().map_err(io::Error::other)?;
         let written = self.file.write(&bytes[..n])?;
         self.size = add(self.size, written as u64).map_err(io::Error::other)?;
         self.account.written =
@@ -756,8 +811,34 @@ impl Write for Output<'_> {
         self.digest.update(&bytes[..written]);
         Ok(written)
     }
+}
+impl Write for Output<'_> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        if self.failed {
+            return Err(io::Error::other("Original materialization write failed"));
+        }
+        // Set before all fallible callbacks, including unwind: encoder Drop
+        // must not retry IO while a gate/IO panic is still propagating.
+        self.failed = true;
+        let result = self.write_inner(bytes);
+        if result.is_ok() {
+            self.failed = false;
+        }
+        result
+    }
     fn flush(&mut self) -> io::Result<()> {
-        self.file.flush()
+        if self.failed {
+            return Err(io::Error::other("Original materialization write failed"));
+        }
+        // Mark failed before entering a fallible guard; only complete success
+        // reopens this original stream. Encoder Drop cannot retry a refused IO.
+        self.failed = true;
+        let _guard = mutation_gate::enter(self.gate, SnapshotMutationKind::Flush)
+            .map_err(io::Error::other)?;
+        self.control.check().map_err(io::Error::other)?;
+        self.file.flush()?;
+        self.failed = false;
+        Ok(())
     }
 }
 

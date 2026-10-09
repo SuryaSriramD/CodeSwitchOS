@@ -1,0 +1,27 @@
+{
+  "name": "runner-egress-v2",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--lib",
+    "egress_canary_v2::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T07:26:01.311Z",
+  "finishedAt": "2026-10-09T07:26:03.843Z",
+  "durationMs": 2532,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "61a9b1d6a3907ae9e42b5ded23cb446f781ebc59e1158df6767b4ff4753d8727",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

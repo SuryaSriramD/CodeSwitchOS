@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { needsRunner, prepareRunner } from './runner-packaging.mjs';
 import { nativeEnvironment } from './native-environment.mjs';
 import { initializeCompatibilityResource } from './release-compatibility.mjs';
+import { initializeReleaseIdentityResource } from './release-identity.mjs';
 
 const [command, ...args] = process.argv.slice(2);
 if (!['cargo', 'tauri'].includes(command)) {
@@ -22,6 +23,7 @@ try {
   if (plan && needsRunner(command, args)) {
     const bundle = command === 'tauri' && args.includes('build');
     await initializeCompatibilityResource(root, bundle);
+    await initializeReleaseIdentityResource(root, bundle);
     if (bundle) {
       // Match the actual app/helper output directories, even with implicit Cargo
       // configuration. The bundling hook never searches alternate/stale paths.

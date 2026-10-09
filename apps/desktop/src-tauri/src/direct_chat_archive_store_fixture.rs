@@ -273,7 +273,8 @@ impl Fixture {
         let pending_publications = pending::PendingPublications::new(&backend).unwrap();
         let chat = ChatService {
             backend,
-            pending_publications: Mutex::new(pending_publications),
+            pending_publications: Arc::new(Mutex::new(pending_publications)),
+            _publication_owner: crate::native_activity::archive_publications::Owner::fixture(),
             archive_runtime: Mutex::new(None),
             tools: Tools {
                 codex: None,

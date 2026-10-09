@@ -527,6 +527,8 @@ fn write_enforcement_cannot_exceed_charged_policy_even_if_preflight_were_larger(
         before: 0,
     };
     let mut output = Output {
+        gate: None,
+        failed: false,
         file: &mut file,
         control: &control,
         account: &mut account,
@@ -575,3 +577,6 @@ fn filesystem_alias_collision_fails_closed_without_successful_partial_adoption()
 
 #[path = "snapshot_merged_materialization_tests.rs"]
 mod merged_tests;
+
+#[path = "snapshot_materialization_gate_tests.rs"]
+mod mutation_gate_tests;

@@ -26,6 +26,14 @@ impl RetainedDependencySnapshotMaterializer {
     ) -> Result<&SnapshotMaterializationObservation> {
         self.inner.materialize(snapshot, options)
     }
+    pub fn materialize_with_gate(
+        &mut self,
+        snapshot: &Snapshot,
+        options: &VolumeOperationOptions,
+        gate: &dyn SnapshotMutationGate,
+    ) -> Result<&SnapshotMaterializationObservation> {
+        self.inner.materialize_with_gate(snapshot, options, gate)
+    }
     pub fn verify(&self, snapshot: &Snapshot, options: &VolumeOperationOptions) -> Result<()> {
         self.inner.verify(snapshot, options)
     }

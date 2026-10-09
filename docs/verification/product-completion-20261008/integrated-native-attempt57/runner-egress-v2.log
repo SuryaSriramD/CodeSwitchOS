@@ -1,0 +1,35 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--lib",
+    "egress_canary_v2::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.81s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_runner-bdae7e5ccca74a4f)
+
+running 7 tests
+test egress_canary_v2::tests::complete_exit_and_stream_are_required_and_overflow_is_sticky ... ok
+test egress_canary_v2::tests::distinct_family_and_protocol_controls_require_the_original_allowed_port ... ok
+test egress_canary_v2::tests::exact_both_epoch_matrices_remain_observations_without_authority ... ok
+test egress_canary_v2::tests::malformed_v2_requests_never_probe_and_v1_is_not_reinterpreted ... ok
+test egress_canary_v2::tests::missing_second_epoch_reordered_route_or_foreign_identity_fails ... ok
+test egress_canary_v2::tests::mutable_configuration_repository_or_foreign_interface_cannot_qualify ... ok
+test egress_canary_v2::tests::ordinary_network_failure_missing_route_and_allowed_alternate_are_never_denials ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.00s
+

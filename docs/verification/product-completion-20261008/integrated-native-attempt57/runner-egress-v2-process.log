@@ -1,0 +1,43 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--test",
+    "egress_canary_v2",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.87s
+     Running tests/egress_canary_v2.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/egress_canary_v2-c47758f78e4f10c5)
+
+running 2 tests
+test coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch ... FAILED
+test owned_ipv4_positive_controls_repeat_same_port_and_readonly_inputs_after_self_exec ... ok
+
+failures:
+
+---- coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch stdout ----
+
+thread 'coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch' (6146660) panicked at crates/runner/tests/egress_canary_v2.rs:255:56:
+called `Result::unwrap()` on an `Err` value: Error
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+error: test failed, to rerun pass `-p codeswitch-runner --test egress_canary_v2`

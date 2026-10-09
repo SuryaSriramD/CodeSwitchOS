@@ -84,3 +84,7 @@ mod download_tests;
 mod staging_tests;
 #[cfg(test)]
 mod tests;
+
+// Passive parser tests only until the retained installed verifier is integrated.
+#[cfg(test)]
+mod installed_identity_resource;

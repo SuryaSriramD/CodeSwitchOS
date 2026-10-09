@@ -1,0 +1,27 @@
+{
+  "name": "pre-ack-stop",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "codex_stop_before_original_turn_ack_keeps_uncertain_writer_and_never_replays",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T07:10:28.420Z",
+  "finishedAt": "2026-10-09T07:10:31.522Z",
+  "durationMs": 3101,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "55446f90a06d2c6fd240c046ff67e25f3f2c8f79fc6c255ee95cac08ace38a82",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

@@ -158,6 +158,7 @@ pub struct ValidationWorkspaceOwner<'store, 'volume, M: HeldWorkspaceMount> {
     decoded: Option<AuthenticatedArtifactSnapshot>,
     materializer: Option<RetainedSnapshotMaterializer>,
     effect_attempted: bool,
+    project_lifecycle: Option<crate::project_lifecycle::ActiveProjectFence>,
 }
 impl CoordinatorService {
     /// Trusted Rust preparation boundary. The destination is an original held
@@ -192,6 +193,7 @@ impl CoordinatorService {
             decoded: None,
             materializer: None,
             effect_attempted: false,
+            project_lifecycle: None,
         })
     }
     /// Original bounded history only, including after core restart. Reading does
@@ -350,6 +352,14 @@ impl<M: HeldWorkspaceMount> ValidationWorkspaceOwner<'_, '_, M> {
             .coordinator
             .artifact_check_requests()
             .preparation_binding(&self.core, self.command.check_request_id)?;
+        let lifecycle = crate::project_lifecycle::active_project_fence(
+            store,
+            proof.record.request.selection.expected_project_id,
+        )?;
+        if self.project_lifecycle.is_some() {
+            return Err(integrity());
+        }
+        self.project_lifecycle = Some(lifecycle.clone());
         if proof.source_volume_id == self.volume.snapshot.volume_id {
             return Err(unavailable(
                 "Validation requires a different destination volume from the artifact source",
@@ -399,6 +409,7 @@ impl<M: HeldWorkspaceMount> ValidationWorkspaceOwner<'_, '_, M> {
             record,
         };
         let mut guards = proof.guards;
+        guards.push(lifecycle.projection_guard);
         guards.extend(self.volume.guards());
         self._operation = Some(
             store
@@ -515,11 +526,23 @@ impl<M: HeldWorkspaceMount> ValidationWorkspaceOwner<'_, '_, M> {
                 return Err(integrity());
             }
             let snapshot = decoded.snapshot();
+            let mutation_gate =
+                crate::project_lifecycle::materialization::ProjectMaterializationGate::from_original(
+                    self.coordinator,
+                    &self.core,
+                    journal
+                        .record
+                        .source_request
+                        .request
+                        .selection
+                        .expected_project_id,
+                    self.project_lifecycle.as_ref().ok_or_else(integrity)?,
+                )?;
             let observed = self
                 .materializer
                 .as_mut()
                 .ok_or_else(integrity)?
-                .materialize(snapshot, &options)
+                .materialize_with_gate(snapshot, &options, &mutation_gate)
                 .map_err(workspace_error)?
                 .clone();
             #[cfg(test)]
@@ -571,7 +594,20 @@ impl<M: HeldWorkspaceMount> ValidationWorkspaceOwner<'_, '_, M> {
         {
             return Err(integrity());
         }
+        let current = crate::project_lifecycle::active_project_fence(
+            &self.coordinator.store,
+            proof.record.request.selection.expected_project_id,
+        )?;
+        let original = self.project_lifecycle.as_ref().ok_or_else(integrity)?;
+        if current.generation != original.generation
+            || current.projection_guard.key != original.projection_guard.key
+            || current.projection_guard.expected_revision
+                != original.projection_guard.expected_revision
+        {
+            return Err(integrity());
+        }
         let mut guards = proof.guards;
+        guards.push(current.projection_guard);
         guards.extend(self.volume.guards());
         Ok(guards)
     }

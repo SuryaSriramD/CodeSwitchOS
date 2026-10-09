@@ -671,6 +671,7 @@ sys.exit(0 if signed_in else 1)
         service: Mutex::new(Some(Arc::clone(&f.service))),
         lifecycle: Arc::clone(&f.service.lifecycle),
         prepared: Mutex::default(),
+        ..Default::default()
     };
     broker.invalidate_provider(ChatProvider::Claude).unwrap();
     assert!(
@@ -717,6 +718,7 @@ fn login_invalidation_serializes_model_discovery_without_reversing_inspection_lo
         service: Mutex::new(Some(Arc::clone(&f.service))),
         lifecycle: Arc::clone(&f.service.lifecycle),
         prepared: Mutex::default(),
+        ..Default::default()
     });
     // Hold inspection, which follows model-cache in the lock hierarchy.
     // Invalidation must acquire the outer cache lock before it waits here. The observation hook is

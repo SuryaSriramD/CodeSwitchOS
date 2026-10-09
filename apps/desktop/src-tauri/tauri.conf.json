@@ -7,7 +7,7 @@
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://127.0.0.1:1420",
     "beforeBuildCommand": "pnpm build",
-    "beforeBundleCommand": "node ../../scripts/release-compatibility.mjs",
+    "beforeBundleCommand": "node ../../scripts/release-bundle-resources.mjs",
     "frontendDist": "../dist"
   },
   "app": {
@@ -53,7 +53,8 @@
     "category": "DeveloperTool",
     "resources": [
       "resources/ide/",
-      "resources/release-compatibility.json"
+      "resources/release-compatibility.json",
+      "resources/release-identity.json"
     ]
   }
 }

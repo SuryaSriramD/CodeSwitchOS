@@ -40,7 +40,8 @@ pub use retained_materialization::{
     RetainedDependencySnapshotMaterializer, RetainedMergedSnapshotMaterializer,
     RetainedSnapshotMaterializer, SnapshotMaterializationIdentity,
     SnapshotMaterializationObservation, SnapshotMaterializationPolicy,
-    SnapshotMaterializationRetention,
+    SnapshotMaterializationRetention, SnapshotMutationGate, SnapshotMutationGuard,
+    SnapshotMutationKind,
 };
 
 #[path = "candidate_destination.rs"]

@@ -112,3 +112,71 @@ fn active_lifecycle_replacement_invalidates_original_baseline_write_guard() {
     drop(gate);
     assert!(service.store.load_projection(&key).unwrap().is_none());
 }
+
+fn copy_record(project: Uuid, root: &Path) -> ManagedCopyRecord {
+    ManagedCopyRecord {
+        id: format!("agent:{}", Uuid::new_v4()),
+        project_id: project,
+        root: root.join("future-copy"),
+        source_root: root.to_path_buf(),
+        baseline_id: "original-baseline".into(),
+        binding: None,
+        repository: None,
+        state: "creating".into(),
+    }
+}
+#[test]
+fn copy_catalogue_add_change_remove_and_owner_transfer_obey_all_affected_fences() {
+    for mutation in 0..4 {
+        let (dir, service, session, project, _) = fixture();
+        let record = copy_record(project, dir.path());
+        if mutation != 0 {
+            update_copies(&service, &session, |c| {
+                c.copies.push(record.clone());
+                Ok(())
+            })
+            .unwrap();
+        }
+        let before = service.store.load_projection(COPIES).unwrap();
+        set_lifecycle(&service, project, 0, "deleting");
+        assert!(update_copies(&service, &session, |c| {
+            match mutation {
+                0 => c.copies.push(record),
+                1 => c.copies[0].state = "ready".into(),
+                2 => c.copies.clear(),
+                _ => c.copies[0].project_id = Uuid::new_v4(),
+            }
+            Ok(())
+        })
+        .is_err());
+        assert_eq!(service.store.load_projection(COPIES).unwrap(), before);
+    }
+}
+#[test]
+fn another_projects_unchanged_fenced_copy_does_not_block_an_active_project() {
+    let (dir, service, session, deleted, _) = fixture();
+    let active = Uuid::new_v4();
+    let protected = copy_record(deleted, dir.path());
+    update_copies(&service, &session, |c| {
+        c.copies.push(protected.clone());
+        Ok(())
+    })
+    .unwrap();
+    set_lifecycle(&service, deleted, 0, "deleted");
+    let added = copy_record(active, dir.path());
+    update_copies(&service, &session, |c| {
+        c.copies.push(added.clone());
+        Ok(())
+    })
+    .unwrap();
+    let all = load_copies(&service).unwrap();
+    assert_eq!(all.copies.len(), 2);
+    assert_eq!(
+        serde_json::to_value(&all.copies[0]).unwrap(),
+        serde_json::to_value(&protected).unwrap()
+    );
+    assert_eq!(
+        serde_json::to_value(&all.copies[1]).unwrap(),
+        serde_json::to_value(&added).unwrap()
+    );
+}

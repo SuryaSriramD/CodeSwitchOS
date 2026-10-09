@@ -100,6 +100,9 @@ pub fn project_lifecycle_snapshot(
     })
 }
 
+#[path = "project_lifecycle_materialization.rs"]
+pub(crate) mod materialization;
+
 #[cfg(test)]
 mod tests {
     use super::*;

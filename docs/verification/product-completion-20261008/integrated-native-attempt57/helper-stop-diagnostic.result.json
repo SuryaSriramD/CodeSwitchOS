@@ -1,0 +1,27 @@
+{
+  "name": "helper-stop-diagnostic",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::tests::proposals_launch_once_and_parent_stop_cancels_only_its_helpers",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T07:08:12.944Z",
+  "finishedAt": "2026-10-09T07:10:28.414Z",
+  "durationMs": 135471,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "2b5c5af136214c5c48706f0752cd698cbd467f344e423e29ea7d4719236309e7",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

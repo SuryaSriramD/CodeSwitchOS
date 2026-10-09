@@ -14,6 +14,9 @@ pub(crate) mod resources;
 #[path = "native_activity_workbench.rs"]
 pub(crate) mod workbench;
 
+#[path = "native_activity_archive_publications.rs"]
+pub(crate) mod archive_publications;
+
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
 type Result<T> = std::result::Result<T, String>;
@@ -35,6 +38,7 @@ pub(crate) enum Family {
     ScmInspection,
     ScmRecovery,
     ArchiveBackfill,
+    ArchivePublications,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -185,7 +189,17 @@ impl Ticket {
                     | Family::ScmInspection
                     | Family::ScmRecovery
                     | Family::ArchiveBackfill
+                    | Family::ArchivePublications
             ) && !inner.resources.contains_key(&(self.family, self.original)))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        if self.family == Family::ArchivePublications
+            && inner
+                .resources
+                .get(&(self.family, self.original))
+                .and_then(|r| r.archive_publications.get())
+                .is_none()
         {
             return Err(UNAVAILABLE.into());
         }

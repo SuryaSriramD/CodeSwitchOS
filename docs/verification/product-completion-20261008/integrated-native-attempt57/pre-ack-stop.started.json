@@ -1,0 +1,18 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "codex_stop_before_original_turn_ack_keeps_uncertain_writer_and_never_replays",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T07:10:28.420Z",
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

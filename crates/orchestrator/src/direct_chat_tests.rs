@@ -418,3 +418,6 @@ mod reservation_paging_tests;
 
 #[path = "direct_chat_human_group_tests.rs"]
 mod human_group_tests;
+
+#[path = "direct_chat_project_lifecycle_tests.rs"]
+mod project_lifecycle_tests;
